@@ -1,0 +1,13 @@
+{
+    "intelephense.signatureHelp.enabled": false,
+    "php.inlayHints.parameters.enabled": false,
+    "php.inlayHints.types.lambdaParameter": false,
+    "php.inlayHints.parameters.byReference": false,
+    "editor.suggest.showTypeParameters": true,
+    "breadcrumbs.showTypeParameters": true,
+    "javascript.inlayHints.parameterNames.suppressWhenArgumentMatchesName": true,
+    "typescript.inlayHints.parameterNames.suppressWhenArgumentMatchesName": true,
+    "php.hover.parameters": true,
+    "outline.showTypeParameters": true
+
+}
