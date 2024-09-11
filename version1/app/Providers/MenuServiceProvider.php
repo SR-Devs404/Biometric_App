@@ -6,6 +6,7 @@ use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Facades\Auth;
 use App\Models\Menu;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\View;
 
 
 
@@ -77,7 +78,7 @@ class MenuServiceProvider extends ServiceProvider
   
       Log::channel('custom_channel')->info('Menu Data:', ['structure' => $menuData]);
   
-      \View::share('menuData', $menuData);
+      View::share('menuData', $menuData);
   }
   
       
