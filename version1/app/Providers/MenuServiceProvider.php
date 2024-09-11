@@ -82,10 +82,8 @@ class MenuServiceProvider extends ServiceProvider
           $menuData[0]->menu = []; // Set to an empty array if no menus are found
       }
   
-      // Log the menuData for debugging
       Log::channel('custom_channel')->info('Menu Data:', ['structure' => $menuData]);
   
-      // Share the menuData with views
       \View::share('menuData', $menuData);
   }
   
