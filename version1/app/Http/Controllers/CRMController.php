@@ -14,4 +14,18 @@ use App\Models\Tenant;
 class CRMController extends Controller
 {
 
+    public function technologyList(){
+
+        $technologyList = Technology::all();
+
+    }
+
+    public function roleList(){
+
+        $roleList = ROle::all();
+    }
+
+    public function menuList(){
+        
+    }
 }
