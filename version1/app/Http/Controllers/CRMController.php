@@ -1,0 +1,17 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use Illuminate\Http\Request;
+use App\Models\Menu;
+use App\Models\Role;
+use App\Models\Status;
+use App\Models\User;
+use App\Models\Technology;
+use App\Models\TechnologyRole;
+use App\Models\Tenant;
+
+class CRMController extends Controller
+{
+
+}
