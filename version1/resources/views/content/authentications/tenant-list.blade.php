@@ -1,170 +1,8 @@
 @extends('layouts/contentNavbarLayout')
 
 @section('content')
-<style>
-  /* Centering the alert at the top */
-  .alert-fixed {
-      position: fixed;
-      top: 20px;
-      left: 50%;
-      transform: translateX(-50%);
-      z-index: 1050;
-      text-align: center;
-      font-weight: bold;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      padding: 0.75rem 1.25rem;
-      border-radius: 1.25rem;
-      max-width: 50%;
-      width: auto;
-      min-width: 300px;
-      transition: opacity 0.3s ease-in-out; /* Fade in/out transition */
-  }
-
-  /* Icons for alerts */
-  .alert .icon-left {
-      background-color: #f8f9fa;
-      border-radius: 50%;
-      width: 25px;
-      height: 25px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      margin-right: 10px;
-  }
-
-  .alert-success .icon-left {
-      color: #28a745; /* Green for success */
-  }
-
-  .alert-danger .icon-left {
-      color: #dc3545; /* Red for error */
-  }
-
-  /* Progress bar for alerts */
-  .alert .progress-container {
-      position: relative;
-      width: 100%;
-      height: 3px;
-      margin-top: 10px;
-      background: #f1f1f1;
-      border-radius: 3px;
-      overflow: hidden;
-  }
-
-  .alert .progress-bar {
-      height: 100%;
-      background: currentColor; /* Match the color of the alert text */
-      width: 100%; /* Starts with full width */
-      transition: width 3s linear; /* Smooth transition for progress bar */
-  }
-</style>
-<style>
-  /* Ensure the content is scrollable horizontally */
-  #scrollable-container {
-      overflow-x: auto;
-      position: relative; /* Ensure it's positioned relative for children positioning */
-  }
-
-  /* Ensure the buttons move with the horizontal scrollbar but fixed vertically */
-  .dt-action-buttons, .add-new, #DataTables_Table_0_filter {
-      position: sticky;
-      top: 0; /* Fixed to the top for vertical scroll */
-      z-index: 10; /* Ensure it appears above the table during scroll */
-      padding: 10px;
-  }
-
-  /* Ensure table headers are bold, centered, and text is justified */
-  table th {
-      font-weight: bold;
-      text-align: center;
-      color: #000; /* Ensure header text is black */
-  }
-
-  table td {
-      color: #000; /* Black color for table data */
-      text-align: center; /* Justify row data */
-      white-space: nowrap; /* Prevent text from wrapping */
-      text-overflow: ellipsis; /* Add ellipsis (...) for overflowing content */
-      overflow: hidden; /* Hide overflow */
-      padding: 10px;
-      vertical-align: middle; /* Ensure proper vertical alignment */
-  }
-
-  /* Adjust width for the first column (S.NO) */
-  table th:first-child, table td:first-child {
-      width: 10px; /* Reduced width for S.NO */
-      text-align: center; /* Center the S.NO column content */
-  }
-
-  /* Scrollbar customization for the table */
-  .table-responsive {
-      overflow-x: auto; /* Horizontal scroll bar for wide content */
-      max-width: 100%;
-      overflow-y: hidden; /* No vertical scroll */
-  }
-
-  .table-responsive::-webkit-scrollbar {
-      height: 2px; /* Set height of the scrollbar (smaller size) */
-  }
-
-  .table-responsive::-webkit-scrollbar-thumb {
-      background-color: #aa33ff; /* Set the thumb (draggable part) to violet */
-      border-radius: 10px; /* Rounded corners for the scrollbar thumb */
-  }
-
-  .table-responsive::-webkit-scrollbar-track {
-      background-color: #f1f1f1; /* Set scrollbar track background */
-  }
-
-  /* Min-width for table columns to prevent wrapping and maintain readability */
-  table th, table td {
-      min-width: 150px; /* Adjust minimum width for better visibility */
-      max-width: 100%; /* Ensure the column takes up the full available width */
-  }
-
-  /* Style for the main rows and the expandable detail rows */
-  .table-hover tbody tr {
-      transition: background-color 0.3s; /* Smooth background color transition on hover */
-  }
-
-  .table-hover tbody tr:hover {
-      background-color: #f1f1f1; /* Light grey background on hover */
-  }
-
-  .detail-row {
-      background-color: #f8f9fa; /* Light background for detail rows */
-      border: none; /* Remove borders for consistency */
-  }
-
-  .detail-row-content {
-      padding: 10px; /* Same padding as main rows for consistency */
-  }
-
-  .detail-row table {
-      width: 100%; /* Ensure the detail table takes up full width */
-      border-collapse: collapse; /* Collapse borders for a seamless look */
-  }
-
-  .detail-row th,
-  .detail-row td {
-      font-weight: normal; /* Normal font weight for consistency */
-      color: #000; /* Black color for table data */
-      text-align: center; /* Center-align headers and data */
-      padding: 10px; /* Padding for consistency */
-      border: none; /* Remove borders */
-  }
-
-  /* Collapse behavior */
-  .collapse {
-      display: none;
-  }
-
-  .collapse.show {
-      display: table-row;
-  }
-</style>
+<link rel="stylesheet" href="{{ asset('assets/css/table.css') }}">
+<link rel="stylesheet" href="{{ asset('assets/css/alert.css') }}">
 <style>
   /* Ensure the content is scrollable horizontally */
   #scrollable-container {
@@ -449,6 +287,18 @@
     </div>
   </div>
 </div>
+<!-- Alert container -->
+<div id="alertContainer" class="alert alert-fixed" style="display:none;">
+  <div class="d-flex align-items-center">
+    <div class="icon-left">
+      <i class="mdi mdi-bell-ring-outline"></i>
+    </div>
+    <span id="alertMessage">Something went wrong</span>
+  </div>
+  <div class="progress-container">
+    <div class="progress-bar"></div>
+  </div>
+</div>
 
 @endsection
 @section('page-script')
@@ -456,47 +306,45 @@
 <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
 
 <script>
-  $(document).ready(function () {
+$(document).ready(function () {
     $('#tenant-form').on('submit', function (e) {
-      e.preventDefault();
+        e.preventDefault();
 
-      const formData = $(this).serialize();
+        const formData = $(this).serialize();
 
-      $.ajax({
-        url: '{{ route('tenant-create') }}',
-        type: 'POST',
-        data: formData,
-        success: function (response) {
-          if (response.success) {
-            showAlert(response.message, 'alert-success', 'mdi mdi-check-circle-outline');
-            setTimeout(() => {
+        $.ajax({
+            url: '{{ route('tenant-create') }}',
+            type: 'POST',
+            data: formData,
+            success: function (response) {
+                if (response.success) {
+                    showAlert(response.message, 'alert-success', 'mdi mdi-check-circle-outline');
+                    setTimeout(() => {
+                        $('#tenantRegistrationModal').modal('hide');
+                        // Optionally, you can redirect or perform additional actions
+                    }, 3000);
+                } else {
+                    showAlert(response.message, 'alert-danger', 'mdi mdi-alert-outline');
+                    // Don't hide the modal if there's an error
+                }
+            },
+            error: function (xhr, status, error) {
               $('#tenantRegistrationModal').modal('hide');
-              // Optionally, you can redirect or perform additional actions
-            }, 3000);
-          } else {
-            showAlert(response.message, 'alert-danger', 'mdi mdi-alert-outline');
-            setTimeout(() => {
-              location.reload();
-            }, 3000);
-          }
-        },
-        error: function (xhr, status, error) {
-          const message = xhr.responseJSON?.message || 'An unexpected error occurred.';
-          showAlert(message, 'alert-danger', 'mdi mdi-alert-outline');
-          setTimeout(() => {
-            location.reload();
-          }, 3000);
-        }
-      });
+                const message = xhr.responseJSON?.message || 'An unexpected error occurred.';
+                showAlert(message, 'alert-danger', 'mdi mdi-alert-outline');
+                // Don't hide the modal on error
+            }
+        });
     });
 
     function showAlert(message, alertType, iconClass) {
-      $('#alertMessage').text(message);
-      $('#alertContainer').removeClass('alert-success alert-danger').addClass(alertType);
-      $('#alertContainer').show();
-      $('#alertContainer .icon-left i').attr('class', iconClass);
+        $('#alertMessage').text(message);
+        $('#alertContainer').removeClass('alert-success alert-danger').addClass(alertType);
+        $('#alertContainer').show();
+        $('#alertContainer .icon-left i').attr('class', iconClass);
     }
-  });
+});
+
 </script>
 <script>
 document.addEventListener('DOMContentLoaded', function() {

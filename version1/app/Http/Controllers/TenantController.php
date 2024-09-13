@@ -49,7 +49,8 @@ class TenantController extends Controller
             'database_password' => $request->database_password,
             'company' => $request->company,
             'email' => $request->email,
-            'phone_no' => $request->phone
+            'phone_no' => $request->phone,
+            'status' => 1
         ]);
 
         // Create tenant database
