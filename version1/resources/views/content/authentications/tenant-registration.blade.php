@@ -164,25 +164,24 @@
         data: formData,
         success: function (response) {
           if (response.success) {
+            $('#tenantRegistrationModal').modal('hide');
             showAlert(response.message, 'alert-success', 'mdi mdi-check-circle-outline');
-            setTimeout(() => {
-              $('#tenantRegistrationModal').modal('hide');
-              // Optionally, you can redirect or perform additional actions
-            }, 3000);
-          } else {
-            showAlert(response.message, 'alert-danger', 'mdi mdi-alert-outline');
-            setTimeout(() => {
-              location.reload();
-            }, 3000);
-          }
-        },
-        error: function (xhr, status, error) {
-          $('#tenantRegistrationModal').modal('hide');
-          const message = xhr.responseJSON?.message || 'An unexpected error occurred.';
-          showAlert(message, 'alert-danger', 'mdi mdi-alert-outline');
+          setTimeout(() => {
+            window.location.href = '{{ route('tenant-list') }}';
+          }, 3000);
+        } else {
+          showAlert(response.message, 'alert-danger', 'mdi mdi-alert-outline');
           setTimeout(() => {
             location.reload();
           }, 3000);
+        }
+      },
+      error: function (xhr, status, error) {
+        const message = xhr.responseJSON?.message || 'An unexpected error occurred.';
+        showAlert(message, 'alert-danger', 'mdi mdi-alert-outline');
+        setTimeout(() => {
+          location.reload();
+        }, 3000);
         }
       });
     });
