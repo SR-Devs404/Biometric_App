@@ -19,6 +19,13 @@ class Tenant extends Model
         'company',
         'email',
         'phone_no',
-        'tech_id'
+        'tech_id',
+        'status'
     ];
+
+    public function statusInfo()
+{
+    return $this->belongsTo(Status::class, 'status', 'id');
+}
+
 }

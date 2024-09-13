@@ -15,13 +15,14 @@ class TenantController extends Controller
         return view('content.authentications.tenant-registration');
     }
     public function tenantList()
-    {
-    // Assuming you have a model for tenants
-    $tenants = Tenant::all(); // Fetch all tenants
+{
+    $tenants = Tenant::with('statusInfo')->paginate(10);
 
-    // Pass the tenants data to the view
+    Log::channel('custom_channel')->info('Tenant Data:', ['structure' => $tenants]);
+
     return view('content.authentications.tenant-list', compact('tenants'));
-    }
+}
+
     public function createTenant(Request $request)
 {
     // Validate incoming request data
