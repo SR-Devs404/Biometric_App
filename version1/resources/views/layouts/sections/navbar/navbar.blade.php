@@ -86,7 +86,7 @@ $navbarDetached = ($navbarDetached ?? '');
                 </a>
               </li>
               <li>
-                <a class="dropdown-item" href="javascript:void(0);">
+                <a class="dropdown-item" href={{ route('pages-account-settings-account') }}>
                   <i class='mdi mdi-cog-outline me-1 mdi-20px'></i>
                   <span class="align-middle">Settings</span>
                 </a>
