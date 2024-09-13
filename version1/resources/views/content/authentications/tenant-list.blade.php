@@ -329,6 +329,7 @@ $(document).ready(function () {
                 }
             },
             error: function (xhr, status, error) {
+              $('#tenantRegistrationModal').modal('hide');
                 const message = xhr.responseJSON?.message || 'An unexpected error occurred.';
                 showAlert(message, 'alert-danger', 'mdi mdi-alert-outline');
                 // Don't hide the modal on error
