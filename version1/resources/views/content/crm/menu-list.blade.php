@@ -304,7 +304,7 @@ $(document).ready(function () {
         const formData = $(this).serialize();
 
         $.ajax({
-            url: '{{ route('tenant-create') }}',
+            url: '{{ route('menu-create') }}',
             type: 'POST',
             data: formData,
             success: function (response) {

@@ -56,6 +56,8 @@ Route::get('/tenant-registration', [TenantController::class, 'index'])->name('te
 Route::get('/tenant-list', [TenantController::class, 'tenantList'])->name('tenant-list');
 Route::post('/tenant-creation', [TenantController::class, 'createTenant'])->name('tenant-create');
 Route::get('/menu-list', [CRMController::class, 'menuList'])->name('menu-list');
+Route::post('/menu-creation', [CRMController::class, 'menuCreation'])->name('menu-create');
+
 
 });
 // layout
