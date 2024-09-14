@@ -21,7 +21,7 @@ class TenantController extends Controller
 
     Log::channel('custom_channel')->info('Tenant Data:', ['structure' => $tenants]);
 
-    return view('content.authentications.tenant-list', compact('tenants'));
+    return view('content.crm.tenant-list', compact('tenants'));
 }
 
     public function createTenant(Request $request)
