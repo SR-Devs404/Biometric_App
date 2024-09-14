@@ -3,6 +3,9 @@
 @section('content')
 <link rel="stylesheet" href="{{ asset('assets/css/table.css') }}">
 <link rel="stylesheet" href="{{ asset('assets/css/alert.css') }}">
+
+<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+
 <style>
   /* Ensure the content is scrollable horizontally */
   #scrollable-container {
@@ -223,53 +226,46 @@
   <div class="modal-dialog">
     <div class="modal-content">
       <div class="modal-header">
-        <h5 class="modal-title" id="tenantRegistrationModalLabel">Tenant Registration</h5>
+        <h5 class="modal-title" id="tenantRegistrationModalLabel">Menu Creation</h5>
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
       <div class="modal-body">
         <form id="tenant-form">
           @csrf
-          <!-- Form fields here -->
+
+          <!-- Menu Header with Suggestion Box (datalist) -->
           <div class="input-group input-group-merge mb-4">
-            <span id="input-group-text" class="input-group-text"><i class="mdi mdi-account-outline"></i></span>
-            <input type="text" class="form-control" id="tenant_name" name="tenant_name" placeholder="Full Name" aria-label="Full Name" required />
+            <span id="input-group-text" class="input-group-text"><i class="mdi mdi-menu"></i></span>
+            <input type="text" list="menuHeaderSuggestions" id="menuHeader" name="menuHeader" class="form-control" placeholder="Type or Select Header" required />
+            <datalist id="menuHeaderSuggestions">
+              @foreach($menuHeaders as $header)
+                <option value="{{ $header->menuHeader }}">{{ $header->menuHeader }}</option>
+              @endforeach
+            </datalist>
           </div>
-          <!-- Other fields -->
+
+          <!-- Menu Name Input with new icon -->
           <div class="input-group input-group-merge mb-4">
-            <span id="input-group-text" class="input-group-text"><i class="mdi mdi-office-building-outline"></i></span>
-            <input type="text" id="company" name="company" class="form-control" placeholder="Company" aria-label="Company" required />
+            <span id="input-group-text" class="input-group-text"><i class="mdi mdi-format-list-bulleted"></i></span>
+            <input type="text" id="name" name="name" class="form-control" placeholder="Menu Name" aria-label="Menu Name" required />
           </div>
-          <div class="mb-4">
-            <div class="input-group input-group-merge">
-              <span class="input-group-text"><i class="mdi mdi-email-outline"></i></span>
-              <input type="email" id="email" name="email" class="form-control" placeholder="Email" aria-label="Email" required />
-              <span id="basic-icon-default-email2" class="input-group-text">@example.com</span>
-            </div>
-            <div class="form-text"> You can use letters, numbers & periods </div>
-          </div>
-          <div class="input-group input-group-merge mb-4">
-            <span id="input-group-text" class="input-group-text"><i class="mdi mdi-phone"></i></span>
-            <input type="text" id="phone" name="phone" class="form-control phone-mask" placeholder="Phone No" aria-label="Phone No" required />
-          </div>
+
+          <!-- Url Input -->
           <div class="input-group input-group-merge mb-4">
             <span id="input-group-text" class="input-group-text"><i class="mdi mdi-link"></i></span>
-            <input type="text" id="tenant_url" name="tenant_url" class="form-control" placeholder="Tenant Url" aria-label="Tenant Url" required />
+            <input type="text" id="url" name="url" class="form-control" placeholder="Url" aria-label="Url" required />
           </div>
+
+          <!-- Slug Input -->
           <div class="input-group input-group-merge mb-4">
-            <span id="input-group-text" class="input-group-text"><i class="mdi mdi-database"></i></span>
-            <input type="text" id="database_name" name="database_name" class="form-control" placeholder="Database Name" aria-label="Database Name" required />
+            <span id="input-group-text" class="input-group-text"><i class="mdi mdi-link-variant"></i></span>
+            <input type="text" id="slug" name="slug" class="form-control" placeholder="Slug" aria-label="Slug" required />
           </div>
+
+          <!-- Icon Input -->
           <div class="input-group input-group-merge mb-4">
-            <span id="input-group-text" class="input-group-text"><i class="mdi mdi-server"></i></span>
-            <input type="text" id="database_host" name="database_host" class="form-control" placeholder="Database Host" aria-label="Database Host" required />
-          </div>
-          <div class="input-group input-group-merge mb-4">
-            <span id="input-group-text" class="input-group-text"><i class="mdi mdi-account"></i></span>
-            <input type="text" id="database_username" name="database_username" class="form-control" placeholder="Database Username" aria-label="Database Username" required />
-          </div>
-          <div class="input-group input-group-merge mb-4">
-            <span id="input-group-text" class="input-group-text"><i class="mdi mdi-lock"></i></span>
-            <input type="password" id="database_password" name="database_password" class="form-control" placeholder="Database Password" aria-label="Database Password" required />
+            <span id="input-group-text" class="input-group-text"><i class="mdi mdi-image-outline"></i></span>
+            <input type="text" id="icon" name="icon" class="form-control" placeholder="Icon" aria-label="Icon" required />
           </div>
 
         </form>
@@ -281,6 +277,7 @@
     </div>
   </div>
 </div>
+
 <!-- Alert container -->
 <div id="alertContainer" class="alert alert-fixed" style="display:none;">
   <div class="d-flex align-items-center">
@@ -316,7 +313,7 @@ $(document).ready(function () {
 
                   showAlert(response.message, 'alert-success', 'mdi mdi-check-circle-outline');
           setTimeout(() => {
-            window.location.href = '{{ route('tenant-list') }}';
+            window.location.href = '{{ route('menu-list') }}';
           }, 3000);
         } else {
           $('#tenantRegistrationModal').modal('hide');

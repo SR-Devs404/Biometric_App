@@ -76,7 +76,6 @@ class MenuServiceProvider extends ServiceProvider
           $menuData[0]->menu = []; 
       }
   
-      Log::channel('custom_channel')->info('Menu Data:', ['structure' => $menuData]);
   
       View::share('menuData', $menuData);
   }

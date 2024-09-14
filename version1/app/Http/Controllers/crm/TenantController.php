@@ -19,7 +19,6 @@ class TenantController extends Controller
 {
     $tenants = Tenant::with('statusInfo')->paginate(10);
 
-    Log::channel('custom_channel')->info('Tenant Data:', ['structure' => $tenants]);
 
     return view('content.crm.tenant-list', compact('tenants'));
 }

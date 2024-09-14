@@ -11,7 +11,7 @@ use App\Models\User;
 use App\Models\Technology;
 use App\Models\TechnologyRole;
 use App\Models\Tenant;
-
+use Illuminate\Support\Facades\Log;
 class CRMController extends Controller
 {
 
@@ -30,7 +30,11 @@ class CRMController extends Controller
         
         $menus = Menu::paginate(10);
 
-        return view('content.crm.menu-list', compact('menus'));
+        $menuHeaders = Menu::select('menuHeader')->where('is_active', 1)->distinct()->get();
+
+        Log::channel('custom_channel')->info('Menu Data:', ['structure' => $menuHeaders]);
+
+        return view('content.crm.menu-list', compact('menus','menuHeaders'));
 
     }
 }
