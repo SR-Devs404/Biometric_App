@@ -44,6 +44,8 @@ use App\Http\Controllers\form_layouts\VerticalForm;
 use App\Http\Controllers\form_layouts\HorizontalForm;
 use App\Http\Controllers\tables\Basic as TablesBasic;
 use App\Http\Controllers\crm\TenantController;
+use App\Http\Controllers\crm\CRMController;
+
 
 
 
@@ -53,6 +55,8 @@ Route::get('/dashboard', [Analytics::class, 'index'])->name('dashboard-analytics
 Route::get('/tenant-registration', [TenantController::class, 'index'])->name('tenant-registration');
 Route::get('/tenant-list', [TenantController::class, 'tenantList'])->name('tenant-list');
 Route::post('/tenant-creation', [TenantController::class, 'createTenant'])->name('tenant-create');
+Route::get('/menu-list', [CRMController::class, 'menuList'])->name('menu-list');
+
 });
 // layout
 Route::get('/layouts/without-menu', [WithoutMenu::class, 'index'])->name('layouts-without-menu');

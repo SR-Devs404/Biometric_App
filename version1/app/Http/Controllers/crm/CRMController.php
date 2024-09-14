@@ -28,5 +28,9 @@ class CRMController extends Controller
 
     public function menuList(){
         
+        $menus = Menu::paginate(10);
+
+        return view('content.crm.menu-list', compact('menus'));
+
     }
 }

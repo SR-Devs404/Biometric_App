@@ -163,7 +163,7 @@
         <input type="search" class="form-control" placeholder="Search User">
       </div>
       <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#tenantRegistrationModal">
-        Register New Tenant
+        Add New Menu
       </button>
     
     </div>
@@ -176,34 +176,30 @@
             <tr>
                 <th style="width: 4px"></th>                
                 <th style="width: 18px; text-align: center;">S.NO</th>
-                <th style=" min-width: 150px; max-width: 100%; text-align: center;">Tenant</th>
+                <th style=" min-width: 150px; max-width: 100%; text-align: center;">Menu</th>
                 <th style=" min-width: 150px; max-width: 100%; text-align: center;">Url</th>
-                <th style=" min-width: 150px; max-width: 100%; text-align: center;">Email</th>
-                <th style=" min-width: 150px; max-width: 100%; text-align: center;">Company</th>
-                <th style=" min-width: 150px; max-width: 100%; text-align: center;">Status</th>
+                <th style=" min-width: 150px; max-width: 100%; text-align: center;">Slug</th>
+                <th style=" min-width: 150px; max-width: 100%; text-align: center;">Menu Header</th>
                 <th style=" min-width: 150px; max-width: 100%; text-align: center;">Created At</th>
                 <th style=" min-width: 150px; max-width: 100%; text-align: center;">Updated At</th>
             </tr>
         </thead>
         <tbody>
-            @foreach($tenants as $index => $tenant)
+            @foreach($menus as $index => $menu)
             <!-- Main row -->
-            <tr class="clickable-row" data-id="{{ $tenant->id }}">
+            <tr class="clickable-row" data-id="{{ $menu->id }}">
                 <td>
                     <div class="circle-btn">
                         <i class="mdi mdi-eye"></i> <!-- Or use mdi-plus for a plus icon -->
                     </div>
                 </td>              </td>
-                <td style="text-align: center;">{{ ($tenants->currentPage() - 1) * $tenants->perPage() + $index + 1 }}</td>
-                <td style=" min-width: 150px; max-width: 100%;">{{ $tenant->name }}</td>
-                <td style=" min-width: 150px; max-width: 100%;">{{ $tenant->url }}</td>
-                <td style=" min-width: 150px; max-width: 100%;">{{ $tenant->email }}</td>
-                <td style=" min-width: 150px; max-width: 100%;">{{ $tenant->company }}</td>
-                <td style=" min-width: 150px; max-width: 100%;">
-                    <span class="badge" style="background-color: {{ $tenant->statusInfo->color }}">{{ $tenant->statusInfo->name }}</span>
-                </td>
-                <td style=" min-width: 150px; max-width: 100%;">{{ $tenant->created_at }}</td>
-                <td style=" min-width: 150px; max-width: 100%;">{{ $tenant->updated_at }}</td>
+                <td style="text-align: center;">{{ ($menus->currentPage() - 1) * $menus->perPage() + $index + 1 }}</td>
+                <td style=" min-width: 150px; max-width: 100%;">{{ $menu->name }}</td>
+                <td style=" min-width: 150px; max-width: 100%;">{{ $menu->url }}</td>
+                <td style=" min-width: 150px; max-width: 100%;">{{ $menu->slug }}</td>
+                <td style=" min-width: 150px; max-width: 100%;">{{ $menu->menuHeader }}</td>
+                <td style=" min-width: 150px; max-width: 100%;">{{ $menu->created_at }}</td>
+                <td style=" min-width: 150px; max-width: 100%;">{{ $menu->updated_at }}</td>
             </tr>
             @endforeach
         </tbody>
@@ -213,10 +209,10 @@
 <!-- Pagination -->
 <div class="card-footer d-flex justify-content-between align-items-center">
     <div>
-        Showing {{ $tenants->firstItem() }} to {{ $tenants->lastItem() }} of {{ $tenants->total() }} entries
+        Showing {{ $menus->firstItem() }} to {{ $menus->lastItem() }} of {{ $menus->total() }} entries
     </div>
     <nav>
-        {{ $tenants->links() }} <!-- Laravel's pagination links -->
+        {{ $menus->links() }} <!-- Laravel's pagination links -->
     </nav>
 </div>
 
