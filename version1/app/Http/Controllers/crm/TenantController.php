@@ -1,7 +1,8 @@
 <?php
 
-namespace App\Http\Controllers;
+namespace App\Http\Controllers\crm;
 
+use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\Tenant;
 use Illuminate\Support\Facades\DB;
@@ -12,7 +13,7 @@ class TenantController extends Controller
 {
 
     public function index(){
-        return view('content.authentications.tenant-registration');
+        return view('content.crm.tenant-registration');
     }
     public function tenantList()
 {
