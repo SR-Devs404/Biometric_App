@@ -163,7 +163,7 @@
         <input type="search" class="form-control" placeholder="Search User">
       </div>
       <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#tenantRegistrationModal">
-        Register New Tenant
+        Create New Technology
       </button>
     
     </div>
@@ -176,34 +176,30 @@
             <tr>
                 <th style="width: 4px"></th>                
                 <th style="width: 18px; text-align: center;">S.NO</th>
-                <th style=" min-width: 150px; max-width: 100%; text-align: center;">Tenant</th>
-                <th style=" min-width: 150px; max-width: 100%; text-align: center;">Url</th>
-                <th style=" min-width: 150px; max-width: 100%; text-align: center;">Email</th>
-                <th style=" min-width: 150px; max-width: 100%; text-align: center;">Company</th>
-                <th style=" min-width: 150px; max-width: 100%; text-align: center;">Status</th>
+                <th style=" min-width: 150px; max-width: 100%; text-align: center;">Techology</th>
+                <th style=" min-width: 150px; max-width: 100%; text-align: center;">Total Roles</th>
+                <th style=" min-width: 150px; max-width: 100%; text-align: center;">Total Menu</th>
+                <th style=" min-width: 150px; max-width: 100%; text-align: center;">Total Users</th>
                 <th style=" min-width: 150px; max-width: 100%; text-align: center;">Created At</th>
                 <th style=" min-width: 150px; max-width: 100%; text-align: center;">Updated At</th>
             </tr>
         </thead>
         <tbody>
-            @foreach($tenants as $index => $tenant)
+            @foreach($technologyList as $index => $tech)
             <!-- Main row -->
-            <tr class="clickable-row" data-id="{{ $tenant->id }}">
+            <tr class="clickable-row" data-id="{{ $tech->id }}">
                 <td>
                     <div class="circle-btn">
                         <i class="mdi mdi-eye"></i> <!-- Or use mdi-plus for a plus icon -->
                     </div>
                 </td>              </td>
-                <td style="text-align: center;">{{ ($tenants->currentPage() - 1) * $tenants->perPage() + $index + 1 }}</td>
-                <td style=" min-width: 150px; max-width: 100%;">{{ $tenant->name }}</td>
+                <td style="text-align: center;">{{ ($tech->currentPage() - 1) * $tech->perPage() + $index + 1 }}</td>
+                <td style=" min-width: 150px; max-width: 100%;">{{ $tech->name }}</td>
                 <td style=" min-width: 150px; max-width: 100%;">{{ $tenant->url }}</td>
                 <td style=" min-width: 150px; max-width: 100%;">{{ $tenant->email }}</td>
                 <td style=" min-width: 150px; max-width: 100%;">{{ $tenant->company }}</td>
-                <td style=" min-width: 150px; max-width: 100%;">
-                    <span class="badge" style="background-color: {{ $tenant->statusInfo->color }}">{{ $tenant->statusInfo->name }}</span>
-                </td>
-                <td style=" min-width: 150px; max-width: 100%;">{{ $tenant->created_at }}</td>
-                <td style=" min-width: 150px; max-width: 100%;">{{ $tenant->updated_at }}</td>
+                <td style=" min-width: 150px; max-width: 100%;">{{ $tech->created_at }}</td>
+                <td style=" min-width: 150px; max-width: 100%;">{{ $tech->updated_at }}</td>
             </tr>
             @endforeach
         </tbody>
@@ -213,10 +209,10 @@
 <!-- Pagination -->
 <div class="card-footer d-flex justify-content-between align-items-center">
     <div>
-        Showing {{ $tenants->firstItem() }} to {{ $tenants->lastItem() }} of {{ $tenants->total() }} entries
+        Showing {{ $tech->firstItem() }} to {{ $tech->lastItem() }} of {{ $tech->total() }} entries
     </div>
     <nav>
-        {{ $tenants->links() }} <!-- Laravel's pagination links -->
+        {{ $tech->links() }} <!-- Laravel's pagination links -->
     </nav>
 </div>
 
