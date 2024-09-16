@@ -193,7 +193,7 @@
                     <div class="circle-btn">
                         <i class="mdi mdi-eye"></i> <!-- Or use mdi-plus for a plus icon -->
                     </div>
-                </td>              </td>
+                </td> 
                 <td style="text-align: center;">{{ ($tech->currentPage() - 1) * $tech->perPage() + $index + 1 }}</td>
                 <td style=" min-width: 150px; max-width: 100%;">{{ $tech->name }}</td>
                 <td style=" min-width: 150px; max-width: 100%;">{{ $tech->roleCount }}</td>

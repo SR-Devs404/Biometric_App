@@ -11,6 +11,7 @@ use App\Models\User;
 use App\Models\Technology;
 use App\Models\TechnologyRole;
 use App\Models\Tenant;
+use App\Models\Options;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\DB;
 
@@ -41,6 +42,45 @@ class CRMController extends Controller
         $roleList = Role::selectRaw('*, json_length(menu) as menuCount, json_length(submenu) as submenuCount')->paginate(10);
 
         return view('content.crm.technology-list', compact('technologyList','menus'));
+
+    }
+
+    public function optionList(){
+
+        $optionList = Options::paginate(10);
+
+        return view('content.crm.option-list', compact('optionList'));
+
+    }
+
+    public function optionCreation(Request $request){
+        $request->validate([
+            'option_name' => 'required|string',
+        ]);
+    
+        try {
+            // Start the transaction
+            DB::beginTransaction();
+    
+            // Create new tenant entry in the tenants table
+            $menu = Options::create([
+                'name' => $request->option_name,
+            ]);
+    
+            
+            DB::commit();
+    
+            return response()->json(['success' => true, 'message' => 'Option created successfully!'], 200);
+    
+        } catch (\Exception $e) {
+            // Rollback the transaction on error
+            if (DB::transactionLevel() > 0) {
+                DB::rollBack();
+            }
+    
+            return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 400);
+        }
+    
 
     }
 

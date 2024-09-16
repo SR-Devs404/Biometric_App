@@ -58,6 +58,9 @@ Route::post('/tenant-creation', [TenantController::class, 'createTenant'])->name
 Route::get('/menu-list', [CRMController::class, 'menuList'])->name('menu-list');
 Route::post('/menu-creation', [CRMController::class, 'menuCreation'])->name('menu-create');
 Route::get('/tech-list', [CRMController::class, 'technologyList'])->name('tech-list');
+Route::get('/option-list', [CRMController::class, 'optionList'])->name('option-list');
+Route::post('/option-creation', [CRMController::class, 'optionCreation'])->name('option-create');
+
 });
 // layout
 Route::get('/layouts/without-menu', [WithoutMenu::class, 'index'])->name('layouts-without-menu');

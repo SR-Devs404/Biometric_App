@@ -8,4 +8,15 @@ use Illuminate\Database\Eloquent\Model;
 class Role extends Model
 {
     use HasFactory;
+
+    protected $fillable = [
+        'role',
+        'menu',
+        'sub_menu',
+        'created_by',
+        'updated_by',
+        'is_active',
+        'status',
+        'option'
+    ];
 }
