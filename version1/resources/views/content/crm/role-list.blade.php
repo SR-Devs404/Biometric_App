@@ -180,7 +180,7 @@
                 <th style=" min-width: 150px; max-width: 100%; text-align: center;">Total Roles</th>
                 <th style=" min-width: 150px; max-width: 100%; text-align: center;">Total Main Menu</th>
                 <th style=" min-width: 150px; max-width: 100%; text-align: center;">Total Sub Menu</th>
-                <th style=" min-width: 150px; max-width: 100%; text-align: center;">Total Tenants</th>
+                <th style=" min-width: 150px; max-width: 100%; text-align: center;">Option</th>
                 <th style=" min-width: 150px; max-width: 100%; text-align: center;">Created At</th>
                 <th style=" min-width: 150px; max-width: 100%; text-align: center;">Updated At</th>
             </tr>
