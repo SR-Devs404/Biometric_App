@@ -186,22 +186,21 @@
             </tr>
         </thead>
         <tbody>
-            @foreach($technologyList as $index => $tech)
+            @foreach($roleList as $index => $role)
             <!-- Main row -->
-            <tr class="clickable-row" data-id="{{ $tech->id }}">
+            <tr class="clickable-row" data-id="{{ $role->id }}">
                 <td>
                     <div class="circle-btn">
                         <i class="mdi mdi-eye"></i> <!-- Or use mdi-plus for a plus icon -->
                     </div>
                 </td> 
-                <td style="text-align: center;">{{ ($tech->currentPage() - 1) * $tech->perPage() + $index + 1 }}</td>
-                <td style=" min-width: 150px; max-width: 100%;">{{ $tech->name }}</td>
-                <td style=" min-width: 150px; max-width: 100%;">{{ $tech->roleCount }}</td>
-                <td style=" min-width: 150px; max-width: 100%;">{{ $tech->menuCount }}</td>
-                <td style=" min-width: 150px; max-width: 100%;">{{ $tech->submenuCount }}</td>
-                <td style=" min-width: 150px; max-width: 100%;">{{ $tech->tenantCount }}</td>
-                <td style=" min-width: 150px; max-width: 100%;">{{ $tech->created_at }}</td>
-                <td style=" min-width: 150px; max-width: 100%;">{{ $tech->updated_at }}</td>
+                <td style="text-align: center;">{{ ($roleList->currentPage() - 1) * $roleList->perPage() + $index + 1 }}</td>
+                <td style=" min-width: 150px; max-width: 100%;">{{ $role->role }}</td>
+                <td style=" min-width: 150px; max-width: 100%;">{{ $role->menuCount }}</td>
+                <td style=" min-width: 150px; max-width: 100%;">{{ $role->submenuCount }}</td>
+                <td style=" min-width: 150px; max-width: 100%;">{{ $role->optionInfo->name }}</td>
+                <td style=" min-width: 150px; max-width: 100%;">{{ $role->created_at }}</td>
+                <td style=" min-width: 150px; max-width: 100%;">{{ $role->updated_at }}</td>
             </tr>
             @endforeach
         </tbody>
@@ -211,10 +210,10 @@
 <!-- Pagination -->
 <div class="card-footer d-flex justify-content-between align-items-center">
     <div>
-        Showing {{ $technologyList->firstItem() }} to {{ $technologyList->lastItem() }} of {{ $technologyList->total() }} entries
+        Showing {{ $roleList->firstItem() }} to {{ $roleList->lastItem() }} of {{ $roleList->total() }} entries
     </div>
     <nav>
-        {{ $technologyList->links() }} <!-- Laravel's pagination links -->
+        {{ $roleList->links() }} <!-- Laravel's pagination links -->
     </nav>
 </div>
 

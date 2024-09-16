@@ -39,9 +39,11 @@ class CRMController extends Controller
 
     public function roleList(){
 
-        $roleList = Role::selectRaw('*, json_length(menu) as menuCount, json_length(submenu) as submenuCount')->paginate(10);
+        $roleList = Role::with('optionInfo')->selectRaw('*, json_length(menu) as menuCount, json_length(submenu) as submenuCount')->paginate(10);
 
-        return view('content.crm.technology-list', compact('technologyList','menus'));
+        $options = Options::all();
+
+        return view('content.crm.role-list', compact('technologyList','options'));
 
     }
 

@@ -163,7 +163,7 @@
         <input type="search" class="form-control" placeholder="Search User">
       </div>
       <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#tenantRegistrationModal">
-        Create New Technology
+        Create New Role
       </button>
     
     </div>
@@ -176,11 +176,10 @@
             <tr>
                 <th style="width: 4px"></th>                
                 <th style="width: 18px; text-align: center;">S.NO</th>
-                <th style=" min-width: 150px; max-width: 100%; text-align: center;">Techology</th>
-                <th style=" min-width: 150px; max-width: 100%; text-align: center;">Total Roles</th>
+                <th style=" min-width: 150px; max-width: 100%; text-align: center;">Role</th>
                 <th style=" min-width: 150px; max-width: 100%; text-align: center;">Total Main Menu</th>
                 <th style=" min-width: 150px; max-width: 100%; text-align: center;">Total Sub Menu</th>
-                <th style=" min-width: 150px; max-width: 100%; text-align: center;">Total Tenants</th>
+                <th style=" min-width: 150px; max-width: 100%; text-align: center;">Option</th>
                 <th style=" min-width: 150px; max-width: 100%; text-align: center;">Created At</th>
                 <th style=" min-width: 150px; max-width: 100%; text-align: center;">Updated At</th>
             </tr>

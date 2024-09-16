@@ -19,4 +19,9 @@ class Role extends Model
         'status',
         'option'
     ];
+
+    public function optionInfo()
+{
+    return $this->belongsTo(Status::class, 'option', 'id');
+}
 }
