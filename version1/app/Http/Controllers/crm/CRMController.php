@@ -19,7 +19,10 @@ class CRMController extends Controller
 
     public function technologyList(){
 
-        $technologyList = Technology::all();
+        $technologyList = Technology::paginate(10);
+
+        return view('content.crm.technology-list', compact('technologyList'));
+
 
     }
 
