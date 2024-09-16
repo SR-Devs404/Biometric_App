@@ -60,6 +60,8 @@ Route::post('/menu-creation', [CRMController::class, 'menuCreation'])->name('men
 Route::get('/tech-list', [CRMController::class, 'technologyList'])->name('tech-list');
 Route::get('/option-list', [CRMController::class, 'optionList'])->name('option-list');
 Route::post('/option-creation', [CRMController::class, 'optionCreation'])->name('option-create');
+Route::get('/role-list', [CRMController::class, 'roleList'])->name('role-list');
+
 
 });
 // layout
