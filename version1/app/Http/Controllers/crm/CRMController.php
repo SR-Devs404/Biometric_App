@@ -39,12 +39,47 @@ class CRMController extends Controller
 
     public function roleList(){
 
-        $roleList = Role::with('optionInfo')->selectRaw('*, json_length(menu) as menuCount, json_length(submenu) as submenuCount')->paginate(10);
+        $roleList = Role::with('optionInfo')->selectRaw('*, json_length(menu) as menuCount, json_length(sub_menu) as submenuCount')->paginate(10);
 
         $options = Options::all();
 
         return view('content.crm.role-list', compact('roleList','options'));
 
+    }
+
+    public function roleCreation(Request $request){
+
+        Log::channel('custom_channel')->info('Request:', ['structure' => $request]);
+
+        $request->validate([
+            'role' => 'required|string',
+            'option'=> 'required|string'
+        ]);
+    
+        try {
+            // Start the transaction
+            DB::beginTransaction();
+    
+            // Create new tenant entry in the tenants table
+            $menu = Role::create([
+                'role' => $request->role,
+                'option' => $request->option
+            ]);
+    
+            
+            DB::commit();
+    
+            return response()->json(['success' => true, 'message' => 'Role created successfully!'], 200);
+    
+        } catch (\Exception $e) {
+            // Rollback the transaction on error
+            if (DB::transactionLevel() > 0) {
+                DB::rollBack();
+            }
+    
+            return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 400);
+        }
+    
     }
 
     public function optionList(){
@@ -92,7 +127,6 @@ class CRMController extends Controller
 
         $menuHeaders = Menu::select('menuHeader')->where('is_active', 1)->distinct()->get();
 
-        Log::channel('custom_channel')->info('Menu Data:', ['structure' => $menuHeaders]);
 
         return view('content.crm.menu-list', compact('menus','menuHeaders'));
 

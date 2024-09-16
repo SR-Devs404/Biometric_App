@@ -61,8 +61,7 @@ Route::get('/tech-list', [CRMController::class, 'technologyList'])->name('tech-l
 Route::get('/option-list', [CRMController::class, 'optionList'])->name('option-list');
 Route::post('/option-creation', [CRMController::class, 'optionCreation'])->name('option-create');
 Route::get('/role-list', [CRMController::class, 'roleList'])->name('role-list');
-
-
+Route::post('/role-creation', [CRMController::class, 'roleCreation'])->name('role-create');
 });
 // layout
 Route::get('/layouts/without-menu', [WithoutMenu::class, 'index'])->name('layouts-without-menu');

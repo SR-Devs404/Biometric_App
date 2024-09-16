@@ -236,9 +236,9 @@
           </div>
           <!-- Other fields -->
           <div class="input-group input-group-merge mb-4">
-          <select id="option" class="form-select text-capitalize">
+          <select id="option" name="option" class="form-select text-capitalize">
                @foreach($options as $option)
-                <option value="{{ $option->id }}">{{ $option->name }}</option>
+               <option value="{{ $option->id }}">{{ $option->name }}</option>
                @endforeach
            </select>
           </div>
@@ -277,7 +277,7 @@ $(document).ready(function () {
         const formData = $(this).serialize();
 
         $.ajax({
-            url: '{{ route('tenant-create') }}',
+            url: '{{ route('role-create') }}',
             type: 'POST',
             data: formData,
             success: function (response) {
@@ -286,7 +286,7 @@ $(document).ready(function () {
 
                   showAlert(response.message, 'alert-success', 'mdi mdi-check-circle-outline');
           setTimeout(() => {
-            window.location.href = '{{ route('tenant-list') }}';
+            window.location.href = '{{ route('role-list') }}';
           }, 3000);
         } else {
           $('#tenantRegistrationModal').modal('hide');
