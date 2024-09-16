@@ -14,4 +14,15 @@ class Technology extends Model
         'menu',
         'sub_menu'
     ];
+
+    public function techRoles()
+{
+    return $this->hasMany(TechnologyRole::class, 'tech_id', 'id');
+}
+
+public function tenants()
+{
+    return $this->hasMany(Tenant::class, 'tech_id', 'id');
+}
+
 }

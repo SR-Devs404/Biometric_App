@@ -178,8 +178,9 @@
                 <th style="width: 18px; text-align: center;">S.NO</th>
                 <th style=" min-width: 150px; max-width: 100%; text-align: center;">Techology</th>
                 <th style=" min-width: 150px; max-width: 100%; text-align: center;">Total Roles</th>
-                <th style=" min-width: 150px; max-width: 100%; text-align: center;">Total Menu</th>
-                <th style=" min-width: 150px; max-width: 100%; text-align: center;">Total Users</th>
+                <th style=" min-width: 150px; max-width: 100%; text-align: center;">Total Main Menu</th>
+                <th style=" min-width: 150px; max-width: 100%; text-align: center;">Total Sub Menu</th>
+                <th style=" min-width: 150px; max-width: 100%; text-align: center;">Total Tenants</th>
                 <th style=" min-width: 150px; max-width: 100%; text-align: center;">Created At</th>
                 <th style=" min-width: 150px; max-width: 100%; text-align: center;">Updated At</th>
             </tr>
@@ -195,9 +196,10 @@
                 </td>              </td>
                 <td style="text-align: center;">{{ ($tech->currentPage() - 1) * $tech->perPage() + $index + 1 }}</td>
                 <td style=" min-width: 150px; max-width: 100%;">{{ $tech->name }}</td>
-                <td style=" min-width: 150px; max-width: 100%;">{{ $tenant->url }}</td>
-                <td style=" min-width: 150px; max-width: 100%;">{{ $tenant->email }}</td>
-                <td style=" min-width: 150px; max-width: 100%;">{{ $tenant->company }}</td>
+                <td style=" min-width: 150px; max-width: 100%;">{{ $tech->roleCount }}</td>
+                <td style=" min-width: 150px; max-width: 100%;">{{ $tech->menuCount }}</td>
+                <td style=" min-width: 150px; max-width: 100%;">{{ $tech->submenuCount }}</td>
+                <td style=" min-width: 150px; max-width: 100%;">{{ $tech->tenantCount }}</td>
                 <td style=" min-width: 150px; max-width: 100%;">{{ $tech->created_at }}</td>
                 <td style=" min-width: 150px; max-width: 100%;">{{ $tech->updated_at }}</td>
             </tr>
@@ -209,10 +211,10 @@
 <!-- Pagination -->
 <div class="card-footer d-flex justify-content-between align-items-center">
     <div>
-        Showing {{ $tech->firstItem() }} to {{ $tech->lastItem() }} of {{ $tech->total() }} entries
+        Showing {{ $technologyList->firstItem() }} to {{ $technologyList->lastItem() }} of {{ $technologyList->total() }} entries
     </div>
     <nav>
-        {{ $tech->links() }} <!-- Laravel's pagination links -->
+        {{ $technologyList->links() }} <!-- Laravel's pagination links -->
     </nav>
 </div>
 

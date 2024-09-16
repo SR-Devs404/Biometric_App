@@ -19,8 +19,16 @@ class CRMController extends Controller
 
     public function technologyList(){
 
-        $technologyList = Technology::paginate(10);
-
+        $technologyList = Technology::withCount([
+            'techRoles as roleCount' => function ($query) {
+                $query->selectRaw('count(*)');
+            },
+            'tenants as tenantCount' => function ($query) {
+                $query->selectRaw('count(*)');
+            }
+        ])
+        ->selectRaw('*, json_length(menu) as menuCount, json_length(submenu) as submenuCount')
+        ->paginate(10);
         $menus = Menu::all();
 
         return view('content.crm.technology-list', compact('technologyList','menus'));
