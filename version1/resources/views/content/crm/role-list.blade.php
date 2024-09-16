@@ -232,46 +232,16 @@
           <!-- Form fields here -->
           <div class="input-group input-group-merge mb-4">
             <span id="input-group-text" class="input-group-text"><i class="mdi mdi-account-outline"></i></span>
-            <input type="text" class="form-control" id="tenant_name" name="tenant_name" placeholder="Full Name" aria-label="Full Name" required />
+            <input type="text" class="form-control" id="role" name="role" placeholder="Role" aria-label="Role" required />
           </div>
           <!-- Other fields -->
           <div class="input-group input-group-merge mb-4">
-            <span id="input-group-text" class="input-group-text"><i class="mdi mdi-office-building-outline"></i></span>
-            <input type="text" id="company" name="company" class="form-control" placeholder="Company" aria-label="Company" required />
+          <select id="option" class="form-select text-capitalize">
+               @foreach($options as $option)
+                <option value="{{ $option->id }}">{{ $option->name }}</option>
+               @endforeach
+           </select>
           </div>
-          <div class="mb-4">
-            <div class="input-group input-group-merge">
-              <span class="input-group-text"><i class="mdi mdi-email-outline"></i></span>
-              <input type="email" id="email" name="email" class="form-control" placeholder="Email" aria-label="Email" required />
-              <span id="basic-icon-default-email2" class="input-group-text">@example.com</span>
-            </div>
-            <div class="form-text"> You can use letters, numbers & periods </div>
-          </div>
-          <div class="input-group input-group-merge mb-4">
-            <span id="input-group-text" class="input-group-text"><i class="mdi mdi-phone"></i></span>
-            <input type="text" id="phone" name="phone" class="form-control phone-mask" placeholder="Phone No" aria-label="Phone No" required />
-          </div>
-          <div class="input-group input-group-merge mb-4">
-            <span id="input-group-text" class="input-group-text"><i class="mdi mdi-link"></i></span>
-            <input type="text" id="tenant_url" name="tenant_url" class="form-control" placeholder="Tenant Url" aria-label="Tenant Url" required />
-          </div>
-          <div class="input-group input-group-merge mb-4">
-            <span id="input-group-text" class="input-group-text"><i class="mdi mdi-database"></i></span>
-            <input type="text" id="database_name" name="database_name" class="form-control" placeholder="Database Name" aria-label="Database Name" required />
-          </div>
-          <div class="input-group input-group-merge mb-4">
-            <span id="input-group-text" class="input-group-text"><i class="mdi mdi-server"></i></span>
-            <input type="text" id="database_host" name="database_host" class="form-control" placeholder="Database Host" aria-label="Database Host" required />
-          </div>
-          <div class="input-group input-group-merge mb-4">
-            <span id="input-group-text" class="input-group-text"><i class="mdi mdi-account"></i></span>
-            <input type="text" id="database_username" name="database_username" class="form-control" placeholder="Database Username" aria-label="Database Username" required />
-          </div>
-          <div class="input-group input-group-merge mb-4">
-            <span id="input-group-text" class="input-group-text"><i class="mdi mdi-lock"></i></span>
-            <input type="password" id="database_password" name="database_password" class="form-control" placeholder="Database Password" aria-label="Database Password" required />
-          </div>
-
         </form>
       </div>
       <div class="modal-footer">
