@@ -73,7 +73,7 @@ class CRMController extends Controller
                 'url' => $request->url,
                 'menuHeader' => $request->menuHeader,
                 'slug' => $request->slug,
-                'icon' => "menu-icon tf-icons".$request->icon,
+                'icon' => "menu-icon tf-icons mdi ".$request->icon,
                 'is_active' => 1
             ]);
     
