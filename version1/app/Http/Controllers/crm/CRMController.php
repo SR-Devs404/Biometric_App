@@ -21,7 +21,9 @@ class CRMController extends Controller
 
         $technologyList = Technology::paginate(10);
 
-        return view('content.crm.technology-list', compact('technologyList'));
+        $menus = Menu::all();
+
+        return view('content.crm.technology-list', compact('technologyList','menus'));
 
 
     }
