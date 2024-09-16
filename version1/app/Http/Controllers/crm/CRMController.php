@@ -43,7 +43,7 @@ class CRMController extends Controller
 
         $options = Options::all();
 
-        return view('content.crm.role-list', compact('technologyList','options'));
+        return view('content.crm.role-list', compact('roleList','options'));
 
     }
 
