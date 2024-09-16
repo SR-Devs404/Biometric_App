@@ -193,8 +193,8 @@
                     <div class="circle-btn">
                         <i class="mdi mdi-eye"></i> <!-- Or use mdi-plus for a plus icon -->
                     </div>
-                </td>              </td>
-                <td style="text-align: center;">{{ ($tech->currentPage() - 1) * $tech->perPage() + $index + 1 }}</td>
+                </td> 
+                <td style="text-align: center;">{{ ($technologyList->currentPage() - 1) * $technologyList->perPage() + $index + 1 }}</td>
                 <td style=" min-width: 150px; max-width: 100%;">{{ $tech->name }}</td>
                 <td style=" min-width: 150px; max-width: 100%;">{{ $tech->roleCount }}</td>
                 <td style=" min-width: 150px; max-width: 100%;">{{ $tech->menuCount }}</td>
@@ -233,46 +233,43 @@
           @csrf
           <!-- Form fields here -->
           <div class="input-group input-group-merge mb-4">
-            <span id="input-group-text" class="input-group-text"><i class="mdi mdi-account-outline"></i></span>
-            <input type="text" class="form-control" id="tenant_name" name="tenant_name" placeholder="Full Name" aria-label="Full Name" required />
+            <span id="input-group-text" class="input-group-text"><i class="mdi mdi-cloud-outline"></i></span>
+            <input type="text" class="form-control" id="name" name="name" placeholder="Technology Name" aria-label="Technology Name" required />
           </div>
           <!-- Other fields -->
           <div class="input-group input-group-merge mb-4">
-            <span id="input-group-text" class="input-group-text"><i class="mdi mdi-office-building-outline"></i></span>
-            <input type="text" id="company" name="company" class="form-control" placeholder="Company" aria-label="Company" required />
-          </div>
-          <div class="mb-4">
-            <div class="input-group input-group-merge">
-              <span class="input-group-text"><i class="mdi mdi-email-outline"></i></span>
-              <input type="email" id="email" name="email" class="form-control" placeholder="Email" aria-label="Email" required />
-              <span id="basic-icon-default-email2" class="input-group-text">@example.com</span>
-            </div>
-            <div class="form-text"> You can use letters, numbers & periods </div>
-          </div>
-          <div class="input-group input-group-merge mb-4">
-            <span id="input-group-text" class="input-group-text"><i class="mdi mdi-phone"></i></span>
-            <input type="text" id="phone" name="phone" class="form-control phone-mask" placeholder="Phone No" aria-label="Phone No" required />
-          </div>
-          <div class="input-group input-group-merge mb-4">
-            <span id="input-group-text" class="input-group-text"><i class="mdi mdi-link"></i></span>
-            <input type="text" id="tenant_url" name="tenant_url" class="form-control" placeholder="Tenant Url" aria-label="Tenant Url" required />
-          </div>
-          <div class="input-group input-group-merge mb-4">
-            <span id="input-group-text" class="input-group-text"><i class="mdi mdi-database"></i></span>
-            <input type="text" id="database_name" name="database_name" class="form-control" placeholder="Database Name" aria-label="Database Name" required />
-          </div>
-          <div class="input-group input-group-merge mb-4">
-            <span id="input-group-text" class="input-group-text"><i class="mdi mdi-server"></i></span>
-            <input type="text" id="database_host" name="database_host" class="form-control" placeholder="Database Host" aria-label="Database Host" required />
-          </div>
-          <div class="input-group input-group-merge mb-4">
-            <span id="input-group-text" class="input-group-text"><i class="mdi mdi-account"></i></span>
-            <input type="text" id="database_username" name="database_username" class="form-control" placeholder="Database Username" aria-label="Database Username" required />
-          </div>
-          <div class="input-group input-group-merge mb-4">
-            <span id="input-group-text" class="input-group-text"><i class="mdi mdi-lock"></i></span>
-            <input type="password" id="database_password" name="database_password" class="form-control" placeholder="Database Password" aria-label="Database Password" required />
-          </div>
+  <div class="custom-multi-select">
+    <select id="ms1" multiple style="display: none;">
+      <option value="0">Angular</option>
+      <option value="1">Bootstrap</option>
+      <option value="2">React.js</option>
+      <option value="3">Vue.js</option>
+      <optgroup label="backend">
+        <option value="4">Django</option>
+        <option value="5">Laravel</option>
+        <option value="6">Node.js</option>
+      </optgroup>
+    </select>
+    <div class="form-multi-select" aria-expanded="false">
+      <div class="form-multi-select-input-group">
+        <div class="form-multi-select-selection form-multi-select-selection-tags">
+          <input class="form-multi-select-search" placeholder="Search...">
+        </div>
+        <div class="form-multi-select-buttons">
+          <button type="button" class="form-multi-select-cleaner" style="display: none;">x</button>
+          <button type="button" class="form-multi-select-indicator"></button>
+        </div>
+      </div>
+      <div class="form-multi-select-dropdown">
+        <button type="button" class="form-multi-select-select-all">Select all options</button>
+        <div class="form-multi-select-options">
+          <!-- Options will be populated here dynamically -->
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
 
         </form>
       </div>
@@ -373,5 +370,112 @@ document.addEventListener('DOMContentLoaded', function() {
 });
 </script>
   
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  const multiSelect = document.querySelector('.form-multi-select');
+  const selectElement = document.getElementById('ms1');
+  const dropdown = multiSelect.querySelector('.form-multi-select-dropdown');
+  const searchInput = multiSelect.querySelector('.form-multi-select-search');
+  const selectAllButton = multiSelect.querySelector('.form-multi-select-select-all');
+  const clearAllButton = multiSelect.querySelector('.form-multi-select-cleaner');
+
+  // Toggle dropdown visibility
+  multiSelect.addEventListener('click', function() {
+    dropdown.classList.toggle('show');
+  });
+
+  // Populate options dynamically
+  function populateOptions() {
+    const optionsContainer = dropdown.querySelector('.form-multi-select-options');
+    optionsContainer.innerHTML = '';
+
+    Array.from(selectElement.options).forEach(option => {
+      if (option.tagName === 'OPTGROUP') {
+        const optgroupElement = document.createElement('div');
+        optgroupElement.classList.add('form-multi-select-optgroup');
+        const labelElement = document.createElement('div');
+        labelElement.classList.add('form-multi-select-optgroup-label');
+        labelElement.textContent = option.label;
+        optgroupElement.appendChild(labelElement);
+        optionsContainer.appendChild(optgroupElement);
+      } else {
+        const optionElement = document.createElement('div');
+        optionElement.classList.add('form-multi-select-option');
+        optionElement.textContent = option.text;
+        optionElement.dataset.value = option.value;
+
+        if (option.selected) {
+          optionElement.classList.add('selected');
+        }
+
+        optionElement.addEventListener('click', function() {
+          optionElement.classList.toggle('selected');
+          option.selected = !option.selected;
+          updateSelectedTags();
+          populateOptions();
+        });
+
+        optionsContainer.appendChild(optionElement);
+      }
+    });
+
+    // Show or hide the "Clear all" button based on selection
+    clearAllButton.style.display = selectElement.selectedOptions.length > 0 ? 'block' : 'none';
+
+    // Display the placeholder if no options are selected
+    const selectedTagsContainer = multiSelect.querySelector('.form-multi-select-selection');
+    searchInput.style.display = selectedTagsContainer.childElementCount === 0 ? 'block' : 'none';
+  }
+
+  // Update selected tags
+  function updateSelectedTags() {
+    const selectedTagsContainer = multiSelect.querySelector('.form-multi-select-selection');
+    selectedTagsContainer.innerHTML = '';
+
+    Array.from(selectElement.selectedOptions).forEach(option => {
+      const tagElement = document.createElement('div');
+      tagElement.classList.add('form-multi-select-tag');
+      tagElement.textContent = option.text;
+
+      const removeButton = document.createElement('button');
+      removeButton.textContent = '×';
+      removeButton.addEventListener('click', function() {
+        option.selected = false;
+        tagElement.remove();
+        populateOptions();
+      });
+
+      tagElement.appendChild(removeButton);
+      selectedTagsContainer.appendChild(tagElement);
+    });
+
+    // Update the placeholder visibility
+    searchInput.style.display = selectedTagsContainer.childElementCount === 0 ? 'block' : 'none';
+  }
+
+  // Select all options
+  selectAllButton.addEventListener('click', function(event) {
+    event.stopPropagation(); // Prevent closing dropdown
+    Array.from(selectElement.options).forEach(option => {
+      option.selected = true;
+    });
+    updateSelectedTags();
+    populateOptions();
+  });
+
+  // Clear all options
+  clearAllButton.addEventListener('click', function() {
+    Array.from(selectElement.options).forEach(option => {
+      option.selected = false;
+    });
+    updateSelectedTags();
+    populateOptions();
+  });
+
+  // Initialize
+  populateOptions();
+});
+
+</script>
 @endsection
 

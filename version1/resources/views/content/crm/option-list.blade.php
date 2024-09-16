@@ -3,6 +3,7 @@
 @section('content')
 <link rel="stylesheet" href="{{ asset('assets/css/table.css') }}">
 <link rel="stylesheet" href="{{ asset('assets/css/alert.css') }}">
+
 <style>
   /* Ensure the content is scrollable horizontally */
   #scrollable-container {
