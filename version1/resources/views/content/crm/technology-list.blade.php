@@ -382,7 +382,29 @@ document.addEventListener('DOMContentLoaded', function () {
   const selectedTagsContainer = multiSelect.querySelector('.form-multi-select-selection');
   let placeholder = multiSelect.querySelector('.form-multi-select-placeholder');
 
-  const colors = ['#FFB6C1', '#FFD700', '#BC8F8F', '#87CEEB', '#90EE90']; // Random colors
+  const colors = [
+  '#FF6347', // Tomato
+  '#FF4500', // OrangeRed
+  '#FF1493', // DeepPink
+  '#1E90FF', // DodgerBlue
+  '#32CD32', // LimeGreen
+  '#FFD700', // Gold
+  '#FF69B4', // HotPink
+  '#8A2BE2', // BlueViolet
+  '#6A5ACD', // SlateBlue
+  '#20B2AA', // LightSeaGreen
+  '#FF8C00', // DarkOrange
+  '#D2691E', // Chocolate
+  '#FF4500', // OrangeRed
+  '#9932CC', // DarkOrchid
+  '#00BFFF', // DeepSkyBlue
+  '#2E8B57', // SeaGreen
+  '#FF1493', // DeepPink
+  '#FF6347', // Tomato
+  '#8B0000', // DarkRed
+  '#4682B4', // SteelBlue
+  '#8B4513'  // SaddleBrown
+];
 
   if (!placeholder) {
     placeholder = document.createElement('span');
@@ -446,7 +468,10 @@ document.addEventListener('DOMContentLoaded', function () {
     selectedTagsContainer.innerHTML = ''; 
 
     if (selectElement.selectedOptions.length === 0) {
-      placeholder.style.display = 'inline-block';
+      placeholder = document.createElement('span');
+    placeholder.classList.add('form-multi-select-placeholder');
+    placeholder.textContent = 'Select...';
+    selectedTagsContainer.appendChild(placeholder);
     } else {
       placeholder.style.display = 'none';
     }
