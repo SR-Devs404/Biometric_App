@@ -40,6 +40,10 @@ class CRMController extends Controller
 
     }
 
+    public function techCreation(Request $request){
+
+    }
+
     public function roleList(){
 
         $roleList = Role::with('optionInfo')->selectRaw('*, json_length(menu) as menuCount, json_length(sub_menu) as submenuCount')->paginate(10);
