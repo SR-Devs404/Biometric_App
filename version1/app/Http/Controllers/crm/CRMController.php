@@ -30,9 +30,12 @@ class CRMController extends Controller
         ])
         ->selectRaw('*, json_length(menu) as menuCount, json_length(submenu) as submenuCount')
         ->paginate(10);
-        $menus = Menu::all();
 
-        return view('content.crm.technology-list', compact('technologyList','menus'));
+        $menus = Menu::whereNull('parent_id')->get();
+
+        $roles = Role::all();
+
+        return view('content.crm.technology-list', compact('technologyList','menus','roles'));
 
 
     }
