@@ -238,38 +238,39 @@
           </div>
           <!-- Other fields -->
           <div class="input-group input-group-merge mb-4">
-  <div class="custom-multi-select">
-    <select id="ms1" multiple style="display: none;">
-      <option value="0">Angular</option>
-      <option value="1">Bootstrap</option>
-      <option value="2">React.js</option>
-      <option value="3">Vue.js</option>
-      <optgroup label="backend">
-        <option value="4">Django</option>
-        <option value="5">Laravel</option>
-        <option value="6">Node.js</option>
-      </optgroup>
-    </select>
-    <div class="form-multi-select" aria-expanded="false">
-      <div class="form-multi-select-input-group">
-        <div class="form-multi-select-selection form-multi-select-selection-tags">
-          <input class="form-multi-select-search" placeholder="Search...">
-        </div>
-        <div class="form-multi-select-buttons">
-          <button type="button" class="form-multi-select-cleaner" style="display: none;">x</button>
-          <button type="button" class="form-multi-select-indicator"></button>
-        </div>
+          <div class="custom-multi-select">
+  <select id="ms1" multiple style="display: none;">
+    <option value="0">Angular</option>
+    <option value="1">Bootstrap</option>
+    <option value="2">React.js</option>
+    <option value="3">Vue.js</option>
+    <optgroup label="backend">
+      <option value="4">Django</option>
+      <option value="5">Laravel</option>
+      <option value="6">Node.js</option>
+    </optgroup>
+  </select>
+  <div class="form-multi-select" aria-expanded="false">
+    <div class="form-multi-select-input-group">
+      <div class="form-multi-select-selection form-multi-select-selection-tags">
+        <span class="form-multi-select-placeholder">Select...</span> <!-- Placeholder here -->
       </div>
-      <div class="form-multi-select-dropdown">
-        <button type="button" class="form-multi-select-select-all">Select all options</button>
-        <div class="form-multi-select-options">
-          <!-- Options will be populated here dynamically -->
-        </div>
+      <div class="form-multi-select-buttons">
+        <button type="button" class="form-multi-select-cleaner" style="display: none;">x</button>
+        <button type="button" class="form-multi-select-indicator"></button>
+      </div>
+    </div>
+    <div class="form-multi-select-dropdown">
+  
+      <input class="form-multi-select-search" placeholder="Search..." style="border: none; outline: none; width: 100%;">
+      <button type="button" class="form-multi-select-select-all">Select all options</button>
+      <div class="form-multi-select-options">
       </div>
     </div>
   </div>
 </div>
 
+</div>
 
         </form>
       </div>
@@ -371,34 +372,53 @@ document.addEventListener('DOMContentLoaded', function() {
 </script>
   
 <script>
-document.addEventListener('DOMContentLoaded', function() {
+document.addEventListener('DOMContentLoaded', function () {
   const multiSelect = document.querySelector('.form-multi-select');
   const selectElement = document.getElementById('ms1');
   const dropdown = multiSelect.querySelector('.form-multi-select-dropdown');
-  const searchInput = multiSelect.querySelector('.form-multi-select-search');
-  const selectAllButton = multiSelect.querySelector('.form-multi-select-select-all');
+  const searchInput = dropdown.querySelector('.form-multi-select-search');
+  const selectAllButton = dropdown.querySelector('.form-multi-select-select-all');
   const clearAllButton = multiSelect.querySelector('.form-multi-select-cleaner');
+  const selectedTagsContainer = multiSelect.querySelector('.form-multi-select-selection');
+  let placeholder = multiSelect.querySelector('.form-multi-select-placeholder');
 
-  // Toggle dropdown visibility
-  multiSelect.addEventListener('click', function() {
+  const colors = ['#FFB6C1', '#FFD700', '#BC8F8F', '#87CEEB', '#90EE90']; // Random colors
+
+  if (!placeholder) {
+    placeholder = document.createElement('span');
+    placeholder.classList.add('form-multi-select-placeholder');
+    placeholder.textContent = 'Select';
+    selectedTagsContainer.appendChild(placeholder);
+  }
+
+  multiSelect.addEventListener('click', function (e) {
+    e.stopPropagation();
     dropdown.classList.toggle('show');
+    searchInput.focus(); // Focus the search input when opening the dropdown
   });
 
-  // Populate options dynamically
-  function populateOptions() {
+  dropdown.addEventListener('click', function (e) {
+    e.stopPropagation();
+  });
+
+  searchInput.addEventListener('click', function (e) {
+    e.stopPropagation();
+  });
+
+  const modal = document.getElementById('tenantRegistrationModal');
+  $(modal).on('hidden.bs.modal', function () {
+    dropdown.classList.remove('show');
+    searchInput.value = '';
+    populateOptions('');
+    updateSelectedTags(); // Ensure the placeholder is updated
+  });
+
+  function populateOptions(filter = '') {
     const optionsContainer = dropdown.querySelector('.form-multi-select-options');
     optionsContainer.innerHTML = '';
 
     Array.from(selectElement.options).forEach(option => {
-      if (option.tagName === 'OPTGROUP') {
-        const optgroupElement = document.createElement('div');
-        optgroupElement.classList.add('form-multi-select-optgroup');
-        const labelElement = document.createElement('div');
-        labelElement.classList.add('form-multi-select-optgroup-label');
-        labelElement.textContent = option.label;
-        optgroupElement.appendChild(labelElement);
-        optionsContainer.appendChild(optgroupElement);
-      } else {
+      if (option.text.toLowerCase().includes(filter.toLowerCase()) && !option.selected) {
         const optionElement = document.createElement('div');
         optionElement.classList.add('form-multi-select-option');
         optionElement.textContent = option.text;
@@ -408,74 +428,83 @@ document.addEventListener('DOMContentLoaded', function() {
           optionElement.classList.add('selected');
         }
 
-        optionElement.addEventListener('click', function() {
+        optionElement.addEventListener('click', function () {
           optionElement.classList.toggle('selected');
           option.selected = !option.selected;
           updateSelectedTags();
-          populateOptions();
+          populateOptions(filter);
         });
 
         optionsContainer.appendChild(optionElement);
       }
     });
 
-    // Show or hide the "Clear all" button based on selection
     clearAllButton.style.display = selectElement.selectedOptions.length > 0 ? 'block' : 'none';
-
-    // Display the placeholder if no options are selected
-    const selectedTagsContainer = multiSelect.querySelector('.form-multi-select-selection');
-    searchInput.style.display = selectedTagsContainer.childElementCount === 0 ? 'block' : 'none';
   }
 
-  // Update selected tags
   function updateSelectedTags() {
-    const selectedTagsContainer = multiSelect.querySelector('.form-multi-select-selection');
-    selectedTagsContainer.innerHTML = '';
+    selectedTagsContainer.innerHTML = ''; 
 
-    Array.from(selectElement.selectedOptions).forEach(option => {
+    if (selectElement.selectedOptions.length === 0) {
+      placeholder.style.display = 'inline-block';
+    } else {
+      placeholder.style.display = 'none';
+    }
+
+    Array.from(selectElement.selectedOptions).forEach((option, index) => {
       const tagElement = document.createElement('div');
       tagElement.classList.add('form-multi-select-tag');
       tagElement.textContent = option.text;
 
+      // Assign random background color
+      const colorIndex = index % colors.length;
+      tagElement.style.backgroundColor = colors[colorIndex];
+      tagElement.style.color = '#fff';
+
       const removeButton = document.createElement('button');
       removeButton.textContent = '×';
-      removeButton.addEventListener('click', function() {
+      removeButton.addEventListener('click', function () {
         option.selected = false;
         tagElement.remove();
-        populateOptions();
+        updateSelectedTags(); // Update the tags and placeholder
+        populateOptions(searchInput.value);
       });
 
       tagElement.appendChild(removeButton);
       selectedTagsContainer.appendChild(tagElement);
     });
 
-    // Update the placeholder visibility
-    searchInput.style.display = selectedTagsContainer.childElementCount === 0 ? 'block' : 'none';
+    updateSearchDisplay();
   }
 
-  // Select all options
-  selectAllButton.addEventListener('click', function(event) {
-    event.stopPropagation(); // Prevent closing dropdown
+  function updateSearchDisplay() {
+    const hasSelectedOptions = selectElement.selectedOptions.length > 0;
+    multiSelect.style.height = hasSelectedOptions ? 'auto' : '40px';
+  }
+
+  selectAllButton.addEventListener('click', function (event) {
+    event.stopPropagation();
     Array.from(selectElement.options).forEach(option => {
       option.selected = true;
     });
     updateSelectedTags();
-    populateOptions();
+    populateOptions(searchInput.value);
   });
 
-  // Clear all options
-  clearAllButton.addEventListener('click', function() {
+  clearAllButton.addEventListener('click', function () {
     Array.from(selectElement.options).forEach(option => {
       option.selected = false;
     });
     updateSelectedTags();
-    populateOptions();
+    populateOptions(searchInput.value);
   });
 
-  // Initialize
-  populateOptions();
-});
+  searchInput.addEventListener('input', function () {
+    populateOptions(searchInput.value);
+  });
 
+  populateOptions(searchInput.value);
+});
 </script>
 @endsection
 
