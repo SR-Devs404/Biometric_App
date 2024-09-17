@@ -19,4 +19,9 @@ class TechnologyRole extends Model
         'is_active'
     ];
 
+    public function techRoles()
+{
+    return $this->hasMany(TechnologyRole::class, 'tech_id', 'id');
+}
+
 }

@@ -240,7 +240,7 @@
           <div class="input-group input-group-merge mb-4">
   <label for="ms1-roles" class="form-label">Select Roles</label>
   <div class="custom-multi-select">
-    <select id="ms1-roles" name="roles" multiple style="display: none;">
+    <select id="ms1-roles" name="roles[]" multiple style="display: none;">
       @foreach($roles as $role)
         <option value="{{ $role->role }}">{{ $role->role }}</option>
       @endforeach
@@ -268,9 +268,37 @@
 <div class="input-group input-group-merge mb-4">
   <label for="ms1-menus" class="form-label">Select Menus</label>
   <div class="custom-multi-select">
-    <select id="ms1-menus" name="menus" multiple style="display: none;">
+    <select id="ms1-menus" name="menus[]" multiple style="display: none;">
       @foreach($menus as $menu)
         <option value="{{ $menu->id }}">{{ $menu->name }}</option>
+      @endforeach
+    </select>
+    <div class="form-multi-select" aria-expanded="false">
+      <div class="form-multi-select-input-group">
+        <div class="form-multi-select-selection form-multi-select-selection-tags">
+          <span class="form-multi-select-placeholder">Select menus...</span> <!-- Placeholder here -->
+        </div>
+        <div class="form-multi-select-buttons">
+          <button type="button" class="form-multi-select-cleaner" style="display: none;">x</button>
+          <button type="button" class="form-multi-select-indicator"></button>
+        </div>
+      </div>
+      <div class="form-multi-select-dropdown">
+        <input class="form-multi-select-search" placeholder="Search menus..." style="border: none; outline: none; width: 100%;">
+        <button type="button" class="form-multi-select-select-all">Select all menus</button>
+        <div class="form-multi-select-options">
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="input-group input-group-merge mb-4">
+  <label for="ms1-sub_menus" class="form-label">Select Sub Menus</label>
+  <div class="custom-multi-select">
+    <select id="ms1-sub_menus" name="sub_menus[]" multiple style="display: none;">
+      @foreach($subMenus as $subMenu)
+        <option value="{{ $subMenu->id }}">{{ $subMenu->name }}</option>
       @endforeach
     </select>
     <div class="form-multi-select" aria-expanded="false">
@@ -328,7 +356,7 @@ $(document).ready(function () {
         const formData = $(this).serialize();
 
         $.ajax({
-            url: '{{ route('tenant-create') }}',
+            url: '{{ route('tech-create') }}',
             type: 'POST',
             data: formData,
             success: function (response) {
@@ -337,13 +365,13 @@ $(document).ready(function () {
 
                   showAlert(response.message, 'alert-success', 'mdi mdi-check-circle-outline');
           setTimeout(() => {
-            window.location.href = '{{ route('tenant-list') }}';
+            window.location.href = '{{ route('tech-list') }}';
           }, 3000);
         } else {
           $('#tenantRegistrationModal').modal('hide');
           showAlert(response.message, 'alert-danger', 'mdi mdi-alert-outline');
           setTimeout(() => {
-            location.reload();
+            //location.reload();
           }, 3000);
         }
       },
@@ -352,7 +380,6 @@ $(document).ready(function () {
         const message = xhr.responseJSON?.message || 'An unexpected error occurred.';
         showAlert(message, 'alert-danger', 'mdi mdi-alert-outline');
         setTimeout(() => {
-          location.reload();
         }, 3000);
             }
         });

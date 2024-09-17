@@ -28,4 +28,10 @@ class Tenant extends Model
     return $this->belongsTo(Status::class, 'status', 'id');
 }
 
+public function tenants()
+{
+    return $this->hasMany(Tenant::class, 'tech_id', 'id');
+}
+
+
 }

@@ -18,31 +18,81 @@ use Illuminate\Support\Facades\DB;
 class CRMController extends Controller
 {
 
-    public function technologyList(){
+    public function technologyList()
+{
+    $technologyList = Technology::withCount([
+        'techRoles as roleCount' => function ($query) {
+            $query->selectRaw('count(*)');
+        },
+        'tenants as tenantCount' => function ($query) {
+            $query->selectRaw('count(*)');
+        }
+    ])
+    ->selectRaw('json_length(menu) as menuCount')  // Count menu items
+    ->selectRaw("IF(JSON_TYPE(sub_menu) = 'NULL', 0, json_length(sub_menu)) as submenuCount")  // Handle JSON null explicitly
+    ->paginate(10);
 
-        $technologyList = Technology::withCount([
-            'techRoles as roleCount' => function ($query) {
-                $query->selectRaw('count(*)');
-            },
-            'tenants as tenantCount' => function ($query) {
-                $query->selectRaw('count(*)');
-            }
-        ])
-        ->selectRaw('*, json_length(menu) as menuCount, json_length(submenu) as submenuCount')
-        ->paginate(10);
+    $menus = Menu::whereNull('parent_id')->get();
+    $subMenus = Menu::whereNotNull('parent_id')->get();
+    $roles = Role::all();
 
-        $menus = Menu::whereNull('parent_id')->get();
-
-        $roles = Role::all();
-
-        return view('content.crm.technology-list', compact('technologyList','menus','roles'));
+    return view('content.crm.technology-list', compact('technologyList', 'menus', 'roles', 'subMenus'));
+}
 
 
+    public function techCreation(Request $request)
+{
+    $request->validate([
+        'name' => 'required|string',
+        'roles' => 'required|array',
+        'menus' => 'required|array',
+    ]);
+
+    try {
+        DB::beginTransaction();
+
+        // Creating the Technology record
+        $techData = [
+            'name' => $request->name,
+            'menu' => json_encode($request->menus),
+            'sub_menu' => json_encode($request->sub_menu),
+
+        ];
+        $tech = Technology::create($techData);
+
+        Log::channel('custom_channel')->info('Tech:', ['structure' => $tech]);
+
+        // Check if the technology record is successfully created
+        if (!$tech || !$tech->id) {
+            // Rollback and return error if tech record wasn't created properly
+            DB::rollBack();
+            return response()->json(['success' => false, 'message' => 'Technology creation failed.'], 400);
+        }
+
+        // Now proceed to create TechnologyRoles
+        $roles = $request->roles;
+
+        foreach ($roles as $role) {
+            TechnologyRole::create([
+                'tech_id' => $tech->id, // Make sure $tech->id is available
+                'role' => $role,
+                'menu' => json_encode($request->menus),
+                'sub_menu' => json_encode($request->sub_menu),
+            ]);
+        }
+
+        DB::commit();
+
+        return response()->json(['success' => true, 'message' => 'Technology created successfully!'], 200);
+    } catch (\Exception $e) {
+        // Rollback the transaction on error
+        if (DB::transactionLevel() > 0) {
+            DB::rollBack();
+        }
+
+        return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 400);
     }
-
-    public function techCreation(Request $request){
-
-    }
+}
 
     public function roleList(){
 
