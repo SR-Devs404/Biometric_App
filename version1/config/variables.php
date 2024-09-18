@@ -1,10 +1,10 @@
 <?php
   // Variables
   return [
-    "creatorName" => "ThemeSelection",
-    "creatorUrl" => "https://themeselection.com",
-    "templateName" => "Materio",
-    "templateSuffix" => "Bootstrap 5 HTML Laravel Free Admin Template",
+    "creatorName" => "SR INFOSOLUTIONS",
+    "creatorUrl" => "https://srinfosolutions.com/web-application-and-site-development-in-salem/",
+    "templateName" => "SR INFOSOLUTIONS",
+    "templateSuffix" => "SR INFOSOLUTIONS",
     "templateVersion" => "1.0.0",
     "templateFree" => true,
     "templateDescription" => "Most Powerful & Comprehensive Bootstrap 5 HTML Admin Dashboard Template built for developers!",
