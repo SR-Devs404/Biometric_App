@@ -20,6 +20,7 @@ class CRMController extends Controller
 
     public function technologyList()
 {
+
     $technologyList = Technology::withCount([
         'techRoles as roleCount' => function ($query) {
             $query->selectRaw('count(*)');
@@ -28,9 +29,28 @@ class CRMController extends Controller
             $query->selectRaw('count(*)');
         }
     ])
-    ->selectRaw('json_length(menu) as menuCount')  // Count menu items
-    ->selectRaw("IF(JSON_TYPE(sub_menu) = 'NULL', 0, json_length(sub_menu)) as submenuCount")  // Handle JSON null explicitly
+    ->addSelect([
+        // Comma-separated menu names
+        'menu_names' => Menu::selectRaw('GROUP_CONCAT(menus.name ORDER BY menus.name ASC)')
+            ->whereRaw('JSON_CONTAINS(technologies.menu, JSON_QUOTE(CAST(menus.id AS CHAR)))')
+            ->limit(1),
+        
+        // Comma-separated role names from the roles table
+        'role_names' => TechnologyRole::selectRaw('GROUP_CONCAT(technology_roles.role ORDER BY technology_roles.role ASC)')
+            ->whereColumn('technology_roles.tech_id', 'technologies.id')
+            ->limit(1),
+        
+        // Comma-separated tenant names from the tenants table
+        'tenant_names' => Tenant::selectRaw('GROUP_CONCAT(tenants.name ORDER BY tenants.name ASC)')
+            ->whereColumn('tenants.tech_id', 'technologies.id')
+            ->limit(1)
+    ])
+    ->selectRaw('json_length(menu) as menuCount')  
+    ->selectRaw("IF(JSON_TYPE(sub_menu) = 'NULL', 0, json_length(sub_menu)) as submenuCount")
     ->paginate(10);
+
+     dd($technologyList);
+    Log::channel('custom_channel')->info('Tech:', ['structure' => $technologyList]);
 
     $menus = Menu::whereNull('parent_id')->get();
     $subMenus = Menu::whereNotNull('parent_id')->get();
@@ -54,11 +74,11 @@ class CRMController extends Controller
         // Creating the Technology record
         $techData = [
             'name' => $request->name,
-            'menu' => json_encode($request->menus),
-            'sub_menu' => json_encode($request->sub_menu),
+            'menu' => $request->menus,
+            'sub_menu' => $request->sub_menu,
 
         ];
-        $tech = Technology::create($techData);
+        $tech = Technology::insert($techData);
 
         Log::channel('custom_channel')->info('Tech:', ['structure' => $tech]);
 
@@ -105,8 +125,6 @@ class CRMController extends Controller
     }
 
     public function roleCreation(Request $request){
-
-        Log::channel('custom_channel')->info('Request:', ['structure' => $request]);
 
         $request->validate([
             'role' => 'required|string',

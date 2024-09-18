@@ -3,6 +3,7 @@
 @section('content')
 <link rel="stylesheet" href="{{ asset('assets/css/table.css') }}">
 <link rel="stylesheet" href="{{ asset('assets/css/alert.css') }}">
+<link rel="stylesheet" href="{{ asset('assets/css/select.css') }}">
 <style>
   /* Ensure the content is scrollable horizontally */
   #scrollable-container {
@@ -326,6 +327,87 @@
       <div class="modal-footer">
         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
         <button type="submit" class="btn btn-primary" form="tenant-form">Submit</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal fade dtr-bs-modal show" style="display: block;" aria-modal="true" role="dialog">
+  <div class="modal-dialog" role="document">
+    <div class="modal-content">
+      <div class="modal-header"><h4 class="modal-title">Details of Zsazsa McCleverty</h4>
+         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <table class="table">
+          <tbody>
+            <tr data-dt-row="14" data-dt-column="2">
+              <td>User:</td> 
+              <td>
+                <div class="d-flex justify-content-start align-items-center user-name">
+                  <div class="avatar-wrapper">
+                    <div class="avatar avatar-sm me-4">
+                      <img src="" alt="Avatar" class="rounded-circle">
+                    </div>
+                  </div>
+                  <div class="d-flex flex-column">
+                    <a href="" class="text-heading text-truncate">
+                      <span class="fw-medium">Zsazsa McCleverty</span>
+                    </a><small>@zmcclevertye</small>
+                  </div>
+                </div>
+              </td>
+            </tr>
+            <tr data-dt-row="14" data-dt-column="3">
+              <td>Email:</td> 
+              <td><span>zmcclevertye@soundcloud.com</span></td>
+            </tr>
+            <tr data-dt-row="14" data-dt-column="4">
+              <td>Role:</td> 
+              <td>
+                <span class="text-truncate d-flex align-items-center text-heading">
+                  <i class="ri-pie-chart-line ri-22px text-success me-2"></i>Maintainer
+                </span>
+              </td>
+            </tr>
+            <tr data-dt-row="14" data-dt-column="5">
+              <td>Plan:</td> 
+              <td><span class="text-heading">Enterprise</span></td>
+            </tr>
+            <tr data-dt-row="14" data-dt-column="6">
+              <td>Status:</td> 
+              <td><span class="badge rounded-pill bg-label-success" text-capitalized="">Active</span></td>
+            </tr>
+            <tr data-dt-row="14" data-dt-column="7">
+              <td>Actions:</td> 
+              <td><div class="d-flex align-items-center">
+                <a href="javascript:;" class="btn btn-sm btn-icon btn-text-secondary rounded-pill waves-effect delete-record" data-bs-toggle="tooltip" title="Delete Invoice">
+                  <i class="ri-delete-bin-7-line ri-22px"></i>
+                </a>
+                <a href="" class="btn btn-sm btn-icon btn-text-secondary rounded-pill waves-effect" data-bs-toggle="tooltip" title="Preview">
+                  <i class="ri-eye-line ri-22px"></i>
+                </a>
+                <button class="btn btn-sm btn-icon btn-text-secondary rounded-pill waves-effect dropdown-toggle hide-arrow" data-bs-toggle="dropdown">
+                  <i class="ri-more-2-line ri-22px"></i>
+                </button>
+                <div class="dropdown-menu dropdown-menu-end m-0">
+                  <a href="" class="dropdown-item">
+                    <i class="ri-eye-line me-2"></i>
+                    <span>View</span>
+                  </a>
+                  <a href="javascript:;" class="dropdown-item">
+                    <i class="ri-edit-box-line me-2"></i>
+                    <span>Edit</span></a>
+                    <a href="javascript:;" class="dropdown-item delete-record">
+                      <i class="ri-delete-bin-7-line me-2"></i>
+                      <span>Delete</span>
+                    </a>
+                  </div>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
       </div>
     </div>
   </div>
