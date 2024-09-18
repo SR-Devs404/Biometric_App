@@ -49,7 +49,6 @@ class CRMController extends Controller
     ->selectRaw("IF(JSON_TYPE(sub_menu) = 'NULL', 0, json_length(sub_menu)) as submenuCount")
     ->paginate(10);
 
-     dd($technologyList);
     Log::channel('custom_channel')->info('Tech:', ['structure' => $technologyList]);
 
     $menus = Menu::whereNull('parent_id')->get();
