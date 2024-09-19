@@ -128,8 +128,9 @@
 #editModal {
     position: fixed; /* Fixed positioning to stay within the viewport */
     z-index: 1051; /* Ensure it appears above the main modal */
-    width: 300px; /* Fixed width */
+    width: 500px; /* Fixed width */
     max-width: 100%; /* Ensure it doesn't overflow */
+
 }
 
 #editModal .modal-dialog {
@@ -152,9 +153,6 @@
 #editModal .btn-secondary,
 #editModal .btn-primary {
     padding: 0.5rem 1rem;
-}
-body.modal-open {
-  overflow: hidden;
 }
 </style>
 
@@ -417,11 +415,14 @@ body.modal-open {
                                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                             </div>
                             <div class="modal-body">
-                                <input type="text" id="editModalInput" class="form-control" />
+                            <form id="tenant-form-name">
+                            @csrf
+                                <input type="text" id="editModalInput" name="name" class="form-control" />
+                            </form>   
                             </div>
                             <div class="modal-footer">
                                 <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-                                <button type="button" class="btn btn-primary" id="editModalSave">Save</button>
+                                <button type="submit" class="btn btn-primary" form="tenant-form-name">Save</button>
                             </div>
                         </div>
                     </div>
@@ -579,17 +580,6 @@ body.modal-open {
   $('#editModal').draggable({
   handle: '.modal-header'
 });
-$('#editModal').on('show.bs.modal', function() {
-  $('body').addClass('modal-open');
-});
-
-$('#editModal').on('hidden.bs.modal', function() {
-  $('body').removeClass('modal-open');
-});
-$('#mainModal').on('hidden.bs.modal', function() {
-  $('#editModal').modal('hide'); // Hide edit modal if it's open
-  $('body').removeClass('modal-open'); // Remove body class to enable scrolling
-});
 </script>
 <script>
   $(document).ready(function () {
@@ -619,8 +609,8 @@ $('#mainModal').on('hidden.bs.modal', function() {
         let editModalWidth = $editModal.outerWidth();
         let editModalHeight = $editModal.outerHeight();
 
-        let top = detailModalOffset.top + (detailModalHeight - editModalHeight) / 4;
-        let left = detailModalOffset.left + (detailModalWidth - editModalWidth) / 4;
+        let top = detailModalOffset.top + (detailModalHeight - editModalHeight);
+        let left = detailModalOffset.left + (detailModalWidth - editModalWidth) / 10;
 
         $editModal.css({
             top: top,
@@ -639,8 +629,14 @@ $('#mainModal').on('hidden.bs.modal', function() {
 
     // Ensure the main modal remains open when the secondary modal is closed
     $editModal.on('hidden.bs.modal', function () {
-        $detailModal.modal('show');
+       // $detailModal.modal('show');
     });
+});
+$('#editModal').on('show.bs.modal', function() {
+  $('body').addClass('modal-open');
+});
+$('#detailModal').on('hidden.bs.modal', function() {
+  $('#editModal').modal('hide'); // Hide edit modal if it's open
 });
 
 </script>
@@ -888,5 +884,63 @@ document.addEventListener('DOMContentLoaded', function() {
       });
     });
     </script>
+
+<script>
+$(document).ready(function () {
+    $('#tenant-form-name').on('submit', function (e) {
+        e.preventDefault();
+
+        const formData = $(this).serialize();
+
+        $.ajax({
+            url: '{{ route('tech-create') }}',
+            type: 'POST',
+            data: formData,
+            success: function (response) {
+                if (response.success) {
+                  $('#editModal').modal('hide');
+
+                  showAlert(response.message, 'alert-success', 'mdi mdi-check-circle-outline');
+          setTimeout(() => {
+            window.location.href = '{{ route('tech-list') }}';
+            $('#tenantRegistrationModal').modal('show');
+          }, 3000);
+        } else {
+          $('#editModal').modal('hide');
+          showAlert(response.message, 'alert-danger', 'mdi mdi-alert-outline');
+          setTimeout(() => {
+            //location.reload();
+          }, 3000);
+        }
+      },
+      error: function (xhr, status, error) {
+        $('#tenantRegistrationModal').modal('hide');
+        const message = xhr.responseJSON?.message || 'An unexpected error occurred.';
+        showAlert(message, 'alert-danger', 'mdi mdi-alert-outline');
+        setTimeout(() => {
+        }, 3000);
+            }
+        });
+    });
+
+    function showAlert(message, alertType, iconClass) {
+    $('#alertMessage').text(message);
+    $('#alertContainer').removeClass('alert-success alert-danger').addClass(alertType);
+    $('#alertContainer').show();
+    $('#alertContainer .icon-left i').attr('class', iconClass);
+
+    $('.progress-bar').css('width', '100%');
+    setTimeout(() => {
+      $('.progress-bar').css('width', '0%');
+    }, 50);
+
+    setTimeout(() => {
+      $('#alertContainer').fadeOut();
+    }, 3000);
+  }
+});
+
+</script>
+
 @endsection
 

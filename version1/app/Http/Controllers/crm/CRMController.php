@@ -65,6 +65,8 @@ class CRMController extends Controller
 
     public function techCreation(Request $request)
 {
+    dd($request->name);
+
     $request->validate([
         'name' => 'required|string',
         'roles' => 'required|array',
