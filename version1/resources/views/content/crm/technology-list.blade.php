@@ -123,6 +123,39 @@
     background-color: #455A64; /* Darker shade on hover */
 }
 
+/* CSS for Secondary Modal */
+/* CSS for Secondary Modal */
+#editModal {
+    position: fixed; /* Fixed positioning to stay within the viewport */
+    z-index: 1051; /* Ensure it appears above the main modal */
+    width: 300px; /* Fixed width */
+    max-width: 100%; /* Ensure it doesn't overflow */
+}
+
+#editModal .modal-dialog {
+    margin: 0;
+}
+
+#editModal .modal-content {
+    border: none; /* Remove border */
+}
+
+#editModal .modal-body {
+    padding: 20px; /* Adjust padding */
+}
+
+#editModal .modal-footer {
+    display: flex;
+    justify-content: space-between; /* Align buttons */
+}
+
+#editModal .btn-secondary,
+#editModal .btn-primary {
+    padding: 0.5rem 1rem;
+}
+body.modal-open {
+  overflow: hidden;
+}
 </style>
 
 
@@ -371,9 +404,31 @@
                     <div class="modal-value" id="modal-updated-at"></div>
                 </div>
             </div>
-            <div class="modal-footer">
+                        <div class="modal-footer">
                 <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
             </div>
+            
+<!-- Secondary Modal for Editing (Initially Hidden) -->
+<div class="modal fade" id="editModal" tabindex="-1" aria-hidden="true">
+                    <div class="modal-dialog modal-sm">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title" id="editModalTitle"></h5>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                            </div>
+                            <div class="modal-body">
+                                <input type="text" id="editModalInput" class="form-control" />
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                                <button type="button" class="btn btn-primary" id="editModalSave">Save</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+<!-- Secondary Modal for Editing (Initially Hidden) -->
+
         </div>
     </div>
 </div>
@@ -518,7 +573,77 @@
 @section('page-script')
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://code.jquery.com/ui/1.13.0/jquery-ui.min.js"></script>
 
+<script> 
+  $('#editModal').draggable({
+  handle: '.modal-header'
+});
+$('#editModal').on('show.bs.modal', function() {
+  $('body').addClass('modal-open');
+});
+
+$('#editModal').on('hidden.bs.modal', function() {
+  $('body').removeClass('modal-open');
+});
+$('#mainModal').on('hidden.bs.modal', function() {
+  $('#editModal').modal('hide'); // Hide edit modal if it's open
+  $('body').removeClass('modal-open'); // Remove body class to enable scrolling
+});
+</script>
+<script>
+  $(document).ready(function () {
+    let $detailModal = $('#detailModal');
+    let $editModal = $('#editModal');
+
+    // Event listener for edit icons
+    $('.edit-icon').on('click', function (e) {
+        e.preventDefault();
+
+        let $editIcon = $(this);
+        let field = $editIcon.siblings('.modal-value').attr('id');
+        let label = $editIcon.siblings('.modal-label').text();
+        let currentValue = $editIcon.siblings('.modal-value').text();
+
+        $('#editModalTitle').text(`Edit ${label}`);
+        $('#editModalInput').val(currentValue);
+
+        // Show and center the secondary modal over the main modal
+        $editModal.modal('show');
+
+        // Center the secondary modal within the viewport
+        let $detailModalDialog = $detailModal.find('.modal-dialog');
+        let detailModalOffset = $detailModalDialog.offset();
+        let detailModalWidth = $detailModalDialog.outerWidth();
+        let detailModalHeight = $detailModalDialog.outerHeight();
+        let editModalWidth = $editModal.outerWidth();
+        let editModalHeight = $editModal.outerHeight();
+
+        let top = detailModalOffset.top + (detailModalHeight - editModalHeight) / 4;
+        let left = detailModalOffset.left + (detailModalWidth - editModalWidth) / 4;
+
+        $editModal.css({
+            top: top,
+            left: left,
+            position: 'absolute',
+            transform: 'none'
+        });
+
+        // Save button click handler
+        $('#editModalSave').off('click').on('click', function () {
+            let updatedValue = $('#editModalInput').val();
+            $editIcon.siblings('.modal-value').text(updatedValue);
+            $editModal.modal('hide');
+        });
+    });
+
+    // Ensure the main modal remains open when the secondary modal is closed
+    $editModal.on('hidden.bs.modal', function () {
+        $detailModal.modal('show');
+    });
+});
+
+</script>
 <script>
     document.addEventListener('DOMContentLoaded', function () {
     document.querySelectorAll('.view-details').forEach(item => {
@@ -549,19 +674,7 @@
         });
     });
 
-    // Event listeners for edit icons (demo purpose, you can add edit functionality here)
-    document.querySelectorAll('.edit-icon').forEach(icon => {
-        icon.addEventListener('click', function () {
-            let fieldId = this.getAttribute('id').replace('edit-', '');
-            let fieldValue = document.getElementById(`modal-${fieldId}`).innerText;
-            let newValue = prompt(`Edit ${fieldId.replace('-', ' ')}:`, fieldValue);
 
-            if (newValue !== null) {
-                document.getElementById(`modal-${fieldId}`).innerText = newValue;
-                // Implement logic to save the new value if necessary.
-            }
-        });
-    });
 });
 
 </script>
