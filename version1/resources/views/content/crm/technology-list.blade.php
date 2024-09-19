@@ -21,21 +21,27 @@
 </style>
 
 <style>
- .modern-modal .modal-header {
-    background-color: #4CAF50; /* Green header */
+ /* Specific CSS for Modern and Colorful Modal */
+.modern-modal .modal-header {
+    background-color: #9e1fff; /* Green header */
     color: #fff;
     display: flex;
     align-items: center; /* Vertically center elements */
     justify-content: space-between; /* Space between title and close button */
+    padding: 15px 20px; /* Adjust padding as needed */
 }
 
 .modern-modal .modal-title {
     display: flex;
     align-items: center; /* Vertically center icon and text */
+    margin: 0; /* Remove top margin to avoid extra space */
+    font-weight: bold;
+    color: #f1f1f1;
+
 }
 
 .modern-modal .modal-title i {
-    margin-right: 8px;
+    margin-right: 8px; /* Space between icon and title */
 }
 
 .modern-modal .btn-close {
@@ -45,14 +51,16 @@
     padding: 0;
     background-color: transparent;
     border: none;
-    color: #fff;
-    font-size: 1.5rem; /* Increase size for better visibility */
+    color: #f1f1f1;
+    font-size: 2.0rem; /* Increase size for better visibility */
     cursor: pointer;
+    margin-right: 8px;
 }
 
 .modern-modal .btn-close:hover {
     color: #f8d7da; /* Lighten color on hover */
 }
+
 .modern-modal .modal-body {
     padding: 20px;
     background-color: #f5f5f5;
@@ -71,7 +79,7 @@
 
 .modern-modal .modal-icon {
     font-size: 24px;
-    color: #009688; /* Teal color for icons */
+    color: #9e1fff; /* Teal color for icons */
     margin-right: 15px;
 }
 
@@ -92,7 +100,8 @@
 
 .modern-modal .edit-icon {
     color: #007bff; /* Blue for edit icons */
-    font-size: 20px;
+    font-size: 15px;
+    margin-left: 15px;
 }
 
 .modern-modal .edit-icon:hover {
@@ -304,7 +313,6 @@
     </table>
 </div>
 
-<!-- Modal -->
 <!-- Modern and Colorful Modal -->
 <div class="modal fade modern-modal" id="detailModal" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-lg modal-dialog-centered">
