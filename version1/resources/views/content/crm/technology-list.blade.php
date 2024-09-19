@@ -20,6 +20,101 @@
   }
 </style>
 
+<style>
+ .modern-modal .modal-header {
+    background-color: #4CAF50; /* Green header */
+    color: #fff;
+    display: flex;
+    align-items: center; /* Vertically center elements */
+    justify-content: space-between; /* Space between title and close button */
+}
+
+.modern-modal .modal-title {
+    display: flex;
+    align-items: center; /* Vertically center icon and text */
+}
+
+.modern-modal .modal-title i {
+    margin-right: 8px;
+}
+
+.modern-modal .btn-close {
+    display: flex;
+    align-items: center; /* Vertically center the close button */
+    justify-content: center;
+    padding: 0;
+    background-color: transparent;
+    border: none;
+    color: #fff;
+    font-size: 1.5rem; /* Increase size for better visibility */
+    cursor: pointer;
+}
+
+.modern-modal .btn-close:hover {
+    color: #f8d7da; /* Lighten color on hover */
+}
+.modern-modal .modal-body {
+    padding: 20px;
+    background-color: #f5f5f5;
+}
+
+.modern-modal .modal-row {
+    display: flex;
+    align-items: center;
+    background-color: #ffffff;
+    border: 1px solid #e0e0e0;
+    border-radius: 5px;
+    padding: 10px;
+    margin-bottom: 10px;
+    box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.1);
+}
+
+.modern-modal .modal-icon {
+    font-size: 24px;
+    color: #009688; /* Teal color for icons */
+    margin-right: 15px;
+}
+
+.modern-modal .modal-label {
+    font-weight: bold;
+    color: #444;
+    width: 25%;
+}
+
+.modern-modal .modal-value {
+    width: 60%;
+    background-color: #f9f9f9;
+    padding: 10px 15px;
+    border-radius: 5px;
+    overflow-wrap: break-word; /* Break long text into multiple lines */
+    line-height: 1.5;
+}
+
+.modern-modal .edit-icon {
+    color: #007bff; /* Blue for edit icons */
+    font-size: 20px;
+}
+
+.modern-modal .edit-icon:hover {
+    color: #0056b3;
+}
+
+.modern-modal .modal-footer {
+    background-color: #f1f1f1;
+    border-top: 1px solid #e0e0e0;
+}
+
+.modern-modal .btn-secondary {
+    background-color: #607D8B; /* Darker grey for close button */
+    border: none;
+}
+
+.modern-modal .btn-secondary:hover {
+    background-color: #455A64; /* Darker shade on hover */
+}
+
+</style>
+
 
 <div class="row g-4 mb-6">
   <div class="col-sm-6 col-xl-3 mb-4">
@@ -177,36 +272,101 @@
             <tr>
                 <th style="width: 4px"></th>                
                 <th style="width: 18px; text-align: center;">S.NO</th>
-                <th style=" min-width: 150px; max-width: 100%; text-align: center;">Techology</th>
-                <th style=" min-width: 150px; max-width: 100%; text-align: center;">Tech Roles</th>
-                <th style=" min-width: 150px; max-width: 100%; text-align: center;">Tech Main Menu</th>
-                <th style=" min-width: 150px; max-width: 100%; text-align: center;">Tech Sub Menu</th>
-                <th style=" min-width: 150px; max-width: 100%; text-align: center;">Tech Tenants</th>
-                <th style=" min-width: 150px; max-width: 100%; text-align: center;">Created At</th>
-                <th style=" min-width: 150px; max-width: 100%; text-align: center;">Updated At</th>
+                <th style="min-width: 150px; max-width: 100%; text-align: center;">Technology</th>
+                <th style="min-width: 150px; max-width: 100%; text-align: center;">Tech Roles</th>
+                <th style="min-width: 150px; max-width: 100%; text-align: center;">Tech Main Menu</th>
+                <th style="min-width: 150px; max-width: 100%; text-align: center;">Tech Sub Menu</th>
+                <th style="min-width: 150px; max-width: 100%; text-align: center;">Tech Tenants</th>
+                <th style="min-width: 150px; max-width: 100%; text-align: center;">Created At</th>
+                <th style="min-width: 150px; max-width: 100%; text-align: center;">Updated At</th>
             </tr>
         </thead>
         <tbody>
             @foreach($technologyList as $index => $tech)
             <!-- Main row -->
-            <tr class="clickable-row" data-id="{{ $tech->id }}">
+            <tr class="clickable-row" data-id="{{ $tech->id }}" data-name="{{ $tech->name }}" data-role="{{ $tech->roleNames }}" data-menu="{{ $tech->menuNames }}" data-submenu="{{ $tech->subMenuNames }}" data-tenants="{{ $tech->tenantNames }}" data-created="{{ $tech->created_at }}" data-updated="{{ $tech->updated_at }}">
                 <td>
                     <div class="circle-btn">
-                        <i class="mdi mdi-eye"></i> <!-- Or use mdi-plus for a plus icon -->
+                        <i class="mdi mdi-eye view-details" style="cursor:pointer;"></i>
                     </div>
                 </td> 
                 <td style="text-align: center;">{{ ($technologyList->currentPage() - 1) * $technologyList->perPage() + $index + 1 }}</td>
-                <td style=" min-width: 150px; max-width: 100%;">{{ $tech->name }}</td>
-                <td style=" min-width: 150px; max-width: 100%;">{{ $tech->roleNames }}</td>
-                <td style=" min-width: 150px; max-width: 100%;">{{ $tech->menuNames }}</td>
-                <td style=" min-width: 150px; max-width: 100%;">{{ $tech->subMenuNames }}</td>
-                <td style=" min-width: 150px; max-width: 100%;">{{ $tech->tenantNames }}</td>
-                <td style=" min-width: 150px; max-width: 100%;">{{ $tech->created_at }}</td>
-                <td style=" min-width: 150px; max-width: 100%;">{{ $tech->updated_at }}</td>
+                <td style="min-width: 150px; max-width: 100%;">{{ $tech->name }}</td>
+                <td style="min-width: 150px; max-width: 100%;">{{ $tech->roleNames }}</td>
+                <td style="min-width: 150px; max-width: 100%;">{{ $tech->menuNames }}</td>
+                <td style="min-width: 150px; max-width: 100%;">{{ $tech->subMenuNames }}</td>
+                <td style="min-width: 150px; max-width: 100%;">{{ $tech->tenantNames }}</td>
+                <td style="min-width: 150px; max-width: 100%;">{{ $tech->created_at }}</td>
+                <td style="min-width: 150px; max-width: 100%;">{{ $tech->updated_at }}</td>
             </tr>
             @endforeach
         </tbody>
     </table>
+</div>
+
+<!-- Modal -->
+<!-- Modern and Colorful Modal -->
+<div class="modal fade modern-modal" id="detailModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="mdi mdi-information-outline"></i> Technology Details</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <!-- Technology Name -->
+                <div class="modal-row">
+                    <i class="mdi mdi-laptop modal-icon"></i>
+                    <div class="modal-label">Technology</div>
+                    <div class="modal-value" id="modal-tech-name"></div>
+                    <i class="mdi mdi-pencil edit-icon" id="edit-tech-name" style="cursor:pointer;"></i>
+                </div>
+                <!-- Tech Roles -->
+                <div class="modal-row">
+                    <i class="mdi mdi-account-tie modal-icon"></i>
+                    <div class="modal-label">Tech Roles</div>
+                    <div class="modal-value" id="modal-tech-roles"></div>
+                    <i class="mdi mdi-pencil edit-icon" id="edit-tech-roles" style="cursor:pointer;"></i>
+                </div>
+                <!-- Tech Main Menu -->
+                <div class="modal-row">
+                    <i class="mdi mdi-menu modal-icon"></i>
+                    <div class="modal-label">Tech Main Menu</div>
+                    <div class="modal-value" id="modal-tech-menu"></div>
+                    <i class="mdi mdi-pencil edit-icon" id="edit-tech-menu" style="cursor:pointer;"></i>
+                </div>
+                <!-- Tech Sub Menu -->
+                <div class="modal-row">
+                    <i class="mdi mdi-subdirectory-arrow-right modal-icon"></i>
+                    <div class="modal-label">Tech Sub Menu</div>
+                    <div class="modal-value" id="modal-tech-submenu"></div>
+                    <i class="mdi mdi-pencil edit-icon" id="edit-tech-submenu" style="cursor:pointer;"></i>
+                </div>
+                <!-- Tech Tenants -->
+                <div class="modal-row">
+                    <i class="mdi mdi-office-building modal-icon"></i>
+                    <div class="modal-label">Tech Tenants</div>
+                    <div class="modal-value" id="modal-tech-tenants"></div>
+                    <i class="mdi mdi-pencil edit-icon" id="edit-tech-tenants" style="cursor:pointer;"></i>
+                </div>
+                <!-- Created At -->
+                <div class="modal-row">
+                    <i class="mdi mdi-calendar-check modal-icon"></i>
+                    <div class="modal-label">Created At</div>
+                    <div class="modal-value" id="modal-created-at"></div>
+                </div>
+                <!-- Updated At -->
+                <div class="modal-row">
+                    <i class="mdi mdi-calendar-refresh modal-icon"></i>
+                    <div class="modal-label">Updated At</div>
+                    <div class="modal-value" id="modal-updated-at"></div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
 </div>
 
 <!-- Pagination -->
@@ -218,7 +378,6 @@
         {{ $technologyList->links() }} <!-- Laravel's pagination links -->
     </nav>
 </div>
-
 
 </div>
 <!-- Tenant Registration Modal -->
@@ -332,86 +491,7 @@
   </div>
 </div>
 
-<div class="modal fade dtr-bs-modal show" style="display: block;" aria-modal="true" role="dialog">
-  <div class="modal-dialog" role="document">
-    <div class="modal-content">
-      <div class="modal-header"><h4 class="modal-title">Details of Zsazsa McCleverty</h4>
-         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-      </div>
-      <div class="modal-body">
-        <table class="table">
-          <tbody>
-            <tr data-dt-row="14" data-dt-column="2">
-              <td>User:</td> 
-              <td>
-                <div class="d-flex justify-content-start align-items-center user-name">
-                  <div class="avatar-wrapper">
-                    <div class="avatar avatar-sm me-4">
-                      <img src="" alt="Avatar" class="rounded-circle">
-                    </div>
-                  </div>
-                  <div class="d-flex flex-column">
-                    <a href="" class="text-heading text-truncate">
-                      <span class="fw-medium">Zsazsa McCleverty</span>
-                    </a><small>@zmcclevertye</small>
-                  </div>
-                </div>
-              </td>
-            </tr>
-            <tr data-dt-row="14" data-dt-column="3">
-              <td>Email:</td> 
-              <td><span>zmcclevertye@soundcloud.com</span></td>
-            </tr>
-            <tr data-dt-row="14" data-dt-column="4">
-              <td>Role:</td> 
-              <td>
-                <span class="text-truncate d-flex align-items-center text-heading">
-                  <i class="ri-pie-chart-line ri-22px text-success me-2"></i>Maintainer
-                </span>
-              </td>
-            </tr>
-            <tr data-dt-row="14" data-dt-column="5">
-              <td>Plan:</td> 
-              <td><span class="text-heading">Enterprise</span></td>
-            </tr>
-            <tr data-dt-row="14" data-dt-column="6">
-              <td>Status:</td> 
-              <td><span class="badge rounded-pill bg-label-success" text-capitalized="">Active</span></td>
-            </tr>
-            <tr data-dt-row="14" data-dt-column="7">
-              <td>Actions:</td> 
-              <td><div class="d-flex align-items-center">
-                <a href="javascript:;" class="btn btn-sm btn-icon btn-text-secondary rounded-pill waves-effect delete-record" data-bs-toggle="tooltip" title="Delete Invoice">
-                  <i class="ri-delete-bin-7-line ri-22px"></i>
-                </a>
-                <a href="" class="btn btn-sm btn-icon btn-text-secondary rounded-pill waves-effect" data-bs-toggle="tooltip" title="Preview">
-                  <i class="ri-eye-line ri-22px"></i>
-                </a>
-                <button class="btn btn-sm btn-icon btn-text-secondary rounded-pill waves-effect dropdown-toggle hide-arrow" data-bs-toggle="dropdown">
-                  <i class="ri-more-2-line ri-22px"></i>
-                </button>
-                <div class="dropdown-menu dropdown-menu-end m-0">
-                  <a href="" class="dropdown-item">
-                    <i class="ri-eye-line me-2"></i>
-                    <span>View</span>
-                  </a>
-                  <a href="javascript:;" class="dropdown-item">
-                    <i class="ri-edit-box-line me-2"></i>
-                    <span>Edit</span></a>
-                    <a href="javascript:;" class="dropdown-item delete-record">
-                      <i class="ri-delete-bin-7-line me-2"></i>
-                      <span>Delete</span>
-                    </a>
-                  </div>
-                </div>
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
-  </div>
-</div>
+
 <!-- Alert container -->
 <div id="alertContainer" class="alert alert-fixed" style="display:none;">
   <div class="d-flex align-items-center">
@@ -429,6 +509,53 @@
 @section('page-script')
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+    document.querySelectorAll('.view-details').forEach(item => {
+        item.addEventListener('click', function () {
+            let row = this.closest('tr');
+
+            // Get data from row attributes
+            let techName = row.getAttribute('data-name');
+            let techRoles = row.getAttribute('data-role');
+            let techMenu = row.getAttribute('data-menu');
+            let techSubMenu = row.getAttribute('data-submenu');
+            let techTenants = row.getAttribute('data-tenants');
+            let createdAt = row.getAttribute('data-created');
+            let updatedAt = row.getAttribute('data-updated');
+
+            // Populate modal fields
+            document.getElementById('modal-tech-name').innerText = techName;
+            document.getElementById('modal-tech-roles').innerText = techRoles;
+            document.getElementById('modal-tech-menu').innerText = techMenu;
+            document.getElementById('modal-tech-submenu').innerText = techSubMenu;
+            document.getElementById('modal-tech-tenants').innerText = techTenants;
+            document.getElementById('modal-created-at').innerText = createdAt;
+            document.getElementById('modal-updated-at').innerText = updatedAt;
+
+            // Show the modal
+            var modal = new bootstrap.Modal(document.getElementById('detailModal'), {});
+            modal.show();
+        });
+    });
+
+    // Event listeners for edit icons (demo purpose, you can add edit functionality here)
+    document.querySelectorAll('.edit-icon').forEach(icon => {
+        icon.addEventListener('click', function () {
+            let fieldId = this.getAttribute('id').replace('edit-', '');
+            let fieldValue = document.getElementById(`modal-${fieldId}`).innerText;
+            let newValue = prompt(`Edit ${fieldId.replace('-', ' ')}:`, fieldValue);
+
+            if (newValue !== null) {
+                document.getElementById(`modal-${fieldId}`).innerText = newValue;
+                // Implement logic to save the new value if necessary.
+            }
+        });
+    });
+});
+
+</script>
 
 <script>
 $(document).ready(function () {
