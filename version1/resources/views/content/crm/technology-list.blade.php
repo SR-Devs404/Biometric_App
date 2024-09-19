@@ -178,10 +178,10 @@
                 <th style="width: 4px"></th>                
                 <th style="width: 18px; text-align: center;">S.NO</th>
                 <th style=" min-width: 150px; max-width: 100%; text-align: center;">Techology</th>
-                <th style=" min-width: 150px; max-width: 100%; text-align: center;">Total Roles</th>
-                <th style=" min-width: 150px; max-width: 100%; text-align: center;">Total Main Menu</th>
-                <th style=" min-width: 150px; max-width: 100%; text-align: center;">Total Sub Menu</th>
-                <th style=" min-width: 150px; max-width: 100%; text-align: center;">Total Tenants</th>
+                <th style=" min-width: 150px; max-width: 100%; text-align: center;">Tech Roles</th>
+                <th style=" min-width: 150px; max-width: 100%; text-align: center;">Tech Main Menu</th>
+                <th style=" min-width: 150px; max-width: 100%; text-align: center;">Tech Sub Menu</th>
+                <th style=" min-width: 150px; max-width: 100%; text-align: center;">Tech Tenants</th>
                 <th style=" min-width: 150px; max-width: 100%; text-align: center;">Created At</th>
                 <th style=" min-width: 150px; max-width: 100%; text-align: center;">Updated At</th>
             </tr>
@@ -197,10 +197,10 @@
                 </td> 
                 <td style="text-align: center;">{{ ($technologyList->currentPage() - 1) * $technologyList->perPage() + $index + 1 }}</td>
                 <td style=" min-width: 150px; max-width: 100%;">{{ $tech->name }}</td>
-                <td style=" min-width: 150px; max-width: 100%;">{{ $tech->roleCount }}</td>
-                <td style=" min-width: 150px; max-width: 100%;">{{ $tech->menuCount }}</td>
-                <td style=" min-width: 150px; max-width: 100%;">{{ $tech->submenuCount }}</td>
-                <td style=" min-width: 150px; max-width: 100%;">{{ $tech->tenantCount }}</td>
+                <td style=" min-width: 150px; max-width: 100%;">{{ $tech->roleNames }}</td>
+                <td style=" min-width: 150px; max-width: 100%;">{{ $tech->menuNames }}</td>
+                <td style=" min-width: 150px; max-width: 100%;">{{ $tech->subMenuNames }}</td>
+                <td style=" min-width: 150px; max-width: 100%;">{{ $tech->tenantNames }}</td>
                 <td style=" min-width: 150px; max-width: 100%;">{{ $tech->created_at }}</td>
                 <td style=" min-width: 150px; max-width: 100%;">{{ $tech->updated_at }}</td>
             </tr>
