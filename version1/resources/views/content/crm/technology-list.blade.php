@@ -96,6 +96,7 @@
     border-radius: 5px;
     overflow-wrap: break-word; /* Break long text into multiple lines */
     line-height: 1.5;
+    font-weight: bold;
 }
 
 .modern-modal .edit-icon {
