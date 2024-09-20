@@ -17,6 +17,11 @@ class Technology extends Model
         'sub_menu'
     ];
 
+    protected $casts = [
+        'menu' => 'array',
+        'sub_menu' => 'array',
+
+    ];
     public function techRoles()
 {
     

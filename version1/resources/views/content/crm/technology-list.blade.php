@@ -417,8 +417,96 @@
                             <div class="modal-body">
                             <form id="tenant-form-name">
                             @csrf
+                                <input type="hidden" id="id" name="id" class="form-control"  value="{{$tech->id}}" />
                                 <input type="text" id="editModalInput" name="name" class="form-control" />
-                            </form>   
+                                @php
+                               $selectedMenus = $tech->menu?? [];
+                               $selectedSubMenus = $tech->sub_menu?? [];
+                               $roleNamesArray = !empty($tech->roleNames) ? explode(',', $tech->roleNames) : [];
+                               @endphp
+                          <div class="custom-multi-select">
+                              <select id="ms1-roles" name="roles[]" multiple style="display: none;">
+                                @foreach($roles as $role)
+                                  <option value="{{ $role->role }}" @if(in_array($role->role, $roleNamesArray)) selected @endif>
+                                  {{ $role->role }}
+                                </option>
+                                @endforeach
+                              </select>
+                              <div class="form-multi-select" aria-expanded="false">
+                                <div class="form-multi-select-input-group">
+                                  <div class="form-multi-select-selection form-multi-select-selection-tags">
+                                    <span class="form-multi-select-placeholder">Select roles...</span> <!-- Placeholder here -->
+                                  </div>
+                                  <div class="form-multi-select-buttons">
+                                    <button type="button" class="form-multi-select-cleaner" style="display: none;">x</button>
+                                    <button type="button" class="form-multi-select-indicator"></button>
+                                  </div>
+                                </div>
+                                <div class="form-multi-select-dropdown">
+                                  <input class="form-multi-select-search" placeholder="Search roles..." style="border: none; outline: none; width: 100%;">
+                                  <button type="button" class="form-multi-select-select-all">Select all roles</button>
+                                  <div class="form-multi-select-options">
+                                  </div>
+                                </div>
+                              </div>
+                            </div>
+                                <div class="custom-multi-select">
+                                  <select id="ms1-menus" name="menus[]" multiple style="display: none;">
+                                    @foreach($menus as $menu)
+                                    <option value="{{ $menu->id }}" 
+                                              @if(in_array($menu->id, $selectedMenus)) selected @endif>
+                                              {{ $menu->name }}
+                                          </option>
+                                    @endforeach
+                                  </select>
+                                  <div class="form-multi-select" aria-expanded="false">
+                                    <div class="form-multi-select-input-group">
+                                      <div class="form-multi-select-selection form-multi-select-selection-tags">
+                                        <span class="form-multi-select-placeholder">Select menus...</span> <!-- Placeholder here -->
+                                      </div>
+                                      <div class="form-multi-select-buttons">
+                                        <button type="button" class="form-multi-select-cleaner" style="display: none;">x</button>
+                                        <button type="button" class="form-multi-select-indicator"></button>
+                                      </div>
+                                    </div>
+                                    <div class="form-multi-select-dropdown">
+                                      <input class="form-multi-select-search" placeholder="Search menus..." style="border: none; outline: none; width: 100%;">
+                                      <button type="button" class="form-multi-select-select-all">Select all menus</button>
+                                      <div class="form-multi-select-options">
+                                      </div>
+                                    </div>
+                                  </div>
+                                </div>
+                                
+                                <div class="custom-multi-select">
+                                <select id="ms1-sub_menus" name="sub_menus[]" multiple style="display: none;">
+                                  @foreach($subMenus as $subMenu)
+                                    <option value="{{ $subMenu->id }}"
+                                    @if(in_array($menu->id, $selectedSubMenus)) selected @endif>
+                                    {{ $subMenu->name }}
+                                  </option>
+                                  @endforeach
+                                </select>
+                                <div class="form-multi-select" aria-expanded="false">
+                                  <div class="form-multi-select-input-group">
+                                    <div class="form-multi-select-selection form-multi-select-selection-tags">
+                                      <span class="form-multi-select-placeholder">Select menus...</span> <!-- Placeholder here -->
+                                    </div>
+                                    <div class="form-multi-select-buttons">
+                                      <button type="button" class="form-multi-select-cleaner" style="display: none;">x</button>
+                                      <button type="button" class="form-multi-select-indicator"></button>
+                                    </div>
+                                  </div>
+                                  <div class="form-multi-select-dropdown">
+                                    <input class="form-multi-select-search" placeholder="Search menus..." style="border: none; outline: none; width: 100%;">
+                                    <button type="button" class="form-multi-select-select-all">Select all menus</button>
+                                    <div class="form-multi-select-options">
+                                    </div>
+                                  </div>
+                                </div>
+                              </div>
+
+                              </form>   
                             </div>
                             <div class="modal-footer">
                                 <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
@@ -428,27 +516,7 @@
                     </div>
                 </div>
             </div>
-<div class="modal fade" id="editModal" tabindex="-1" aria-hidden="true">
-                    <div class="modal-dialog modal-sm">
-                        <div class="modal-content">
-                            <div class="modal-header">
-                                <h5 class="modal-title" id="editModalTitle"></h5>
-                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                            </div>
-                            <div class="modal-body">
-                            <form id="tenant-form-name">
-                            @csrf
-                                <input type="text" id="editModalInput" name="name" class="form-control" />
-                            </form>   
-                            </div>
-                            <div class="modal-footer">
-                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-                                <button type="submit" class="btn btn-primary" form="tenant-form-name">Save</button>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>            
+            
 <!-- Secondary Modal for Editing (Initially Hidden) -->
 
         </div>
@@ -603,9 +671,14 @@
 });
 </script>
 <script>
-  $(document).ready(function () {
+$(document).ready(function () {
     let $detailModal = $('#detailModal');
     let $editModal = $('#editModal');
+
+    // Initially hide all input fields in the edit modal
+    $('#editModalInput').hide();
+    $('#ms1-menus').closest('.custom-multi-select').hide();
+    $('#ms1-sub_menus').closest('.custom-multi-select').hide();
 
     // Event listener for edit icons
     $('.edit-icon').on('click', function (e) {
@@ -616,9 +689,26 @@
         let label = $editIcon.siblings('.modal-label').text();
         let currentValue = $editIcon.siblings('.modal-value').text();
 
-        $('#editModalTitle').text(`Edit ${label}`);
-        $('#editModalInput').val(currentValue);
+        // Hide all input fields first
+        $('#editModalInput').hide();
+        $('#ms1-menus').closest('.custom-multi-select').hide();
+        $('#ms1-sub_menus').closest('.custom-multi-select').hide();
+        $('#ms1-roles').closest('.custom-multi-select').hide();
 
+        if (field === 'modal-tech-name') {
+            // Show only the input for technology name
+            $('#editModalInput').val(currentValue).show();
+        } else if (field === 'modal-tech-menu') {
+            // Show only the multi-select for menus
+            $('#ms1-menus').closest('.custom-multi-select').show();
+        } else if (field === 'modal-tech-submenu') {
+            // Show only the multi-select for sub-menus
+            $('#ms1-sub_menus').closest('.custom-multi-select').show();
+        } else if (field === 'modal-tech-roles') {
+          $('#ms1-roles').closest('.custom-multi-select').show();
+        }
+
+        $('#editModalTitle').text(`Edit ${label}`);
         // Show and center the secondary modal over the main modal
         $editModal.modal('show');
 
@@ -650,14 +740,16 @@
 
     // Ensure the main modal remains open when the secondary modal is closed
     $editModal.on('hidden.bs.modal', function () {
-       // $detailModal.modal('show');
+        // $detailModal.modal('show');
     });
 });
+
 $('#editModal').on('show.bs.modal', function() {
-  $('body').addClass('modal-open');
+    $('body').addClass('modal-open');
 });
+
 $('#detailModal').on('hidden.bs.modal', function() {
-  $('#editModal').modal('hide'); // Hide edit modal if it's open
+    $('#editModal').modal('hide'); // Hide edit modal if it's open
 });
 
 </script>
@@ -769,141 +861,144 @@ document.addEventListener('DOMContentLoaded', function() {
   
 <script>
     document.addEventListener('DOMContentLoaded', function () {
-      const multiSelects = document.querySelectorAll('.form-multi-select');
+  const multiSelects = document.querySelectorAll('.form-multi-select');
 
-      multiSelects.forEach(multiSelect => {
-        const selectElement = multiSelect.previousElementSibling;
-        const dropdown = multiSelect.querySelector('.form-multi-select-dropdown');
-        const searchInput = dropdown.querySelector('.form-multi-select-search');
-        const selectAllButton = dropdown.querySelector('.form-multi-select-select-all');
-        const clearAllButton = multiSelect.querySelector('.form-multi-select-cleaner');
-        const selectedTagsContainer = multiSelect.querySelector('.form-multi-select-selection');
-        let placeholder = multiSelect.querySelector('.form-multi-select-placeholder');
+  multiSelects.forEach(multiSelect => {
+    const selectElement = multiSelect.previousElementSibling;
+    const dropdown = multiSelect.querySelector('.form-multi-select-dropdown');
+    const searchInput = dropdown.querySelector('.form-multi-select-search');
+    const selectAllButton = dropdown.querySelector('.form-multi-select-select-all');
+    const clearAllButton = multiSelect.querySelector('.form-multi-select-cleaner');
+    const selectedTagsContainer = multiSelect.querySelector('.form-multi-select-selection');
+    let placeholder = multiSelect.querySelector('.form-multi-select-placeholder');
 
-        const colors = [
-          '#FF6347', '#FF4500', '#FF1493', '#1E90FF', '#32CD32', 
-          '#FFD700', '#FF69B4', '#8A2BE2', '#6A5ACD', '#20B2AA',
-          '#FF8C00', '#D2691E', '#9932CC', '#00BFFF', '#2E8B57',
-          '#8B0000', '#4682B4', '#8B4513'
-        ];
+    const colors = [
+      '#FF6347', '#FF4500', '#FF1493', '#1E90FF', '#32CD32',
+      '#FFD700', '#FF69B4', '#8A2BE2', '#6A5ACD', '#20B2AA',
+      '#FF8C00', '#D2691E', '#9932CC', '#00BFFF', '#2E8B57',
+      '#8B0000', '#4682B4', '#8B4513'
+    ];
 
-        if (!placeholder) {
-          placeholder = document.createElement('span');
-          placeholder.classList.add('form-multi-select-placeholder');
-          placeholder.textContent = 'Select';
-          selectedTagsContainer.appendChild(placeholder);
-        }
+    if (!placeholder) {
+      placeholder = document.createElement('span');
+      placeholder.classList.add('form-multi-select-placeholder');
+      placeholder.textContent = 'Select';
+      selectedTagsContainer.appendChild(placeholder);
+    }
 
-        multiSelect.addEventListener('click', function (e) {
-          e.stopPropagation();
-          dropdown.classList.toggle('show');
-          searchInput.focus(); // Focus the search input when opening the dropdown
-        });
+    multiSelect.addEventListener('click', function (e) {
+      e.stopPropagation();
+      dropdown.classList.toggle('show');
+      searchInput.focus(); // Focus the search input when opening the dropdown
+    });
 
-        dropdown.addEventListener('click', function (e) {
-          e.stopPropagation();
-        });
+    dropdown.addEventListener('click', function (e) {
+      e.stopPropagation();
+    });
 
-        searchInput.addEventListener('click', function (e) {
-          e.stopPropagation();
-        });
+    searchInput.addEventListener('click', function (e) {
+      e.stopPropagation();
+    });
 
-        function populateOptions(filter = '') {
-          const optionsContainer = dropdown.querySelector('.form-multi-select-options');
-          optionsContainer.innerHTML = '';
+    function populateOptions(filter = '') {
+      const optionsContainer = dropdown.querySelector('.form-multi-select-options');
+      optionsContainer.innerHTML = '';
 
-          Array.from(selectElement.options).forEach(option => {
-            if (option.text.toLowerCase().includes(filter.toLowerCase()) && !option.selected) {
-              const optionElement = document.createElement('div');
-              optionElement.classList.add('form-multi-select-option');
-              optionElement.textContent = option.text;
-              optionElement.dataset.value = option.value;
+      Array.from(selectElement.options).forEach(option => {
+        if (option.text.toLowerCase().includes(filter.toLowerCase()) && !option.selected) {
+          const optionElement = document.createElement('div');
+          optionElement.classList.add('form-multi-select-option');
+          optionElement.textContent = option.text;
+          optionElement.dataset.value = option.value;
 
-              if (option.selected) {
-                optionElement.classList.add('selected');
-              }
-
-              optionElement.addEventListener('click', function () {
-                optionElement.classList.toggle('selected');
-                option.selected = !option.selected;
-                updateSelectedTags();
-                populateOptions(filter);
-              });
-
-              optionsContainer.appendChild(optionElement);
-            }
-          });
-
-          clearAllButton.style.display = selectElement.selectedOptions.length > 0 ? 'block' : 'none';
-        }
-
-        function updateSelectedTags() {
-          selectedTagsContainer.innerHTML = ''; 
-
-          if (selectElement.selectedOptions.length === 0) {
-            placeholder = document.createElement('span');
-            placeholder.classList.add('form-multi-select-placeholder');
-            placeholder.textContent = 'Select...';
-            selectedTagsContainer.appendChild(placeholder);
-          } else {
-            placeholder.style.display = 'none';
+          if (option.selected) {
+            optionElement.classList.add('selected');
           }
 
-          Array.from(selectElement.selectedOptions).forEach((option, index) => {
-            const tagElement = document.createElement('div');
-            tagElement.classList.add('form-multi-select-tag');
-            tagElement.textContent = option.text;
-
-            // Assign color
-            const colorIndex = index % colors.length;
-            tagElement.style.backgroundColor = colors[colorIndex];
-            tagElement.style.color = '#fff';
-
-            const removeButton = document.createElement('button');
-            removeButton.textContent = '×';
-            removeButton.addEventListener('click', function () {
-              option.selected = false;
-              tagElement.remove();
-              updateSelectedTags(); // Update the tags and placeholder
-              populateOptions(searchInput.value);
-            });
-
-            tagElement.appendChild(removeButton);
-            selectedTagsContainer.appendChild(tagElement);
+          optionElement.addEventListener('click', function () {
+            optionElement.classList.toggle('selected');
+            option.selected = !option.selected;
+            updateSelectedTags();
+            populateOptions(filter);
           });
 
-          updateSearchDisplay();
+          optionsContainer.appendChild(optionElement);
         }
-
-        function updateSearchDisplay() {
-          const hasSelectedOptions = selectElement.selectedOptions.length > 0;
-          multiSelect.style.height = hasSelectedOptions ? 'auto' : '40px';
-        }
-
-        selectAllButton.addEventListener('click', function (event) {
-          event.stopPropagation();
-          Array.from(selectElement.options).forEach(option => {
-            option.selected = true;
-          });
-          updateSelectedTags();
-          populateOptions(searchInput.value);
-        });
-
-        clearAllButton.addEventListener('click', function () {
-          Array.from(selectElement.options).forEach(option => {
-            option.selected = false;
-          });
-          updateSelectedTags();
-          populateOptions(searchInput.value);
-        });
-
-        searchInput.addEventListener('input', function () {
-          populateOptions(searchInput.value);
-        });
-
-        populateOptions(searchInput.value);
       });
+
+      clearAllButton.style.display = selectElement.selectedOptions.length > 0 ? 'block' : 'none';
+    }
+
+    function updateSelectedTags() {
+      selectedTagsContainer.innerHTML = ''; 
+
+      if (selectElement.selectedOptions.length === 0) {
+        placeholder = document.createElement('span');
+        placeholder.classList.add('form-multi-select-placeholder');
+        placeholder.textContent = 'Select...';
+        selectedTagsContainer.appendChild(placeholder);
+      } else {
+        placeholder.style.display = 'none';
+      }
+
+      Array.from(selectElement.selectedOptions).forEach((option, index) => {
+        const tagElement = document.createElement('div');
+        tagElement.classList.add('form-multi-select-tag');
+        tagElement.textContent = option.text;
+
+        // Assign color
+        const colorIndex = index % colors.length;
+        tagElement.style.backgroundColor = colors[colorIndex];
+        tagElement.style.color = '#fff';
+
+        const removeButton = document.createElement('button');
+        removeButton.textContent = '×';
+        removeButton.addEventListener('click', function () {
+          option.selected = false;
+          tagElement.remove();
+          updateSelectedTags(); // Update the tags and placeholder
+          populateOptions(searchInput.value);
+        });
+
+        tagElement.appendChild(removeButton);
+        selectedTagsContainer.appendChild(tagElement);
+      });
+
+      updateSearchDisplay();
+    }
+
+    function updateSearchDisplay() {
+      const hasSelectedOptions = selectElement.selectedOptions.length > 0;
+      multiSelect.style.height = hasSelectedOptions ? 'auto' : '40px';
+    }
+
+    selectAllButton.addEventListener('click', function (event) {
+      event.stopPropagation();
+      Array.from(selectElement.options).forEach(option => {
+        option.selected = true;
+      });
+      updateSelectedTags();
+      populateOptions(searchInput.value);
     });
+
+    clearAllButton.addEventListener('click', function () {
+      Array.from(selectElement.options).forEach(option => {
+        option.selected = false;
+      });
+      updateSelectedTags();
+      populateOptions(searchInput.value);
+    });
+
+    searchInput.addEventListener('input', function () {
+      populateOptions(searchInput.value);
+    });
+
+    // Initialize with current selections
+    updateSelectedTags();
+    populateOptions(searchInput.value);
+  });
+});
+
     </script>
 
 <script>
@@ -914,7 +1009,7 @@ $(document).ready(function () {
         const formData = $(this).serialize();
 
         $.ajax({
-            url: '{{ route('tech-create') }}',
+            url: '{{ route('tech-update') }}',
             type: 'POST',
             data: formData,
             success: function (response) {
@@ -924,7 +1019,7 @@ $(document).ready(function () {
                   showAlert(response.message, 'alert-success', 'mdi mdi-check-circle-outline');
           setTimeout(() => {
             window.location.href = '{{ route('tech-list') }}';
-            $('#tenantRegistrationModal').modal('show');
+            $('#detailModal').modal('show');
           }, 3000);
         } else {
           $('#editModal').modal('hide');
@@ -935,7 +1030,7 @@ $(document).ready(function () {
         }
       },
       error: function (xhr, status, error) {
-        $('#tenantRegistrationModal').modal('hide');
+        $('#editModal').modal('hide');
         const message = xhr.responseJSON?.message || 'An unexpected error occurred.';
         showAlert(message, 'alert-danger', 'mdi mdi-alert-outline');
         setTimeout(() => {
@@ -962,6 +1057,5 @@ $(document).ready(function () {
 });
 
 </script>
-
 @endsection
 

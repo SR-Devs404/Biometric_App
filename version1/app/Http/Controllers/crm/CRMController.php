@@ -65,6 +65,7 @@ class CRMController extends Controller
 
     public function techCreation(Request $request)
 {
+
     $request->validate([
         'name' => 'required|string',
         'roles' => 'required|array',
@@ -81,7 +82,7 @@ class CRMController extends Controller
             'sub_menu' => $request->sub_menu,
 
         ];
-        $tech = Technology::insert($techData);
+        $tech = Technology::create($techData);
 
         Log::channel('custom_channel')->info('Tech:', ['structure' => $tech]);
 
@@ -107,6 +108,47 @@ class CRMController extends Controller
         DB::commit();
 
         return response()->json(['success' => true, 'message' => 'Technology created successfully!'], 200);
+    } catch (\Exception $e) {
+        // Rollback the transaction on error
+        if (DB::transactionLevel() > 0) {
+            DB::rollBack();
+        }
+
+        return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 400);
+    }
+}
+
+public function techUpdate(Request $request)
+{
+
+    try {
+        DB::beginTransaction();
+
+        $id = $request->id;
+
+        // Updating the Technology record
+        $techData = [
+            'name' => $request->name,
+            'menu' => $request->menus,
+            'sub_menu' => $request->sub_menu,
+        ];
+
+        $tech = Technology::find($id);
+
+        if ($tech) {
+            $tech->update($techData);
+
+            // Sync roles
+            $roles = $request->roles ?? []; // Use an empty array if no roles are provided
+            $tech->roles()->sync($roles); // Assuming you have a relationship defined for roles
+
+            DB::commit();
+
+            return response()->json(['success' => true, 'message' => 'Technology updated successfully!'], 200);
+        } else {
+            return response()->json(['success' => false, 'message' => 'Technology not found!'], 404);
+        }
+
     } catch (\Exception $e) {
         // Rollback the transaction on error
         if (DB::transactionLevel() > 0) {
