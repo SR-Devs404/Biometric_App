@@ -60,6 +60,7 @@ Route::post('/menu-creation', [CRMController::class, 'menuCreation'])->name('men
 Route::get('/tech-list', [CRMController::class, 'technologyList'])->name('tech-list');
 Route::post('/tech-creation', [CRMController::class, 'techCreation'])->name('tech-create');
 Route::post('/tech-update', [CRMController::class, 'techUpdate'])->name('tech-update');
+Route::get('/tech-data', [CRMController::class, 'getTechData'])->name('tech-data');
 Route::get('/option-list', [CRMController::class, 'optionList'])->name('option-list');
 Route::post('/option-creation', [CRMController::class, 'optionCreation'])->name('option-create');
 Route::get('/role-list', [CRMController::class, 'roleList'])->name('role-list');

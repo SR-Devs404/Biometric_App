@@ -353,7 +353,7 @@
         <div class="modal-content">
             <div class="modal-header">
                 <h5 class="modal-title"><i class="mdi mdi-information-outline"></i> Technology Details</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                <button type="button" id="close1" class="btn-close" data-bs-dismiss="modal" aria-label="Close" onclick="location.reload();"></button>
             </div>
             <div class="modal-body">
                 <!-- Technology Name -->
@@ -405,8 +405,8 @@
                 </div>
             </div>
                         <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-            </div>
+                        <button type="button" id="close1" class="btn btn-secondary" data-bs-dismiss="modal" onclick="location.reload();">Close</button>
+                        </div>
             
 <!-- Secondary Modal for Editing (Initially Hidden) -->
 <div class="modal fade" id="editModal" tabindex="-1" aria-hidden="true">
@@ -729,7 +729,8 @@ $(document).ready(function () {
             top: top,
             left: left,
             position: 'absolute',
-            transform: 'none'
+            transform: 'none',
+            overflow: 'hidden',
         });
 
         // Save button click handler
@@ -1069,5 +1070,6 @@ $(document).ready(function () {
 });
 
 </script>
+
 @endsection
 
