@@ -29,6 +29,7 @@
     align-items: center; /* Vertically center elements */
     justify-content: space-between; /* Space between title and close button */
     padding: 15px 20px; /* Adjust padding as needed */
+    overflow: hidden;
 }
 
 .modern-modal .modal-title {
@@ -130,6 +131,7 @@
     z-index: 1051; /* Ensure it appears above the main modal */
     width: 500px; /* Fixed width */
     max-width: 100%; /* Ensure it doesn't overflow */
+    overflow: hidden;
 
 }
 
@@ -811,7 +813,7 @@ $(document).ready(function () {
           $('#tenantRegistrationModal').modal('hide');
           showAlert(response.message, 'alert-danger', 'mdi mdi-alert-outline');
           setTimeout(() => {
-            //location.reload();
+            location.reload();
           }, 3000);
         }
       },
@@ -820,6 +822,7 @@ $(document).ready(function () {
         const message = xhr.responseJSON?.message || 'An unexpected error occurred.';
         showAlert(message, 'alert-danger', 'mdi mdi-alert-outline');
         setTimeout(() => {
+          location.reload();
         }, 3000);
             }
         });
@@ -1015,16 +1018,25 @@ $(document).ready(function () {
             success: function (response) {
                 if (response.success) {
                   $('#editModal').modal('hide');
-                  $('#detailModal').modal('hide');
                   showAlert(response.message, 'alert-success', 'mdi mdi-check-circle-outline');
+
+            document.getElementById('modal-tech-name').innerText = response.data.name;
+            document.getElementById('modal-tech-roles').innerText = response.data.roles;
+            document.getElementById('modal-tech-menu').innerText = response.data.menu;
+            document.getElementById('modal-tech-submenu').innerText = response.data.sub_menu;
+            document.getElementById('modal-tech-tenants').innerText = response.data.tenants;
+            document.getElementById('modal-created-at').innerText = createdAt;
+            document.getElementById('modal-updated-at').innerText = updatedAt;
+            
           setTimeout(() => {
-            location.reload();
+            var modal = new bootstrap.Modal(document.getElementById('detailModal'), {});
+            modal.show();
           }, 3000);
         } else {
           $('#editModal').modal('hide');
           showAlert(response.message, 'alert-danger', 'mdi mdi-alert-outline');
           setTimeout(() => {
-           // location.reload();
+           location.reload();
           }, 3000);
         }
       },
@@ -1033,7 +1045,7 @@ $(document).ready(function () {
         const message = xhr.responseJSON?.message || 'An unexpected error occurred.';
         showAlert(message, 'alert-danger', 'mdi mdi-alert-outline');
         setTimeout(() => {
-         // location.reload();
+         location.reload();
         }, 3000);
             }
         });
