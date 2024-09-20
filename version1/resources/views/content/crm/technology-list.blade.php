@@ -1015,17 +1015,16 @@ $(document).ready(function () {
             success: function (response) {
                 if (response.success) {
                   $('#editModal').modal('hide');
-
+                  $('#detailModal').modal('hide');
                   showAlert(response.message, 'alert-success', 'mdi mdi-check-circle-outline');
           setTimeout(() => {
-            window.location.href = '{{ route('tech-list') }}';
-            $('#detailModal').modal('show');
+            location.reload();
           }, 3000);
         } else {
           $('#editModal').modal('hide');
           showAlert(response.message, 'alert-danger', 'mdi mdi-alert-outline');
           setTimeout(() => {
-            //location.reload();
+           // location.reload();
           }, 3000);
         }
       },
@@ -1034,6 +1033,7 @@ $(document).ready(function () {
         const message = xhr.responseJSON?.message || 'An unexpected error occurred.';
         showAlert(message, 'alert-danger', 'mdi mdi-alert-outline');
         setTimeout(() => {
+         // location.reload();
         }, 3000);
             }
         });

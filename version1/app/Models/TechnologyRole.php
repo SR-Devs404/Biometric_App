@@ -19,6 +19,11 @@ class TechnologyRole extends Model
         'is_active'
     ];
 
+    protected $casts = [
+        'menu' => 'array',
+        'sub_menu' => 'array',
+
+    ];
     public function techRoles()
 {
     return $this->hasMany(TechnologyRole::class, 'tech_id', 'id');

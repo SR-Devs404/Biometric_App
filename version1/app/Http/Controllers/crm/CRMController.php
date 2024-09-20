@@ -78,8 +78,8 @@ class CRMController extends Controller
         // Creating the Technology record
         $techData = [
             'name' => $request->name,
-            'menu' => $request->menus,
-            'sub_menu' => $request->sub_menu,
+            'menu' => json_encode($request->menus),
+            'sub_menu' => json_encode($request->sub_menu),
 
         ];
         $tech = Technology::create($techData);
@@ -100,8 +100,8 @@ class CRMController extends Controller
             TechnologyRole::create([
                 'tech_id' => $tech->id, // Make sure $tech->id is available
                 'role' => $role,
-                'menu' => json_encode($request->menus),
-                'sub_menu' => json_encode($request->sub_menu),
+                'menu' => $request->menus,
+                'sub_menu' => $request->sub_menu,
             ]);
         }
 
@@ -125,22 +125,35 @@ public function techUpdate(Request $request)
         DB::beginTransaction();
 
         $id = $request->id;
-
-        // Updating the Technology record
-        $techData = [
-            'name' => $request->name,
-            'menu' => $request->menus,
-            'sub_menu' => $request->sub_menu,
-        ];
-
+       
         $tech = Technology::find($id);
 
         if ($tech) {
-            $tech->update($techData);
+            $tech->name = $request->name ?: $tech->name;
+            $tech->menu = !empty($request->menus) ? $request->menus : $tech->menus;
+            $tech->sub_menu = !empty($request->sub_menus) ? $request->sub_menus : $tech->sub_menu;
+            $tech->save();
 
-            // Sync roles
-            $roles = $request->roles ?? []; // Use an empty array if no roles are provided
-            $tech->roles()->sync($roles); // Assuming you have a relationship defined for roles
+            $roles = $request->roles ?? [];
+            $techRoles = TechnologyRole::where('tech_id', $id)->pluck('role')->toArray();
+
+            $rolesToAdd = array_diff($roles, $techRoles);
+            
+            $rolesToRemove = array_diff($techRoles, $roles);
+
+        
+            foreach ($rolesToAdd as $role) {
+                TechnologyRole::create([
+                    'tech_id' => $id,
+                    'role' => $role,
+                    'menu' => $tech->menu,
+                    'sub_menu'=> $tech->sub_menu
+                ]);
+            }
+
+            foreach ($rolesToRemove as $role) {
+                TechnologyRole::where('tech_id', $id)->where('role', $role)->delete();
+            }
 
             DB::commit();
 

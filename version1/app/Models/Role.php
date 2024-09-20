@@ -20,6 +20,11 @@ class Role extends Model
         'option'
     ];
 
+    protected $casts = [
+        'menu' => 'array',
+        'sub_menu' => 'array',
+
+    ];
     public function optionInfo()
 {
     return $this->belongsTo(Options::class, 'option', 'id');
