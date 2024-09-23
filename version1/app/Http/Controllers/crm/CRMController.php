@@ -300,7 +300,7 @@ public function techUpdate(Request $request)
 
     public function menuList(){
         
-        $menus = Menu::whereNull('parent_id')->paginate(10);
+        $menus = Menu::whereNull('parent_id')->with('submenus:id,parent_id,name')->paginate(10);
 
         $menuHeaders = Menu::select('menuHeader')->where('is_active', 1)->distinct()->get();
 
