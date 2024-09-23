@@ -317,7 +317,7 @@ public function techUpdate(Request $request)
 
         $mainMenu = Menu::whereNull('parent_id')->get();
 
-        return view('content.crm.subMenu-list', compact('menus','menuHeaders'));
+        return view('content.crm.subMenu-list', compact('menus','menuHeaders','mainMenu'));
 
     }
 
