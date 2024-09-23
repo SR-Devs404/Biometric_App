@@ -188,7 +188,7 @@
         <tbody>
             @foreach($statues as $index => $status)
             <!-- Main row -->
-            <tr class="clickable-row" data-id="{{ $status->id }}" data-name="{{ $status->name }}" data-color="{{ $status->color }}" data-created="{{ $status->created_at }}" data-updated="{{ $status->update_at }}">
+            <tr class="clickable-row" data-id="{{ $status->id }}" data-name="{{ $status->name }}" data-color="{{ $status->color }}" data-created="{{ $status->created_at }}" data-updated="{{ $status->updated_at }}">
                 <td>
                     <div class="circle-btn">
                         <i class="mdi mdi-eye view-details" style="cursor:pointer;"></i>
@@ -227,7 +227,7 @@
                 <div class="modal-row">
                     <i class="mdi mdi-account-tie modal-icon"></i>
                     <div class="modal-label">Color</div>
-                    <div class="modal-value" id="modal-status-roles"></div>
+                    <div class="modal-value" id="modal-status-color" style="padding: 5px; border-radius: 4px;"></div>
                     <i class="mdi mdi-pencil edit-icon" id="edit-status-color" style="cursor:pointer;"></i>
                 </div>
                 
@@ -441,7 +441,9 @@ $('#detailModal').on('hidden.bs.modal', function() {
 
             // Populate modal fields
             document.getElementById('modal-status-name').innerText = statusName;
-            document.getElementById('modal-status-color').innerText = statusColor;
+            document.getElementById('modal-status-color').style.backgroundColor = statusColor;
+            document.getElementById('modal-status-color').style.color = '#fff';
+            document.getElementById('modal-status-color').innerText = statusColor; // This will display the color value text
             document.getElementById('modal-created-at').innerText = createdAt;
             document.getElementById('modal-updated-at').innerText = updatedAt;
 
