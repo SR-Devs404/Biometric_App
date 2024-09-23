@@ -402,7 +402,25 @@ public function techUpdate(Request $request)
 
     public function techRolelist(){
 
-        $techRoleList = TechnologyRole::with()
+        $techRoleList = TechnologyRole::with('tech:id,name')
+        ->addSelect([
+            // Comma-separated menu names
+            'menuNames' => Menu::selectRaw('GROUP_CONCAT(menus.name ORDER BY menus.name ASC)')
+                ->whereRaw('JSON_CONTAINS(technology_roles.menu, JSON_QUOTE(CAST(menus.id AS CHAR)))')
+                ->limit(1),
+    
+            'subMenuNames' => Menu::selectRaw('GROUP_CONCAT(menus.name ORDER BY menus.name ASC)')
+                ->whereRaw('JSON_CONTAINS(technology_roles.sub_menu, JSON_QUOTE(CAST(menus.id AS CHAR)))')
+                ->limit(1),
+        ])
+        ->selectRaw('json_length(menu) as menuCount')  
+        ->selectRaw("IF(JSON_TYPE(sub_menu) = 'NULL', 0, json_length(sub_menu)) as submenuCount")
+        ->paginate(10);
+
+        $menus = Menu::whereNull('parent_id')->get();
+
+        $subMenus = Menu::whereNotNull('parent_id')->get();
+        
     }
 
     public function statusList(){
