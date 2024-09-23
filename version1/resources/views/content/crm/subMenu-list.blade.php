@@ -303,7 +303,7 @@ $(document).ready(function () {
         const formData = $(this).serialize();
 
         $.ajax({
-            url: '{{ route('menu-create') }}',
+            url: '{{ route('sub-menu-create') }}',
             type: 'POST',
             data: formData,
             success: function (response) {
@@ -312,7 +312,7 @@ $(document).ready(function () {
 
                   showAlert(response.message, 'alert-success', 'mdi mdi-check-circle-outline');
           setTimeout(() => {
-            window.location.href = '{{ route('menu-list') }}';
+            window.location.href = '{{ route('menu-sublist') }}';
           }, 3000);
         } else {
           $('#tenantRegistrationModal').modal('hide');

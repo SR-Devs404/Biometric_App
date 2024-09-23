@@ -63,8 +63,10 @@ Route::post('/tech-update', [CRMController::class, 'techUpdate'])->name('tech-up
 Route::get('/option-list', [CRMController::class, 'optionList'])->name('option-list');
 Route::post('/option-creation', [CRMController::class, 'optionCreation'])->name('option-create');
 Route::get('/role-list', [CRMController::class, 'roleList'])->name('role-list');
+Route::get('/role-techlist', [CRMController::class, 'techRoleList'])->name('role-techlist');
 Route::post('/role-creation', [CRMController::class, 'roleCreation'])->name('role-create');
 Route::get('/menu-sublist', [CRMController::class, 'subMenuList'])->name('menu-sublist');
+Route::post('/sub-menu-creation', [CRMController::class, 'subMenuCreation'])->name('sub-menu-create');
 });
 // layout
 Route::get('/layouts/without-menu', [WithoutMenu::class, 'index'])->name('layouts-without-menu');
