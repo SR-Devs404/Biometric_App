@@ -412,6 +412,40 @@ public function techUpdate(Request $request)
 
     }
 
+    public function statusCreate(Request $request){
+
+        $request->validate([
+            'name' => 'required|string|unique:statuses,name',
+            'status_color' => 'required|string',
+        ]);
+    
+        try {
+            // Start the transaction
+            DB::beginTransaction();
+    
+            $status = Status::create([
+                'name' => $request->name,
+                'color' => $request->status_color,
+                'description'=> $request->description
+            ]);
+    
+            
+            DB::commit();
+    
+            return response()->json(['success' => true, 'message' => 'Status created successfully!'], 200);
+    
+        } catch (\Exception $e) {
+            // Rollback the transaction on error uiuoirewruwoerwe
+            if (DB::transactionLevel() > 0) {
+                DB::rollBack();
+            }
+    
+            return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 400);
+        }
+    
+
+    }
+
     public function statusUpdation(Request $request){
 
         try {
@@ -424,6 +458,7 @@ public function techUpdate(Request $request)
             if ($status) {
                 $status->name = $request->name ?: $status->name;
                 $status->color = !empty($request->status_color) ? $request->status_color : $status->color;
+                $status->name = $request->description ?: $status->description;
                 $status->save();
     
                 DB::commit();

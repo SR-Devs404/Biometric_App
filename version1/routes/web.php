@@ -69,6 +69,8 @@ Route::get('/menu-sublist', [CRMController::class, 'subMenuList'])->name('menu-s
 Route::post('/sub-menu-creation', [CRMController::class, 'subMenuCreation'])->name('sub-menu-create');
 Route::get('/staus-list', [CRMController::class, 'statusList'])->name('staus-list');
 Route::post('/staus-update', [CRMController::class, 'statusUpdation'])->name('status-update');
+Route::post('/staus-creation', [CRMController::class, 'statusCreate'])->name('status-create');
+
 });
 // layout
 Route::get('/layouts/without-menu', [WithoutMenu::class, 'index'])->name('layouts-without-menu');

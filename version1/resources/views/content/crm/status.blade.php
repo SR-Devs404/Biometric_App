@@ -21,6 +21,17 @@
   }
 </style>
 
+<style>
+  .form-control-color {
+    height: calc(2.25rem + 2px); /* Match the height of the default form-control */
+    width: 3rem; /* Adjust the width as needed */
+    padding: 0.375rem 0.75rem; /* Adjust padding to match form-control */
+    border: 1px solid #ced4da; /* Border styling to match form-control */
+    border-radius: 0.25rem; /* Border radius to match form-control */
+    display: inline-block; /* Ensure the display is inline */
+    box-sizing: border-box; /* Ensure padding doesn't increase the size */
+  }
+</style>
 
 
 <div class="row g-4 mb-6">
@@ -166,7 +177,7 @@
         <input type="search" class="form-control" placeholder="Search User">
       </div>
       <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#tenantRegistrationModal">
-        Create New Technology
+        Create New Status
       </button>
     
     </div>
@@ -181,6 +192,7 @@
                 <th style="width: 18px; text-align: center;">S.NO</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Status Name</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Color</th>
+                <th style="min-width: 150px; max-width: 100%; text-align: center;">Description</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Created At</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Updated At</th>
             </tr>
@@ -188,7 +200,7 @@
         <tbody>
             @foreach($statues as $index => $status)
             <!-- Main row -->
-            <tr class="clickable-row" data-id="{{ $status->id }}" data-name="{{ $status->name }}" data-color="{{ $status->color }}" data-created="{{ $status->created_at }}" data-updated="{{ $status->updated_at }}">
+            <tr class="clickable-row" data-id="{{ $status->id }}" data-name="{{ $status->name }}" data-color="{{ $status->color }}" data-created="{{ $status->created_at }}" data-updated="{{ $status->updated_at }}" data-description="{{ $status->description }}">
                 <td>
                     <div class="circle-btn">
                         <i class="mdi mdi-eye view-details" style="cursor:pointer;"></i>
@@ -199,6 +211,7 @@
                 <td style="min-width: 150px; max-width: 100%;"> 
                     <span class="badge" style="background-color: {{ $status->color }}">{{ $status->color }}</span>
                 </td>
+                <td style="min-width: 150px; max-width: 100%;">{{ $status->description }}</td>
                 <td style="min-width: 150px; max-width: 100%;">{{ $status->created_at }}</td>
                 <td style="min-width: 150px; max-width: 100%;">{{ $status->updated_at }}</td>
             </tr>
@@ -230,7 +243,13 @@
                     <div class="modal-value" id="modal-status-color" style="padding: 5px; border-radius: 4px;"></div>
                     <i class="mdi mdi-pencil edit-icon" id="edit-status-color" style="cursor:pointer;"></i>
                 </div>
-                
+
+                <div class="modal-row">
+                    <i class="mdi mdi-laptop modal-icon"></i>
+                    <div class="modal-label">Description</div>
+                    <div class="modal-value" id="modal-description"></div>
+                    <i class="mdi mdi-pencil edit-icon" id="edit-description" style="cursor:pointer;"></i>
+                </div>
                 <!-- Created At -->
                 <div class="modal-row">
                     <i class="mdi mdi-calendar-check modal-icon"></i>
@@ -262,6 +281,7 @@
                                 <input type="hidden" id="id" name="id" class="form-control"  value="{{$status->id}}" />
                                 <input type="text" id="editModalInput" name="name" class="form-control" />
                                 <input type="color" id="status_color" name="status_color" class="form-control" />
+                                <input type="text" id="description" name="description" class="form-control" />
                               </form>   
                             </div>
                             <div class="modal-footer">
@@ -295,7 +315,7 @@
   <div class="modal-dialog">
     <div class="modal-content">
       <div class="modal-header">
-        <h5 class="modal-title" id="tenantRegistrationModalLabel">Technology Creations</h5>
+        <h5 class="modal-title" id="tenantRegistrationModalLabel">Staus Creations</h5>
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
       <div class="modal-body">
@@ -304,9 +324,18 @@
           <!-- Form fields here -->
           <div class="input-group input-group-merge mb-4">
             <span id="input-group-text" class="input-group-text"><i class="mdi mdi-cloud-outline"></i></span>
-            <input type="text" class="form-control" id="name" name="name" placeholder="Technology Name" aria-label="Technology Name" required />
+            <input type="text" class="form-control" id="name" name="name" placeholder="Status Name" aria-label="Status Name" required />
           </div>
           <!-- Other fields -->
+          <div class="input-group input-group-merge mb-4">
+                <span id="input-group-text" class="input-group-text"><i class="mdi mdi-brush-outline"></i></span>
+                <input type="color" class="form-control form-control-color" id="status_color" name="status_color" aria-label="Status Color">
+          </div>
+
+          <div class="input-group input-group-merge mb-4">
+            <span id="input-group-text" class="input-group-text"><i class="mdi mdi-cloud-outline"></i></span>
+            <input type="text" class="form-control" id="description" name="description" placeholder="Description" aria-label="Description" required />
+          </div>
         </form>
       </div>
       <div class="modal-footer">
@@ -352,6 +381,7 @@ $(document).ready(function () {
     // Initially hide all input fields in the edit modal
     $('#editModalInput').hide();
     $('#status_color').hide();
+    $('#description').hide();
 
     // Event listener for edit icons
     $('.edit-icon').on('click', function (e) {
@@ -365,6 +395,8 @@ $(document).ready(function () {
         // Hide all input fields first
         $('#editModalInput').hide();
         $('#status_color').hide();
+        $('#description').hide();
+
   
         if (field === 'modal-status-name') {
             // Show only the input for technology name
@@ -372,7 +404,10 @@ $(document).ready(function () {
         } else if (field === 'modal-status-color') {
             // Show only the multi-select for menus
             $('#status_color').val(currentValue).show();
-        } 
+
+        } else if (field === 'modal-description') {
+           $('#description').val(currentValue).show();
+        }
 
         $('#editModalTitle').text(`Edit ${label}`);
         // Show and center the secondary modal over the main modal
@@ -423,6 +458,7 @@ $('#detailModal').on('hidden.bs.modal', function() {
             // Get data from row attributes
             let statusName = row.getAttribute('data-name');
             let statusColor = row.getAttribute('data-color');
+            let description = row.getAttribute('data-description');
             let createdAt = row.getAttribute('data-created');
             let updatedAt = row.getAttribute('data-updated');
 
@@ -431,6 +467,7 @@ $('#detailModal').on('hidden.bs.modal', function() {
             document.getElementById('modal-status-color').style.backgroundColor = statusColor;
             document.getElementById('modal-status-color').style.color = '#fff';
             document.getElementById('modal-status-color').innerText = statusColor; // This will display the color value text
+            document.getElementById('modal-description').innerText = description;
             document.getElementById('modal-created-at').innerText = createdAt;
             document.getElementById('modal-updated-at').innerText = updatedAt;
 
@@ -453,7 +490,7 @@ $(document).ready(function () {
         const formData = $(this).serialize();
 
         $.ajax({
-            url: '{{ route('tech-create') }}',
+            url: '{{ route('status-create') }}',
             type: 'POST',
             data: formData,
             success: function (response) {
@@ -462,7 +499,7 @@ $(document).ready(function () {
 
                   showAlert(response.message, 'alert-success', 'mdi mdi-check-circle-outline');
           setTimeout(() => {
-            window.location.href = '{{ route('tech-list') }}';
+            window.location.href = '{{ route('staus-list') }}';
           }, 3000);
         } else {
           $('#tenantRegistrationModal').modal('hide');
@@ -537,6 +574,7 @@ $(document).ready(function () {
             document.getElementById('modal-status-color').style.backgroundColor = response.data.status_color;
             document.getElementById('modal-status-color').style.color = '#fff';
             document.getElementById('modal-status-color').innerText =  response.data.status_color; // This will display the color value text
+            document.getElementById('modal-description').innerText = response.data.description;
             document.getElementById('modal-created-at').innerText = response.data.created_at;
             document.getElementById('modal-updated-at').innerText = response.data.updated_at;
             
