@@ -6,12 +6,7 @@
 <link rel="stylesheet" href="{{ asset('assets/css/select.css') }}">
 <link rel="stylesheet" href="{{ asset('assets/css/modal.css') }}">
 <style>
-  /* Ensure the content is scrollable horizontally */
-  #scrollable-container {
-      overflow-x: auto;
-      position: relative; /* Ensure it's positioned relative for children positioning */
-  }
-
+  
   /* Ensure the buttons move with the horizontal scrollbar but fixed vertically */
   .dt-action-buttons, .add-new, #DataTables_Table_0_filter {
       position: sticky;
@@ -184,7 +179,7 @@
   </div>
 
   <!-- Scrollable table -->
-  <div class="card-datatable table-responsive" style="max-height: 400px; overflow-y: hidden; overflow-x: auto;">
+  <div class="card-datatable table-responsive" style="max-height: 400px; overflow-y: auto; overflow-x: auto;">
     <table class="table table-hover">
         <thead>
             <tr>
@@ -199,7 +194,6 @@
         </thead>
         <tbody>
             @foreach($statues as $index => $status)
-            <!-- Main row -->
             <tr class="clickable-row" data-id="{{ $status->id }}" data-name="{{ $status->name }}" data-color="{{ $status->color }}" data-created="{{ $status->created_at }}" data-updated="{{ $status->updated_at }}" data-description="{{ $status->description }}">
                 <td>
                     <div class="circle-btn">
