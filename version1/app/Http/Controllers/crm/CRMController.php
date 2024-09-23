@@ -351,7 +351,7 @@ public function techUpdate(Request $request)
             return response()->json(['success' => true, 'message' => 'Menu created successfully!'], 200);
     
         } catch (\Exception $e) {
-            // Rollback the transaction on error
+            // Rollback the transaction on error uiuoirewruwoerwe
             if (DB::transactionLevel() > 0) {
                 DB::rollBack();
             }
