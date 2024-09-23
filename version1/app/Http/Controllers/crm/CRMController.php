@@ -402,6 +402,7 @@ public function techUpdate(Request $request)
 
     public function techRolelist(){
 
+        $techRoleList = TechnologyRole::with()
     }
 
     public function statusList(){

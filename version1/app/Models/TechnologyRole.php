@@ -29,4 +29,9 @@ class TechnologyRole extends Model
     return $this->hasMany(TechnologyRole::class, 'tech_id', 'id');
 }
 
+public function tech()
+{
+    return $this->belongsTo(Technology::class, 'tech_id', 'id');
+}
+
 }
