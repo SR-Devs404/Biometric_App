@@ -4,6 +4,7 @@
 <link rel="stylesheet" href="{{ asset('assets/css/table.css') }}">
 <link rel="stylesheet" href="{{ asset('assets/css/alert.css') }}">
 <link rel="stylesheet" href="{{ asset('assets/css/select.css') }}">
+<link rel="stylesheet" href="{{ asset('assets/css/modal.css') }}">
 <style>
   /* Ensure the content is scrollable horizontally */
   #scrollable-container {
