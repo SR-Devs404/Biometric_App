@@ -363,5 +363,6 @@ public function techUpdate(Request $request)
 
     public function subMenuCreation(Request $request){
 
+        
     }
 }
