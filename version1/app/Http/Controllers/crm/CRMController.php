@@ -217,43 +217,6 @@ public function techUpdate(Request $request)
     }
 }
 
-public function getTechData(){
-
-    $technologyList = Technology::withCount([
-        'techRoles as roleCount' => function ($query) {
-            $query->selectRaw('count(*)');
-        },
-        'tenants as tenantCount' => function ($query) {
-            $query->selectRaw('count(*)');
-        }
-    ])
-    ->addSelect([
-        // Comma-separated menu names
-        'menuNames' => Menu::selectRaw('GROUP_CONCAT(menus.name ORDER BY menus.name ASC)')
-            ->whereRaw('JSON_CONTAINS(technologies.menu, JSON_QUOTE(CAST(menus.id AS CHAR)))')
-            ->limit(1),
-
-        'subMenuNames' => Menu::selectRaw('GROUP_CONCAT(menus.name ORDER BY menus.name ASC)')
-            ->whereRaw('JSON_CONTAINS(technologies.sub_menu, JSON_QUOTE(CAST(menus.id AS CHAR)))')
-            ->limit(1),
-        
-        // Comma-separated role names from the roles table
-        'roleNames' => TechnologyRole::selectRaw('GROUP_CONCAT(technology_roles.role ORDER BY technology_roles.role ASC)')
-            ->whereColumn('technology_roles.tech_id', 'technologies.id')
-            ->limit(1),
-        
-        // Comma-separated tenant names from the tenants table
-        'tenantNames' => Tenant::selectRaw('GROUP_CONCAT(tenants.name ORDER BY tenants.name ASC)')
-            ->whereColumn('tenants.tech_id', 'technologies.id')
-            ->limit(1)
-    ])
-    ->selectRaw('json_length(menu) as menuCount')  
-    ->selectRaw("IF(JSON_TYPE(sub_menu) = 'NULL', 0, json_length(sub_menu)) as submenuCount")
-    ->get();
-
-    return response()->json(['data' => $technologyList]);
-
-}
     public function roleList(){
 
         $roleList = Role::with('optionInfo')->selectRaw('*, json_length(menu) as menuCount, json_length(sub_menu) as submenuCount')->paginate(10);
