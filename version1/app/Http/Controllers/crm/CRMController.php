@@ -401,6 +401,14 @@ public function techUpdate(Request $request)
     }
 
     public function techRolelist(){
-        
+
+    }
+
+    public function statusList(){
+
+        $statues = Status::paginate(10);
+
+        return view('content.crm.status', compact('statues'));
+
     }
 }
