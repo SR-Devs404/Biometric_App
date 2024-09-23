@@ -411,4 +411,47 @@ public function techUpdate(Request $request)
         return view('content.crm.status', compact('statues'));
 
     }
+
+    public function statusUpdation(Request $request){
+
+        try {
+            DB::beginTransaction();
+    
+            $id = $request->id;
+           
+            $status = Technology::find($id);
+    
+            if ($status) {
+                $status->name = $request->name ?: $status->name;
+                $status->color = !empty($request->status_color) ? $request->status_color : $status->color;
+                $status->save();
+    
+                DB::commit();
+        
+                $responseData = [
+                    'success' => true,
+                    'message' => 'Status updated successfully!',
+                    'data' => [
+                        'name' => $status->name,
+                        'status_color' => $status->color,
+                        'created_at' => $status->created_at,
+                        'updated_at' => $status->updated_at,
+                    ]
+                ];
+            
+                return response()->json($responseData, 200);        
+            } else {
+                return response()->json(['success' => false, 'message' => 'Technology not found!'], 404);
+            }
+    
+        } catch (\Exception $e) {
+            // Rollback the transaction on error
+            if (DB::transactionLevel() > 0) {
+                DB::rollBack();
+            }
+    
+            return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 400);
+        }     
+
+    }
 }

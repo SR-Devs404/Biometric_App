@@ -261,6 +261,7 @@
                             @csrf
                                 <input type="hidden" id="id" name="id" class="form-control"  value="{{$status->id}}" />
                                 <input type="text" id="editModalInput" name="name" class="form-control" />
+                                <input type="color" id="status_color" name="status_color" class="form-control" />
                               </form>   
                             </div>
                             <div class="modal-footer">
@@ -350,8 +351,7 @@ $(document).ready(function () {
 
     // Initially hide all input fields in the edit modal
     $('#editModalInput').hide();
-    $('#ms1-menus').closest('.custom-multi-select').hide();
-    $('#ms1-sub_menus').closest('.custom-multi-select').hide();
+    $('#status_color').hide();
 
     // Event listener for edit icons
     $('.edit-icon').on('click', function (e) {
@@ -364,22 +364,15 @@ $(document).ready(function () {
 
         // Hide all input fields first
         $('#editModalInput').hide();
-        $('#ms1-menus').closest('.custom-multi-select').hide();
-        $('#ms1-sub_menus').closest('.custom-multi-select').hide();
-        $('#ms1-roles').closest('.custom-multi-select').hide();
-
-        if (field === 'modal-tech-name') {
+        $('#status_color').hide();
+  
+        if (field === 'modal-status-name') {
             // Show only the input for technology name
             $('#editModalInput').val(currentValue).show();
-        } else if (field === 'modal-tech-menu') {
+        } else if (field === 'modal-status-color') {
             // Show only the multi-select for menus
-            $('#ms1-menus').closest('.custom-multi-select').show();
-        } else if (field === 'modal-tech-submenu') {
-            // Show only the multi-select for sub-menus
-            $('#ms1-sub_menus').closest('.custom-multi-select').show();
-        } else if (field === 'modal-tech-roles') {
-          $('#ms1-roles').closest('.custom-multi-select').show();
-        }
+            $('#status_color').val(currentValue).show();
+        } 
 
         $('#editModalTitle').text(`Edit ${label}`);
         // Show and center the secondary modal over the main modal
@@ -397,19 +390,13 @@ $(document).ready(function () {
         let left = detailModalOffset.left + (detailModalWidth - editModalWidth) / 10;
 
         $editModal.css({
-            top: top,
+            top: "15%",
             left: left,
             position: 'absolute',
             transform: 'none',
             overflow: 'hidden',
         });
 
-        // Save button click handler
-        $('#editModalSave').off('click').on('click', function () {
-            let updatedValue = $('#editModalInput').val();
-            $editIcon.siblings('.modal-value').text(updatedValue);
-            $editModal.modal('hide');
-        });
     });
 
     // Ensure the main modal remains open when the secondary modal is closed
@@ -546,13 +533,12 @@ $(document).ready(function () {
                   $('#editModal').modal('hide');
                   showAlert(response.message, 'alert-success', 'mdi mdi-check-circle-outline');
 
-            document.getElementById('modal-tech-name').innerText = response.data.name;
-            document.getElementById('modal-tech-roles').innerText = response.data.roles;
-            document.getElementById('modal-tech-menu').innerText = response.data.menu;
-            document.getElementById('modal-tech-submenu').innerText = response.data.sub_menu;
-            document.getElementById('modal-tech-tenants').innerText = response.data.tenants;
-            document.getElementById('modal-created-at').innerText = createdAt;
-            document.getElementById('modal-updated-at').innerText = updatedAt;
+                  document.getElementById('modal-status-name').innerText = response.data.name;
+            document.getElementById('modal-status-color').style.backgroundColor = response.data.status_color;
+            document.getElementById('modal-status-color').style.color = '#fff';
+            document.getElementById('modal-status-color').innerText =  response.data.status_color; // This will display the color value text
+            document.getElementById('modal-created-at').innerText = response.data.created_at;
+            document.getElementById('modal-updated-at').innerText = response.data.updated_at;
             
           setTimeout(() => {
             var modal = new bootstrap.Modal(document.getElementById('detailModal'), {});
