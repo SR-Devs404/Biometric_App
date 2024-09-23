@@ -363,7 +363,6 @@ public function techUpdate(Request $request)
     public function subMenuCreation(Request $request){
 
         $request->validate([
-            'menuHeader' => 'required|string',
             'name' => 'required|string',
             'url' => 'required|string',
             'slug' => 'required|string',
@@ -374,11 +373,11 @@ public function techUpdate(Request $request)
             // Start the transaction
             DB::beginTransaction();
     
-            // Create new tenant entry in the tenants table
+            $menuHeader = Menu::find($request->main_menu);
             $menu = Menu::create([
                 'name' => $request->name,
                 'url' => $request->url,
-                'menuHeader' => $request->menuHeader,
+                'menuHeader' => $menuHeader->menuHeader,
                 'parent_id' => $request->main_menu,
                 'slug' => $request->slug,
                 'icon' => "menu-icon tf-icons mdi ".$request->icon,

@@ -235,17 +235,6 @@
         <form id="tenant-form">
           @csrf
 
-          <!-- Menu Header with Suggestion Box (datalist) -->
-          <div class="input-group input-group-merge mb-4">
-            <span id="input-group-text" class="input-group-text"><i class="mdi mdi-menu"></i></span>
-            <input type="text" list="menuHeaderSuggestions" id="menuHeader" name="menuHeader" class="form-control" placeholder="Type or Select Header" required />
-            <datalist id="menuHeaderSuggestions">
-              @foreach($menuHeaders as $header)
-                <option value="{{ $header->menuHeader }}">{{ $header->menuHeader }}</option>
-              @endforeach
-            </datalist>
-          </div>
-
           <div class="input-group input-group-merge mb-4">
             <select id="main_menu" name="main_menu" class="form-select text-capitalize">
                 <option value="" disabled selected>Select a menu</option> <!-- Placeholder option -->
