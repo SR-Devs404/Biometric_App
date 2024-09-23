@@ -311,7 +311,7 @@ public function techUpdate(Request $request)
 
     public function subMenuList(){
 
-        $menus = Menu::whereNotNull('parent_id')->paginate(10);
+        $menus = Menu::whereNotNull('parent_id')->with('parent:id,name,parent_id')->paginate(10);
 
         $menuHeaders = Menu::select('menuHeader')->where('is_active', 1)->distinct()->get();
 
@@ -363,6 +363,6 @@ public function techUpdate(Request $request)
 
     public function subMenuCreation(Request $request){
 
-        
+
     }
 }
