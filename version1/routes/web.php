@@ -64,7 +64,7 @@ Route::get('/option-list', [CRMController::class, 'optionList'])->name('option-l
 Route::post('/option-creation', [CRMController::class, 'optionCreation'])->name('option-create');
 Route::get('/role-list', [CRMController::class, 'roleList'])->name('role-list');
 Route::post('/role-creation', [CRMController::class, 'roleCreation'])->name('role-create');
-Route::get('/subMenu-list', [CRMController::class, 'subMenuList'])->name('subMenu-list');
+Route::get('/menu-sublist', [CRMController::class, 'subMenuList'])->name('menu-sublist');
 });
 // layout
 Route::get('/layouts/without-menu', [WithoutMenu::class, 'index'])->name('layouts-without-menu');
