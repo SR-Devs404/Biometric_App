@@ -393,9 +393,9 @@ $(document).ready(function () {
         let currentValue = $editIcon.siblings('.modal-value').text();
 
         // Hide all input fields first
-        $('#editModalInput').val(currentValue).hide();
-        $('#status_color').val(currentValue).hide();
-        $('#description').val(currentValue).hide();
+        $('#editModalInput').hide();
+        $('#status_color').hide();
+        $('#description').hide();
 
   
         if (field === 'modal-status-name') {
