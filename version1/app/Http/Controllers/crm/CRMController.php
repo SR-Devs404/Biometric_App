@@ -326,7 +326,6 @@ public function techUpdate(Request $request)
         $request->validate([
             'menuHeader' => 'required|string',
             'name' => 'required|string',
-            'url' => 'required|string',
             'slug' => 'required|string',
             'icon' => 'required|string',
         ]);
@@ -363,6 +362,42 @@ public function techUpdate(Request $request)
 
     public function subMenuCreation(Request $request){
 
-
+        $request->validate([
+            'menuHeader' => 'required|string',
+            'name' => 'required|string',
+            'url' => 'required|string',
+            'slug' => 'required|string',
+            'icon' => 'required|string',
+        ]);
+    
+        try {
+            // Start the transaction
+            DB::beginTransaction();
+    
+            // Create new tenant entry in the tenants table
+            $menu = Menu::create([
+                'name' => $request->name,
+                'url' => $request->url,
+                'menuHeader' => $request->menuHeader,
+                'parent_id' => $request->main_menu,
+                'slug' => $request->slug,
+                'icon' => "menu-icon tf-icons mdi ".$request->icon,
+                'is_active' => 1
+            ]);
+    
+            
+            DB::commit();
+    
+            return response()->json(['success' => true, 'message' => 'Menu created successfully!'], 200);
+    
+        } catch (\Exception $e) {
+            // Rollback the transaction on error uiuoirewruwoerwe
+            if (DB::transactionLevel() > 0) {
+                DB::rollBack();
+            }
+    
+            return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 400);
+        }
+    
     }
 }
