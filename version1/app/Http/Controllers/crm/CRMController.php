@@ -420,7 +420,9 @@ public function techUpdate(Request $request)
         $menus = Menu::whereNull('parent_id')->get();
 
         $subMenus = Menu::whereNotNull('parent_id')->get();
-        
+
+        return view('content.crm.techRole-list', compact('techRoleList','menus','subMenus'));
+
     }
 
     public function statusList(){
