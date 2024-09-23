@@ -389,7 +389,6 @@
                     <i class="mdi mdi-office-building modal-icon"></i>
                     <div class="modal-label">Tech Tenants</div>
                     <div class="modal-value" id="modal-tech-tenants"></div>
-                    <i class="mdi mdi-pencil edit-icon" id="edit-tech-tenants" style="cursor:pointer;"></i>
                 </div>
                 <!-- Created At -->
                 <div class="modal-row">
