@@ -179,30 +179,28 @@
             <tr>
                 <th style="width: 4px"></th>                
                 <th style="width: 18px; text-align: center;">S.NO</th>
-                <th style="min-width: 150px; max-width: 100%; text-align: center;">Technology</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Tech Roles</th>
+                <th style="min-width: 150px; max-width: 100%; text-align: center;">Technology</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Tech Main Menu</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Tech Sub Menu</th>
-                <th style="min-width: 150px; max-width: 100%; text-align: center;">Tech Tenants</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Created At</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Updated At</th>
             </tr>
         </thead>
         <tbody>
-            @foreach($technologyList as $index => $tech)
+            @foreach($techRoleList as $index => $tech)
             <!-- Main row -->
-            <tr class="clickable-row" data-id="{{ $tech->id }}" data-name="{{ $tech->name }}" data-role="{{ $tech->roleNames }}" data-menu="{{ $tech->menuNames }}" data-submenu="{{ $tech->subMenuNames }}" data-tenants="{{ $tech->tenantNames }}" data-created="{{ $tech->created_at }}" data-updated="{{ $tech->updated_at }}">
+            <tr class="clickable-row" data-id="{{ $tech->id }}" data-name="{{ $tech->tech->name }}" data-role="{{ $tech->role }}" data-menu="{{ $tech->menuNames }}" data-submenu="{{ $tech->subMenuNames }}" data-created="{{ $tech->created_at }}" data-updated="{{ $tech->updated_at }}">
                 <td>
                     <div class="circle-btn">
                         <i class="mdi mdi-eye view-details" style="cursor:pointer;"></i>
                     </div>
                 </td> 
-                <td style="text-align: center;">{{ ($technologyList->currentPage() - 1) * $technologyList->perPage() + $index + 1 }}</td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $tech->name }}</td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $tech->roleNames }}</td>
+                <td style="text-align: center;">{{ ($techRoleList->currentPage() - 1) * $techRoleList->perPage() + $index + 1 }}</td>
+                <td style="min-width: 150px; max-width: 100%;">{{ $tech->role }}</td>
+                <td style="min-width: 150px; max-width: 100%;">{{ $tech->tech->name }}</td>
                 <td style="min-width: 150px; max-width: 100%;">{{ $tech->menuNames }}</td>
                 <td style="min-width: 150px; max-width: 100%;">{{ $tech->subMenuNames }}</td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $tech->tenantNames }}</td>
                 <td style="min-width: 150px; max-width: 100%;">{{ $tech->created_at }}</td>
                 <td style="min-width: 150px; max-width: 100%;">{{ $tech->updated_at }}</td>
             </tr>
@@ -287,34 +285,7 @@
                                 @php
                                $selectedMenus = $tech->menu?? [];
                                $selectedSubMenus = $tech->sub_menu?? [];
-                               $roleNamesArray = !empty($tech->roleNames) ? explode(',', $tech->roleNames) : [];
                                @endphp
-                          <div class="custom-multi-select">
-                              <select id="ms1-roles" name="roles[]" multiple style="display: none;">
-                                @foreach($roles as $role)
-                                  <option value="{{ $role->role }}" @if(in_array($role->role, $roleNamesArray)) selected @endif>
-                                  {{ $role->role }}
-                                </option>
-                                @endforeach
-                              </select>
-                              <div class="form-multi-select" aria-expanded="false">
-                                <div class="form-multi-select-input-group">
-                                  <div class="form-multi-select-selection form-multi-select-selection-tags">
-                                    <span class="form-multi-select-placeholder">Select roles...</span> <!-- Placeholder here -->
-                                  </div>
-                                  <div class="form-multi-select-buttons">
-                                    <button type="button" class="form-multi-select-cleaner" style="display: none;">x</button>
-                                    <button type="button" class="form-multi-select-indicator"></button>
-                                  </div>
-                                </div>
-                                <div class="form-multi-select-dropdown">
-                                  <input class="form-multi-select-search" placeholder="Search roles..." style="border: none; outline: none; width: 100%;">
-                                  <button type="button" class="form-multi-select-select-all">Select all roles</button>
-                                  <div class="form-multi-select-options">
-                                  </div>
-                                </div>
-                              </div>
-                            </div>
                                 <div class="custom-multi-select">
                                   <select id="ms1-menus" name="menus[]" multiple style="display: none;">
                                     @foreach($menus as $menu)
@@ -391,10 +362,10 @@
 <!-- Pagination -->
 <div class="card-footer d-flex justify-content-between align-items-center">
     <div>
-        Showing {{ $technologyList->firstItem() }} to {{ $technologyList->lastItem() }} of {{ $technologyList->total() }} entries
+        Showing {{ $techRoleList->firstItem() }} to {{ $techRoleList->lastItem() }} of {{ $techRoleList->total() }} entries
     </div>
     <nav>
-        {{ $technologyList->links() }} <!-- Laravel's pagination links -->
+        {{ $techRoleList->links() }} <!-- Laravel's pagination links -->
     </nav>
 </div>
 
@@ -416,34 +387,7 @@
             <input type="text" class="form-control" id="name" name="name" placeholder="Technology Name" aria-label="Technology Name" required />
           </div>
           <!-- Other fields -->
-          <div class="input-group input-group-merge mb-4">
-  <label for="ms1-roles" class="form-label">Select Roles</label>
-  <div class="custom-multi-select">
-    <select id="ms1-roles" name="roles[]" multiple style="display: none;">
-      @foreach($roles as $role)
-        <option value="{{ $role->role }}">{{ $role->role }}</option>
-      @endforeach
-    </select>
-    <div class="form-multi-select" aria-expanded="false">
-      <div class="form-multi-select-input-group">
-        <div class="form-multi-select-selection form-multi-select-selection-tags">
-          <span class="form-multi-select-placeholder">Select roles...</span> <!-- Placeholder here -->
-        </div>
-        <div class="form-multi-select-buttons">
-          <button type="button" class="form-multi-select-cleaner" style="display: none;">x</button>
-          <button type="button" class="form-multi-select-indicator"></button>
-        </div>
-      </div>
-      <div class="form-multi-select-dropdown">
-        <input class="form-multi-select-search" placeholder="Search roles..." style="border: none; outline: none; width: 100%;">
-        <button type="button" class="form-multi-select-select-all">Select all roles</button>
-        <div class="form-multi-select-options">
-        </div>
-      </div>
-    </div>
-  </div>
-</div>
-
+          
 <div class="input-group input-group-merge mb-4">
   <label for="ms1-menus" class="form-label">Select Menus</label>
   <div class="custom-multi-select">
