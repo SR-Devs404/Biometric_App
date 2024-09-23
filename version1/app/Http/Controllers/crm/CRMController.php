@@ -458,7 +458,7 @@ public function techUpdate(Request $request)
             if ($status) {
                 $status->name = $request->name ?: $status->name;
                 $status->color = !empty($request->status_color) ? $request->status_color : $status->color;
-                $status->name = $request->description ?: $status->description;
+                $status->description = $request->description ?: $status->description;
                 $status->save();
     
                 DB::commit();
@@ -469,6 +469,7 @@ public function techUpdate(Request $request)
                     'data' => [
                         'name' => $status->name,
                         'status_color' => $status->color,
+                        'description' => $status->description,
                         'created_at' => $status->created_at,
                         'updated_at' => $status->updated_at,
                     ]
