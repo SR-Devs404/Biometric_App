@@ -1,0 +1,118 @@
+/* Form Multi-Select Styles */
+.custom-multi-select {
+    position: relative;
+    width: 100%;
+  }
+  
+  .form-multi-select {
+    border: 1px solid #ccc;
+    padding: 8px;
+    border-radius: 4px;
+    position: relative;
+    width: 100%;
+    cursor: pointer;
+    min-height: 40px; /* Ensure minimum height */
+  }
+  
+  .form-multi-select-dropdown {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    background: white;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    z-index: 1000;
+    max-height: 200px;
+    overflow-y: auto;
+  }
+  
+  .form-multi-select-dropdown.show {
+    display: block;
+  }
+  
+  .form-multi-select-search {
+    width: 100%;
+    padding: 5px;
+    box-sizing: border-box;
+    margin-bottom: 8px;
+  }
+  
+  .form-multi-select-options {
+    padding: 0;
+  }
+  
+  .form-multi-select-option {
+    padding: 8px;
+    cursor: pointer;
+  }
+  
+  .form-multi-select-option.selected {
+    color: white;
+  }
+  
+  .form-multi-select-select-all {
+    width: 100%;
+    padding: 8px;
+    background: #bc2dfa;
+    color: white;
+    text-align: center;
+    cursor: pointer;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+  }
+  
+  .form-multi-select-select-all:hover {
+    background: #a723cc;
+  }
+  
+  .form-multi-select-cleaner {
+    background: none;
+    border: none;
+    color: #dc3545;
+    cursor: pointer;
+    font-size: 16px;
+    margin-left: auto;
+    padding-right: 10px; /* Move 'x' to the right */
+  }
+  
+  .form-multi-select-placeholder {
+    color: #888;
+    display: inline-block;
+  }
+  
+  .form-multi-select-selection {
+    display: flex;
+    flex-wrap: wrap;
+  }
+  
+  .form-multi-select-tag {
+    background-color: #e0e0e0;
+    padding: 4px 8px;
+    margin: 2px;
+    border-radius: 2px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  
+  .form-multi-select-tag button {
+    border: none;
+    background: none;
+    cursor: pointer;
+    margin-left: 8px;
+    font-size: 16px;
+    color: #dc3545;
+  }
+  
+  .form-multi-select-indicator {
+    display: none;
+  }
+  
+  /* Fix thick border issue */
+  .form-multi-select-select-all {
+    border-width: 1px;
+    margin-bottom: 2px;
+  }
+  
