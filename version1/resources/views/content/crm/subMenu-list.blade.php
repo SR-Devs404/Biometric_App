@@ -199,6 +199,7 @@
                 </td>              </td>
                 <td style="text-align: center;">{{ ($menus->currentPage() - 1) * $menus->perPage() + $index + 1 }}</td>
                 <td style=" min-width: 150px; max-width: 100%;">{{ $menu->name }}</td>
+                <td style=" min-width: 150px; max-width: 100%;">{{ $menu->parent->name }}</td>
                 <td style=" min-width: 150px; max-width: 100%;">{{ $menu->url }}</td>
                 <td style=" min-width: 150px; max-width: 100%;">{{ $menu->slug }}</td>
                 <td style=" min-width: 150px; max-width: 100%;">{{ $menu->menuHeader }}</td>
@@ -227,7 +228,7 @@
   <div class="modal-dialog">
     <div class="modal-content">
       <div class="modal-header">
-        <h5 class="modal-title" id="tenantRegistrationModalLabel">Menu Creation</h5>
+        <h5 class="modal-title" id="tenantRegistrationModalLabel">Sub Menu Creation</h5>
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
       <div class="modal-body">
@@ -245,10 +246,18 @@
             </datalist>
           </div>
 
+          <div class="input-group input-group-merge mb-4">
+            <select id="main_menu" name="main_menu" class="form-select text-capitalize">
+                <option value="" disabled selected>Select a menu</option> <!-- Placeholder option -->
+                @foreach($mainMenu as $menu)
+                    <option value="{{ $menu->id }}">{{ $menu->name }}</option>
+                @endforeach
+            </select>
+        </div>
           <!-- Menu Name Input with new icon -->
           <div class="input-group input-group-merge mb-4">
             <span id="input-group-text" class="input-group-text"><i class="mdi mdi-format-list-bulleted"></i></span>
-            <input type="text" id="name" name="name" class="form-control" placeholder="Menu Name" aria-label="Menu Name" required />
+            <input type="text" id="name" name="name" class="form-control" placeholder="Sub Menu Name" aria-label="Sub Menu Name" required />
           </div>
 
           <!-- Url Input -->
