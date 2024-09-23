@@ -525,7 +525,7 @@ $(document).ready(function () {
         const formData = $(this).serialize();
 
         $.ajax({
-            url: '{{ route('tech-update') }}',
+            url: '{{ route('status-update') }}',
             type: 'POST',
             data: formData,
             success: function (response) {

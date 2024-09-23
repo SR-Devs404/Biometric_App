@@ -419,7 +419,7 @@ public function techUpdate(Request $request)
     
             $id = $request->id;
            
-            $status = Technology::find($id);
+            $status = Status::find($id);
     
             if ($status) {
                 $status->name = $request->name ?: $status->name;
@@ -441,7 +441,7 @@ public function techUpdate(Request $request)
             
                 return response()->json($responseData, 200);        
             } else {
-                return response()->json(['success' => false, 'message' => 'Technology not found!'], 404);
+                return response()->json(['success' => false, 'message' => 'Status not found!'], 404);
             }
     
         } catch (\Exception $e) {
