@@ -198,8 +198,7 @@ public function techUpdate(Request $request)
                     'tenants' => $technologyList->tenantNames,
                     'created_at' => $technologyList->created_at,
                     'updated_at' => $technologyList->updated_at,
-                ],
-                'data2' => $this->getTechData()
+                ]
             ];
         
             return response()->json($responseData, 200);        
@@ -301,12 +300,24 @@ public function techUpdate(Request $request)
 
     public function menuList(){
         
-        $menus = Menu::paginate(10);
+        $menus = Menu::whereNull('parent_id')->paginate(10);
 
         $menuHeaders = Menu::select('menuHeader')->where('is_active', 1)->distinct()->get();
 
 
         return view('content.crm.menu-list', compact('menus','menuHeaders'));
+
+    }
+
+    public function subMenuList(){
+
+        $menus = Menu::whereNotNull('parent_id')->paginate(10);
+
+        $menuHeaders = Menu::select('menuHeader')->where('is_active', 1)->distinct()->get();
+
+        $mainMenu = Menu::whereNull('parent_id')->get();
+
+        return view('content.crm.subMenu-list', compact('menus','menuHeaders'));
 
     }
 
