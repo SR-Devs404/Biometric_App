@@ -152,7 +152,7 @@
   </div>
 
   <!-- Scrollable table -->
-  <div class="card-datatable table-responsive" style="max-height: 400px; overflow-y: hidden; overflow-x: auto;">
+  <div class="card-datatable table-responsive" style="max-height: 500px; overflow-y: hidden; overflow-x: auto;">
     <table class="table table-hover">
         <thead>
             <tr>

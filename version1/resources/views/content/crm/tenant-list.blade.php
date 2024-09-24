@@ -152,7 +152,7 @@
   </div>
 
   <!-- Scrollable table -->
-  <div class="card-datatable table-responsive" style="max-height: 400px; overflow-y: hidden; overflow-x: auto;">
+  <div class="card-datatable table-responsive" style="max-height: 500px; overflow-y: hidden; overflow-x: auto;">
     <table class="table table-hover">
         <thead>
             <tr>
@@ -193,12 +193,33 @@
 </div>
 
 <!-- Pagination -->
-<div class="card-footer d-flex justify-content-between align-items-center">
+<div class="card-footer d-flex justify-content-between align-items-center p-3 bg-light border-top">
     <div>
-        Showing {{ $tenants->firstItem() }} to {{ $tenants->lastItem() }} of {{ $tenants->total() }} entries
+        Showing <strong>{{ $tenants->firstItem() }}</strong> to <strong>{{ $tenants->lastItem() }}</strong> of <strong>{{ $tenants->total() }}</strong> entries
     </div>
-    <nav>
-        {{ $tenants->links() }} <!-- Laravel's pagination links -->
+    <nav aria-label="Page navigation">
+        <ul class="pagination mb-0">
+            <!-- Previous Page Link -->
+            <li class="page-item {{ $tenants->onFirstPage() ? 'disabled' : '' }}">
+                <a class="page-link" href="{{ $tenants->previousPageUrl() }}" aria-label="Previous">
+                    <span aria-hidden="true">&laquo;</span>
+                </a>
+            </li>
+
+            <!-- Pagination Links -->
+            @foreach ($tenants->getUrlRange(1, $tenants->lastPage()) as $page => $url)
+                <li class="page-item {{ $page == $tenants->currentPage() ? 'active' : '' }}">
+                    <a class="page-link" href="{{ $url }}">{{ $page }}</a>
+                </li>
+            @endforeach
+
+            <!-- Next Page Link -->
+            <li class="page-item {{ $tenants->hasMorePages() ? '' : 'disabled' }}">
+                <a class="page-link" href="{{ $tenants->nextPageUrl() }}" aria-label="Next">
+                    <span aria-hidden="true">&raquo;</span>
+                </a>
+            </li>
+        </ul>
     </nav>
 </div>
 

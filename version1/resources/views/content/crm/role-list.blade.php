@@ -153,7 +153,7 @@
   </div>
 
   <!-- Scrollable table -->
-  <div class="card-datatable table-responsive" style="max-height: 400px; overflow-y: hidden; overflow-x: auto;">
+  <div class="card-datatable table-responsive" style="max-height: 500px; overflow-y: hidden; overflow-x: auto;">
     <table class="table table-hover">
         <thead>
             <tr>
@@ -190,12 +190,33 @@
 </div>
 
 <!-- Pagination -->
-<div class="card-footer d-flex justify-content-between align-items-center">
+<div class="card-footer d-flex justify-content-between align-items-center p-3 bg-light border-top">
     <div>
-        Showing {{ $roleList->firstItem() }} to {{ $roleList->lastItem() }} of {{ $roleList->total() }} entries
+        Showing <strong>{{ $roleList->firstItem() }}</strong> to <strong>{{ $roleList->lastItem() }}</strong> of <strong>{{ $roleList->total() }}</strong> entries
     </div>
-    <nav>
-        {{ $roleList->links() }} <!-- Laravel's pagination links -->
+    <nav aria-label="Page navigation">
+        <ul class="pagination mb-0">
+            <!-- Previous Page Link -->
+            <li class="page-item {{ $roleList->onFirstPage() ? 'disabled' : '' }}">
+                <a class="page-link" href="{{ $roleList->previousPageUrl() }}" aria-label="Previous">
+                    <span aria-hidden="true">&laquo;</span>
+                </a>
+            </li>
+
+            <!-- Pagination Links -->
+            @foreach ($roleList->getUrlRange(1, $roleList->lastPage()) as $page => $url)
+                <li class="page-item {{ $page == $roleList->currentPage() ? 'active' : '' }}">
+                    <a class="page-link" href="{{ $url }}">{{ $page }}</a>
+                </li>
+            @endforeach
+
+            <!-- Next Page Link -->
+            <li class="page-item {{ $roleList->hasMorePages() ? '' : 'disabled' }}">
+                <a class="page-link" href="{{ $roleList->nextPageUrl() }}" aria-label="Next">
+                    <span aria-hidden="true">&raquo;</span>
+                </a>
+            </li>
+        </ul>
     </nav>
 </div>
 

@@ -152,7 +152,7 @@
   </div>
 
   <!-- Scrollable table -->
-  <div class="card-datatable table-responsive" style="max-height: 400px; overflow-y: hidden; overflow-x: auto;">
+  <div class="card-datatable table-responsive" style="max-height: 500px; overflow-y: hidden; overflow-x: auto;">
     <table class="table table-hover">
         <thead>
             <tr>
@@ -191,12 +191,33 @@
 </div>
 
 <!-- Pagination -->
-<div class="card-footer d-flex justify-content-between align-items-center">
+<div class="card-footer d-flex justify-content-between align-items-center p-3 bg-light border-top">
     <div>
-        Showing {{ $menus->firstItem() }} to {{ $menus->lastItem() }} of {{ $menus->total() }} entries
+        Showing <strong>{{ $menus->firstItem() }}</strong> to <strong>{{ $menus->lastItem() }}</strong> of <strong>{{ $menus->total() }}</strong> entries
     </div>
-    <nav>
-        {{ $menus->links() }} <!-- Laravel's pagination links -->
+    <nav aria-label="Page navigation">
+        <ul class="pagination mb-0">
+            <!-- Previous Page Link -->
+            <li class="page-item {{ $menus->onFirstPage() ? 'disabled' : '' }}">
+                <a class="page-link" href="{{ $menus->previousPageUrl() }}" aria-label="Previous">
+                    <span aria-hidden="true">&laquo;</span>
+                </a>
+            </li>
+
+            <!-- Pagination Links -->
+            @foreach ($menus->getUrlRange(1, $menus->lastPage()) as $page => $url)
+                <li class="page-item {{ $page == $menus->currentPage() ? 'active' : '' }}">
+                    <a class="page-link" href="{{ $url }}">{{ $page }}</a>
+                </li>
+            @endforeach
+
+            <!-- Next Page Link -->
+            <li class="page-item {{ $menus->hasMorePages() ? '' : 'disabled' }}">
+                <a class="page-link" href="{{ $menus->nextPageUrl() }}" aria-label="Next">
+                    <span aria-hidden="true">&raquo;</span>
+                </a>
+            </li>
+        </ul>
     </nav>
 </div>
 
