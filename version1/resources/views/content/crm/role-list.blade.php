@@ -1,23 +1,6 @@
 @extends('layouts/contentNavbarLayout')
 
 @section('content')
-<link rel="stylesheet" href="{{ asset('assets/css/table.css') }}">
-<link rel="stylesheet" href="{{ asset('assets/css/alert.css') }}">
-<style>
-  /* Ensure the content is scrollable horizontally */
-  #scrollable-container {
-      overflow-x: auto;
-      position: relative; /* Ensure it's positioned relative for children positioning */
-  }
-
-  /* Ensure the buttons move with the horizontal scrollbar but fixed vertically */
-  .dt-action-buttons, .add-new, #DataTables_Table_0_filter {
-      position: sticky;
-      top: 0; /* Fixed to the top for vertical scroll */
-      z-index: 10; /* Ensure it appears above the table during scroll */
-      padding: 10px;
-  }
-</style>
 
 
 <div class="row g-4 mb-6">
@@ -266,8 +249,6 @@
 
 @endsection
 @section('page-script')
-<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
 
 <script>
 $(document).ready(function () {
