@@ -1,0 +1,334 @@
+@extends('layouts/contentNavbarLayout')
+
+@section('content')
+<link rel="stylesheet" href="{{ asset('assets/css/table.css') }}">
+<link rel="stylesheet" href="{{ asset('assets/css/alert.css') }}">
+
+<style>
+  /* Ensure the content is scrollable horizontally */
+  #scrollable-container {
+      overflow-x: auto;
+      position: relative; /* Ensure it's positioned relative for children positioning */
+  }
+
+  /* Ensure the buttons move with the horizontal scrollbar but fixed vertically */
+  .dt-action-buttons, .add-new, #DataTables_Table_0_filter {
+      position: sticky;
+      top: 0; /* Fixed to the top for vertical scroll */
+      z-index: 10; /* Ensure it appears above the table during scroll */
+      padding: 10px;
+  }
+</style>
+
+
+<div class="row g-4 mb-6">
+  <div class="col-sm-6 col-xl-3 mb-4">
+    <div class="card">
+      <div class="card-body">
+        <div class="d-flex justify-content-between">
+          <div class="me-1">
+            <p class="text-heading mb-1">Session</p>
+            <div class="d-flex align-items-center">
+              <h4 class="mb-1 me-2">21,459</h4>
+              <p class="text-success mb-1">(+29%)</p>
+            </div>
+            <small class="mb-0">Total Users</small>
+          </div>
+          <div class="avatar">
+            <div class="avatar-initial bg-label-primary rounded">
+              <div class="ri-group-line ri-26px"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-sm-6 col-xl-3 mb-4">
+    <div class="card">
+      <div class="card-body">
+        <div class="d-flex justify-content-between">
+          <div class="me-1">
+            <p class="text-heading mb-1">Paid Users</p>
+            <div class="d-flex align-items-center">
+              <h4 class="mb-1 me-2">4,567</h4>
+              <p class="text-success mb-1">(+18%)</p>
+            </div>
+            <small class="mb-0">Last week analytics</small>
+          </div>
+          <div class="avatar">
+            <div class="avatar-initial bg-label-danger rounded">
+              <div class="ri-user-add-line ri-26px scaleX-n1"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-sm-6 col-xl-3 mb-4">
+    <div class="card">
+      <div class="card-body">
+        <div class="d-flex justify-content-between">
+          <div class="me-1">
+            <p class="text-heading mb-1">Active Users</p>
+            <div class="d-flex align-items-center">
+              <h4 class="mb-1 me-2">19,860</h4>
+              <p class="text-danger mb-1">(-14%)</p>
+            </div>
+            <small class="mb-0">Last week analytics</small>
+          </div>
+          <div class="avatar">
+            <div class="avatar-initial bg-label-success rounded">
+              <div class="ri-user-follow-line ri-26px"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-sm-6 col-xl-3 mb-4">
+    <div class="card">
+      <div class="card-body">
+        <div class="d-flex justify-content-between">
+          <div class="me-1">
+            <p class="text-heading mb-1">Pending Users</p>
+            <div class="d-flex align-items-center">
+              <h4 class="mb-1 me-2">237</h4>
+              <p class="text-success mb-1">(+42%)</p>
+            </div>
+            <small class="mb-0">Last week analytics</small>
+          </div>
+          <div class="avatar">
+            <div class="avatar-initial bg-label-warning rounded">
+              <div class="ri-user-search-line ri-26px"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Divider -->
+<hr class="my-4">
+
+<div class="card">
+<div class="card-header border-bottom">
+  <h6 class="card-title mb-0">Filters</h6>
+  <div class="d-flex justify-content-between align-items-center row pt-4 pb-2 gap-4 gap-md-0 gx-5">
+    <div class="col-md-4 user_role">
+      <select id="UserRole" class="form-select text-capitalize">
+        <option value=""> Select Role </option>
+        <option value="Admin">Admin</option>
+        <option value="Author">Author</option>
+        <option value="Editor">Editor</option>
+        <option value="Maintainer">Maintainer</option>
+        <option value="Subscriber">Subscriber</option>
+      </select>
+    </div>
+    <div class="col-md-4 user_plan">
+      <select id="UserPlan" class="form-select text-capitalize">
+        <option value=""> Select Plan </option>
+        <option value="Basic">Basic</option>
+        <option value="Company">Company</option>
+        <option value="Enterprise">Enterprise</option>
+        <option value="Team">Team</option>
+      </select>
+    </div>
+    <div class="col-md-4 user_status">
+      <select id="FilterTransaction" class="form-select text-capitalize">
+        <option value=""> Select Status </option>
+        <option value="Pending" class="text-capitalize">Pending</option>
+        <option value="Active" class="text-capitalize">Active</option>
+        <option value="Inactive" class="text-capitalize">Inactive</option>
+      </select>
+    </div>
+  </div>
+</div>
+
+<!-- Add margin to create space between the filters and the export/search/add section -->
+<div class="card">
+  <div class="card-header d-flex justify-content-between align-items-center">
+    <!-- Export button -->
+    <div>
+      <button class="btn btn-secondary dropdown-toggle">
+        <i class="mdi mdi-download"></i> Export
+      </button>
+    </div>
+
+    <!-- Search bar and Add New User -->
+    <div class="d-flex align-items-center">
+      <div class="me-3">
+        <input type="search" class="form-control" placeholder="Search User">
+      </div>
+      <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#tenantRegistrationModal">
+        Create New Option
+      </button>
+    
+    </div>
+  </div>
+
+  <!-- Scrollable table -->
+  <div class="card-datatable table-responsive" style="max-height: 400px; overflow-y: hidden; overflow-x: auto;">
+    <table class="table table-hover">
+        <thead>
+            <tr>
+                <th style="width: 4px"></th>                
+                <th style="width: 18px; text-align: center;">S.NO</th>
+                <th style="min-width: 150px; max-width: 100%; text-align: center;">Option</th>
+                <th style="min-width: 150px; max-width: 100%; text-align: center;">Created At</th>
+                <th style="min-width: 150px; max-width: 100%; text-align: center;">Updated At</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach($optionList as $index => $option)
+            <!-- Main row -->
+            <tr class="clickable-row" data-id="{{ $option->id }}">
+                <td>
+                    <div class="circle-btn">
+                        <i class="mdi mdi-eye"></i> <!-- Or use mdi-plus for a plus icon -->
+                    </div>
+                </td>
+                <td style="text-align: center;">
+                    {{ ($optionList->currentPage() - 1) * $optionList->perPage() + $index + 1 }} <!-- Pagination S.NO -->
+                </td>
+                <td style="min-width: 150px; max-width: 100%;">{{ $option->name }}</td>
+                <td style="min-width: 150px; max-width: 100%;">{{ $option->created_at }}</td>
+                <td style="min-width: 150px; max-width: 100%;">{{ $option->updated_at }}</td>
+            </tr>
+            @endforeach
+        </tbody>
+    </table>
+</div>
+
+<!-- Pagination -->
+<div class="card-footer d-flex justify-content-between align-items-center">
+    <div>
+        Showing {{ $optionList->firstItem() }} to {{ $optionList->lastItem() }} of {{ $optionList->total() }} entries
+    </div>
+    <nav>
+        {{ $optionList->links() }} <!-- Laravel's pagination links -->
+    </nav>
+</div>
+
+
+</div>
+<!-- Tenant Registration Modal -->
+<div class="modal fade" id="tenantRegistrationModal" tabindex="-1" aria-labelledby="tenantRegistrationModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="tenantRegistrationModalLabel">Option Creations</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <form id="tenant-form">
+          @csrf
+          <!-- Form fields here -->
+          <div class="input-group input-group-merge mb-4">
+            <span id="input-group-text" class="input-group-text"><i class="mdi mdi-dots-horizontal"></i></span>
+            <input type="text" class="form-control" id="option_name" name="option_name" placeholder="Option Name" aria-label="Option Name" required />
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+        <button type="submit" class="btn btn-primary" form="tenant-form">Submit</button>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- Alert container -->
+<div id="alertContainer" class="alert alert-fixed" style="display:none;">
+  <div class="d-flex align-items-center">
+    <div class="icon-left">
+      <i class="mdi mdi-bell-ring-outline"></i>
+    </div>
+    <span id="alertMessage">Something went wrong</span>
+  </div>
+  <div class="progress-container">
+    <div class="progress-bar"></div>
+  </div>
+</div>
+
+@endsection
+@section('page-script')
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+<script>
+$(document).ready(function () {
+    $('#tenant-form').on('submit', function (e) {
+        e.preventDefault();
+
+        const formData = $(this).serialize();
+
+        $.ajax({
+            url: '{{ route('option-create') }}',
+            type: 'POST',
+            data: formData,
+            success: function (response) {
+                if (response.success) {
+                  $('#tenantRegistrationModal').modal('hide');
+
+                  showAlert(response.message, 'alert-success', 'mdi mdi-check-circle-outline');
+          setTimeout(() => {
+            window.location.href = '{{ route('option-list') }}';
+          }, 3000);
+        } else {
+          $('#tenantRegistrationModal').modal('hide');
+          showAlert(response.message, 'alert-danger', 'mdi mdi-alert-outline');
+          setTimeout(() => {
+            location.reload();
+          }, 3000);
+        }
+      },
+      error: function (xhr, status, error) {
+        $('#tenantRegistrationModal').modal('hide');
+        const message = xhr.responseJSON?.message || 'An unexpected error occurred.';
+        showAlert(message, 'alert-danger', 'mdi mdi-alert-outline');
+        setTimeout(() => {
+          location.reload();
+        }, 3000);
+            }
+        });
+    });
+
+    function showAlert(message, alertType, iconClass) {
+    $('#alertMessage').text(message);
+    $('#alertContainer').removeClass('alert-success alert-danger').addClass(alertType);
+    $('#alertContainer').show();
+    $('#alertContainer .icon-left i').attr('class', iconClass);
+
+    $('.progress-bar').css('width', '100%');
+    setTimeout(() => {
+      $('.progress-bar').css('width', '0%');
+    }, 50);
+
+    setTimeout(() => {
+      $('#alertContainer').fadeOut();
+    }, 3000);
+  }
+});
+
+</script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const rows = document.querySelectorAll('.clickable-row');
+    rows.forEach(row => {
+        row.addEventListener('dblclick', function() {
+            const detailRow = document.getElementById('details-' + this.getAttribute('data-id'));
+            if (detailRow.style.display === 'none' || detailRow.style.display === '') {
+                detailRow.style.display = 'table-row';
+            } else {
+                detailRow.style.display = 'none';
+            }
+        });
+    });
+});
+</script>
+  
+@endsection
+
