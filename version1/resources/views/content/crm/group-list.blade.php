@@ -255,9 +255,10 @@
           @csrf
           <!-- Form fields here -->
           <div class="input-group input-group-merge mb-4">
-            <span id="input-group-text" class="input-group-text"><i class="mdi mdi-dots-horizontal"></i></span>
+            <span id="input-group-text" class="input-group-text"><i class="mdi mdi-account-group"></i></span>
             <input type="text" class="form-control" id="group_name" name="group_name" placeholder="Group Name" aria-label="Group Name" required />
           </div>
+
           <div class="input-group input-group-merge mb-8">
             <small class="text-light fw-medium">Group Type</small>
             <div class="form-check mt-4">
