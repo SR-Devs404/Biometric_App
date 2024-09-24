@@ -212,10 +212,31 @@
 <!-- Pagination -->
 <div class="card-footer d-flex justify-content-between align-items-center p-3 bg-light border-top">
     <div>
-        Showing {{ $optionList->firstItem() }} to {{ $optionList->lastItem() }} of {{ $optionList->total() }} entries
+        Showing <strong>{{ $optionList->firstItem() }}</strong> to <strong>{{ $optionList->lastItem() }}</strong> of <strong>{{ $optionList->total() }}</strong> entries
     </div>
-    <nav>
-        {{ $optionList->links() }} <!-- Laravel's pagination links -->
+    <nav aria-label="Page navigation">
+        <ul class="pagination mb-0">
+            <!-- Previous Page Link -->
+            <li class="page-item {{ $optionList->onFirstPage() ? 'disabled' : '' }}">
+                <a class="page-link" href="{{ $optionList->previousPageUrl() }}" aria-label="Previous">
+                    <span aria-hidden="true">&laquo;</span>
+                </a>
+            </li>
+
+            <!-- Pagination Links -->
+            @foreach ($optionList->getUrlRange(1, $optionList->lastPage()) as $page => $url)
+                <li class="page-item {{ $page == $optionList->currentPage() ? 'active' : '' }}">
+                    <a class="page-link" href="{{ $url }}">{{ $page }}</a>
+                </li>
+            @endforeach
+
+            <!-- Next Page Link -->
+            <li class="page-item {{ $optionList->hasMorePages() ? '' : 'disabled' }}">
+                <a class="page-link" href="{{ $optionList->nextPageUrl() }}" aria-label="Next">
+                    <span aria-hidden="true">&raquo;</span>
+                </a>
+            </li>
+        </ul>
     </nav>
 </div>
 
