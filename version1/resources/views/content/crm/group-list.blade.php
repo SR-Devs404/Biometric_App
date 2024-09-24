@@ -1,25 +1,6 @@
 @extends('layouts/contentNavbarLayout')
 
 @section('content')
-<link rel="stylesheet" href="{{ asset('assets/css/table.css') }}">
-<link rel="stylesheet" href="{{ asset('assets/css/alert.css') }}">
-
-<style>
-  /* Ensure the content is scrollable horizontally */
-  #scrollable-container {
-      overflow-x: auto;
-      position: relative; /* Ensure it's positioned relative for children positioning */
-  }
-
-  /* Ensure the buttons move with the horizontal scrollbar but fixed vertically */
-  .dt-action-buttons, .add-new, #DataTables_Table_0_filter {
-      position: sticky;
-      top: 0; /* Fixed to the top for vertical scroll */
-      z-index: 10; /* Ensure it appears above the table during scroll */
-      padding: 10px;
-  }
-</style>
-
 
 <div class="row g-4 mb-6">
   <div class="col-sm-6 col-xl-3 mb-4">
@@ -164,7 +145,7 @@
         <input type="search" class="form-control" placeholder="Search User">
       </div>
       <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#tenantRegistrationModal">
-        Create New Option
+        Create New Status
       </button>
     
     </div>
@@ -188,7 +169,8 @@
         <tbody>
             @foreach($groupList as $index => $grouplt)
             <!-- Main row -->
-            <tr class="clickable-row" data-id="{{ $grouplt->id }}">
+          
+            <tr class="clickable-row" data-id="{{ $grouplt->id }}" data-name="{{ $grouplt->name }}" data-type="{{ $grouplt->commonInfo->name }}" data-created="{{ $grouplt->created_at }}" data-updated="{{ $grouplt->updated_at }}" data-createdby="{{ $grouplt->userInfo->name }}">
                 <td>
                     <div class="circle-btn">
                         <i class="mdi mdi-eye"></i> <!-- Or use mdi-plus for a plus icon -->
@@ -210,48 +192,36 @@
         </tbody>
     </table>
 </div>
+
 <!-- Modern and Colorful Modal -->
 <div class="modal fade modern-modal" id="detailModal" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-lg modal-dialog-centered">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title"><i class="mdi mdi-information-outline"></i> Technology Details</h5>
+                <h5 class="modal-title"><i class="mdi mdi-information-outline"></i> Status Details</h5>
                 <button type="button" id="close1" class="btn-close" data-bs-dismiss="modal" aria-label="Close" onclick="location.reload();"></button>
             </div>
             <div class="modal-body">
                 <!-- Technology Name -->
                 <div class="modal-row">
                     <i class="mdi mdi-laptop modal-icon"></i>
-                    <div class="modal-label">Technology</div>
-                    <div class="modal-value" id="modal-tech-name"></div>
-                    <i class="mdi mdi-pencil edit-icon" id="edit-tech-name" style="cursor:pointer;"></i>
+                    <div class="modal-label">Group Name</div>
+                    <div class="modal-value" id="modal-group-name"></div>
+                    <i class="mdi mdi-pencil edit-icon" id="edit-group-name" style="cursor:pointer;"></i>
                 </div>
                 <!-- Tech Roles -->
                 <div class="modal-row">
                     <i class="mdi mdi-account-tie modal-icon"></i>
-                    <div class="modal-label">Tech Roles</div>
-                    <div class="modal-value" id="modal-tech-roles"></div>
-                    <i class="mdi mdi-pencil edit-icon" id="edit-tech-roles" style="cursor:pointer;"></i>
+                    <div class="modal-label">Group Type</div>
+                    <div class="modal-value" id="modal-group-type" style="padding: 5px; border-radius: 4px;"></div>
+                    <i class="mdi mdi-pencil edit-icon" id="edit-status-color" style="cursor:pointer;"></i>
                 </div>
-                <!-- Tech Main Menu -->
+
                 <div class="modal-row">
-                    <i class="mdi mdi-menu modal-icon"></i>
-                    <div class="modal-label">Tech Main Menu</div>
-                    <div class="modal-value" id="modal-tech-menu"></div>
-                    <i class="mdi mdi-pencil edit-icon" id="edit-tech-menu" style="cursor:pointer;"></i>
-                </div>
-                <!-- Tech Sub Menu -->
-                <div class="modal-row">
-                    <i class="mdi mdi-subdirectory-arrow-right modal-icon"></i>
-                    <div class="modal-label">Tech Sub Menu</div>
-                    <div class="modal-value" id="modal-tech-submenu"></div>
-                    <i class="mdi mdi-pencil edit-icon" id="edit-tech-submenu" style="cursor:pointer;"></i>
-                </div>
-                <!-- Tech Tenants -->
-                <div class="modal-row">
-                    <i class="mdi mdi-office-building modal-icon"></i>
-                    <div class="modal-label">Tech Tenants</div>
-                    <div class="modal-value" id="modal-tech-tenants"></div>
+                    <i class="mdi mdi-laptop modal-icon"></i>
+                    <div class="modal-label">Created By</div>
+                    <div class="modal-value" id="modal-createdby"></div>
+                    <i class="mdi mdi-pencil edit-icon" id="edit-createdby" style="cursor:pointer;"></i>
                 </div>
                 <!-- Created At -->
                 <div class="modal-row">
@@ -281,95 +251,10 @@
                             <div class="modal-body">
                             <form id="tenant-form-name">
                             @csrf
-                                <input type="hidden" id="id" name="id" class="form-control"  value="{{$tech->id}}" />
+                                <input type="hidden" id="id" name="id" class="form-control"  value="{{$grouplt->id}}" />
                                 <input type="text" id="editModalInput" name="name" class="form-control" />
-                                @php
-                               $selectedMenus = $tech->menu?? [];
-                               $selectedSubMenus = $tech->sub_menu?? [];
-                               $roleNamesArray = !empty($tech->roleNames) ? explode(',', $tech->roleNames) : [];
-                               @endphp
-                          <div class="custom-multi-select">
-                              <select id="ms1-roles" name="roles[]" multiple style="display: none;">
-                                @foreach($roles as $role)
-                                  <option value="{{ $role->role }}" @if(in_array($role->role, $roleNamesArray)) selected @endif>
-                                  {{ $role->role }}
-                                </option>
-                                @endforeach
-                              </select>
-                              <div class="form-multi-select" aria-expanded="false">
-                                <div class="form-multi-select-input-group">
-                                  <div class="form-multi-select-selection form-multi-select-selection-tags">
-                                    <span class="form-multi-select-placeholder">Select roles...</span> <!-- Placeholder here -->
-                                  </div>
-                                  <div class="form-multi-select-buttons">
-                                    <button type="button" class="form-multi-select-cleaner" style="display: none;">x</button>
-                                    <button type="button" class="form-multi-select-indicator"></button>
-                                  </div>
-                                </div>
-                                <div class="form-multi-select-dropdown">
-                                  <input class="form-multi-select-search" placeholder="Search roles..." style="border: none; outline: none; width: 100%;">
-                                  <button type="button" class="form-multi-select-select-all">Select all roles</button>
-                                  <div class="form-multi-select-options">
-                                  </div>
-                                </div>
-                              </div>
-                            </div>
-                                <div class="custom-multi-select">
-                                  <select id="ms1-menus" name="menus[]" multiple style="display: none;">
-                                    @foreach($menus as $menu)
-                                    <option value="{{ $menu->id }}" 
-                                              @if(in_array($menu->id, $selectedMenus)) selected @endif>
-                                              {{ $menu->name }}
-                                          </option>
-                                    @endforeach
-                                  </select>
-                                  <div class="form-multi-select" aria-expanded="false">
-                                    <div class="form-multi-select-input-group">
-                                      <div class="form-multi-select-selection form-multi-select-selection-tags">
-                                        <span class="form-multi-select-placeholder">Select menus...</span> <!-- Placeholder here -->
-                                      </div>
-                                      <div class="form-multi-select-buttons">
-                                        <button type="button" class="form-multi-select-cleaner" style="display: none;">x</button>
-                                        <button type="button" class="form-multi-select-indicator"></button>
-                                      </div>
-                                    </div>
-                                    <div class="form-multi-select-dropdown">
-                                      <input class="form-multi-select-search" placeholder="Search menus..." style="border: none; outline: none; width: 100%;">
-                                      <button type="button" class="form-multi-select-select-all">Select all menus</button>
-                                      <div class="form-multi-select-options">
-                                      </div>
-                                    </div>
-                                  </div>
-                                </div>
-                                
-                                <div class="custom-multi-select">
-                                <select id="ms1-sub_menus" name="sub_menus[]" multiple style="display: none;">
-                                  @foreach($subMenus as $subMenu)
-                                    <option value="{{ $subMenu->id }}"
-                                    @if(in_array($menu->id, $selectedSubMenus)) selected @endif>
-                                    {{ $subMenu->name }}
-                                  </option>
-                                  @endforeach
-                                </select>
-                                <div class="form-multi-select" aria-expanded="false">
-                                  <div class="form-multi-select-input-group">
-                                    <div class="form-multi-select-selection form-multi-select-selection-tags">
-                                      <span class="form-multi-select-placeholder">Select menus...</span> <!-- Placeholder here -->
-                                    </div>
-                                    <div class="form-multi-select-buttons">
-                                      <button type="button" class="form-multi-select-cleaner" style="display: none;">x</button>
-                                      <button type="button" class="form-multi-select-indicator"></button>
-                                    </div>
-                                  </div>
-                                  <div class="form-multi-select-dropdown">
-                                    <input class="form-multi-select-search" placeholder="Search menus..." style="border: none; outline: none; width: 100%;">
-                                    <button type="button" class="form-multi-select-select-all">Select all menus</button>
-                                    <div class="form-multi-select-options">
-                                    </div>
-                                  </div>
-                                </div>
-                              </div>
-
+                                <input type="color" id="status_color" name="status_color" class="form-control" />
+                                <input type="text" id="description" name="description" class="form-control" />
                               </form>   
                             </div>
                             <div class="modal-footer">
@@ -380,6 +265,13 @@
                     </div>
                 </div>
             </div>
+            
+<!-- Secondary Modal for Editing (Initially Hidden) -->
+
+        </div>
+    </div>
+</div>
+
 <!-- Pagination -->
 <div class="card-footer d-flex justify-content-between align-items-center p-3 bg-light border-top">
     <div>
@@ -411,14 +303,13 @@
     </nav>
 </div>
 
-
 </div>
 <!-- Tenant Registration Modal -->
 <div class="modal fade" id="tenantRegistrationModal" tabindex="-1" aria-labelledby="tenantRegistrationModalLabel" aria-hidden="true">
   <div class="modal-dialog">
     <div class="modal-content">
       <div class="modal-header">
-        <h5 class="modal-title" id="tenantRegistrationModalLabel">Group Creations</h5>
+        <h5 class="modal-title" id="tenantRegistrationModalLabel">Staus Creations</h5>
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
       <div class="modal-body">
@@ -426,29 +317,19 @@
           @csrf
           <!-- Form fields here -->
           <div class="input-group input-group-merge mb-4">
-            <span id="input-group-text" class="input-group-text"><i class="mdi mdi-account-group"></i></span>
-            <input type="text" class="form-control" id="group_name" name="group_name" placeholder="Group Name" aria-label="Group Name" required />
+            <span id="input-group-text" class="input-group-text"><i class="mdi mdi-cloud-outline"></i></span>
+            <input type="text" class="form-control" id="name" name="name" placeholder="Status Name" aria-label="Status Name" required />
+          </div>
+          <!-- Other fields -->
+          <div class="input-group input-group-merge mb-4">
+                <span id="input-group-text" class="input-group-text"><i class="mdi mdi-brush-outline"></i></span>
+                <input type="color" class="form-control form-control-color" id="status_color" name="status_color" aria-label="Status Color">
           </div>
 
-          <div class="input-group input-group-merge mb-8">
-            <small class="text-light fw-medium">Group Type</small>
-            <div class="form-check mt-4">
-            <input name="group_type" class="form-check-input" type="radio" value="1" id="group_type_1" />
-            <label class="form-check-label" for="defaultRadio1">
-              Client
-            </label>
-            </div>
-            <div> </div>
-          
-            <div class="form-check mt-4">
-            <input name="group_type" class="form-check-input" type="radio" value="2" id="group_type_2" />
-            <label class="form-check-label" for="defaultRadio2">
-              User
-            </label>
+          <div class="input-group input-group-merge mb-4">
+            <span id="input-group-text" class="input-group-text"><i class="mdi mdi-cloud-outline"></i></span>
+            <input type="text" class="form-control" id="description" name="description" placeholder="Description" aria-label="Description" required />
           </div>
-         
-          </div>
-         
         </form>
       </div>
       <div class="modal-footer">
@@ -458,6 +339,8 @@
     </div>
   </div>
 </div>
+
+
 <!-- Alert container -->
 <div id="alertContainer" class="alert alert-fixed" style="display:none;">
   <div class="d-flex align-items-center">
@@ -473,6 +356,117 @@
 
 @endsection
 @section('page-script')
+<script> 
+  $('#editModal').draggable({
+  handle: '.modal-header'
+});
+</script>
+<script>
+$(document).ready(function () {
+    let $detailModal = $('#detailModal');
+    let $editModal = $('#editModal');
+
+    // Initially hide all input fields in the edit modal
+    $('#editModalInput').hide();
+    $('#status_color').hide();
+    $('#description').hide();
+
+    // Event listener for edit icons
+    $('.edit-icon').on('click', function (e) {
+        e.preventDefault();
+
+        let $editIcon = $(this);
+        let field = $editIcon.siblings('.modal-value').attr('id');
+        let label = $editIcon.siblings('.modal-label').text();
+        let currentValue = $editIcon.siblings('.modal-value').text();
+
+        // Hide all input fields first
+        $('#editModalInput').hide();
+        $('#status_color').hide();
+        $('#description').hide();
+
+  
+        if (field === 'modal-status-name') {
+            // Show only the input for technology name
+            $('#editModalInput').val(currentValue).show();
+        } else if (field === 'modal-status-color') {
+            // Show only the multi-select for menus
+            $('#status_color').val(currentValue).show();
+
+        } else if (field === 'modal-description') {
+           $('#description').val(currentValue).show();
+        }
+
+        $('#editModalTitle').text(`Edit ${label}`);
+        // Show and center the secondary modal over the main modal
+        $editModal.modal('show');
+
+        // Center the secondary modal within the viewport
+        let $detailModalDialog = $detailModal.find('.modal-dialog');
+        let detailModalOffset = $detailModalDialog.offset();
+        let detailModalWidth = $detailModalDialog.outerWidth();
+        let detailModalHeight = $detailModalDialog.outerHeight();
+        let editModalWidth = $editModal.outerWidth();
+        let editModalHeight = $editModal.outerHeight();
+
+        let top = detailModalOffset.top + (detailModalHeight - editModalHeight);
+        let left = detailModalOffset.left + (detailModalWidth - editModalWidth) / 10;
+
+        $editModal.css({
+            top: "15%",
+            left: left,
+            position: 'absolute',
+            transform: 'none',
+            overflow: 'hidden',
+        });
+
+    });
+
+    // Ensure the main modal remains open when the secondary modal is closed
+    $editModal.on('hidden.bs.modal', function () {
+        // $detailModal.modal('show');
+    });
+});
+
+$('#editModal').on('show.bs.modal', function() {
+    $('body').addClass('modal-open');
+});
+
+$('#detailModal').on('hidden.bs.modal', function() {
+    $('#editModal').modal('hide'); // Hide edit modal if it's open
+});
+
+</script>
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+    document.querySelectorAll('.view-details').forEach(item => {
+        item.addEventListener('click', function () {
+            let row = this.closest('tr');
+
+            // Get data from row attributes
+            let groupName = row.getAttribute('data-name');
+            let groupType = row.getAttribute('data-type');
+            let createdBy = row.getAttribute('data-createdby');
+            let createdAt = row.getAttribute('data-created');
+            let updatedAt = row.getAttribute('data-updated');
+
+            // Populate modal fields
+            document.getElementById('modal-group-name').innerText = groupName;
+            document.getElementById('modal-group-type').innerText = groupType;
+            document.getElementById('modal-createdby').innerText = createdBy;
+            document.getElementById('modal-created-at').innerText = createdAt;
+            document.getElementById('modal-updated-at').innerText = updatedAt;
+
+            // Show the modal
+            var modal = new bootstrap.Modal(document.getElementById('detailModal'), {});
+            modal.show();
+        });
+    });
+
+
+});
+
+</script>
 
 <script>
 $(document).ready(function () {
@@ -482,7 +476,7 @@ $(document).ready(function () {
         const formData = $(this).serialize();
 
         $.ajax({
-            url: '{{ route('group-create') }}',
+            url: '{{ route('status-create') }}',
             type: 'POST',
             data: formData,
             success: function (response) {
@@ -491,13 +485,13 @@ $(document).ready(function () {
 
                   showAlert(response.message, 'alert-success', 'mdi mdi-check-circle-outline');
           setTimeout(() => {
-            window.location.href = '{{ route('group-list') }}';
+            window.location.href = '{{ route('staus-list') }}';
           }, 3000);
         } else {
           $('#tenantRegistrationModal').modal('hide');
           showAlert(response.message, 'alert-danger', 'mdi mdi-alert-outline');
           setTimeout(() => {
-           // location.reload();
+            location.reload();
           }, 3000);
         }
       },
@@ -506,7 +500,7 @@ $(document).ready(function () {
         const message = xhr.responseJSON?.message || 'An unexpected error occurred.';
         showAlert(message, 'alert-danger', 'mdi mdi-alert-outline');
         setTimeout(() => {
-         // location.reload();
+          location.reload();
         }, 3000);
             }
         });
@@ -545,131 +539,7 @@ document.addEventListener('DOMContentLoaded', function() {
     });
 });
 </script>
-
-<script> 
-  $('#editModal').draggable({
-  handle: '.modal-header'
-});
-</script>
-<script>
-$(document).ready(function () {
-    let $detailModal = $('#detailModal');
-    let $editModal = $('#editModal');
-
-    // Initially hide all input fields in the edit modal
-    $('#editModalInput').hide();
-    $('#ms1-menus').closest('.custom-multi-select').hide();
-    $('#ms1-sub_menus').closest('.custom-multi-select').hide();
-
-    // Event listener for edit icons
-    $('.edit-icon').on('click', function (e) {
-        e.preventDefault();
-
-        let $editIcon = $(this);
-        let field = $editIcon.siblings('.modal-value').attr('id');
-        let label = $editIcon.siblings('.modal-label').text();
-        let currentValue = $editIcon.siblings('.modal-value').text();
-
-        // Hide all input fields first
-        $('#editModalInput').hide();
-        $('#ms1-menus').closest('.custom-multi-select').hide();
-        $('#ms1-sub_menus').closest('.custom-multi-select').hide();
-        $('#ms1-roles').closest('.custom-multi-select').hide();
-
-        if (field === 'modal-tech-name') {
-            // Show only the input for technology name
-            $('#editModalInput').val(currentValue).show();
-        } else if (field === 'modal-tech-menu') {
-            // Show only the multi-select for menus
-            $('#ms1-menus').closest('.custom-multi-select').show();
-        } else if (field === 'modal-tech-submenu') {
-            // Show only the multi-select for sub-menus
-            $('#ms1-sub_menus').closest('.custom-multi-select').show();
-        } else if (field === 'modal-tech-roles') {
-          $('#ms1-roles').closest('.custom-multi-select').show();
-        }
-
-        $('#editModalTitle').text(`Edit ${label}`);
-        // Show and center the secondary modal over the main modal
-        $editModal.modal('show');
-
-        // Center the secondary modal within the viewport
-        let $detailModalDialog = $detailModal.find('.modal-dialog');
-        let detailModalOffset = $detailModalDialog.offset();
-        let detailModalWidth = $detailModalDialog.outerWidth();
-        let detailModalHeight = $detailModalDialog.outerHeight();
-        let editModalWidth = $editModal.outerWidth();
-        let editModalHeight = $editModal.outerHeight();
-
-        let top = detailModalOffset.top + (detailModalHeight - editModalHeight);
-        let left = detailModalOffset.left + (detailModalWidth - editModalWidth) / 10;
-
-        $editModal.css({
-            top: top,
-            left: left,
-            position: 'absolute',
-            transform: 'none',
-            overflow: 'hidden',
-        });
-
-        // Save button click handler
-        $('#editModalSave').off('click').on('click', function () {
-            let updatedValue = $('#editModalInput').val();
-            $editIcon.siblings('.modal-value').text(updatedValue);
-            $editModal.modal('hide');
-        });
-    });
-
-    // Ensure the main modal remains open when the secondary modal is closed
-    $editModal.on('hidden.bs.modal', function () {
-        // $detailModal.modal('show');
-    });
-});
-
-$('#editModal').on('show.bs.modal', function() {
-    $('body').addClass('modal-open');
-});
-
-$('#detailModal').on('hidden.bs.modal', function() {
-    $('#editModal').modal('hide'); // Hide edit modal if it's open
-});
-
-</script>
-<script>
-    document.addEventListener('DOMContentLoaded', function () {
-    document.querySelectorAll('.view-details').forEach(item => {
-        item.addEventListener('click', function () {
-            let row = this.closest('tr');
-
-            // Get data from row attributes
-            let techName = row.getAttribute('data-name');
-            let techRoles = row.getAttribute('data-role');
-            let techMenu = row.getAttribute('data-menu');
-            let techSubMenu = row.getAttribute('data-submenu');
-            let techTenants = row.getAttribute('data-tenants');
-            let createdAt = row.getAttribute('data-created');
-            let updatedAt = row.getAttribute('data-updated');
-
-            // Populate modal fields
-            document.getElementById('modal-tech-name').innerText = techName;
-            document.getElementById('modal-tech-roles').innerText = techRoles;
-            document.getElementById('modal-tech-menu').innerText = techMenu;
-            document.getElementById('modal-tech-submenu').innerText = techSubMenu;
-            document.getElementById('modal-tech-tenants').innerText = techTenants;
-            document.getElementById('modal-created-at').innerText = createdAt;
-            document.getElementById('modal-updated-at').innerText = updatedAt;
-
-            // Show the modal
-            var modal = new bootstrap.Modal(document.getElementById('detailModal'), {});
-            modal.show();
-        });
-    });
-
-
-});
-
-</script>
-
+  
 <script>
 $(document).ready(function () {
     $('#tenant-form-name').on('submit', function (e) {
@@ -678,7 +548,7 @@ $(document).ready(function () {
         const formData = $(this).serialize();
 
         $.ajax({
-            url: '{{ route('tech-update') }}',
+            url: '{{ route('status-update') }}',
             type: 'POST',
             data: formData,
             success: function (response) {
@@ -686,13 +556,13 @@ $(document).ready(function () {
                   $('#editModal').modal('hide');
                   showAlert(response.message, 'alert-success', 'mdi mdi-check-circle-outline');
 
-            document.getElementById('modal-tech-name').innerText = response.data.name;
-            document.getElementById('modal-tech-roles').innerText = response.data.roles;
-            document.getElementById('modal-tech-menu').innerText = response.data.menu;
-            document.getElementById('modal-tech-submenu').innerText = response.data.sub_menu;
-            document.getElementById('modal-tech-tenants').innerText = response.data.tenants;
-            document.getElementById('modal-created-at').innerText = createdAt;
-            document.getElementById('modal-updated-at').innerText = updatedAt;
+                  document.getElementById('modal-status-name').innerText = response.data.name;
+            document.getElementById('modal-status-color').style.backgroundColor = response.data.status_color;
+            document.getElementById('modal-status-color').style.color = '#fff';
+            document.getElementById('modal-status-color').innerText =  response.data.status_color; // This will display the color value text
+            document.getElementById('modal-description').innerText = response.data.description;
+            document.getElementById('modal-created-at').innerText = response.data.created_at;
+            document.getElementById('modal-updated-at').innerText = response.data.updated_at;
             
           setTimeout(() => {
             var modal = new bootstrap.Modal(document.getElementById('detailModal'), {});
@@ -735,6 +605,6 @@ $(document).ready(function () {
 });
 
 </script>
-  
+
 @endsection
 
