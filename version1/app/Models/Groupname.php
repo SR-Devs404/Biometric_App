@@ -12,6 +12,19 @@ class Groupname extends Model
         'name',
         'type',
         'created_by',
-        'is_active'
+        'is_active',
+        'status',
     ];
+    public function statusInfo()
+    {
+        return $this->belongsTo(Status::class, 'status', 'id');
+    }
+    public function userInfo()
+    {
+        return $this->belongsTo(User::class, 'created_by', 'id');
+    }
+    public function commonInfo()
+    {
+        return $this->belongsTo(CommonData::class, 'type', 'id');
+    }
 }

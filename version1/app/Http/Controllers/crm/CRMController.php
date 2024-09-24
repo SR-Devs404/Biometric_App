@@ -15,6 +15,7 @@ use App\Models\Options;
 use App\Models\Groupname;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Auth;
 
 class CRMController extends Controller
 {
@@ -518,24 +519,29 @@ public function techUpdate(Request $request)
     // Group Name Module
     public function groupList(){
 
-        $groupList = Groupname::paginate(10);
+        $groupList = Groupname::with('statusInfo')->with('userInfo:id,name')->with('commonInfo:id,name')->paginate(10);
 
         return view('content.crm.group-list', compact('groupList'));
 
     }
     public function groupCreation(Request $request){
+       
         $request->validate([
-            'group_name' => 'required|string',
+            'group_name' => 'required|string|unique:groupnames,name',
+            'group_type' => 'required',
            
         ]);
-    
+      $created_by = Auth::user()->id;
         try {
             // Start the transaction
             DB::beginTransaction();
     
             // Create new tenant entry in the tenants table
-            $menu = Groupname::create([
+            $groupData = Groupname::create([
                 'name' => $request->group_name,
+                'created_by' => $created_by,
+                'status' =>1,
+                'type' => $request->group_type,
             ]);
     
             

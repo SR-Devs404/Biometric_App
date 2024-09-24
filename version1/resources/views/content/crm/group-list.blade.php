@@ -198,9 +198,11 @@
                     {{ ($groupList->currentPage() - 1) * $groupList->perPage() + $index + 1 }} <!-- Pagination S.NO -->
                 </td>
                 <td style="min-width: 150px; max-width: 100%;">{{ $grouplt->name }}</td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $grouplt->type }}</td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $grouplt->is_active }}</td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $grouplt->created_by }}</td>
+                <td style="min-width: 150px; max-width: 100%;">{{ $grouplt->commonInfo->name }}</td>
+                <td style=" min-width: 150px; max-width: 100%;">
+                    <span class="badge" style="background-color: {{ $grouplt->statusInfo->color }}">{{ $grouplt->statusInfo->name }}</span>
+                </td>
+                <td style="min-width: 150px; max-width: 100%;">{{ $grouplt->userInfo->name }}</td>
                 <td style="min-width: 150px; max-width: 100%;">{{ $grouplt->created_at }}</td>
                 <td style="min-width: 150px; max-width: 100%;">{{ $grouplt->updated_at }}</td>
             </tr>
@@ -208,31 +210,200 @@
         </tbody>
     </table>
 </div>
+<!-- Modern and Colorful Modal -->
+<div class="modal fade modern-modal" id="detailModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="mdi mdi-information-outline"></i> Technology Details</h5>
+                <button type="button" id="close1" class="btn-close" data-bs-dismiss="modal" aria-label="Close" onclick="location.reload();"></button>
+            </div>
+            <div class="modal-body">
+                <!-- Technology Name -->
+                <div class="modal-row">
+                    <i class="mdi mdi-laptop modal-icon"></i>
+                    <div class="modal-label">Technology</div>
+                    <div class="modal-value" id="modal-tech-name"></div>
+                    <i class="mdi mdi-pencil edit-icon" id="edit-tech-name" style="cursor:pointer;"></i>
+                </div>
+                <!-- Tech Roles -->
+                <div class="modal-row">
+                    <i class="mdi mdi-account-tie modal-icon"></i>
+                    <div class="modal-label">Tech Roles</div>
+                    <div class="modal-value" id="modal-tech-roles"></div>
+                    <i class="mdi mdi-pencil edit-icon" id="edit-tech-roles" style="cursor:pointer;"></i>
+                </div>
+                <!-- Tech Main Menu -->
+                <div class="modal-row">
+                    <i class="mdi mdi-menu modal-icon"></i>
+                    <div class="modal-label">Tech Main Menu</div>
+                    <div class="modal-value" id="modal-tech-menu"></div>
+                    <i class="mdi mdi-pencil edit-icon" id="edit-tech-menu" style="cursor:pointer;"></i>
+                </div>
+                <!-- Tech Sub Menu -->
+                <div class="modal-row">
+                    <i class="mdi mdi-subdirectory-arrow-right modal-icon"></i>
+                    <div class="modal-label">Tech Sub Menu</div>
+                    <div class="modal-value" id="modal-tech-submenu"></div>
+                    <i class="mdi mdi-pencil edit-icon" id="edit-tech-submenu" style="cursor:pointer;"></i>
+                </div>
+                <!-- Tech Tenants -->
+                <div class="modal-row">
+                    <i class="mdi mdi-office-building modal-icon"></i>
+                    <div class="modal-label">Tech Tenants</div>
+                    <div class="modal-value" id="modal-tech-tenants"></div>
+                </div>
+                <!-- Created At -->
+                <div class="modal-row">
+                    <i class="mdi mdi-calendar-check modal-icon"></i>
+                    <div class="modal-label">Created At</div>
+                    <div class="modal-value" id="modal-created-at"></div>
+                </div>
+                <!-- Updated At -->
+                <div class="modal-row">
+                    <i class="mdi mdi-calendar-refresh modal-icon"></i>
+                    <div class="modal-label">Updated At</div>
+                    <div class="modal-value" id="modal-updated-at"></div>
+                </div>
+            </div>
+                        <div class="modal-footer">
+                        <button type="button" id="close1" class="btn btn-secondary" data-bs-dismiss="modal" onclick="location.reload();">Close</button>
+                        </div>
+            
+<!-- Secondary Modal for Editing (Initially Hidden) -->
+<div class="modal fade" id="editModal" tabindex="-1" aria-hidden="true">
+                    <div class="modal-dialog modal-sm">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title" id="editModalTitle"></h5>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                            </div>
+                            <div class="modal-body">
+                            <form id="tenant-form-name">
+                            @csrf
+                                <input type="hidden" id="id" name="id" class="form-control"  value="{{$tech->id}}" />
+                                <input type="text" id="editModalInput" name="name" class="form-control" />
+                                @php
+                               $selectedMenus = $tech->menu?? [];
+                               $selectedSubMenus = $tech->sub_menu?? [];
+                               $roleNamesArray = !empty($tech->roleNames) ? explode(',', $tech->roleNames) : [];
+                               @endphp
+                          <div class="custom-multi-select">
+                              <select id="ms1-roles" name="roles[]" multiple style="display: none;">
+                                @foreach($roles as $role)
+                                  <option value="{{ $role->role }}" @if(in_array($role->role, $roleNamesArray)) selected @endif>
+                                  {{ $role->role }}
+                                </option>
+                                @endforeach
+                              </select>
+                              <div class="form-multi-select" aria-expanded="false">
+                                <div class="form-multi-select-input-group">
+                                  <div class="form-multi-select-selection form-multi-select-selection-tags">
+                                    <span class="form-multi-select-placeholder">Select roles...</span> <!-- Placeholder here -->
+                                  </div>
+                                  <div class="form-multi-select-buttons">
+                                    <button type="button" class="form-multi-select-cleaner" style="display: none;">x</button>
+                                    <button type="button" class="form-multi-select-indicator"></button>
+                                  </div>
+                                </div>
+                                <div class="form-multi-select-dropdown">
+                                  <input class="form-multi-select-search" placeholder="Search roles..." style="border: none; outline: none; width: 100%;">
+                                  <button type="button" class="form-multi-select-select-all">Select all roles</button>
+                                  <div class="form-multi-select-options">
+                                  </div>
+                                </div>
+                              </div>
+                            </div>
+                                <div class="custom-multi-select">
+                                  <select id="ms1-menus" name="menus[]" multiple style="display: none;">
+                                    @foreach($menus as $menu)
+                                    <option value="{{ $menu->id }}" 
+                                              @if(in_array($menu->id, $selectedMenus)) selected @endif>
+                                              {{ $menu->name }}
+                                          </option>
+                                    @endforeach
+                                  </select>
+                                  <div class="form-multi-select" aria-expanded="false">
+                                    <div class="form-multi-select-input-group">
+                                      <div class="form-multi-select-selection form-multi-select-selection-tags">
+                                        <span class="form-multi-select-placeholder">Select menus...</span> <!-- Placeholder here -->
+                                      </div>
+                                      <div class="form-multi-select-buttons">
+                                        <button type="button" class="form-multi-select-cleaner" style="display: none;">x</button>
+                                        <button type="button" class="form-multi-select-indicator"></button>
+                                      </div>
+                                    </div>
+                                    <div class="form-multi-select-dropdown">
+                                      <input class="form-multi-select-search" placeholder="Search menus..." style="border: none; outline: none; width: 100%;">
+                                      <button type="button" class="form-multi-select-select-all">Select all menus</button>
+                                      <div class="form-multi-select-options">
+                                      </div>
+                                    </div>
+                                  </div>
+                                </div>
+                                
+                                <div class="custom-multi-select">
+                                <select id="ms1-sub_menus" name="sub_menus[]" multiple style="display: none;">
+                                  @foreach($subMenus as $subMenu)
+                                    <option value="{{ $subMenu->id }}"
+                                    @if(in_array($menu->id, $selectedSubMenus)) selected @endif>
+                                    {{ $subMenu->name }}
+                                  </option>
+                                  @endforeach
+                                </select>
+                                <div class="form-multi-select" aria-expanded="false">
+                                  <div class="form-multi-select-input-group">
+                                    <div class="form-multi-select-selection form-multi-select-selection-tags">
+                                      <span class="form-multi-select-placeholder">Select menus...</span> <!-- Placeholder here -->
+                                    </div>
+                                    <div class="form-multi-select-buttons">
+                                      <button type="button" class="form-multi-select-cleaner" style="display: none;">x</button>
+                                      <button type="button" class="form-multi-select-indicator"></button>
+                                    </div>
+                                  </div>
+                                  <div class="form-multi-select-dropdown">
+                                    <input class="form-multi-select-search" placeholder="Search menus..." style="border: none; outline: none; width: 100%;">
+                                    <button type="button" class="form-multi-select-select-all">Select all menus</button>
+                                    <div class="form-multi-select-options">
+                                    </div>
+                                  </div>
+                                </div>
+                              </div>
 
+                              </form>   
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                                <button type="submit" class="btn btn-primary" form="tenant-form-name">Save</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
 <!-- Pagination -->
 <div class="card-footer d-flex justify-content-between align-items-center p-3 bg-light border-top">
     <div>
-        Showing <strong>{{ $optionList->firstItem() }}</strong> to <strong>{{ $optionList->lastItem() }}</strong> of <strong>{{ $optionList->total() }}</strong> entries
+        Showing <strong>{{ $groupList->firstItem() }}</strong> to <strong>{{ $groupList->lastItem() }}</strong> of <strong>{{ $groupList->total() }}</strong> entries
     </div>
     <nav aria-label="Page navigation">
         <ul class="pagination mb-0">
             <!-- Previous Page Link -->
-            <li class="page-item {{ $optionList->onFirstPage() ? 'disabled' : '' }}">
-                <a class="page-link" href="{{ $optionList->previousPageUrl() }}" aria-label="Previous">
+            <li class="page-item {{ $groupList->onFirstPage() ? 'disabled' : '' }}">
+                <a class="page-link" href="{{ $groupList->previousPageUrl() }}" aria-label="Previous">
                     <span aria-hidden="true">&laquo;</span>
                 </a>
             </li>
 
             <!-- Pagination Links -->
-            @foreach ($optionList->getUrlRange(1, $optionList->lastPage()) as $page => $url)
-                <li class="page-item {{ $page == $optionList->currentPage() ? 'active' : '' }}">
+            @foreach ($groupList->getUrlRange(1, $groupList->lastPage()) as $page => $url)
+                <li class="page-item {{ $page == $groupList->currentPage() ? 'active' : '' }}">
                     <a class="page-link" href="{{ $url }}">{{ $page }}</a>
                 </li>
             @endforeach
 
             <!-- Next Page Link -->
-            <li class="page-item {{ $optionList->hasMorePages() ? '' : 'disabled' }}">
-                <a class="page-link" href="{{ $optionList->nextPageUrl() }}" aria-label="Next">
+            <li class="page-item {{ $groupList->hasMorePages() ? '' : 'disabled' }}">
+                <a class="page-link" href="{{ $groupList->nextPageUrl() }}" aria-label="Next">
                     <span aria-hidden="true">&raquo;</span>
                 </a>
             </li>
@@ -261,7 +432,7 @@
           <div class="input-group input-group-merge mb-8">
             <small class="text-light fw-medium">Group Type</small>
             <div class="form-check mt-4">
-            <input name="default-radio-1" class="form-check-input" type="radio" value="1" id="group_type" />
+            <input name="group_type" class="form-check-input" type="radio" value="1" id="group_type_1" />
             <label class="form-check-label" for="defaultRadio1">
               Client
             </label>
@@ -269,7 +440,7 @@
             <div> </div>
           
             <div class="form-check mt-4">
-            <input name="default-radio-1" class="form-check-input" type="radio" value="2" id="group_type" />
+            <input name="group_type" class="form-check-input" type="radio" value="2" id="group_type_2" />
             <label class="form-check-label" for="defaultRadio2">
               User
             </label>
@@ -319,13 +490,13 @@ $(document).ready(function () {
 
                   showAlert(response.message, 'alert-success', 'mdi mdi-check-circle-outline');
           setTimeout(() => {
-            window.location.href = '{{ route('option-list') }}';
+            window.location.href = '{{ route('group-list') }}';
           }, 3000);
         } else {
           $('#tenantRegistrationModal').modal('hide');
           showAlert(response.message, 'alert-danger', 'mdi mdi-alert-outline');
           setTimeout(() => {
-            location.reload();
+           // location.reload();
           }, 3000);
         }
       },
@@ -334,7 +505,7 @@ $(document).ready(function () {
         const message = xhr.responseJSON?.message || 'An unexpected error occurred.';
         showAlert(message, 'alert-danger', 'mdi mdi-alert-outline');
         setTimeout(() => {
-          location.reload();
+         // location.reload();
         }, 3000);
             }
         });
