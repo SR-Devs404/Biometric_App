@@ -73,6 +73,10 @@ Route::post('/staus-creation', [CRMController::class, 'statusCreate'])->name('st
 Route::get('/group-list', [CRMController::class, 'groupList'])->name('group-list');
 Route::post('/group-creation', [CRMController::class, 'groupCreation'])->name('group-create');
 
+//userCreation
+Route::get('/user-list', [CRMController::class, 'userList'])->name('user-list');
+Route::post('/user-creation', [CRMController::class, 'userCreation'])->name('user-create');
+
 });
 // layout
 Route::get('/layouts/without-menu', [WithoutMenu::class, 'index'])->name('layouts-without-menu');

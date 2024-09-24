@@ -560,4 +560,12 @@ public function techUpdate(Request $request)
     
 
     }
+
+    public function userList(){
+        
+        $userList = User::paginate(10);
+    }
+    public function userCreation(Request $request){
+
+    }
 }
