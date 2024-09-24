@@ -12,12 +12,13 @@ use App\Models\Technology;
 use App\Models\TechnologyRole;
 use App\Models\Tenant;
 use App\Models\Options;
+use App\Models\Groupname;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\DB;
 
 class CRMController extends Controller
 {
-
+     // Technology Module
     public function technologyList()
 {
 
@@ -215,7 +216,7 @@ public function techUpdate(Request $request)
         return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 400);
     }
 }
-
+          //Role Module
     public function roleList(){
 
         $roleList = Role::with('optionInfo')->selectRaw('*, json_length(menu) as menuCount, json_length(sub_menu) as submenuCount')->paginate(10);
@@ -258,7 +259,7 @@ public function techUpdate(Request $request)
         }
     
     }
-
+     // Option Module
     public function optionList(){
 
         $optionList = Options::paginate(10);
@@ -297,6 +298,7 @@ public function techUpdate(Request $request)
     
 
     }
+    // Menu Module
 
     public function menuList(){
         
@@ -424,7 +426,8 @@ public function techUpdate(Request $request)
         return view('content.crm.techRole-list', compact('techRoleList','menus','subMenus'));
 
     }
-
+        //End
+        // Status Module 
     public function statusList(){
 
         $statues = Status::paginate(10);
@@ -509,6 +512,46 @@ public function techUpdate(Request $request)
     
             return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 400);
         }     
+
+    }
+     //End
+    // Group Name Module
+    public function groupList(){
+
+        $groupList = Groupname::paginate(10);
+
+        return view('content.crm.group-list', compact('groupList'));
+
+    }
+    public function groupCreation(Request $request){
+        $request->validate([
+            'group_name' => 'required|string',
+           
+        ]);
+    
+        try {
+            // Start the transaction
+            DB::beginTransaction();
+    
+            // Create new tenant entry in the tenants table
+            $menu = Groupname::create([
+                'name' => $request->group_name,
+            ]);
+    
+            
+            DB::commit();
+    
+            return response()->json(['success' => true, 'message' => 'Group created successfully!'], 200);
+    
+        } catch (\Exception $e) {
+            // Rollback the transaction on error
+            if (DB::transactionLevel() > 0) {
+                DB::rollBack();
+            }
+    
+            return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 400);
+        }
+    
 
     }
 }

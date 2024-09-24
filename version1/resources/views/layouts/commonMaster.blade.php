@@ -30,6 +30,24 @@
 
   <!-- Layout Content -->
   @yield('layoutContent')
+  <link rel="stylesheet" href="{{ asset('assets/css/table.css') }}">
+<link rel="stylesheet" href="{{ asset('assets/css/alert.css') }}">
+
+<style>
+  /* Ensure the content is scrollable horizontally */
+  #scrollable-container {
+      overflow-x: auto;
+      position: relative; /* Ensure it's positioned relative for children positioning */
+  }
+
+  /* Ensure the buttons move with the horizontal scrollbar but fixed vertically */
+  .dt-action-buttons, .add-new, #DataTables_Table_0_filter {
+      position: sticky;
+      top: 0; /* Fixed to the top for vertical scroll */
+      z-index: 10; /* Ensure it appears above the table during scroll */
+      padding: 10px;
+  }
+</style>
   <!--/ Layout Content -->
 
   

@@ -70,7 +70,8 @@ Route::post('/sub-menu-creation', [CRMController::class, 'subMenuCreation'])->na
 Route::get('/staus-list', [CRMController::class, 'statusList'])->name('staus-list');
 Route::post('/staus-update', [CRMController::class, 'statusUpdation'])->name('status-update');
 Route::post('/staus-creation', [CRMController::class, 'statusCreate'])->name('status-create');
-Route::post('/group-list', [CRMController::class, 'groupCreate'])->name('group-create');
+Route::get('/group-list', [CRMController::class, 'groupList'])->name('group-list');
+Route::post('/group-creation', [CRMController::class, 'groupCreation'])->name('group-create');
 
 });
 // layout
