@@ -35,17 +35,19 @@ table td {
     max-height: 400px; /* Limit the height to 400px to make the table scrollable vertically */
 }
 
+/* Custom scrollbar styling */
 .table-responsive::-webkit-scrollbar {
-    height: 2px;
+    width: 2px; /* Adjust width for vertical scrollbar */
+    height: 4px; /* Adjust height for horizontal scrollbar */
 }
 
 .table-responsive::-webkit-scrollbar-thumb {
-    background-color: #aa33ff;
-    border-radius: 10px;
+    background-color: #aa33ff; /* Color of the scrollbar thumb */
+    border-radius: 10px; /* Rounded edges for the thumb */
 }
 
 .table-responsive::-webkit-scrollbar-track {
-    background-color: #f1f1f1;
+    background-color: #f1f1f1; /* Color of the scrollbar track */
 }
 
 /* Hover effect */
@@ -88,4 +90,43 @@ table td {
 
 .collapse.show {
     display: table-row;
+}
+.card-footer {
+    background-color: #f8f9fa; /* Light background for the footer */
+    border-top: 1px solid #dee2e6; /* Subtle border on top */
+}
+
+.pagination {
+    display: flex;
+    justify-content: center; /* Center pagination items */
+}
+
+.pagination .page-link {
+    color: #aa33ff; /* Bootstrap primary color */
+    background-color: #fff; /* White background for links */
+    border: 1px solid #dee2e6; /* Border for links */
+    border-radius: 0.25rem; /* Rounded corners */
+    transition: background-color 0.3s, color 0.3s; /* Smooth transition effect */
+}
+
+.pagination .page-link:hover {
+    background-color: #e9ecef; /* Light grey on hover */
+}
+
+.pagination .page-item.active .page-link {
+    z-index: 1;
+    color: #fff; /* White text for active page */
+    background-color: #aa33ff; /* Primary color for active page */
+    border-color: #aa33ff; /* Match border with active background */
+}
+
+.pagination .page-item.disabled .page-link {
+    z-index: 1;
+    color: #6c757d; /* Grey text for disabled links */
+    background-color: #fff; /* White background for disabled links */
+    border-color: #aa33ff; /* Match border with active background */
+}
+
+.pagination .page-item {
+    margin: 0 5px; /* Space between pagination items */
 }

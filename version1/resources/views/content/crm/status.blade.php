@@ -1,21 +1,6 @@
 @extends('layouts/contentNavbarLayout')
 
 @section('content')
-<link rel="stylesheet" href="{{ asset('assets/css/table.css') }}">
-<link rel="stylesheet" href="{{ asset('assets/css/alert.css') }}">
-<link rel="stylesheet" href="{{ asset('assets/css/select.css') }}">
-<link rel="stylesheet" href="{{ asset('assets/css/modal.css') }}">
-<style>
-  
-  /* Ensure the buttons move with the horizontal scrollbar but fixed vertically */
-  .dt-action-buttons, .add-new, #DataTables_Table_0_filter {
-      position: sticky;
-      top: 0; /* Fixed to the top for vertical scroll */
-      z-index: 10; /* Ensure it appears above the table during scroll */
-      padding: 10px;
-  }
-</style>
-
 <style>
   .form-control-color {
     height: calc(2.25rem + 2px); /* Match the height of the default form-control */
@@ -179,7 +164,7 @@
   </div>
 
   <!-- Scrollable table -->
-  <div class="card-datatable table-responsive" style="max-height: 400px; overflow-y: auto; overflow-x: auto;">
+  <div class="card-datatable table-responsive" style="max-height: 500px; overflow-y: auto; overflow-x: auto;">
     <table class="table table-hover">
         <thead>
             <tr>
@@ -294,12 +279,33 @@
 </div>
 
 <!-- Pagination -->
-<div class="card-footer d-flex justify-content-between align-items-center">
+<div class="card-footer d-flex justify-content-between align-items-center p-3 bg-light border-top">
     <div>
-        Showing {{ $statues->firstItem() }} to {{ $statues->lastItem() }} of {{ $statues->total() }} entries
+        Showing <strong>{{ $statues->firstItem() }}</strong> to <strong>{{ $statues->lastItem() }}</strong> of <strong>{{ $statues->total() }}</strong> entries
     </div>
-    <nav>
-        {{ $statues->links() }} <!-- Laravel's pagination links -->
+    <nav aria-label="Page navigation">
+        <ul class="pagination mb-0">
+            <!-- Previous Page Link -->
+            <li class="page-item {{ $statues->onFirstPage() ? 'disabled' : '' }}">
+                <a class="page-link" href="{{ $statues->previousPageUrl() }}" aria-label="Previous">
+                    <span aria-hidden="true">&laquo;</span>
+                </a>
+            </li>
+
+            <!-- Pagination Links -->
+            @foreach ($statues->getUrlRange(1, $statues->lastPage()) as $page => $url)
+                <li class="page-item {{ $page == $statues->currentPage() ? 'active' : '' }}">
+                    <a class="page-link" href="{{ $url }}">{{ $page }}</a>
+                </li>
+            @endforeach
+
+            <!-- Next Page Link -->
+            <li class="page-item {{ $statues->hasMorePages() ? '' : 'disabled' }}">
+                <a class="page-link" href="{{ $statues->nextPageUrl() }}" aria-label="Next">
+                    <span aria-hidden="true">&raquo;</span>
+                </a>
+            </li>
+        </ul>
     </nav>
 </div>
 
@@ -356,12 +362,6 @@
 
 @endsection
 @section('page-script')
-<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-<script src="https://code.jquery.com/ui/1.13.0/jquery-ui.min.js"></script>
-<script src="{{ asset('assets/js/select.js') }}"></script>
-
-
 <script> 
   $('#editModal').draggable({
   handle: '.modal-header'

@@ -1,27 +1,6 @@
 @extends('layouts/contentNavbarLayout')
 
 @section('content')
-<link rel="stylesheet" href="{{ asset('assets/css/table.css') }}">
-<link rel="stylesheet" href="{{ asset('assets/css/alert.css') }}">
-
-<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
-
-<style>
-  /* Ensure the content is scrollable horizontally */
-  #scrollable-container {
-      overflow-x: auto;
-      position: relative; /* Ensure it's positioned relative for children positioning */
-  }
-
-  /* Ensure the buttons move with the horizontal scrollbar but fixed vertically */
-  .dt-action-buttons, .add-new, #DataTables_Table_0_filter {
-      position: sticky;
-      top: 0; /* Fixed to the top for vertical scroll */
-      z-index: 10; /* Ensure it appears above the table during scroll */
-      padding: 10px;
-  }
-</style>
-
 
 <div class="row g-4 mb-6">
   <div class="col-sm-6 col-xl-3 mb-4">
@@ -173,7 +152,7 @@
   </div>
 
   <!-- Scrollable table -->
-  <div class="card-datatable table-responsive" style="max-height: 400px; overflow-y: hidden; overflow-x: auto;">
+  <div class="card-datatable table-responsive" style="max-height: 500px; overflow-y: hidden; overflow-x: auto;">
     <table class="table table-hover">
         <thead>
             <tr>
@@ -212,12 +191,33 @@
 </div>
 
 <!-- Pagination -->
-<div class="card-footer d-flex justify-content-between align-items-center">
+<div class="card-footer d-flex justify-content-between align-items-center p-3 bg-light border-top">
     <div>
-        Showing {{ $menus->firstItem() }} to {{ $menus->lastItem() }} of {{ $menus->total() }} entries
+        Showing <strong>{{ $menus->firstItem() }}</strong> to <strong>{{ $menus->lastItem() }}</strong> of <strong>{{ $menus->total() }}</strong> entries
     </div>
-    <nav>
-        {{ $menus->links() }} <!-- Laravel's pagination links -->
+    <nav aria-label="Page navigation">
+        <ul class="pagination mb-0">
+            <!-- Previous Page Link -->
+            <li class="page-item {{ $menus->onFirstPage() ? 'disabled' : '' }}">
+                <a class="page-link" href="{{ $menus->previousPageUrl() }}" aria-label="Previous">
+                    <span aria-hidden="true">&laquo;</span>
+                </a>
+            </li>
+
+            <!-- Pagination Links -->
+            @foreach ($menus->getUrlRange(1, $menus->lastPage()) as $page => $url)
+                <li class="page-item {{ $page == $menus->currentPage() ? 'active' : '' }}">
+                    <a class="page-link" href="{{ $url }}">{{ $page }}</a>
+                </li>
+            @endforeach
+
+            <!-- Next Page Link -->
+            <li class="page-item {{ $menus->hasMorePages() ? '' : 'disabled' }}">
+                <a class="page-link" href="{{ $menus->nextPageUrl() }}" aria-label="Next">
+                    <span aria-hidden="true">&raquo;</span>
+                </a>
+            </li>
+        </ul>
     </nav>
 </div>
 
@@ -292,8 +292,6 @@
 
 @endsection
 @section('page-script')
-<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
 
 <script>
 $(document).ready(function () {
