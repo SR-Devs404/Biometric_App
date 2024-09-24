@@ -545,6 +545,196 @@ document.addEventListener('DOMContentLoaded', function() {
     });
 });
 </script>
+
+<script> 
+  $('#editModal').draggable({
+  handle: '.modal-header'
+});
+</script>
+<script>
+$(document).ready(function () {
+    let $detailModal = $('#detailModal');
+    let $editModal = $('#editModal');
+
+    // Initially hide all input fields in the edit modal
+    $('#editModalInput').hide();
+    $('#ms1-menus').closest('.custom-multi-select').hide();
+    $('#ms1-sub_menus').closest('.custom-multi-select').hide();
+
+    // Event listener for edit icons
+    $('.edit-icon').on('click', function (e) {
+        e.preventDefault();
+
+        let $editIcon = $(this);
+        let field = $editIcon.siblings('.modal-value').attr('id');
+        let label = $editIcon.siblings('.modal-label').text();
+        let currentValue = $editIcon.siblings('.modal-value').text();
+
+        // Hide all input fields first
+        $('#editModalInput').hide();
+        $('#ms1-menus').closest('.custom-multi-select').hide();
+        $('#ms1-sub_menus').closest('.custom-multi-select').hide();
+        $('#ms1-roles').closest('.custom-multi-select').hide();
+
+        if (field === 'modal-tech-name') {
+            // Show only the input for technology name
+            $('#editModalInput').val(currentValue).show();
+        } else if (field === 'modal-tech-menu') {
+            // Show only the multi-select for menus
+            $('#ms1-menus').closest('.custom-multi-select').show();
+        } else if (field === 'modal-tech-submenu') {
+            // Show only the multi-select for sub-menus
+            $('#ms1-sub_menus').closest('.custom-multi-select').show();
+        } else if (field === 'modal-tech-roles') {
+          $('#ms1-roles').closest('.custom-multi-select').show();
+        }
+
+        $('#editModalTitle').text(`Edit ${label}`);
+        // Show and center the secondary modal over the main modal
+        $editModal.modal('show');
+
+        // Center the secondary modal within the viewport
+        let $detailModalDialog = $detailModal.find('.modal-dialog');
+        let detailModalOffset = $detailModalDialog.offset();
+        let detailModalWidth = $detailModalDialog.outerWidth();
+        let detailModalHeight = $detailModalDialog.outerHeight();
+        let editModalWidth = $editModal.outerWidth();
+        let editModalHeight = $editModal.outerHeight();
+
+        let top = detailModalOffset.top + (detailModalHeight - editModalHeight);
+        let left = detailModalOffset.left + (detailModalWidth - editModalWidth) / 10;
+
+        $editModal.css({
+            top: top,
+            left: left,
+            position: 'absolute',
+            transform: 'none',
+            overflow: 'hidden',
+        });
+
+        // Save button click handler
+        $('#editModalSave').off('click').on('click', function () {
+            let updatedValue = $('#editModalInput').val();
+            $editIcon.siblings('.modal-value').text(updatedValue);
+            $editModal.modal('hide');
+        });
+    });
+
+    // Ensure the main modal remains open when the secondary modal is closed
+    $editModal.on('hidden.bs.modal', function () {
+        // $detailModal.modal('show');
+    });
+});
+
+$('#editModal').on('show.bs.modal', function() {
+    $('body').addClass('modal-open');
+});
+
+$('#detailModal').on('hidden.bs.modal', function() {
+    $('#editModal').modal('hide'); // Hide edit modal if it's open
+});
+
+</script>
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+    document.querySelectorAll('.view-details').forEach(item => {
+        item.addEventListener('click', function () {
+            let row = this.closest('tr');
+
+            // Get data from row attributes
+            let techName = row.getAttribute('data-name');
+            let techRoles = row.getAttribute('data-role');
+            let techMenu = row.getAttribute('data-menu');
+            let techSubMenu = row.getAttribute('data-submenu');
+            let techTenants = row.getAttribute('data-tenants');
+            let createdAt = row.getAttribute('data-created');
+            let updatedAt = row.getAttribute('data-updated');
+
+            // Populate modal fields
+            document.getElementById('modal-tech-name').innerText = techName;
+            document.getElementById('modal-tech-roles').innerText = techRoles;
+            document.getElementById('modal-tech-menu').innerText = techMenu;
+            document.getElementById('modal-tech-submenu').innerText = techSubMenu;
+            document.getElementById('modal-tech-tenants').innerText = techTenants;
+            document.getElementById('modal-created-at').innerText = createdAt;
+            document.getElementById('modal-updated-at').innerText = updatedAt;
+
+            // Show the modal
+            var modal = new bootstrap.Modal(document.getElementById('detailModal'), {});
+            modal.show();
+        });
+    });
+
+
+});
+
+</script>
+
+<script>
+$(document).ready(function () {
+    $('#tenant-form-name').on('submit', function (e) {
+        e.preventDefault();
+
+        const formData = $(this).serialize();
+
+        $.ajax({
+            url: '{{ route('tech-update') }}',
+            type: 'POST',
+            data: formData,
+            success: function (response) {
+                if (response.success) {
+                  $('#editModal').modal('hide');
+                  showAlert(response.message, 'alert-success', 'mdi mdi-check-circle-outline');
+
+            document.getElementById('modal-tech-name').innerText = response.data.name;
+            document.getElementById('modal-tech-roles').innerText = response.data.roles;
+            document.getElementById('modal-tech-menu').innerText = response.data.menu;
+            document.getElementById('modal-tech-submenu').innerText = response.data.sub_menu;
+            document.getElementById('modal-tech-tenants').innerText = response.data.tenants;
+            document.getElementById('modal-created-at').innerText = createdAt;
+            document.getElementById('modal-updated-at').innerText = updatedAt;
+            
+          setTimeout(() => {
+            var modal = new bootstrap.Modal(document.getElementById('detailModal'), {});
+            modal.show();
+          }, 3000);
+        } else {
+          $('#editModal').modal('hide');
+          showAlert(response.message, 'alert-danger', 'mdi mdi-alert-outline');
+          setTimeout(() => {
+           location.reload();
+          }, 3000);
+        }
+      },
+      error: function (xhr, status, error) {
+        $('#editModal').modal('hide');
+        const message = xhr.responseJSON?.message || 'An unexpected error occurred.';
+        showAlert(message, 'alert-danger', 'mdi mdi-alert-outline');
+        setTimeout(() => {
+         location.reload();
+        }, 3000);
+            }
+        });
+    });
+
+    function showAlert(message, alertType, iconClass) {
+    $('#alertMessage').text(message);
+    $('#alertContainer').removeClass('alert-success alert-danger').addClass(alertType);
+    $('#alertContainer').show();
+    $('#alertContainer .icon-left i').attr('class', iconClass);
+
+    $('.progress-bar').css('width', '100%');
+    setTimeout(() => {
+      $('.progress-bar').css('width', '0%');
+    }, 50);
+
+    setTimeout(() => {
+      $('#alertContainer').fadeOut();
+    }, 3000);
+  }
+});
+
+</script>
   
 @endsection
 
