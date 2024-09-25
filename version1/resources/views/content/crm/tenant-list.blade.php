@@ -182,7 +182,7 @@
                 <td style=" min-width: 150px; max-width: 100%;">{{ $tenant->email }}</td>
                 <td style=" min-width: 150px; max-width: 100%;">{{ $tenant->company }}</td>
                 <td style=" min-width: 150px; max-width: 100%;">
-                    <span class="badge" style="background-color: '{{ $tenant->statusInfo->color }}'">{{ $tenant->statusInfo->name }}</span>
+                    <span class="badge" style="background-color: {{ $tenant->statusInfo->color }};">{{ $tenant->statusInfo->name }}</span>
                 </td>
                 <td style=" min-width: 150px; max-width: 100%;">{{ $tenant->created_at }}</td>
                 <td style=" min-width: 150px; max-width: 100%;">{{ $tenant->updated_at }}</td>

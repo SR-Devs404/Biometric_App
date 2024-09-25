@@ -182,7 +182,7 @@
                 <td style="min-width: 150px; max-width: 100%;">{{ $grouplt->name }}</td>
                 <td style="min-width: 150px; max-width: 100%;">{{ $grouplt->commonInfo->name }}</td>
                 <td style=" min-width: 150px; max-width: 100%;">
-                    <span class="badge" style="background-color: '{{ $grouplt->statusInfo->color }}'">{{ $grouplt->statusInfo->name }}</span>
+                    <span class="badge" style="background-color: {{ $grouplt->statusInfo->color }};">{{ $grouplt->statusInfo->name }}</span>
                 </td>
                 <td style="min-width: 150px; max-width: 100%;">{{ $grouplt->userInfo->name }}</td>
                 <td style="min-width: 150px; max-width: 100%;">{{ $grouplt->created_at }}</td>
