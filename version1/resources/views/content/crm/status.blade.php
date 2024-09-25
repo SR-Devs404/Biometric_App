@@ -188,7 +188,7 @@
                 <td style="text-align: center;">{{ ($statues->currentPage() - 1) * $statues->perPage() + $index + 1 }}</td>
                 <td style="min-width: 150px; max-width: 100%;">{{ $status->name }}</td>
                 <td style="min-width: 150px; max-width: 100%;"> 
-                    <span class="badge" style="background-color: {{ $status->color }}">{{ $status->color }}</span>
+                    <span class="badge" style="background-color: '{{ $status->color }}'">{{ $status->color }}</span>
                 </td>
                 <td style="min-width: 150px; max-width: 100%;">{{ $status->description }}</td>
                 <td style="min-width: 150px; max-width: 100%;">{{ $status->created_at }}</td>
@@ -484,7 +484,7 @@ $(document).ready(function () {
         const formData = $(this).serialize();
 
         $.ajax({
-            url: '{{ route('status-create') }}',
+            url: "{{ route('status-create') }}",
             type: 'POST',
             data: formData,
             success: function (response) {
@@ -493,7 +493,7 @@ $(document).ready(function () {
 
                   showAlert(response.message, 'alert-success', 'mdi mdi-check-circle-outline');
           setTimeout(() => {
-            window.location.href = '{{ route('staus-list') }}';
+            window.location.href = "{{ route('staus-list') }}";
           }, 3000);
         } else {
           $('#tenantRegistrationModal').modal('hide');
@@ -556,7 +556,7 @@ $(document).ready(function () {
         const formData = $(this).serialize();
 
         $.ajax({
-            url: '{{ route('status-update') }}',
+            url: "{{ route('status-update') }}",
             type: 'POST',
             data: formData,
             success: function (response) {

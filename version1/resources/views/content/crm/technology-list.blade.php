@@ -658,7 +658,7 @@ $(document).ready(function () {
         const formData = $(this).serialize();
 
         $.ajax({
-            url: '{{ route('tech-create') }}',
+            url: "{{ route('tech-create') }}",
             type: 'POST',
             data: formData,
             success: function (response) {
@@ -667,7 +667,7 @@ $(document).ready(function () {
 
                   showAlert(response.message, 'alert-success', 'mdi mdi-check-circle-outline');
           setTimeout(() => {
-            window.location.href = '{{ route('tech-list') }}';
+            window.location.href = "{{ route('tech-list') }}";
           }, 3000);
         } else {
           $('#tenantRegistrationModal').modal('hide');
@@ -730,7 +730,7 @@ $(document).ready(function () {
         const formData = $(this).serialize();
 
         $.ajax({
-            url: '{{ route('tech-update') }}',
+            url: "{{ route('tech-update') }}",
             type: 'POST',
             data: formData,
             success: function (response) {

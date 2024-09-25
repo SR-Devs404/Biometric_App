@@ -266,7 +266,7 @@ $(document).ready(function () {
         const formData = $(this).serialize();
 
         $.ajax({
-            url: '{{ route('option-create') }}',
+            url: "{{ route('option-create') }}",
             type: 'POST',
             data: formData,
             success: function (response) {
@@ -275,7 +275,7 @@ $(document).ready(function () {
 
                   showAlert(response.message, 'alert-success', 'mdi mdi-check-circle-outline');
           setTimeout(() => {
-            window.location.href = '{{ route('option-list') }}';
+            window.location.href = "{{ route('option-list') }}";
           }, 3000);
         } else {
           $('#tenantRegistrationModal').modal('hide');

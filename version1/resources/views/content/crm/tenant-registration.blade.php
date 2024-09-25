@@ -93,7 +93,7 @@
       const formData = $(this).serialize(); // Serialize form data
 
       $.ajax({
-        url: '{{ route('tenant-create') }}', // URL of your endpoint
+        url: "{{ route('tenant-create') }}", // URL of your endpoint
         type: 'POST',
         data: formData,
         success: function (response) {
@@ -101,7 +101,7 @@
             $('#tenantRegistrationModal').modal('hide');
             showAlert(response.message, 'alert-success', 'mdi mdi-check-circle-outline');
           setTimeout(() => {
-            window.location.href = '{{ route('tenant-list') }}';
+            window.location.href = "{{ route('tenant-list') }}";
           }, 3000);
         } else {
           showAlert(response.message, 'alert-danger', 'mdi mdi-alert-outline');

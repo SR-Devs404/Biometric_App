@@ -279,7 +279,7 @@ $(document).ready(function () {
         const formData = $(this).serialize();
 
         $.ajax({
-            url: '{{ route('role-create') }}',
+            url: "{{ route('role-create') }}",
             type: 'POST',
             data: formData,
             success: function (response) {
@@ -288,7 +288,7 @@ $(document).ready(function () {
 
                   showAlert(response.message, 'alert-success', 'mdi mdi-check-circle-outline');
           setTimeout(() => {
-            window.location.href = '{{ route('role-list') }}';
+            window.location.href = "{{ route('role-list') }}";
           }, 3000);
         } else {
           $('#tenantRegistrationModal').modal('hide');
