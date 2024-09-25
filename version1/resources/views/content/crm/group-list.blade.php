@@ -182,7 +182,7 @@
                 <td style="min-width: 150px; max-width: 100%;">{{ $grouplt->name }}</td>
                 <td style="min-width: 150px; max-width: 100%;">{{ $grouplt->commonInfo->name }}</td>
                 <td style=" min-width: 150px; max-width: 100%;">
-                    <span class="badge" style="background-color: {{ $grouplt->statusInfo->color }}">{{ $grouplt->statusInfo->name }}</span>
+                    <span class="badge" style="background-color: '{{ $grouplt->statusInfo->color }}'">{{ $grouplt->statusInfo->name }}</span>
                 </td>
                 <td style="min-width: 150px; max-width: 100%;">{{ $grouplt->userInfo->name }}</td>
                 <td style="min-width: 150px; max-width: 100%;">{{ $grouplt->created_at }}</td>
@@ -511,7 +511,7 @@ $(document).ready(function () {
         const formData = $(this).serialize();
 
         $.ajax({
-            url: '{{ route('group-create') }}',
+            url: "{{ route('group-create') }}",
             type: 'POST',
             data: formData,
             success: function (response) {
@@ -520,7 +520,7 @@ $(document).ready(function () {
 
                   showAlert(response.message, 'alert-success', 'mdi mdi-check-circle-outline');
           setTimeout(() => {
-            window.location.href = '{{ route('group-list') }}';
+            window.location.href = "{{ route('group-list') }}";
           }, 3000);
         } else {
           $('#tenantRegistrationModal').modal('hide');
@@ -583,7 +583,7 @@ $(document).ready(function () {
         const formData = $(this).serialize();
 
         $.ajax({
-            url: '{{ route('status-update') }}',
+            url: "{{ route('status-update') }}",
             type: 'POST',
             data: formData,
             success: function (response) {
