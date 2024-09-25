@@ -300,6 +300,13 @@ public function techUpdate(Request $request)
     
 
     }
+
+    public function optionModalView(Request $request,$id){
+
+        $option = Options::find($id);
+
+        return view('modal.option-modal', compact('option'));
+    }
     // Menu Module
 
     public function menuList(){

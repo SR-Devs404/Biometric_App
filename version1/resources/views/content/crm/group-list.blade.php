@@ -198,7 +198,7 @@
     <div class="modal-dialog modal-lg modal-dialog-centered">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title"><i class="mdi mdi-information-outline"></i> Status Details</h5>
+                <h5 class="modal-title"><i class="mdi mdi-information-outline"></i> Group Details</h5>
                 <button type="button" id="close1" class="btn-close" data-bs-dismiss="modal" aria-label="Close" onclick="location.reload();"></button>
             </div>
             <div class="modal-body">
@@ -258,11 +258,11 @@
                                 <input type="text" id="editModalInput" name="group_name" class="form-control" />
                                 <div class="col-md p-4">
                                     <div class="form-check form-check-inline mt-3">
-                                        <input class="form-check-input" type="radio" name="group_type" id="type_1" {{ $grouplt->type == "2" ? 'checked' : '' }} value="1" />
+                                        <input class="form-check-input" type="radio" name="group_type" id="type_1" value="1" />
                                         <label class="form-check-label" for="group_type_1">Client</label>
                                     </div>
                                     <div class="form-check form-check-inline">
-                                        <input class="form-check-input" type="radio" name="group_type" id="type_2" {{ $grouplt->type == "1" ? 'checked' : '' }} value="2" />
+                                        <input class="form-check-input" type="radio" name="group_type" id="type_2" value="2" />
                                         <label class="form-check-label" for="group_type_2">User</label>
                                     </div>
                                 </div>

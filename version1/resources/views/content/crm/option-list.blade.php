@@ -168,9 +168,10 @@
             <!-- Main row -->
             <tr class="clickable-row" data-id="{{ $option->id }}">
                 <td>
-                    <div class="circle-btn">
-                        <i class="mdi mdi-eye"></i> <!-- Or use mdi-plus for a plus icon -->
-                    </div>
+                <div class="circle-btn">
+                    <i class="mdi mdi-eye view-details" data-id="{{ $option->id }}" style="cursor:pointer;"></i>
+                </div>
+
                 </td>
                 <td style="text-align: center;">
                     {{ ($optionList->currentPage() - 1) * $optionList->perPage() + $index + 1 }} <!-- Pagination S.NO -->
@@ -183,6 +184,7 @@
         </tbody>
     </table>
 </div>
+@include('modal.option-modal')
 
 <!-- Pagination -->
 <div class="card-footer d-flex justify-content-between align-items-center p-3 bg-light border-top">
@@ -254,9 +256,20 @@
     <div class="progress-bar"></div>
   </div>
 </div>
-
 @endsection
 @section('page-script')
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script>
+$(document).on('click', '.view-details', function() {
+    var id = $(this).data('id'); // Get the item ID from the data-id attribute
+
+    // Make an AJAX request to fetch the item details
+    $.get('/option-view/' + id, function(data) {
+        $('#modalBodyContent').html(data); 
+        $('#detailModal').modal('show');
+    });
+});
+</script>
 
 <script>
 $(document).ready(function () {
