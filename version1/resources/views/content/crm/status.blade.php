@@ -188,7 +188,7 @@
                 <td style="text-align: center;">{{ ($statues->currentPage() - 1) * $statues->perPage() + $index + 1 }}</td>
                 <td style="min-width: 150px; max-width: 100%;">{{ $status->name }}</td>
                 <td style="min-width: 150px; max-width: 100%;"> 
-                    <span class="badge" style="background-color: '{{ $status->color }}'">{{ $status->color }}</span>
+                <span class="badge" style="background-color: {{ $status->color }};">{{ $status->color }}</span>
                 </td>
                 <td style="min-width: 150px; max-width: 100%;">{{ $status->description }}</td>
                 <td style="min-width: 150px; max-width: 100%;">{{ $status->created_at }}</td>
