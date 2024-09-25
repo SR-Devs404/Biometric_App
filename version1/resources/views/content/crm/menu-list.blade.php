@@ -296,6 +296,7 @@
 
 @endsection
 @section('page-script')
+<script src="https://code.jquery.com/ui/1.13.0/jquery-ui.min.js"></script>
 
 <script>
 $(document).ready(function () {
