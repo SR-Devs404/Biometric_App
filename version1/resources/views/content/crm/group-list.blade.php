@@ -248,10 +248,10 @@
                                 <h5 class="modal-title" id="editModalTitle"></h5>
                                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                             </div>
-                            < class="modal-body">
+                            <div class="modal-body">
                             <form id="tenant-form-name">
                             @csrf
-                                <input type="hidden" id="id" name="id" class="form-control"  value="{{$grouplt->id}}" />
+                            <input type="hidden" id="id" name="id" class="form-control"  value="{{$grouplt->id}}" />
                                 <input type="text" id="editModalInput" name="group_name" class="form-control" />
                                 <div class="form-check mt-4">
                                     <input name="group_type" class="form-check-input" type="radio" value="1" id="group_type_1" 
@@ -267,8 +267,8 @@
                                         User
                                     </label>
                                 </div>
-
-                            </form>   
+                            </div>
+                            </form>  
                             </div>
                             <div class="modal-footer">
                                 <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
