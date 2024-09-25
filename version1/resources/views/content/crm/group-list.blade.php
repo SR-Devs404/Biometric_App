@@ -171,11 +171,11 @@
             <!-- Main row -->
           
             <tr class="clickable-row" data-id="{{ $grouplt->id }}" data-name="{{ $grouplt->name }}" data-type="{{ $grouplt->commonInfo->name }}" data-created="{{ $grouplt->created_at }}" data-updated="{{ $grouplt->updated_at }}" data-createdby="{{ $grouplt->userInfo->name }}">
-                <td>
+            <td>
                     <div class="circle-btn">
-                        <i class="mdi mdi-eye"></i> <!-- Or use mdi-plus for a plus icon -->
+                        <i class="mdi mdi-eye view-details" style="cursor:pointer;"></i>
                     </div>
-                </td>
+                </td> 
                 <td style="text-align: center;">
                     {{ ($groupList->currentPage() - 1) * $groupList->perPage() + $index + 1 }} <!-- Pagination S.NO -->
                 </td>
@@ -391,11 +391,11 @@
 
 @endsection
 @section('page-script')
-<script> 
+<!-- <script> 
   $('#editModal').draggable({
   handle: '.modal-header'
 });
-</script>
+</script> -->
 <script>
 $(document).ready(function () {
     let $detailModal = $('#detailModal');
@@ -558,21 +558,6 @@ $(document).ready(function () {
   }
 });
 
-</script>
-<script>
-document.addEventListener('DOMContentLoaded', function() {
-    const rows = document.querySelectorAll('.clickable-row');
-    rows.forEach(row => {
-        row.addEventListener('dblclick', function() {
-            const detailRow = document.getElementById('details-' + this.getAttribute('data-id'));
-            if (detailRow.style.display === 'none' || detailRow.style.display === '') {
-                detailRow.style.display = 'table-row';
-            } else {
-                detailRow.style.display = 'none';
-            }
-        });
-    });
-});
 </script>
   
 <script>
