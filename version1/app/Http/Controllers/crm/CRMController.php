@@ -303,22 +303,10 @@ public function techUpdate(Request $request)
 
     public function optionModalView(Request $request,$id){
 
-        $option = Options::find($id);
-
-        return view('modal.option-modal', compact('option'));
+        $optionData = Options::find($id);
+        return view('modal.option-modal', compact('optionData'));
     }
     // Menu Module
-
-    public function menuList(){
-        
-        $menus = Menu::whereNull('parent_id')->with('submenus:id,parent_id,name')->paginate(10);
-
-        $menuHeaders = Menu::select('menuHeader')->where('is_active', 1)->distinct()->get();
-
-
-        return view('content.crm.menu-list', compact('menus','menuHeaders'));
-
-    }
 
     public function optionUpation(Request $request ){
 
@@ -362,6 +350,19 @@ public function techUpdate(Request $request)
 
     }
 
+
+    public function menuList(){
+        
+        $menus = Menu::whereNull('parent_id')->with('submenus:id,parent_id,name')->paginate(10);
+
+        $menuHeaders = Menu::select('menuHeader')->where('is_active', 1)->distinct()->get();
+
+
+        return view('content.crm.menu-list', compact('menus','menuHeaders'));
+
+    }
+
+    
     public function subMenuList(){
 
         $menus = Menu::whereNotNull('parent_id')->with('parent:id,name,parent_id')->paginate(10);

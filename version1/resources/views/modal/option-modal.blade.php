@@ -10,11 +10,11 @@
             <div class="modal-body">
                 <!-- Technology Name -->
                 <div class="modal-row">
-                <input type="hidden" id="hidden-option-id" value={{$option->id}}>
-                <input type="hidden" id="hidden-option-name" value={{$option->name}}>
+                <input type="hidden" id="hidden-option-id" value={{$optionData->id}}>
+                <input type="hidden" id="hidden-option-name" value={{$optionData->name}}>
                     <i class="mdi mdi-laptop modal-icon"></i>
                     <div class="modal-label">Option</div>
-                    <div class="modal-value" id="modal-option-name">{{$option->name}}</div>
+                    <div class="modal-value" id="modal-option-name">{{$optionData->name}}</div>
                     <i class="mdi mdi-pencil edit-icon" id="edit-option-name" style="cursor:pointer;"></i>
                 </div>
                 <!-- Tech Roles -->
@@ -23,13 +23,13 @@
                 <div class="modal-row">
                     <i class="mdi mdi-calendar-check modal-icon"></i>
                     <div class="modal-label">Created At</div>
-                    <div class="modal-value" id="modal-created-at">{{$option->created_at}}</div>
+                    <div class="modal-value" id="modal-created-at">{{$optionData->created_at}}</div>
                 </div>
                 <!-- Updated At -->
                 <div class="modal-row">
                     <i class="mdi mdi-calendar-refresh modal-icon"></i>
                     <div class="modal-label">Updated At</div>
-                    <div class="modal-value" id="modal-updated-at">{{$option->updated_at}}</div>
+                    <div class="modal-value" id="modal-updated-at">{{$optionData->updated_at}}</div>
                 </div>
             </div>
                         <div class="modal-footer">
