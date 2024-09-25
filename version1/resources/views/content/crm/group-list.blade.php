@@ -248,14 +248,27 @@
                                 <h5 class="modal-title" id="editModalTitle"></h5>
                                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                             </div>
-                            <div class="modal-body">
+                            < class="modal-body">
                             <form id="tenant-form-name">
                             @csrf
                                 <input type="hidden" id="id" name="id" class="form-control"  value="{{$grouplt->id}}" />
-                                <input type="text" id="editModalInput" name="name" class="form-control" />
-                                <input type="color" id="status_color" name="status_color" class="form-control" />
-                                <input type="text" id="description" name="description" class="form-control" />
-                              </form>   
+                                <input type="text" id="editModalInput" name="group_name" class="form-control" />
+                                <div class="form-check mt-4">
+                                    <input name="group_type" class="form-check-input" type="radio" value="1" id="group_type_1" 
+                                          {{ $grouplt->type == 1 ? 'checked' : '' }} />
+                                    <label class="form-check-label" for="group_type_1">
+                                        Client
+                                    </label>
+                                </div>
+                                <div class="form-check mt-4">
+                                    <input name="group_type" class="form-check-input" type="radio" value="2" id="group_type_2" 
+                                          {{ $grouplt->type == 2 ? 'checked' : '' }} />
+                                    <label class="form-check-label" for="group_type_2">
+                                        User
+                                    </label>
+                                </div>
+
+                            </form>   
                             </div>
                             <div class="modal-footer">
                                 <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
@@ -309,7 +322,7 @@
   <div class="modal-dialog">
     <div class="modal-content">
       <div class="modal-header">
-        <h5 class="modal-title" id="tenantRegistrationModalLabel">Staus Creations</h5>
+        <h5 class="modal-title" id="tenantRegistrationModalLabel">Group Creations</h5>
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
       <div class="modal-body">
@@ -317,19 +330,29 @@
           @csrf
           <!-- Form fields here -->
           <div class="input-group input-group-merge mb-4">
-            <span id="input-group-text" class="input-group-text"><i class="mdi mdi-cloud-outline"></i></span>
-            <input type="text" class="form-control" id="name" name="name" placeholder="Status Name" aria-label="Status Name" required />
-          </div>
-          <!-- Other fields -->
-          <div class="input-group input-group-merge mb-4">
-                <span id="input-group-text" class="input-group-text"><i class="mdi mdi-brush-outline"></i></span>
-                <input type="color" class="form-control form-control-color" id="status_color" name="status_color" aria-label="Status Color">
+            <span id="input-group-text" class="input-group-text"><i class="mdi mdi-account-group"></i></span>
+            <input type="text" class="form-control" id="group_name" name="group_name" placeholder="Group Name" aria-label="Group Name" required />
           </div>
 
-          <div class="input-group input-group-merge mb-4">
-            <span id="input-group-text" class="input-group-text"><i class="mdi mdi-cloud-outline"></i></span>
-            <input type="text" class="form-control" id="description" name="description" placeholder="Description" aria-label="Description" required />
+          <div class="input-group input-group-merge mb-8">
+            <small class="text-light fw-medium">Group Type</small>
+            <div class="form-check mt-4">
+            <input name="group_type" class="form-check-input" type="radio" value="1" id="group_type_1" />
+            <label class="form-check-label" for="defaultRadio1">
+              Client
+            </label>
+            </div>
+            <div> </div>
+          
+            <div class="form-check mt-4">
+            <input name="group_type" class="form-check-input" type="radio" value="2" id="group_type_2" />
+            <label class="form-check-label" for="defaultRadio2">
+              User
+            </label>
           </div>
+         
+          </div>
+         
         </form>
       </div>
       <div class="modal-footer">
@@ -340,6 +363,18 @@
   </div>
 </div>
 
+<!-- Alert container -->
+<div id="alertContainer" class="alert alert-fixed" style="display:none;">
+  <div class="d-flex align-items-center">
+    <div class="icon-left">
+      <i class="mdi mdi-bell-ring-outline"></i>
+    </div>
+    <span id="alertMessage">Something went wrong</span>
+  </div>
+  <div class="progress-container">
+    <div class="progress-bar"></div>
+  </div>
+</div>
 
 <!-- Alert container -->
 <div id="alertContainer" class="alert alert-fixed" style="display:none;">
@@ -476,7 +511,7 @@ $(document).ready(function () {
         const formData = $(this).serialize();
 
         $.ajax({
-            url: '{{ route('status-create') }}',
+            url: '{{ route('group-create') }}',
             type: 'POST',
             data: formData,
             success: function (response) {
@@ -485,13 +520,13 @@ $(document).ready(function () {
 
                   showAlert(response.message, 'alert-success', 'mdi mdi-check-circle-outline');
           setTimeout(() => {
-            window.location.href = '{{ route('staus-list') }}';
+            window.location.href = '{{ route('group-list') }}';
           }, 3000);
         } else {
           $('#tenantRegistrationModal').modal('hide');
           showAlert(response.message, 'alert-danger', 'mdi mdi-alert-outline');
           setTimeout(() => {
-            location.reload();
+           // location.reload();
           }, 3000);
         }
       },
@@ -500,7 +535,7 @@ $(document).ready(function () {
         const message = xhr.responseJSON?.message || 'An unexpected error occurred.';
         showAlert(message, 'alert-danger', 'mdi mdi-alert-outline');
         setTimeout(() => {
-          location.reload();
+         // location.reload();
         }, 3000);
             }
         });
