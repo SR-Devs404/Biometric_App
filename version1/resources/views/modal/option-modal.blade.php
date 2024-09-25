@@ -14,8 +14,8 @@
                 <input type="hidden" id="hidden-option-name" value={{$option->name}}>
                     <i class="mdi mdi-laptop modal-icon"></i>
                     <div class="modal-label">Option</div>
-                    <div class="modal-value" id="modal-group-name">{{$option->name}}</div>
-                    <i class="mdi mdi-pencil edit-icon" id="edit-group-name" style="cursor:pointer;"></i>
+                    <div class="modal-value" id="modal-option-name">{{$option->name}}</div>
+                    <i class="mdi mdi-pencil edit-icon" id="edit-option-name" style="cursor:pointer;"></i>
                 </div>
                 <!-- Tech Roles -->
                 
@@ -50,17 +50,7 @@
                             @csrf
                             <input type="hidden" id="id" name="id" class="form-control"  value="" />
                                 <input type="text" id="editModalInput" name="group_name" class="form-control" />
-                                <div class="col-md p-4">
-                                    <div class="form-check form-check-inline mt-3">
-                                        <input class="form-check-input" type="radio" name="group_type" id="type_1" value="1" />
-                                        <label class="form-check-label" for="group_type_1">Client</label>
-                                    </div>
-                                    <div class="form-check form-check-inline">
-                                        <input class="form-check-input" type="radio" name="group_type" id="type_2" value="2" />
-                                        <label class="form-check-label" for="group_type_2">User</label>
-                                    </div>
-                                </div>
-
+                                
                             </form>  
                             </div>
                             <div class="modal-footer">
@@ -98,33 +88,11 @@ $(document).ready(function () {
         let label = $editIcon.siblings('.modal-label').text();
         let currentValue = $editIcon.siblings('.modal-value').text();
 
-        // Hide all input fields first
-        $('#editModalInput').hide();
-        $('.form-check-input').hide();
-        $('.form-check-label').hide();
+        document.getElementById('id').value = $('#hidden-option-id').val();
+        document.getElementById('editModalInput').value = $('#hidden-option-name').val();
 
-        document.getElementById('id').value = $('#hidden-group-id').val();
-        document.getElementById('editModalInput').value = $('#hidden-group-name').val();
-
-        let type = $('#hidden-group-type').val();
-
-        if(type == "1"){
-          document.getElementById('type_1').checked = true; 
-        }
-        else{
-          document.getElementById('type_2').checked = true;
-        }
-        if (field === 'modal-group-name') {
-            // Show only the input for technology name
             $('#editModalInput').show();
-        } else if (field === 'modal-group-type') {
-            // Show only the multi-select for menus
-            $('.form-check-input').show();
-            $('.form-check-label').show();
-
-
-        } 
-
+        
         $('#editModalTitle').text(`Edit ${label}`);
         // Show and center the secondary modal over the main modal
         $editModal.modal('show');

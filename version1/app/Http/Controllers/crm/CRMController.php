@@ -320,6 +320,10 @@ public function techUpdate(Request $request)
 
     }
 
+    public function optionUpation(Request $request ){
+
+    }
+
     public function subMenuList(){
 
         $menus = Menu::whereNotNull('parent_id')->with('parent:id,name,parent_id')->paginate(10);
