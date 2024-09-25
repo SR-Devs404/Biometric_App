@@ -214,7 +214,7 @@
                     <i class="mdi mdi-account-tie modal-icon"></i>
                     <div class="modal-label">Group Type</div>
                     <div class="modal-value" id="modal-group-type" style="padding: 5px; border-radius: 4px;"></div>
-                    <i class="mdi mdi-pencil edit-icon" id="edit-status-color" style="cursor:pointer;"></i>
+                    <i class="mdi mdi-pencil edit-icon" id="edit-group-type" style="cursor:pointer;"></i>
                 </div>
 
                 <div class="modal-row">
@@ -253,21 +253,17 @@
                             @csrf
                             <input type="hidden" id="id" name="id" class="form-control"  value="{{$grouplt->id}}" />
                                 <input type="text" id="editModalInput" name="group_name" class="form-control" />
-                                <div class="form-check mt-4">
-                                    <input name="group_type" class="form-check-input" type="radio" value="1" id="group_type_1" 
-                                          {{ $grouplt->type == 1 ? 'checked' : '' }} />
-                                    <label class="form-check-label" for="group_type_1">
-                                        Client
-                                    </label>
-                                </div>
-                                <div class="form-check mt-4">
-                                    <input name="group_type" class="form-check-input" type="radio" value="2" id="group_type_2" 
-                                          {{ $grouplt->type == 2 ? 'checked' : '' }} />
-                                    <label class="form-check-label" for="group_type_2">
-                                        User
-                                    </label>
-                                </div>
-                            </div>
+
+                          <div class="col-md p-4">
+                              <div class="form-check form-check-inline mt-3">
+                                  <input class="form-check-input" type="radio" name="group_type" id="group_type_1" value="1" {{ $grouplt->type == 1 ? 'checked' : '' }}/>
+                                  <label class="form-check-label" for="group_type_1">Client</label>
+                              </div>
+                              <div class="form-check form-check-inline">
+                                  <input class="form-check-input" type="radio" name="group_type" id="group_type_2" value="2" {{ $grouplt->type == 2 ? 'checked' : '' }}/>
+                                  <label class="form-check-label" for="group_type_2">User</label>
+                              </div>
+                          </div>
                             </form>  
                             </div>
                             <div class="modal-footer">
@@ -333,26 +329,21 @@
             <span id="input-group-text" class="input-group-text"><i class="mdi mdi-account-group"></i></span>
             <input type="text" class="form-control" id="group_name" name="group_name" placeholder="Group Name" aria-label="Group Name" required />
           </div>
-
-          <div class="input-group input-group-merge mb-8">
-            <small class="text-light fw-medium">Group Type</small>
-            <div class="form-check mt-4">
-            <input name="group_type" class="form-check-input" type="radio" value="1" id="group_type_1" />
-            <label class="form-check-label" for="defaultRadio1">
-              Client
-            </label>
+          <!-- Other fields -->
+          <div class="input-group input-group-merge mb-4">
+            <label class="form-label" for="group_type">Group Type</label>
+            <div class="col-md p-4">
+                <div class="form-check form-check-inline mt-3">
+                    <input class="form-check-input" type="radio" name="group_type" id="group_type_1" value="1" />
+                    <label class="form-check-label" for="group_type_1">Client</label>
+                </div>
+                <div class="form-check form-check-inline">
+                    <input class="form-check-input" type="radio" name="group_type" id="group_type_2" value="2" />
+                    <label class="form-check-label" for="group_type_2">User</label>
+                </div>
             </div>
-            <div> </div>
-          
-            <div class="form-check mt-4">
-            <input name="group_type" class="form-check-input" type="radio" value="2" id="group_type_2" />
-            <label class="form-check-label" for="defaultRadio2">
-              User
-            </label>
-          </div>
-         
-          </div>
-         
+        </div>
+
         </form>
       </div>
       <div class="modal-footer">
@@ -362,6 +353,7 @@
     </div>
   </div>
 </div>
+
 
 <!-- Alert container -->
 <div id="alertContainer" class="alert alert-fixed" style="display:none;">
@@ -404,8 +396,6 @@ $(document).ready(function () {
 
     // Initially hide all input fields in the edit modal
     $('#editModalInput').hide();
-    $('#status_color').hide();
-    $('#description').hide();
 
     // Event listener for edit icons
     $('.edit-icon').on('click', function (e) {
@@ -418,20 +408,17 @@ $(document).ready(function () {
 
         // Hide all input fields first
         $('#editModalInput').hide();
-        $('#status_color').hide();
-        $('#description').hide();
+        $('.form-check-input').hide();
 
   
-        if (field === 'modal-status-name') {
+        if (field === 'modal-group-name') {
             // Show only the input for technology name
             $('#editModalInput').val(currentValue).show();
-        } else if (field === 'modal-status-color') {
+        } else if (field === 'modal-group-type') {
             // Show only the multi-select for menus
-            $('#status_color').val(currentValue).show();
+            $('.form-check-input').show();
 
-        } else if (field === 'modal-description') {
-           $('#description').val(currentValue).show();
-        }
+        } 
 
         $('#editModalTitle').text(`Edit ${label}`);
         // Show and center the secondary modal over the main modal
@@ -449,7 +436,7 @@ $(document).ready(function () {
         let left = detailModalOffset.left + (detailModalWidth - editModalWidth) / 10;
 
         $editModal.css({
-            top: "15%",
+            top: "10%",
             left: left,
             position: 'absolute',
             transform: 'none',
