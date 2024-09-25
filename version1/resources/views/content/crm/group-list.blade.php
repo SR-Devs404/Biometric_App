@@ -170,7 +170,7 @@
             @foreach($groupList as $index => $grouplt)
             <!-- Main row -->
           
-            <tr class="clickable-row" data-id="{{ $grouplt->id }}" data-name="{{ $grouplt->name }}" data-type="{{ $grouplt->commonInfo->name }}" data-created="{{ $grouplt->created_at }}" data-updated="{{ $grouplt->updated_at }}" data-createdby="{{ $grouplt->userInfo->name }}">
+            <tr class="clickable-row" data-id="{{ $grouplt->id }}" data-name="{{ $grouplt->name }}" data-group_type="{{ $grouplt->type}}" data-type="{{ $grouplt->commonInfo->name }}" data-created="{{ $grouplt->created_at }}" data-updated="{{ $grouplt->updated_at }}" data-createdby="{{ $grouplt->userInfo->name }}">
             <td>
                     <div class="circle-btn">
                         <i class="mdi mdi-eye view-details" style="cursor:pointer;"></i>
@@ -204,6 +204,9 @@
             <div class="modal-body">
                 <!-- Technology Name -->
                 <div class="modal-row">
+                <input type="hidden" id="hidden-group-id" value="">
+                <input type="hidden" id="hidden-group-name" value="">
+                <input type="hidden" id="hidden-group-type" value="">
                     <i class="mdi mdi-laptop modal-icon"></i>
                     <div class="modal-label">Group Name</div>
                     <div class="modal-value" id="modal-group-name"></div>
@@ -251,19 +254,19 @@
                             <div class="modal-body">
                             <form id="tenant-form-name">
                             @csrf
-                            <input type="hidden" id="id" name="id" class="form-control"  value="{{$grouplt->id}}" />
+                            <input type="hidden" id="id" name="id" class="form-control"  value="" />
                                 <input type="text" id="editModalInput" name="group_name" class="form-control" />
+                                <div class="col-md p-4">
+                                    <div class="form-check form-check-inline mt-3">
+                                        <input class="form-check-input" type="radio" name="group_type" id="group_type_1" {{ $grouplt->type == "2" ? 'checked' : '' }} value="1" />
+                                        <label class="form-check-label" for="group_type_1">Client</label>
+                                    </div>
+                                    <div class="form-check form-check-inline">
+                                        <input class="form-check-input" type="radio" name="group_type" id="group_type_2" {{ $grouplt->type == "1" ? 'checked' : '' }} value="2" />
+                                        <label class="form-check-label" for="group_type_2">User</label>
+                                    </div>
+                                </div>
 
-                          <div class="col-md p-4">
-                              <div class="form-check form-check-inline mt-3">
-                                  <input class="form-check-input" type="radio" name="group_type" id="group_type_1" value="1" {{ $grouplt->type == 1 ? 'checked' : '' }}/>
-                                  <label class="form-check-label" for="group_type_1">Client</label>
-                              </div>
-                              <div class="form-check form-check-inline">
-                                  <input class="form-check-input" type="radio" name="group_type" id="group_type_2" value="2" {{ $grouplt->type == 2 ? 'checked' : '' }}/>
-                                  <label class="form-check-label" for="group_type_2">User</label>
-                              </div>
-                          </div>
                             </form>  
                             </div>
                             <div class="modal-footer">
@@ -393,10 +396,6 @@
 $(document).ready(function () {
     let $detailModal = $('#detailModal');
     let $editModal = $('#editModal');
-
-    // Initially hide all input fields in the edit modal
-    $('#editModalInput').hide();
-
     // Event listener for edit icons
     $('.edit-icon').on('click', function (e) {
         e.preventDefault();
@@ -409,14 +408,27 @@ $(document).ready(function () {
         // Hide all input fields first
         $('#editModalInput').hide();
         $('.form-check-input').hide();
+        $('.form-check-label').hide();
 
-  
+        document.getElementById('id').value = $('#hidden-group-id').val();
+        document.getElementById('editModalInput').value = $('#hidden-group-name').val();
+
+        let type = $('#hidden-group-type').val();
+
+        if(type == "1"){
+          document.getElementById('group_type_1').checked = true; 
+        }
+        else{
+          document.getElementById('group_type_2').checked = true;
+        }
         if (field === 'modal-group-name') {
             // Show only the input for technology name
-            $('#editModalInput').val(currentValue).show();
+            $('#editModalInput').show();
         } else if (field === 'modal-group-type') {
             // Show only the multi-select for menus
             $('.form-check-input').show();
+            $('.form-check-label').show();
+
 
         } 
 
@@ -472,6 +484,10 @@ $('#detailModal').on('hidden.bs.modal', function() {
             let createdBy = row.getAttribute('data-createdby');
             let createdAt = row.getAttribute('data-created');
             let updatedAt = row.getAttribute('data-updated');
+            let id = row.getAttribute('data-id');
+            let type = row.getAttribute('data-group_type');
+
+
 
             // Populate modal fields
             document.getElementById('modal-group-name').innerText = groupName;
@@ -479,6 +495,11 @@ $('#detailModal').on('hidden.bs.modal', function() {
             document.getElementById('modal-createdby').innerText = createdBy;
             document.getElementById('modal-created-at').innerText = createdAt;
             document.getElementById('modal-updated-at').innerText = updatedAt;
+
+            document.getElementById('hidden-group-name').value = groupName;
+            document.getElementById('hidden-group-id').value = id;
+            document.getElementById('hidden-group-type').value = type;
+
 
             // Show the modal
             var modal = new bootstrap.Modal(document.getElementById('detailModal'), {});
