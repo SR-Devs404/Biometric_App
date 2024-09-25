@@ -72,7 +72,7 @@ Route::post('/staus-update', [CRMController::class, 'statusUpdation'])->name('st
 Route::post('/staus-creation', [CRMController::class, 'statusCreate'])->name('status-create');
 Route::get('/group-list', [CRMController::class, 'groupList'])->name('group-list');
 Route::post('/group-creation', [CRMController::class, 'groupCreation'])->name('group-create');
-Route::post('/group-updation', [CRMController::class, 'groupCreation'])->name('group-update');
+Route::post('/group-updation', [CRMController::class, 'groupUpdation'])->name('group-update');
 
 //userCreation
 Route::get('/user-list', [CRMController::class, 'userList'])->name('user-list');

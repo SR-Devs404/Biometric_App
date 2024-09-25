@@ -258,11 +258,11 @@
                                 <input type="text" id="editModalInput" name="group_name" class="form-control" />
                                 <div class="col-md p-4">
                                     <div class="form-check form-check-inline mt-3">
-                                        <input class="form-check-input" type="radio" name="group_type" id="group_type_1" {{ $grouplt->type == "2" ? 'checked' : '' }} value="1" />
+                                        <input class="form-check-input" type="radio" name="group_type" id="type_1" {{ $grouplt->type == "2" ? 'checked' : '' }} value="1" />
                                         <label class="form-check-label" for="group_type_1">Client</label>
                                     </div>
                                     <div class="form-check form-check-inline">
-                                        <input class="form-check-input" type="radio" name="group_type" id="group_type_2" {{ $grouplt->type == "1" ? 'checked' : '' }} value="2" />
+                                        <input class="form-check-input" type="radio" name="group_type" id="type_2" {{ $grouplt->type == "1" ? 'checked' : '' }} value="2" />
                                         <label class="form-check-label" for="group_type_2">User</label>
                                     </div>
                                 </div>
@@ -416,10 +416,10 @@ $(document).ready(function () {
         let type = $('#hidden-group-type').val();
 
         if(type == "1"){
-          document.getElementById('group_type_1').checked = true; 
+          document.getElementById('type_1').checked = true; 
         }
         else{
-          document.getElementById('group_type_2').checked = true;
+          document.getElementById('type_2').checked = true;
         }
         if (field === 'modal-group-name') {
             // Show only the input for technology name
@@ -535,7 +535,7 @@ $(document).ready(function () {
           $('#tenantRegistrationModal').modal('hide');
           showAlert(response.message, 'alert-danger', 'mdi mdi-alert-outline');
           setTimeout(() => {
-           // location.reload();
+           location.reload();
           }, 3000);
         }
       },
@@ -544,7 +544,7 @@ $(document).ready(function () {
         const message = xhr.responseJSON?.message || 'An unexpected error occurred.';
         showAlert(message, 'alert-danger', 'mdi mdi-alert-outline');
         setTimeout(() => {
-         // location.reload();
+         location.reload();
         }, 3000);
             }
         });
@@ -577,7 +577,7 @@ $(document).ready(function () {
         const formData = $(this).serialize();
 
         $.ajax({
-            url: "{{ route('status-update') }}",
+            url: "{{ route('group-update') }}",
             type: 'POST',
             data: formData,
             success: function (response) {
@@ -585,13 +585,16 @@ $(document).ready(function () {
                   $('#editModal').modal('hide');
                   showAlert(response.message, 'alert-success', 'mdi mdi-check-circle-outline');
 
-                  document.getElementById('modal-status-name').innerText = response.data.name;
-            document.getElementById('modal-status-color').style.backgroundColor = response.data.status_color;
-            document.getElementById('modal-status-color').style.color = '#fff';
-            document.getElementById('modal-status-color').innerText =  response.data.status_color; // This will display the color value text
-            document.getElementById('modal-description').innerText = response.data.description;
-            document.getElementById('modal-created-at').innerText = response.data.created_at;
-            document.getElementById('modal-updated-at').innerText = response.data.updated_at;
+                  document.getElementById('modal-group-name').innerText = response.data.groupName;
+                  document.getElementById('modal-group-type').innerText = response.data.groupType;
+                  document.getElementById('modal-createdby').innerText = response.data.createdBy;
+                  document.getElementById('modal-created-at').innerText = response.data.createdAt;
+                  document.getElementById('modal-updated-at').innerText = response.data.updatedAt;
+
+                  document.getElementById('hidden-group-name').value = response.data.groupName;
+                  document.getElementById('hidden-group-id').value = response.data.id;
+                  document.getElementById('hidden-group-type').value = response.data.type;
+
             
           setTimeout(() => {
             var modal = new bootstrap.Modal(document.getElementById('detailModal'), {});

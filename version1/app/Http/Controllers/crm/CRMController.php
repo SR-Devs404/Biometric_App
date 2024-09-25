@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\crm;
 
 use App\Http\Controllers\Controller;
+use App\Models\CommonData;
 use Illuminate\Http\Request;
 use App\Models\Menu;
 use App\Models\Role;
@@ -558,6 +559,54 @@ public function techUpdate(Request $request)
             return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 400);
         }
     
+
+    }
+
+    public function groupUpdation(Request $request){
+
+        try {
+            DB::beginTransaction();
+    
+            $id = $request->id;
+           
+            $group = Groupname::find($id);
+    
+            if ($group) {
+                $group->name = $request->group_name ?: $group->name;
+                $group->type = $request->group_type ?: $group->type;
+                $group->save();
+    
+                DB::commit();
+        
+                $groupType = CommonData::find($group->type);
+                $createdBy = User::find($group->created_by);
+                $responseData = [
+                    'success' => true,
+                    'message' => 'Group updated successfully!',
+                    'data' => [
+                        'groupName' => $group->name,
+                        'groupType' => $groupType->name,
+                        'createdBy' => $createdBy->name,
+                        'created_at' => $group->created_at,
+                        'updated_at' => $group->updated_at,
+                        'id' => $group->id,
+                        'type'=> $group->type,
+                    ]
+                ];
+            
+                return response()->json($responseData, 200);        
+            } else {
+                return response()->json(['success' => false, 'message' => 'Status not found!'], 404);
+            }
+    
+        } catch (\Exception $e) {
+            // Rollback the transaction on error
+            if (DB::transactionLevel() > 0) {
+                DB::rollBack();
+            }
+    
+            return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 400);
+        }     
 
     }
 
