@@ -49,7 +49,7 @@
                             <form id="tenant-form-name">
                             @csrf
                             <input type="hidden" id="id" name="id" class="form-control"  value="" />
-                                <input type="text" id="editModalInput" name="group_name" class="form-control" />
+                                <input type="text" id="editModalInput" name="option_name" class="form-control" />
                                 
                             </form>  
                             </div>
@@ -130,6 +130,73 @@ $('#editModal').on('show.bs.modal', function() {
 
 $('#detailModal').on('hidden.bs.modal', function() {
     $('#editModal').modal('hide'); // Hide edit modal if it's open
+});
+
+</script>
+
+<script>
+$(document).ready(function () {
+    $('#tenant-form-name').on('submit', function (e) {
+        e.preventDefault();
+
+        const formData = $(this).serialize();
+
+        $.ajax({
+            url: "{{ route('option-update') }}",
+            type: 'POST',
+            data: formData,
+            success: function (response) {
+                if (response.success) {
+                  $('#editModal').modal('hide');
+                  showAlert(response.message, 'alert-success', 'mdi mdi-check-circle-outline');
+
+                  document.getElementById('modal-option-name').innerText = response.data.optionName;
+                  document.getElementById('modal-createdby').innerText = response.data.createdBy;
+                  document.getElementById('modal-created-at').innerText = response.data.createdAt;
+                  document.getElementById('modal-updated-at').innerText = response.data.updatedAt;
+
+                  document.getElementById('hidden-option-name').value = response.data.optionName;
+                  document.getElementById('hidden-option-id').value = response.data.id;
+
+            
+          setTimeout(() => {
+            var modal = new bootstrap.Modal(document.getElementById('detailModal'), {});
+            modal.show();
+          }, 3000);
+        } else {
+          $('#editModal').modal('hide');
+          showAlert(response.message, 'alert-danger', 'mdi mdi-alert-outline');
+          setTimeout(() => {
+           location.reload();
+          }, 3000);
+        }
+      },
+      error: function (xhr, status, error) {
+        $('#editModal').modal('hide');
+        const message = xhr.responseJSON?.message || 'An unexpected error occurred.';
+        showAlert(message, 'alert-danger', 'mdi mdi-alert-outline');
+        setTimeout(() => {
+         location.reload();
+        }, 3000);
+            }
+        });
+    });
+
+    function showAlert(message, alertType, iconClass) {
+    $('#alertMessage').text(message);
+    $('#alertContainer').removeClass('alert-success alert-danger').addClass(alertType);
+    $('#alertContainer').show();
+    $('#alertContainer .icon-left i').attr('class', iconClass);
+
+    $('.progress-bar').css('width', '100%');
+    setTimeout(() => {
+      $('.progress-bar').css('width', '0%');
+    }, 50);
+
+    setTimeout(() => {
+      $('#alertContainer').fadeOut();
+    }, 3000);
+  }
 });
 
 </script>

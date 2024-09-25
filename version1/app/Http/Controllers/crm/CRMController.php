@@ -322,6 +322,44 @@ public function techUpdate(Request $request)
 
     public function optionUpation(Request $request ){
 
+        try {
+            DB::beginTransaction();
+    
+            $id = $request->id;
+           
+            $option = Options::find($id);
+    
+            if ($option) {
+                $option->name = $request->option_name ?: $option->name;
+                $option->save();
+    
+                DB::commit();
+        
+                $responseData = [
+                    'success' => true,
+                    'message' => 'Option updated successfully!',
+                    'data' => [
+                        'optionName' => $option->name,
+                        'created_at' => $option->created_at,
+                        'updated_at' => $option->updated_at,
+                        'id' => $option->id,
+                    ]
+                ];
+            
+                return response()->json($responseData, 200);        
+            } else {
+                return response()->json(['success' => false, 'message' => 'Status not found!'], 404);
+            }
+    
+        } catch (\Exception $e) {
+            // Rollback the transaction on error
+            if (DB::transactionLevel() > 0) {
+                DB::rollBack();
+            }
+    
+            return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 400);
+        }     
+
     }
 
     public function subMenuList(){
