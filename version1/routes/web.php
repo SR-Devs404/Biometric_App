@@ -63,6 +63,7 @@ Route::post('/tech-update', [CRMController::class, 'techUpdate'])->name('tech-up
 Route::get('/option-list', [CRMController::class, 'optionList'])->name('option-list');
 Route::post('/option-creation', [CRMController::class, 'optionCreation'])->name('option-create');
 Route::get('/option-view/{id}', [CRMController::class, 'optionModalView'])->name('option-view');
+Route::post('/option-updation', [CRMController::class, 'optionUpation'])->name('option-update');
 Route::get('/role-list', [CRMController::class, 'roleList'])->name('role-list');
 Route::get('/role-techlist', [CRMController::class, 'techRoleList'])->name('role-techlist');
 Route::post('/role-creation', [CRMController::class, 'roleCreation'])->name('role-create');
