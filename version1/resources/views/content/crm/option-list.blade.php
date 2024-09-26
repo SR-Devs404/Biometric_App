@@ -184,8 +184,7 @@
         </tbody>
     </table>
 </div>
-@include('modal.option-modal')
-
+@include('modal.option-modal', ['optionData' => null])
 <!-- Pagination -->
 <div class="card-footer d-flex justify-content-between align-items-center p-3 bg-light border-top">
     <div>
@@ -263,10 +262,11 @@
 $(document).on('click', '.view-details', function() {
     var id = $(this).data('id'); // Get the item ID from the data-id attribute
 
-    // Make an AJAX request to fetch the item details
     $.get('/option-view/' + id, function(data) {
-        $('#modalBodyContent').html(data); 
-        $('#detailModal').modal('show');
+        $('#detailModal .modal-body').html(data); // Populate the modal body with fetched data
+        $('#detailModal').modal('show'); // Show the modal
+    }).fail(function() {
+        alert('Error fetching data. Please try again.');
     });
 });
 </script>

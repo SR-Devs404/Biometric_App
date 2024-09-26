@@ -265,7 +265,6 @@ public function techUpdate(Request $request)
     public function optionList(){
 
         $optionList = Options::paginate(10);
-
         return view('content.crm.option-list', compact('optionList'));
 
     }
@@ -301,10 +300,14 @@ public function techUpdate(Request $request)
 
     }
 
-    public function optionModalView(Request $request,$id){
-
+    public function optionModalView(Request $request, $id) {
         $optionData = Options::find($id);
-        return view('modal.option-modal', compact('optionData'));
+        
+        if (!$optionData) {
+            return response()->json(['error' => 'Option not found'], 404);
+        }
+        
+        return view('modal.option-modal', compact('optionData'))->render(); // Render the view as a string
     }
     // Menu Module
 

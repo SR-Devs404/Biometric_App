@@ -1,73 +1,66 @@
-<link rel="stylesheet" href="{{ asset('assets/css/modal.css') }}">
 
 <div class="modal fade modern-modal" id="detailModal" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-lg modal-dialog-centered">
         <div class="modal-content">
             <div class="modal-header">
                 <h5 class="modal-title"><i class="mdi mdi-information-outline"></i> Option Details</h5>
-                <button type="button" id="close1" class="btn-close" data-bs-dismiss="modal" aria-label="Close" onclick="location.reload();"></button>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body">
                 <!-- Technology Name -->
                 <div class="modal-row">
-                <input type="hidden" id="hidden-option-id" value={{$optionData->id}}>
-                <input type="hidden" id="hidden-option-name" value={{$optionData->name}}>
+                    <input type="hidden" id="hidden-option-id" value="{{ $optionData->id ?? '' }}">
+                    <input type="hidden" id="hidden-option-name" value="{{ $optionData->name ?? '' }}">
                     <i class="mdi mdi-laptop modal-icon"></i>
                     <div class="modal-label">Option</div>
-                    <div class="modal-value" id="modal-option-name">{{$optionData->name}}</div>
+                    <div class="modal-value" id="modal-option-name">{{ $optionData->name ?? 'N/A' }}</div>
                     <i class="mdi mdi-pencil edit-icon" id="edit-option-name" style="cursor:pointer;"></i>
                 </div>
-                <!-- Tech Roles -->
-                
+
                 <!-- Created At -->
                 <div class="modal-row">
                     <i class="mdi mdi-calendar-check modal-icon"></i>
                     <div class="modal-label">Created At</div>
-                    <div class="modal-value" id="modal-created-at">{{$optionData->created_at}}</div>
+                    <div class="modal-value" id="modal-created-at">{{ $optionData->created_at ?? 'N/A' }}</div>
                 </div>
+
                 <!-- Updated At -->
                 <div class="modal-row">
                     <i class="mdi mdi-calendar-refresh modal-icon"></i>
                     <div class="modal-label">Updated At</div>
-                    <div class="modal-value" id="modal-updated-at">{{$optionData->updated_at}}</div>
+                    <div class="modal-value" id="modal-updated-at">{{ $optionData->updated_at ?? 'N/A' }}</div>
                 </div>
             </div>
-                        <div class="modal-footer">
-                        <button type="button" id="close1" class="btn btn-secondary" data-bs-dismiss="modal" onclick="location.reload();">Close</button>
-</div>
 
-<!-- Secondary Modal for Editing (Initially Hidden) -->
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
 
-<div class="modal fade" id="editModal" tabindex="-1" aria-hidden="true">
-                    <div class="modal-dialog modal-sm">
-                        <div class="modal-content">
-                            <div class="modal-header">
-                                <h5 class="modal-title" id="editModalTitle"></h5>
-                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                            </div>
-                            <div class="modal-body">
+            <!-- Secondary Modal for Editing (Initially Hidden) -->
+            <div class="modal fade" id="editModal" tabindex="-1" aria-hidden="true">
+                <div class="modal-dialog modal-sm">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title" id="editModalTitle"></h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                        </div>
+                        <div class="modal-body">
                             <form id="tenant-form-name">
-                            @csrf
-                            <input type="hidden" id="id" name="id" class="form-control"  value="" />
+                                @csrf
+                                <input type="hidden" id="id" name="id" value="" />
                                 <input type="text" id="editModalInput" name="option_name" class="form-control" />
-                                
                             </form>  
-                            </div>
-                            <div class="modal-footer">
-                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-                                <button type="submit" class="btn btn-primary" form="tenant-form-name">Save</button>
-                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                            <button type="submit" class="btn btn-primary" form="#tenant-form-name">Save</button>
                         </div>
                     </div>
                 </div>
-            </div>
-            
-<!-- Secondary Modal for Editing (Initially Hidden) -->
-
+            </div> <!-- End of Edit Modal -->
         </div>
     </div>
 </div>
-
 
 <script src="https://code.jquery.com/ui/1.13.0/jquery-ui.min.js"></script>
 <script> 
