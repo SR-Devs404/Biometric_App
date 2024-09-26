@@ -45,6 +45,7 @@ use App\Http\Controllers\form_layouts\HorizontalForm;
 use App\Http\Controllers\tables\Basic as TablesBasic;
 use App\Http\Controllers\crm\TenantController;
 use App\Http\Controllers\crm\CRMController;
+use App\Http\Controllers\user_management\UserManagementController;
 
 
 
@@ -77,7 +78,7 @@ Route::post('/group-creation', [CRMController::class, 'groupCreation'])->name('g
 Route::post('/group-updation', [CRMController::class, 'groupUpdation'])->name('group-update');
 
 //userCreation
-Route::get('/user-list', [CRMController::class, 'userList'])->name('user-list');
+Route::get('/user-list', [UserManagementController::class, 'userList'])->name('user-list');
 Route::post('/user-creation', [CRMController::class, 'userCreation'])->name('user-create');
 
 });
