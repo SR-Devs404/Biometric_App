@@ -369,7 +369,7 @@
             <div class="input-group input-group-merge mb-4">
           <select id="role" name="role" class="form-select text-capitalize">
                @foreach($roles as $role)
-               <option value="{{ $role->id }}">{{ $role->name }}</option>
+               <option value="{{ $role->id }}">{{ $role->role }}</option>
                @endforeach
            </select>
           </div>
