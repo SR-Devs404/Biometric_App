@@ -366,23 +366,21 @@
           </div>
           <!-- Other fields -->
           <div class="input-group input-group-merge mb-4">
-            <div class="input-group input-group-merge mb-4">
-          <select id="role" name="role" class="form-select text-capitalize">
-               @foreach($roles as $role)
-               <option value="{{ $role->id }}">{{ $role->role }}</option>
-               @endforeach
-           </select>
+            <select id="role" name="role" class="form-select text-capitalize">
+              <option value="" disabled selected>Select Role</option>
+              @foreach($roles as $role)
+                <option value="{{ $role->id }}">{{ $role->role }}</option>
+              @endforeach
+            </select>  
           </div>
-        </div>
+
 
           <div class="input-group input-group-merge mb-4">
-            <div class="input-group input-group-merge mb-4">
-          <select id="option" name="option" class="form-select text-capitalize">
-               @foreach($options as $option)
-               <option value="{{ $option->id }}">{{ $option->name }}</option>
-               @endforeach
-           </select>
-          </div>
+              <select id="option" name="option" class="form-select text-capitalize">
+                  @foreach($options as $option)
+                  <option value="{{ $option->id }}">{{ $option->name }}</option>
+                  @endforeach
+              </select>
         </div>
 
         </form>
@@ -425,6 +423,7 @@
 @endsection
 @section('page-script')
 <script src="https://code.jquery.com/ui/1.13.0/jquery-ui.min.js"></script>
+
 <script> 
   $('#editModal').draggable({
   handle: '.modal-header'
