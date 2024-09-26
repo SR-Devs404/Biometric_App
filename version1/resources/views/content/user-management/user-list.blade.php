@@ -165,31 +165,47 @@
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Menu</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Sub Menu</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Created By</th>
+                <th style="min-width: 150px; max-width: 100%; text-align: center;">Updated By</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Created At</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Updated At</th>
             </tr>
         </thead>
         <tbody>
-            @foreach($groupList as $index => $grouplt)
+            @foreach($userList as $index => $user)
             <!-- Main row -->
           
-            <tr class="clickable-row" data-id="{{ $grouplt->id }}" data-name="{{ $grouplt->name }}" data-group_type="{{ $grouplt->type}}" data-type="{{ $grouplt->commonInfo->name }}" data-created="{{ $grouplt->created_at }}" data-updated="{{ $grouplt->updated_at }}" data-createdby="{{ $grouplt->userInfo->name }}">
+            <tr class="clickable-row" 
+            data-id="{{ $user->id }}" 
+            data-name="{{ $user->name }}" 
+            data-userID="{{ $user->type}}" 
+            data-email="{{ $user->roleInfo->name }}" 
+            data-created="{{ $user->created_at }}" 
+            data-updated="{{ $user->updated_at }}" 
+            data-createdby="{{ $user->userInfo->name }}" 
+            data-updatedby="{{ $user->userInfo->name }}" 
+            data-menu="{{ $user->menu }}" 
+            data-subMenu="{{ $user->subMenu }}"
+            data-menuNames="{{ $user->menuNames }}"
+            data-subMenuNames="{{ $user->subMenuNames }}"
+            data-options="{{ $user->options }}" 
+            data-optionNames="{{ $user->optionNames }}">
+            
             <td>
                     <div class="circle-btn">
                         <i class="mdi mdi-eye view-details" style="cursor:pointer;"></i>
                     </div>
                 </td> 
                 <td style="text-align: center;">
-                    {{ ($groupList->currentPage() - 1) * $groupList->perPage() + $index + 1 }} <!-- Pagination S.NO -->
+                    {{ ($userList->currentPage() - 1) * $userList->perPage() + $index + 1 }} <!-- Pagination S.NO -->
                 </td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $grouplt->name }}</td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $grouplt->commonInfo->name }}</td>
+                <td style="min-width: 150px; max-width: 100%;">{{ $user->name }}</td>
+                <td style="min-width: 150px; max-width: 100%;">{{ $user->commonInfo->name }}</td>
                 <td style=" min-width: 150px; max-width: 100%;">
-                    <span class="badge" style="background-color: {{ $grouplt->statusInfo->color }};">{{ $grouplt->statusInfo->name }}</span>
+                    <span class="badge" style="background-color: {{ $user->statusInfo->color }};">{{ $user->statusInfo->name }}</span>
                 </td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $grouplt->userInfo->name }}</td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $grouplt->created_at }}</td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $grouplt->updated_at }}</td>
+                <td style="min-width: 150px; max-width: 100%;">{{ $user->userInfo->name }}</td>
+                <td style="min-width: 150px; max-width: 100%;">{{ $user->created_at }}</td>
+                <td style="min-width: 150px; max-width: 100%;">{{ $user->updated_at }}</td>
             </tr>
             @endforeach
         </tbody>
@@ -290,27 +306,27 @@
 <!-- Pagination -->
 <div class="card-footer d-flex justify-content-between align-items-center p-3 bg-light border-top">
     <div>
-        Showing <strong>{{ $groupList->firstItem() }}</strong> to <strong>{{ $groupList->lastItem() }}</strong> of <strong>{{ $groupList->total() }}</strong> entries
+        Showing <strong>{{ $userList->firstItem() }}</strong> to <strong>{{ $userList->lastItem() }}</strong> of <strong>{{ $userList->total() }}</strong> entries
     </div>
     <nav aria-label="Page navigation">
         <ul class="pagination mb-0">
             <!-- Previous Page Link -->
-            <li class="page-item {{ $groupList->onFirstPage() ? 'disabled' : '' }}">
-                <a class="page-link" href="{{ $groupList->previousPageUrl() }}" aria-label="Previous">
+            <li class="page-item {{ $userList->onFirstPage() ? 'disabled' : '' }}">
+                <a class="page-link" href="{{ $userList->previousPageUrl() }}" aria-label="Previous">
                     <span aria-hidden="true">&laquo;</span>
                 </a>
             </li>
 
             <!-- Pagination Links -->
-            @foreach ($groupList->getUrlRange(1, $groupList->lastPage()) as $page => $url)
-                <li class="page-item {{ $page == $groupList->currentPage() ? 'active' : '' }}">
+            @foreach ($userList->getUrlRange(1, $userList->lastPage()) as $page => $url)
+                <li class="page-item {{ $page == $userList->currentPage() ? 'active' : '' }}">
                     <a class="page-link" href="{{ $url }}">{{ $page }}</a>
                 </li>
             @endforeach
 
             <!-- Next Page Link -->
-            <li class="page-item {{ $groupList->hasMorePages() ? '' : 'disabled' }}">
-                <a class="page-link" href="{{ $groupList->nextPageUrl() }}" aria-label="Next">
+            <li class="page-item {{ $userList->hasMorePages() ? '' : 'disabled' }}">
+                <a class="page-link" href="{{ $userList->nextPageUrl() }}" aria-label="Next">
                     <span aria-hidden="true">&raquo;</span>
                 </a>
             </li>
