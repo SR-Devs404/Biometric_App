@@ -23,7 +23,25 @@ class UserManagementController extends Controller
 {
     public function userList(){
 
-        $userList = User::where('type',2)->paginate(10);
-        
+        $userList = User::where('type',2)->with(['statusInfo','roleInfo:id,role','createdByInfo:id,name','updatedByInfo:id,name'])
+        ->addSelect([
+            // Comma-separated menu names
+            'menuNames' => Menu::selectRaw('GROUP_CONCAT(menus.name ORDER BY menus.name ASC)')
+                ->whereRaw('JSON_CONTAINS(users.menu, JSON_QUOTE(CAST(menus.id AS CHAR)))')
+                ->limit(1),
+    
+            'subMenuNames' => Menu::selectRaw('GROUP_CONCAT(menus.name ORDER BY menus.name ASC)')
+                ->whereRaw('JSON_CONTAINS(users.sub_menu, JSON_QUOTE(CAST(menus.id AS CHAR)))')
+                ->limit(1),
+            
+            'optionNames' => Options::selectRaw('GROUP_CONCAT(options.name ORDER BY options.name ASC)')
+                ->whereRaw('JSON_CONTAINS(users.options, JSON_QUOTE(CAST(options.id AS CHAR)))')
+                ->limit(1),
+            
+            
+        ])->paginate(10);
+
+        return view('content.user-mnanagement.user-list', compact('userList'));
+
     }
 }
