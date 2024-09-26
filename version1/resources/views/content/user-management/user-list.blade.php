@@ -359,7 +359,22 @@
             <span id="input-group-text" class="input-group-text"><i class="mdi mdi-account-group"></i></span>
             <input type="text" class="form-control" id="name" name="name" placeholder="Employee Name" aria-label="Employee Name" required />
           </div>
+
+          <div class="input-group input-group-merge mb-4">
+            <span id="input-group-text" class="input-group-text"><i class="mdi mdi-account-group"></i></span>
+            <input type="text" class="form-control" id="emp_id" name="emp_id" placeholder="Employee ID" aria-label="Employee ID" required />
+          </div>
           <!-- Other fields -->
+          <div class="input-group input-group-merge mb-4">
+            <div class="input-group input-group-merge mb-4">
+          <select id="role" name="role" class="form-select text-capitalize">
+               @foreach($roles as $role)
+               <option value="{{ $role->id }}">{{ $role->name }}</option>
+               @endforeach
+           </select>
+          </div>
+        </div>
+
           <div class="input-group input-group-merge mb-4">
             <div class="input-group input-group-merge mb-4">
           <select id="option" name="option" class="form-select text-capitalize">
