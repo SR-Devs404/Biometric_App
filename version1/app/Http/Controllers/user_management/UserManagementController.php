@@ -41,7 +41,7 @@ class UserManagementController extends Controller
             
         ])->paginate(10);
 
-        return view('content.user-mnanagement.user-list', compact('userList'));
+        return view('content.user-management.user-list', compact('userList'));
 
     }
 }

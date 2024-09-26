@@ -183,13 +183,13 @@
             data-email="{{ $user->roleInfo->name }}" 
             data-created="{{ $user->created_at }}" 
             data-updated="{{ $user->updated_at }}" 
-            data-createdby="{{ $user->userInfo->name }}" 
-            data-updatedby="{{ $user->userInfo->name }}" 
-            data-menu="{{ $user->menu }}" 
-            data-subMenu="{{ $user->subMenu }}"
+            data-createdby="{{ $user->createdByInfo->name }}" 
+            data-updatedby="{{ $user->updatedByInfo->name ?? "" }}" 
+            data-menu="{{ json_encode($user->menu) }}" 
+            data-subMenu="{{ json_encode($user->subMenu) }}"
             data-menuNames="{{ $user->menuNames }}"
             data-subMenuNames="{{ $user->subMenuNames }}"
-            data-options="{{ $user->options }}" 
+            data-options="{{ json_encode($user->options) }}" 
             data-optionNames="{{ $user->optionNames }}">
             
             <td>
