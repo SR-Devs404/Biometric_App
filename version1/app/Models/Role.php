@@ -17,7 +17,8 @@ class Role extends Model
         'updated_by',
         'is_active',
         'status',
-        'option'
+        'option',
+        'type'
     ];
 
     protected $casts = [
