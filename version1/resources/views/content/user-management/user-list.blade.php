@@ -357,21 +357,17 @@
           <!-- Form fields here -->
           <div class="input-group input-group-merge mb-4">
             <span id="input-group-text" class="input-group-text"><i class="mdi mdi-account-group"></i></span>
-            <input type="text" class="form-control" id="group_name" name="group_name" placeholder="Group Name" aria-label="Group Name" required />
+            <input type="text" class="form-control" id="name" name="name" placeholder="Employee Name" aria-label="Employee Name" required />
           </div>
           <!-- Other fields -->
           <div class="input-group input-group-merge mb-4">
-            <label class="form-label" for="group_type">Group Type</label>
-            <div class="col-md p-4">
-                <div class="form-check form-check-inline mt-3">
-                    <input class="form-check-input" type="radio" name="group_type" id="group_type_1" value="1" />
-                    <label class="form-check-label" for="group_type_1">Client</label>
-                </div>
-                <div class="form-check form-check-inline">
-                    <input class="form-check-input" type="radio" name="group_type" id="group_type_2" value="2" />
-                    <label class="form-check-label" for="group_type_2">User</label>
-                </div>
-            </div>
+            <div class="input-group input-group-merge mb-4">
+          <select id="option" name="option" class="form-select text-capitalize">
+               @foreach($options as $option)
+               <option value="{{ $option->id }}">{{ $option->name }}</option>
+               @endforeach
+           </select>
+          </div>
         </div>
 
         </form>

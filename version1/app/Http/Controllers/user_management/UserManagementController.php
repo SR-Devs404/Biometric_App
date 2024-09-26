@@ -41,7 +41,11 @@ class UserManagementController extends Controller
             
         ])->paginate(10);
 
-        return view('content.user-management.user-list', compact('userList'));
+        $options = Options::all();
+
+        $roles = Role::where('type',2)->get();
+
+        return view('content.user-management.user-list', compact('userList','options','roles'));
 
     }
 }
