@@ -50,5 +50,23 @@ class User extends Authenticatable
     protected $casts = [
         'email_verified_at' => 'datetime',
         'password' => 'hashed',
+        'menu' => 'array',
+        'sub_menu' => 'array',
+        'options' => 'array'
     ];
+
+    public function statusInfo()
+{
+    return $this->belongsTo(Status::class, 'status', 'id');
+}
+
+public function roleInfo()
+{
+    return $this->belongsTo(Role::class, 'role_id', 'id');
+}
+
+public function userInfo()
+{
+        return $this->belongsTo(User::class, 'created_by', 'id');
+}
 }
