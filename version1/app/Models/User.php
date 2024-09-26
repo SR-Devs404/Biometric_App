@@ -65,8 +65,13 @@ public function roleInfo()
     return $this->belongsTo(Role::class, 'role_id', 'id');
 }
 
-public function userInfo()
+public function createdByInfo()
 {
         return $this->belongsTo(User::class, 'created_by', 'id');
+}
+
+public function updatedByInfo()
+{
+        return $this->belongsTo(User::class, 'updated_by', 'id');
 }
 }
