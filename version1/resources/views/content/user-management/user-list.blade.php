@@ -365,22 +365,42 @@
             <input type="text" class="form-control" id="emp_id" name="emp_id" placeholder="Employee ID" aria-label="Employee ID" required />
           </div>
           <!-- Other fields -->
-          <div class="input-group input-group-merge mb-4">
-            <select id="role" name="role" class="form-select text-capitalize">
-              <option value="" disabled selected>Select Role</option>
-              @foreach($roles as $role)
-                <option value="{{ $role->id }}">{{ $role->role }}</option>
+          <div class="mb-4">
+            <label for="role" class="form-label">Select Roles</label>
+            <select id="role" name="role" class="form-select text-capitalize w-100">
+                <option value="" disabled selected>Select Role</option>
+                @foreach($roles as $role)
+                    <option value="{{ $role->id }}">{{ $role->role }}</option>
+                @endforeach
+            </select>
+        </div>
+
+        <div class="input-group input-group-merge mb-4">
+          <label for="ms1-roles" class="form-label">Select Options</label>
+          <div class="custom-multi-select">
+            <select id="ms1-roles" name="options[]" multiple style="display: none;">
+              @foreach($options as $option)
+                <option value="{{ $option->id }}">{{ $option->name }}</option>
               @endforeach
-            </select>  
+            </select>
+            <div class="form-multi-select" aria-expanded="false">
+              <div class="form-multi-select-input-group">
+                <div class="form-multi-select-selection form-multi-select-selection-tags">
+                  <span class="form-multi-select-placeholder">Select roles...</span> <!-- Placeholder here -->
+                </div>
+                <div class="form-multi-select-buttons">
+                  <button type="button" class="form-multi-select-cleaner" style="display: none;">x</button>
+                  <button type="button" class="form-multi-select-indicator"></button>
+                </div>
+              </div>
+              <div class="form-multi-select-dropdown">
+                <input class="form-multi-select-search" placeholder="Search roles..." style="border: none; outline: none; width: 100%;">
+                <button type="button" class="form-multi-select-select-all">Select all roles</button>
+                <div class="form-multi-select-options">
+                </div>
+              </div>
+            </div>
           </div>
-
-
-          <div class="input-group input-group-merge mb-4">
-              <select id="option" name="option" class="form-select text-capitalize">
-                  @foreach($options as $option)
-                  <option value="{{ $option->id }}">{{ $option->name }}</option>
-                  @endforeach
-              </select>
         </div>
 
         </form>
