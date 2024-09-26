@@ -164,6 +164,8 @@
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Role</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Menu</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Sub Menu</th>
+                <th style="min-width: 150px; max-width: 100%; text-align: center;">Options</th>
+                <th style="min-width: 150px; max-width: 100%; text-align: center;">Status</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Created By</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Updated By</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Created At</th>
@@ -199,11 +201,17 @@
                     {{ ($userList->currentPage() - 1) * $userList->perPage() + $index + 1 }} <!-- Pagination S.NO -->
                 </td>
                 <td style="min-width: 150px; max-width: 100%;">{{ $user->name }}</td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $user->commonInfo->name }}</td>
+                <td style="min-width: 150px; max-width: 100%;">{{ $user->user_id }}</td>
+                <td style="min-width: 150px; max-width: 100%;">{{ $user->email }}</td>
+                <td style="min-width: 150px; max-width: 100%;">{{ $user->roleInfo->role }}</td>
+                <td style="min-width: 150px; max-width: 100%;">{{ $user->menuNames }}</td>
+                <td style="min-width: 150px; max-width: 100%;">{{ $user->subMenuNames }}</td>
+                <td style="min-width: 150px; max-width: 100%;">{{ $user->optionsName }}</td>
                 <td style=" min-width: 150px; max-width: 100%;">
                     <span class="badge" style="background-color: {{ $user->statusInfo->color }};">{{ $user->statusInfo->name }}</span>
                 </td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $user->userInfo->name }}</td>
+                <td style="min-width: 150px; max-width: 100%;">{{ $user->createdByInfo->name }}</td>
+                <td style="min-width: 150px; max-width: 100%;">{{ $user->updatedByInfo->name ?? '' }}</td>
                 <td style="min-width: 150px; max-width: 100%;">{{ $user->created_at }}</td>
                 <td style="min-width: 150px; max-width: 100%;">{{ $user->updated_at }}</td>
             </tr>
