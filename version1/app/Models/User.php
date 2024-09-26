@@ -28,7 +28,8 @@ class User extends Authenticatable
         'sub_menu',
         'is_active',
         'user_id',
-        'type'
+        'type',
+        'options'
     ];
 
     /**
