@@ -26,7 +26,9 @@ class User extends Authenticatable
         'profile_image',
         'menu',
         'sub_menu',
-        'is_active'
+        'is_active',
+        'user_id',
+        'type'
     ];
 
     /**
