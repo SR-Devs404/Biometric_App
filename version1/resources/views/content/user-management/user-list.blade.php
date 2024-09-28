@@ -561,34 +561,47 @@ $(document).ready(function () {
         let currentValue = $editIcon.siblings('.modal-value').text();
 
         // Hide all input fields first
-        $('#editModalInput').hide();
-        $('.form-check-input').hide();
-        $('.form-check-label').hide();
+        $('#edit-name').hide();
+        $('#edit-role').hide();
+        $('#edit-email').hide();
+        $('#edit-emp_id').hide();
+        $('#ms1-menus').closest('.custom-multi-select').hide();
+        $('#ms1-sub_menus').closest('.custom-multi-select').hide();
+        $('#ms1-option').closest('.custom-multi-select').hide();
 
-        document.getElementById('id').value = $('#hidden-group-id').val();
-        document.getElementById('editModalInput').value = $('#hidden-group-name').val();
+        document.getElementById('id').value = $('#hidden-user-id').val();
+        document.getElementById('edit-name').value = $('#hidden-user-name').val();
+        document.getElementById('edit-email').value = $('#hidden-user-email').val();
+        document.getElementById('edit-emp_id').value = $('#hidden-user-user_id').val();
 
-        let type = $('#hidden-group-type').val();
-
-        if(type == "1"){
-          document.getElementById('type_1').checked = true; 
-        }
-        else{
-          document.getElementById('type_2').checked = true;
-        }
-        if (field === 'modal-group-name') {
-            // Show only the input for technology name
-            $('#editModalInput').show();
-        } else if (field === 'modal-group-type') {
-            // Show only the multi-select for menus
-            $('.form-check-input').show();
-            $('.form-check-label').show();
-
-
+        let menu = $('#hidden-user-menu').val();
+        let subMenu = $('#hidden-user-sub_menu').val();
+        let role = $('#hidden-user-role').val();
+        let option = $('#hidden-user-option').val();
+                
+        if (field === 'modal-user-name') {
+            $('#edit-name').show();
         } 
+        else if (field === 'modal-user-role') {
+            $('#edit-role').show();
+        }
+        else if (field === 'modal-user-email') {
+            $('#edit-email').show();
+        }
+        else if (field === 'modal-user-user_id') {
+            $('#edit-emp_id').show();
+        }
+        else if (field === 'modal-user-menu') {
+          $('#ms1-menus').closest('.custom-multi-select').show();
+        } 
+        else if (field === 'modal-user-sub_menu') {
+          $('#ms1-sub_menus').closest('.custom-multi-select').show();
+        } 
+        else if (field === 'modal-user-option') {
+          $('#ms1-option').closest('.custom-multi-select').show();
+        }
 
         $('#editModalTitle').text(`Edit ${label}`);
-        // Show and center the secondary modal over the main modal
         $editModal.modal('show');
 
         // Center the secondary modal within the viewport
