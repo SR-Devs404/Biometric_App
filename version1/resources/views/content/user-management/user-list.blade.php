@@ -192,7 +192,7 @@
             data-subMenuNames="{{ $user->subMenuNames }}"
             data-options="{{ json_encode($user->option) }}" 
             data-optionNames="{{ $user->optionNames }}"
-            data-roleID = "{{ $user->role }}"
+            data-roleID = "{{ $user->role_id }}"
             data-mobileNo = "{{ $user->mobile_no }}"
           >
             
@@ -592,19 +592,14 @@ $(document).ready(function () {
         document.getElementById('edit-email').value = $('#hidden-user-email').val();
         document.getElementById('edit-emp_id').value = $('#hidden-user-user_id').val();
 
-        let menu = JSON.parse($('#hidden-user-menu').val()); 
-    let option = JSON.parse($('#hidden-user-option').val()); 
-    let subMenu = JSON.parse($('#hidden-user-sub_menu').val()); 
+        let menu = $('#hidden-user-menu').val(); 
+        let option = $('#hidden-user-option').val(); 
+        let subMenu = $('#hidden-user-sub_menu').val(); 
 
-    $('#ms1-menus').val(menu).trigger('change');
-    $('ms1-option').val(option).trigger('change'); 
-    $('#ms1-sub_menus').val(subMenu).trigger('change'); 
+        let role = $('#hidden-user-role').val();
+        alert(role);
+        $('#edit-role').val(role);
 
-    // Update custom multi-select UI for menus, options, and submenus
-    updateMultiSelect(menu, '#ms1-menus', '.form-multi-select-selection-tags', '.form-multi-select-placeholder');
-    updateMultiSelect(option, 'ms1-option', '.form-multi-select-selection-tags', '.form-multi-select-placeholder');
-    updateMultiSelect(subMenu, '#ms1-sub_menus', '.form-multi-select-selection-tags', '.form-multi-select-placeholder');
-        
         if (field === 'modal-user-name') {
             $('#edit-name').show();
         } 
@@ -667,24 +662,6 @@ $('#editModal').on('show.bs.modal', function() {
 $('#detailModal').on('hidden.bs.modal', function() {
     $('#editModal').modal('hide'); // Hide edit modal if it's open
 });
-function updateMultiSelect(selectedItems, selectElementId, tagsContainerClass, placeholderClass) {
-        // Clear existing tags
-        $(tagsContainerClass).empty();
-
-        if (selectedItems.length > 0) {
-            selectedItems.forEach(function (itemId) {
-                let itemName = $(selectElementId + ' option[value="' + itemId + '"]').text(); // Get item name from option
-                let tagHtml = `<span class="form-multi-select-tag">${itemName}</span>`;
-                $(tagsContainerClass).append(tagHtml);
-            });
-
-            $(placeholderClass).hide(); // Hide the placeholder
-        } else {
-            $(placeholderClass).show(); // Show the placeholder if no item is selected
-        }
-    }
-
-    
 </script>
 <script>
     document.addEventListener('DOMContentLoaded', function () {
