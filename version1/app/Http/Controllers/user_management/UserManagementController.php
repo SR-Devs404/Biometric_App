@@ -162,7 +162,7 @@ class UserManagementController extends Controller
     }
 
     public function clientList(){
-        $userList = User::where('type',1)->with(['statusInfo','roleInfo:id,role','createdByInfo:id,name','updatedByInfo:id,name','bankInfo'])
+        $clientList = User::where('type',1)->with(['statusInfo','roleInfo:id,role','createdByInfo:id,name','updatedByInfo:id,name','bankInfo'])
         ->addSelect([
             // Comma-separated menu names
             'menuNames' => Menu::selectRaw('GROUP_CONCAT(menus.name ORDER BY menus.name ASC)')
@@ -188,7 +188,7 @@ class UserManagementController extends Controller
 
         $roles = Role::where('type',1)->get();
 
-        return view('content.user-management.user-list', compact('userList','options','roles','menus','subMenus'));
+        return view('content.user-management.user-list', compact('clientList','options','roles','menus','subMenus'));
 
     }
 }

@@ -31,7 +31,10 @@ class User extends Authenticatable
         'type',
         'option',
         'created_by',
-        'updated_by'
+        'updated_by',
+        'company',
+        'contact_no',
+        'contact_person'
     ];
 
     /**
