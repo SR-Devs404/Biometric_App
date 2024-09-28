@@ -570,9 +570,6 @@ $('#detailModal').on('hidden.bs.modal', function() {
             // Populate modal fields
             document.getElementById('modal-user-name').innerText = name;
             document.getElementById('modal-user-email').innerText = email;
-            document.getElementById('modal-user-menu').innerText = menuNames;
-            document.getElementById('modal-user-sub_menu').innerText = subMenuNames;
-            document.getElementById('modal-user-option').innerText = optionNames;
             document.getElementById('modal-user-user_id').innerText = userID;
             document.getElementById('modal-user-role').innerText = role;
             document.getElementById('modal-user-mobile').innerText = mobile;
@@ -585,9 +582,6 @@ $('#detailModal').on('hidden.bs.modal', function() {
             document.getElementById('hidden-user-name').value = name;
             document.getElementById('hidden-user-id').value = id;
             document.getElementById('hidden-user-user_id').value = userID;
-            document.getElementById('hidden-user-menu').value = menu;
-            document.getElementById('hidden-user-sub_menu').value = subMenu;
-            document.getElementById('hidden-user-option').value = option;
             document.getElementById('hidden-user-email').value = email;
             document.getElementById('hidden-user-role').value = roleID;
 
