@@ -79,7 +79,7 @@ Route::post('/group-updation', [CRMController::class, 'groupUpdation'])->name('g
 
 //userCreation
 Route::get('/manage-employee', [UserManagementController::class, 'userList'])->name('user-list');
-Route::post('/user-creation', [CRMController::class, 'userCreation'])->name('user-create');
+Route::post('/employee-creation', [CRMController::class, 'userCreation'])->name('user-create');
 
 });
 // layout
