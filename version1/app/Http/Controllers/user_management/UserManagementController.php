@@ -36,8 +36,8 @@ class UserManagementController extends Controller
                 ->whereRaw('JSON_CONTAINS(users.sub_menu, JSON_QUOTE(CAST(menus.id AS CHAR)))')
                 ->limit(1),
             
-            'optionNames' => Options::selectRaw('GROUP_CONCAT(option.name ORDER BY option.name ASC)')
-                ->whereRaw('JSON_CONTAINS(users.option, JSON_QUOTE(CAST(option.id AS CHAR)))')
+            'optionNames' => Options::selectRaw('GROUP_CONCAT(options.name ORDER BY options.name ASC)')
+                ->whereRaw('JSON_CONTAINS(users.option, JSON_QUOTE(CAST(options.id AS CHAR)))')
                 ->limit(1),
             
             
