@@ -193,6 +193,7 @@
             data-options="{{ json_encode($user->option) }}" 
             data-optionNames="{{ $user->optionNames }}"
             data-roleID = "{{ $user->role }}"
+            data-mobileNo = "{{ $user->mobile_no }}"
           >
             
             <td>
