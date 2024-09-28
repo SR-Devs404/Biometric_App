@@ -342,6 +342,7 @@
                                 <input type="text" id="edit-name" name="name" class="form-control" />
                                 <input type="text" id="edit-emp_id" name="emp_id" class="form-control" />
                                 <input type="text" id="edit-email" name="email" class="form-control" />
+                                <input type="text" id="edit-mobile" name="mobile" class="form-control" />
                                 <select id="edit-role" name="edit-role" class="form-select text-capitalize w-100">
                                     <option value="" disabled selected>Select Role</option>
                                     @foreach($roles as $role)
@@ -584,6 +585,7 @@ $(document).ready(function () {
         $('#ms1-menus').closest('.custom-multi-select').hide();
         $('#ms1-sub_menus').closest('.custom-multi-select').hide();
         $('#ms1-option').closest('.custom-multi-select').hide();
+        $('#edit-mobile').hide();
 
         document.getElementById('id').value = $('#hidden-user-id').val();
         document.getElementById('edit-name').value = $('#hidden-user-name').val();
@@ -608,6 +610,9 @@ $(document).ready(function () {
         } 
         else if (field === 'modal-user-role') {
             $('#edit-role').show();
+        }
+        else if (field === 'modal-user-mobile') {
+            $('#edit-mobile').show();
         }
         else if (field === 'modal-user-email') {
             $('#edit-email').show();
