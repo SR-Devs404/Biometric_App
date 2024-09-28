@@ -17,6 +17,8 @@ use App\Models\Groupname;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
+
 
 
 class UserManagementController extends Controller
@@ -34,8 +36,8 @@ class UserManagementController extends Controller
                 ->whereRaw('JSON_CONTAINS(users.sub_menu, JSON_QUOTE(CAST(menus.id AS CHAR)))')
                 ->limit(1),
             
-            'optionNames' => Options::selectRaw('GROUP_CONCAT(options.name ORDER BY options.name ASC)')
-                ->whereRaw('JSON_CONTAINS(users.options, JSON_QUOTE(CAST(options.id AS CHAR)))')
+            'optionNames' => Options::selectRaw('GROUP_CONCAT(option.name ORDER BY option.name ASC)')
+                ->whereRaw('JSON_CONTAINS(users.option, JSON_QUOTE(CAST(option.id AS CHAR)))')
                 ->limit(1),
             
             
@@ -54,7 +56,41 @@ class UserManagementController extends Controller
         $request->validate([
             'name' => 'required|string|unique:users,name',
             'emp_id' => 'required|string|unique:users,user_id',
+            'role' => 'required',
         ]);
+
+        $role = $request->role;
+
+        $roleData = Role::find($role);
+
+        try {
+            // Start the transaction
+            DB::beginTransaction();
+    
+            $user = User::create([
+                'name' => $request->name,
+                'user_id' => $request->emp_id,
+                'menu'=> $roleData->menu,
+                'sub_menu'=> $roleData->sub_menu,
+                'options'=> $roleData->option,
+                'status'=> 1,
+                'password' =>Hash::make($request->emp_id)
+            ]);
+    
+            
+            DB::commit();
+    
+            return response()->json(['success' => true, 'message' => 'Employee created successfully!'], 200);
+    
+        } catch (\Exception $e) {
+            // Rollback the transaction on error uiuoirewruwoerwe
+            if (DB::transactionLevel() > 0) {
+                DB::rollBack();
+            }
+    
+            return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 400);
+        }
+    
 
 
     }

@@ -29,7 +29,7 @@ class User extends Authenticatable
         'is_active',
         'user_id',
         'type',
-        'options'
+        'option'
     ];
 
     /**
@@ -52,7 +52,7 @@ class User extends Authenticatable
         'password' => 'hashed',
         'menu' => 'array',
         'sub_menu' => 'array',
-        'options' => 'array'
+        'option' => 'array'
     ];
 
     public function statusInfo()
