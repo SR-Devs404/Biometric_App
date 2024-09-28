@@ -548,7 +548,7 @@ $(document).ready(function () {
         const formData = $(this).serialize();
 
         $.ajax({
-            url: "{{ route('group-create') }}",
+            url: "{{ route('user-create') }}",
             type: 'POST',
             data: formData,
             success: function (response) {

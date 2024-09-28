@@ -48,4 +48,14 @@ class UserManagementController extends Controller
         return view('content.user-management.user-list', compact('userList','options','roles'));
 
     }
+
+    public function userCreation(Request $request){
+
+        $request->validate([
+            'name' => 'required|string|unique:users,name',
+            'emp_id' => 'required|string|unique:users,user_id',
+        ]);
+
+
+    }
 }
