@@ -45,6 +45,10 @@ class UserManagementController extends Controller
 
         $options = Options::all();
 
+        $menus = Menu::whereNull('parent_id')->get();
+
+        $subMenus = Menu::whereNotNull('parent_id')->get();
+
         $roles = Role::where('type',2)->get();
 
         return view('content.user-management.user-list', compact('userList','options','roles'));
