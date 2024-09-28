@@ -491,6 +491,14 @@
             <span id="input-group-text" class="input-group-text"><i class="mdi mdi-account-group"></i></span>
             <input type="text" class="form-control" id="emp_id" name="emp_id" placeholder="Employee ID" aria-label="Employee ID" required />
           </div>
+          <div class="input-group input-group-merge mb-4">
+            <span id="input-group-text" class="input-group-text"><i class="mdi mdi-account-group"></i></span>
+            <input type="email" class="form-control" id="email" name="email" placeholder="example@gmail.com" aria-label="example@gmail.com" required />
+          </div>
+          <div class="input-group input-group-merge mb-4">
+            <span id="input-group-text" class="input-group-text"><i class="mdi mdi-account-group"></i></span>
+            <input type="text" class="form-control" id="mobile_no" name="mobile_no" placeholder="Moblie Number" aria-label="Mobile Number" required />
+          </div>
           <!-- Other fields -->
           <div class="mb-4">
             <label for="role" class="form-label">Select Roles</label>
@@ -574,19 +582,18 @@ $(document).ready(function () {
         document.getElementById('edit-email').value = $('#hidden-user-email').val();
         document.getElementById('edit-emp_id').value = $('#hidden-user-user_id').val();
 
-        let menu = JSON.parse($('#hidden-user-menu').val()); // Decoded array of selected menu IDs
-    let option = JSON.parse($('#hidden-user-option').val()); // Decoded array of selected option IDs
-    let subMenu = JSON.parse($('#hidden-user-sub_menu').val()); // Decoded array of selected subMenu IDs
+        let menu = JSON.parse($('#hidden-user-menu').val()); 
+    let option = JSON.parse($('#hidden-user-option').val()); 
+    let subMenu = JSON.parse($('#hidden-user-sub_menu').val()); 
 
-    // Preselect the options in the multi-select dropdowns based on the decoded values
-    $('#ms1-menus').val(menu).trigger('change'); // Preselect menus
-    $('ms1-option').val(option).trigger('change'); // Preselect options
-    $('#ms1-sub_menus').val(subMenu).trigger('change'); // Preselect submenus
+    $('#ms1-menus').val(menu).trigger('change');
+    $('ms1-option').val(option).trigger('change'); 
+    $('#ms1-sub_menus').val(subMenu).trigger('change'); 
 
     // Update custom multi-select UI for menus, options, and submenus
-    updateMultiSelect(menu, '#ms1-menus', '.form-multi-select-selection-tags-menus', '.form-multi-select-placeholder-menus');
-    updateMultiSelect(option, 'ms1-option', '.form-multi-select-selection-tags-options', '.form-multi-select-placeholder-options');
-    updateMultiSelect(subMenu, '#ms1-sub_menus', '.form-multi-select-selection-tags-submenus', '.form-multi-select-placeholder-submenus');
+    updateMultiSelect(menu, '#ms1-menus', '.form-multi-select-selection-tags', '.form-multi-select-placeholder');
+    updateMultiSelect(option, 'ms1-option', '.form-multi-select-selection-tags', '.form-multi-select-placeholder');
+    updateMultiSelect(subMenu, '#ms1-sub_menus', '.form-multi-select-selection-tags', '.form-multi-select-placeholder');
         
         if (field === 'modal-user-name') {
             $('#edit-name').show();
@@ -664,35 +671,7 @@ function updateMultiSelect(selectedItems, selectElementId, tagsContainerClass, p
         }
     }
 
-    // Handle custom search functionality for each multi-select dropdown
-    $('.form-multi-select-search').on('input', function () {
-        let searchTerm = $(this).val().toLowerCase();
-        $(this).closest('.form-multi-select-dropdown').find('option').each(function () {
-            let optionText = $(this).text().toLowerCase();
-            if (optionText.includes(searchTerm)) {
-                $(this).show();
-            } else {
-                $(this).hide();
-            }
-        });
-    });
-
-    // Handle 'Select All' functionality for each multi-select
-    $('.form-multi-select-select-all').on('click', function () {
-        let selectElement = $(this).closest('.form-multi-select-dropdown').siblings('select');
-        selectElement.find('option').prop('selected', true);
-        selectElement.trigger('change'); // Trigger change event to update the multi-select
-
-        updateMultiSelect(selectElement.val(), selectElement.attr('id'), '.' + selectElement.attr('id') + '-tags', '.' + selectElement.attr('id') + '-placeholder');
-    });
-
-    // Clear selected items button functionality for each multi-select
-    $('.form-multi-select-cleaner').on('click', function () {
-        let selectElement = $(this).closest('.form-multi-select-dropdown').siblings('select');
-        selectElement.val([]).trigger('change'); // Clear all selections
-        updateMultiSelect([], selectElement.attr('id'), '.' + selectElement.attr('id') + '-tags', '.' + selectElement.attr('id') + '-placeholder');
-    });
-
+    
 </script>
 <script>
     document.addEventListener('DOMContentLoaded', function () {
