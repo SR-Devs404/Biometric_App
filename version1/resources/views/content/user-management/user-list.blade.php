@@ -235,9 +235,11 @@
                 <input type="hidden" id="hidden-user-name" value="">
                 <input type="hidden" id="hidden-user-role" value="">
                 <input type="hidden" id="hidden-user-menu" value="">
-                <input type="hidden" id="hidden-user-submenu" value="">
+                <input type="hidden" id="hidden-user-sub_menu" value="">
                 <input type="hidden" id="hidden-user-option" value="">
                 <input type="hidden" id="hidden-user-email" value="">
+                <input type="hidden" id="hidden-user-user_id" value="">
+
                     <i class="mdi mdi-laptop modal-icon"></i>
                     <div class="modal-label">Employee Name</div>
                     <div class="modal-value" id="modal-user-name"></div>
@@ -247,8 +249,8 @@
                 <div class="modal-row">
                     <i class="mdi mdi-account-tie modal-icon"></i>
                     <div class="modal-label">Employee ID</div>
-                    <div class="modal-value" id="modal-user-id" style="padding: 5px; border-radius: 4px;"></div>
-                    <i class="mdi mdi-pencil edit-icon" id="edit-user-id" style="cursor:pointer;"></i>
+                    <div class="modal-value" id="modal-user-user_id" style="padding: 5px; border-radius: 4px;"></div>
+                    <i class="mdi mdi-pencil edit-icon" id="edit-user-user_id" style="cursor:pointer;"></i>
                 </div>
 
                 <div class="modal-row">
@@ -275,8 +277,8 @@
                 <div class="modal-row">
                     <i class="mdi mdi-account-tie modal-icon"></i>
                     <div class="modal-label">Sub Menu</div>
-                    <div class="modal-value" id="modal-user-submenu" style="padding: 5px; border-radius: 4px;"></div>
-                    <i class="mdi mdi-pencil edit-icon" id="edit-user-submenu" style="cursor:pointer;"></i>
+                    <div class="modal-value" id="modal-user-sub_menu" style="padding: 5px; border-radius: 4px;"></div>
+                    <i class="mdi mdi-pencil edit-icon" id="edit-user-sub_menu" style="cursor:pointer;"></i>
                 </div>
 
                 <div class="modal-row">
