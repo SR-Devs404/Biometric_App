@@ -106,4 +106,15 @@ class UserManagementController extends Controller
 
 
     }
+
+    public function userUpdation(Request $request){
+        $request->validate([
+            'name' => 'required|string|unique:users,name',
+            'emp_id' => 'required|string|unique:users,user_id',
+            'email' => 'required|string|unique:users,email',
+            'mobile_no' => 'required|string|unique:users,mobile_no',
+            'role' => 'required',
+        ]);
+
+    }
 }
