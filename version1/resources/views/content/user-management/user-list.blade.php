@@ -225,27 +225,63 @@
     <div class="modal-dialog modal-lg modal-dialog-centered">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title"><i class="mdi mdi-information-outline"></i> Group Details</h5>
+                <h5 class="modal-title"><i class="mdi mdi-information-outline"></i>Employee Details</h5>
                 <button type="button" id="close1" class="btn-close" data-bs-dismiss="modal" aria-label="Close" onclick="location.reload();"></button>
             </div>
             <div class="modal-body">
                 <!-- Technology Name -->
                 <div class="modal-row">
-                <input type="hidden" id="hidden-group-id" value="">
-                <input type="hidden" id="hidden-group-name" value="">
-                <input type="hidden" id="hidden-group-type" value="">
+                <input type="hidden" id="hidden-user-id" value="">
+                <input type="hidden" id="hidden-user-name" value="">
+                <input type="hidden" id="hidden-user-type" value="">
                     <i class="mdi mdi-laptop modal-icon"></i>
-                    <div class="modal-label">Group Name</div>
-                    <div class="modal-value" id="modal-group-name"></div>
-                    <i class="mdi mdi-pencil edit-icon" id="edit-group-name" style="cursor:pointer;"></i>
+                    <div class="modal-label">Employee Name</div>
+                    <div class="modal-value" id="modal-user-name"></div>
+                    <i class="mdi mdi-pencil edit-icon" id="edit-user-name" style="cursor:pointer;"></i>
                 </div>
                 <!-- Tech Roles -->
                 <div class="modal-row">
                     <i class="mdi mdi-account-tie modal-icon"></i>
-                    <div class="modal-label">Group Type</div>
-                    <div class="modal-value" id="modal-group-type" style="padding: 5px; border-radius: 4px;"></div>
-                    <i class="mdi mdi-pencil edit-icon" id="edit-group-type" style="cursor:pointer;"></i>
+                    <div class="modal-label">Employee ID</div>
+                    <div class="modal-value" id="modal-user-id" style="padding: 5px; border-radius: 4px;"></div>
+                    <i class="mdi mdi-pencil edit-icon" id="edit-user-id" style="cursor:pointer;"></i>
                 </div>
+
+                <div class="modal-row">
+                    <i class="mdi mdi-account-tie modal-icon"></i>
+                    <div class="modal-label">Email</div>
+                    <div class="modal-value" id="modal-user-email" style="padding: 5px; border-radius: 4px;"></div>
+                    <i class="mdi mdi-pencil edit-icon" id="edit-user-email" style="cursor:pointer;"></i>
+                </div>
+
+                <div class="modal-row">
+                    <i class="mdi mdi-account-tie modal-icon"></i>
+                    <div class="modal-label">Role</div>
+                    <div class="modal-value" id="modal-user-role" style="padding: 5px; border-radius: 4px;"></div>
+                    <i class="mdi mdi-pencil edit-icon" id="edit-user-role" style="cursor:pointer;"></i>
+                </div>
+
+                <div class="modal-row">
+                    <i class="mdi mdi-account-tie modal-icon"></i>
+                    <div class="modal-label">Menu</div>
+                    <div class="modal-value" id="modal-user-menu" style="padding: 5px; border-radius: 4px;"></div>
+                    <i class="mdi mdi-pencil edit-icon" id="edit-user-menu" style="cursor:pointer;"></i>
+                </div>
+
+                <div class="modal-row">
+                    <i class="mdi mdi-account-tie modal-icon"></i>
+                    <div class="modal-label">Sub Menu</div>
+                    <div class="modal-value" id="modal-user-submenu" style="padding: 5px; border-radius: 4px;"></div>
+                    <i class="mdi mdi-pencil edit-icon" id="edit-user-submenu" style="cursor:pointer;"></i>
+                </div>
+
+                <div class="modal-row">
+                    <i class="mdi mdi-account-tie modal-icon"></i>
+                    <div class="modal-label">Options</div>
+                    <div class="modal-value" id="modal-user-option" style="padding: 5px; border-radius: 4px;"></div>
+                    <i class="mdi mdi-pencil edit-icon" id="edit-user-option" style="cursor:pointer;"></i>
+                </div>
+
 
                 <div class="modal-row">
                     <i class="mdi mdi-laptop modal-icon"></i>
