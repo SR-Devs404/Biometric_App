@@ -116,5 +116,55 @@ class UserManagementController extends Controller
             'role' => 'required',
         ]);
 
+        try {
+            DB::beginTransaction();
+    
+            $id = $request->id;
+
+           $user = Auth::user();
+
+            $userData = User::find($id);
+    
+            if ($userData) {
+                $userData->name = $request->name ?: $userData->name;
+                $userData->email = $request->email ?: $userData->name;
+                $userData->user_id = $request->emp_id ?: $userData->user_id;
+                $userData->role_id = $request->role ?: $userData->role_id;
+                $userData->mobile_no = $request->mobile_no ?: $userData->mobile_no;
+                $userData->updated_by = $user->id;
+                $userData->save();
+    
+                DB::commit();
+        
+                $responseData = [
+                    'success' => true,
+                    'message' => 'User updated successfully!',
+                    'data' => [
+                        'name' => $userData->name,
+                        'emp_id' => $userData->user_id,
+                        'email' => $userData->email,
+                        'mobile_no' => $userData->mobile_no,
+                        'role' => $userData->roleInfo->name,
+                        'role_id' =>$userData->role_id,
+                        'created_by'=> $userData->createdByInfo->name,
+                        'update_by'=> $userData->updatedByInfo->name,
+                        'created_at' => $userData->created_at,
+                        'updated_at' => $userData->updated_at,
+                    ]
+                ];
+            
+                return response()->json($responseData, 200);        
+            } else {
+                return response()->json(['success' => false, 'message' => 'userData not found!'], 404);
+            }
+    
+        } catch (\Exception $e) {
+            // Rollback the transaction on error
+            if (DB::transactionLevel() > 0) {
+                DB::rollBack();
+            }
+    
+            return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 400);
+        }
     }
 }
