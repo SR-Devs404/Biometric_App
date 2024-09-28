@@ -77,7 +77,8 @@ class UserManagementController extends Controller
                 'status'=> 1,
                 'password' =>Hash::make($request->emp_id),
                 'role_id' => $role,
-                'created_by'=> $user->id
+                'created_by'=> $user->id,
+                'type' => $roleData->type
             ]);
     
             
