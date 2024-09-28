@@ -661,7 +661,7 @@ $(document).ready(function () {
         const formData = $(this).serialize();
 
         $.ajax({
-            url: "{{ route('group-update') }}",
+            url: "{{ route('user-update') }}",
             type: 'POST',
             data: formData,
             success: function (response) {

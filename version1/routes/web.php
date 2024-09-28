@@ -80,7 +80,7 @@ Route::post('/group-updation', [CRMController::class, 'groupUpdation'])->name('g
 //userCreation
 Route::get('/manage-employee', [UserManagementController::class, 'userList'])->name('user-list');
 Route::post('/employee-creation', [UserManagementController::class, 'userCreation'])->name('user-create');
-
+Route::post('/employee-updation', [UserManagementController::class, 'userUpdation'])->name('user-update');
 });
 // layout
 Route::get('/layouts/without-menu', [WithoutMenu::class, 'index'])->name('layouts-without-menu');
