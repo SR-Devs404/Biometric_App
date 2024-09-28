@@ -29,7 +29,9 @@ class User extends Authenticatable
         'is_active',
         'user_id',
         'type',
-        'option'
+        'option',
+        'created_by',
+        'updated_by'
     ];
 
     /**

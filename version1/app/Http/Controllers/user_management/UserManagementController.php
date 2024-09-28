@@ -59,6 +59,7 @@ class UserManagementController extends Controller
             'role' => 'required',
         ]);
 
+        $user = Auth::user();
         $role = $request->role;
 
         $roleData = Role::find($role);
@@ -72,9 +73,11 @@ class UserManagementController extends Controller
                 'user_id' => $request->emp_id,
                 'menu'=> $roleData->menu,
                 'sub_menu'=> $roleData->sub_menu,
-                'options'=> $roleData->option,
+                'option'=> $roleData->option,
                 'status'=> 1,
-                'password' =>Hash::make($request->emp_id)
+                'password' =>Hash::make($request->emp_id),
+                'role_id' => $role,
+                'created_by'=> $user->id
             ]);
     
             
