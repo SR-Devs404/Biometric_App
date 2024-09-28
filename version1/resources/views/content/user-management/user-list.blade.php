@@ -574,11 +574,20 @@ $(document).ready(function () {
         document.getElementById('edit-email').value = $('#hidden-user-email').val();
         document.getElementById('edit-emp_id').value = $('#hidden-user-user_id').val();
 
-        let menu = $('#hidden-user-menu').val();
-        let subMenu = $('#hidden-user-sub_menu').val();
-        let role = $('#hidden-user-role').val();
-        let option = $('#hidden-user-option').val();
-                
+        let menu = JSON.parse($('#hidden-user-menu').val()); // Decoded array of selected menu IDs
+    let option = JSON.parse($('#hidden-user-option').val()); // Decoded array of selected option IDs
+    let subMenu = JSON.parse($('#hidden-user-sub_menu').val()); // Decoded array of selected subMenu IDs
+
+    // Preselect the options in the multi-select dropdowns based on the decoded values
+    $('#ms1-menus').val(menu).trigger('change'); // Preselect menus
+    $('ms1-option').val(option).trigger('change'); // Preselect options
+    $('#ms1-sub_menus').val(subMenu).trigger('change'); // Preselect submenus
+
+    // Update custom multi-select UI for menus, options, and submenus
+    updateMultiSelect(menu, '#ms1-menus', '.form-multi-select-selection-tags-menus', '.form-multi-select-placeholder-menus');
+    updateMultiSelect(option, 'ms1-option', '.form-multi-select-selection-tags-options', '.form-multi-select-placeholder-options');
+    updateMultiSelect(subMenu, '#ms1-sub_menus', '.form-multi-select-selection-tags-submenus', '.form-multi-select-placeholder-submenus');
+        
         if (field === 'modal-user-name') {
             $('#edit-name').show();
         } 
@@ -638,6 +647,51 @@ $('#editModal').on('show.bs.modal', function() {
 $('#detailModal').on('hidden.bs.modal', function() {
     $('#editModal').modal('hide'); // Hide edit modal if it's open
 });
+function updateMultiSelect(selectedItems, selectElementId, tagsContainerClass, placeholderClass) {
+        // Clear existing tags
+        $(tagsContainerClass).empty();
+
+        if (selectedItems.length > 0) {
+            selectedItems.forEach(function (itemId) {
+                let itemName = $(selectElementId + ' option[value="' + itemId + '"]').text(); // Get item name from option
+                let tagHtml = `<span class="form-multi-select-tag">${itemName}</span>`;
+                $(tagsContainerClass).append(tagHtml);
+            });
+
+            $(placeholderClass).hide(); // Hide the placeholder
+        } else {
+            $(placeholderClass).show(); // Show the placeholder if no item is selected
+        }
+    }
+
+    // Handle custom search functionality for each multi-select dropdown
+    $('.form-multi-select-search').on('input', function () {
+        let searchTerm = $(this).val().toLowerCase();
+        $(this).closest('.form-multi-select-dropdown').find('option').each(function () {
+            let optionText = $(this).text().toLowerCase();
+            if (optionText.includes(searchTerm)) {
+                $(this).show();
+            } else {
+                $(this).hide();
+            }
+        });
+    });
+
+    // Handle 'Select All' functionality for each multi-select
+    $('.form-multi-select-select-all').on('click', function () {
+        let selectElement = $(this).closest('.form-multi-select-dropdown').siblings('select');
+        selectElement.find('option').prop('selected', true);
+        selectElement.trigger('change'); // Trigger change event to update the multi-select
+
+        updateMultiSelect(selectElement.val(), selectElement.attr('id'), '.' + selectElement.attr('id') + '-tags', '.' + selectElement.attr('id') + '-placeholder');
+    });
+
+    // Clear selected items button functionality for each multi-select
+    $('.form-multi-select-cleaner').on('click', function () {
+        let selectElement = $(this).closest('.form-multi-select-dropdown').siblings('select');
+        selectElement.val([]).trigger('change'); // Clear all selections
+        updateMultiSelect([], selectElement.attr('id'), '.' + selectElement.attr('id') + '-tags', '.' + selectElement.attr('id') + '-placeholder');
+    });
 
 </script>
 <script>
