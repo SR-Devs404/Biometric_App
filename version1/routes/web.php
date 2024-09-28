@@ -77,10 +77,16 @@ Route::get('/group-list', [CRMController::class, 'groupList'])->name('group-list
 Route::post('/group-creation', [CRMController::class, 'groupCreation'])->name('group-create');
 Route::post('/group-updation', [CRMController::class, 'groupUpdation'])->name('group-update');
 
-//userCreation
+//userManagement
 Route::get('/manage-employee', [UserManagementController::class, 'userList'])->name('user-list');
 Route::post('/employee-creation', [UserManagementController::class, 'userCreation'])->name('user-create');
 Route::post('/employee-updation', [UserManagementController::class, 'userUpdation'])->name('user-update');
+
+//clientManagement
+Route::get('/manage-client', [UserManagementController::class, 'clientList'])->name('client-list');
+Route::post('/client-creation', [UserManagementController::class, 'clientCreation'])->name('client-create');
+Route::post('/client-updation', [UserManagementController::class, 'clientUpdation'])->name('client-update');
+
 });
 // layout
 Route::get('/layouts/without-menu', [WithoutMenu::class, 'index'])->name('layouts-without-menu');
