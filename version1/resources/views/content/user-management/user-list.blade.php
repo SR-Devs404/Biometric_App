@@ -233,7 +233,11 @@
                 <div class="modal-row">
                 <input type="hidden" id="hidden-user-id" value="">
                 <input type="hidden" id="hidden-user-name" value="">
-                <input type="hidden" id="hidden-user-type" value="">
+                <input type="hidden" id="hidden-user-role" value="">
+                <input type="hidden" id="hidden-user-menu" value="">
+                <input type="hidden" id="hidden-user-submenu" value="">
+                <input type="hidden" id="hidden-user-option" value="">
+                <input type="hidden" id="hidden-user-email" value="">
                     <i class="mdi mdi-laptop modal-icon"></i>
                     <div class="modal-label">Employee Name</div>
                     <div class="modal-value" id="modal-user-name"></div>
