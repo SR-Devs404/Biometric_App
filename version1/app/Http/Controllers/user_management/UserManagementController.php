@@ -122,7 +122,7 @@ class UserManagementController extends Controller
                 $userData->email = $request->email ?: $userData->name;
                 $userData->user_id = $request->emp_id ?: $userData->user_id;
                 $userData->role_id = $request->role ?: $userData->role_id;
-                $userData->mobile_no = $request->mobile_no ?: $userData->mobile_no;
+                $userData->mobile_no = $request->mobile ?: $userData->mobile_no;
                 $userData->updated_by = $user->id;
                 $userData->save();
     
@@ -132,11 +132,12 @@ class UserManagementController extends Controller
                     'success' => true,
                     'message' => 'User updated successfully!',
                     'data' => [
+                        'id' => $userData->id,
                         'name' => $userData->name,
                         'emp_id' => $userData->user_id,
                         'email' => $userData->email,
                         'mobile_no' => $userData->mobile_no,
-                        'role' => $userData->roleInfo->name,
+                        'role' => $userData->roleInfo->role,
                         'role_id' =>$userData->role_id,
                         'created_by'=> $userData->createdByInfo->name,
                         'update_by'=> $userData->updatedByInfo->name,
