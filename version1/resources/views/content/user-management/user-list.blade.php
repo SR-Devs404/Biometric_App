@@ -374,35 +374,6 @@
                 @endforeach
             </select>
         </div>
-
-        <div class="input-group input-group-merge mb-4">
-          <label for="ms1-roles" class="form-label">Select Options</label>
-          <div class="custom-multi-select">
-            <select id="ms1-roles" name="options[]" multiple style="display: none;">
-              @foreach($options as $option)
-                <option value="{{ $option->id }}">{{ $option->name }}</option>
-              @endforeach
-            </select>
-            <div class="form-multi-select" aria-expanded="false">
-              <div class="form-multi-select-input-group">
-                <div class="form-multi-select-selection form-multi-select-selection-tags">
-                  <span class="form-multi-select-placeholder">Select roles...</span> <!-- Placeholder here -->
-                </div>
-                <div class="form-multi-select-buttons">
-                  <button type="button" class="form-multi-select-cleaner" style="display: none;">x</button>
-                  <button type="button" class="form-multi-select-indicator"></button>
-                </div>
-              </div>
-              <div class="form-multi-select-dropdown">
-                <input class="form-multi-select-search" placeholder="Search roles..." style="border: none; outline: none; width: 100%;">
-                <button type="button" class="form-multi-select-select-all">Select all roles</button>
-                <div class="form-multi-select-options">
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-
         </form>
       </div>
       <div class="modal-footer">
