@@ -160,4 +160,35 @@ class UserManagementController extends Controller
             return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 400);
         }
     }
+
+    public function clientList(){
+        $userList = User::where('type',1)->with(['statusInfo','roleInfo:id,role','createdByInfo:id,name','updatedByInfo:id,name','bank'])
+        ->addSelect([
+            // Comma-separated menu names
+            'menuNames' => Menu::selectRaw('GROUP_CONCAT(menus.name ORDER BY menus.name ASC)')
+                ->whereRaw('JSON_CONTAINS(users.menu, JSON_QUOTE(CAST(menus.id AS CHAR)))')
+                ->limit(1),
+    
+            'subMenuNames' => Menu::selectRaw('GROUP_CONCAT(menus.name ORDER BY menus.name ASC)')
+                ->whereRaw('JSON_CONTAINS(users.sub_menu, JSON_QUOTE(CAST(menus.id AS CHAR)))')
+                ->limit(1),
+            
+            'optionNames' => Options::selectRaw('GROUP_CONCAT(options.name ORDER BY options.name ASC)')
+                ->whereRaw('JSON_CONTAINS(users.option, JSON_QUOTE(CAST(options.id AS CHAR)))')
+                ->limit(1),
+            
+            
+        ])->paginate(10);
+
+        $options = Options::all();
+
+        $menus = Menu::whereNull('parent_id')->get();
+
+        $subMenus = Menu::whereNotNull('parent_id')->get();
+
+        $roles = Role::where('type',1)->get();
+
+        return view('content.user-management.user-list', compact('userList','options','roles','menus','subMenus'));
+
+    }
 }

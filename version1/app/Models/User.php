@@ -76,4 +76,9 @@ public function updatedByInfo()
 {
         return $this->belongsTo(User::class, 'updated_by', 'id');
 }
+
+public function bankInfo()
+{
+        return $this->belongsTo(BankDetails::class, 'user_id', 'id');
+}
 }
