@@ -296,13 +296,11 @@
                     <i class="mdi mdi-laptop modal-icon"></i>
                     <div class="modal-label">Created By</div>
                     <div class="modal-value" id="modal-createdby"></div>
-                    <i class="mdi mdi-pencil edit-icon" id="edit-createdby" style="cursor:pointer;"></i>
                 </div>
                 <div class="modal-row">
                     <i class="mdi mdi-laptop modal-icon"></i>
                     <div class="modal-label">Updated By</div>
                     <div class="modal-value" id="modal-updatedby"></div>
-                    <i class="mdi mdi-pencil edit-icon" id="edit-updatedby" style="cursor:pointer;"></i>
                 </div>
                 <!-- Created At -->
                 <div class="modal-row">
