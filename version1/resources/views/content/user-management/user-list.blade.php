@@ -266,6 +266,13 @@
 
                 <div class="modal-row">
                     <i class="mdi mdi-account-tie modal-icon"></i>
+                    <div class="modal-label">Mobile Number</div>
+                    <div class="modal-value" id="modal-user-mobile" style="padding: 5px; border-radius: 4px;"></div>
+                    <i class="mdi mdi-pencil edit-icon" id="edit-user-mobile" style="cursor:pointer;"></i>
+                </div>
+
+                <div class="modal-row">
+                    <i class="mdi mdi-account-tie modal-icon"></i>
                     <div class="modal-label">Role</div>
                     <div class="modal-value" id="modal-user-role" style="padding: 5px; border-radius: 4px;"></div>
                     <i class="mdi mdi-pencil edit-icon" id="edit-user-role" style="cursor:pointer;"></i>
@@ -698,6 +705,7 @@ function updateMultiSelect(selectedItems, selectElementId, tagsContainerClass, p
             let subMenuNames = row.getAttribute('data-subMenuNames');
             let option = row.getAttribute('data-options');
             let optionNames = row.getAttribute('data-optionNames');
+            let mobile = row.getAttribute('data-mobileNo');
             // Populate modal fields
             document.getElementById('modal-user-name').innerText = name;
             document.getElementById('modal-user-email').innerText = email;
@@ -706,6 +714,7 @@ function updateMultiSelect(selectedItems, selectElementId, tagsContainerClass, p
             document.getElementById('modal-user-option').innerText = optionNames;
             document.getElementById('modal-user-user_id').innerText = userID;
             document.getElementById('modal-user-role').innerText = role;
+            document.getElementById('modal-user-mobile').innerText = mobile;
 
             document.getElementById('modal-createdby').innerText = createdBy;
             document.getElementById('modal-updatedby').innerText = updatedBy;
