@@ -238,9 +238,6 @@
                 <input type="hidden" id="hidden-user-id" value="">
                 <input type="hidden" id="hidden-user-name" value="">
                 <input type="hidden" id="hidden-user-role" value="">
-                <input type="hidden" id="hidden-user-menu" value="">
-                <input type="hidden" id="hidden-user-sub_menu" value="">
-                <input type="hidden" id="hidden-user-option" value="">
                 <input type="hidden" id="hidden-user-email" value="">
                 <input type="hidden" id="hidden-user-user_id" value="">
 
@@ -277,28 +274,6 @@
                     <div class="modal-value" id="modal-user-role" style="padding: 5px; border-radius: 4px;"></div>
                     <i class="mdi mdi-pencil edit-icon" id="edit-user-role" style="cursor:pointer;"></i>
                 </div>
-
-                <div class="modal-row">
-                    <i class="mdi mdi-account-tie modal-icon"></i>
-                    <div class="modal-label">Menu</div>
-                    <div class="modal-value" id="modal-user-menu" style="padding: 5px; border-radius: 4px;"></div>
-                    <i class="mdi mdi-pencil edit-icon" id="edit-user-menu" style="cursor:pointer;"></i>
-                </div>
-
-                <div class="modal-row">
-                    <i class="mdi mdi-account-tie modal-icon"></i>
-                    <div class="modal-label">Sub Menu</div>
-                    <div class="modal-value" id="modal-user-sub_menu" style="padding: 5px; border-radius: 4px;"></div>
-                    <i class="mdi mdi-pencil edit-icon" id="edit-user-sub_menu" style="cursor:pointer;"></i>
-                </div>
-
-                <div class="modal-row">
-                    <i class="mdi mdi-account-tie modal-icon"></i>
-                    <div class="modal-label">Options</div>
-                    <div class="modal-value" id="modal-user-option" style="padding: 5px; border-radius: 4px;"></div>
-                    <i class="mdi mdi-pencil edit-icon" id="edit-user-option" style="cursor:pointer;"></i>
-                </div>
-
 
                 <div class="modal-row">
                     <i class="mdi mdi-laptop modal-icon"></i>
@@ -349,87 +324,6 @@
                                         <option value="{{ $role->id }}">{{ $role->role }}</option>
                                     @endforeach
                                 </select>
-
-                                <div class="custom-multi-select">
-                              <select id="ms1-option" name="option[]" multiple style="display: none;">
-                                @foreach($options as $option)
-                                  <option value="{{ $option->id }}">
-                                  {{ $option->name }}
-                                </option>
-                                @endforeach
-                              </select>
-                              <div class="form-multi-select" aria-expanded="false">
-                                <div class="form-multi-select-input-group">
-                                  <div class="form-multi-select-selection form-multi-select-selection-tags">
-                                    <span class="form-multi-select-placeholder">Select options...</span> <!-- Placeholder here -->
-                                  </div>
-                                  <div class="form-multi-select-buttons">
-                                    <button type="button" class="form-multi-select-cleaner" style="display: none;">x</button>
-                                    <button type="button" class="form-multi-select-indicator"></button>
-                                  </div>
-                                </div>
-                                <div class="form-multi-select-dropdown">
-                                  <input class="form-multi-select-search" placeholder="Search roles..." style="border: none; outline: none; width: 100%;">
-                                  <button type="button" class="form-multi-select-select-all">Select all options</button>
-                                  <div class="form-multi-select-options">
-                                  </div>
-                                </div>
-                              </div>
-                            </div>
-                                <div class="custom-multi-select">
-                                  <select id="ms1-menus" name="menus[]" multiple style="display: none;">
-                                    @foreach($menus as $menu)
-                                    <option value="{{ $menu->id }}">
-                                              {{ $menu->name }}
-                                          </option>
-                                    @endforeach
-                                  </select>
-                                  <div class="form-multi-select" aria-expanded="false">
-                                    <div class="form-multi-select-input-group">
-                                      <div class="form-multi-select-selection form-multi-select-selection-tags">
-                                        <span class="form-multi-select-placeholder">Select menus...</span> <!-- Placeholder here -->
-                                      </div>
-                                      <div class="form-multi-select-buttons">
-                                        <button type="button" class="form-multi-select-cleaner" style="display: none;">x</button>
-                                        <button type="button" class="form-multi-select-indicator"></button>
-                                      </div>
-                                    </div>
-                                    <div class="form-multi-select-dropdown">
-                                      <input class="form-multi-select-search" placeholder="Search menus..." style="border: none; outline: none; width: 100%;">
-                                      <button type="button" class="form-multi-select-select-all">Select all menus</button>
-                                      <div class="form-multi-select-options">
-                                      </div>
-                                    </div>
-                                  </div>
-                                </div>
-                                
-                                <div class="custom-multi-select">
-                                <select id="ms1-sub_menus" name="sub_menus[]" multiple style="display: none;">
-                                  @foreach($subMenus as $subMenu)
-                                    <option value="{{ $subMenu->id }}">
-                                    {{ $subMenu->name }}
-                                  </option>
-                                  @endforeach
-                                </select>
-                                <div class="form-multi-select" aria-expanded="false">
-                                  <div class="form-multi-select-input-group">
-                                    <div class="form-multi-select-selection form-multi-select-selection-tags">
-                                      <span class="form-multi-select-placeholder">Select menus...</span> <!-- Placeholder here -->
-                                    </div>
-                                    <div class="form-multi-select-buttons">
-                                      <button type="button" class="form-multi-select-cleaner" style="display: none;">x</button>
-                                      <button type="button" class="form-multi-select-indicator"></button>
-                                    </div>
-                                  </div>
-                                  <div class="form-multi-select-dropdown">
-                                    <input class="form-multi-select-search" placeholder="Search menus..." style="border: none; outline: none; width: 100%;">
-                                    <button type="button" class="form-multi-select-select-all">Select all menus</button>
-                                    <div class="form-multi-select-options">
-                                    </div>
-                                  </div>
-                                </div>
-                              </div>
-
                             </form>  
                             </div>
                             <div class="modal-footer">
@@ -582,9 +476,6 @@ $(document).ready(function () {
         $('#edit-role').hide();
         $('#edit-email').hide();
         $('#edit-emp_id').hide();
-        $('#ms1-menus').closest('.custom-multi-select').hide();
-        $('#ms1-sub_menus').closest('.custom-multi-select').hide();
-        $('#ms1-option').closest('.custom-multi-select').hide();
         $('#edit-mobile').hide();
 
         document.getElementById('id').value = $('#hidden-user-id').val();
@@ -592,12 +483,8 @@ $(document).ready(function () {
         document.getElementById('edit-email').value = $('#hidden-user-email').val();
         document.getElementById('edit-emp_id').value = $('#hidden-user-user_id').val();
 
-        let menu = $('#hidden-user-menu').val(); 
-        let option = $('#hidden-user-option').val(); 
-        let subMenu = $('#hidden-user-sub_menu').val(); 
-
         let role = $('#hidden-user-role').val();
-        alert(role);
+
         $('#edit-role').val(role);
 
         if (field === 'modal-user-name') {
@@ -615,16 +502,7 @@ $(document).ready(function () {
         else if (field === 'modal-user-user_id') {
             $('#edit-emp_id').show();
         }
-        else if (field === 'modal-user-menu') {
-          $('#ms1-menus').closest('.custom-multi-select').show();
-        } 
-        else if (field === 'modal-user-sub_menu') {
-          $('#ms1-sub_menus').closest('.custom-multi-select').show();
-        } 
-        else if (field === 'modal-user-option') {
-          $('#ms1-option').closest('.custom-multi-select').show();
-        }
-
+       
         $('#editModalTitle').text(`Edit ${label}`);
         $editModal.modal('show');
 
@@ -662,6 +540,7 @@ $('#editModal').on('show.bs.modal', function() {
 $('#detailModal').on('hidden.bs.modal', function() {
     $('#editModal').modal('hide'); // Hide edit modal if it's open
 });
+
 </script>
 <script>
     document.addEventListener('DOMContentLoaded', function () {
