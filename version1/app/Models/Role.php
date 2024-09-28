@@ -24,6 +24,7 @@ class Role extends Model
     protected $casts = [
         'menu' => 'array',
         'sub_menu' => 'array',
+        'option' => 'array'
 
     ];
     public function optionInfo()

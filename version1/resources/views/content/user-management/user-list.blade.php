@@ -179,8 +179,9 @@
             <tr class="clickable-row" 
             data-id="{{ $user->id }}" 
             data-name="{{ $user->name }}" 
-            data-userID="{{ $user->type}}" 
-            data-email="{{ $user->roleInfo->name }}" 
+            data-userID="{{ $user->user_id}}" 
+            data-email="{{ $user->email}}"
+            data-role="{{ $user->roleInfo->role }}" 
             data-created="{{ $user->created_at }}" 
             data-updated="{{ $user->updated_at }}" 
             data-createdby="{{ $user->createdByInfo->name }}" 
@@ -189,8 +190,10 @@
             data-subMenu="{{ json_encode($user->subMenu) }}"
             data-menuNames="{{ $user->menuNames }}"
             data-subMenuNames="{{ $user->subMenuNames }}"
-            data-options="{{ json_encode($user->options) }}" 
-            data-optionNames="{{ $user->optionNames }}">
+            data-options="{{ json_encode($user->option) }}" 
+            data-optionNames="{{ $user->optionNames }}"
+            data-roleID = "{{ $user->role }}"
+          >
             
             <td>
                     <div class="circle-btn">
@@ -206,7 +209,7 @@
                 <td style="min-width: 150px; max-width: 100%;">{{ $user->roleInfo->role }}</td>
                 <td style="min-width: 150px; max-width: 100%;">{{ $user->menuNames }}</td>
                 <td style="min-width: 150px; max-width: 100%;">{{ $user->subMenuNames }}</td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $user->optionsName }}</td>
+                <td style="min-width: 150px; max-width: 100%;">{{ $user->optionNames }}</td>
                 <td style=" min-width: 150px; max-width: 100%;">
                     <span class="badge" style="background-color: {{ $user->statusInfo->color }};">{{ $user->statusInfo->name }}</span>
                 </td>
@@ -295,6 +298,12 @@
                     <div class="modal-value" id="modal-createdby"></div>
                     <i class="mdi mdi-pencil edit-icon" id="edit-createdby" style="cursor:pointer;"></i>
                 </div>
+                <div class="modal-row">
+                    <i class="mdi mdi-laptop modal-icon"></i>
+                    <div class="modal-label">Updated By</div>
+                    <div class="modal-value" id="modal-updatedby"></div>
+                    <i class="mdi mdi-pencil edit-icon" id="edit-updatedby" style="cursor:pointer;"></i>
+                </div>
                 <!-- Created At -->
                 <div class="modal-row">
                     <i class="mdi mdi-calendar-check modal-icon"></i>
@@ -324,17 +333,95 @@
                             <form id="tenant-form-name">
                             @csrf
                             <input type="hidden" id="id" name="id" class="form-control"  value="" />
-                                <input type="text" id="editModalInput" name="group_name" class="form-control" />
-                                <div class="col-md p-4">
-                                    <div class="form-check form-check-inline mt-3">
-                                        <input class="form-check-input" type="radio" name="group_type" id="type_1" value="1" />
-                                        <label class="form-check-label" for="group_type_1">Client</label>
-                                    </div>
-                                    <div class="form-check form-check-inline">
-                                        <input class="form-check-input" type="radio" name="group_type" id="type_2" value="2" />
-                                        <label class="form-check-label" for="group_type_2">User</label>
-                                    </div>
+                                <input type="text" id="edit-name" name="name" class="form-control" />
+                                <input type="text" id="edit-emp_id" name="emp_id" class="form-control" />
+                                <input type="text" id="edit-email" name="email" class="form-control" />
+                                <select id="edit-role" name="edit-role" class="form-select text-capitalize w-100">
+                                    <option value="" disabled selected>Select Role</option>
+                                    @foreach($roles as $role)
+                                        <option value="{{ $role->id }}">{{ $role->role }}</option>
+                                    @endforeach
+                                </select>
+
+                                <div class="custom-multi-select">
+                              <select id="ms1-option" name="option[]" multiple style="display: none;">
+                                @foreach($options as $option)
+                                  <option value="{{ $option->id }}">
+                                  {{ $option->name }}
+                                </option>
+                                @endforeach
+                              </select>
+                              <div class="form-multi-select" aria-expanded="false">
+                                <div class="form-multi-select-input-group">
+                                  <div class="form-multi-select-selection form-multi-select-selection-tags">
+                                    <span class="form-multi-select-placeholder">Select options...</span> <!-- Placeholder here -->
+                                  </div>
+                                  <div class="form-multi-select-buttons">
+                                    <button type="button" class="form-multi-select-cleaner" style="display: none;">x</button>
+                                    <button type="button" class="form-multi-select-indicator"></button>
+                                  </div>
                                 </div>
+                                <div class="form-multi-select-dropdown">
+                                  <input class="form-multi-select-search" placeholder="Search roles..." style="border: none; outline: none; width: 100%;">
+                                  <button type="button" class="form-multi-select-select-all">Select all options</button>
+                                  <div class="form-multi-select-options">
+                                  </div>
+                                </div>
+                              </div>
+                            </div>
+                                <div class="custom-multi-select">
+                                  <select id="ms1-menus" name="menus[]" multiple style="display: none;">
+                                    @foreach($menus as $menu)
+                                    <option value="{{ $menu->id }}">
+                                              {{ $menu->name }}
+                                          </option>
+                                    @endforeach
+                                  </select>
+                                  <div class="form-multi-select" aria-expanded="false">
+                                    <div class="form-multi-select-input-group">
+                                      <div class="form-multi-select-selection form-multi-select-selection-tags">
+                                        <span class="form-multi-select-placeholder">Select menus...</span> <!-- Placeholder here -->
+                                      </div>
+                                      <div class="form-multi-select-buttons">
+                                        <button type="button" class="form-multi-select-cleaner" style="display: none;">x</button>
+                                        <button type="button" class="form-multi-select-indicator"></button>
+                                      </div>
+                                    </div>
+                                    <div class="form-multi-select-dropdown">
+                                      <input class="form-multi-select-search" placeholder="Search menus..." style="border: none; outline: none; width: 100%;">
+                                      <button type="button" class="form-multi-select-select-all">Select all menus</button>
+                                      <div class="form-multi-select-options">
+                                      </div>
+                                    </div>
+                                  </div>
+                                </div>
+                                
+                                <div class="custom-multi-select">
+                                <select id="ms1-sub_menus" name="sub_menus[]" multiple style="display: none;">
+                                  @foreach($subMenus as $subMenu)
+                                    <option value="{{ $subMenu->id }}">
+                                    {{ $subMenu->name }}
+                                  </option>
+                                  @endforeach
+                                </select>
+                                <div class="form-multi-select" aria-expanded="false">
+                                  <div class="form-multi-select-input-group">
+                                    <div class="form-multi-select-selection form-multi-select-selection-tags">
+                                      <span class="form-multi-select-placeholder">Select menus...</span> <!-- Placeholder here -->
+                                    </div>
+                                    <div class="form-multi-select-buttons">
+                                      <button type="button" class="form-multi-select-cleaner" style="display: none;">x</button>
+                                      <button type="button" class="form-multi-select-indicator"></button>
+                                    </div>
+                                  </div>
+                                  <div class="form-multi-select-dropdown">
+                                    <input class="form-multi-select-search" placeholder="Search menus..." style="border: none; outline: none; width: 100%;">
+                                    <button type="button" class="form-multi-select-select-all">Select all menus</button>
+                                    <div class="form-multi-select-options">
+                                    </div>
+                                  </div>
+                                </div>
+                              </div>
 
                             </form>  
                             </div>
@@ -549,27 +636,45 @@ $('#detailModal').on('hidden.bs.modal', function() {
             let row = this.closest('tr');
 
             // Get data from row attributes
-            let groupName = row.getAttribute('data-name');
-            let groupType = row.getAttribute('data-type');
-            let createdBy = row.getAttribute('data-createdby');
+            let name = row.getAttribute('data-name');
+            let email = row.getAttribute('data-email');
+            let userID = row.getAttribute('data-userID');
             let createdAt = row.getAttribute('data-created');
             let updatedAt = row.getAttribute('data-updated');
             let id = row.getAttribute('data-id');
-            let type = row.getAttribute('data-group_type');
+            let role = row.getAttribute('data-role');
 
-
-
+            let roleID = row.getAttribute('data-roleID');
+            let menu = row.getAttribute('data-menu');
+            let menuNames = row.getAttribute('data-menuNames');
+            let createdBy = row.getAttribute('data-createdby');
+            let updatedBy = row.getAttribute('data-updatedby');
+            let subMenu = row.getAttribute('data-subMenu');
+            let subMenuNames = row.getAttribute('data-subMenuNames');
+            let option = row.getAttribute('data-options');
+            let optionNames = row.getAttribute('data-optionNames');
             // Populate modal fields
-            document.getElementById('modal-group-name').innerText = groupName;
-            document.getElementById('modal-group-type').innerText = groupType;
+            document.getElementById('modal-user-name').innerText = name;
+            document.getElementById('modal-user-email').innerText = email;
+            document.getElementById('modal-user-menu').innerText = menuNames;
+            document.getElementById('modal-user-sub_menu').innerText = subMenuNames;
+            document.getElementById('modal-user-option').innerText = optionNames;
+            document.getElementById('modal-user-user_id').innerText = userID;
+            document.getElementById('modal-user-role').innerText = role;
+
             document.getElementById('modal-createdby').innerText = createdBy;
+            document.getElementById('modal-updatedby').innerText = updatedBy;
             document.getElementById('modal-created-at').innerText = createdAt;
             document.getElementById('modal-updated-at').innerText = updatedAt;
 
-            document.getElementById('hidden-group-name').value = groupName;
-            document.getElementById('hidden-group-id').value = id;
-            document.getElementById('hidden-group-type').value = type;
-
+            document.getElementById('hidden-user-name').value = name;
+            document.getElementById('hidden-user-id').value = id;
+            document.getElementById('hidden-user-user_id').value = userID;
+            document.getElementById('hidden-user-menu').value = menu;
+            document.getElementById('hidden-user-sub_menu').value = subMenu;
+            document.getElementById('hidden-user-option').value = option;
+            document.getElementById('hidden-user-email').value = email;
+            document.getElementById('hidden-user-role').value = roleID;
 
             // Show the modal
             var modal = new bootstrap.Modal(document.getElementById('detailModal'), {});
