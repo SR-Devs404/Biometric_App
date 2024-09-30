@@ -446,7 +446,10 @@
               <input type="text" class="form-control" id="branch" name="branch" placeholder="Branch" aria-label="Branch" />
             </div>
 
-
+            <div class="mb-4">
+              <label for="address" class="form-label">Address</label>
+              <textarea id="address" name="address" class="form-control" rows="3" placeholder="Enter Bank Address"></textarea>
+            </div>
             <!-- Button to toggle back to Client Details -->
             <button type="button" id="toggle-client-details" class="btn btn-secondary w-100">Back to Client Details</button>
           </div>
