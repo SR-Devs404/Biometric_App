@@ -121,11 +121,10 @@
               </div>
               <div class="col-md-6">
                 <div class="row form-password-toggle">
-                  <label class="col-sm-3 col-form-label text-sm-end" for="formtabs-confirm-password">Confirm</label>
+                  <label class="col-sm-3 col-form-label text-sm-end" for="branch">Branch</label>
                   <div class="col-sm-9">
                     <div class="input-group input-group-merge">
-                      <input type="password" id="formtabs-confirm-password" name="confirm_password" class="form-control" placeholder="············" aria-describedby="formtabs-confirm-password2">
-                      <span class="input-group-text cursor-pointer" id="formtabs-confirm-password2"><i class="ri-eye-off-line ri-20px"></i></span>
+                    <input type="text" id="branch" name="branch" class="form-control" placeholder="0654321">
                     </div>
                   </div>
                 </div>
