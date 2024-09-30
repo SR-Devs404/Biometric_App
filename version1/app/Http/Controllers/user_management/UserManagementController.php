@@ -200,6 +200,7 @@ class UserManagementController extends Controller
         return view('content.user-management.client-creation', compact('roles'));
     }
     public function clientCreation(Request $request){
+        dd($request);
         $request->validate([
             'name' => 'required|string|unique:users,name',
             'client_id' => 'required|string|unique:users,user_id',

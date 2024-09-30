@@ -1,7 +1,6 @@
 @extends('layouts/contentNavbarLayout')
 
 @section('content')
-
 <div class="row">
   <div class="col">
     <h6 class="mt-4">Form with Tabs</h6>
@@ -24,6 +23,7 @@
 
       <!-- Wrapping all content inside one form -->
       <form id="main-form">
+      @csrf
         <div class="tab-content">
           <!-- Personal Info -->
           <div class="tab-pane fade active show" id="form-tabs-personal" role="tabpanel">
@@ -123,10 +123,10 @@
                     </div>
                 </div>
                 </div>
-                <div class="col-md-8">
+                <div class="col-md-12">
                 <div class="row">
                     <div class="col-sm-9">
-                    <small class="col-sm-4 col-form-label text-sm-end" for="address">Address</small>
+                    <small class="col-sm-3 col-form-label text-sm-end" for="address">Address</small>
                     <textarea id="address" name="address" class="form-control" rows="4" placeholder="Enter your address here..."></textarea>
                     </div>
                 </div>
@@ -207,7 +207,7 @@ function resetTab(tabId) {
 
 <script>
 $(document).ready(function () {
-    $('#tenant-form').on('submit', function (e) {
+    $('#main-form').on('submit', function (e) {
         e.preventDefault();
 
         const formData = $(this).serialize();
@@ -218,14 +218,11 @@ $(document).ready(function () {
             data: formData,
             success: function (response) {
                 if (response.success) {
-                  $('#tenantRegistrationModal').modal('hide');
-
                   showAlert(response.message, 'alert-success', 'mdi mdi-check-circle-outline');
           setTimeout(() => {
             window.location.href = "{{ route('client-list') }}";
           }, 3000);
         } else {
-          $('#tenantRegistrationModal').modal('hide');
           showAlert(response.message, 'alert-danger', 'mdi mdi-alert-outline');
           setTimeout(() => {
           // location.reload();
