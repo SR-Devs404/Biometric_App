@@ -62,9 +62,9 @@
               </div>
               <div class="col-md-6">
                 <div class="row">
-                  <label class="col-sm-3 col-form-label text-sm-end" for="mobile_no">Mobile No</label>
+                  <label class="col-sm-3 col-form-label text-sm-end" for="mobile">Mobile No</label>
                   <div class="col-sm-9">
-                    <input type="text" id="mobile_no" name="mobile_no" class="form-control" placeholder="9012345678">
+                    <input type="text" id="mobile" name="mobile" class="form-control" placeholder="9012345678">
                   </div>
                 </div>
               </div>
