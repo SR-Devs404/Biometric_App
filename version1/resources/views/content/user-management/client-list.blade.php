@@ -230,7 +230,7 @@
     <div class="modal-dialog modal-lg modal-dialog-centered">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title"><i class="mdi mdi-information-outline"></i>Employee Details</h5>
+                <h5 class="modal-title"><i class="mdi mdi-information-outline"></i>Client Details</h5>
                 <button type="button" id="close1" class="btn-close" data-bs-dismiss="modal" aria-label="Close" onclick="location.reload();"></button>
             </div>
             <div class="modal-body">
@@ -388,12 +388,12 @@
           <!-- Form fields here -->
           <div class="input-group input-group-merge mb-4">
             <span id="input-group-text" class="input-group-text"><i class="mdi mdi-account-group"></i></span>
-            <input type="text" class="form-control" id="name" name="name" placeholder="Employee Name" aria-label="Employee Name" required />
+            <input type="text" class="form-control" id="name" name="name" placeholder="Client Name" aria-label="Client Name" required />
           </div>
 
           <div class="input-group input-group-merge mb-4">
             <span id="input-group-text" class="input-group-text"><i class="mdi mdi-account-group"></i></span>
-            <input type="text" class="form-control" id="emp_id" name="emp_id" placeholder="Employee ID" aria-label="Employee ID" required />
+            <input type="text" class="form-control" id="client_id" name="client_id" placeholder="Client ID" aria-label="Client ID" required />
           </div>
           <div class="input-group input-group-merge mb-4">
             <span id="input-group-text" class="input-group-text"><i class="mdi mdi-account-group"></i></span>
