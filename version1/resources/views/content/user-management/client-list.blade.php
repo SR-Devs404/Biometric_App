@@ -144,9 +144,10 @@
       <div class="me-3">
         <input type="search" class="form-control" placeholder="Search User">
       </div>
-      <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#tenantRegistrationModal">
-        Add Client
-      </button>
+      <a href="{{ route('client-add') }}" class="btn btn-primary">
+    Add Client
+</a>
+
     
     </div>
   </div>

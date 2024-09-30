@@ -84,6 +84,7 @@ Route::post('/employee-updation', [UserManagementController::class, 'userUpdatio
 
 //clientManagement
 Route::get('/manage-client', [UserManagementController::class, 'clientList'])->name('client-list');
+Route::get('/client-add', [UserManagementController::class, 'clientAdd'])->name('client-add');
 Route::post('/client-creation', [UserManagementController::class, 'clientCreation'])->name('client-create');
 Route::post('/client-updation', [UserManagementController::class, 'clientUpdation'])->name('client-update');
 

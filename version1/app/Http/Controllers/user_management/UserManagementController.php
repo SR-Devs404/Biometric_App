@@ -193,6 +193,12 @@ class UserManagementController extends Controller
 
     }
 
+    public function clientAdd(){
+
+        $roles = Role::where('type',1)->get();
+
+        return view('content.user-management.client-creation', compact('roles'));
+    }
     public function clientCreation(Request $request){
         $request->validate([
             'name' => 'required|string|unique:users,name',
