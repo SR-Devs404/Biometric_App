@@ -23,7 +23,7 @@
       </div>
 
       <!-- Wrapping all content inside one form -->
-      <form>
+      <form id="main-form">
         <div class="tab-content">
           <!-- Personal Info -->
           <div class="tab-pane fade active show" id="form-tabs-personal" role="tabpanel">
@@ -82,6 +82,10 @@
                 </div>
               </div>
             </div>
+            <!-- Reset button for Personal Info -->
+            <!-- <div class="mt-3">
+              <button type="button" class="btn btn-secondary" onclick="resetTab('form-tabs-personal')">Reset Personal Info</button>
+            </div> -->
           </div>
 
           <!-- Account Details -->
@@ -129,6 +133,10 @@
                 </div>
               </div>
             </div>
+            <!-- Reset button for Account Details -->
+            <!-- <div class="mt-3">
+              <button type="button" class="btn btn-secondary" onclick="resetTab('form-tabs-account')">Reset Account Details</button>
+            </div> -->
           </div>
 
           <!-- Social Links -->
@@ -152,14 +160,6 @@
               </div>
               <div class="col-md-6">
                 <div class="row">
-                  <label class="col-sm-3 col-form-label text-sm-end" for="formtabs-google">Google+</label>
-                  <div class="col-sm-9">
-                    <input type="text" id="formtabs-google" name="google" class="form-control" placeholder="https://plus.google.com/abc">
-                  </div>
-                </div>
-              </div>
-              <div class="col-md-6">
-                <div class="row">
                   <label class="col-sm-3 col-form-label text-sm-end" for="formtabs-linkedin">LinkedIn</label>
                   <div class="col-sm-9">
                     <input type="text" id="formtabs-linkedin" name="linkedin" class="form-control" placeholder="https://linkedin.com/abc">
@@ -167,6 +167,10 @@
                 </div>
               </div>
             </div>
+            <!-- Reset button for Social Links -->
+            <!-- <div class="mt-3">
+              <button type="button" class="btn btn-secondary" onclick="resetTab('form-tabs-social')">Reset Social Links</button>
+            </div> -->
           </div>
         </div>
         
@@ -178,7 +182,6 @@
     </div>
   </div>
 </div>
-
 <!-- Alert container -->
 <div id="alertContainer" class="alert alert-fixed" style="display:none;">
   <div class="d-flex align-items-center">
@@ -195,7 +198,13 @@
 @endsection
 @section('page-script')
 <script src="https://code.jquery.com/ui/1.13.0/jquery-ui.min.js"></script>
-
+<script>
+function resetTab(tabId) {
+  const tabContent = document.querySelector(`#${tabId}`);
+  const inputs = tabContent.querySelectorAll('input, select');
+  inputs.forEach(input => input.value = '');
+}
+</script>
 
 <script>
 $(document).ready(function () {
