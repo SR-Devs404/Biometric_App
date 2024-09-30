@@ -226,7 +226,8 @@ class UserManagementController extends Controller
             DB::beginTransaction();
     
             $client = User::create([
-                'name' => $request->name,
+                'first_name' => $request->first_name,
+                'last_name' => $request->last_name,
                 'user_id' => $request->client_id,
                 'menu'=> $roleData->menu,
                 'sub_menu'=> $roleData->sub_menu,
