@@ -652,7 +652,7 @@ $(document).ready(function () {
 
                   showAlert(response.message, 'alert-success', 'mdi mdi-check-circle-outline');
           setTimeout(() => {
-            window.location.href = "{{ route('user-list') }}";
+            window.location.href = "{{ route('client-list') }}";
           }, 3000);
         } else {
           $('#tenantRegistrationModal').modal('hide');
