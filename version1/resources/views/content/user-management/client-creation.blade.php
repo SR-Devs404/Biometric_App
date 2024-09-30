@@ -91,50 +91,54 @@
           <!-- Account Details -->
           <div class="tab-pane fade" id="form-tabs-account" role="tabpanel">
             <div class="row g-4">
-              <div class="col-md-6">
+                <div class="col-md-6">
                 <div class="row">
-                  <label class="col-sm-3 col-form-label text-sm-end" for="bank_name">Bank Name</label>
-                  <div class="col-sm-9">
+                    <label class="col-sm-3 col-form-label text-sm-end" for="bank_name">Bank Name</label>
+                    <div class="col-sm-9">
                     <input type="text" id="bank_name" name="bank_name" class="form-control" placeholder="john.doe">
-                  </div>
+                    </div>
                 </div>
-              </div>
-              <div class="col-md-6">
+                </div>
+                <div class="col-md-6">
                 <div class="row">
-                  <label class="col-sm-3 col-form-label text-sm-end" for="ac_no">Account No</label>
-                  <div class="col-sm-9">
+                    <label class="col-sm-3 col-form-label text-sm-end" for="ac_no">Account No</label>
+                    <div class="col-sm-9">
                     <div class="input-group input-group-merge">
-                      <input type="text" id="ac_no" name="ac_no" class="form-control" placeholder="123456">
+                        <input type="text" id="ac_no" name="ac_no" class="form-control" placeholder="123456">
                     </div>
-                  </div>
+                    </div>
                 </div>
-              </div>
-              <div class="col-md-6">
-                <div class="row form-password-toggle">
-                  <label class="col-sm-3 col-form-label text-sm-end" for="ifsc">IFSC Code</label>
-                  <div class="col-sm-9">
+                </div>
+                <div class="col-md-6">
+                <label class="col-sm-3 col-form-label text-sm-end" for="ifsc">IFSC Code</label>
+                <div class="col-sm-9">
                     <div class="input-group input-group-merge">
-                      <input type="text" id="ifsc" name="ifsc" class="form-control" placeholder="0654321">
+                    <input type="text" id="ifsc" name="ifsc" class="form-control" placeholder="0654321">
                     </div>
-                  </div>
                 </div>
-              </div>
-              <div class="col-md-6">
-                <div class="row form-password-toggle">
-                  <label class="col-sm-3 col-form-label text-sm-end" for="branch">Branch</label>
-                  <div class="col-sm-9">
+                </div>
+                <div class="col-md-6">
+                <label class="col-sm-3 col-form-label text-sm-end" for="branch">Branch</label>
+                <div class="col-sm-9">
                     <div class="input-group input-group-merge">
-                    <input type="text" id="branch" name="branch" class="form-control" placeholder="0654321">
+                    <input type="text" id="branch" name="branch" class="form-control" placeholder="Branch Name">
                     </div>
-                  </div>
                 </div>
-              </div>
+                </div>
+                <div class="col-md-12">
+                <div class="row">
+                    <label class="col-sm-3 col-form-label text-sm-end" for="address">Address</label>
+                    <div class="col-sm-9">
+                    <textarea id="address" name="address" class="form-control" rows="4" placeholder="Enter your address here..."></textarea>
+                    </div>
+                </div>
+                </div>
             </div>
             <!-- Reset button for Account Details -->
             <!-- <div class="mt-3">
-              <button type="button" class="btn btn-secondary" onclick="resetTab('form-tabs-account')">Reset Account Details</button>
+                <button type="button" class="btn btn-secondary" onclick="resetTab('form-tabs-account')">Reset Account Details</button>
             </div> -->
-          </div>
+            </div>
 
           <!-- Social Links -->
           <div class="tab-pane fade" id="form-tabs-social" role="tabpanel">
