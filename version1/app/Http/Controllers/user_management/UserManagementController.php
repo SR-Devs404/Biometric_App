@@ -243,7 +243,7 @@ class UserManagementController extends Controller
                 'created_by'=> $user->id,
                 'type' => $roleData->type,
                 'email' => $request->email,
-                'mobile_no' => $request->mobile_no,
+                'mobile_no' => $request->mobile,
                 'company' => $request->company,
                 'contact_no'=> $request->contact_no,
                 'contact_person'=> $request->contact_person
