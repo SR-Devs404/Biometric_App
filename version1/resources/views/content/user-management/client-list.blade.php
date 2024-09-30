@@ -433,12 +433,12 @@
 
             <div class="input-group input-group-merge mb-4">
               <span class="input-group-text"><i class="mdi mdi-bank"></i></span>
-              <input type="text" class="form-control" id="account_number" name="account_number" placeholder="Account Number" aria-label="Account Number" />
+              <input type="text" class="form-control" id="ac_no" name="ac_no" placeholder="Account Number" aria-label="Account Number" />
             </div>
 
             <div class="input-group input-group-merge mb-4">
               <span class="input-group-text"><i class="mdi mdi-bank-transfer"></i></span>
-              <input type="text" class="form-control" id="ifsc_code" name="ifsc_code" placeholder="IFSC Code" aria-label="IFSC Code" />
+              <input type="text" class="form-control" id="ifsc" name="ifsc" placeholder="IFSC Code" aria-label="IFSC Code" />
             </div>
 
             <!-- Button to toggle back to Client Details -->
