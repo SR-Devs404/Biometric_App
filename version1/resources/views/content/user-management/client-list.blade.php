@@ -201,20 +201,22 @@
             <td>
             <div class="circle-btn">
                   <!-- Icon to view details -->
-                  <i class="mdi mdi-eye view-details" style="cursor:pointer;"></i>
+                  <i class="mdi mdi-eye view-details" style="cursor:pointer;" title="View"></i>
 
                   <!-- Conditional icons based on bank info -->
-                  @if($client->bankInfo)
+                  @if(!$client->bankInfo->isEmpty())
                       <!-- Bank icon and Account icon if bankInfo exists -->
                       <i class="mdi mdi-bank bank-icon" style="cursor:pointer;" title="Bank Details"></i>
-                      <i class="mdi mdi-account-account account-icon" style="cursor:pointer;" title="Account Details"></i>
                   @else
-                      <!-- Add bank icon if bankInfo is null -->
+                      <!-- Add bank icon if bankInfo is empty -->
                       <i class="mdi mdi-plus-circle add-bank-icon" style="cursor:pointer;" title="Add Bank"></i>
                   @endif
 
+
+                  <i class="mdi mdi-pencil" style="cursor:pointer;" title="Edit"></i>
+
                   <!-- Delete icon -->
-                  <i class="mdi mdi-delete delete-icon" style="cursor:pointer;" title="Delete Client"></i>
+                  <i class="mdi mdi-delete delete-icon" style="cursor:pointer;" title="Delete"></i>
               </div>
 
                 </td> 

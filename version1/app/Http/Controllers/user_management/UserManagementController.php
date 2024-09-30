@@ -163,6 +163,7 @@ class UserManagementController extends Controller
     }
 
     public function clientList(){
+
         $clientList = User::where('type',1)->with(['statusInfo','roleInfo:id,role','createdByInfo:id,name','updatedByInfo:id,name','bankInfo'])
         ->addSelect([
             // Comma-separated menu names
