@@ -103,32 +103,30 @@
                 <div class="row">
                     <label class="col-sm-3 col-form-label text-sm-end" for="ac_no">Account No</label>
                     <div class="col-sm-9">
-                    <div class="input-group input-group-merge">
-                        <input type="text" id="ac_no" name="ac_no" class="form-control" placeholder="123456">
-                    </div>
+                    <input type="text" id="ac_no" name="ac_no" class="form-control" placeholder="123456">
                     </div>
                 </div>
                 </div>
                 <div class="col-md-6">
-                <label class="col-sm-3 col-form-label text-sm-end" for="ifsc">IFSC Code</label>
-                <div class="col-sm-9">
-                    <div class="input-group input-group-merge">
+                <div class="row">
+                    <label class="col-sm-3 col-form-label text-sm-end" for="ifsc">IFSC Code</label>
+                    <div class="col-sm-9">
                     <input type="text" id="ifsc" name="ifsc" class="form-control" placeholder="0654321">
                     </div>
                 </div>
                 </div>
                 <div class="col-md-6">
-                <label class="col-sm-3 col-form-label text-sm-end" for="branch">Branch</label>
-                <div class="col-sm-9">
-                    <div class="input-group input-group-merge">
+                <div class="row">
+                    <label class="col-sm-3 col-form-label text-sm-end" for="branch">Branch</label>
+                    <div class="col-sm-9">
                     <input type="text" id="branch" name="branch" class="form-control" placeholder="Branch Name">
                     </div>
                 </div>
                 </div>
-                <div class="col-md-12">
+                <div class="col-md-8">
                 <div class="row">
-                    <label class="col-sm-3 col-form-label text-sm-end" for="address">Address</label>
                     <div class="col-sm-9">
+                    <small class="col-sm-4 col-form-label text-sm-end" for="address">Address</small>
                     <textarea id="address" name="address" class="form-control" rows="4" placeholder="Enter your address here..."></textarea>
                     </div>
                 </div>
