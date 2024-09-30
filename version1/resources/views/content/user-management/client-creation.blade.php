@@ -56,7 +56,7 @@
                 <div class="row">
                   <label class="col-sm-3 col-form-label text-sm-end" for="email">Email</label>
                   <div class="col-sm-9">
-                    <input type="text" id="email" name="email" class="form-control" placeholder="example@gmail.com">
+                    <input type="email" id="email" name="email" class="form-control" placeholder="example@gmail.com">
                   </div>
                 </div>
               </div>
