@@ -284,7 +284,46 @@ class UserManagementController extends Controller
 
     public function addBank(Request $request){
 
-        dd($request);
+        $request->validate([
+            'bank_name' => 'required|string',
+            'ac_no' => 'required|string',
+            'ifsc' => 'required|string',
+            'bank_address' => 'nullable|string',
+            'branch' => 'nullable|string',
+            
+        ]);
+
+
+        $user = Auth::user();
+
+        $id = $request->id;
+        try {
+            // Start the transaction
+            DB::beginTransaction();
+    
+        $bankDetails = BankDetails::create([
+            'user_id' => $id,
+            'name' => $request->bank_name,
+            'ac_no' => $request->ac_no,
+            'ifsc' => $request->ifsc,
+            'address' => $request->bank_address,
+            'branch' => $request->branch,
+            'status' => 1,
+            'created_by' => $user->id
+        ]);
+
+        DB::commit();
+    
+            return response()->json(['success' => true, 'message' => 'Bank created successfully!'], 200);
+    
+        } catch (\Exception $e) {
+            // Rollback the transaction on error uiuoirewruwoerwe
+            if (DB::transactionLevel() > 0) {
+                DB::rollBack();
+            }
+    
+            return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 400);
+        }
     }
     
 }
