@@ -262,14 +262,14 @@
                 <input type="hidden" id="hidden-user-user_id" value="">
 
                     <i class="mdi mdi-laptop modal-icon"></i>
-                    <div class="modal-label">Employee Name</div>
+                    <div class="modal-label">Client Name</div>
                     <div class="modal-value" id="modal-user-name"></div>
                     <i class="mdi mdi-pencil edit-icon" id="edit-user-name" style="cursor:pointer;"></i>
                 </div>
                 <!-- Tech Roles -->
                 <div class="modal-row">
                     <i class="mdi mdi-account-tie modal-icon"></i>
-                    <div class="modal-label">Employee ID</div>
+                    <div class="modal-label">Client ID</div>
                     <div class="modal-value" id="modal-user-user_id" style="padding: 5px; border-radius: 4px;"></div>
                     <i class="mdi mdi-pencil edit-icon" id="edit-user-user_id" style="cursor:pointer;"></i>
                 </div>
@@ -496,7 +496,7 @@
 
           <!-- Client Details Section -->
           <div id="client-details-section">
-            <h6>Client Details</h6>
+            <h6>Bank Details</h6>
             <input type="hidden" class="form-control" id="hidden-id" name="id" value="">
             <div class="input-group input-group-merge mb-4">
               <span class="input-group-text"><i class="mdi mdi-bank"></i></span>
