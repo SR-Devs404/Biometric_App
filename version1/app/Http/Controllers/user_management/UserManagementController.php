@@ -228,6 +228,7 @@ class UserManagementController extends Controller
             $client = User::create([
                 'first_name' => $request->first_name,
                 'last_name' => $request->last_name,
+                'name' => trim($request->first_name . " " . $request->last_name),
                 'user_id' => $request->client_id,
                 'menu'=> $roleData->menu,
                 'sub_menu'=> $roleData->sub_menu,
