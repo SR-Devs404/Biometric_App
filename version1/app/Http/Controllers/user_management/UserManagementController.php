@@ -202,7 +202,8 @@ class UserManagementController extends Controller
     public function clientCreation(Request $request){
         dd($request);
         $request->validate([
-            'name' => 'required|string|unique:users,name',
+            'first_name' => 'required|string',
+            'last_name' => 'required|string',
             'client_id' => 'required|string|unique:users,user_id',
             'email' => 'required|string|unique:users,email',
             'mobile_no' => 'required|string|unique:users,mobile_no',
