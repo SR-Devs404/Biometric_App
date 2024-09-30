@@ -661,7 +661,7 @@ $(document).ready(function () {
         const formData = $(this).serialize();
 
         $.ajax({
-            url: "{{ route('group-update') }}",
+            url: "{{ route('user-update') }}",
             type: 'POST',
             data: formData,
             success: function (response) {
@@ -669,15 +669,21 @@ $(document).ready(function () {
                   $('#editModal').modal('hide');
                   showAlert(response.message, 'alert-success', 'mdi mdi-check-circle-outline');
 
-                  document.getElementById('modal-group-name').innerText = response.data.groupName;
-                  document.getElementById('modal-group-type').innerText = response.data.groupType;
-                  document.getElementById('modal-createdby').innerText = response.data.createdBy;
-                  document.getElementById('modal-created-at').innerText = response.data.createdAt;
-                  document.getElementById('modal-updated-at').innerText = response.data.updatedAt;
+                  document.getElementById('modal-user-name').innerText = response.data.name;
+                  document.getElementById('modal-user-user_id').innerText = response.data.emp_id;
+                  document.getElementById('modal-user-email').innerText = response.data.email;
+                  document.getElementById('modal-user-mobile').innerText = response.data.mobile_no;
+                  document.getElementById('modal-user-role').innerText = response.data.role;
+                  document.getElementById('modal-updatedby').innerText = response.data.created_by;
+                  document.getElementById('modal-createdby').innerText = response.data.updated_by;
+                  document.getElementById('modal-created-at').innerText = response.data.created_at;
+                  document.getElementById('modal-updated-at').innerText = response.data.updated_at;
 
-                  document.getElementById('hidden-group-name').value = response.data.groupName;
-                  document.getElementById('hidden-group-id').value = response.data.id;
-                  document.getElementById('hidden-group-type').value = response.data.type;
+                  document.getElementById('hidden-user-name').value = response.data.name;
+                  document.getElementById('hidden-user-id').value = response.data.id;
+                  document.getElementById('hidden-user-user_id').value = response.data.emp_id;
+                  document.getElementById('hidden-user-role').value = response.data.role_id;
+
 
             
           setTimeout(() => {
@@ -688,7 +694,7 @@ $(document).ready(function () {
           $('#editModal').modal('hide');
           showAlert(response.message, 'alert-danger', 'mdi mdi-alert-outline');
           setTimeout(() => {
-           location.reload();
+          // location.reload();
           }, 3000);
         }
       },
@@ -697,7 +703,7 @@ $(document).ready(function () {
         const message = xhr.responseJSON?.message || 'An unexpected error occurred.';
         showAlert(message, 'alert-danger', 'mdi mdi-alert-outline');
         setTimeout(() => {
-         location.reload();
+        // location.reload();
         }, 3000);
             }
         });

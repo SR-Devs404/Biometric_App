@@ -19,6 +19,8 @@ class User extends Authenticatable
      */
     protected $fillable = [
         'name',
+        'first_name',
+        'last_name',
         'email',
         'password',
         'status',
@@ -31,7 +33,10 @@ class User extends Authenticatable
         'type',
         'option',
         'created_by',
-        'updated_by'
+        'updated_by',
+        'company',
+        'contact_no',
+        'contact_person'
     ];
 
     /**
@@ -75,5 +80,10 @@ public function createdByInfo()
 public function updatedByInfo()
 {
         return $this->belongsTo(User::class, 'updated_by', 'id');
+}
+
+public function bankInfo()
+{
+        return $this->hasMany(BankDetails::class, 'user_id', 'id');
 }
 }

@@ -80,9 +80,16 @@ Route::get('/gst-list', [CRMController::class, 'gstList'])->name('gst-list');
 Route::post('/gst-creation', [CRMController::class, 'gstCreation'])->name('gst-create');
 Route::post('/gst-updation', [CRMController::class, 'gstUpdation'])->name('gst-update');
 
-//userCreation
+//userManagement
 Route::get('/manage-employee', [UserManagementController::class, 'userList'])->name('user-list');
 Route::post('/employee-creation', [UserManagementController::class, 'userCreation'])->name('user-create');
+Route::post('/employee-updation', [UserManagementController::class, 'userUpdation'])->name('user-update');
+
+//clientManagement
+Route::get('/manage-client', [UserManagementController::class, 'clientList'])->name('client-list');
+Route::get('/client-add', [UserManagementController::class, 'clientAdd'])->name('client-add');
+Route::post('/client-creation', [UserManagementController::class, 'clientCreation'])->name('client-create');
+Route::post('/client-updation', [UserManagementController::class, 'clientUpdation'])->name('client-update');
 
 });
 // layout
