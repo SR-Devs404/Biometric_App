@@ -143,25 +143,25 @@
             <div class="row g-4">
               <div class="col-md-6">
                 <div class="row">
-                  <label class="col-sm-3 col-form-label text-sm-end" for="formtabs-twitter">Twitter</label>
+                  <label class="col-sm-3 col-form-label text-sm-end" for="company">Company Name</label>
                   <div class="col-sm-9">
-                    <input type="text" id="formtabs-twitter" name="twitter" class="form-control" placeholder="https://twitter.com/abc">
+                    <input type="text" id="company" name="company" class="form-control" placeholder="ABC">
                   </div>
                 </div>
               </div>
               <div class="col-md-6">
                 <div class="row">
-                  <label class="col-sm-3 col-form-label text-sm-end" for="formtabs-facebook">Facebook</label>
+                  <label class="col-sm-3 col-form-label text-sm-end" for="contact_person">Contact Person</label>
                   <div class="col-sm-9">
-                    <input type="text" id="formtabs-facebook" name="facebook" class="form-control" placeholder="https://facebook.com/abc">
+                    <input type="text" id="contact_person" name="contact_person" class="form-control" placeholder="Jhon Doe">
                   </div>
                 </div>
               </div>
               <div class="col-md-6">
                 <div class="row">
-                  <label class="col-sm-3 col-form-label text-sm-end" for="formtabs-linkedin">LinkedIn</label>
+                  <label class="col-sm-3 col-form-label text-sm-end" for="contact_no">Contack Number</label>
                   <div class="col-sm-9">
-                    <input type="text" id="formtabs-linkedin" name="linkedin" class="form-control" placeholder="https://linkedin.com/abc">
+                    <input type="text" id="contact_no" name="contact_no" class="form-control" placeholder="9012345678">
                   </div>
                 </div>
               </div>
