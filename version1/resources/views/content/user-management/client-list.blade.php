@@ -441,6 +441,12 @@
               <input type="text" class="form-control" id="ifsc" name="ifsc" placeholder="IFSC Code" aria-label="IFSC Code" />
             </div>
 
+            <div class="input-group input-group-merge mb-4">
+              <span class="input-group-text"><i class="mdi mdi-bank-transfer"></i></span>
+              <input type="text" class="form-control" id="branch" name="branch" placeholder="Branch" aria-label="Branch" />
+            </div>
+
+
             <!-- Button to toggle back to Client Details -->
             <button type="button" id="toggle-client-details" class="btn btn-secondary w-100">Back to Client Details</button>
           </div>
