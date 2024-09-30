@@ -159,8 +159,9 @@
                 <th style="width: 4px"></th>                
                 <th style="width: 18px; text-align: center;">S.NO</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Name</th>
-                <th style="min-width: 150px; max-width: 100%; text-align: center;">Employee Id</th>
+                <th style="min-width: 150px; max-width: 100%; text-align: center;">Client ID</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Email</th>
+                <th style="min-width: 150px; max-width: 100%; text-align: center;">Mobile No</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Role</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Menu</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Sub Menu</th>
@@ -173,27 +174,27 @@
             </tr>
         </thead>
         <tbody>
-            @foreach($userList as $index => $user)
+            @foreach($clientList as $index => $client)
             <!-- Main row -->
           
             <tr class="clickable-row" 
-            data-id="{{ $user->id }}" 
-            data-name="{{ $user->name }}" 
-            data-userID="{{ $user->user_id}}" 
-            data-email="{{ $user->email}}"
-            data-role="{{ $user->roleInfo->role }}" 
-            data-created="{{ $user->created_at }}" 
-            data-updated="{{ $user->updated_at }}" 
-            data-createdby="{{ $user->createdByInfo->name }}" 
-            data-updatedby="{{ $user->updatedByInfo->name ?? "" }}" 
-            data-menu="{{ json_encode($user->menu) }}" 
-            data-subMenu="{{ json_encode($user->subMenu) }}"
-            data-menuNames="{{ $user->menuNames }}"
-            data-subMenuNames="{{ $user->subMenuNames }}"
-            data-options="{{ json_encode($user->option) }}" 
-            data-optionNames="{{ $user->optionNames }}"
-            data-roleID = "{{ $user->role_id }}"
-            data-mobileNo = "{{ $user->mobile_no }}"
+            data-id="{{ $client->id }}" 
+            data-name="{{ $client->name }}" 
+            data-userID="{{ $client->user_id}}" 
+            data-email="{{ $client->email}}"
+            data-role="{{ $client->roleInfo->role }}" 
+            data-created="{{ $client->created_at }}" 
+            data-updated="{{ $client->updated_at }}" 
+            data-createdby="{{ $client->createdByInfo->name }}" 
+            data-updatedby="{{ $client->updatedByInfo->name ?? "" }}" 
+            data-menu="{{ json_encode($client->menu) }}" 
+            data-subMenu="{{ json_encode($client->subMenu) }}"
+            data-menuNames="{{ $client->menuNames }}"
+            data-subMenuNames="{{ $client->subMenuNames }}"
+            data-options="{{ json_encode($client->option) }}" 
+            data-optionNames="{{ $client->optionNames }}"
+            data-roleID = "{{ $client->role_id }}"
+            data-mobileNo = "{{ $client->mobile_no }}"
           >
             
             <td>
@@ -204,20 +205,20 @@
                 <td style="text-align: center;">
                     {{ ($userList->currentPage() - 1) * $userList->perPage() + $index + 1 }} <!-- Pagination S.NO -->
                 </td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $user->name }}</td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $user->user_id }}</td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $user->email }}</td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $user->roleInfo->role }}</td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $user->menuNames }}</td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $user->subMenuNames }}</td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $user->optionNames }}</td>
+                <td style="min-width: 150px; max-width: 100%;">{{ $client->name }}</td>
+                <td style="min-width: 150px; max-width: 100%;">{{ $client->user_id }}</td>
+                <td style="min-width: 150px; max-width: 100%;">{{ $client->email }}</td>
+                <td style="min-width: 150px; max-width: 100%;">{{ $client->roleInfo->role }}</td>
+                <td style="min-width: 150px; max-width: 100%;">{{ $client->menuNames }}</td>
+                <td style="min-width: 150px; max-width: 100%;">{{ $client->subMenuNames }}</td>
+                <td style="min-width: 150px; max-width: 100%;">{{ $client->optionNames }}</td>
                 <td style=" min-width: 150px; max-width: 100%;">
-                    <span class="badge" style="background-color: {{ $user->statusInfo->color }};">{{ $user->statusInfo->name }}</span>
+                    <span class="badge" style="background-color: {{ $client->statusInfo->color }};">{{ $client->statusInfo->name }}</span>
                 </td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $user->createdByInfo->name }}</td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $user->updatedByInfo->name ?? '' }}</td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $user->created_at }}</td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $user->updated_at }}</td>
+                <td style="min-width: 150px; max-width: 100%;">{{ $client->createdByInfo->name }}</td>
+                <td style="min-width: 150px; max-width: 100%;">{{ $client->updatedByInfo->name ?? '' }}</td>
+                <td style="min-width: 150px; max-width: 100%;">{{ $client->created_at }}</td>
+                <td style="min-width: 150px; max-width: 100%;">{{ $client->updated_at }}</td>
             </tr>
             @endforeach
         </tbody>
