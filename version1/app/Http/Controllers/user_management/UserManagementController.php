@@ -213,7 +213,10 @@ class UserManagementController extends Controller
             'account_number' => 'nullable|string',
             'ifsc_code' => 'nullable|string',
             'bank_address' => 'nullable|string',
-            'branch' => 'nullable|string'
+            'branch' => 'nullable|string',
+            'company' => 'nullable|string',
+            'contact_no' => 'nullable|string',
+            'contact_person' => 'nullable|string'
         ]);
 
         $user = Auth::user();
@@ -239,7 +242,10 @@ class UserManagementController extends Controller
                 'created_by'=> $user->id,
                 'type' => $roleData->type,
                 'email' => $request->email,
-                'mobile_no' => $request->mobile_no
+                'mobile_no' => $request->mobile_no,
+                'company' => $request->company,
+                'contact_no'=> $request->contact_no,
+                'contact_person'=> $request->contact_person
             ]);
     
             if (!empty($request->bank_name) && 
