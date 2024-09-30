@@ -209,6 +209,7 @@
                 <td style="min-width: 150px; max-width: 100%;">{{ $client->name }}</td>
                 <td style="min-width: 150px; max-width: 100%;">{{ $client->user_id }}</td>
                 <td style="min-width: 150px; max-width: 100%;">{{ $client->email }}</td>
+                <td style="min-width: 150px; max-width: 100%;">{{ $client->mobile_no }}</td>
                 <td style="min-width: 150px; max-width: 100%;">{{ $client->roleInfo->role }}</td>
                 <td style="min-width: 150px; max-width: 100%;">{{ $client->menuNames }}</td>
                 <td style="min-width: 150px; max-width: 100%;">{{ $client->subMenuNames }}</td>
