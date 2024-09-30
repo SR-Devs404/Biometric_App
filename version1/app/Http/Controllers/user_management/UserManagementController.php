@@ -200,13 +200,13 @@ class UserManagementController extends Controller
         return view('content.user-management.client-creation', compact('roles'));
     }
     public function clientCreation(Request $request){
-        dd($request);
+        //dd($request);
         $request->validate([
             'first_name' => 'required|string',
             'last_name' => 'required|string',
             'client_id' => 'required|string|unique:users,user_id',
             'email' => 'required|string|unique:users,email',
-            'mobile_no' => 'required|string|unique:users,mobile_no',
+            'mobile' => 'required|string|unique:users,mobile_no',
             'role' => 'required',
             // Optionally validate bank details fields if provided
             'bank_name' => 'nullable|string',

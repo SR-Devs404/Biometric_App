@@ -225,7 +225,7 @@ $(document).ready(function () {
         } else {
           showAlert(response.message, 'alert-danger', 'mdi mdi-alert-outline');
           setTimeout(() => {
-          // location.reload();
+          location.reload();
           }, 3000);
         }
       },
@@ -234,7 +234,7 @@ $(document).ready(function () {
         const message = xhr.responseJSON?.message || 'An unexpected error occurred.';
         showAlert(message, 'alert-danger', 'mdi mdi-alert-outline');
         setTimeout(() => {
-        // location.reload();
+        location.reload();
         }, 3000);
             }
         });
