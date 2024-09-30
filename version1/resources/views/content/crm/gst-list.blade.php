@@ -457,10 +457,10 @@ $('#detailModal').on('hidden.bs.modal', function() {
 
             document.getElementById('hidden-gst_name').value = gstName;
             document.getElementById('hidden-gst-id').value = id;
-            document.getElementById('hidden-sgst').innerText = sgst;
-            document.getElementById('hidden-cgst').innerText = cgst;
-            document.getElementById('hidden-igst').innerText = igst;
-            document.getElementById('hidden-description').innerText = description;
+            document.getElementById('hidden-sgst').value = sgst;
+            document.getElementById('hidden-cgst').value = cgst;
+            document.getElementById('hidden-igst').value = igst;
+            document.getElementById('hidden-description').value = description;
             
 
 
