@@ -13,10 +13,10 @@
               <span class="ri-user-line ri-20px d-sm-none"></span><span class="d-none d-sm-block">Personal Info</span></button>
           </li>
           <li class="nav-item" role="presentation">
-            <button class="nav-link waves-effect" data-bs-toggle="tab" data-bs-target="#form-tabs-account" role="tab" aria-selected="false" tabindex="-1"><span class="ri-account-pin-circle-line ri-20px d-sm-none"></span><span class="d-none d-sm-block">Account Details</span></button>
+            <button class="nav-link waves-effect" data-bs-toggle="tab" data-bs-target="#form-tabs-account" role="tab" aria-selected="false" tabindex="-1"><span class="ri-account-pin-circle-line ri-20px d-sm-none"></span><span class="d-none d-sm-block">Bank Details</span></button>
           </li>
           <li class="nav-item" role="presentation">
-            <button class="nav-link waves-effect" data-bs-toggle="tab" data-bs-target="#form-tabs-social" role="tab" aria-selected="false" tabindex="-1"><span class="ri-facebook-fill ri-20px d-sm-none"></span><span class="d-none d-sm-block">Social Links</span></button>
+            <button class="nav-link waves-effect" data-bs-toggle="tab" data-bs-target="#form-tabs-social" role="tab" aria-selected="false" tabindex="-1"><span class="ri-facebook-fill ri-20px d-sm-none"></span><span class="d-none d-sm-block">Contact Info</span></button>
           </li>
           <span class="tab-slider" style="left: 0px; width: 142.062px; bottom: 0px;"></span>
         </ul>
@@ -93,30 +93,28 @@
             <div class="row g-4">
               <div class="col-md-6">
                 <div class="row">
-                  <label class="col-sm-3 col-form-label text-sm-end" for="formtabs-username">Username</label>
+                  <label class="col-sm-3 col-form-label text-sm-end" for="bank_name">Bank Name</label>
                   <div class="col-sm-9">
-                    <input type="text" id="formtabs-username" name="username" class="form-control" placeholder="john.doe">
+                    <input type="text" id="bank_name" name="bank_name" class="form-control" placeholder="john.doe">
                   </div>
                 </div>
               </div>
               <div class="col-md-6">
                 <div class="row">
-                  <label class="col-sm-3 col-form-label text-sm-end" for="formtabs-email">Email</label>
+                  <label class="col-sm-3 col-form-label text-sm-end" for="ac_no">Account No</label>
                   <div class="col-sm-9">
                     <div class="input-group input-group-merge">
-                      <input type="text" id="formtabs-email" name="account_email" class="form-control" placeholder="john.doe" aria-label="john.doe" aria-describedby="formtabs-email2">
-                      <span class="input-group-text" id="formtabs-email2">@example.com</span>
+                      <input type="text" id="ac_no" name="ac_no" class="form-control" placeholder="123456">
                     </div>
                   </div>
                 </div>
               </div>
               <div class="col-md-6">
                 <div class="row form-password-toggle">
-                  <label class="col-sm-3 col-form-label text-sm-end" for="formtabs-password">Password</label>
+                  <label class="col-sm-3 col-form-label text-sm-end" for="ifsc">IFSC Code</label>
                   <div class="col-sm-9">
                     <div class="input-group input-group-merge">
-                      <input type="password" id="formtabs-password" name="password" class="form-control" placeholder="············" aria-describedby="formtabs-password2">
-                      <span class="input-group-text cursor-pointer" id="formtabs-password2"><i class="ri-eye-off-line ri-20px"></i></span>
+                      <input type="text" id="ifsc" name="ifsc" class="form-control" placeholder="0654321">
                     </div>
                   </div>
                 </div>
