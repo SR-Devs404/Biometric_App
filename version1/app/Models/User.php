@@ -84,6 +84,6 @@ public function updatedByInfo()
 
 public function bankInfo()
 {
-        return $this->belongsTo(BankDetails::class, 'user_id', 'id');
+        return $this->hasMany(BankDetails::class, 'user_id', 'id');
 }
 }
