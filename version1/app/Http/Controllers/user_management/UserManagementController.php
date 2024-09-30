@@ -14,6 +14,7 @@ use App\Models\TechnologyRole;
 use App\Models\Tenant;
 use App\Models\Options;
 use App\Models\Groupname;
+use App\Models\BankDetails;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
@@ -199,6 +200,12 @@ class UserManagementController extends Controller
             'email' => 'required|string|unique:users,email',
             'mobile_no' => 'required|string|unique:users,mobile_no',
             'role' => 'required',
+            // Optionally validate bank details fields if provided
+            'bank_name' => 'nullable|string',
+            'account_number' => 'nullable|string',
+            'ifsc_code' => 'nullable|string',
+            'bank_address' => 'nullable|string',
+            'branch' => 'nullable|string'
         ]);
 
         $user = Auth::user();
@@ -225,10 +232,26 @@ class UserManagementController extends Controller
                 'mobile_no' => $request->mobile_no
             ]);
     
-            
+            if (!empty($request->bank_name) && 
+            !empty($request->ac_no) && 
+            !empty($request->ifsc)) {
+    
+            // Create bank details if all fields are filled
+            $bankDetails = BankDetails::create([
+                'user_id' => $client->id, // Assuming you link bank details to the client
+                'name' => $request->bank_name,
+                'ac_no' => $request->ac_no,
+                'ifsc' => $request->ifsc,
+                'address' => $request->bank_address,
+                'branch' => $request->branch,
+                'status' => 1,
+                'created_by' => $user->id
+
+            ]);
+        }      
             DB::commit();
     
-            return response()->json(['success' => true, 'message' => 'Employee created successfully!'], 200);
+            return response()->json(['success' => true, 'message' => 'Client created successfully!'], 200);
     
         } catch (\Exception $e) {
             // Rollback the transaction on error uiuoirewruwoerwe

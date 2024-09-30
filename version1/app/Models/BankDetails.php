@@ -17,7 +17,6 @@ class BankDetails extends Model
         'ifsc',
         'user_id',
         'address',
-        'sub_menu',
         'is_active',
         'created_by',
         'updated_by',

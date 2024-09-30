@@ -447,8 +447,8 @@
             </div>
 
             <div class="mb-4">
-              <label for="address" class="form-label">Address</label>
-              <textarea id="address" name="address" class="form-control" rows="3" placeholder="Enter Bank Address"></textarea>
+              <label for="bank_address" class="form-label">Bank Address</label>
+              <textarea id="bank_address" name="bank_address" class="form-control" rows="3" placeholder="Enter Bank Address"></textarea>
             </div>
             <!-- Button to toggle back to Client Details -->
             <button type="button" id="toggle-client-details" class="btn btn-secondary w-100">Back to Client Details</button>
