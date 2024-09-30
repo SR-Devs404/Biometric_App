@@ -281,5 +281,9 @@ class UserManagementController extends Controller
     
 
     }
+
+    public function addBank(Request $request){
+
+    }
     
 }
