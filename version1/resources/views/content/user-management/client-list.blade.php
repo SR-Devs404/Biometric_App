@@ -643,7 +643,7 @@ $(document).ready(function () {
         const formData = $(this).serialize();
 
         $.ajax({
-            url: "{{ route('user-create') }}",
+            url: "{{ route('client-create') }}",
             type: 'POST',
             data: formData,
             success: function (response) {
