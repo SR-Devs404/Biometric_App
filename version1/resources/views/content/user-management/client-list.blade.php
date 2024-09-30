@@ -483,6 +483,58 @@
   </div>
 </div>
 
+<div class="modal fade" id="bankModal" tabindex="-1" aria-labelledby="tenantRegistrationModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="tenantRegistrationModalLabel">User Creations</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <form id="bank-form">
+          @csrf
+
+          <!-- Client Details Section -->
+          <div id="client-details-section">
+            <h6>Client Details</h6>
+            <input type="hidden" class="form-control" id="hidden-id" name="id" value="">
+            <div class="input-group input-group-merge mb-4">
+              <span class="input-group-text"><i class="mdi mdi-bank"></i></span>
+              <input type="text" class="form-control" id="bank_name" name="bank_name" placeholder="Bank Name" aria-label="Bank Name" />
+            </div>
+
+            <div class="input-group input-group-merge mb-4">
+              <span class="input-group-text"><i class="mdi mdi-bank"></i></span>
+              <input type="text" class="form-control" id="ac_no" name="ac_no" placeholder="Account Number" aria-label="Account Number" />
+            </div>
+
+            <div class="input-group input-group-merge mb-4">
+              <span class="input-group-text"><i class="mdi mdi-bank-transfer"></i></span>
+              <input type="text" class="form-control" id="ifsc" name="ifsc" placeholder="IFSC Code" aria-label="IFSC Code" />
+            </div>
+
+            <div class="input-group input-group-merge mb-4">
+              <span class="input-group-text"><i class="mdi mdi-bank-transfer"></i></span>
+              <input type="text" class="form-control" id="branch" name="branch" placeholder="Branch" aria-label="Branch" />
+            </div>
+
+            <div class="mb-4">
+              <label for="bank_address" class="form-label">Bank Address</label>
+              <textarea id="bank_address" name="bank_address" class="form-control" rows="3" placeholder="Enter Bank Address"></textarea>
+            </div>     
+          </div>
+        </form>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+        <button type="submit" class="btn btn-primary" form="bank-form">Submit</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+
 <!-- Alert container -->
 <div id="alertContainer" class="alert alert-fixed" style="display:none;">
   <div class="d-flex align-items-center">
@@ -782,6 +834,27 @@ $(document).ready(function () {
       $('#alertContainer').fadeOut();
     }, 3000);
   }
+});
+
+</script>
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+    document.querySelectorAll('.add-bank-icon').forEach(item => {
+        item.addEventListener('click', function () {
+            let row = this.closest('tr');
+
+            let id = row.getAttribute('data-id');
+           
+
+            document.getElementById('hidden-id').value = id;
+            
+            // Show the modal
+            var modal = new bootstrap.Modal(document.getElementById('bankModal'), {});
+            modal.show();
+        });
+    });
+
+
 });
 
 </script>
