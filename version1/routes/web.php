@@ -90,7 +90,7 @@ Route::get('/manage-client', [UserManagementController::class, 'clientList'])->n
 Route::get('/client-add', [UserManagementController::class, 'clientAdd'])->name('client-add');
 Route::post('/client-creation', [UserManagementController::class, 'clientCreation'])->name('client-create');
 Route::post('/client-updation', [UserManagementController::class, 'clientUpdation'])->name('client-update');
-Route::get('/bank-add', [UserManagementController::class, 'bankAdd'])->name('bank-add');
+Route::post('/bank-add', [UserManagementController::class, 'addBank'])->name('bank-add');
 
 });
 // layout
