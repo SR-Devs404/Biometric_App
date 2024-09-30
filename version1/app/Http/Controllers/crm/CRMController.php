@@ -14,6 +14,7 @@ use App\Models\TechnologyRole;
 use App\Models\Tenant;
 use App\Models\Options;
 use App\Models\Groupname;
+use App\Models\Gstpage;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
@@ -644,6 +645,112 @@ public function techUpdate(Request $request)
                         'updated_at' => $group->updated_at,
                         'id' => $group->id,
                         'type'=> $group->type,
+                    ]
+                ];
+            
+                return response()->json($responseData, 200);        
+            } else {
+                return response()->json(['success' => false, 'message' => 'Status not found!'], 404);
+            }
+    
+        } catch (\Exception $e) {
+            // Rollback the transaction on error
+            if (DB::transactionLevel() > 0) {
+                DB::rollBack();
+            }
+    
+            return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 400);
+        }     
+
+    }
+
+     // GST  Module
+     public function gstList(){
+
+        $gstList = Gstpage::with('statusInfo')->with('userInfo:id,name')->paginate(10);
+
+        return view('content.crm.gst-list', compact('gstList'));
+
+    }
+    public function gstCreation(Request $request){
+       
+        $request->validate([
+            'gst_name' => 'required|string|unique:gstpages,name',
+            
+           
+        ]);
+      $created_by = Auth::user()->id;
+        try {
+            // Start the transaction
+            DB::beginTransaction();
+    
+            // Create new tenant entry in the tenants table
+            $gstData = Gstpage::create([
+                'name' => $request->gst_name,
+                'created_by' => $created_by,
+                'status' =>1,
+                'sgst' => $request->sgst,
+                'cgst' => $request->cgst,
+                'igst' => $request->igst,
+            ]);
+    
+            
+            DB::commit();
+    
+            return response()->json(['success' => true, 'message' => 'GST Info created successfully!'], 200);
+    
+        } catch (\Exception $e) {
+            // Rollback the transaction on error
+            if (DB::transactionLevel() > 0) {
+                DB::rollBack();
+            }
+    
+            return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 400);
+        }
+    
+
+    }
+    public function gstUpdation(Request $request){
+        dd($request);
+
+        try {
+            DB::beginTransaction();
+    
+            $id = $request->id;
+           
+            $gst = Gstpage::find($id);
+            $updated_by = Auth::user()->id;
+    
+            if ($gst) {
+                $gst->name = $request->gst_name ?: $gst->name;
+                $gst->sgst = $request->sgst ?: $gst->sgst;
+                $gst->cgst = $request->cgst ?: $gst->cgst;
+                $gst->igst = $request->igst ?: $gst->igst;
+                $gst->description = $request->description ?: $gst->description;
+                $gst->updatedby =$updated_by;
+                $gst->save();
+    
+                DB::commit();
+        
+               
+                $createdBy = User::find($gst->created_by);
+                $updatedBy = User::find($gst->updated_by);
+                $responseData = [
+                    'success' => true,
+                    'message' => 'GST updated successfully!',
+                    'data' => [
+                        'gstName' => $gst->name,
+                        'sgst' => $gst->sgst,
+                        'cgst' => $gst->cgst,
+                        'igst' => $gst->igst,
+                        'description' => $gst->description,
+
+                        'createdBy' => $createdBy->name,
+                        'updatedBy' => $updatedBy->name,
+                        'created_at' => $gst->created_at,
+                        'updated_at' => $gst->updated_at,
+                        'id' => $gst->id,
+                        
                     ]
                 ];
             

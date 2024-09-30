@@ -76,6 +76,9 @@ Route::post('/staus-creation', [CRMController::class, 'statusCreate'])->name('st
 Route::get('/group-list', [CRMController::class, 'groupList'])->name('group-list');
 Route::post('/group-creation', [CRMController::class, 'groupCreation'])->name('group-create');
 Route::post('/group-updation', [CRMController::class, 'groupUpdation'])->name('group-update');
+Route::get('/gst-list', [CRMController::class, 'gstList'])->name('gst-list');
+Route::post('/gst-creation', [CRMController::class, 'gstCreation'])->name('gst-create');
+Route::post('/gst-updation', [CRMController::class, 'gstUpdation'])->name('gst-update');
 
 //userManagement
 Route::get('/manage-employee', [UserManagementController::class, 'userList'])->name('user-list');
