@@ -563,11 +563,7 @@ $(document).ready(function () {
                   document.getElementById('hidden-sgst').value = response.data.sgst;
                   document.getElementById('hidden-igst').value = response.data.igst;
                   document.getElementById('hidden-description').value = response.data.description;
-                  ocument.getElementById('hidden-createdby').innerText = response.data.created_by;
-                  document.getElementById('hidden-created').innerText = response.data.created_at;
-                  document.getElementById('hidden-updatedby').innerText = response.data.updated_by;
-                  document.getElementById('hidden-updated').innerText = response.data.created_at;
-            
+                  
           setTimeout(() => {
             var modal = new bootstrap.Modal(document.getElementById('detailModal'), {});
             modal.show();
