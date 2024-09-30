@@ -193,6 +193,52 @@ class UserManagementController extends Controller
     }
 
     public function clientCreation(Request $request){
+        $request->validate([
+            'name' => 'required|string|unique:users,name',
+            'client_id' => 'required|string|unique:users,user_id',
+            'email' => 'required|string|unique:users,email',
+            'mobile_no' => 'required|string|unique:users,mobile_no',
+            'role' => 'required',
+        ]);
+
+        $user = Auth::user();
+        $role = $request->role;
+
+        $roleData = Role::find($role);
+
+        try {
+            // Start the transaction
+            DB::beginTransaction();
+    
+            $client = User::create([
+                'name' => $request->name,
+                'user_id' => $request->client_id,
+                'menu'=> $roleData->menu,
+                'sub_menu'=> $roleData->sub_menu,
+                'option'=> $roleData->option,
+                'status'=> 1,
+                'password' =>Hash::make($request->emp_id),
+                'role_id' => $role,
+                'created_by'=> $user->id,
+                'type' => $roleData->type,
+                'email' => $request->email,
+                'mobile_no' => $request->mobile_no
+            ]);
+    
+            
+            DB::commit();
+    
+            return response()->json(['success' => true, 'message' => 'Employee created successfully!'], 200);
+    
+        } catch (\Exception $e) {
+            // Rollback the transaction on error uiuoirewruwoerwe
+            if (DB::transactionLevel() > 0) {
+                DB::rollBack();
+            }
+    
+            return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 400);
+        }
+    
 
     }
 }
