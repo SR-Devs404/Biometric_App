@@ -203,7 +203,7 @@
                     </div>
                 </td> 
                 <td style="text-align: center;">
-                    {{ ($userList->currentPage() - 1) * $userList->perPage() + $index + 1 }} <!-- Pagination S.NO -->
+                    {{ ($clientList->currentPage() - 1) * $clientList->perPage() + $index + 1 }} <!-- Pagination S.NO -->
                 </td>
                 <td style="min-width: 150px; max-width: 100%;">{{ $client->name }}</td>
                 <td style="min-width: 150px; max-width: 100%;">{{ $client->user_id }}</td>
@@ -345,27 +345,27 @@
 <!-- Pagination -->
 <div class="card-footer d-flex justify-content-between align-items-center p-3 bg-light border-top">
     <div>
-        Showing <strong>{{ $userList->firstItem() }}</strong> to <strong>{{ $userList->lastItem() }}</strong> of <strong>{{ $userList->total() }}</strong> entries
+        Showing <strong>{{ $clientList->firstItem() }}</strong> to <strong>{{ $clientList->lastItem() }}</strong> of <strong>{{ $clientList->total() }}</strong> entries
     </div>
     <nav aria-label="Page navigation">
         <ul class="pagination mb-0">
             <!-- Previous Page Link -->
-            <li class="page-item {{ $userList->onFirstPage() ? 'disabled' : '' }}">
-                <a class="page-link" href="{{ $userList->previousPageUrl() }}" aria-label="Previous">
+            <li class="page-item {{ $clientList->onFirstPage() ? 'disabled' : '' }}">
+                <a class="page-link" href="{{ $clientList->previousPageUrl() }}" aria-label="Previous">
                     <span aria-hidden="true">&laquo;</span>
                 </a>
             </li>
 
             <!-- Pagination Links -->
-            @foreach ($userList->getUrlRange(1, $userList->lastPage()) as $page => $url)
-                <li class="page-item {{ $page == $userList->currentPage() ? 'active' : '' }}">
+            @foreach ($clientList->getUrlRange(1, $clientList->lastPage()) as $page => $url)
+                <li class="page-item {{ $page == $clientList->currentPage() ? 'active' : '' }}">
                     <a class="page-link" href="{{ $url }}">{{ $page }}</a>
                 </li>
             @endforeach
 
             <!-- Next Page Link -->
-            <li class="page-item {{ $userList->hasMorePages() ? '' : 'disabled' }}">
-                <a class="page-link" href="{{ $userList->nextPageUrl() }}" aria-label="Next">
+            <li class="page-item {{ $clientList->hasMorePages() ? '' : 'disabled' }}">
+                <a class="page-link" href="{{ $clientList->nextPageUrl() }}" aria-label="Next">
                     <span aria-hidden="true">&raquo;</span>
                 </a>
             </li>
@@ -385,36 +385,68 @@
       <div class="modal-body">
         <form id="tenant-form">
           @csrf
-          <!-- Form fields here -->
-          <div class="input-group input-group-merge mb-4">
-            <span id="input-group-text" class="input-group-text"><i class="mdi mdi-account-group"></i></span>
-            <input type="text" class="form-control" id="name" name="name" placeholder="Client Name" aria-label="Client Name" required />
-          </div>
 
-          <div class="input-group input-group-merge mb-4">
-            <span id="input-group-text" class="input-group-text"><i class="mdi mdi-account-group"></i></span>
-            <input type="text" class="form-control" id="client_id" name="client_id" placeholder="Client ID" aria-label="Client ID" required />
-          </div>
-          <div class="input-group input-group-merge mb-4">
-            <span id="input-group-text" class="input-group-text"><i class="mdi mdi-account-group"></i></span>
-            <input type="email" class="form-control" id="email" name="email" placeholder="example@gmail.com" aria-label="example@gmail.com" required />
-          </div>
-          <div class="input-group input-group-merge mb-4">
-            <span id="input-group-text" class="input-group-text"><i class="mdi mdi-account-group"></i></span>
-            <input type="text" class="form-control" id="mobile_no" name="mobile_no" placeholder="Moblie Number" aria-label="Mobile Number" required />
-          </div>
-          <!-- Other fields -->
-          <div class="mb-4">
-            <label for="role" class="form-label">Select Roles</label>
-            <select id="role" name="role" class="form-select text-capitalize w-100">
+          <!-- Client Details Section -->
+          <div id="client-details-section">
+            <h6>Client Details</h6>
+            <div class="input-group input-group-merge mb-4">
+              <span class="input-group-text"><i class="mdi mdi-account-group"></i></span>
+              <input type="text" class="form-control" id="name" name="name" placeholder="Client Name" aria-label="Client Name" required />
+            </div>
+
+            <div class="input-group input-group-merge mb-4">
+              <span class="input-group-text"><i class="mdi mdi-account-group"></i></span>
+              <input type="text" class="form-control" id="client_id" name="client_id" placeholder="Client ID" aria-label="Client ID" required />
+            </div>
+
+            <div class="input-group input-group-merge mb-4">
+              <span class="input-group-text"><i class="mdi mdi-email"></i></span>
+              <input type="email" class="form-control" id="email" name="email" placeholder="example@gmail.com" aria-label="example@gmail.com" required />
+            </div>
+
+            <div class="input-group input-group-merge mb-4">
+              <span class="input-group-text"><i class="mdi mdi-phone"></i></span>
+              <input type="text" class="form-control" id="mobile_no" name="mobile_no" placeholder="Mobile Number" aria-label="Mobile Number" required />
+            </div>
+
+            <div class="mb-4">
+              <label for="role" class="form-label">Select Roles</label>
+              <select id="role" name="role" class="form-select text-capitalize w-100">
                 <option value="" disabled selected>Select Role</option>
                 @foreach($roles as $role)
-                    <option value="{{ $role->id }}">{{ $role->role }}</option>
+                  <option value="{{ $role->id }}">{{ $role->role }}</option>
                 @endforeach
-            </select>
-        </div>
+              </select>
+            </div>
+            
+            <!-- Button to toggle Bank Details -->
+            <button type="button" id="toggle-bank-details" class="btn btn-info w-100">Add Bank Details</button>
+          </div>
+
+          <!-- Bank Details Section (Initially hidden) -->
+          <div id="bank-details-section" style="display:none;">
+            <h6>Bank Details</h6>
+            <div class="input-group input-group-merge mb-4">
+              <span class="input-group-text"><i class="mdi mdi-bank"></i></span>
+              <input type="text" class="form-control" id="bank_name" name="bank_name" placeholder="Bank Name" aria-label="Bank Name" />
+            </div>
+
+            <div class="input-group input-group-merge mb-4">
+              <span class="input-group-text"><i class="mdi mdi-bank"></i></span>
+              <input type="text" class="form-control" id="account_number" name="account_number" placeholder="Account Number" aria-label="Account Number" />
+            </div>
+
+            <div class="input-group input-group-merge mb-4">
+              <span class="input-group-text"><i class="mdi mdi-bank-transfer"></i></span>
+              <input type="text" class="form-control" id="ifsc_code" name="ifsc_code" placeholder="IFSC Code" aria-label="IFSC Code" />
+            </div>
+
+            <!-- Button to toggle back to Client Details -->
+            <button type="button" id="toggle-client-details" class="btn btn-secondary w-100">Back to Client Details</button>
+          </div>
         </form>
       </div>
+
       <div class="modal-footer">
         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
         <button type="submit" class="btn btn-primary" form="tenant-form">Submit</button>
@@ -458,6 +490,17 @@
   $('#editModal').draggable({
   handle: '.modal-header'
 });
+</script>
+<script>
+  document.getElementById('toggle-bank-details').addEventListener('click', function() {
+    document.getElementById('client-details-section').style.display = 'none';
+    document.getElementById('bank-details-section').style.display = 'block';
+  });
+
+  document.getElementById('toggle-client-details').addEventListener('click', function() {
+    document.getElementById('bank-details-section').style.display = 'none';
+    document.getElementById('client-details-section').style.display = 'block';
+  });
 </script>
 <script>
 $(document).ready(function () {

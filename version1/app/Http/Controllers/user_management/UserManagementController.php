@@ -188,7 +188,7 @@ class UserManagementController extends Controller
 
         $roles = Role::where('type',1)->get();
 
-        return view('content.user-management.user-list', compact('clientList','options','roles','menus','subMenus'));
+        return view('content.user-management.client-list', compact('clientList','options','roles','menus','subMenus'));
 
     }
 }
