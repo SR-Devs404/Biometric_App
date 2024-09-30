@@ -457,10 +457,10 @@ $('#detailModal').on('hidden.bs.modal', function() {
 
             document.getElementById('hidden-gst_name').value = gstName;
             document.getElementById('hidden-gst-id').value = id;
-            document.getElementById('hidden-sgst').innerText = sgst;
-            document.getElementById('hidden-cgst').innerText = cgst;
-            document.getElementById('hidden-igst').innerText = igst;
-            document.getElementById('hidden-description').innerText = description;
+            document.getElementById('hidden-sgst').value = sgst;
+            document.getElementById('hidden-cgst').value = cgst;
+            document.getElementById('hidden-igst').value = igst;
+            document.getElementById('hidden-description').value = description;
             
 
 
@@ -563,11 +563,7 @@ $(document).ready(function () {
                   document.getElementById('hidden-sgst').value = response.data.sgst;
                   document.getElementById('hidden-igst').value = response.data.igst;
                   document.getElementById('hidden-description').value = response.data.description;
-                  ocument.getElementById('hidden-createdby').innerText = response.data.created_by;
-                  document.getElementById('hidden-created').innerText = response.data.created_at;
-                  document.getElementById('hidden-updatedby').innerText = response.data.updated_by;
-                  document.getElementById('hidden-updated').innerText = response.data.created_at;
-            
+                  
           setTimeout(() => {
             var modal = new bootstrap.Modal(document.getElementById('detailModal'), {});
             modal.show();
