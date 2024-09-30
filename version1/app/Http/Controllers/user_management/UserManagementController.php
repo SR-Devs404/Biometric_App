@@ -191,4 +191,8 @@ class UserManagementController extends Controller
         return view('content.user-management.client-list', compact('clientList','options','roles','menus','subMenus'));
 
     }
+
+    public function clientCreation(Request $request){
+
+    }
 }
