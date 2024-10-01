@@ -684,6 +684,9 @@
   $('#editModal').draggable({
   handle: '.modal-header'
 });
+$('#editModal2').draggable({
+  handle: '.modal-header'
+});
 </script>
 <script>
   document.getElementById('toggle-bank-details').addEventListener('click', function() {
@@ -1095,6 +1098,86 @@ $(document).ready(function () {
 
 </script>
 
+<script>
+$(document).ready(function () {
+    let $detailModal = $('#detailModal2');
+    let $editModal = $('#editModal2');
+    // Event listener for edit icons
+    $('.edit-icon').on('click', function (e) {
+        e.preventDefault();
 
+        let $editIcon = $(this);
+        let field = $editIcon.siblings('.modal-value').attr('id');
+        let label = $editIcon.siblings('.modal-label').text();
+        let currentValue = $editIcon.siblings('.modal-value').text();
+
+        // Hide all input fields first
+        $('#edit-name').hide();
+        $('#edit-role').hide();
+        $('#edit-email').hide();
+        $('#edit-emp_id').hide();
+        $('#edit-mobile').hide();
+
+        document.getElementById('bank-id').value = $('#hidden-bank-id').val();
+        document.getElementById('bank-name').value = $('#hidden-bank-name').val();
+        document.getElementById('ac-no').value = $('#hidden-ac-no').val();
+        document.getElementById('branch').value = $('#hidden-branch').val();
+        document.getElementById('address').value = $('#hidden-address').val();
+
+        if (field === 'modal-bank-name') {
+            $('#bank-name').show();
+        } 
+        else if (field === 'modal-ac-no') {
+            $('#ac-no').show();
+        }
+        else if (field === 'modal-ifsc-code') {
+            $('#ifsc-code').show();
+        }
+        else if (field === 'modal-branch') {
+            $('#branch').show();
+        }
+        else if (field === 'modal-address') {
+            $('#address').show();
+        }
+       
+        $('#editModalTitle').text(`Edit ${label}`);
+        $editModal.modal('show');
+
+        // Center the secondary modal within the viewport
+        let $detailModalDialog = $detailModal.find('.modal-dialog');
+        let detailModalOffset = $detailModalDialog.offset();
+        let detailModalWidth = $detailModalDialog.outerWidth();
+        let detailModalHeight = $detailModalDialog.outerHeight();
+        let editModalWidth = $editModal.outerWidth();
+        let editModalHeight = $editModal.outerHeight();
+
+        let top = detailModalOffset.top + (detailModalHeight - editModalHeight);
+        let left = detailModalOffset.left + (detailModalWidth - editModalWidth) / 10;
+
+        $editModal.css({
+            top: "10%",
+            left: left,
+            position: 'absolute',
+            transform: 'none',
+            overflow: 'hidden',
+        });
+
+    });
+
+    // Ensure the main modal remains open when the secondary modal is closed
+    $editModal.on('hidden.bs.modal', function () {
+        // $detailModal.modal('show');
+    });
+});
+
+$('#editModal2').on('show.bs.modal', function() {
+    $('body').addClass('modal-open');
+});
+
+$('#detailModal2').on('hidden.bs.modal', function() {
+    $('#editModal2').modal('hide'); // Hide edit modal if it's open
+});
+
+</script>
 @endsection
 
