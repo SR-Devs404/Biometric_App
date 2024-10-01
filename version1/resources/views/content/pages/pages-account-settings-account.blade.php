@@ -66,7 +66,6 @@
                   <input type="text" id="phoneNumber" name="phoneNumber" class="form-control" placeholder="202 555 0111" />
                   <label for="phoneNumber">Phone Number</label>
                 </div>
-                <span class="input-group-text">US (+1)</span>
               </div>
             </div>
             <div class="col-md-6">
