@@ -400,6 +400,7 @@ class UserManagementController extends Controller
             $bankData = BankDetails::where('user_id',$userData->id)->first();
             if($bankData){
                 $bankData->updated_by = $user->id;
+                $bankData->save();
                 $bankData->delete();    
             }
             $userData->updated_by = $user->id;
