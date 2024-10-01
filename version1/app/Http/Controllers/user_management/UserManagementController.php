@@ -350,15 +350,14 @@ class UserManagementController extends Controller
         
                 $responseData = [
                     'success' => true,
-                    'message' => 'User updated successfully!',
+                    'message' => 'Bank Details successfully!',
                     'data' => [
                         'id' => $bankData->id,
                         'name' => $bankData->name,
-                        'emp_id' => $bankData->user_id,
-                        'email' => $bankData->email,
-                        'mobile_no' => $bankData->mobile_no,
-                        'role' => $bankData->roleInfo->role,
-                        'role_id' =>$bankData->role_id,
+                        'ac_no' => $bankData->ac_no,
+                        'ifsc' => $bankData->ifsc,
+                        'branch' => $bankData->branch,
+                        'address' => $bankData->address,
                         'created_by'=> $bankData->createdByInfo->name,
                         'update_by'=> $bankData->updatedByInfo->name,
                         'created_at' => $bankData->created_at,
@@ -368,7 +367,7 @@ class UserManagementController extends Controller
             
                 return response()->json($responseData, 200);        
             } else {
-                return response()->json(['success' => false, 'message' => 'userData not found!'], 404);
+                return response()->json(['success' => false, 'message' => 'Bank Data not found!'], 404);
             }
     
         } catch (\Exception $e) {
