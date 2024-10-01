@@ -328,6 +328,7 @@ class UserManagementController extends Controller
     }
 
     public function updateBank(Request $request){
+        
         try {
             DB::beginTransaction();
     
