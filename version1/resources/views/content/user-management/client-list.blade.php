@@ -196,6 +196,16 @@
             data-optionNames="{{ $client->optionNames }}"
             data-roleID = "{{ $client->role_id }}"
             data-mobileNo = "{{ $client->mobile_no }}"
+            data-bank-name = "{{ $client->bankInfo->name }}"
+            data-ac-no = "{{ $client->bankInfo->ac_no }}"
+            data-ifsc-code = "{{ $client->bankInfo->ifsc }}"
+            data-branch = "{{ $client->bankInfo->btanch }}"
+            data-address = "{{ $client->bankInfo->address }}"
+            data-bank-id = "{{ $client->bankInfo->id }}"
+            data-bank-created_by = "{{ $client->bankInfo->created_by }}"
+            data-bank-created_at = "{{ $client->bankInfo->created_at }}"
+            data-bank-updated_by = "{{ $client->bankInfo->update_by }}"
+            data-updated_at = "{{ $client->bankInfo->updated_at }}"
           >
             
             <td>
@@ -784,6 +794,50 @@ $('#detailModal').on('hidden.bs.modal', function() {
 });
 
 </script>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+    document.querySelectorAll('.bank-icon').forEach(item => {
+        item.addEventListener('click', function () {
+            let row = this.closest('tr');
+
+            // Get data from row attributes
+            let name = row.getAttribute('data-bank-name');
+            let email = row.getAttribute('data-ac-no');
+            let userID = row.getAttribute('data-ifsc-code');
+            let createdAt = row.getAttribute('data-branch');
+            let updatedAt = row.getAttribute('data-address');
+            let id = row.getAttribute('data-bank-id');
+
+            // Populate modal fields
+            document.getElementById('modal-bank-name').innerText = name;
+            document.getElementById('modal-ac-no').innerText = email;
+            document.getElementById('modal-ifsc-code').innerText = userID;
+            document.getElementById('modal-branch').innerText = role;
+            document.getElementById('modal-address').innerText = mobile;
+
+            document.getElementById('modal-createdby').innerText = createdBy;
+            document.getElementById('modal-updatedby').innerText = updatedBy;
+            document.getElementById('modal-created-at').innerText = createdAt;
+            document.getElementById('modal-updated-at').innerText = updatedAt;
+
+            document.getElementById('hidden-user-name').value = name;
+            document.getElementById('hidden-user-id').value = id;
+            document.getElementById('hidden-user-user_id').value = userID;
+            document.getElementById('hidden-user-email').value = email;
+            document.getElementById('hidden-user-role').value = roleID;
+
+            // Show the modal
+            var modal = new bootstrap.Modal(document.getElementById('detailModal'), {});
+            modal.show();
+        });
+    });
+
+
+});
+
+</script>
+
 
 <script>
 $(document).ready(function () {
