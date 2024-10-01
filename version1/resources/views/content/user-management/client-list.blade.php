@@ -207,7 +207,7 @@
             data-bank-created_at = "{{ $bank->created_at }}"
             data-bank-updated_by = "{{ $bank->update_by }}"
             data-updated_at = "{{ $bank->updated_at }}"
-            @endforeach 
+            @endforeach
           >
             
             <td>
@@ -368,8 +368,10 @@
             </div>
             
 <!-- Secondary Modal for Editing (Initially Hidden) -->
-<!-- Bank Modal -->
-<div class="modal fade modern-modal" id="detailModal2" tabindex="-1" aria-hidden="true">
+
+        </div>
+    </div>
+    <div class="modal fade modern-modal" id="detailModal2" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-lg modal-dialog-centered">
         <div class="modal-content">
             <div class="modal-header">
@@ -475,10 +477,17 @@
                                 <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
                                 <button type="submit" class="btn btn-primary" form="tenant-form-name">Save</button>
                             </div>
+
                         </div>
                     </div>
                 </div>
             </div>
+            
+<!-- Secondary Modal for Editing (Initially Hidden) -->
+
+        </div>
+    </div>
+</div>
 
 <!-- Pagination -->
 <div class="card-footer d-flex justify-content-between align-items-center p-3 bg-light border-top">
@@ -826,60 +835,6 @@ $('#detailModal').on('hidden.bs.modal', function() {
 </script>
 
 <script>
-    document.addEventListener('DOMContentLoaded', function () {
-    document.querySelectorAll('.bank-icon').forEach(item => {
-        item.addEventListener('click', function () {
-            let row = this.closest('tr');
-
-            // Get data from row attributes
-            // let name = row.getAttribute('data-bank-name');
-            // let ac_no = row.getAttribute('data-ac-no');
-            // let ifsc = row.getAttribute('data-ifsc-code');
-            // let branch = row.getAttribute('data-branch');
-            // let address = row.getAttribute('data-address');
-            // let id = row.getAttribute('data-bank-id');
-            // let createdBy = row.getAttribute('data-bank-created_by');
-            // let updatedBy = row.getAttribute('data-bank-updated_at');
-            // let createdAt = row.getAttribute('data-bank-created_at');
-            // let updatedAt = row.getAttribute('data-bank-updated_at');
-
-
-            // // Populate modal fields
-            // document.getElementById('modal-bank-name').innerText = name;
-            // document.getElementById('modal-ac-no').innerText = ac_no;
-            // document.getElementById('modal-ifsc-code').innerText = ifsc;
-            // document.getElementById('modal-branch').innerText = branch;
-            // document.getElementById('modal-address').innerText = address;
-
-            // document.getElementById('modal-createdby').innerText = createdBy;
-            // document.getElementById('modal-updatedby').innerText = updatedBy;
-            // document.getElementById('modal-created-at').innerText = createdAt;
-            // document.getElementById('modal-updated-at').innerText = updatedAt;
-
-            // document.getElementById('hidden-bank-name').value = name;
-            // document.getElementById('hidden-bank-id').value = id;
-            // document.getElementById('hidden-ac-no').value = ac_no;
-            // document.getElementById('hidden-ifsc-code').value = ifsc;
-            // document.getElementById('hidden-branch').value = branch;
-            // document.getElementById('hidden-address').value = address;
-
-
-            // Show the modal
-            //var modal = new bootstrap.Modal(document.getElementById('detailModal2'), {});
-            //modal.show();
-
-            $('#detailModal2').modal('hide');
-
-        });
-    });
-
-
-});
-
-</script>
-
-
-<script>
 $(document).ready(function () {
     $('#tenant-form').on('submit', function (e) {
         e.preventDefault();
@@ -1085,6 +1040,57 @@ $(document).ready(function () {
       $('#alertContainer').fadeOut();
     }, 3000);
   }
+});
+
+</script>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+    document.querySelectorAll('.bank-icon').forEach(item => {
+        item.addEventListener('click', function () {
+            let row = this.closest('tr');
+
+            // Get data from row attributes
+            let name = row.getAttribute('data-bank-name');
+            let ac_no = row.getAttribute('data-ac-no');
+            let ifsc = row.getAttribute('data-ifsc-code');
+            let branch = row.getAttribute('data-branch');
+            let address = row.getAttribute('data-address');
+            let id = row.getAttribute('data-bank-id');
+            let createdBy = row.getAttribute('data-bank-created_by');
+            let updatedBy = row.getAttribute('data-bank-updated_at');
+            let createdAt = row.getAttribute('data-bank-created_at');
+            let updatedAt = row.getAttribute('data-bank-updated_at');
+
+
+            // Populate modal fields
+            document.getElementById('modal-bank-name').innerText = name;
+            document.getElementById('modal-ac-no').innerText = ac_no;
+            document.getElementById('modal-ifsc-code').innerText = ifsc;
+            document.getElementById('modal-branch').innerText = branch;
+            document.getElementById('modal-address').innerText = address;
+
+            document.getElementById('modal-createdby').innerText = createdBy;
+            document.getElementById('modal-updatedby').innerText = updatedBy;
+            document.getElementById('modal-created-at').innerText = createdAt;
+            document.getElementById('modal-updated-at').innerText = updatedAt;
+
+            document.getElementById('hidden-bank-name').value = name;
+            document.getElementById('hidden-bank-id').value = id;
+            document.getElementById('hidden-ac-no').value = ac_no;
+            document.getElementById('hidden-ifsc-code').value = ifsc;
+            document.getElementById('hidden-branch').value = branch;
+            document.getElementById('hidden-address').value = address;
+
+
+            var modal = new bootstrap.Modal(document.getElementById('detailModal2'), {});
+            modal.show();
+
+
+        });
+    });
+
+
 });
 
 </script>
