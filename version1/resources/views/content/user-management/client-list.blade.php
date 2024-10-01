@@ -835,7 +835,7 @@ $('#detailModal').on('hidden.bs.modal', function() {
 
 
             // Show the modal
-            var modal = new bootstrap.Modal(document.getElementById('detailModal'), {});
+            var modal = new bootstrap.Modal(document.getElementById('detailModal2'), {});
             modal.show();
         });
     });
