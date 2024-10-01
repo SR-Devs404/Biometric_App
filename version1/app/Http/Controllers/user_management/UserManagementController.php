@@ -326,5 +326,59 @@ class UserManagementController extends Controller
             return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 400);
         }
     }
+
+    public function updateBank(Request $request){
+        try {
+            DB::beginTransaction();
+    
+            $id = $request->id;
+
+           $user = Auth::user();
+
+            $bankData = BankDetails::find($id);
+    
+            if ($bankData) {
+                $bankData->name = $request->name ?: $bankData->name;
+                $bankData->ac_no = $request->ac_no ?: $bankData->ac_no;
+                $bankData->ifsc = $request->ifsc ?: $bankData->ifsc;
+                $bankData->branch = $request->branch ?: $bankData->branch;
+                $bankData->address = $request->bank_address ?: $bankData->address;
+                $bankData->updated_by = $user->id;
+                $bankData->save();
+    
+                DB::commit();
+        
+                $responseData = [
+                    'success' => true,
+                    'message' => 'User updated successfully!',
+                    'data' => [
+                        'id' => $bankData->id,
+                        'name' => $bankData->name,
+                        'emp_id' => $bankData->user_id,
+                        'email' => $bankData->email,
+                        'mobile_no' => $bankData->mobile_no,
+                        'role' => $bankData->roleInfo->role,
+                        'role_id' =>$bankData->role_id,
+                        'created_by'=> $bankData->createdByInfo->name,
+                        'update_by'=> $bankData->updatedByInfo->name,
+                        'created_at' => $bankData->created_at,
+                        'updated_at' => $bankData->updated_at,
+                    ]
+                ];
+            
+                return response()->json($responseData, 200);        
+            } else {
+                return response()->json(['success' => false, 'message' => 'userData not found!'], 404);
+            }
+    
+        } catch (\Exception $e) {
+            // Rollback the transaction on error
+            if (DB::transactionLevel() > 0) {
+                DB::rollBack();
+            }
+    
+            return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 400);
+        }
+    }
     
 }
