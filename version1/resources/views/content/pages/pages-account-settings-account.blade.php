@@ -77,14 +77,12 @@
             </div>
             <div class="col-md-6">
               <div class="form-floating form-floating-outline">
-              <div class="col-sm-9">
-                            <select id="role" name="role" class="form-select text-capitalize w-100">
-                                <option value="" disabled selected>Select Role</option>
-                                @foreach($roles as $role)
-                                    <option value="{{ $role->id }}">{{ $role->role }}</option>
-                                @endforeach
-                            </select>
-                        </div>
+                  <select id="role" name="role" class="form-select text-capitalize w-100">
+                      <option value="" disabled selected>Select Role</option>
+                        @foreach($roles as $role)
+                            <option value="{{ $role->id }}">{{ $role->role }}</option>
+                        @endforeach
+                  </select>
               </div>
             </div>
           <div class="mt-4">
