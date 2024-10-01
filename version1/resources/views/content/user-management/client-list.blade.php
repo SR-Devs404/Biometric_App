@@ -356,6 +356,85 @@
             </div>
             
 <!-- Secondary Modal for Editing (Initially Hidden) -->
+<!-- Bank Modal -->
+<div class="modal fade modern-modal" id="detailModal2" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="mdi mdi-information-outline"></i>Client Details</h5>
+                <button type="button" id="close1" class="btn-close" data-bs-dismiss="modal" aria-label="Close" onclick="location.reload();"></button>
+            </div>
+            <div class="modal-body">
+                <!-- Technology Name -->
+                <div class="modal-row">
+                <input type="hidden" id="hidden-bank-id" value="">
+                <input type="hidden" id="hidden-bank-name" value="">
+                <input type="hidden" id="hidden-ac-no" value="">
+                <input type="hidden" id="hidden-ifsc-code" value="">
+                <input type="hidden" id="hidden-branch" value="">
+                <input type="hidden" id="hidden-address" value="">
+
+                    <i class="mdi mdi-laptop modal-icon"></i>
+                    <div class="modal-label">Bank Name</div>
+                    <div class="modal-value" id="modal-bank-name"></div>
+                    <i class="mdi mdi-pencil edit-icon" id="edit-bank-name" style="cursor:pointer;"></i>
+                </div>
+                <!-- Tech Roles -->
+                <div class="modal-row">
+                    <i class="mdi mdi-account-tie modal-icon"></i>
+                    <div class="modal-label">Account No</div>
+                    <div class="modal-value" id="modal-ac-no" style="padding: 5px; border-radius: 4px;"></div>
+                    <i class="mdi mdi-pencil edit-icon" id="edit-ac-no" style="cursor:pointer;"></i>
+                </div>
+
+                <div class="modal-row">
+                    <i class="mdi mdi-account-tie modal-icon"></i>
+                    <div class="modal-label">IFSC Code</div>
+                    <div class="modal-value" id="modal-ifsc-code" style="padding: 5px; border-radius: 4px;"></div>
+                    <i class="mdi mdi-pencil edit-icon" id="edit-ifsc-code" style="cursor:pointer;"></i>
+                </div>
+
+                <div class="modal-row">
+                    <i class="mdi mdi-account-tie modal-icon"></i>
+                    <div class="modal-label">Branch</div>
+                    <div class="modal-value" id="modal-branch" style="padding: 5px; border-radius: 4px;"></div>
+                    <i class="mdi mdi-pencil edit-icon" id="edit-branch" style="cursor:pointer;"></i>
+                </div>
+
+                <div class="modal-row">
+                    <i class="mdi mdi-account-tie modal-icon"></i>
+                    <div class="modal-label">Address</div>
+                    <div class="modal-value" id="modal-address" style="padding: 5px; border-radius: 4px;"></div>
+                    <i class="mdi mdi-pencil edit-icon" id="edit-address" style="cursor:pointer;"></i>
+                </div>
+
+                <div class="modal-row">
+                    <i class="mdi mdi-laptop modal-icon"></i>
+                    <div class="modal-label">Created By</div>
+                    <div class="modal-value" id="modal-createdby"></div>
+                </div>
+                <div class="modal-row">
+                    <i class="mdi mdi-laptop modal-icon"></i>
+                    <div class="modal-label">Updated By</div>
+                    <div class="modal-value" id="modal-updatedby"></div>
+                </div>
+                <!-- Created At -->
+                <div class="modal-row">
+                    <i class="mdi mdi-calendar-check modal-icon"></i>
+                    <div class="modal-label">Created At</div>
+                    <div class="modal-value" id="modal-created-at"></div>
+                </div>
+                <!-- Updated At -->
+                <div class="modal-row">
+                    <i class="mdi mdi-calendar-refresh modal-icon"></i>
+                    <div class="modal-label">Updated At</div>
+                    <div class="modal-value" id="modal-updated-at"></div>
+                </div>
+            </div>
+                        <div class="modal-footer">
+                        <button type="button" id="close1" class="btn btn-secondary" data-bs-dismiss="modal" onclick="location.reload();">Close</button>
+                        </div>
+
 
         </div>
     </div>
