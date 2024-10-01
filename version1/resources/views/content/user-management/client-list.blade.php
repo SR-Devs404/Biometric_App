@@ -423,24 +423,24 @@
                 <div class="modal-row">
                     <i class="mdi mdi-laptop modal-icon"></i>
                     <div class="modal-label">Created By</div>
-                    <div class="modal-value" id="modal-createdby"></div>
+                    <div class="modal-value" id="modal-bank-createdby"></div>
                 </div>
                 <div class="modal-row">
                     <i class="mdi mdi-laptop modal-icon"></i>
                     <div class="modal-label">Updated By</div>
-                    <div class="modal-value" id="modal-updatedby"></div>
+                    <div class="modal-value" id="modal-bank-updatedby"></div>
                 </div>
                 <!-- Created At -->
                 <div class="modal-row">
                     <i class="mdi mdi-calendar-check modal-icon"></i>
                     <div class="modal-label">Created At</div>
-                    <div class="modal-value" id="modal-created-at"></div>
+                    <div class="modal-value" id="modal-bank-created-at"></div>
                 </div>
                 <!-- Updated At -->
                 <div class="modal-row">
                     <i class="mdi mdi-calendar-refresh modal-icon"></i>
                     <div class="modal-label">Updated At</div>
-                    <div class="modal-value" id="modal-updated-at"></div>
+                    <div class="modal-value" id="modal-bank-updated-at"></div>
                 </div>
             </div>
                         <div class="modal-footer">
@@ -1054,7 +1054,7 @@ $(document).ready(function () {
             let address = row.getAttribute('data-address');
             let id = row.getAttribute('data-bank-id');
             let createdBy = row.getAttribute('data-bank-created_by');
-            let updatedBy = row.getAttribute('data-bank-updated_at');
+            let updatedBy = row.getAttribute('data-bank-updated_by');
             let createdAt = row.getAttribute('data-bank-created_at');
             let updatedAt = row.getAttribute('data-bank-updated_at');
 
@@ -1066,10 +1066,10 @@ $(document).ready(function () {
             document.getElementById('modal-branch').innerText = branch;
             document.getElementById('modal-address').innerText = address;
 
-            document.getElementById('modal-createdby').innerText = createdBy;
-            document.getElementById('modal-updatedby').innerText = updatedBy;
-            document.getElementById('modal-created-at').innerText = createdAt;
-            document.getElementById('modal-updated-at').innerText = updatedAt;
+            document.getElementById('modal-bank-createdby').innerText = createdBy;
+            document.getElementById('modal-bank-updatedby').innerText = updatedBy;
+            document.getElementById('modal-bank-created-at').innerText = createdAt;
+            document.getElementById('modal-bank-updated-at').innerText = updatedAt;
 
             document.getElementById('hidden-bank-name').value = name;
             document.getElementById('hidden-bank-id').value = id;
@@ -1195,10 +1195,10 @@ $(document).ready(function () {
                   document.getElementById('modal-ifsc-code').innerText = response.data.ifsc;
                   document.getElementById('modal-branch').innerText = response.data.branch;
                   document.getElementById('modal-address').innerText = response.data.address;
-                  document.getElementById('modal-updatedby').innerText = response.data.created_by;
-                  document.getElementById('modal-createdby').innerText = response.data.updated_by;
-                  document.getElementById('modal-created-at').innerText = response.data.created_at;
-                  document.getElementById('modal-updated-at').innerText = response.data.updated_at;
+                  document.getElementById('modal-bank-updatedby').innerText = response.data.created_by;
+                  document.getElementById('modal-bank-createdby').innerText = response.data.updated_by;
+                  document.getElementById('modal-bank-created-at').innerText = response.data.created_at;
+                  document.getElementById('modal-bank-updated-at').innerText = response.data.updated_at;
 
                   document.getElementById('hidden-bank-name').value = response.data.name;
                   document.getElementById('hidden-bank-id').value = response.data.id;
