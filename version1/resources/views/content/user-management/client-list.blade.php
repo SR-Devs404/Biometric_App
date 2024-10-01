@@ -1195,8 +1195,8 @@ $(document).ready(function () {
                   document.getElementById('modal-ifsc-code').innerText = response.data.ifsc;
                   document.getElementById('modal-branch').innerText = response.data.branch;
                   document.getElementById('modal-address').innerText = response.data.address;
-                  document.getElementById('modal-bank-updatedby').innerText = response.data.created_by;
-                  document.getElementById('modal-bank-createdby').innerText = response.data.updated_by;
+                  document.getElementById('modal-bank-updatedby').innerText = response.data.updated_by;
+                  document.getElementById('modal-bank-createdby').innerText = response.data.created_by;
                   document.getElementById('modal-bank-created-at').innerText = response.data.created_at;
                   document.getElementById('modal-bank-updated-at').innerText = response.data.updated_at;
 
