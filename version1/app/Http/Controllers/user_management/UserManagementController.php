@@ -437,5 +437,11 @@ class UserManagementController extends Controller
     }
 }
 
+public function accountSettings(){
+
+    
+    return view('content.pages.pages-account-settings-account');
+
+}
     
 }
