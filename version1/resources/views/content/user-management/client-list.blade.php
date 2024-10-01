@@ -1189,7 +1189,7 @@ $(document).ready(function () {
             data: formData,
             success: function (response) {
                 if (response.success) {
-                  $('#editModal').modal('hide');
+                  $('#editModal2').modal('hide');
                   showAlert(response.message, 'alert-success', 'mdi mdi-check-circle-outline');
 
                   document.getElementById('modal-bank-name').innerText = response.data.name;
@@ -1211,11 +1211,11 @@ $(document).ready(function () {
 
             
           setTimeout(() => {
-            var modal = new bootstrap.Modal(document.getElementById('detailModal'), {});
+            var modal = new bootstrap.Modal(document.getElementById('detailModal2'), {});
             modal.show();
           }, 3000);
         } else {
-          $('#editModal').modal('hide');
+          $('#editModal2').modal('hide');
           showAlert(response.message, 'alert-danger', 'mdi mdi-alert-outline');
           setTimeout(() => {
           // location.reload();
@@ -1223,7 +1223,7 @@ $(document).ready(function () {
         }
       },
       error: function (xhr, status, error) {
-        $('#editModal').modal('hide');
+        $('#editModal2').modal('hide');
         const message = xhr.responseJSON?.message || 'An unexpected error occurred.';
         showAlert(message, 'alert-danger', 'mdi mdi-alert-outline');
         setTimeout(() => {
