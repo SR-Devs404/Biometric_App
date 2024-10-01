@@ -1192,21 +1192,22 @@ $(document).ready(function () {
                   $('#editModal').modal('hide');
                   showAlert(response.message, 'alert-success', 'mdi mdi-check-circle-outline');
 
-                  document.getElementById('modal-user-name').innerText = response.data.name;
-                  document.getElementById('modal-user-user_id').innerText = response.data.emp_id;
-                  document.getElementById('modal-user-email').innerText = response.data.email;
-                  document.getElementById('modal-user-mobile').innerText = response.data.mobile_no;
-                  document.getElementById('modal-user-role').innerText = response.data.role;
+                  document.getElementById('modal-bank-name').innerText = response.data.name;
+                  document.getElementById('modal-ac-no').innerText = response.data.ac_no;
+                  document.getElementById('modal-ifsc-code').innerText = response.data.ifsc;
+                  document.getElementById('modal-branch').innerText = response.data.branch;
+                  document.getElementById('modal-address').innerText = response.data.address;
                   document.getElementById('modal-updatedby').innerText = response.data.created_by;
                   document.getElementById('modal-createdby').innerText = response.data.updated_by;
                   document.getElementById('modal-created-at').innerText = response.data.created_at;
                   document.getElementById('modal-updated-at').innerText = response.data.updated_at;
 
-                  document.getElementById('hidden-user-name').value = response.data.name;
-                  document.getElementById('hidden-user-id').value = response.data.id;
-                  document.getElementById('hidden-user-user_id').value = response.data.emp_id;
-                  document.getElementById('hidden-user-role').value = response.data.role_id;
-
+                  document.getElementById('hidden-bank-name').value = response.data.name;
+                  document.getElementById('hidden-bank-id').value = response.data.id;
+                  document.getElementById('hidden-ac-no').value = response.data.ac_no;
+                  document.getElementById('hidden-ifsc-code').value = response.data.ifsc;
+                  document.getElementById('hidden-branch').value = response.data.branch;
+                  document.getElementById('hidden-address').value = response.data.address;
 
             
           setTimeout(() => {
