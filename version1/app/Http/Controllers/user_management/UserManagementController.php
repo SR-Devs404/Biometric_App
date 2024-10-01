@@ -379,5 +379,9 @@ class UserManagementController extends Controller
             return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 400);
         }
     }
+
+    public function dataDeletion(Request $request){
+
+    }
     
 }
