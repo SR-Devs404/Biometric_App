@@ -85,7 +85,6 @@
                                 @endforeach
                             </select>
                         </div>
-                <label for="country">Role</label>
               </div>
             </div>
           <div class="mt-4">
