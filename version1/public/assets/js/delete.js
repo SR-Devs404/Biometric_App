@@ -13,12 +13,13 @@ $(document).ready(function () {
             if (result.isConfirmed) {
                 // Send AJAX request to server for deletion
                 $.ajax({
-                    url: "{{ route('data-delete') }}", // Route to the deletion logic
+                    url: window.routes.dataDelete, // Use the dynamically passed route
                     type: 'POST', // Method type as per your route
                     data: {
                         id: id,
                         type: type,
-                        _token: "{{ csrf_token() }}" // CSRF token
+                        _token: csrfToken
+                                        
                     },
                     success: function (response) {
                         if (response.success) {
@@ -26,7 +27,7 @@ $(document).ready(function () {
 
                             // Optionally hide the modal if applicable
                             setTimeout(() => {
-                                window.location.href = "{{ route('client-list') }}"; // Redirect after success
+                                window.location.href = window.routes.clientList; // Redirect after success
                             }, 3000);
                         } else {
                             showAlert(response.message, 'alert-danger', 'mdi mdi-alert-outline');
@@ -71,7 +72,6 @@ $(document).ready(function () {
     }
 
     // This is where you attach the delete function to your delete icon
-    // Assuming the delete icon is inside a foreach loop as shown in the previous example
     $('.delete-icon').on('click', function () {
         var id = $(this).data('id'); // Assuming you have stored the id in a data attribute
         var type = $(this).data('type'); // Assuming you have stored the type in a data attribute
