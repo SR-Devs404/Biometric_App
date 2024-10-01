@@ -360,7 +360,7 @@ class UserManagementController extends Controller
                         'branch' => $bankData->branch,
                         'address' => $bankData->address,
                         'created_by'=> $bankData->createdByInfo->name,
-                        'update_by'=> $bankData->updatedByInfo->name,
+                        'updated_by'=> $bankData->updatedByInfo->name,
                         'created_at' => $bankData->created_at,
                         'updated_at' => $bankData->updated_at,
                     ]
