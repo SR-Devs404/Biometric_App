@@ -42,52 +42,52 @@
       <div class="card-body pt-2 mt-1">
         <form id="formAccountSettings" method="POST" onsubmit="return false">
           <div class="row mt-2 gy-4">
-            <div class="col-md-6">
+          <div class="col-md-6">
               <div class="form-floating form-floating-outline">
-                <input class="form-control" type="text" id="firstName" name="firstName" value="John" autofocus />
+                <input class="form-control" type="text" id="firstName" name="firstName" value="{{ $data->first_name ?? '' }}" autofocus />
                 <label for="firstName">First Name</label>
               </div>
             </div>
             <div class="col-md-6">
               <div class="form-floating form-floating-outline">
-                <input class="form-control" type="text" name="lastName" id="lastName" value="Doe" />
+                <input class="form-control" type="text" name="lastName" id="lastName" value="{{ $data->last_name ?? '' }}" />
                 <label for="lastName">Last Name</label>
               </div>
             </div>
             <div class="col-md-6">
               <div class="form-floating form-floating-outline">
-                <input class="form-control" type="text" id="email" name="email" value="john.doe@example.com" placeholder="john.doe@example.com" />
+                <input class="form-control" type="text" id="email" name="email" value="{{ $data->email ?? '' }}" placeholder="john.doe@example.com" />
                 <label for="email">E-mail</label>
               </div>
             </div>
             <div class="col-md-6">
               <div class="input-group input-group-merge">
                 <div class="form-floating form-floating-outline">
-                  <input type="text" id="phoneNumber" name="phoneNumber" class="form-control" placeholder="202 555 0111" />
+                  <input type="text" id="phoneNumber" name="phoneNumber" value="{{ $data->mobile_no ?? '' }}" class="form-control" placeholder="202 555 0111" />
                   <label for="phoneNumber">Phone Number</label>
                 </div>
               </div>
             </div>
             <div class="col-md-6">
               <div class="form-floating form-floating-outline">
-                <input type="text" class="form-control" id="address" name="address" placeholder="Address" />
+                <input type="text" class="form-control" id="address" name="address" value="{{ $data->address ?? '' }}" placeholder="Address" />
                 <label for="address">Address</label>
               </div>
             </div>
             <div class="col-md-6">
               <div class="form-floating form-floating-outline">
-                  <select id="role" name="role" class="form-select text-capitalize w-100">
-                      <option value="" disabled selected>Select Role</option>
-                        @foreach($roles as $role)
-                            <option value="{{ $role->id }}">{{ $role->role }}</option>
-                        @endforeach
-                  </select>
+                <select id="role" name="role" class="form-select text-capitalize w-100">
+                  <option value="" disabled selected>Select Role</option>
+                  @foreach($roles as $role)
+                    <option value="{{ $role->id }}" {{ $role->id == $data->role_id ? 'selected' : '' }}>{{ $role->role }}</option>
+                  @endforeach
+                </select>
               </div>
             </div>
-          <div class="mt-4">
-            <button type="submit" class="btn btn-primary me-2">Save changes</button>
-            <button type="reset" class="btn btn-outline-secondary">Reset</button>
-          </div>
+            <div class="mt-4">
+              <button type="submit" class="btn btn-primary me-2">Save changes</button>
+              <button type="reset" class="btn btn-outline-secondary">Reset</button>
+            </div>
         </form>
       </div>
       <!-- /Account -->

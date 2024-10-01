@@ -37,7 +37,8 @@ class User extends Authenticatable
         'updated_by',
         'company',
         'contact_no',
-        'contact_person'
+        'contact_person',
+        'address'
     ];
 
     /**

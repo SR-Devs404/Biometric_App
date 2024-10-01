@@ -440,6 +440,7 @@ class UserManagementController extends Controller
 public function accountSettings(Request $request,$id){
 
     $data = User::find($id);
+    
     $roles = Role::where('type',1)->get();
     
     return view('content.pages.pages-account-settings-account',compact('roles','data'));
