@@ -146,9 +146,7 @@
       </div>
       <a href="{{ route('client-add') }}" class="btn btn-primary">
     Add Client
-</a>
-
-    
+      </a>
     </div>
   </div>
 
