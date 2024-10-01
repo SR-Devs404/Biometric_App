@@ -437,7 +437,7 @@ class UserManagementController extends Controller
     }
 }
 
-public function accountSettings(){
+public function accountSettings(Request $request,$id){
 
     
     return view('content.pages.pages-account-settings-account');
