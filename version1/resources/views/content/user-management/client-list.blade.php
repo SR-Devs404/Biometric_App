@@ -223,8 +223,9 @@
                   @endif
 
 
-                  <i class="mdi mdi-pencil" style="cursor:pointer;" title="Edit"></i>
-
+                  <a href="{{ route('account-settings', ['id' => $client->id]) }}" title="Edit">
+                    <i class="mdi mdi-pencil" style="cursor:pointer;"></i>
+                  </a>
                   <!-- Delete icon -->
                   <i class="mdi mdi-delete delete-icon" style="cursor:pointer;" title="Delete" data-id="{{ $client->id }}" data-type="user"></i>
               </div>
