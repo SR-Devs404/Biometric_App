@@ -454,7 +454,7 @@
                     <div class="modal-dialog modal-sm">
                         <div class="modal-content">
                             <div class="modal-header">
-                                <h5 class="modal-title" id="editModalTitle"></h5>
+                                <h5 class="modal-title" id="editModal2Title"></h5>
                                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                             </div>
                             <div class="modal-body">
@@ -1116,6 +1116,7 @@ $(document).ready(function () {
         document.getElementById('bank-id').value = $('#hidden-bank-id').val();
         document.getElementById('bank-name').value = $('#hidden-bank-name').val();
         document.getElementById('ac-no').value = $('#hidden-ac-no').val();
+        document.getElementById('ifsc-code').value = $('#hidden-ifsc-code').val();
         document.getElementById('branch').value = $('#hidden-branch').val();
         document.getElementById('address').value = $('#hidden-address').val();
 
@@ -1135,7 +1136,7 @@ $(document).ready(function () {
             $('#address').show();
         }
        
-        $('#editModalTitle').text(`Edit ${label}`);
+        $('#editModal2Title').text(`Edit ${label}`);
         $editModal.modal('show');
 
         // Center the secondary modal within the viewport
