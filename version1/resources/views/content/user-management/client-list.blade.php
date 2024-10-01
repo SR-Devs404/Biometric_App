@@ -228,7 +228,7 @@
                   <i class="mdi mdi-pencil" style="cursor:pointer;" title="Edit"></i>
 
                   <!-- Delete icon -->
-                  <i class="mdi mdi-delete delete-icon" style="cursor:pointer;" title="Delete" onclick="deleteData('{{ $client->id }}', 'user')"></i>
+                  <i class="mdi mdi-delete delete-icon" style="cursor:pointer;" title="Delete" data-id="{{ $client->id }}" data-type="user"></i>
               </div>
 
                 </td> 
@@ -1269,7 +1269,7 @@ $(document).ready(function () {
                 // Send AJAX request to server for deletion
                 $.ajax({
                     url: "{{ route('data-delete') }}", // Route to the deletion logic
-                    type: 'GET', // Method type as per your route
+                    type: 'POST', // Method type as per your route
                     data: {
                         id: id,
                         type: type,

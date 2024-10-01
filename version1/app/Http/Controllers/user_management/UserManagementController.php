@@ -383,9 +383,8 @@ class UserManagementController extends Controller
 
     public function dataDeletion(Request $request)
 {
-    // Validate incoming request
     $request->validate([
-        'id' => 'required|string',
+        'id' => 'required',
         'type' => 'required|string',
     ]);
 
@@ -404,6 +403,7 @@ class UserManagementController extends Controller
                 $bankData->delete();    
             }
             $userData->updated_by = $user->id;
+            $userData->save();
             $userData->delete();   
 
             DB::commit();
