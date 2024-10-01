@@ -381,8 +381,60 @@ class UserManagementController extends Controller
         }
     }
 
-    public function dataDeletion(Request $request){
+    public function dataDeletion(Request $request)
+{
+    // Validate incoming request
+    $request->validate([
+        'id' => 'required|string',
+        'type' => 'required|string',
+    ]);
 
+    $id = $request->id;
+    $type = $request->type;
+    $user = Auth::user();
+    try {
+        DB::beginTransaction();
+
+    if($type = "user"){
+        $userData = User::find($id);
+        if($userData){
+            $bankData = BankDetails::where('user_id',$userData->id)->first();
+            if($bankData){
+                $bankData->updated_by = $user->id;
+                $bankData->delete();    
+            }
+            $userData->updated_by = $user->id;
+            $userData->delete();   
+
+            DB::commit();
+    
+            return response()->json(['success' => true, 'message' => 'Data Binned successfully!'], 200);
+
+        }
+        else{
+            return response()->json([
+                'success' => false,
+                'message' => 'Data Not Found',
+            ], 404);
+    
+        }
     }
+    else {
+        return response()->json([
+            'success' => false,
+            'message' => 'Undefined Type',
+        ], 404);
+    }
+
+    } catch (\Exception $e) {
+        // Rollback the transaction on error
+        if (DB::transactionLevel() > 0) {
+            DB::rollBack();
+        }
+
+        return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 400);
+    }
+}
+
     
 }
