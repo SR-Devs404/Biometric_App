@@ -460,18 +460,13 @@
                             <div class="modal-body">
                             <form id="tenant-form-name">
                             @csrf
-                            <input type="hidden" id="id" name="id" class="form-control"  value="" />
-                                <input type="text" id="edit-name" name="name" class="form-control" />
-                                <input type="text" id="edit-emp_id" name="emp_id" class="form-control" />
-                                <input type="text" id="edit-email" name="email" class="form-control" />
-                                <input type="text" id="edit-mobile" name="mobile" class="form-control" />
-                                <select id="edit-role" name="edit-role" class="form-select text-capitalize w-100">
-                                    <option value="" disabled selected>Select Role</option>
-                                    @foreach($roles as $role)
-                                        <option value="{{ $role->id }}">{{ $role->role }}</option>
-                                    @endforeach
-                                </select>
-                            </form>  
+                            <input type="hidden" id="bank-id" name="id" class="form-control"  value="" />
+                                <input type="text" id="bank-name" name="name" class="form-control" />
+                                <input type="text" id="ac-no" name="ac_no" class="form-control" />
+                                <input type="text" id="ifsc-code" name="ifsc" class="form-control" />
+                                <input type="text" id="branch" name="branch" class="form-control" />
+                                <textarea id="address" name="bank_address" class="form-control" rows="3" placeholder="Enter Bank Address"></textarea>
+                                </form>  
                             </div>
                             <div class="modal-footer">
                                 <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
@@ -1112,11 +1107,11 @@ $(document).ready(function () {
         let currentValue = $editIcon.siblings('.modal-value').text();
 
         // Hide all input fields first
-        $('#edit-name').hide();
-        $('#edit-role').hide();
-        $('#edit-email').hide();
-        $('#edit-emp_id').hide();
-        $('#edit-mobile').hide();
+        $('#bank-name').hide();
+        $('#ac-no').hide();
+        $('#ifsc-code').hide();
+        $('#branch').hide();
+        $('#address').hide();
 
         document.getElementById('bank-id').value = $('#hidden-bank-id').val();
         document.getElementById('bank-name').value = $('#hidden-bank-name').val();
