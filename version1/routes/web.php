@@ -91,6 +91,8 @@ Route::get('/client-add', [UserManagementController::class, 'clientAdd'])->name(
 Route::post('/client-creation', [UserManagementController::class, 'clientCreation'])->name('client-create');
 Route::post('/client-updation', [UserManagementController::class, 'clientUpdation'])->name('client-update');
 Route::post('/bank-add', [UserManagementController::class, 'addBank'])->name('bank-add');
+Route::post('/bank-update', [UserManagementController::class, 'updateBank'])->name('bank-update');
+
 
 });
 // layout

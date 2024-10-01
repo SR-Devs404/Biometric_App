@@ -458,7 +458,7 @@
                                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                             </div>
                             <div class="modal-body">
-                            <form id="tenant-form-name">
+                            <form id="bank-form-name">
                             @csrf
                             <input type="hidden" id="bank-id" name="id" class="form-control"  value="" />
                                 <input type="text" id="bank-name" name="name" class="form-control" />
@@ -470,7 +470,7 @@
                             </div>
                             <div class="modal-footer">
                                 <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-                                <button type="submit" class="btn btn-primary" form="tenant-form-name">Save</button>
+                                <button type="submit" class="btn btn-primary" form="bank-form-name">Save</button>
                             </div>
 
                         </div>
@@ -1172,6 +1172,81 @@ $('#editModal2').on('show.bs.modal', function() {
 
 $('#detailModal2').on('hidden.bs.modal', function() {
     $('#editModal2').modal('hide'); // Hide edit modal if it's open
+});
+
+</script>
+
+<script>
+$(document).ready(function () {
+    $('#bank-form-name').on('submit', function (e) {
+        e.preventDefault();
+
+        const formData = $(this).serialize();
+
+        $.ajax({
+            url: "{{ route('bank-update') }}",
+            type: 'POST',
+            data: formData,
+            success: function (response) {
+                if (response.success) {
+                  $('#editModal').modal('hide');
+                  showAlert(response.message, 'alert-success', 'mdi mdi-check-circle-outline');
+
+                  document.getElementById('modal-user-name').innerText = response.data.name;
+                  document.getElementById('modal-user-user_id').innerText = response.data.emp_id;
+                  document.getElementById('modal-user-email').innerText = response.data.email;
+                  document.getElementById('modal-user-mobile').innerText = response.data.mobile_no;
+                  document.getElementById('modal-user-role').innerText = response.data.role;
+                  document.getElementById('modal-updatedby').innerText = response.data.created_by;
+                  document.getElementById('modal-createdby').innerText = response.data.updated_by;
+                  document.getElementById('modal-created-at').innerText = response.data.created_at;
+                  document.getElementById('modal-updated-at').innerText = response.data.updated_at;
+
+                  document.getElementById('hidden-user-name').value = response.data.name;
+                  document.getElementById('hidden-user-id').value = response.data.id;
+                  document.getElementById('hidden-user-user_id').value = response.data.emp_id;
+                  document.getElementById('hidden-user-role').value = response.data.role_id;
+
+
+            
+          setTimeout(() => {
+            var modal = new bootstrap.Modal(document.getElementById('detailModal'), {});
+            modal.show();
+          }, 3000);
+        } else {
+          $('#editModal').modal('hide');
+          showAlert(response.message, 'alert-danger', 'mdi mdi-alert-outline');
+          setTimeout(() => {
+          // location.reload();
+          }, 3000);
+        }
+      },
+      error: function (xhr, status, error) {
+        $('#editModal').modal('hide');
+        const message = xhr.responseJSON?.message || 'An unexpected error occurred.';
+        showAlert(message, 'alert-danger', 'mdi mdi-alert-outline');
+        setTimeout(() => {
+        // location.reload();
+        }, 3000);
+            }
+        });
+    });
+
+    function showAlert(message, alertType, iconClass) {
+    $('#alertMessage').text(message);
+    $('#alertContainer').removeClass('alert-success alert-danger').addClass(alertType);
+    $('#alertContainer').show();
+    $('#alertContainer .icon-left i').attr('class', iconClass);
+
+    $('.progress-bar').css('width', '100%');
+    setTimeout(() => {
+      $('.progress-bar').css('width', '0%');
+    }, 50);
+
+    setTimeout(() => {
+      $('#alertContainer').fadeOut();
+    }, 3000);
+  }
 });
 
 </script>
