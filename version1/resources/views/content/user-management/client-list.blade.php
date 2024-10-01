@@ -234,8 +234,15 @@
                 <td style="text-align: center;">
                     {{ ($clientList->currentPage() - 1) * $clientList->perPage() + $index + 1 }} <!-- Pagination S.NO -->
                 </td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $client->name }}</td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $client->user_id }}</td>
+                <td style="min-width: 150px; max-width: 100%;">
+                    <a href="#" 
+                      onclick="handleClick(event, '{{ route('account-settings', ['id' => $client->id]) }}')" 
+                      title="Edit" 
+                      style="color: inherit; text-decoration: none;">
+                        {{ $client->name }}
+                    </a>
+                </td>               
+                 <td style="min-width: 150px; max-width: 100%;">{{ $client->user_id }}</td>
                 <td style="min-width: 150px; max-width: 100%;">{{ $client->email }}</td>
                 <td style="min-width: 150px; max-width: 100%;">{{ $client->mobile_no }}</td>
                 <td style="min-width: 150px; max-width: 100%;">{{ $client->roleInfo->role }}</td>
@@ -1258,6 +1265,24 @@ $(document).ready(function () {
     csrfToken = "{{ csrf_token() }}";  // Corrected the variable name
 </script>
 
+<script>
+    let clickTimer = null;
 
+    function handleClick(event, url) {
+        event.preventDefault(); // Prevent the default link action
+
+        if (clickTimer) {
+            clearTimeout(clickTimer); // Clear the single click timer
+            clickTimer = null; // Reset the timer
+            window.location = url; // Navigate to the URL on double click
+        } else {
+            // Set a timer for the single click action
+            clickTimer = setTimeout(function() {
+                clickTimer = null; // Reset the timer
+                // Optionally, you can handle single click behavior here if needed
+            }, 300); // Time duration to distinguish between single and double click
+        }
+    }
+</script>
 @endsection
 

@@ -441,7 +441,7 @@ public function accountSettings(Request $request,$id){
 
     $roles = Role::where('type',1)->get();
     
-    return view('content.pages.pages-account-settings-account');
+    return view('content.pages.pages-account-settings-account',compact('roles'));
 
 }
     
