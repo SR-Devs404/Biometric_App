@@ -182,6 +182,7 @@ class UserManagementController extends Controller
             
         ])->paginate(10);
 
+
         $options = Options::all();
 
         $menus = Menu::whereNull('parent_id')->get();
