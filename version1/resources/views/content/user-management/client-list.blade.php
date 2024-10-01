@@ -201,9 +201,9 @@
             data-branch = "{{ $bank->branch }}"
             data-address = "{{ $bank->address }}"
             data-bank-id = "{{ $bank->id }}"
-            data-bank-created_by = "{{ $bank->createdByInfo->name }}"
+            data-bank-created_by = "{{ $bank->createdByInfo->name?? "" }}"
             data-bank-created_at = "{{ $bank->created_at }}"
-            data-bank-updated_by = "{{ $bank->updatedByInfo->name }}"
+            data-bank-updated_by = "{{ $bank->updatedByInfo->name?? "" }}"
             data-updated_at = "{{ $bank->updated_at }}"
             @endforeach
           >
