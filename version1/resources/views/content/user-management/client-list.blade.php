@@ -803,29 +803,36 @@ $('#detailModal').on('hidden.bs.modal', function() {
 
             // Get data from row attributes
             let name = row.getAttribute('data-bank-name');
-            let email = row.getAttribute('data-ac-no');
-            let userID = row.getAttribute('data-ifsc-code');
-            let createdAt = row.getAttribute('data-branch');
-            let updatedAt = row.getAttribute('data-address');
+            let ac_no = row.getAttribute('data-ac-no');
+            let ifsc = row.getAttribute('data-ifsc-code');
+            let branch = row.getAttribute('data-branch');
+            let address = row.getAttribute('data-address');
             let id = row.getAttribute('data-bank-id');
+            let createdBy = row.getAttribute('data-bank-created_by');
+            let updatedBy = row.getAttribute('data-bank-updated_at');
+            let createdAt = row.getAttribute('data-bank-created_at');
+            let updatedAt = row.getAttribute('data-bank-updated_at');
+
 
             // Populate modal fields
             document.getElementById('modal-bank-name').innerText = name;
-            document.getElementById('modal-ac-no').innerText = email;
-            document.getElementById('modal-ifsc-code').innerText = userID;
-            document.getElementById('modal-branch').innerText = role;
-            document.getElementById('modal-address').innerText = mobile;
+            document.getElementById('modal-ac-no').innerText = ac_no;
+            document.getElementById('modal-ifsc-code').innerText = ifsc;
+            document.getElementById('modal-branch').innerText = branch;
+            document.getElementById('modal-address').innerText = address;
 
             document.getElementById('modal-createdby').innerText = createdBy;
             document.getElementById('modal-updatedby').innerText = updatedBy;
             document.getElementById('modal-created-at').innerText = createdAt;
             document.getElementById('modal-updated-at').innerText = updatedAt;
 
-            document.getElementById('hidden-user-name').value = name;
-            document.getElementById('hidden-user-id').value = id;
-            document.getElementById('hidden-user-user_id').value = userID;
-            document.getElementById('hidden-user-email').value = email;
-            document.getElementById('hidden-user-role').value = roleID;
+            document.getElementById('hidden-bank-name').value = name;
+            document.getElementById('hidden-bank-id').value = id;
+            document.getElementById('hidden-ac-no').value = ac_no;
+            document.getElementById('hidden-ifsc-code').value = ifsc;
+            document.getElementById('hidden-branch').value = branch;
+            document.getElementById('hidden-address').value = address;
+
 
             // Show the modal
             var modal = new bootstrap.Modal(document.getElementById('detailModal'), {});
