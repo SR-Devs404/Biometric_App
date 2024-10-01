@@ -200,7 +200,7 @@
             data-bank-name = "{{ $bank->name }}"
             data-ac-no = "{{ $bank->ac_no }}"
             data-ifsc-code = "{{ $bank->ifsc }}"
-            data-branch = "{{ $bank->btanch }}"
+            data-branch = "{{ $bank->branch }}"
             data-address = "{{ $bank->address }}"
             data-bank-id = "{{ $bank->id }}"
             data-bank-created_by = "{{ $bank->created_by }}"

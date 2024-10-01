@@ -93,7 +93,8 @@ Route::post('/client-updation', [UserManagementController::class, 'clientUpdatio
 Route::post('/bank-add', [UserManagementController::class, 'addBank'])->name('bank-add');
 Route::post('/bank-update', [UserManagementController::class, 'updateBank'])->name('bank-update');
 
-
+//deletion
+Route::get('/delete', [UserManagementController::class, 'dataDeletion'])->name('data-delete');
 });
 // layout
 Route::get('/layouts/without-menu', [WithoutMenu::class, 'index'])->name('layouts-without-menu');
