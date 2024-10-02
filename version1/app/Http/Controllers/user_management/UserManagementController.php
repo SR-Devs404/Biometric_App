@@ -441,7 +441,14 @@ public function accountSettings(Request $request,$id){
 
     $data = User::find($id);
     
-    $roles = Role::where('type',1)->get();
+    if($data->type == 1){
+        $roles = Role::where('type',1)->get();
+
+    }
+    else{
+        $roles = Role::where('type',2)->get();
+
+    }
     
     return view('content.pages.pages-account-settings-account',compact('roles','data'));
 
