@@ -27,6 +27,7 @@ table td {
     overflow: hidden;
     padding: 10px;
     vertical-align: middle;
+    font-weight: bold;
 }
 
 .table-responsive {
