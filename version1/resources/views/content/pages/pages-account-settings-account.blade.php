@@ -70,8 +70,8 @@
             </div>
             <div class="col-md-6">
               <div class="form-floating form-floating-outline">
-                <input type="text" class="form-control" id="address" name="address" value="{{ $data->address ?? '' }}" placeholder="Address" />
-                <label for="address">Address</label>
+                <input type="text" class="form-control" id="user_id" name="user_id" value="{{ $data->user_id ?? '' }}" readonly />
+                <label for="user_id">Client ID</label>
               </div>
             </div>
             <div class="col-md-6">
@@ -82,6 +82,12 @@
                     <option value="{{ $role->id }}" {{ $role->id == $data->role_id ? 'selected' : '' }}>{{ $role->role }}</option>
                   @endforeach
                 </select>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="form-floating form-floating-outline">
+                <input type="text" class="form-control" id="address" name="address" value="{{ $data->address ?? '' }}" placeholder="Address" />
+                <label for="address">Address</label>
               </div>
             </div>
             <div class="mt-4">
