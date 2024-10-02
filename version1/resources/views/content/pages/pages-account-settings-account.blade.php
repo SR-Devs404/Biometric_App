@@ -68,12 +68,21 @@
                 </div>
               </div>
             </div>
+            @if ($data->type == 1)
             <div class="col-md-6">
               <div class="form-floating form-floating-outline">
-                <input type="text" class="form-control" id="user_id" name="user_id" value="{{ $data->user_id ?? '' }}" readonly />
+                <input type="text" class="form-control" id="user_id" name="user_id" value="{{ $data->user_id ?? '' }}" readonly disabled/>
                 <label for="user_id">Client ID</label>
               </div>
             </div>
+            @else
+            <div class="col-md-6">
+              <div class="form-floating form-floating-outline">
+                <input type="text" class="form-control" id="user_id" name="user_id" value="{{ $data->user_id ?? '' }}" readonly disabled/>
+                <label for="user_id">User ID</label>
+              </div>
+            </div>
+            @endif
             <div class="col-md-6">
               <div class="form-floating form-floating-outline">
                 <select id="role" name="role" class="form-select text-capitalize w-100">
