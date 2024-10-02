@@ -620,8 +620,11 @@ public function updateProfile(Request $request)
 
 public function bankDetails(Request $request,$id){
 
-    $bankData = BankDetails::where('user_id',$id)->first();
-    
+    $data = BankDetails::where('user_id',$id)->first();
+
+    return view('content.pages.pages-bank-details',compact('data','id'));
+
+
 }
     
 }

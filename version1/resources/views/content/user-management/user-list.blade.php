@@ -1,7 +1,16 @@
 @extends('layouts/contentNavbarLayout')
 
 @section('content')
+<style>
+  .hover-link {
+    color: #878787; /* Default color */
+    text-decoration: none; /* Remove underline */
+  }
 
+  .hover-link:hover {
+    color: #aa33ff; /* Change to your desired hover color, e.g., red */
+  }
+</style>
 <div class="row g-4 mb-6">
   <div class="col-sm-6 col-xl-3 mb-4">
     <div class="card">
@@ -196,15 +205,29 @@
             data-mobileNo = "{{ $user->mobile_no }}"
           >
             
-            <td>
-                    <div class="circle-btn">
-                        <i class="mdi mdi-eye view-details" style="cursor:pointer;"></i>
-                    </div>
-                </td> 
+          <td>
+            <div class="circle-btn">
+                  <!-- Icon to view details -->
+                  <i class="hover-link mdi mdi-eye view-details " style="cursor:pointer;" title="View"></i>
+
+                  <a href="{{ route('account-settings', ['id' => $user->id]) }}" title="Edit" class="hover-link">
+                    <i class="mdi mdi-pencil" style="cursor:pointer;"></i>
+                  </a>
+                  <!-- Delete icon -->
+                  <i class="hover-link mdi mdi-delete delete-icon" style="cursor:pointer;" title="Delete" data-id="{{ $user->id }}" data-type="user"></i>
+              </div>
+ 
                 <td style="text-align: center;">
                     {{ ($userList->currentPage() - 1) * $userList->perPage() + $index + 1 }} <!-- Pagination S.NO -->
                 </td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $user->name }}</td>
+                <td style="min-width: 150px; max-width: 100%;">
+                    <a href="#" 
+                      onclick="handleClick(event, '{{ route('account-settings', ['id' => $user->id]) }}')" 
+                      title="Edit" 
+                      class="hover-link">
+                        {{ $user->name }}
+                    </a>
+                </td>
                 <td style="min-width: 150px; max-width: 100%;">{{ $user->user_id }}</td>
                 <td style="min-width: 150px; max-width: 100%;">{{ $user->email }}</td>
                 <td style="min-width: 150px; max-width: 100%;">{{ $user->roleInfo->role }}</td>
@@ -727,6 +750,24 @@ $(document).ready(function () {
 });
 
 </script>
+<script>
+    let clickTimer = null;
 
+    function handleClick(event, url) {
+        event.preventDefault(); // Prevent the default link action
+
+        if (clickTimer) {
+            clearTimeout(clickTimer); // Clear the single click timer
+            clickTimer = null; // Reset the timer
+            window.location = url; // Navigate to the URL on double click
+        } else {
+            // Set a timer for the single click action
+            clickTimer = setTimeout(function() {
+                clickTimer = null; // Reset the timer
+                // Optionally, you can handle single click behavior here if needed
+            }, 300); // Time duration to distinguish between single and double click
+        }
+    }
+</script>
 @endsection
 
