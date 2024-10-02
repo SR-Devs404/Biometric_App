@@ -19,6 +19,7 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
 
 class UserManagementController extends Controller
 {
@@ -305,43 +306,49 @@ class UserManagementController extends Controller
     // Set the text color (white)
     $textColor = imagecolorallocate($image, 255, 255, 255);
 
-    // Set the path to the font file
-    $fontPath = public_path('fonts/arial.ttf'); // Ensure the font file exists at this path
-
     // Set the font size
-    $fontSize = 48;
+    $fontSize = 5; // GD built-in font size (1-5)
 
     // Calculate the position of the text (centered)
-    $textBox = imagettfbbox($fontSize, 0, $fontPath, $initials);
-    $textWidth = $textBox[4] - $textBox[0];
-    $textHeight = $textBox[5] - $textBox[1];
+    $textWidth = imagefontwidth($fontSize) * strlen($initials);
+    $textHeight = imagefontheight($fontSize);
     $x = ($width - $textWidth) / 2;
-    $y = ($height - $textHeight) / 2 - $textBox[5];
+    $y = ($height - $textHeight) / 2;
 
-    // Add the initials text to the image
-    imagettftext($image, $fontSize, 0, $x, $y, $textColor, $fontPath, $initials);
+    // Add the initials text to the image using built-in GD font
+    imagestring($image, $fontSize, $x, $y, $initials, $textColor);
 
-    // Define a path to save the image
-    $profileImagePath = public_path('images/profile_images/' . uniqid() . '.png'); // Ensure this directory exists
+    // Generate a unique file name
+    $profileImageName = uniqid() . '.png';
 
-    // Save the image as PNG
-    imagepng($image, $profileImagePath);
+    // Define the path to save the image in the storage directory
+    $profileImagePath = 'uploads/profile_images/' . $profileImageName;
+
+    // Save the image to the storage using the Storage facade
+    Storage::disk('public')->put($profileImagePath, $this->imageToString($image));
 
     // Free memory
     imagedestroy($image);
 
-    // Return the path of the saved image
-    return $profileImagePath;
+    // Return the path of the saved image for later use
+    return $profileImageName;
 }
 
-protected function generateRandomColorGD($image)
+// Function to convert the image resource to a string
+private function imageToString($image)
 {
-    // Generate random RGB values
-    $red = mt_rand(0, 255);
-    $green = mt_rand(0, 255);
-    $blue = mt_rand(0, 255);
+    ob_start();
+    imagepng($image);
+    return ob_get_clean();
+}
 
-    // Return the color resource for the image
+// Function to generate a random color for the image background
+private function generateRandomColorGD($image)
+{
+    $red = rand(0, 255);
+    $green = rand(0, 255);
+    $blue = rand(0, 255);
+    
     return imagecolorallocate($image, $red, $green, $blue);
 }
 
