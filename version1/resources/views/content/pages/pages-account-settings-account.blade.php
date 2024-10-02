@@ -94,10 +94,10 @@
               </div>
             </div>
             <div class="col-md-6">
-              <div class="form-floating form-floating-outline">
-                <input type="text" class="form-control" id="address" name="address" value="{{ $data->address ?? '' }}" placeholder="Address" />
-                <label for="address">Address</label>
-              </div>
+                <div class="form-floating form-floating-outline">
+                    <textarea class="form-control" id="address" name="address" placeholder="Address" style="height: 100px;">{{ $data->address ?? '' }}</textarea>
+                    <label for="address">Address</label>
+                </div>
             </div>
             <div class="mt-4">
               <button type="submit" class="btn btn-primary me-2">Save changes</button>
