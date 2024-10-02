@@ -122,7 +122,7 @@ $(document).ready(function () {
             <div class="col-md-6">
               <div class="input-group input-group-merge">
                 <div class="form-floating form-floating-outline">
-                  <input type="text" id="phoneNumber" name="phoneNumber" value="{{ $data->mobile_no ?? '' }}" class="form-control" placeholder="202 555 0111" />
+                  <input type="text" id="phoneNumber" name="mobile" value="{{ $data->mobile_no ?? '' }}" class="form-control" placeholder="202 555 0111" />
                   <label for="phoneNumber">Phone Number</label>
                 </div>
               </div>
