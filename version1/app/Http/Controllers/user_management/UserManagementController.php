@@ -19,7 +19,7 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
-
+use Intervention\Image\Facades\Image;
 
 
 class UserManagementController extends Controller
@@ -453,5 +453,42 @@ public function accountSettings(Request $request,$id){
     return view('content.pages.pages-account-settings-account',compact('roles','data'));
 
 }
-    
+
+public function getProfileImage($data)
+{
+    if (empty($data->profile_image)) {
+        // Get the initials from first and last name
+        $firstNameInitial = strtoupper($data->first_name[0]);
+        $lastNameInitial = strtoupper($data->last_name[0]);
+        $initials = $firstNameInitial . $lastNameInitial;
+
+        // Generate a random background color
+        $bgColor = $this->getRandomColor();
+
+        // Create an image with the random background color and initials text
+        $img = Image::canvas(120, 120, $bgColor)
+            ->text($initials, 60, 60, function($font) {
+                $font->file(public_path('path_to_font/arial.ttf')); // Optional custom font
+                $font->size(48);
+                $font->color('#FFFFFF'); // White text for good contrast
+                $font->align('center');
+                $font->valign('center');
+            });
+
+        // Save the generated image to a public directory
+        $img->save(public_path('uploads/profile_images/default_' . $data->id . '.png'));
+
+        // Return the path to the generated image
+        return asset('uploads/profile_images/default_' . $data->id . '.png');
+    } else {
+        return asset('uploads/profile_images/' . $data->profile_image);
+    }
+}
+
+// Function to generate a random color in hexadecimal format
+private function getRandomColor()
+{
+    $randomColor = sprintf('#%06X', mt_rand(0, 0xFFFFFF));
+    return $randomColor;
+}    
 }
