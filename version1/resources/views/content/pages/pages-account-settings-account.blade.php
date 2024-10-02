@@ -59,7 +59,75 @@ $(document).ready(function () {
 });
 
 </script>
-  
+<script>
+$(document).ready(function () {
+    // Trigger form submission automatically when a file is selected
+    $('#upload').on('change', function () {
+        if (this.files.length > 0) {
+            const file = this.files[0];
+            
+            // Check if the selected file is an image
+            if (file && file.type.match('image.*')) {
+                const reader = new FileReader();
+                
+                // Set up the FileReader to update the image preview
+                reader.onload = function (e) {
+                    // Update the src of the image preview
+                    $('#profile-image-preview').attr('src', e.target.result);
+                };
+                
+                // Read the file as a Data URL
+                reader.readAsDataURL(file);
+                
+                // Prepare FormData for submission
+                let formData = new FormData($('#profile-form')[0]); // FormData includes the file and hidden user_id field
+
+                // Perform AJAX request
+                $.ajax({
+                    url: "{{ route('profile-update') }}",
+                    type: 'POST',
+                    data: formData,
+                    processData: false,  // Important for FormData
+                    contentType: false,  // Important for FormData
+                    success: function (response) {
+                        if (response.success) {
+                            showAlert(response.message, 'alert-success', 'mdi mdi-check-circle-outline');
+                            setTimeout(() => {
+                                location.reload();
+                            }, 3000);
+                        } else {
+                            showAlert(response.message, 'alert-danger', 'mdi mdi-alert-outline');
+                        }
+                    },
+                    error: function (xhr, status, error) {
+                        const message = xhr.responseJSON?.message || 'An unexpected error occurred.';
+                        showAlert(message, 'alert-danger', 'mdi mdi-alert-outline');
+                    }
+                });
+            } else {
+                showAlert('Please select a valid image file (JPEG, PNG).', 'alert-danger', 'mdi mdi-alert-outline');
+            }
+        }
+    });
+
+    function showAlert(message, alertType, iconClass) {
+        $('#alertMessage').text(message);
+        $('#alertContainer').removeClass('alert-success alert-danger').addClass(alertType);
+        $('#alertContainer').show();
+        $('#alertContainer .icon-left i').attr('class', iconClass);
+
+        $('.progress-bar').css('width', '100%');
+        setTimeout(() => {
+            $('.progress-bar').css('width', '0%');
+        }, 50);
+
+        setTimeout(() => {
+            $('#alertContainer').fadeOut();
+        }, 3000);
+    }
+});
+</script>
+
 
 @endsection
 
@@ -80,20 +148,25 @@ $(document).ready(function () {
       <!-- Account -->
       <div class="card-body">
         <div class="d-flex align-items-start align-items-sm-center gap-4">
-        <img src="{{ asset('profile_images/' . $data->profile_image) }}" alt="Profile Image" />
+        <div class="profile-image-wrapper">
+           <img id="profile-image-preview" src="{{ asset('profile_images/' . $data->profile_image) }}" alt="Profile Image" style="width: 130px; height: 130px;" />
+        </div>        
         <div class="button-wrapper">
-            <label for="upload" class="btn btn-primary me-2 mb-3" tabindex="0">
-              <span class="d-none d-sm-block">Upload new photo</span>
-              <i class="mdi mdi-tray-arrow-up d-block d-sm-none"></i>
-              <input type="file" id="upload" class="account-file-input" hidden accept="image/png, image/jpeg" />
-            </label>
-            <button type="button" class="btn btn-outline-danger account-image-reset mb-3">
-              <i class="mdi mdi-reload d-block d-sm-none"></i>
-              <span class="d-none d-sm-block">Reset</span>
-            </button>
+            <form id="profile-form" enctype="multipart/form-data">
+                @csrf
+                <!-- Hidden input to pass the user ID -->
+                <input type="hidden" name="id" id="user_id" value="{{ $data->id }}">
 
-            <div class="text-muted small">Allowed JPG, GIF or PNG. Max size of 800K</div>
-          </div>
+                <!-- File input field -->
+                <label for="upload" class="btn btn-primary me-2 mb-3" tabindex="0">
+                    <span class="d-none d-sm-block">Upload new photo</span>
+                    <i class="mdi mdi-tray-arrow-up d-block d-sm-none"></i>
+                    <input type="file" id="upload" name="profile_image" class="account-file-input" hidden accept="image/png, image/jpeg" />
+                </label>
+                <div class="text-muted small">Allowed JPG, GIF or PNG. Max size of 800KB</div>
+            </form>
+        </div>
+
         </div>
       </div>
       <div class="card-body pt-2 mt-1">

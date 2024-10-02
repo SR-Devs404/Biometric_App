@@ -580,5 +580,42 @@ public function accountUpdate(Request $request){
         return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 400);
     }
 }
+
+public function updateProfile(Request $request)
+{
+    $request->validate([
+        'profile_image' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048', // 2MB max size
+    ]);
+
+    try {
+        DB::beginTransaction();
+
+        $user = User::find($request->id); // Retrieve the user by ID
+        $profileImageName = $user->profile_image; // Get the current profile image name
+
+        if ($request->hasFile('profile_image')) {
+            // Delete the old image if it exists
+            if ($profileImageName && Storage::disk('profile_images')->exists($profileImageName)) {
+                Storage::disk('profile_images')->delete($profileImageName);
+            }
+
+            // Store the new image using the profile_images disk
+            $newProfileImage = $request->file('profile_image');
+            $profileImageName = time() . '.' . $newProfileImage->getClientOriginalExtension();
+            $newProfileImage->storeAs('', $profileImageName, 'profile_images');
+
+            // Update the user data
+            $user->profile_image = $profileImageName;
+            $user->save();
+        }
+
+        DB::commit();
+
+        return response()->json(['success' => true, 'message' => 'Profile updated successfully'], 200);
+    } catch (\Exception $e) {
+        DB::rollBack();
+        return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 400);
+    }
+}
     
 }
