@@ -532,5 +532,41 @@ public function accountSettings(Request $request,$id){
 
 }
 
+public function accountUpdate(Request $request){
+    try {
+        DB::beginTransaction();
+
+        $id = $request->id;
+
+       $user = Auth::user();
+
+        $userData = User::find($id);
+
+        if ($userData) {
+            $userData->name = $request->name ?: $userData->name;
+            $userData->ac_no = $request->ac_no ?: $userData->ac_no;
+            $userData->ifsc = $request->ifsc ?: $userData->ifsc;
+            $userData->branch = $request->branch ?: $userData->branch;
+            $userData->address = $request->bank_address ?: $userData->address;
+            $userData->updated_by = $user->id;
+            $userData->save();
+
+            DB::commit();
+    
+            
+            return response()->json(['success' => false, 'message' => 'Account Data update successfully'], 200);
+        } else {
+            return response()->json(['success' => false, 'message' => 'Bank Data not found!'], 404);
+        }
+
+    } catch (\Exception $e) {
+        // Rollback the transaction on error
+        if (DB::transactionLevel() > 0) {
+            DB::rollBack();
+        }
+
+        return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 400);
+    }
+}
     
 }

@@ -40,7 +40,7 @@
         </div>
       </div>
       <div class="card-body pt-2 mt-1">
-        <form id="formAccountSettings" method="POST" onsubmit="return false">
+        <form id="user">
         <input class="form-control" type="hidden" id="id" name="id" value="{{ $data->id ?? '' }}" autofocus />
           <div class="row mt-2 gy-4">
           <div class="col-md-6">
@@ -101,8 +101,8 @@
                 </div>
             </div>
             <div class="mt-4">
-              <button type="submit" class="btn btn-primary me-2">Save changes</button>
               <button type="reset" class="btn btn-outline-secondary">Reset</button>
+              <button type="submit" class="btn btn-primary me-2" form="user">Save changes</button>
             </div>
         </form>
       </div>
@@ -128,4 +128,61 @@
     </div>
   </div>
 </div>
+@endsection
+@section('page-script')
+<script>
+$(document).ready(function () {
+    $('#user').on('submit', function (e) {
+        e.preventDefault();
+
+        const formData = $(this).serialize();
+
+        $.ajax({
+            url: "{{ route('client-create') }}",
+            type: 'POST',
+            data: formData,
+            success: function (response) {
+                if (response.success) {
+                  showAlert(response.message, 'alert-success', 'mdi mdi-check-circle-outline');
+          setTimeout(() => {
+            window.location.href = "{{ route('client-list') }}";
+          }, 3000);
+        } else {
+          showAlert(response.message, 'alert-danger', 'mdi mdi-alert-outline');
+          setTimeout(() => {
+          //location.reload();
+          }, 3000);
+        }
+      },
+      error: function (xhr, status, error) {
+        $('#tenantRegistrationModal').modal('hide');
+        const message = xhr.responseJSON?.message || 'An unexpected error occurred.';
+        showAlert(message, 'alert-danger', 'mdi mdi-alert-outline');
+        setTimeout(() => {
+        //location.reload();
+        }, 3000);
+            }
+        });
+    });
+
+    function showAlert(message, alertType, iconClass) {
+    $('#alertMessage').text(message);
+    $('#alertContainer').removeClass('alert-success alert-danger').addClass(alertType);
+    $('#alertContainer').show();
+    $('#alertContainer .icon-left i').attr('class', iconClass);
+
+    $('.progress-bar').css('width', '100%');
+    setTimeout(() => {
+      $('.progress-bar').css('width', '0%');
+    }, 50);
+
+    setTimeout(() => {
+      $('#alertContainer').fadeOut();
+    }, 3000);
+  }
+});
+
+</script>
+  
+
 @endsection

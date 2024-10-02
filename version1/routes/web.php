@@ -95,6 +95,7 @@ Route::post('/bank-update', [UserManagementController::class, 'updateBank'])->na
 
 //account
 Route::get('/account-setings/{id}', [UserManagementController::class, 'accountSettings'])->name('account-settings');
+Route::post('/account-update', [UserManagementController::class, 'accountUpdate'])->name('account-update');
 
 //deletion
 Route::post('/delete', [UserManagementController::class, 'dataDeletion'])->name('data-delete');
