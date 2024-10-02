@@ -20,6 +20,8 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\File;
+
 
 class UserManagementController extends Controller
 {
@@ -296,36 +298,54 @@ class UserManagementController extends Controller
 
     // Create a blank image
     $image = imagecreatetruecolor($width, $height);
+    if ($image === false) {
+        Log::error('Failed to create image resource.');
+        return null; // Handle error
+    }
 
     // Generate a random background color
-    $backgroundColor = $this->generateRandomColorGD($image);
-
-    // Fill the image with the random background color
+    $backgroundColor = $this->generateRandomColorGD();
     imagefill($image, 0, 0, $backgroundColor);
 
     // Set the text color (white)
     $textColor = imagecolorallocate($image, 255, 255, 255);
 
+    // Set the path to the local font file
+    $fontPath = public_path('assets/static/SpaceGrotesk-Bold.ttf'); // Update this path
+
     // Set the font size
-    $fontSize = 5; // GD built-in font size (1-5)
+    $fontSize = 30; // Adjust this size for larger text
+
+    // Calculate the bounding box for the text
+    $boundingBox = imagettfbbox($fontSize, 0, $fontPath, $initials);
+    $textWidth = $boundingBox[2] - $boundingBox[0]; // Width of the text
+    $textHeight = $boundingBox[1] - $boundingBox[7]; // Height of the text
 
     // Calculate the position of the text (centered)
-    $textWidth = imagefontwidth($fontSize) * strlen($initials);
-    $textHeight = imagefontheight($fontSize);
     $x = ($width - $textWidth) / 2;
-    $y = ($height - $textHeight) / 2;
+    $y = ($height - $textHeight) / 2 + $textHeight; // Adjust y position to account for baseline
 
-    // Add the initials text to the image using built-in GD font
-    imagestring($image, $fontSize, $x, $y, $initials, $textColor);
+    // Add initials text to the image using the TrueType font
+    imagettftext($image, $fontSize, 0, $x, $y, $textColor, $fontPath, $initials);
 
     // Generate a unique file name
     $profileImageName = uniqid() . '.png';
 
-    // Define the path to save the image in the storage directory
-    $profileImagePath = 'uploads/profile_images/' . $profileImageName;
+    // Define the path to save the image in the public directory
+    $profileImagePath = 'profile_images/' . $profileImageName;
 
-    // Save the image to the storage using the Storage facade
-    Storage::disk('public')->put($profileImagePath, $this->imageToString($image));
+    // Ensure directory exists
+    if (!File::exists(public_path('profile_images'))) {
+        File::makeDirectory(public_path('profile_images'), 0755, true);
+    }
+
+    // Save the image directly to a file in the public directory
+    if (!imagepng($image, public_path($profileImagePath))) {
+        Log::error('Failed to create PNG image.');
+        return null; // Return null or handle error appropriately
+    }
+
+    Log::info('Profile image saved at: ' . $profileImagePath);
 
     // Free memory
     imagedestroy($image);
@@ -334,22 +354,11 @@ class UserManagementController extends Controller
     return $profileImageName;
 }
 
-// Function to convert the image resource to a string
-private function imageToString($image)
+// Random color generator for GD
+public function generateRandomColorGD()
 {
-    ob_start();
-    imagepng($image);
-    return ob_get_clean();
-}
-
-// Function to generate a random color for the image background
-private function generateRandomColorGD($image)
-{
-    $red = rand(0, 255);
-    $green = rand(0, 255);
-    $blue = rand(0, 255);
-    
-    return imagecolorallocate($image, $red, $green, $blue);
+    // Generate random RGB values
+    return imagecolorallocate(imagecreatetruecolor(1, 1), rand(0, 255), rand(0, 255), rand(0, 255));
 }
 
     public function addBank(Request $request){

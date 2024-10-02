@@ -43,7 +43,12 @@ return [
             'visibility' => 'public',
             'throw' => false,
         ],
-
+      'custom_public' => [
+        'driver' => 'local',
+        'root' => storage_path('app/public/uploads'), // Change this path as needed
+        'url' => env('APP_URL') . '/storage/uploads', // Change this as needed
+        'visibility' => 'public',
+        ],
         's3' => [
             'driver' => 's3',
             'key' => env('AWS_ACCESS_KEY_ID'),

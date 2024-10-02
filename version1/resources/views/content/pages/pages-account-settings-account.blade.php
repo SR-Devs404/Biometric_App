@@ -23,14 +23,8 @@
       <!-- Account -->
       <div class="card-body">
         <div class="d-flex align-items-start align-items-sm-center gap-4">
-        <img 
-    src="{{ $data->profile_image ? asset('storage/uploads/profile_images/' . $data->profile_image) : 'https://ui-avatars.com/api/?name=' . $data->first_name[0] . '+' . $data->last_name[0] . '&size=120&background=' . sprintf('%06X', mt_rand(0, 0xFFFFFF)) }}" 
-    alt="user-avatar" 
-    class="d-block w-px-120 h-px-120 rounded" 
-    id="uploadedAvatar" 
-/>
-
-          <div class="button-wrapper">
+        <img src="{{ asset('profile_images/' . $data->profile_image) }}" alt="Profile Image" />
+        <div class="button-wrapper">
             <label for="upload" class="btn btn-primary me-2 mb-3" tabindex="0">
               <span class="d-none d-sm-block">Upload new photo</span>
               <i class="mdi mdi-tray-arrow-up d-block d-sm-none"></i>
