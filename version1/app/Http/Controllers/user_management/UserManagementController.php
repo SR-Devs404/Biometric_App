@@ -19,8 +19,6 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
-use Intervention\Image\Facades\Image;
-
 
 class UserManagementController extends Controller
 {
@@ -229,6 +227,8 @@ class UserManagementController extends Controller
         try {
             // Start the transaction
             DB::beginTransaction();
+
+            $profileImagePath = $this->generateProfileImage($request->first_name, $request->last_name);
     
             $client = User::create([
                 'first_name' => $request->first_name,
@@ -247,7 +247,8 @@ class UserManagementController extends Controller
                 'mobile_no' => $request->mobile,
                 'company' => $request->company,
                 'contact_no'=> $request->contact_no,
-                'contact_person'=> $request->contact_person
+                'contact_person'=> $request->contact_person,
+                'profile_image' => $profileImagePath
             ]);
     
             if (!empty($request->bank_name) && 
@@ -282,6 +283,67 @@ class UserManagementController extends Controller
     
 
     }
+
+    public function generateProfileImage($firstName, $lastName)
+{
+    // Set the image size
+    $width = 120;
+    $height = 120;
+
+    // Generate initials from first and last name
+    $initials = strtoupper(substr($firstName, 0, 1) . substr($lastName, 0, 1));
+
+    // Create a blank image
+    $image = imagecreatetruecolor($width, $height);
+
+    // Generate a random background color
+    $backgroundColor = $this->generateRandomColorGD($image);
+
+    // Fill the image with the random background color
+    imagefill($image, 0, 0, $backgroundColor);
+
+    // Set the text color (white)
+    $textColor = imagecolorallocate($image, 255, 255, 255);
+
+    // Set the path to the font file
+    $fontPath = public_path('fonts/arial.ttf'); // Ensure the font file exists at this path
+
+    // Set the font size
+    $fontSize = 48;
+
+    // Calculate the position of the text (centered)
+    $textBox = imagettfbbox($fontSize, 0, $fontPath, $initials);
+    $textWidth = $textBox[4] - $textBox[0];
+    $textHeight = $textBox[5] - $textBox[1];
+    $x = ($width - $textWidth) / 2;
+    $y = ($height - $textHeight) / 2 - $textBox[5];
+
+    // Add the initials text to the image
+    imagettftext($image, $fontSize, 0, $x, $y, $textColor, $fontPath, $initials);
+
+    // Define a path to save the image
+    $profileImagePath = public_path('images/profile_images/' . uniqid() . '.png'); // Ensure this directory exists
+
+    // Save the image as PNG
+    imagepng($image, $profileImagePath);
+
+    // Free memory
+    imagedestroy($image);
+
+    // Return the path of the saved image
+    return $profileImagePath;
+}
+
+protected function generateRandomColorGD($image)
+{
+    // Generate random RGB values
+    $red = mt_rand(0, 255);
+    $green = mt_rand(0, 255);
+    $blue = mt_rand(0, 255);
+
+    // Return the color resource for the image
+    return imagecolorallocate($image, $red, $green, $blue);
+}
 
     public function addBank(Request $request){
 
@@ -454,41 +516,5 @@ public function accountSettings(Request $request,$id){
 
 }
 
-public function getProfileImage($data)
-{
-    if (empty($data->profile_image)) {
-        // Get the initials from first and last name
-        $firstNameInitial = strtoupper($data->first_name[0]);
-        $lastNameInitial = strtoupper($data->last_name[0]);
-        $initials = $firstNameInitial . $lastNameInitial;
-
-        // Generate a random background color
-        $bgColor = $this->getRandomColor();
-
-        // Create an image with the random background color and initials text
-        $img = Image::canvas(120, 120, $bgColor)
-            ->text($initials, 60, 60, function($font) {
-                $font->file(public_path('path_to_font/arial.ttf')); // Optional custom font
-                $font->size(48);
-                $font->color('#FFFFFF'); // White text for good contrast
-                $font->align('center');
-                $font->valign('center');
-            });
-
-        // Save the generated image to a public directory
-        $img->save(public_path('uploads/profile_images/default_' . $data->id . '.png'));
-
-        // Return the path to the generated image
-        return asset('uploads/profile_images/default_' . $data->id . '.png');
-    } else {
-        return asset('uploads/profile_images/' . $data->profile_image);
-    }
-}
-
-// Function to generate a random color in hexadecimal format
-private function getRandomColor()
-{
-    $randomColor = sprintf('#%06X', mt_rand(0, 0xFFFFFF));
-    return $randomColor;
-}    
+    
 }
