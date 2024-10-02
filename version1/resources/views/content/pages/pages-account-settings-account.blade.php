@@ -41,7 +41,7 @@
       </div>
       <div class="card-body pt-2 mt-1">
         <form id="formAccountSettings" method="POST" onsubmit="return false">
-        <input class="form-control" type="hidden" id="id" name="id" value="{{ $data->first_name ?? '' }}" autofocus />
+        <input class="form-control" type="hidden" id="id" name="id" value="{{ $data->id ?? '' }}" autofocus />
           <div class="row mt-2 gy-4">
           <div class="col-md-6">
               <div class="form-floating form-floating-outline">
