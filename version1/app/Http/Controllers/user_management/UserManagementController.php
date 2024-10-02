@@ -617,5 +617,11 @@ public function updateProfile(Request $request)
         return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 400);
     }
 }
+
+public function bankDetails(Request $request,$id){
+
+    $bankData = BankDetails::where('user_id',$id)->first();
+    
+}
     
 }
