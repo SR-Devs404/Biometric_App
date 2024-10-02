@@ -533,6 +533,7 @@ public function accountSettings(Request $request,$id){
 }
 
 public function accountUpdate(Request $request){
+    dd($request);
     try {
         DB::beginTransaction();
 
