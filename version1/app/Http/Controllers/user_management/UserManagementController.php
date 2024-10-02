@@ -533,6 +533,13 @@ public function accountSettings(Request $request,$id){
 }
 
 public function accountUpdate(Request $request){
+    $request->validate([
+        'firstName' => 'required|string',
+        'lastName' => 'required|string',
+        'email' => 'required|string|unique:users,email,' . $request->id,
+        'mobile' => 'required|string|unique:users,mobile_no,' . $request->id,
+        'role' => 'required',
+    ]);
     try {
         DB::beginTransaction();
 
@@ -542,12 +549,12 @@ public function accountUpdate(Request $request){
 
         $userData = User::find($id);
 
-        $roleData = Role::find($request->id);
+        $roleData = Role::find($request->role);
 
         if ($userData) {
-            $userData->first_name = $request->first_name;
-            $userData->last_name =  $request->last_name;
-            $userData->name = trim($request->first_name . " " . $request->last_name);
+            $userData->first_name = $request->firstName;
+            $userData->last_name =  $request->lastName;
+            $userData->name = trim($request->firstName . " " . $request->lastName);
             $userData->menu = $roleData->menu;
             $userData->sub_menu = $roleData->menu;
             $userData->option = $roleData->option;
@@ -559,7 +566,7 @@ public function accountUpdate(Request $request){
 
             DB::commit();
        
-            return response()->json(['success' => false, 'message' => 'Account Data update successfully'], 200);
+            return response()->json(['success' => true, 'message' => 'Account Data update successfully'], 200);
         } else {
             return response()->json(['success' => false, 'message' => 'Bank Data not found!'], 404);
         }
