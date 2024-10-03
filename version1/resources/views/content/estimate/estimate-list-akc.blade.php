@@ -478,7 +478,7 @@ $isNavbar = false;
   <div class="modal-dialog">
     <div class="modal-content">
       <div class="modal-header">
-        <h5 class="modal-title" id="tenantRegistrationModalLabel">User Creations</h5>
+        <h5 class="modal-title" id="tenantRegistrationModalLabel">Estimation Creations</h5>
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
       <div class="modal-body">
@@ -487,7 +487,6 @@ $isNavbar = false;
 
           <!-- Client Details Section -->
           <div id="client-details-section">
-            <h6>Select Client</h6>
             <div class="mb-4">
               <label for="role" class="form-label">Select Client</label>
               <select id="role" name="role" class="form-select text-capitalize w-100">
