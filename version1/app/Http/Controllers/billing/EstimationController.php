@@ -28,5 +28,13 @@ use Illuminate\Support\Facades\File;
 
 class EstimationController extends Controller
 {
-    //
+    public function estimationListAkc(){
+
+        $estimateList = EstimateAkc::with('statusInfo','clientInfo:id,user_id,name,email','createdByInfo:id,name','updatedByInfo:id,name')->paginate(10);
+
+        $clientList = User::select('id,user_id,name')->where('type',1)->get();
+
+        return view('content.estimate.estimate-list-akc',compact('estimateList','clientList'));
+
+    }
 }

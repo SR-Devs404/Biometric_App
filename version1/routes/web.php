@@ -46,7 +46,8 @@ use App\Http\Controllers\tables\Basic as TablesBasic;
 use App\Http\Controllers\crm\TenantController;
 use App\Http\Controllers\crm\CRMController;
 use App\Http\Controllers\user_management\UserManagementController;
-
+use App\Http\Controllers\billing\EstimationController;
+use App\Http\Controllers\billing\InvoiceController;
 
 
 
@@ -102,6 +103,8 @@ Route::post('/account-update', [UserManagementController::class, 'accountUpdate'
 Route::post('/profile-update', [UserManagementController::class, 'updateProfile'])->name('profile-update');
 Route::get('/bank-details/{id}', [UserManagementController::class, 'bankDetails'])->name('bank-details');
 
+//billingAkc
+Route::get('/billing-estimate', [EstimationController::class, 'estimationListAkc'])->name('estimate-akc');
 
 //deletion
 Route::post('/delete', [UserManagementController::class, 'dataDeletion'])->name('data-delete');
