@@ -197,22 +197,22 @@ $isNavbar = false;
                 </td>
                 <td style="min-width: 150px; max-width: 100%;">
                     <a href="#" 
-                      onclick="handleClick(event, '{{ route('account-settings', ['id' => $client->id]) }}')" 
+                      onclick="handleClick(event, '{{ route('account-settings', ['id' => $estimate->id]) }}')" 
                       title="Edit" 
                       class="hover-link">
-                        {{ $client->name }}
+                        {{ $estimate->est_no }}
                     </a>
                 </td>               
-                 <td style="min-width: 150px; max-width: 100%;">{{ $client->user_id }}</td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $client->email }}</td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $client->mobile_no }}</td>                
+                 <td style="min-width: 150px; max-width: 100%;">{{ $estimate->clientInfo->name }}</td>
+                <td style="min-width: 150px; max-width: 100%;">{{ $estimate->advance_amount }}</td>
+                <td style="min-width: 150px; max-width: 100%;">{{ $estimate->grand_total }}</td>                
                 <td style=" min-width: 150px; max-width: 100%;">
-                    <span class="badge" style="background-color: {{ $client->statusInfo->color }};">{{ $client->statusInfo->name }}</span>
+                    <span class="badge" style="background-color: {{ $estimate->statusInfo->color }};">{{ $estimate->statusInfo->name }}</span>
                 </td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $client->createdByInfo->name }}</td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $client->updatedByInfo->name ?? '' }}</td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $client->created_at }}</td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $client->updated_at }}</td>
+                <td style="min-width: 150px; max-width: 100%;">{{ $estimate->createdByInfo->name }}</td>
+                <td style="min-width: 150px; max-width: 100%;">{{ $estimate->updatedByInfo->name ?? '' }}</td>
+                <td style="min-width: 150px; max-width: 100%;">{{ $estimate->created_at }}</td>
+                <td style="min-width: 150px; max-width: 100%;">{{ $estimate->updated_at }}</td>
             </tr>
             @endforeach
         </tbody>
