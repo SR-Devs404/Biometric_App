@@ -540,9 +540,9 @@ document.getElementById('submit-link').addEventListener('click', function(e) {
         return;
     }
 
-    // Construct the URL and redirect
-    var url = "{{ route('estimate-akc') }}";
-    window.location.href = url + '?client=' + clientId;
+    // Construct the URL with the client ID as a parameter and redirect
+    var url = "{{ url('estimate') }}/" + clientId;
+    window.location.href = url;
 });
 </script>
 <script> 
