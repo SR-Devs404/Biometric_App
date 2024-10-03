@@ -20,7 +20,7 @@
 
   <!-- Include Styles -->
   @include('layouts/sections/styles')
-  <link rel="stylesheet" href="{{ asset('assets/css/table.css') }}">
+  <!-- <link rel="stylesheet" href="{{ asset('assets/css/table.css') }}"> -->
 <link rel="stylesheet" href="{{ asset('assets/css/alert.css') }}">
 <link rel="stylesheet" href="{{ asset('assets/css/select.css') }}">
 <link rel="stylesheet" href="{{ asset('assets/css/modal.css') }}">
