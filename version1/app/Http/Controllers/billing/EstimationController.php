@@ -38,15 +38,10 @@ class EstimationController extends Controller
 
     }
 
-    public function estimationAkc(Request $request){
-
-        $request->validate([
-            'client' => 'required',
-        ]);
+    public function estimationAkc(Request $request,$client){
 
         $client = User::find($request->client);
 
         return view('content.estimate.estimate-add-akc',compact('client'));
-
     }
 }

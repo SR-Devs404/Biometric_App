@@ -502,58 +502,8 @@ $isNavbar = false;
 
       <div class="modal-footer">
         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-        <button type="submit" class="btn btn-primary" form="tenant-form">Submit</button>
-      </div>
-    </div>
-  </div>
-</div>
-
-<div class="modal fade" id="bankModal" tabindex="-1" aria-labelledby="tenantRegistrationModalLabel" aria-hidden="true">
-  <div class="modal-dialog">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h5 class="modal-title" id="tenantRegistrationModalLabel">User Creations</h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-      </div>
-      <div class="modal-body">
-        <form id="bank-form">
-          @csrf
-
-          <!-- Client Details Section -->
-          <div id="client-details-section">
-            <h6>Bank Details</h6>
-            <input type="hidden" class="form-control" id="hidden-id" name="id" value="">
-            <div class="input-group input-group-merge mb-4">
-              <span class="input-group-text"><i class="mdi mdi-bank"></i></span>
-              <input type="text" class="form-control" id="bank_name" name="bank_name" placeholder="Bank Name" aria-label="Bank Name" />
-            </div>
-
-            <div class="input-group input-group-merge mb-4">
-              <span class="input-group-text"><i class="mdi mdi-bank"></i></span>
-              <input type="text" class="form-control" id="ac_no" name="ac_no" placeholder="Account Number" aria-label="Account Number" />
-            </div>
-
-            <div class="input-group input-group-merge mb-4">
-              <span class="input-group-text"><i class="mdi mdi-bank-transfer"></i></span>
-              <input type="text" class="form-control" id="ifsc" name="ifsc" placeholder="IFSC Code" aria-label="IFSC Code" />
-            </div>
-
-            <div class="input-group input-group-merge mb-4">
-              <span class="input-group-text"><i class="mdi mdi-bank-transfer"></i></span>
-              <input type="text" class="form-control" id="branch" name="branch" placeholder="Branch" aria-label="Branch" />
-            </div>
-
-            <div class="mb-4">
-              <label for="bank_address" class="form-label">Bank Address</label>
-              <textarea id="bank_address" name="bank_address" class="form-control" rows="3" placeholder="Enter Bank Address"></textarea>
-            </div>     
-          </div>
-        </form>
-      </div>
-
-      <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-        <button type="submit" class="btn btn-primary" form="bank-form">Submit</button>
+        <!-- Anchor link instead of submit button -->
+        <a href="#" id="submit-link" class="btn btn-primary">Submit</a>
       </div>
     </div>
   </div>
@@ -576,7 +526,25 @@ $isNavbar = false;
 @endsection
 @section('page-script')
 <script src="https://code.jquery.com/ui/1.13.0/jquery-ui.min.js"></script>
+<script>
+document.getElementById('submit-link').addEventListener('click', function(e) {
+    e.preventDefault();
 
+    // Get the selected client ID
+    var clientSelect = document.getElementById('client');
+    var clientId = clientSelect.value;
+
+    // Check if a client is selected
+    if (!clientId) {
+        alert('Please select a client');
+        return;
+    }
+
+    // Construct the URL and redirect
+    var url = "{{ route('estimate-akc') }}";
+    window.location.href = url + '?client=' + clientId;
+});
+</script>
 <script> 
   $('#editModal').draggable({
   handle: '.modal-header'
@@ -585,17 +553,7 @@ $('#editModal2').draggable({
   handle: '.modal-header'
 });
 </script>
-<script>
-  document.getElementById('toggle-bank-details').addEventListener('click', function() {
-    document.getElementById('client-details-section').style.display = 'none';
-    document.getElementById('bank-details-section').style.display = 'block';
-  });
 
-  document.getElementById('toggle-client-details').addEventListener('click', function() {
-    document.getElementById('bank-details-section').style.display = 'none';
-    document.getElementById('client-details-section').style.display = 'block';
-  });
-</script>
 <script>
 $(document).ready(function () {
     let $detailModal = $('#detailModal');
@@ -734,62 +692,6 @@ $('#detailModal').on('hidden.bs.modal', function() {
 
 </script>
 
-<script>
-$(document).ready(function () {
-    $('#tenant-form').on('submit', function (e) {
-        e.preventDefault();
-
-        const formData = $(this).serialize();
-
-        $.ajax({
-            url: "{{ route('client-create') }}",
-            type: 'POST',
-            data: formData,
-            success: function (response) {
-                if (response.success) {
-                  $('#tenantRegistrationModal').modal('hide');
-
-                  showAlert(response.message, 'alert-success', 'mdi mdi-check-circle-outline');
-          setTimeout(() => {
-            window.location.href = "{{ route('client-list') }}";
-          }, 3000);
-        } else {
-          $('#tenantRegistrationModal').modal('hide');
-          showAlert(response.message, 'alert-danger', 'mdi mdi-alert-outline');
-          setTimeout(() => {
-          // location.reload();
-          }, 3000);
-        }
-      },
-      error: function (xhr, status, error) {
-        $('#tenantRegistrationModal').modal('hide');
-        const message = xhr.responseJSON?.message || 'An unexpected error occurred.';
-        showAlert(message, 'alert-danger', 'mdi mdi-alert-outline');
-        setTimeout(() => {
-        // location.reload();
-        }, 3000);
-            }
-        });
-    });
-
-    function showAlert(message, alertType, iconClass) {
-    $('#alertMessage').text(message);
-    $('#alertContainer').removeClass('alert-success alert-danger').addClass(alertType);
-    $('#alertContainer').show();
-    $('#alertContainer .icon-left i').attr('class', iconClass);
-
-    $('.progress-bar').css('width', '100%');
-    setTimeout(() => {
-      $('.progress-bar').css('width', '0%');
-    }, 50);
-
-    setTimeout(() => {
-      $('#alertContainer').fadeOut();
-    }, 3000);
-  }
-});
-
-</script>
   
 <script>
 $(document).ready(function () {
