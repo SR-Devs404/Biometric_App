@@ -1,7 +1,16 @@
 @extends('layouts/contentNavbarLayout')
 
 @section('content')
+<style>
+  .hover-link {
+    color: #878787; /* Default color */
+    text-decoration: none; /* Remove underline */
+  }
 
+  .hover-link:hover {
+    color: #aa33ff; /* Change to your desired hover color, e.g., red */
+  }
+</style>
 <div class="row g-4 mb-6">
   <div class="col-sm-6 col-xl-3 mb-4">
     <div class="card">
@@ -146,9 +155,7 @@
       </div>
       <a href="{{ route('client-add') }}" class="btn btn-primary">
     Add Client
-</a>
-
-    
+      </a>
     </div>
   </div>
 
@@ -196,35 +203,55 @@
             data-optionNames="{{ $client->optionNames }}"
             data-roleID = "{{ $client->role_id }}"
             data-mobileNo = "{{ $client->mobile_no }}"
+            @foreach ( $client->bankInfo as $bank )
+            data-bank-name = "{{ $bank->name }}"
+            data-ac-no = "{{ $bank->ac_no }}"
+            data-ifsc-code = "{{ $bank->ifsc }}"
+            data-branch = "{{ $bank->branch }}"
+            data-address = "{{ $bank->address }}"
+            data-bank-id = "{{ $bank->id }}"
+            data-bank-created_by = "{{ $bank->createdByInfo->name?? "" }}"
+            data-bank-created_at = "{{ $bank->created_at }}"
+            data-bank-updated_by = "{{ $bank->updatedByInfo->name?? "" }}"
+            data-bank-updated_at = "{{ $bank->updated_at }}"
+            @endforeach
           >
             
             <td>
             <div class="circle-btn">
                   <!-- Icon to view details -->
-                  <i class="mdi mdi-eye view-details" style="cursor:pointer;" title="View"></i>
+                  <i class="hover-link mdi mdi-eye view-details " style="cursor:pointer;" title="View"></i>
 
                   <!-- Conditional icons based on bank info -->
                   @if(!$client->bankInfo->isEmpty())
                       <!-- Bank icon and Account icon if bankInfo exists -->
-                      <i class="mdi mdi-bank bank-icon" style="cursor:pointer;" title="Bank Details"></i>
+                      <i class="hover-link mdi mdi-bank bank-icon" style="cursor:pointer;" title="Bank Details"></i>
                   @else
                       <!-- Add bank icon if bankInfo is empty -->
-                      <i class="mdi mdi-plus-circle add-bank-icon" style="cursor:pointer;" title="Add Bank"></i>
+                      <i class="hover-link mdi mdi-plus-circle add-bank-icon" style="cursor:pointer;" title="Add Bank"></i>
                   @endif
 
 
-                  <i class="mdi mdi-pencil" style="cursor:pointer;" title="Edit"></i>
-
+                  <a href="{{ route('account-settings', ['id' => $client->id]) }}" title="Edit" class="hover-link">
+                    <i class="mdi mdi-pencil" style="cursor:pointer;"></i>
+                  </a>
                   <!-- Delete icon -->
-                  <i class="mdi mdi-delete delete-icon" style="cursor:pointer;" title="Delete"></i>
+                  <i class="hover-link mdi mdi-delete delete-icon" style="cursor:pointer;" title="Delete" data-id="{{ $client->id }}" data-type="user"></i>
               </div>
 
                 </td> 
                 <td style="text-align: center;">
                     {{ ($clientList->currentPage() - 1) * $clientList->perPage() + $index + 1 }} <!-- Pagination S.NO -->
                 </td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $client->name }}</td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $client->user_id }}</td>
+                <td style="min-width: 150px; max-width: 100%;">
+                    <a href="#" 
+                      onclick="handleClick(event, '{{ route('account-settings', ['id' => $client->id]) }}')" 
+                      title="Edit" 
+                      class="hover-link">
+                        {{ $client->name }}
+                    </a>
+                </td>               
+                 <td style="min-width: 150px; max-width: 100%;">{{ $client->user_id }}</td>
                 <td style="min-width: 150px; max-width: 100%;">{{ $client->email }}</td>
                 <td style="min-width: 150px; max-width: 100%;">{{ $client->mobile_no }}</td>
                 <td style="min-width: 150px; max-width: 100%;">{{ $client->roleInfo->role }}</td>
@@ -262,14 +289,14 @@
                 <input type="hidden" id="hidden-user-user_id" value="">
 
                     <i class="mdi mdi-laptop modal-icon"></i>
-                    <div class="modal-label">Employee Name</div>
+                    <div class="modal-label">Client Name</div>
                     <div class="modal-value" id="modal-user-name"></div>
                     <i class="mdi mdi-pencil edit-icon" id="edit-user-name" style="cursor:pointer;"></i>
                 </div>
                 <!-- Tech Roles -->
                 <div class="modal-row">
                     <i class="mdi mdi-account-tie modal-icon"></i>
-                    <div class="modal-label">Employee ID</div>
+                    <div class="modal-label">Client ID</div>
                     <div class="modal-value" id="modal-user-user_id" style="padding: 5px; border-radius: 4px;"></div>
                     <i class="mdi mdi-pencil edit-icon" id="edit-user-user_id" style="cursor:pointer;"></i>
                 </div>
@@ -350,6 +377,117 @@
                                 <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
                                 <button type="submit" class="btn btn-primary" form="tenant-form-name">Save</button>
                             </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+<!-- Secondary Modal for Editing (Initially Hidden) -->
+
+        </div>
+    </div>
+    <div class="modal fade modern-modal" id="detailModal2" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="mdi mdi-information-outline"></i>Bank Details</h5>
+                <button type="button" id="close1" class="btn-close" data-bs-dismiss="modal" aria-label="Close" onclick="location.reload();"></button>
+            </div>
+            <div class="modal-body">
+                <!-- Technology Name -->
+                <div class="modal-row">
+                <input type="hidden" id="hidden-bank-id" value="">
+                <input type="hidden" id="hidden-bank-name" value="">
+                <input type="hidden" id="hidden-ac-no" value="">
+                <input type="hidden" id="hidden-ifsc-code" value="">
+                <input type="hidden" id="hidden-branch" value="">
+                <input type="hidden" id="hidden-address" value="">
+
+                    <i class="mdi mdi-laptop modal-icon"></i>
+                    <div class="modal-label">Bank Name</div>
+                    <div class="modal-value" id="modal-bank-name"></div>
+                    <i class="mdi mdi-pencil edit-icon" id="edit-bank-name" style="cursor:pointer;"></i>
+                </div>
+                <!-- Tech Roles -->
+                <div class="modal-row">
+                    <i class="mdi mdi-account-tie modal-icon"></i>
+                    <div class="modal-label">Account No</div>
+                    <div class="modal-value" id="modal-ac-no" style="padding: 5px; border-radius: 4px;"></div>
+                    <i class="mdi mdi-pencil edit-icon" id="edit-ac-no" style="cursor:pointer;"></i>
+                </div>
+
+                <div class="modal-row">
+                    <i class="mdi mdi-account-tie modal-icon"></i>
+                    <div class="modal-label">IFSC Code</div>
+                    <div class="modal-value" id="modal-ifsc-code" style="padding: 5px; border-radius: 4px;"></div>
+                    <i class="mdi mdi-pencil edit-icon" id="edit-ifsc-code" style="cursor:pointer;"></i>
+                </div>
+
+                <div class="modal-row">
+                    <i class="mdi mdi-account-tie modal-icon"></i>
+                    <div class="modal-label">Branch</div>
+                    <div class="modal-value" id="modal-branch" style="padding: 5px; border-radius: 4px;"></div>
+                    <i class="mdi mdi-pencil edit-icon" id="edit-branch" style="cursor:pointer;"></i>
+                </div>
+
+                <div class="modal-row">
+                    <i class="mdi mdi-account-tie modal-icon"></i>
+                    <div class="modal-label">Address</div>
+                    <div class="modal-value" id="modal-address" style="padding: 5px; border-radius: 4px;"></div>
+                    <i class="mdi mdi-pencil edit-icon" id="edit-address" style="cursor:pointer;"></i>
+                </div>
+
+                <div class="modal-row">
+                    <i class="mdi mdi-laptop modal-icon"></i>
+                    <div class="modal-label">Created By</div>
+                    <div class="modal-value" id="modal-bank-createdby"></div>
+                </div>
+                <div class="modal-row">
+                    <i class="mdi mdi-laptop modal-icon"></i>
+                    <div class="modal-label">Updated By</div>
+                    <div class="modal-value" id="modal-bank-updatedby"></div>
+                </div>
+                <!-- Created At -->
+                <div class="modal-row">
+                    <i class="mdi mdi-calendar-check modal-icon"></i>
+                    <div class="modal-label">Created At</div>
+                    <div class="modal-value" id="modal-bank-created-at"></div>
+                </div>
+                <!-- Updated At -->
+                <div class="modal-row">
+                    <i class="mdi mdi-calendar-refresh modal-icon"></i>
+                    <div class="modal-label">Updated At</div>
+                    <div class="modal-value" id="modal-bank-updated-at"></div>
+                </div>
+            </div>
+                        <div class="modal-footer">
+                        <button type="button" id="close1" class="btn btn-secondary" data-bs-dismiss="modal" onclick="location.reload();">Close</button>
+                        </div>
+            
+<!-- Secondary Modal for Editing (Initially Hidden) -->
+<div class="modal fade" id="editModal2" tabindex="-1" aria-hidden="true">
+                    <div class="modal-dialog modal-sm">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title" id="editModal2Title"></h5>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                            </div>
+                            <div class="modal-body">
+                            <form id="bank-form-name">
+                            @csrf
+                            <input type="hidden" id="bank-id" name="id" class="form-control"  value="" />
+                                <input type="text" id="bank-name" name="name" class="form-control" />
+                                <input type="text" id="ac-no" name="ac_no" class="form-control" />
+                                <input type="text" id="ifsc-code" name="ifsc" class="form-control" />
+                                <input type="text" id="branch" name="branch" class="form-control" />
+                                <textarea id="address" name="bank_address" class="form-control" rows="3" placeholder="Enter Bank Address"></textarea>
+                                </form>  
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                                <button type="submit" class="btn btn-primary" form="bank-form-name">Save</button>
+                            </div>
+
                         </div>
                     </div>
                 </div>
@@ -496,7 +634,7 @@
 
           <!-- Client Details Section -->
           <div id="client-details-section">
-            <h6>Client Details</h6>
+            <h6>Bank Details</h6>
             <input type="hidden" class="form-control" id="hidden-id" name="id" value="">
             <div class="input-group input-group-merge mb-4">
               <span class="input-group-text"><i class="mdi mdi-bank"></i></span>
@@ -554,6 +692,9 @@
 
 <script> 
   $('#editModal').draggable({
+  handle: '.modal-header'
+});
+$('#editModal2').draggable({
   handle: '.modal-header'
 });
 </script>
@@ -859,5 +1000,298 @@ $(document).ready(function () {
 
 </script>
 
+<script>
+$(document).ready(function () {
+    $('#bank-form').on('submit', function (e) {
+        e.preventDefault();
+
+        const formData = $(this).serialize();
+
+        $.ajax({
+            url: "{{ route('bank-add') }}",
+            type: 'POST',
+            data: formData,
+            success: function (response) {
+                if (response.success) {
+                  $('#bankModal').modal('hide');
+
+                  showAlert(response.message, 'alert-success', 'mdi mdi-check-circle-outline');
+          setTimeout(() => {
+            window.location.href = "{{ route('client-list') }}";
+          }, 3000);
+        } else {
+          $('#bankModal').modal('hide');
+          showAlert(response.message, 'alert-danger', 'mdi mdi-alert-outline');
+          setTimeout(() => {
+          // location.reload();
+          }, 3000);
+        }
+      },
+      error: function (xhr, status, error) {
+        $('#bankModal').modal('hide');
+        const message = xhr.responseJSON?.message || 'An unexpected error occurred.';
+        showAlert(message, 'alert-danger', 'mdi mdi-alert-outline');
+        setTimeout(() => {
+        // location.reload();
+        }, 3000);
+            }
+        });
+    });
+
+    function showAlert(message, alertType, iconClass) {
+    $('#alertMessage').text(message);
+    $('#alertContainer').removeClass('alert-success alert-danger').addClass(alertType);
+    $('#alertContainer').show();
+    $('#alertContainer .icon-left i').attr('class', iconClass);
+
+    $('.progress-bar').css('width', '100%');
+    setTimeout(() => {
+      $('.progress-bar').css('width', '0%');
+    }, 50);
+
+    setTimeout(() => {
+      $('#alertContainer').fadeOut();
+    }, 3000);
+  }
+});
+
+</script>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+    document.querySelectorAll('.bank-icon').forEach(item => {
+        item.addEventListener('click', function () {
+            let row = this.closest('tr');
+
+            // Get data from row attributes
+            let name = row.getAttribute('data-bank-name');
+            let ac_no = row.getAttribute('data-ac-no');
+            let ifsc = row.getAttribute('data-ifsc-code');
+            let branch = row.getAttribute('data-branch');
+            let address = row.getAttribute('data-address');
+            let id = row.getAttribute('data-bank-id');
+            let createdBy = row.getAttribute('data-bank-created_by');
+            let updatedBy = row.getAttribute('data-bank-updated_by');
+            let createdAt = row.getAttribute('data-bank-created_at');
+            let updatedAt = row.getAttribute('data-bank-updated_at');
+
+
+            // Populate modal fields
+            document.getElementById('modal-bank-name').innerText = name;
+            document.getElementById('modal-ac-no').innerText = ac_no;
+            document.getElementById('modal-ifsc-code').innerText = ifsc;
+            document.getElementById('modal-branch').innerText = branch;
+            document.getElementById('modal-address').innerText = address;
+
+            document.getElementById('modal-bank-createdby').innerText = createdBy;
+            document.getElementById('modal-bank-updatedby').innerText = updatedBy;
+            document.getElementById('modal-bank-created-at').innerText = createdAt;
+            document.getElementById('modal-bank-updated-at').innerText = updatedAt;
+
+            document.getElementById('hidden-bank-name').value = name;
+            document.getElementById('hidden-bank-id').value = id;
+            document.getElementById('hidden-ac-no').value = ac_no;
+            document.getElementById('hidden-ifsc-code').value = ifsc;
+            document.getElementById('hidden-branch').value = branch;
+            document.getElementById('hidden-address').value = address;
+
+
+            var modal = new bootstrap.Modal(document.getElementById('detailModal2'), {});
+            modal.show();
+
+
+        });
+    });
+
+
+});
+
+</script>
+
+<script>
+$(document).ready(function () {
+    let $detailModal = $('#detailModal2');
+    let $editModal = $('#editModal2');
+    // Event listener for edit icons
+    $('.edit-icon').on('click', function (e) {
+        e.preventDefault();
+
+        let $editIcon = $(this);
+        let field = $editIcon.siblings('.modal-value').attr('id');
+        let label = $editIcon.siblings('.modal-label').text();
+        let currentValue = $editIcon.siblings('.modal-value').text();
+
+        // Hide all input fields first
+        $('#bank-name').hide();
+        $('#ac-no').hide();
+        $('#ifsc-code').hide();
+        $('#branch').hide();
+        $('#address').hide();
+
+        document.getElementById('bank-id').value = $('#hidden-bank-id').val();
+        document.getElementById('bank-name').value = $('#hidden-bank-name').val();
+        document.getElementById('ac-no').value = $('#hidden-ac-no').val();
+        document.getElementById('ifsc-code').value = $('#hidden-ifsc-code').val();
+        document.getElementById('branch').value = $('#hidden-branch').val();
+        document.getElementById('address').value = $('#hidden-address').val();
+
+        if (field === 'modal-bank-name') {
+            $('#bank-name').show();
+        } 
+        else if (field === 'modal-ac-no') {
+            $('#ac-no').show();
+        }
+        else if (field === 'modal-ifsc-code') {
+            $('#ifsc-code').show();
+        }
+        else if (field === 'modal-branch') {
+            $('#branch').show();
+        }
+        else if (field === 'modal-address') {
+            $('#address').show();
+        }
+       
+        $('#editModal2Title').text(`Edit ${label}`);
+        $editModal.modal('show');
+
+        // Center the secondary modal within the viewport
+        let $detailModalDialog = $detailModal.find('.modal-dialog');
+        let detailModalOffset = $detailModalDialog.offset();
+        let detailModalWidth = $detailModalDialog.outerWidth();
+        let detailModalHeight = $detailModalDialog.outerHeight();
+        let editModalWidth = $editModal.outerWidth();
+        let editModalHeight = $editModal.outerHeight();
+
+        let top = detailModalOffset.top + (detailModalHeight - editModalHeight);
+        let left = detailModalOffset.left + (detailModalWidth - editModalWidth) / 10;
+
+        $editModal.css({
+            top: "10%",
+            left: left,
+            position: 'absolute',
+            transform: 'none',
+            overflow: 'hidden',
+        });
+
+    });
+
+    // Ensure the main modal remains open when the secondary modal is closed
+    $editModal.on('hidden.bs.modal', function () {
+        // $detailModal.modal('show');
+    });
+});
+
+$('#editModal2').on('show.bs.modal', function() {
+    $('body').addClass('modal-open');
+});
+
+$('#detailModal2').on('hidden.bs.modal', function() {
+    $('#editModal2').modal('hide'); // Hide edit modal if it's open
+});
+
+</script>
+
+<script>
+$(document).ready(function () {
+    $('#bank-form-name').on('submit', function (e) {
+        e.preventDefault();
+
+        const formData = $(this).serialize();
+
+        $.ajax({
+            url: "{{ route('bank-update') }}",
+            type: 'POST',
+            data: formData,
+            success: function (response) {
+                if (response.success) {
+                  $('#editModal2').modal('hide');
+                  showAlert(response.message, 'alert-success', 'mdi mdi-check-circle-outline');
+
+                  document.getElementById('modal-bank-name').innerText = response.data.name;
+                  document.getElementById('modal-ac-no').innerText = response.data.ac_no;
+                  document.getElementById('modal-ifsc-code').innerText = response.data.ifsc;
+                  document.getElementById('modal-branch').innerText = response.data.branch;
+                  document.getElementById('modal-address').innerText = response.data.address;
+                  document.getElementById('modal-bank-updatedby').innerText = response.data.updated_by;
+                  document.getElementById('modal-bank-createdby').innerText = response.data.created_by;
+                  document.getElementById('modal-bank-created-at').innerText = response.data.created_at;
+                  document.getElementById('modal-bank-updated-at').innerText = response.data.updated_at;
+
+                  document.getElementById('hidden-bank-name').value = response.data.name;
+                  document.getElementById('hidden-bank-id').value = response.data.id;
+                  document.getElementById('hidden-ac-no').value = response.data.ac_no;
+                  document.getElementById('hidden-ifsc-code').value = response.data.ifsc;
+                  document.getElementById('hidden-branch').value = response.data.branch;
+                  document.getElementById('hidden-address').value = response.data.address;
+
+            
+          setTimeout(() => {
+            var modal = new bootstrap.Modal(document.getElementById('detailModal2'), {});
+            modal.show();
+          }, 3000);
+        } else {
+          $('#editModal2').modal('hide');
+          showAlert(response.message, 'alert-danger', 'mdi mdi-alert-outline');
+          setTimeout(() => {
+          // location.reload();
+          }, 3000);
+        }
+      },
+      error: function (xhr, status, error) {
+        $('#editModal2').modal('hide');
+        const message = xhr.responseJSON?.message || 'An unexpected error occurred.';
+        showAlert(message, 'alert-danger', 'mdi mdi-alert-outline');
+        setTimeout(() => {
+        // location.reload();
+        }, 3000);
+            }
+        });
+    });
+
+    function showAlert(message, alertType, iconClass) {
+    $('#alertMessage').text(message);
+    $('#alertContainer').removeClass('alert-success alert-danger').addClass(alertType);
+    $('#alertContainer').show();
+    $('#alertContainer .icon-left i').attr('class', iconClass);
+
+    $('.progress-bar').css('width', '100%');
+    setTimeout(() => {
+      $('.progress-bar').css('width', '0%');
+    }, 50);
+
+    setTimeout(() => {
+      $('#alertContainer').fadeOut();
+    }, 3000);
+  }
+});
+
+</script>
+<script>
+    window.routes = {
+        dataDelete: "{{ route('data-delete') }}",
+        clientList: "{{ route('client-list') }}"
+    };
+    csrfToken = "{{ csrf_token() }}";  // Corrected the variable name
+</script>
+
+<script>
+    let clickTimer = null;
+
+    function handleClick(event, url) {
+        event.preventDefault(); // Prevent the default link action
+
+        if (clickTimer) {
+            clearTimeout(clickTimer); // Clear the single click timer
+            clickTimer = null; // Reset the timer
+            window.location = url; // Navigate to the URL on double click
+        } else {
+            // Set a timer for the single click action
+            clickTimer = setTimeout(function() {
+                clickTimer = null; // Reset the timer
+                // Optionally, you can handle single click behavior here if needed
+            }, 300); // Time duration to distinguish between single and double click
+        }
+    }
+</script>
 @endsection
 

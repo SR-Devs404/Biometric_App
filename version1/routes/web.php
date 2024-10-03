@@ -93,7 +93,18 @@ Route::get('/manage-client', [UserManagementController::class, 'clientList'])->n
 Route::get('/client-add', [UserManagementController::class, 'clientAdd'])->name('client-add');
 Route::post('/client-creation', [UserManagementController::class, 'clientCreation'])->name('client-create');
 Route::post('/client-updation', [UserManagementController::class, 'clientUpdation'])->name('client-update');
+Route::post('/bank-add', [UserManagementController::class, 'addBank'])->name('bank-add');
+Route::post('/bank-update', [UserManagementController::class, 'updateBank'])->name('bank-update');
 
+//account
+Route::get('/account-setings/{id}', [UserManagementController::class, 'accountSettings'])->name('account-settings');
+Route::post('/account-update', [UserManagementController::class, 'accountUpdate'])->name('account-update');
+Route::post('/profile-update', [UserManagementController::class, 'updateProfile'])->name('profile-update');
+Route::get('/bank-details/{id}', [UserManagementController::class, 'bankDetails'])->name('bank-details');
+
+
+//deletion
+Route::post('/delete', [UserManagementController::class, 'dataDeletion'])->name('data-delete');
 });
 // layout
 Route::get('/layouts/without-menu', [WithoutMenu::class, 'index'])->name('layouts-without-menu');

@@ -4,6 +4,131 @@
 
 @section('page-script')
 <script src="{{asset('assets/js/pages-account-settings-account.js')}}"></script>
+<script src="https://code.jquery.com/ui/1.13.0/jquery-ui.min.js"></script>
+
+<script>
+$(document).ready(function () {
+    $('#main-form').on('submit', function (e) {
+        e.preventDefault();
+
+        const formData = $(this).serialize();
+
+        $.ajax({
+            url: "{{ route('account-update') }}",
+            type: 'POST',
+            data: formData,
+            success: function (response) {
+                if (response.success) {
+                  showAlert(response.message, 'alert-success', 'mdi mdi-check-circle-outline');
+          setTimeout(() => {
+            location.reload();
+          }, 3000);
+        } else {
+          showAlert(response.message, 'alert-danger', 'mdi mdi-alert-outline');
+          setTimeout(() => {
+          //location.reload();
+          }, 3000);
+        }
+      },
+      error: function (xhr, status, error) {
+        $('#tenantRegistrationModal').modal('hide');
+        const message = xhr.responseJSON?.message || 'An unexpected error occurred.';
+        showAlert(message, 'alert-danger', 'mdi mdi-alert-outline');
+        setTimeout(() => {
+        //location.reload();
+        }, 3000);
+            }
+        });
+    });
+
+    function showAlert(message, alertType, iconClass) {
+    $('#alertMessage').text(message);
+    $('#alertContainer').removeClass('alert-success alert-danger').addClass(alertType);
+    $('#alertContainer').show();
+    $('#alertContainer .icon-left i').attr('class', iconClass);
+
+    $('.progress-bar').css('width', '100%');
+    setTimeout(() => {
+      $('.progress-bar').css('width', '0%');
+    }, 50);
+
+    setTimeout(() => {
+      $('#alertContainer').fadeOut();
+    }, 3000);
+  }
+});
+
+</script>
+<script>
+$(document).ready(function () {
+    // Trigger form submission automatically when a file is selected
+    $('#upload').on('change', function () {
+        if (this.files.length > 0) {
+            const file = this.files[0];
+            
+            // Check if the selected file is an image
+            if (file && file.type.match('image.*')) {
+                const reader = new FileReader();
+                
+                // Set up the FileReader to update the image preview
+                reader.onload = function (e) {
+                    // Update the src of the image preview
+                    $('#profile-image-preview').attr('src', e.target.result);
+                };
+                
+                // Read the file as a Data URL
+                reader.readAsDataURL(file);
+                
+                // Prepare FormData for submission
+                let formData = new FormData($('#profile-form')[0]); // FormData includes the file and hidden user_id field
+
+                // Perform AJAX request
+                $.ajax({
+                    url: "{{ route('profile-update') }}",
+                    type: 'POST',
+                    data: formData,
+                    processData: false,  // Important for FormData
+                    contentType: false,  // Important for FormData
+                    success: function (response) {
+                        if (response.success) {
+                            showAlert(response.message, 'alert-success', 'mdi mdi-check-circle-outline');
+                            setTimeout(() => {
+                                location.reload();
+                            }, 3000);
+                        } else {
+                            showAlert(response.message, 'alert-danger', 'mdi mdi-alert-outline');
+                        }
+                    },
+                    error: function (xhr, status, error) {
+                        const message = xhr.responseJSON?.message || 'An unexpected error occurred.';
+                        showAlert(message, 'alert-danger', 'mdi mdi-alert-outline');
+                    }
+                });
+            } else {
+                showAlert('Please select a valid image file (JPEG, PNG).', 'alert-danger', 'mdi mdi-alert-outline');
+            }
+        }
+    });
+
+    function showAlert(message, alertType, iconClass) {
+        $('#alertMessage').text(message);
+        $('#alertContainer').removeClass('alert-success alert-danger').addClass(alertType);
+        $('#alertContainer').show();
+        $('#alertContainer .icon-left i').attr('class', iconClass);
+
+        $('.progress-bar').css('width', '100%');
+        setTimeout(() => {
+            $('.progress-bar').css('width', '0%');
+        }, 50);
+
+        setTimeout(() => {
+            $('#alertContainer').fadeOut();
+        }, 3000);
+    }
+});
+</script>
+
+
 @endsection
 
 @section('content')
@@ -15,6 +140,7 @@
   <div class="col-md-12">
     <ul class="nav nav-pills flex-column flex-md-row mb-4 gap-2 gap-lg-0">
       <li class="nav-item"><a class="nav-link active" href="javascript:void(0);"><i class="mdi mdi-account-outline mdi-20px me-1"></i>Account</a></li>
+      <li class="nav-item"><a class="nav-link" href="{{ route('bank-details', ['id' => $data->id]) }}"><i class="mdi mdi-bell-outline mdi-20px me-1"></i>Bank Details</a></li>
       <li class="nav-item"><a class="nav-link" href="{{url('pages/account-settings-notifications')}}"><i class="mdi mdi-bell-outline mdi-20px me-1"></i>Notifications</a></li>
       <li class="nav-item"><a class="nav-link" href="{{url('pages/account-settings-connections')}}"><i class="mdi mdi-link mdi-20px me-1"></i>Connections</a></li>
     </ul>
@@ -23,163 +149,93 @@
       <!-- Account -->
       <div class="card-body">
         <div class="d-flex align-items-start align-items-sm-center gap-4">
-          <img src="{{asset('assets/img/avatars/1.png')}}" alt="user-avatar" class="d-block w-px-120 h-px-120 rounded" id="uploadedAvatar" />
-          <div class="button-wrapper">
-            <label for="upload" class="btn btn-primary me-2 mb-3" tabindex="0">
-              <span class="d-none d-sm-block">Upload new photo</span>
-              <i class="mdi mdi-tray-arrow-up d-block d-sm-none"></i>
-              <input type="file" id="upload" class="account-file-input" hidden accept="image/png, image/jpeg" />
-            </label>
-            <button type="button" class="btn btn-outline-danger account-image-reset mb-3">
-              <i class="mdi mdi-reload d-block d-sm-none"></i>
-              <span class="d-none d-sm-block">Reset</span>
-            </button>
+        <div class="profile-image-wrapper">
+           <img id="profile-image-preview" src="{{ asset('profile_images/' . $data->profile_image) }}" alt="Profile Image" style="width: 130px; height: 130px;" />
+        </div>        
+        <div class="button-wrapper">
+            <form id="profile-form" enctype="multipart/form-data">
+                @csrf
+                <!-- Hidden input to pass the user ID -->
+                <input type="hidden" name="id" id="user_id" value="{{ $data->id }}">
 
-            <div class="text-muted small">Allowed JPG, GIF or PNG. Max size of 800K</div>
-          </div>
+                <!-- File input field -->
+                <label for="upload" class="btn btn-primary me-2 mb-3" tabindex="0">
+                    <span class="d-none d-sm-block">Upload new photo</span>
+                    <i class="mdi mdi-tray-arrow-up d-block d-sm-none"></i>
+                    <input type="file" id="upload" name="profile_image" class="account-file-input" hidden accept="image/png, image/jpeg" />
+                </label>
+                <div class="text-muted small">Allowed JPG, GIF or PNG. Max size of 800KB</div>
+            </form>
+        </div>
+
         </div>
       </div>
       <div class="card-body pt-2 mt-1">
-        <form id="formAccountSettings" method="POST" onsubmit="return false">
+      <form id="main-form">
+      @csrf
+        <input class="form-control" type="hidden" id="id" name="id" value="{{ $data->id ?? '' }}" autofocus />
           <div class="row mt-2 gy-4">
-            <div class="col-md-6">
+          <div class="col-md-6">
               <div class="form-floating form-floating-outline">
-                <input class="form-control" type="text" id="firstName" name="firstName" value="John" autofocus />
+                <input class="form-control" type="text" id="firstName" name="firstName" value="{{ $data->first_name ?? '' }}" autofocus />
                 <label for="firstName">First Name</label>
               </div>
             </div>
             <div class="col-md-6">
               <div class="form-floating form-floating-outline">
-                <input class="form-control" type="text" name="lastName" id="lastName" value="Doe" />
+                <input class="form-control" type="text" name="lastName" id="lastName" value="{{ $data->last_name ?? '' }}" />
                 <label for="lastName">Last Name</label>
               </div>
             </div>
             <div class="col-md-6">
               <div class="form-floating form-floating-outline">
-                <input class="form-control" type="text" id="email" name="email" value="john.doe@example.com" placeholder="john.doe@example.com" />
+                <input class="form-control" type="text" id="email" name="email" value="{{ $data->email ?? '' }}" placeholder="john.doe@example.com" />
                 <label for="email">E-mail</label>
-              </div>
-            </div>
-            <div class="col-md-6">
-              <div class="form-floating form-floating-outline">
-                <input type="text" class="form-control" id="organization" name="organization" value="{{config('variables.creatorName')}}" />
-                <label for="organization">Organization</label>
               </div>
             </div>
             <div class="col-md-6">
               <div class="input-group input-group-merge">
                 <div class="form-floating form-floating-outline">
-                  <input type="text" id="phoneNumber" name="phoneNumber" class="form-control" placeholder="202 555 0111" />
+                  <input type="text" id="phoneNumber" name="mobile" value="{{ $data->mobile_no ?? '' }}" class="form-control" placeholder="202 555 0111" />
                   <label for="phoneNumber">Phone Number</label>
                 </div>
-                <span class="input-group-text">US (+1)</span>
               </div>
             </div>
+            @if ($data->type == 1)
             <div class="col-md-6">
               <div class="form-floating form-floating-outline">
-                <input type="text" class="form-control" id="address" name="address" placeholder="Address" />
-                <label for="address">Address</label>
+                <input type="text" class="form-control" id="user_id" name="user_id" value="{{ $data->user_id ?? '' }}" readonly disabled/>
+                <label for="user_id">Client ID</label>
               </div>
             </div>
+            @else
             <div class="col-md-6">
               <div class="form-floating form-floating-outline">
-                <input class="form-control" type="text" id="state" name="state" placeholder="California" />
-                <label for="state">State</label>
+                <input type="text" class="form-control" id="user_id" name="user_id" value="{{ $data->user_id ?? '' }}" readonly disabled/>
+                <label for="user_id">User ID</label>
               </div>
             </div>
+            @endif
             <div class="col-md-6">
               <div class="form-floating form-floating-outline">
-                <input type="text" class="form-control" id="zipCode" name="zipCode" placeholder="231465" maxlength="6" />
-                <label for="zipCode">Zip Code</label>
-              </div>
-            </div>
-            <div class="col-md-6">
-              <div class="form-floating form-floating-outline">
-                <select id="country" class="select2 form-select">
-                  <option value="">Select</option>
-                  <option value="Australia">Australia</option>
-                  <option value="Bangladesh">Bangladesh</option>
-                  <option value="Belarus">Belarus</option>
-                  <option value="Brazil">Brazil</option>
-                  <option value="Canada">Canada</option>
-                  <option value="China">China</option>
-                  <option value="France">France</option>
-                  <option value="Germany">Germany</option>
-                  <option value="India">India</option>
-                  <option value="Indonesia">Indonesia</option>
-                  <option value="Israel">Israel</option>
-                  <option value="Italy">Italy</option>
-                  <option value="Japan">Japan</option>
-                  <option value="Korea">Korea, Republic of</option>
-                  <option value="Mexico">Mexico</option>
-                  <option value="Philippines">Philippines</option>
-                  <option value="Russia">Russian Federation</option>
-                  <option value="South Africa">South Africa</option>
-                  <option value="Thailand">Thailand</option>
-                  <option value="Turkey">Turkey</option>
-                  <option value="Ukraine">Ukraine</option>
-                  <option value="United Arab Emirates">United Arab Emirates</option>
-                  <option value="United Kingdom">United Kingdom</option>
-                  <option value="United States">United States</option>
+                <select id="role" name="role" class="form-select text-capitalize w-100">
+                  <option value="" disabled selected>Select Role</option>
+                  @foreach($roles as $role)
+                    <option value="{{ $role->id }}" {{ $role->id == $data->role_id ? 'selected' : '' }}>{{ $role->role }}</option>
+                  @endforeach
                 </select>
-                <label for="country">Country</label>
               </div>
             </div>
             <div class="col-md-6">
-              <div class="form-floating form-floating-outline">
-                <select id="language" class="select2 form-select">
-                  <option value="">Select Language</option>
-                  <option value="en">English</option>
-                  <option value="fr">French</option>
-                  <option value="de">German</option>
-                  <option value="pt">Portuguese</option>
-                </select>
-                <label for="language">Language</label>
-              </div>
+                <div class="form-floating form-floating-outline">
+                    <textarea class="form-control" id="address" name="address" placeholder="Address" style="height: 100px;">{{ $data->address ?? '' }}</textarea>
+                    <label for="address">Address</label>
+                </div>
             </div>
-            <div class="col-md-6">
-              <div class="form-floating form-floating-outline">
-                <select id="timeZones" class="select2 form-select">
-                  <option value="">Select Timezone</option>
-                  <option value="-12">(GMT-12:00) International Date Line West</option>
-                  <option value="-11">(GMT-11:00) Midway Island, Samoa</option>
-                  <option value="-10">(GMT-10:00) Hawaii</option>
-                  <option value="-9">(GMT-09:00) Alaska</option>
-                  <option value="-8">(GMT-08:00) Pacific Time (US & Canada)</option>
-                  <option value="-8">(GMT-08:00) Tijuana, Baja California</option>
-                  <option value="-7">(GMT-07:00) Arizona</option>
-                  <option value="-7">(GMT-07:00) Chihuahua, La Paz, Mazatlan</option>
-                  <option value="-7">(GMT-07:00) Mountain Time (US & Canada)</option>
-                  <option value="-6">(GMT-06:00) Central America</option>
-                  <option value="-6">(GMT-06:00) Central Time (US & Canada)</option>
-                  <option value="-6">(GMT-06:00) Guadalajara, Mexico City, Monterrey</option>
-                  <option value="-6">(GMT-06:00) Saskatchewan</option>
-                  <option value="-5">(GMT-05:00) Bogota, Lima, Quito, Rio Branco</option>
-                  <option value="-5">(GMT-05:00) Eastern Time (US & Canada)</option>
-                  <option value="-5">(GMT-05:00) Indiana (East)</option>
-                  <option value="-4">(GMT-04:00) Atlantic Time (Canada)</option>
-                  <option value="-4">(GMT-04:00) Caracas, La Paz</option>
-                </select>
-                <label for="timeZones">Timezone</label>
-              </div>
+            <div class="mt-4">
+              <button type="reset" class="btn btn-outline-secondary">Reset</button>
+              <button type="submit" class="btn btn-primary me-2">Save changes</button>
             </div>
-            <div class="col-md-6">
-              <div class="form-floating form-floating-outline">
-                <select id="currency" class="select2 form-select">
-                  <option value="">Select Currency</option>
-                  <option value="usd">USD</option>
-                  <option value="euro">Euro</option>
-                  <option value="pound">Pound</option>
-                  <option value="bitcoin">Bitcoin</option>
-                </select>
-                <label for="currency">Currency</label>
-              </div>
-            </div>
-          </div>
-          <div class="mt-4">
-            <button type="submit" class="btn btn-primary me-2">Save changes</button>
-            <button type="reset" class="btn btn-outline-secondary">Reset</button>
-          </div>
         </form>
       </div>
       <!-- /Account -->
@@ -202,6 +258,18 @@
         </form>
       </div>
     </div>
+  </div>
+</div>
+
+<div id="alertContainer" class="alert alert-fixed" style="display:none;">
+  <div class="d-flex align-items-center">
+    <div class="icon-left">
+      <i class="mdi mdi-bell-ring-outline"></i>
+    </div>
+    <span id="alertMessage">Something went wrong</span>
+  </div>
+  <div class="progress-container">
+    <div class="progress-bar"></div>
   </div>
 </div>
 @endsection
