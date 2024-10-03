@@ -37,4 +37,16 @@ class EstimationController extends Controller
         return view('content.estimate.estimate-list-akc',compact('estimateList','clientList'));
 
     }
+
+    public function estimationAkc(Request $request){
+
+        $request->validate([
+            'client' => 'required',
+        ]);
+
+        $client = User::find($request->client);
+
+        return view('content.estimate.estimate-add-akc',compact('client'));
+
+    }
 }

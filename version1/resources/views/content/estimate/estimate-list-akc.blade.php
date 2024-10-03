@@ -489,7 +489,7 @@ $isNavbar = false;
           <div id="client-details-section">
             <div class="mb-4">
               <label for="role" class="form-label">Select Client</label>
-              <select id="role" name="role" class="form-select text-capitalize w-100">
+              <select id="client" name="client" class="form-select text-capitalize w-100">
                 <option value="" disabled selected>Select client</option>
                 @foreach($clientList as $client)
                   <option value="{{ $client->id }}">{{ $client->name }}</option>
