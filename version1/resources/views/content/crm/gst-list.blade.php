@@ -171,7 +171,7 @@
                 <div class="modal-row">
                     <i class="mdi mdi-calendar-check modal-icon"></i>
                     <div class="modal-label">Created At</div>
-                    <div class="modal-value" id="modal-created-at"></div>
+                    <div class="modal-value" id="modal-created"></div>
                 </div>
                 <!-- Updated At -->
                 <div class="modal-row">
@@ -183,7 +183,7 @@
                 <div class="modal-row">
                     <i class="mdi mdi-calendar-refresh modal-icon"></i>
                     <div class="modal-label">Updated At</div>
-                    <div class="modal-value" id="modal-updated-at"></div>
+                    <div class="modal-value" id="modal-updated"></div>
                 </div>
 
             </div>
@@ -453,7 +453,10 @@ $('#detailModal').on('hidden.bs.modal', function() {
             document.getElementById('modal-sgst').innerText = sgst;
             document.getElementById('modal-cgst').innerText = cgst;
             document.getElementById('modal-igst').innerText = igst;
-            document.getElementById('modal-description').innerText = description;
+            document.getElementById('modal-description').innerText = description;                       
+            document.getElementById('modal-created').innerText = createdAt;
+            document.getElementById('modal-updatedby').innerText = updatedBy;
+            document.getElementById('modal-updated').innerText = updatedAt;
 
             document.getElementById('hidden-gst_name').value = gstName;
             document.getElementById('hidden-gst-id').value = id;
@@ -556,7 +559,7 @@ $(document).ready(function () {
                   document.getElementById('modal-createdby').innerText = response.data.created_by;
                   document.getElementById('modal-created').innerText = response.data.created_at;
                   document.getElementById('modal-updatedby').innerText = response.data.updated_by;
-                  document.getElementById('modal-updated').innerText = response.data.created_at;
+                  document.getElementById('modal-updated').innerText = response.data.updated_at;
                   document.getElementById('hidden-gst_name').value = response.data.gstName;
                   document.getElementById('hidden-gst-id').value = response.data.id;
                   document.getElementById('hidden-cgst').value = response.data.cgst;
