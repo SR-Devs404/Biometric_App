@@ -15,6 +15,8 @@ use App\Models\Tenant;
 use App\Models\Options;
 use App\Models\Groupname;
 use App\Models\Gstpage;
+use App\Models\Productcategory;
+use App\Models\Productmaster;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
@@ -667,7 +669,7 @@ public function techUpdate(Request $request)
      // GST  Module
      public function gstList(){
 
-        $gstList = Gstpage::with('statusInfo')->with('userInfo:id,name')->paginate(10);
+        $gstList = Gstpage::with('statusInfo')->with('userInfo:id,name')->with('updatedByInfo:id,name')->paginate(10);
 
         return view('content.crm.gst-list', compact('gstList'));
 
@@ -692,6 +694,7 @@ public function techUpdate(Request $request)
                 'sgst' => $request->sgst,
                 'cgst' => $request->cgst,
                 'igst' => $request->igst,
+                'description' => $request->description,
             ]);
     
             
@@ -711,7 +714,7 @@ public function techUpdate(Request $request)
 
     }
     public function gstUpdation(Request $request){
-        dd($request);
+        
 
         try {
             DB::beginTransaction();
@@ -727,7 +730,7 @@ public function techUpdate(Request $request)
                 $gst->cgst = $request->cgst ?: $gst->cgst;
                 $gst->igst = $request->igst ?: $gst->igst;
                 $gst->description = $request->description ?: $gst->description;
-                $gst->updatedby =$updated_by;
+                $gst->updated_by =$updated_by;
                 $gst->save();
     
                 DB::commit();
@@ -770,5 +773,113 @@ public function techUpdate(Request $request)
 
     }
 
+     // Product Category  Module
+     public function productCategoryList(){
+
+        $categoryList = Productcategory::with('statusInfo')->with('userInfo:id,name')->with('updatedByInfo:id,name')->paginate(10);
+
+
+        return view('content.crm.productCategory', compact('categoryList'));
+
+    }
+    public function productCategoryCreation(Request $request){
+       
+        $request->validate([
+            'category_name' => 'required|string|unique:productcategories,name',
+            
+           
+        ]);
+      $created_by = Auth::user()->id;
+        try {
+            // Start the transaction
+            DB::beginTransaction();
+    
+            // Create new tenant entry in the tenants table
+            $categoryData = Productcategory::create([
+                'name' => $request->category_name,
+                'created_by' => $created_by,
+                'status' =>1,
+                'description' => $request->description,
+            ]);
+    
+            
+            DB::commit();
+    
+            return response()->json(['success' => true, 'message' => 'Category Info created successfully!'], 200);
+    
+        } catch (\Exception $e) {
+            // Rollback the transaction on error
+            if (DB::transactionLevel() > 0) {
+                DB::rollBack();
+            }
+    
+            return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 400);
+        }
+    
+
+    }
+    public function productCategoryUpdation(Request $request){
+        
+
+        try {
+            DB::beginTransaction();
+    
+            $id = $request->id;
+           
+            $category = Productcategory::find($id);
+            $updated_by = Auth::user()->id;
+    
+            if ($category) {
+                $category->name = $request->category_name ?: $category->name;
+               
+                $category->description = $request->description ?: $category->description;
+                $category->updated_by =$updated_by;
+                $category->save();
+    
+                DB::commit();
+        
+               
+                $createdBy = User::find($category->created_by);
+                $updatedBy = User::find($category->updated_by);
+                $responseData = [
+                    'success' => true,
+                    'message' => 'Category updated successfully!',
+                    'data' => [
+                        'categoryName' => $category->name,
+                       'description' => $category->description,
+                        'createdBy' => $createdBy->name,
+                        'updatedBy' => $updatedBy->updatedByInfo->name,
+                        'created_at' => $category->created_at,
+                        'updated_at' => $category->updated_at,
+                        'id' => $category->id,
+                        
+                    ]
+                ];
+            
+                return response()->json($responseData, 200);        
+            } else {
+                return response()->json(['success' => false, 'message' => 'Status not found!'], 404);
+            }
+    
+        } catch (\Exception $e) {
+            // Rollback the transaction on error
+            if (DB::transactionLevel() > 0) {
+                DB::rollBack();
+            }
+    
+            return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 400);
+        }     
+
+    }
+
+// Product Master  Module
+public function productList(){
+
+    $productList = Productmaster::with('statusInfo')->with('userInfo:id,name')->with('updatedByInfo:id,name')->paginate(10);
+
+
+    return view('content.crm.productMaster', compact('productList'));
+
+}
     
 }

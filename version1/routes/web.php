@@ -79,7 +79,10 @@ Route::post('/group-updation', [CRMController::class, 'groupUpdation'])->name('g
 Route::get('/gst-list', [CRMController::class, 'gstList'])->name('gst-list');
 Route::post('/gst-creation', [CRMController::class, 'gstCreation'])->name('gst-create');
 Route::post('/gst-updation', [CRMController::class, 'gstUpdation'])->name('gst-update');
-
+Route::get('/productCategory-list', [CRMController::class, 'productCategoryList'])->name('productCategory-list');
+Route::post('/productCategory-creation', [CRMController::class, 'productCategoryCreation'])->name('productCategory-create');
+Route::post('/productCategory-updation', [CRMController::class, 'productCategoryUpdation'])->name('productCategory-update');
+Route::get('/product-list', [CRMController::class, 'productList'])->name('product-list');
 //userManagement
 Route::get('/manage-employee', [UserManagementController::class, 'userList'])->name('user-list');
 Route::post('/employee-creation', [UserManagementController::class, 'userCreation'])->name('user-create');

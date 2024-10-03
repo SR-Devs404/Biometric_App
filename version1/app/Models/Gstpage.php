@@ -26,5 +26,9 @@ class Gstpage extends Model
     {
         return $this->belongsTo(User::class, 'created_by', 'id');
     }
+    public function updatedByInfo()
+       {
+        return $this->belongsTo(User::class, 'updated_by', 'id');
+        }
    
 }
