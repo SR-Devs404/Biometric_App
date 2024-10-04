@@ -875,7 +875,7 @@ public function techUpdate(Request $request)
 // Product Master  Module
 public function productList(){
 
-    $productList = Productmaster::with('statusInfo')->with('userInfo:id,name')->with('updatedByInfo:id,name')->paginate(10);
+    $productList = Productmaster::with(['statusInfo','createdByInfo:id,name','updatedByInfo:id,name','categoryInfo:id,name','gstInfo:id,name'])->paginate(10);
 
 
     return view('content.crm.productMaster', compact('productList'));

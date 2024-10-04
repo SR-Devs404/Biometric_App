@@ -62,6 +62,11 @@
             <tr class="clickable-row"
              data-id="{{ $productlt->id }}" 
             data-name="{{$productlt->name}}" 
+            data-name="{{$productlt->hsncode}}" 
+            data-name="{{$productlt->brand}}" 
+            data-name="{{$productlt->unit}}" 
+            data-name="{{$productlt->categoryInfo->name}}" 
+            data-name="{{$productlt->gstInfo->name}}" 
             data-description="{{$productlt->description}}"
             data-created="{{ $productlt->created_at }}" 
             data-updated="{{ $productlt->updated_at }}" 
@@ -224,10 +229,27 @@
             <input type="text" class="form-control" id="product_name" name="product_name" placeholder="product Name" aria-label="product Name" required />
           </div>
           <!-- Other fields -->
+          <div class="input-group input-group-merge mb-4">
+            <span id="input-group-text" class="input-group-text"><i class="mdi mdi-account-group"></i></span>
+            <input type="text" class="form-control" id="product_hsncode" name="product_hsncode" placeholder="product HSN Code" aria-label="product HSN Code" required />
+          </div>
+          <div class="input-group input-group-merge mb-4">
+            <span id="input-group-text" class="input-group-text"><i class="mdi mdi-account-group"></i></span>
+            <input type="text" class="form-control" id="product_type" name="product_type" placeholder="Product Type" aria-label="product Type" required />
+          </div>
          
           <div class="input-group input-group-merge mb-4">
             <span id="input-group-text" class="input-group-text"><i class="mdi mdi-account-group"></i></span>
-            <input type="text" class="form-control" id="description" name="description" placeholder="Description" />
+            <input type="text" class="form-control" id="product_gst" name="product_gst" placeholder="Product GST" aria-label="product GST" required />
+          </div>
+          <div class="input-group input-group-merge mb-4">
+            <span id="input-group-text" class="input-group-text"><i class="mdi mdi-account-group"></i></span>
+            <input type="text" class="form-control" id="product_price" name="product_price" placeholder="Product Price" aria-label="product price" required />
+          </div>
+
+          <div class="input-group input-group-merge mb-4">
+            <span id="input-group-text" class="input-group-text"><i class="mdi mdi-account-group"></i></span>
+            <input type="textarea" class="form-control" id="description" name="description" placeholder="Description" />
           </div>
 
         </form>

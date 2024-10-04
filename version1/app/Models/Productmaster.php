@@ -11,6 +11,11 @@ class Productmaster extends Model
     protected $fillable = [
         'name',
         'description',
+        'hsncode',
+        'categoryid',
+        'gstid',
+        'brand',
+        'unit',
         'created_by',
         'updated_by',
         'status',
@@ -27,4 +32,12 @@ class Productmaster extends Model
        {
         return $this->belongsTo(User::class, 'updated_by', 'id');
         }
+    public function categoryInfo()
+        {
+            return $this->belongsTo(User::class, 'categoryid', 'id');
+        }
+     public function gstInfo()
+           {
+            return $this->belongsTo(User::class, 'gstid', 'id');
+            }
 }
