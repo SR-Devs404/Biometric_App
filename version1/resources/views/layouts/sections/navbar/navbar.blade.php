@@ -103,7 +103,7 @@ $navbarDetached = ($navbarDetached ?? '');
                     <div class="dropdown-divider my-1"></div>
                 </li>
                 <li>
-                    <form id="logout-form" action="{{ route('logout') }}" method="POST" style="display: none;">
+                    <form id="logout-form" action="{{ route('logout') }}" method="GET" style="display: none;">
                         @csrf
                     </form>
                     <a class="dropdown-item" href="javascript:void(0);" onclick="event.preventDefault(); document.getElementById('logout-form').submit();">
