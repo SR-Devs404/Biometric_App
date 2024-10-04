@@ -45,7 +45,9 @@ class EstimationController extends Controller
     
     $categories = Productcategory::all(); // Fetching categories
 
-    return view('content.estimate.estimate-add-akclight', compact('client', 'categories'));
+    $descriptions = CommonData::pluck('name')->toArray();
+
+    return view('content.estimate.estimate-add-akclight', compact('client', 'categories','descriptions'));
 }
 
 }

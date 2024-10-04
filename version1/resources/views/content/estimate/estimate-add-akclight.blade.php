@@ -152,6 +152,45 @@
         color: #333333; /* Dark text */
         border-color: #611e19; /* Maroon border */
     }
+
+    .description-textarea {
+    position: relative;
+    width: 100%;
+    resize: none; /* Prevent resizing the textarea directly */
+}
+
+.zoom-icon {
+    position: absolute;
+    bottom: 5px;
+    right: 10px;
+    cursor: pointer;
+    font-size: 1.2rem;
+    color: #333;
+}
+
+.zoom-icon:hover {
+    color: #000;
+}
+
+.suggestions-container {
+    position: absolute;
+    background-color: white;
+    border: 1px solid #ccc;
+    max-height: 150px;
+    overflow-y: auto;
+    display: none;
+    width: 100%;
+    z-index: 1000;
+}
+
+.suggestions-container .suggestion-item {
+    padding: 10px;
+    cursor: pointer;
+}
+
+.suggestions-container .suggestion-item:hover {
+    background-color: #f1f1f1;
+}
 </style>
 
 <div class="container-fluid p-4">
@@ -207,9 +246,17 @@
                     @endforeach
                 </datalist>
             </td>
-            <td>
-           <input type="text" class="form-control description-input" placeholder="Click to enter description" readonly data-bs-toggle="modal" data-bs-target="#descriptionModal" />
-            </td>
+            <td style="position: relative;">
+    <!-- Textarea -->
+    <textarea class="form-control description-textarea" rows="3" placeholder="Click to enter description"></textarea>
+    
+    <!-- Zoom icon with modal trigger -->
+    <span class="zoom-icon" id="openModal" data-bs-toggle="modal" data-bs-target="#descriptionModal">&#x1F50D;</span>
+
+    <!-- Custom suggestion dropdown for the textarea -->
+    <div class="suggestions-container"></div>
+</td>
+
             <td><input type="number" class="form-control area-input" placeholder="Area"></td>
             <td><input type="number" class="form-control rate-input" placeholder="Rate"></td>
             <td><input type="text" class="form-control total-amount" placeholder="Total" readonly></td>
@@ -254,6 +301,121 @@
 document.addEventListener('DOMContentLoaded', function() {
     let currentRow; // Variable to track the current row for description input
 
+    // Descriptions array from Laravel (assuming 'name' is fetched from CommonData table)
+    const descriptions = @json($descriptions);
+
+    // Function to open the modal and pre-fill it with the textarea's content
+    function openModalWithDescription(row) {
+        currentRow = row; // Set the current row
+        const description = currentRow.querySelector('.description-textarea').value;
+        document.getElementById('modalDescription').value = description; // Pre-fill modal with existing description
+    }
+
+    // Save description and populate the corresponding text area
+    document.getElementById('saveDescription').addEventListener('click', function() {
+        const description = document.getElementById('modalDescription').value;
+        if (currentRow) {
+            currentRow.querySelector('.description-textarea').value = description; // Set the description in the textarea
+        }
+        const modal = bootstrap.Modal.getInstance(document.getElementById('descriptionModal'));
+        modal.hide();
+    });
+
+    // Handle custom suggestions for the textarea
+    function attachSuggestionHandler(textarea) {
+        const suggestionContainer = textarea.parentElement.querySelector('.suggestions-container');
+
+        textarea.addEventListener('input', function() {
+            const value = this.value.toLowerCase();
+
+            // Filter suggestions based on user input
+            const filteredSuggestions = descriptions.filter(description =>
+                description.toLowerCase().includes(value)
+            );
+
+            // Display filtered suggestions
+            suggestionContainer.innerHTML = ''; // Clear old suggestions
+            if (filteredSuggestions.length > 0) {
+                filteredSuggestions.forEach(suggestion => {
+                    const suggestionDiv = document.createElement('div');
+                    suggestionDiv.textContent = suggestion;
+                    suggestionDiv.classList.add('suggestion-item');
+                    suggestionDiv.addEventListener('click', function() {
+                        textarea.value = suggestion; // Set selected suggestion in textarea
+                        suggestionContainer.style.display = 'none'; // Hide suggestions
+                    });
+                    suggestionContainer.appendChild(suggestionDiv);
+                });
+                suggestionContainer.style.display = 'block'; // Show suggestions container
+            } else {
+                suggestionContainer.style.display = 'none'; // Hide if no suggestions match
+            }
+        });
+
+        // Hide suggestions when the user clicks outside
+        document.addEventListener('click', function(event) {
+            if (!textarea.contains(event.target) && !suggestionContainer.contains(event.target)) {
+                suggestionContainer.style.display = 'none'; // Hide suggestions
+            }
+        });
+    }
+
+    // Event delegation for handling clicks on the zoom icon
+    document.querySelector('#estimationTable tbody').addEventListener('click', function(e) {
+        if (e.target.classList.contains('zoom-icon')) {
+            const row = e.target.closest('tr');
+            openModalWithDescription(row);
+        }
+
+        // Add new row functionality
+        if (e.target.classList.contains('add-row')) {
+            let tableBody = document.querySelector('#estimationTable tbody');
+            let newRow = document.createElement('tr');
+            newRow.style.backgroundColor = "rgba(255, 255, 255, 0.05)";
+            newRow.innerHTML = `
+                <td class="serial-number"></td> <!-- Serial Number Cell -->
+                <td>
+                    <input type="text" list="categorySuggestions" class="form-control category-input" placeholder="Category" required />
+                    <datalist id="categorySuggestions">
+                        @foreach($categories as $category)
+                            <option value="{{ $category->name }}">{{ $category->name }}</option>
+                        @endforeach
+                    </datalist>
+                </td>
+                <td style="position: relative;">
+                    <!-- Textarea -->
+                    <textarea class="form-control description-textarea" rows="3" placeholder="Click to enter description"></textarea>
+                    <!-- Zoom icon with modal trigger -->
+                    <span class="zoom-icon">&#x1F50D;</span>
+                    <!-- Custom suggestion dropdown for the textarea -->
+                    <div class="suggestions-container" style="position: absolute; background-color: white; border: 1px solid #ccc; max-height: 150px; overflow-y: auto; display: none; width: 100%;"></div>
+                </td>
+                <td><input type="number" class="form-control area-input" placeholder="Area"></td>
+                <td><input type="number" class="form-control rate-input" placeholder="Rate"></td>
+                <td><input type="text" class="form-control total-amount" placeholder="Total" readonly></td>
+                <td><input type="text" class="form-control remarks-input" placeholder="Remarks"></td>
+                <td>
+                    <button class="btn btn-glow add-row">+</button>
+                    <button class="btn btn-glow remove-row">-</button>
+                </td>
+            `;
+            tableBody.appendChild(newRow);
+
+            // Attach suggestion handler to the new textarea
+            attachSuggestionHandler(newRow.querySelector('.description-textarea'));
+
+            // Update serial numbers after adding a new row
+            updateSerialNumbers();
+        }
+
+        // Remove row functionality
+        if (e.target.classList.contains('remove-row')) {
+            e.target.closest('tr').remove();
+            calculateGrandTotal();
+            updateSerialNumbers(); // Update serial numbers after row removal
+        }
+    });
+
     // Function to calculate total for a row
     function calculateRowTotal(row) {
         let area = parseFloat(row.querySelector('.area-input').value) || 0;
@@ -279,83 +441,16 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     }
 
-    // Add event listener to calculate total when area or rate changes
-    document.querySelectorAll('.area-input, .rate-input').forEach(function(input) {
-        input.addEventListener('input', function() {
-            calculateRowTotal(this.closest('tr'));
-        });
-    });
-
-    // Add new row functionality using event delegation
-    document.querySelector('#estimationTable tbody').addEventListener('click', function(e) {
-        if (e.target.classList.contains('add-row')) {
-            let tableBody = document.querySelector('#estimationTable tbody');
-            let newRow = document.createElement('tr');
-            newRow.style.backgroundColor = "rgba(255, 255, 255, 0.05)";
-            newRow.innerHTML = `
-                <td class="serial-number"></td> <!-- Serial Number Cell -->
-                <td>
-                    <input type="text" list="categorySuggestions" class="form-control category-input" placeholder="Category" required />
-                    <datalist id="categorySuggestions">
-                        @foreach($categories as $category)
-                            <option value="{{ $category->name }}">{{ $category->name }}</option>
-                        @endforeach
-                    </datalist>
-                </td>
-                <td><input type="text" class="form-control description-input" placeholder="Click to enter description" readonly data-bs-toggle="modal" data-bs-target="#descriptionModal" /></td>
-                <td><input type="number" class="form-control area-input" placeholder="Area"></td>
-                <td><input type="number" class="form-control rate-input" placeholder="Rate"></td>
-                <td><input type="text" class="form-control total-amount" placeholder="Total" readonly></td>
-                <td><input type="text" class="form-control remarks-input" placeholder="Remarks"></td>
-                <td>
-                    <button class="btn btn-glow add-row">+</button>
-                    <button class="btn btn-glow remove-row">-</button>
-                </td>
-            `;
-            tableBody.appendChild(newRow);
-
-            // Attach event listeners to the new row inputs
-            newRow.querySelector('.area-input').addEventListener('input', function() {
-                calculateRowTotal(newRow);
-            });
-            newRow.querySelector('.rate-input').addEventListener('input', function() {
-                calculateRowTotal(newRow);
-            });
-
-            // Update serial numbers after adding a new row
-            updateSerialNumbers();
-        }
-
-        // Show modal when clicking on description input
-        if (e.target.classList.contains('description-input')) {
-            currentRow = e.target.closest('tr'); // Save the current row
-            document.getElementById('modalDescription').value = currentRow.querySelector('.description-input').value; // Pre-fill modal with existing description
-        }
-
-        // Remove row functionality
-        if (e.target.classList.contains('remove-row')) {
-            e.target.closest('tr').remove();
-            calculateGrandTotal();
-            updateSerialNumbers(); // Update serial numbers after row removal
-        }
-    });
-
-    // Save description and populate the corresponding row
-    document.getElementById('saveDescription').addEventListener('click', function() {
-        const description = document.getElementById('modalDescription').value;
-        if (currentRow) {
-            currentRow.querySelector('.description-input').value = description; // Set the description input
-        }
-        // Close the modal
-        const modal = bootstrap.Modal.getInstance(document.getElementById('descriptionModal'));
-        modal.hide();
+    // Attach suggestion handler to existing rows
+    document.querySelectorAll('.description-textarea').forEach(function(textarea) {
+        attachSuggestionHandler(textarea);
     });
 
     // Initialize serial numbers for existing rows
     updateSerialNumbers();
 });
-</script>
 
+</script>
 @endsection
 
 
