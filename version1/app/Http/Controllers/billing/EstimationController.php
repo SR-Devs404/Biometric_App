@@ -19,6 +19,7 @@ use App\Models\EstimateAkc;
 use App\Models\EstimateServiceAkc;
 use App\Models\InvoiceAkc;
 use App\Models\InvoiceServiceAkc;
+use App\Models\Productcategory;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
@@ -38,10 +39,13 @@ class EstimationController extends Controller
 
     }
 
-    public function estimationAkc(Request $request,$client){
+    public function estimationAkc(Request $request, $client)
+{
+    $client = User::find($request->client);
+    
+    $categories = Productcategory::all(); // Fetching categories
 
-        $client = User::find($request->client);
+    return view('content.estimate.estimate-add-akclight', compact('client', 'categories'));
+}
 
-        return view('content.estimate.estimate-add-akc',compact('client'));
-    }
 }
