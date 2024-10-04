@@ -154,43 +154,45 @@
     }
 
     .description-textarea {
-    position: relative;
-    width: 100%;
-    resize: none; /* Prevent resizing the textarea directly */
-}
+        position: relative;
+        width: 100%;
+        resize: none; /* Prevent resizing the textarea directly */
+    }
 
-.zoom-icon {
-    position: absolute;
-    bottom: 5px;
-    right: 10px;
-    cursor: pointer;
-    font-size: 1.2rem;
-    color: #333;
-}
+    .zoom-icon {
+        position: absolute;
+        bottom: 5px;
+        right: 10px;
+        cursor: pointer;
+        font-size: 1.2rem;
+        color: #333;
+    }
 
-.zoom-icon:hover {
-    color: #000;
-}
+    .zoom-icon:hover {
+        color: #000;
+    }
 
-.suggestions-container {
-    position: absolute;
-    background-color: white;
-    border: 1px solid #ccc;
-    max-height: 150px;
-    overflow-y: auto;
-    display: none;
-    width: 100%;
-    z-index: 1000;
-}
+    .suggestions-container {
+        position: absolute;
+        background-color: black;
+        color: white;
+        border: 1px solid #ccc;
+        max-height: 150px;
+        overflow-y: auto;
+        display: none;
+        width: 100%; /* Adjusted width to match the textarea */
+        z-index: 1000;
+    }
 
-.suggestions-container .suggestion-item {
-    padding: 10px;
-    cursor: pointer;
-}
+    .suggestions-container .suggestion-item {
+        padding: 10px;
+        cursor: pointer;
+        color: #6c757d; /* Light text color for suggestions */
+    }
 
-.suggestions-container .suggestion-item:hover {
-    background-color: #f1f1f1;
-}
+    .suggestions-container .suggestion-item:hover {
+        background-color: #1a1a1a;
+    }
 </style>
 
 <div class="container-fluid p-4">
@@ -247,15 +249,13 @@
                 </datalist>
             </td>
             <td style="position: relative;">
-    <!-- Textarea -->
-    <textarea class="form-control description-textarea" rows="3" placeholder="Click to enter description"></textarea>
-    
-    <!-- Zoom icon with modal trigger -->
-    <span class="zoom-icon" id="openModal" data-bs-toggle="modal" data-bs-target="#descriptionModal">&#x1F50D;</span>
-
-    <!-- Custom suggestion dropdown for the textarea -->
-    <div class="suggestions-container"></div>
-</td>
+                <!-- Textarea -->
+                <textarea class="form-control description-textarea" rows="3" placeholder="Click to enter description"></textarea>
+                <!-- Zoom icon with modal trigger -->
+                <span class="zoom-icon" data-bs-toggle="modal" data-bs-target="#descriptionModal">&#x1F50D;</span>
+                <!-- Custom suggestion dropdown for the textarea -->
+                <div class="suggestions-container" style="position: absolute; background-color: white; border: 1px solid #ccc; max-height: 150px; overflow-y: auto; display: none; width: 100%; z-index: 1000;"></div>
+            </td>
 
             <td><input type="number" class="form-control area-input" placeholder="Area"></td>
             <td><input type="number" class="form-control rate-input" placeholder="Rate"></td>
@@ -275,6 +275,8 @@
     </tfoot>
 </table>
 </div>
+
+<!-- Modal for Description -->
 <div class="modal fade" id="descriptionModal" tabindex="-1" aria-labelledby="descriptionModalLabel" aria-hidden="true">
     <div class="modal-dialog">
         <div class="modal-content">
@@ -284,6 +286,8 @@
             </div>
             <div class="modal-body">
                 <textarea id="modalDescription" class="form-control" rows="5" placeholder="Type your description here..."></textarea>
+                <!-- Custom suggestion dropdown for the modal textarea -->
+                <div class="suggestions-container" style="position: absolute; background-color: black; -webkit-text-fill-color: whitesmoke; border: px solid #ccc; max-height: 150px; border-radius:10px; overflow-y: auto; display: none; width: 90%; z-index: 1000;"></div>
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
@@ -292,7 +296,9 @@
         </div>
     </div>
 </div>
+
 @endsection
+
 @section('page-script')
 
 <script src="https://code.jquery.com/ui/1.13.0/jquery-ui.min.js"></script>
@@ -304,11 +310,18 @@ document.addEventListener('DOMContentLoaded', function() {
     // Descriptions array from Laravel (assuming 'name' is fetched from CommonData table)
     const descriptions = @json($descriptions);
 
+    // Debugging: Check the contents of the descriptions array
+    console.log('Descriptions array:', descriptions); 
+    descriptions.forEach((description, index) => {
+        console.log(`Description ${index}: ${description}`);
+    });
+
     // Function to open the modal and pre-fill it with the textarea's content
     function openModalWithDescription(row) {
         currentRow = row; // Set the current row
         const description = currentRow.querySelector('.description-textarea').value;
         document.getElementById('modalDescription').value = description; // Pre-fill modal with existing description
+        attachModalSuggestionHandler(); // Attach suggestions to modal textarea
     }
 
     // Save description and populate the corresponding text area
@@ -327,11 +340,16 @@ document.addEventListener('DOMContentLoaded', function() {
 
         textarea.addEventListener('input', function() {
             const value = this.value.toLowerCase();
+            const words = value.split(' '); // Split the input into words
+            const lastWord = words[words.length - 1]; // Get the last word for suggestion
 
-            // Filter suggestions based on user input
+            // Filter suggestions based on the last word input
             const filteredSuggestions = descriptions.filter(description =>
-                description.toLowerCase().includes(value)
+                description.toLowerCase().includes(lastWord) // Match the last word only
             );
+
+            // Debugging: Log the filtered suggestions
+            console.log('Filtered Suggestions:', filteredSuggestions);
 
             // Display filtered suggestions
             suggestionContainer.innerHTML = ''; // Clear old suggestions
@@ -340,10 +358,15 @@ document.addEventListener('DOMContentLoaded', function() {
                     const suggestionDiv = document.createElement('div');
                     suggestionDiv.textContent = suggestion;
                     suggestionDiv.classList.add('suggestion-item');
+                    suggestionDiv.style.color = '#6c757d'; // Light text color for suggestions
+
                     suggestionDiv.addEventListener('click', function() {
-                        textarea.value = suggestion; // Set selected suggestion in textarea
-                        suggestionContainer.style.display = 'none'; // Hide suggestions
+                        // Replace the last word with the selected suggestion
+                        words[words.length - 1] = suggestion;
+                        textarea.value = words.join(' '); // Update textarea with new input
+                        suggestionContainer.style.display = 'none'; // Hide suggestions after selection
                     });
+
                     suggestionContainer.appendChild(suggestionDiv);
                 });
                 suggestionContainer.style.display = 'block'; // Show suggestions container
@@ -352,10 +375,82 @@ document.addEventListener('DOMContentLoaded', function() {
             }
         });
 
+        // Handle Tab key to select suggestion
+        textarea.addEventListener('keydown', function(event) {
+            if (event.key === 'Tab') {
+                event.preventDefault(); // Prevent default tab behavior
+                if (suggestionContainer.children.length > 0) {
+                    const firstSuggestion = suggestionContainer.children[0];
+                    if (firstSuggestion) {
+                        const suggestion = firstSuggestion.textContent;
+                        const words = textarea.value.split(' ');
+                        words[words.length - 1] = suggestion; // Replace last word
+                        textarea.value = words.join(' '); // Update textarea with new input
+                        suggestionContainer.style.display = 'none'; // Hide suggestions after selection
+                    }
+                }
+            }
+        });
+
         // Hide suggestions when the user clicks outside
         document.addEventListener('click', function(event) {
             if (!textarea.contains(event.target) && !suggestionContainer.contains(event.target)) {
                 suggestionContainer.style.display = 'none'; // Hide suggestions
+            }
+        });
+    }
+
+    // Attach modal suggestion handler for the modal textarea
+    function attachModalSuggestionHandler() {
+        const modalTextarea = document.getElementById('modalDescription');
+        const modalSuggestionContainer = document.querySelector('#descriptionModal .suggestions-container');
+
+        modalTextarea.addEventListener('input', function() {
+            const value = this.value.toLowerCase();
+            const words = value.split(' ');
+            const lastWord = words[words.length - 1];
+
+            // Filter suggestions based on the last word input
+            const filteredSuggestions = descriptions.filter(description =>
+                description.toLowerCase().includes(lastWord)
+            );
+
+            // Display filtered suggestions
+            modalSuggestionContainer.innerHTML = ''; // Clear old suggestions
+            if (filteredSuggestions.length > 0) {
+                filteredSuggestions.forEach(suggestion => {
+                    const suggestionDiv = document.createElement('div');
+                    suggestionDiv.textContent = suggestion;
+                    suggestionDiv.classList.add('suggestion-item');
+                    suggestionDiv.style.color = '#6c757d'; // Light text color for suggestions
+                    suggestionDiv.addEventListener('click', function() {
+                        // Replace the last word with the selected suggestion
+                        words[words.length - 1] = suggestion;
+                        modalTextarea.value = words.join(' '); // Update modal textarea with new input
+                        modalSuggestionContainer.style.display = 'none'; // Hide suggestions after selection
+                    });
+                    modalSuggestionContainer.appendChild(suggestionDiv);
+                });
+                modalSuggestionContainer.style.display = 'block'; // Show suggestions container
+            } else {
+                modalSuggestionContainer.style.display = 'none'; // Hide if no suggestions match
+            }
+        });
+
+        // Handle Tab key to select suggestion in modal
+        modalTextarea.addEventListener('keydown', function(event) {
+            if (event.key === 'Tab') {
+                event.preventDefault(); // Prevent default tab behavior
+                if (modalSuggestionContainer.children.length > 0) {
+                    const firstSuggestion = modalSuggestionContainer.children[0];
+                    if (firstSuggestion) {
+                        const suggestion = firstSuggestion.textContent;
+                        const words = modalTextarea.value.split(' ');
+                        words[words.length - 1] = suggestion; // Replace last word
+                        modalTextarea.value = words.join(' '); // Update modal textarea with new input
+                        modalSuggestionContainer.style.display = 'none'; // Hide suggestions after selection
+                    }
+                }
             }
         });
     }
@@ -386,9 +481,9 @@ document.addEventListener('DOMContentLoaded', function() {
                     <!-- Textarea -->
                     <textarea class="form-control description-textarea" rows="3" placeholder="Click to enter description"></textarea>
                     <!-- Zoom icon with modal trigger -->
-                    <span class="zoom-icon">&#x1F50D;</span>
+                    <span class="zoom-icon" data-bs-toggle="modal" data-bs-target="#descriptionModal">&#x1F50D;</span>
                     <!-- Custom suggestion dropdown for the textarea -->
-                    <div class="suggestions-container" style="position: absolute; background-color: white; border: 1px solid #ccc; max-height: 150px; overflow-y: auto; display: none; width: 100%;"></div>
+                <div class="suggestions-container" style="position: absolute; background-color: white; border: 1px solid #ccc; max-height: 150px; overflow-y: auto; display: none; width: 100%; z-index: 1000;"></div>
                 </td>
                 <td><input type="number" class="form-control area-input" placeholder="Area"></td>
                 <td><input type="number" class="form-control rate-input" placeholder="Rate"></td>
@@ -452,5 +547,3 @@ document.addEventListener('DOMContentLoaded', function() {
 
 </script>
 @endsection
-
-
