@@ -172,18 +172,6 @@
         color: #000;
     }
 
-    .suggestions-container {
-        position: absolute;
-        background-color: black;
-        color: white;
-        border: 1px solid #ccc;
-        max-height: 150px;
-        overflow-y: auto;
-        display: none;
-        width: 100%; /* Adjusted width to match the textarea */
-        z-index: 1000;
-    }
-
     .suggestions-container .suggestion-item {
         padding: 10px;
         cursor: pointer;
@@ -248,14 +236,28 @@
                     @endforeach
                 </datalist>
             </td>
-            <td style="position: relative;">
-                <!-- Textarea -->
-                <textarea class="form-control description-textarea" rows="3" placeholder="Click to enter description"></textarea>
-                <!-- Zoom icon with modal trigger -->
-                <span class="zoom-icon" data-bs-toggle="modal" data-bs-target="#descriptionModal">&#x1F50D;</span>
-                <!-- Custom suggestion dropdown for the textarea -->
-                <div class="suggestions-container" style="position: absolute; background-color: white; border: 1px solid #ccc; max-height: 150px; overflow-y: auto; display: none; width: 100%; z-index: 1000;"></div>
-            </td>
+            <<td style="position: relative;">
+    <!-- Textarea -->
+    <textarea class="form-control description-textarea" rows="3" placeholder="Click to enter description"></textarea>
+    <!-- Zoom icon with modal trigger -->
+    <span class="zoom-icon" data-bs-toggle="modal" data-bs-target="#descriptionModal">&#x1F50D;</span>
+    <!-- Custom suggestion dropdown for the textarea -->
+    <div class="suggestions-container" 
+         style="position: absolute; 
+                background-color: white; 
+                color: #333; 
+                border: 1px solid #ccc; 
+                max-height: 150px; 
+                border-radius: 10px; 
+                overflow-y: auto; 
+                display: none; 
+                width: 100%; /* Full width of the parent */
+                z-index: 1000; 
+                top: calc(100% + 5px); /* 5px below the textarea */
+                box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);">
+    </div>
+</td>
+
 
             <td><input type="number" class="form-control area-input" placeholder="Area"></td>
             <td><input type="number" class="form-control rate-input" placeholder="Rate"></td>
@@ -287,7 +289,7 @@
             <div class="modal-body">
                 <textarea id="modalDescription" class="form-control" rows="5" placeholder="Type your description here..."></textarea>
                 <!-- Custom suggestion dropdown for the modal textarea -->
-                <div class="suggestions-container" style="position: absolute; background-color: black; -webkit-text-fill-color: whitesmoke; border: px solid #ccc; max-height: 150px; border-radius:10px; overflow-y: auto; display: none; width: 90%; z-index: 1000;"></div>
+                <div class="suggestions-container" style="position: absolute; background-color: black; -webkit-text-fill-color: whitesmoke; border: 1px solid #ccc; max-height: 150px; border-radius: 10px; overflow-y: auto; display: none; width: 90%; z-index: 1000;"></div>
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
@@ -312,9 +314,6 @@ document.addEventListener('DOMContentLoaded', function() {
 
     // Debugging: Check the contents of the descriptions array
     console.log('Descriptions array:', descriptions); 
-    descriptions.forEach((description, index) => {
-        console.log(`Description ${index}: ${description}`);
-    });
 
     // Function to open the modal and pre-fill it with the textarea's content
     function openModalWithDescription(row) {
@@ -334,7 +333,7 @@ document.addEventListener('DOMContentLoaded', function() {
         modal.hide();
     });
 
-    // Handle custom suggestions for the textarea
+    // Handle custom suggestions for the textarea in the table
     function attachSuggestionHandler(textarea) {
         const suggestionContainer = textarea.parentElement.querySelector('.suggestions-container');
 
@@ -483,7 +482,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     <!-- Zoom icon with modal trigger -->
                     <span class="zoom-icon" data-bs-toggle="modal" data-bs-target="#descriptionModal">&#x1F50D;</span>
                     <!-- Custom suggestion dropdown for the textarea -->
-                <div class="suggestions-container" style="position: absolute; background-color: white; border: 1px solid #ccc; max-height: 150px; overflow-y: auto; display: none; width: 100%; z-index: 1000;"></div>
+                    <div class="suggestions-container" style="position: absolute; background-color: white; border: 1px solid #ccc; max-height: 150px; overflow-y: auto; display: none; width: 100%; z-index: 1000;"></div>
                 </td>
                 <td><input type="number" class="form-control area-input" placeholder="Area"></td>
                 <td><input type="number" class="form-control rate-input" placeholder="Rate"></td>
@@ -544,6 +543,6 @@ document.addEventListener('DOMContentLoaded', function() {
     // Initialize serial numbers for existing rows
     updateSerialNumbers();
 });
-
 </script>
+
 @endsection
