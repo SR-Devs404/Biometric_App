@@ -14,17 +14,16 @@ class EstimateAkc extends Model
     protected $fillable = [
         'user_id',
         'est_no',
-        'total_amount_a',
-        'total_amount_b',
+        'total_amount',
         'grand_total',
         'remarks',
         'created_by',
         'updated_by',
         'status',
         'advance_amount',
-        'category',
-        's_no',
-        'project_id'
+        'project_id',
+        'discount',
+        'type'
     ];
 
     public function statusInfo()

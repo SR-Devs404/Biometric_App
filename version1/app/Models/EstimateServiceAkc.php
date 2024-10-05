@@ -23,5 +23,9 @@ class EstimateServiceAkc extends Model
         'created_by',
         'updated_by',
         'status',
+        'category',
+        's_no',
+        'discount',
+        'project_id'
     ];
 }
