@@ -219,6 +219,8 @@
     </div>
 
     <!-- Editable Table for Estimation -->
+    <input type="hidden" class="form-control" id="id" name="id" value="{{$client->id}}"/>
+
     <table class="table table-borderless floating-table" id="estimationTable">
     <thead style="background-color: #1a1a1a; color: #800000; font-weight: 600; text-transform: uppercase;">
         <tr>
