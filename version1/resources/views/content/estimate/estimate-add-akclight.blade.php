@@ -161,9 +161,10 @@
     }
 
     .zoom-icon {
-        position: absolute;
+        position: relative;
         bottom: 5px;
         right: 10px;
+        left: 130px;
         cursor: pointer;
         font-size: 1.2rem;
         color: #333;
@@ -258,7 +259,7 @@
                 <!-- Zoom icon for modal -->
                 <span class="zoom-icon" data-bs-toggle="modal" data-bs-target="#descriptionModal">&#x1F50D;</span>
                 <!-- Custom suggestions dropdown -->
-                <div class="suggestions-container" style="position: fixed; display: flex; flex-direction: column; background-color: black; -webkit-text-fill-color: whitesmoke; border: 1px solid #ccc; max-height: 110px; border-radius: 10px; overflow-y: auto; display: none; width: 20%; z-index: 1000;"></div>
+                <div class="suggestions-container" style="position: relative; display: flex; flex-direction: column; background-color: black; -webkit-text-fill-color: whitesmoke; border: 1px solid #ccc; max-height: 110px; border-radius: 10px; overflow-y: auto; display: none; width: 100%; z-index: 1100;"></div>
 
             </td>
             <td><input type="number" class="form-control area-input" name="areas[]" placeholder="Area"></td>
@@ -272,11 +273,19 @@
         </tr>
     </tbody>
     <tfoot>
-        <tr>
-            <td colspan="5" style="font-weight: bold; color: #e01e10; text-align: right;">Total Estimate:</td>
-            <td colspan="2"><input type="text" class="form-control total-input" id="grandTotal" readonly></td>
-        </tr>
-    </tfoot>
+    <tr>
+        <td colspan="5" style="font-weight: bold; color: #e01e10; text-align: right;">Total Estimate:</td>
+        <td colspan="2"><input type="text" class="form-control total-input" id="totalEstimate" readonly></td>
+    </tr>
+    <tr>
+        <td colspan="5" style="font-weight: bold; color: #e01e10; text-align: right;">Discount:</td>
+        <td colspan="2"><input type="text" class="form-control discount-input" id="discount"></td>
+    </tr>
+    <tr>
+        <td colspan="5" style="font-weight: bold; color: #e01e10; text-align: right;">Grand Total:</td>
+        <td colspan="2"><input type="text" class="form-control grand-total-input" id="grandTotal" readonly></td>
+    </tr>
+</tfoot>
 </table>
 <button type="submit" class="btn-neon">Submit Estimation</button>
 </form>
@@ -504,23 +513,41 @@ document.addEventListener('DOMContentLoaded', function() {
 
     // Calculate total amount
     document.querySelector('#estimationTable tbody').addEventListener('input', function(e) {
-        if (e.target.classList.contains('area-input') || e.target.classList.contains('rate-input')) {
-            const row = e.target.closest('tr');
-            const area = parseFloat(row.querySelector('.area-input').value) || 0;
-            const rate = parseFloat(row.querySelector('.rate-input').value) || 0;
-            const total = area * rate;
-            row.querySelector('.total-amount').value = total.toFixed(2);
-            updateGrandTotal();
-        }
+    if (e.target.classList.contains('area-input') || e.target.classList.contains('rate-input')) {
+        const row = e.target.closest('tr');
+        const area = parseFloat(row.querySelector('.area-input').value) || 0;
+        const rate = parseFloat(row.querySelector('.rate-input').value) || 0;
+        const total = area * rate;
+        row.querySelector('.total-amount').value = total.toFixed(2);
+        updateGrandTotal(); // Recalculate grand total every time a row is updated
+    }
+});
+
+// Listen for changes in the discount input to recalculate the grand total
+document.getElementById('discount').addEventListener('input', function() {
+    updateGrandTotal(); // Recalculate grand total whenever the discount is changed
+});
+
+function updateGrandTotal() {
+    let totalEstimate = 0;
+
+    // Calculate total estimate by summing all row totals
+    document.querySelectorAll('.total-amount').forEach(input => {
+        totalEstimate += parseFloat(input.value) || 0;
     });
 
-    function updateGrandTotal() {
-        let grandTotal = 0;
-        document.querySelectorAll('.total-amount').forEach(input => {
-            grandTotal += parseFloat(input.value) || 0;
-        });
-        document.getElementById('grandTotal').value = grandTotal.toFixed(2);
-    }
+    // Display total estimate in the Total Estimate field
+    document.getElementById('totalEstimate').value = totalEstimate.toFixed(2);
+
+    // Get the discount value
+    const discount = parseFloat(document.getElementById('discount').value) || 0;
+
+    // Calculate grand total by subtracting the discount from the total estimate
+    const grandTotal = totalEstimate - discount;
+
+    // Display grand total in the Grand Total field
+    document.getElementById('grandTotal').value = grandTotal.toFixed(2);
+}
 
     // Trigger modal on zoom icon click
     document.querySelectorAll('.zoom-icon').forEach(icon => {
