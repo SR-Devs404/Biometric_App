@@ -192,7 +192,13 @@
         background-color: #1a1a1a;
     }
 </style>
-
+<style>
+    #saveDescription:hover {
+        background-color: #ffffff;
+        color: #611e19;
+        border: 2px solid #611e19;
+    }
+</style>
 <div class="container-fluid p-4">
     <!-- Back Arrow Above the Card -->
     <button class="back-arrow" onclick="window.history.back();">
@@ -305,8 +311,7 @@
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-                <button type="button" class="btn-neon" id="saveDescription">Save</button>
-            </div>
+                <button type="button" class="btn btn-primary" style="background-color: #611e19; border: 2px solid #611e19; color: #ffffff; transition: all 0.3s ease; box-shadow: 0px 0px 30px rgba(97, 30, 25, 0.8);" id="saveDescription">Save </button>            </div>
         </div>
     </div>
 </div>
