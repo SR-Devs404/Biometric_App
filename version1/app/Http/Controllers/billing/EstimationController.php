@@ -47,10 +47,57 @@ class EstimationController extends Controller
 
     $descriptions = CommonData::pluck('name')->toArray(); // Get descriptions
 
-    return view('content.estimate.estimate-add-akclight', compact('client', 'categories','descriptions'));
+    $latestEstimate = EstimateAkc::withTrashed()->latest('id')->first();
+
+    $estCount = $latestEstimate ? $latestEstimate->id : 0; // If no records, default to 0
+    
+    $estNo = "Est-" . ($estCount + 1);
+
+    return view('content.estimate.estimate-add-akclight', compact('client', 'categories','descriptions','estNo'));
 }
 
 public function estimationCreationAkc(Request $request){
+
+    $request->validate([
+        'client_id' => 'required|integer',
+        'categories.*' => 'required|string',
+        'descriptions.*' => 'nullable|string',
+        'areas.*' => 'nullable|numeric',
+        'rates.*' => 'nullable|numeric',
+        'totals.*' => 'nullable|numeric',
+        'remarks.*' => 'nullable|string',
+        'grand_total' => 'nullable|numeric',
+    ]);
+
+    try {
+        // Start the transaction
+        DB::beginTransaction();
+
+    foreach ($request->categories as $key => $category) {
+        EstimateAkc::create([
+            'user_id' => $request->client_id,
+            'category' => $category,
+            'description' => $request->descriptions[$key] ?? null,
+            'area' => $request->areas[$key] ?? null,
+            'rate' => $request->rates[$key] ?? null,
+            'total' => $request->totals[$key] ?? null,
+            'remarks' => $request->remarks[$key] ?? null,
+        ]);
+    }
+
+    DB::commit();
+    
+            return response()->json(['success' => true, 'message' => 'Employee created successfully!'], 200);
+    
+        } catch (\Exception $e) {
+            // Rollback the transaction on error uiuoirewruwoerwe
+            if (DB::transactionLevel() > 0) {
+                DB::rollBack();
+            }
+    
+            return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 400);
+        }
+    
 
 }
 

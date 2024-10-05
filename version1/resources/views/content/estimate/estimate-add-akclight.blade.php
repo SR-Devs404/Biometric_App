@@ -214,12 +214,15 @@
         <!-- Right Side: Date and Estimate No. -->
         <div class="card-right">
             <p class="estimate-detail"><strong>Date:</strong> {{ date('Y-m-d') }}</p>
-            <p class="estimate-detail"><strong>Estimate No:</strong> 123456</p>
+            <p class="estimate-detail"><strong>Estimate No:</strong>{{$estNo}}</p>
         </div>
     </div>
 
     <!-- Editable Table for Estimation -->
+    <form id="estimationForm">
+    @csrf
     <input type="hidden" class="form-control" id="id" name="id" value="{{$client->id}}"/>
+    <input type="hidden" class="form-control" id="est_no" name="est_no" value="{{$estNo}}"/>
 
     <table class="table table-borderless floating-table" id="estimationTable">
     <thead style="background-color: #1a1a1a; color: #800000; font-weight: 600; text-transform: uppercase;">
@@ -238,10 +241,10 @@
         <!-- Example Row -->
         <tr style="background-color: rgba(255, 255, 255, 0.05);">
             <td>
-                <input type="text" class="form-control serial-number" value="1" placeholder="Enter serial number" />
+                <input type="text" class="form-control serial-number" name="s_no[]" value="1" placeholder="Enter serial number" />
             </td>
             <td>
-                <input type="text" list="categorySuggestions" class="form-control category-input" placeholder="Category" required />
+                <input type="text" list="categorySuggestions" class="form-control category-input" name="categories[]" placeholder="Category" required />
                 <datalist id="categorySuggestions">
                     @foreach($categories as $category)
                         <option value="{{ $category->name }}">{{ $category->name }}</option>
@@ -250,17 +253,17 @@
             </td>
             <td style="position: relative;">
                 <!-- Textarea for Description -->
-                <textarea class="form-control description-textarea" rows="3" placeholder="Click to enter description"></textarea>
+                <textarea class="form-control description-textarea" rows="3" name="descriptions[]" placeholder="Click to enter description"></textarea>
                 <!-- Zoom icon for modal -->
                 <span class="zoom-icon" data-bs-toggle="modal" data-bs-target="#descriptionModal">&#x1F50D;</span>
                 <!-- Custom suggestions dropdown -->
                 <div class="suggestions-container" style="position: fixed; display: flex; flex-direction: column; background-color: black; -webkit-text-fill-color: whitesmoke; border: 1px solid #ccc; max-height: 110px; border-radius: 10px; overflow-y: auto; display: none; width: 20%; z-index: 1000;"></div>
 
             </td>
-            <td><input type="number" class="form-control area-input" placeholder="Area"></td>
-            <td><input type="number" class="form-control rate-input" placeholder="Rate"></td>
-            <td><input type="text" class="form-control total-amount" placeholder="Total" readonly></td>
-            <td><input type="text" class="form-control remarks-input" placeholder="Remarks"></td>
+            <td><input type="number" class="form-control area-input" name="areas[]" placeholder="Area"></td>
+            <td><input type="number" class="form-control rate-input" name="rates[]" placeholder="Rate"></td>
+            <td><input type="text" class="form-control total-amount" name="totals[]" placeholder="Total" readonly></td>
+            <td><input type="text" class="form-control remarks-input" name="remarks[]" placeholder="Remarks"></td>
             <td>
                 <button class="btn btn-glow add-row">+</button>
                 <button class="btn btn-glow remove-row">-</button>
@@ -274,6 +277,8 @@
         </tr>
     </tfoot>
 </table>
+<button type="submit" class="btn btn-primary">Submit Estimation</button>
+</form>
 
 <!-- Modal for Description -->
 <div class="modal fade" id="descriptionModal" tabindex="-1" aria-labelledby="descriptionModalLabel" aria-hidden="true">
@@ -294,6 +299,18 @@
             </div>
         </div>
     </div>
+</div>
+
+<div id="alertContainer" class="alert alert-fixed" style="display:none;">
+  <div class="d-flex align-items-center">
+    <div class="icon-left">
+      <i class="mdi mdi-bell-ring-outline"></i>
+    </div>
+    <span id="alertMessage">Something went wrong</span>
+  </div>
+  <div class="progress-container">
+    <div class="progress-bar"></div>
+  </div>
 </div>
 
 @endsection
@@ -512,5 +529,58 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     });
 });
+</script>
+<script>
+$(document).ready(function () {
+    $('#estimationForm').on('submit', function (e) {
+        e.preventDefault();
+
+        const formData = $(this).serialize();
+
+        $.ajax({
+            url: "{{ route('esitmate-create') }}",
+            type: 'POST',
+            data: formData,
+            success: function (response) {
+                if (response.success) {
+                  showAlert(response.message, 'alert-success', 'mdi mdi-check-circle-outline');
+          setTimeout(() => {
+            window.location.href = "{{ route('estimate-list-akc') }}";
+          }, 3000);
+        } else {
+          showAlert(response.message, 'alert-danger', 'mdi mdi-alert-outline');
+          setTimeout(() => {
+          //location.reload();
+          }, 3000);
+        }
+      },
+      error: function (xhr, status, error) {
+        $('#tenantRegistrationModal').modal('hide');
+        const message = xhr.responseJSON?.message || 'An unexpected error occurred.';
+        showAlert(message, 'alert-danger', 'mdi mdi-alert-outline');
+        setTimeout(() => {
+        //location.reload();
+        }, 3000);
+            }
+        });
+    });
+
+    function showAlert(message, alertType, iconClass) {
+    $('#alertMessage').text(message);
+    $('#alertContainer').removeClass('alert-success alert-danger').addClass(alertType);
+    $('#alertContainer').show();
+    $('#alertContainer .icon-left i').attr('class', iconClass);
+
+    $('.progress-bar').css('width', '100%');
+    setTimeout(() => {
+      $('.progress-bar').css('width', '0%');
+    }, 50);
+
+    setTimeout(() => {
+      $('#alertContainer').fadeOut();
+    }, 3000);
+  }
+});
+
 </script>
 @endsection
