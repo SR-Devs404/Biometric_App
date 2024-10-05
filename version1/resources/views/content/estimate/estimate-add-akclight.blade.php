@@ -319,7 +319,7 @@
 @section('page-script')
 
 <script src="https://code.jquery.com/ui/1.13.0/jquery-ui.min.js"></script>
-
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 <script>
 document.addEventListener('DOMContentLoaded', function() {
     let currentRow;
@@ -536,52 +536,74 @@ $(document).ready(function () {
     $('#estimationForm').on('submit', function (e) {
         e.preventDefault();
 
-        const formData = $(this).serialize();
+        // Show SweetAlert confirmation
+        Swal.fire({
+            title: 'Confirmation',
+            html: `
+                <div>
+                    <input type="checkbox" id="saveTemplate" />
+                    <label for="saveTemplate"> Note: Do you want to save it as a template?</label>
+                </div>
+            `,
+            icon: 'warning',
+            showCancelButton: true,
+            cancelButtonText: 'No, cancel!',
+            confirmButtonText: 'Yes, submit it!',
+            reverseButtons: true,
+        }).then((result) => {
+            if (result.isConfirmed) {
+                // Get checkbox value
+                const temp = $('#saveTemplate').is(':checked') ? 1 : 0;
 
-        $.ajax({
-            url: "{{ route('esitmate-create') }}",
-            type: 'POST',
-            data: formData,
-            success: function (response) {
-                if (response.success) {
-                  showAlert(response.message, 'alert-success', 'mdi mdi-check-circle-outline');
-          setTimeout(() => {
-            window.location.href = "{{ route('estimate-list-akc') }}";
-          }, 3000);
-        } else {
-          showAlert(response.message, 'alert-danger', 'mdi mdi-alert-outline');
-          setTimeout(() => {
-          //location.reload();
-          }, 3000);
-        }
-      },
-      error: function (xhr, status, error) {
-        $('#tenantRegistrationModal').modal('hide');
-        const message = xhr.responseJSON?.message || 'An unexpected error occurred.';
-        showAlert(message, 'alert-danger', 'mdi mdi-alert-outline');
-        setTimeout(() => {
-        //location.reload();
-        }, 3000);
+                // Serialize the form data and append the temp variable
+                const formData = $(this).serialize() + '&temp=' + temp;
+
+                // Make the AJAX request
+                $.ajax({
+                    url: "{{ route('esitmate-create') }}",
+                    type: 'POST',
+                    data: formData,
+                    success: function (response) {
+                        if (response.success) {
+                            showAlert(response.message, 'alert-success', 'mdi mdi-check-circle-outline');
+                            setTimeout(() => {
+                                window.location.href = "{{ route('estimate-list-akc') }}";
+                            }, 3000);
+                        } else {
+                            showAlert(response.message, 'alert-danger', 'mdi mdi-alert-outline');
+                            setTimeout(() => {
+                                //location.reload();
+                            }, 3000);
+                        }
+                    },
+                    error: function (xhr, status, error) {
+                        $('#tenantRegistrationModal').modal('hide');
+                        const message = xhr.responseJSON?.message || 'An unexpected error occurred.';
+                        showAlert(message, 'alert-danger', 'mdi mdi-alert-outline');
+                        setTimeout(() => {
+                            //location.reload();
+                        }, 3000);
+                    }
+                });
             }
         });
     });
 
     function showAlert(message, alertType, iconClass) {
-    $('#alertMessage').text(message);
-    $('#alertContainer').removeClass('alert-success alert-danger').addClass(alertType);
-    $('#alertContainer').show();
-    $('#alertContainer .icon-left i').attr('class', iconClass);
+        $('#alertMessage').text(message);
+        $('#alertContainer').removeClass('alert-success alert-danger').addClass(alertType);
+        $('#alertContainer').show();
+        $('#alertContainer .icon-left i').attr('class', iconClass);
 
-    $('.progress-bar').css('width', '100%');
-    setTimeout(() => {
-      $('.progress-bar').css('width', '0%');
-    }, 50);
+        $('.progress-bar').css('width', '100%');
+        setTimeout(() => {
+            $('.progress-bar').css('width', '0%');
+        }, 50);
 
-    setTimeout(() => {
-      $('#alertContainer').fadeOut();
-    }, 3000);
-  }
+        setTimeout(() => {
+            $('#alertContainer').fadeOut();
+        }, 3000);
+    }
 });
-
 </script>
 @endsection

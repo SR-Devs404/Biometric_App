@@ -82,6 +82,7 @@ public function estimationCreationAkc(Request $request){
             'rate' => $request->rates[$key] ?? null,
             'total' => $request->totals[$key] ?? null,
             'remarks' => $request->remarks[$key] ?? null,
+            'type' => 1
         ]);
     }
 
