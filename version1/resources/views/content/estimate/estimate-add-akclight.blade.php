@@ -172,6 +172,14 @@
         color: #000;
     }
 
+    .suggestions-container {
+    position: absolute; /* Ensure it appears above other elements */
+    z-index: 1000; /* Ensure it overlaps other elements */
+    max-height: 200px; /* Set a max height to limit size */
+    overflow-y: auto; /* Allow scrolling */
+    background-color: white; /* Make it visually distinct */
+    border: 1px solid #ccc; /* Optional styling */
+}
     .suggestions-container .suggestion-item {
         padding: 10px;
         cursor: pointer;
@@ -214,7 +222,7 @@
     <table class="table table-borderless floating-table" id="estimationTable">
     <thead style="background-color: #1a1a1a; color: #800000; font-weight: 600; text-transform: uppercase;">
         <tr>
-            <th style="width: 5%">#</th> <!-- Editable Serial Number Column -->
+            <th style="width: 10%">#</th> <!-- Editable Serial Number Column -->
             <th style="width: 15%">Category</th> <!-- Category Column -->
             <th style="width: 30%">Description of Work</th>
             <th style="width: 12%">Area (sq.ft)</th>
@@ -244,11 +252,8 @@
                 <!-- Zoom icon for modal -->
                 <span class="zoom-icon" data-bs-toggle="modal" data-bs-target="#descriptionModal">&#x1F50D;</span>
                 <!-- Custom suggestions dropdown -->
-                <div class="suggestions-container" 
-                     style="position: absolute; background-color: white; color: #333; border: 1px solid #ccc; max-height: 150px; 
-                            border-radius: 10px; overflow-y: auto; display: none; width: 100%; z-index: 1000; top: calc(100% + 5px); 
-                            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);">
-                </div>
+                <div class="suggestions-container" style="position: fixed; display: flex; flex-direction: column; background-color: black; -webkit-text-fill-color: whitesmoke; border: 1px solid #ccc; max-height: 110px; border-radius: 10px; overflow-y: auto; display: none; width: 20%; z-index: 1000;"></div>
+
             </td>
             <td><input type="number" class="form-control area-input" placeholder="Area"></td>
             <td><input type="number" class="form-control rate-input" placeholder="Rate"></td>
@@ -355,7 +360,7 @@ document.addEventListener('DOMContentLoaded', function() {
         });
 
         textarea.addEventListener('keydown', function(event) {
-            if (event.key === 'Tab') {
+            if (event.key === 'ArrowRight') {
                 event.preventDefault();
                 if (suggestionContainer.children.length > 0) {
                     const firstSuggestion = suggestionContainer.children[0];
@@ -413,7 +418,7 @@ document.addEventListener('DOMContentLoaded', function() {
         });
 
         modalTextarea.addEventListener('keydown', function(event) {
-            if (event.key === 'Tab') {
+            if (event.key === 'ArrowRight') {
                 event.preventDefault();
                 if (modalSuggestionContainer.children.length > 0) {
                     const firstSuggestion = modalSuggestionContainer.children[0];

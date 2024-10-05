@@ -106,6 +106,7 @@ Route::get('/bank-details/{id}', [UserManagementController::class, 'bankDetails'
 //billingAkc
 Route::get('/billing-estimate', [EstimationController::class, 'estimationListAkc'])->name('estimate-list-akc');
 Route::get('/estimate/{client}', [EstimationController::class, 'estimationAkc'])->name('estimate-akc');
+Route::post('/estimate-createion', [EstimationController::class, 'estimationCreationAkc'])->name('esitmate-create');
 
 //deletion
 Route::post('/delete', [UserManagementController::class, 'dataDeletion'])->name('data-delete');

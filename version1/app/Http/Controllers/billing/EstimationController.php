@@ -50,5 +50,8 @@ class EstimationController extends Controller
     return view('content.estimate.estimate-add-akclight', compact('client', 'categories','descriptions'));
 }
 
+public function estimationCreationAkc(Request $request){
+
+}
 
 }
