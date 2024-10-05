@@ -214,7 +214,7 @@
     <table class="table table-borderless floating-table" id="estimationTable">
     <thead style="background-color: #1a1a1a; color: #800000; font-weight: 600; text-transform: uppercase;">
         <tr>
-            <th style="width: 1%">#</th> <!-- Serial Number Column -->
+            <th style="width: 5%">#</th> <!-- Editable Serial Number Column -->
             <th style="width: 15%">Category</th> <!-- Category Column -->
             <th style="width: 30%">Description of Work</th>
             <th style="width: 12%">Area (sq.ft)</th>
@@ -227,7 +227,9 @@
     <tbody>
         <!-- Example Row -->
         <tr style="background-color: rgba(255, 255, 255, 0.05);">
-            <td class="serial-number">1</td> <!-- Serial Number Cell -->
+            <td>
+                <input type="text" class="form-control serial-number" value = "1"/>
+            </td>
             <td>
                 <input type="text" list="categorySuggestions" class="form-control category-input" placeholder="Category" required />
                 <datalist id="categorySuggestions">
@@ -236,29 +238,18 @@
                     @endforeach
                 </datalist>
             </td>
-            <<td style="position: relative;">
-    <!-- Textarea -->
-    <textarea class="form-control description-textarea" rows="3" placeholder="Click to enter description"></textarea>
-    <!-- Zoom icon with modal trigger -->
-    <span class="zoom-icon" data-bs-toggle="modal" data-bs-target="#descriptionModal">&#x1F50D;</span>
-    <!-- Custom suggestion dropdown for the textarea -->
-    <div class="suggestions-container" 
-         style="position: absolute; 
-                background-color: white; 
-                color: #333; 
-                border: 1px solid #ccc; 
-                max-height: 150px; 
-                border-radius: 10px; 
-                overflow-y: auto; 
-                display: none; 
-                width: 100%; /* Full width of the parent */
-                z-index: 1000; 
-                top: calc(100% + 5px); /* 5px below the textarea */
-                box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);">
-    </div>
-</td>
-
-
+            <td style="position: relative;">
+                <!-- Textarea for Description -->
+                <textarea class="form-control description-textarea" rows="3" placeholder="Click to enter description"></textarea>
+                <!-- Zoom icon for modal -->
+                <span class="zoom-icon" data-bs-toggle="modal" data-bs-target="#descriptionModal">&#x1F50D;</span>
+                <!-- Custom suggestions dropdown -->
+                <div class="suggestions-container" 
+                     style="position: absolute; background-color: white; color: #333; border: 1px solid #ccc; max-height: 150px; 
+                            border-radius: 10px; overflow-y: auto; display: none; width: 100%; z-index: 1000; top: calc(100% + 5px); 
+                            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);">
+                </div>
+            </td>
             <td><input type="number" class="form-control area-input" placeholder="Area"></td>
             <td><input type="number" class="form-control rate-input" placeholder="Rate"></td>
             <td><input type="text" class="form-control total-amount" placeholder="Total" readonly></td>
@@ -276,7 +267,6 @@
         </tr>
     </tfoot>
 </table>
-</div>
 
 <!-- Modal for Description -->
 <div class="modal fade" id="descriptionModal" tabindex="-1" aria-labelledby="descriptionModalLabel" aria-hidden="true">
@@ -288,7 +278,7 @@
             </div>
             <div class="modal-body">
                 <textarea id="modalDescription" class="form-control" rows="5" placeholder="Type your description here..."></textarea>
-                <!-- Custom suggestion dropdown for the modal textarea -->
+                <!-- Custom suggestion dropdown for the modal -->
                 <div class="suggestions-container" style="position: absolute; background-color: black; -webkit-text-fill-color: whitesmoke; border: 1px solid #ccc; max-height: 150px; border-radius: 10px; overflow-y: auto; display: none; width: 90%; z-index: 1000;"></div>
             </div>
             <div class="modal-footer">
@@ -307,99 +297,87 @@
 
 <script>
 document.addEventListener('DOMContentLoaded', function() {
-    let currentRow; // Variable to track the current row for description input
+    let currentRow;
 
-    // Descriptions array from Laravel (assuming 'name' is fetched from CommonData table)
     const descriptions = @json($descriptions);
 
-    // Debugging: Check the contents of the descriptions array
-    console.log('Descriptions array:', descriptions); 
-
-    // Function to open the modal and pre-fill it with the textarea's content
+    // Function to open the modal and pre-fill with the row's description
     function openModalWithDescription(row) {
-        currentRow = row; // Set the current row
+        currentRow = row;
         const description = currentRow.querySelector('.description-textarea').value;
-        document.getElementById('modalDescription').value = description; // Pre-fill modal with existing description
-        attachModalSuggestionHandler(); // Attach suggestions to modal textarea
+        document.getElementById('modalDescription').value = description;
+        attachModalSuggestionHandler();
     }
 
-    // Save description and populate the corresponding text area
+    // Save description from modal to the correct row
     document.getElementById('saveDescription').addEventListener('click', function() {
         const description = document.getElementById('modalDescription').value;
         if (currentRow) {
-            currentRow.querySelector('.description-textarea').value = description; // Set the description in the textarea
+            currentRow.querySelector('.description-textarea').value = description;
         }
         const modal = bootstrap.Modal.getInstance(document.getElementById('descriptionModal'));
         modal.hide();
     });
 
-    // Handle custom suggestions for the textarea in the table
+    // Attach suggestions handler to each row's textarea
     function attachSuggestionHandler(textarea) {
         const suggestionContainer = textarea.parentElement.querySelector('.suggestions-container');
 
         textarea.addEventListener('input', function() {
             const value = this.value.toLowerCase();
-            const words = value.split(' '); // Split the input into words
-            const lastWord = words[words.length - 1]; // Get the last word for suggestion
+            const words = value.split(' ');
+            const lastWord = words[words.length - 1];
 
-            // Filter suggestions based on the last word input
             const filteredSuggestions = descriptions.filter(description =>
-                description.toLowerCase().includes(lastWord) // Match the last word only
+                description.toLowerCase().includes(lastWord)
             );
 
-            // Debugging: Log the filtered suggestions
-            console.log('Filtered Suggestions:', filteredSuggestions);
-
-            // Display filtered suggestions
-            suggestionContainer.innerHTML = ''; // Clear old suggestions
+            suggestionContainer.innerHTML = '';
             if (filteredSuggestions.length > 0) {
                 filteredSuggestions.forEach(suggestion => {
                     const suggestionDiv = document.createElement('div');
                     suggestionDiv.textContent = suggestion;
                     suggestionDiv.classList.add('suggestion-item');
-                    suggestionDiv.style.color = '#6c757d'; // Light text color for suggestions
+                    suggestionDiv.style.color = '#6c757d';
 
                     suggestionDiv.addEventListener('click', function() {
-                        // Replace the last word with the selected suggestion
                         words[words.length - 1] = suggestion;
-                        textarea.value = words.join(' '); // Update textarea with new input
-                        suggestionContainer.style.display = 'none'; // Hide suggestions after selection
+                        textarea.value = words.join(' ');
+                        suggestionContainer.style.display = 'none';
                     });
 
                     suggestionContainer.appendChild(suggestionDiv);
                 });
-                suggestionContainer.style.display = 'block'; // Show suggestions container
+                suggestionContainer.style.display = 'block';
             } else {
-                suggestionContainer.style.display = 'none'; // Hide if no suggestions match
+                suggestionContainer.style.display = 'none';
             }
         });
 
-        // Handle Tab key to select suggestion
         textarea.addEventListener('keydown', function(event) {
             if (event.key === 'Tab') {
-                event.preventDefault(); // Prevent default tab behavior
+                event.preventDefault();
                 if (suggestionContainer.children.length > 0) {
                     const firstSuggestion = suggestionContainer.children[0];
                     if (firstSuggestion) {
                         const suggestion = firstSuggestion.textContent;
                         const words = textarea.value.split(' ');
-                        words[words.length - 1] = suggestion; // Replace last word
-                        textarea.value = words.join(' '); // Update textarea with new input
-                        suggestionContainer.style.display = 'none'; // Hide suggestions after selection
+                        words[words.length - 1] = suggestion;
+                        textarea.value = words.join(' ');
+                        suggestionContainer.style.display = 'none';
                     }
                 }
             }
         });
 
-        // Hide suggestions when the user clicks outside
         document.addEventListener('click', function(event) {
             if (!textarea.contains(event.target) && !suggestionContainer.contains(event.target)) {
-                suggestionContainer.style.display = 'none'; // Hide suggestions
+                suggestionContainer.style.display = 'none';
             }
         });
     }
 
-    // Attach modal suggestion handler for the modal textarea
+    // Attach suggestion handler for modal textarea
     function attachModalSuggestionHandler() {
         const modalTextarea = document.getElementById('modalDescription');
         const modalSuggestionContainer = document.querySelector('#descriptionModal .suggestions-container');
@@ -409,140 +387,110 @@ document.addEventListener('DOMContentLoaded', function() {
             const words = value.split(' ');
             const lastWord = words[words.length - 1];
 
-            // Filter suggestions based on the last word input
             const filteredSuggestions = descriptions.filter(description =>
                 description.toLowerCase().includes(lastWord)
             );
 
-            // Display filtered suggestions
-            modalSuggestionContainer.innerHTML = ''; // Clear old suggestions
+            modalSuggestionContainer.innerHTML = '';
             if (filteredSuggestions.length > 0) {
                 filteredSuggestions.forEach(suggestion => {
                     const suggestionDiv = document.createElement('div');
                     suggestionDiv.textContent = suggestion;
                     suggestionDiv.classList.add('suggestion-item');
-                    suggestionDiv.style.color = '#6c757d'; // Light text color for suggestions
+                    suggestionDiv.style.color = '#6c757d';
+
                     suggestionDiv.addEventListener('click', function() {
-                        // Replace the last word with the selected suggestion
                         words[words.length - 1] = suggestion;
-                        modalTextarea.value = words.join(' '); // Update modal textarea with new input
-                        modalSuggestionContainer.style.display = 'none'; // Hide suggestions after selection
+                        modalTextarea.value = words.join(' ');
+                        modalSuggestionContainer.style.display = 'none';
                     });
                     modalSuggestionContainer.appendChild(suggestionDiv);
                 });
-                modalSuggestionContainer.style.display = 'block'; // Show suggestions container
+                modalSuggestionContainer.style.display = 'block';
             } else {
-                modalSuggestionContainer.style.display = 'none'; // Hide if no suggestions match
+                modalSuggestionContainer.style.display = 'none';
             }
         });
 
-        // Handle Tab key to select suggestion in modal
         modalTextarea.addEventListener('keydown', function(event) {
             if (event.key === 'Tab') {
-                event.preventDefault(); // Prevent default tab behavior
+                event.preventDefault();
                 if (modalSuggestionContainer.children.length > 0) {
                     const firstSuggestion = modalSuggestionContainer.children[0];
                     if (firstSuggestion) {
                         const suggestion = firstSuggestion.textContent;
                         const words = modalTextarea.value.split(' ');
-                        words[words.length - 1] = suggestion; // Replace last word
-                        modalTextarea.value = words.join(' '); // Update modal textarea with new input
-                        modalSuggestionContainer.style.display = 'none'; // Hide suggestions after selection
+                        words[words.length - 1] = suggestion;
+                        modalTextarea.value = words.join(' ');
+                        modalSuggestionContainer.style.display = 'none';
                     }
                 }
             }
         });
+
+        document.addEventListener('click', function(event) {
+            if (!modalTextarea.contains(event.target) && !modalSuggestionContainer.contains(event.target)) {
+                modalSuggestionContainer.style.display = 'none';
+            }
+        });
     }
 
-    // Event delegation for handling clicks on the zoom icon
-    document.querySelector('#estimationTable tbody').addEventListener('click', function(e) {
-        if (e.target.classList.contains('zoom-icon')) {
-            const row = e.target.closest('tr');
-            openModalWithDescription(row);
-        }
+    // Add row functionality
+    document.querySelector('#estimationTable tbody').addEventListener('click', function(event) {
+        if (event.target.classList.contains('add-row')) {
+            const row = event.target.closest('tr');
+            const newRow = row.cloneNode(true);
 
-        // Add new row functionality
-        if (e.target.classList.contains('add-row')) {
-            let tableBody = document.querySelector('#estimationTable tbody');
-            let newRow = document.createElement('tr');
-            newRow.style.backgroundColor = "rgba(255, 255, 255, 0.05)";
-            newRow.innerHTML = `
-                <td class="serial-number"></td> <!-- Serial Number Cell -->
-                <td>
-                    <input type="text" list="categorySuggestions" class="form-control category-input" placeholder="Category" required />
-                    <datalist id="categorySuggestions">
-                        @foreach($categories as $category)
-                            <option value="{{ $category->name }}">{{ $category->name }}</option>
-                        @endforeach
-                    </datalist>
-                </td>
-                <td style="position: relative;">
-                    <!-- Textarea -->
-                    <textarea class="form-control description-textarea" rows="3" placeholder="Click to enter description"></textarea>
-                    <!-- Zoom icon with modal trigger -->
-                    <span class="zoom-icon" data-bs-toggle="modal" data-bs-target="#descriptionModal">&#x1F50D;</span>
-                    <!-- Custom suggestion dropdown for the textarea -->
-                    <div class="suggestions-container" style="position: absolute; background-color: white; border: 1px solid #ccc; max-height: 150px; overflow-y: auto; display: none; width: 100%; z-index: 1000;"></div>
-                </td>
-                <td><input type="number" class="form-control area-input" placeholder="Area"></td>
-                <td><input type="number" class="form-control rate-input" placeholder="Rate"></td>
-                <td><input type="text" class="form-control total-amount" placeholder="Total" readonly></td>
-                <td><input type="text" class="form-control remarks-input" placeholder="Remarks"></td>
-                <td>
-                    <button class="btn btn-glow add-row">+</button>
-                    <button class="btn btn-glow remove-row">-</button>
-                </td>
-            `;
-            tableBody.appendChild(newRow);
+            newRow.querySelector('.serial-number').value = '';
+            newRow.querySelector('.category-input').value = '';
+            newRow.querySelector('.description-textarea').value = '';
+            newRow.querySelector('.area-input').value = '';
+            newRow.querySelector('.rate-input').value = '';
+            newRow.querySelector('.total-amount').value = '';
+            newRow.querySelector('.remarks-input').value = '';
 
-            // Attach suggestion handler to the new textarea
+            row.after(newRow);
+
             attachSuggestionHandler(newRow.querySelector('.description-textarea'));
-
-            // Update serial numbers after adding a new row
-            updateSerialNumbers();
         }
 
-        // Remove row functionality
-        if (e.target.classList.contains('remove-row')) {
-            e.target.closest('tr').remove();
-            calculateGrandTotal();
-            updateSerialNumbers(); // Update serial numbers after row removal
+        if (event.target.classList.contains('remove-row')) {
+            const row = event.target.closest('tr');
+            if (document.querySelectorAll('#estimationTable tbody tr').length > 1) {
+                row.remove();
+            }
         }
     });
 
-    // Function to calculate total for a row
-    function calculateRowTotal(row) {
-        let area = parseFloat(row.querySelector('.area-input').value) || 0;
-        let rate = parseFloat(row.querySelector('.rate-input').value) || 0;
-        let total = area * rate;
-        row.querySelector('.total-amount').value = total.toFixed(2);
-        calculateGrandTotal();
-    }
+    // Attach suggestion handlers to the initial textarea
+    document.querySelectorAll('.description-textarea').forEach(attachSuggestionHandler);
+    
+    // Calculate total amount
+    document.querySelector('#estimationTable tbody').addEventListener('input', function(e) {
+        if (e.target.classList.contains('area-input') || e.target.classList.contains('rate-input')) {
+            const row = e.target.closest('tr');
+            const area = parseFloat(row.querySelector('.area-input').value) || 0;
+            const rate = parseFloat(row.querySelector('.rate-input').value) || 0;
+            const total = area * rate;
+            row.querySelector('.total-amount').value = total.toFixed(2);
+            updateGrandTotal();
+        }
+    });
 
-    // Function to calculate the grand total
-    function calculateGrandTotal() {
+    function updateGrandTotal() {
         let grandTotal = 0;
-        document.querySelectorAll('.total-amount').forEach(function(input) {
+        document.querySelectorAll('.total-amount').forEach(input => {
             grandTotal += parseFloat(input.value) || 0;
         });
         document.getElementById('grandTotal').value = grandTotal.toFixed(2);
     }
 
-    // Function to update serial numbers
-    function updateSerialNumbers() {
-        document.querySelectorAll('#estimationTable tbody tr').forEach((row, index) => {
-            row.querySelector('.serial-number').textContent = index + 1; // Start numbering from 1
+    // Trigger modal on zoom icon click
+    document.querySelectorAll('.zoom-icon').forEach(icon => {
+        icon.addEventListener('click', function() {
+            const row = this.closest('tr');
+            openModalWithDescription(row);
         });
-    }
-
-    // Attach suggestion handler to existing rows
-    document.querySelectorAll('.description-textarea').forEach(function(textarea) {
-        attachSuggestionHandler(textarea);
     });
-
-    // Initialize serial numbers for existing rows
-    updateSerialNumbers();
 });
 </script>
-
-@endsection
