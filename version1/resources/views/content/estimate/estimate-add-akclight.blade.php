@@ -68,7 +68,7 @@
 
     .client-detail, .estimate-detail {
         color: #333333; /* Dark text */
-        font-size: 0.9rem;
+        font-size: 1rem;
     }
 
     /* Table Header */
@@ -102,9 +102,10 @@
         color: #ffffff; /* White text */
         transition: all 0.3s ease;
         padding: 6px 28px;
-        border-radius: 4px; /* Circular button */
+        border-radius: 8px; /* Circular button */
         font-weight: 700;
         text-transform: uppercase;
+        margin-left: 500px;
     }
 
     .btn-neon:hover {
@@ -214,7 +215,7 @@
         <!-- Right Side: Date and Estimate No. -->
         <div class="card-right">
             <p class="estimate-detail"><strong>Date:</strong> {{ date('Y-m-d') }}</p>
-            <p class="estimate-detail"><strong>Estimate No:</strong>{{$estNo}}</p>
+            <p class="estimate-detail"><strong>Estimate No:</strong> {{$estNo}}</p>
         </div>
     </div>
 
@@ -227,7 +228,7 @@
     <table class="table table-borderless floating-table" id="estimationTable">
     <thead style="background-color: #1a1a1a; color: #800000; font-weight: 600; text-transform: uppercase;">
         <tr>
-            <th style="width: 10%">#</th> <!-- Editable Serial Number Column -->
+            <th style="width: 8%">#</th> <!-- Editable Serial Number Column -->
             <th style="width: 15%">Category</th> <!-- Category Column -->
             <th style="width: 30%">Description of Work</th>
             <th style="width: 12%">Area (sq.ft)</th>
@@ -241,7 +242,7 @@
         <!-- Example Row -->
         <tr style="background-color: rgba(255, 255, 255, 0.05);">
             <td>
-                <input type="text" class="form-control serial-number" name="s_no[]" value="1" placeholder="Enter serial number" />
+                <input type="text" class="form-control serial-number" name="s_no[]" value="1"/>
             </td>
             <td>
                 <input type="text" list="categorySuggestions" class="form-control category-input" name="categories[]" placeholder="Category" required />
@@ -277,7 +278,7 @@
         </tr>
     </tfoot>
 </table>
-<button type="submit" class="btn btn-primary">Submit Estimation</button>
+<button type="submit" class="btn-neon">Submit Estimation</button>
 </form>
 
 <!-- Modal for Description -->
