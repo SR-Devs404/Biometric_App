@@ -76,7 +76,7 @@ public function estimationCreationAkc(Request $request){
     foreach ($request->categories as $key => $category) {
         EstimateAkc::create([
             'user_id' => $request->client_id,
-            's_no' => $request->s_no,
+            's_no' => $request->s_no[$key] ?? null,
             'category' => $category,
             'description' => $request->descriptions[$key] ?? null,
             'area' => $request->areas[$key] ?? null,
