@@ -21,7 +21,10 @@ class EstimateAkc extends Model
         'created_by',
         'updated_by',
         'status',
-        'advance_amount'
+        'advance_amount',
+        'category',
+        's_no',
+        'project_id'
     ];
 
     public function statusInfo()
