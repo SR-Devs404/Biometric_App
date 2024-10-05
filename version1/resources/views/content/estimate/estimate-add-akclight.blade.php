@@ -228,7 +228,7 @@
         <!-- Example Row -->
         <tr style="background-color: rgba(255, 255, 255, 0.05);">
             <td>
-                <input type="text" class="form-control serial-number" value = "1"/>
+                <input type="text" class="form-control serial-number" value="1" placeholder="Enter serial number" />
             </td>
             <td>
                 <input type="text" list="categorySuggestions" class="form-control category-input" placeholder="Category" required />
@@ -435,13 +435,22 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     }
 
+    // Function to update the serial number in all rows
+    function updateSerialNumbers() {
+        const rows = document.querySelectorAll('#estimationTable tbody tr');
+        rows.forEach((row, index) => {
+            const serialInput = row.querySelector('.serial-number');
+            serialInput.value = `${index + 1}`; // Automatically update based on the row index
+        });
+    }
+
     // Add row functionality
     document.querySelector('#estimationTable tbody').addEventListener('click', function(event) {
         if (event.target.classList.contains('add-row')) {
             const row = event.target.closest('tr');
             const newRow = row.cloneNode(true);
 
-            newRow.querySelector('.serial-number').value = '';
+            newRow.querySelector('.serial-number').value = ''; // Reset serial number for new row
             newRow.querySelector('.category-input').value = '';
             newRow.querySelector('.description-textarea').value = '';
             newRow.querySelector('.area-input').value = '';
@@ -452,19 +461,22 @@ document.addEventListener('DOMContentLoaded', function() {
             row.after(newRow);
 
             attachSuggestionHandler(newRow.querySelector('.description-textarea'));
+
+            updateSerialNumbers(); // Update serial numbers when a new row is added
         }
 
         if (event.target.classList.contains('remove-row')) {
             const row = event.target.closest('tr');
             if (document.querySelectorAll('#estimationTable tbody tr').length > 1) {
                 row.remove();
+                updateSerialNumbers(); // Update serial numbers after removing a row
             }
         }
     });
 
     // Attach suggestion handlers to the initial textarea
     document.querySelectorAll('.description-textarea').forEach(attachSuggestionHandler);
-    
+
     // Calculate total amount
     document.querySelector('#estimationTable tbody').addEventListener('input', function(e) {
         if (e.target.classList.contains('area-input') || e.target.classList.contains('rate-input')) {
@@ -494,3 +506,4 @@ document.addEventListener('DOMContentLoaded', function() {
     });
 });
 </script>
+@endsection
