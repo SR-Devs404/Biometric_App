@@ -58,6 +58,7 @@ class EstimationController extends Controller
 
 public function estimationCreationAkc(Request $request){
 
+    dd($request);
     $request->validate([
         'client_id' => 'required|integer',
         'categories.*' => 'required|string',
@@ -69,15 +70,29 @@ public function estimationCreationAkc(Request $request){
         'grand_total' => 'nullable|numeric',
     ]);
 
+    $user = Auth::user();
+
     try {
         // Start the transaction
         DB::beginTransaction();
+
+        EstimateAkc::create([
+            'user_id' => $request->client_id,
+            'project_id' => 1,
+            'est_no'=> $request->est_no,
+            'total_amount' => $request->grand_total,
+            'grand_total' => $request->grand_total,
+            'type' => 1,
+            'created_by' => $user->id,
+            'status' => 12,
+            'discount' => $request->discount
+        ]);
 
     foreach ($request->categories as $key => $category) {
         EstimateServiceAkc::create([
             'user_id' => $request->client_id,
             's_no' => $request->s_no[$key] ?? null,
-            'est_id'=> 
+            'est_id'=> $request->est_no,
             'category' => $category,
             'description' => $request->descriptions[$key] ?? null,
             'area' => $request->areas[$key] ?? null,
@@ -85,7 +100,11 @@ public function estimationCreationAkc(Request $request){
             'total' => $request->totals[$key] ?? null,
             'remarks' => $request->remarks[$key] ?? null,
             'type' => 1,
-            'project_id' => 1
+            'project_id' => 1,
+            'total_amount' => $request->grand_total,
+            'grand_total' => $request->grand_total,
+            'discount' => $request->discount,
+            'created_by' => $user->id
         ]);
     }
 
