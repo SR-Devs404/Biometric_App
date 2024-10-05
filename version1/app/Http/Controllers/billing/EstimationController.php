@@ -76,11 +76,11 @@ public function estimationCreationAkc(Request $request){
         // Start the transaction
         DB::beginTransaction();
 
-        EstimateAkc::create([
+        $estimate = EstimateAkc::create([
             'user_id' => $request->client_id,
             'project_id' => 1,
             'est_no'=> $request->est_no,
-            'total_amount' => $request->grand_total,
+            'total_amount' => $request->total_amount,
             'grand_total' => $request->grand_total,
             'type' => 1,
             'created_by' => $user->id,
@@ -92,7 +92,7 @@ public function estimationCreationAkc(Request $request){
         EstimateServiceAkc::create([
             'user_id' => $request->client_id,
             's_no' => $request->s_no[$key] ?? null,
-            'est_id'=> $request->est_no,
+            'est_id'=> $estimate->id,
             'category' => $category,
             'description' => $request->descriptions[$key] ?? null,
             'area' => $request->areas[$key] ?? null,
@@ -101,7 +101,7 @@ public function estimationCreationAkc(Request $request){
             'remarks' => $request->remarks[$key] ?? null,
             'type' => 1,
             'project_id' => 1,
-            'total_amount' => $request->grand_total,
+            'total_amount' => $request->total_amount,
             'grand_total' => $request->grand_total,
             'discount' => $request->discount,
             'created_by' => $user->id
@@ -110,7 +110,7 @@ public function estimationCreationAkc(Request $request){
 
     DB::commit();
     
-            return response()->json(['success' => true, 'message' => 'Employee created successfully!'], 200);
+            return response()->json(['success' => true, 'message' => 'Estimation created successfully!'], 200);
     
         } catch (\Exception $e) {
             // Rollback the transaction on error uiuoirewruwoerwe
