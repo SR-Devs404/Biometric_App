@@ -45,7 +45,7 @@ class EstimationController extends Controller
     
     $categories = Productcategory::all(); // Fetching categories
 
-    $descriptions = CommonData::pluck('name')->toArray(); // Get descriptions
+    $descriptions = EstimateServiceAkc::where('type',1)->pluck('description')->toArray(); // Get descriptions
 
     $latestEstimate = EstimateAkc::withTrashed()->latest('id')->first();
 
@@ -58,9 +58,9 @@ class EstimationController extends Controller
 
 public function estimationCreationAkc(Request $request){
 
-    dd($request);
+
     $request->validate([
-        'client_id' => 'required|integer',
+        'id' => 'required|integer',
         'categories.*' => 'required|string',
         'descriptions.*' => 'nullable|string',
         'areas.*' => 'nullable|numeric',
@@ -77,7 +77,7 @@ public function estimationCreationAkc(Request $request){
         DB::beginTransaction();
 
         $estimate = EstimateAkc::create([
-            'user_id' => $request->client_id,
+            'user_id' => $request->id,
             'project_id' => 1,
             'est_no'=> $request->est_no,
             'total_amount' => $request->total_amount,
@@ -90,7 +90,7 @@ public function estimationCreationAkc(Request $request){
 
     foreach ($request->categories as $key => $category) {
         EstimateServiceAkc::create([
-            'user_id' => $request->client_id,
+            'user_id' => $request->id,
             's_no' => $request->s_no[$key] ?? null,
             'est_id'=> $estimate->id,
             'category' => $category,
