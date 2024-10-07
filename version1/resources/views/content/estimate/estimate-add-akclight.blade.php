@@ -366,17 +366,23 @@ document.addEventListener('DOMContentLoaded', function() {
         modal.hide();
     });
 
-    // Attach suggestions handler to each row's textarea
     function attachSuggestionHandler(textarea) {
     const suggestionContainer = textarea.parentElement.querySelector('.suggestions-container');
     let highlightedIndex = -1; // Track the currently highlighted suggestion index
 
-        textarea.addEventListener('input', function() {
-        const value = this.value.toLowerCase();
+    textarea.addEventListener('input', function () {
+        const value = this.value;
         const words = value.split(' ');
         const lastWord = words[words.length - 1];
+
+        // Return if the last character is a space
+        if (lastWord.trim() === '') {
+            suggestionContainer.style.display = 'none';
+            return; // Early return to avoid processing suggestions
+        }
+
         const filteredSuggestions = descriptions.filter(description =>
-            description.toLowerCase().includes(lastWord)
+            description.toLowerCase().includes(lastWord.toLowerCase())
         );
 
         suggestionContainer.innerHTML = '';
@@ -390,7 +396,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
                 suggestionDiv.addEventListener('click', function () {
                     words[words.length - 1] = suggestion;
-                    textarea.value = words.join(' ');
+                    textarea.value = words.join(' ') + ' '; // Add a space after the suggestion
                     suggestionContainer.style.display = 'none';
                 });
 
@@ -413,28 +419,24 @@ document.addEventListener('DOMContentLoaded', function() {
             event.preventDefault();
             highlightedIndex = (highlightedIndex - 1 + suggestionItems.length) % suggestionItems.length; // Move up
             updateSuggestionHighlight();
-        } else if (event.key === 'ArrowRight') {
-            event.preventDefault();
-            if (suggestionItems.length > 0) {
-                // Use highlighted index, or the first suggestion if nothing is highlighted
-                const suggestionToSelect = highlightedIndex >= 0 ? suggestionItems[highlightedIndex] : suggestionItems[0];
-                if (suggestionToSelect) {
-                    const suggestion = suggestionToSelect.textContent;
-                    const words = textarea.value.split(' ');
-                    words[words.length - 1] = suggestion;
-                    textarea.value = words.join(' ');
-                    suggestionContainer.style.display = 'none';
-                }
-            }
-        } else if (event.key === 'Enter') {
+        } else if (event.key === 'Enter' || event.key === 'ArrowRight') {
             event.preventDefault();
             if (highlightedIndex >= 0 && highlightedIndex < suggestionItems.length) {
                 const suggestion = suggestionItems[highlightedIndex].textContent;
-                const words = textarea.value.split(' ');
-                words[words.length - 1] = suggestion;
-                textarea.value = words.join(' ');
+                const words = this.value.split(' ');
+                words[words.length - 1] = suggestion; // Replace last word with suggestion
+                textarea.value = words.join(' ') + ' '; // Add a space after the suggestion
+                suggestionContainer.style.display = 'none';
+            } else if (suggestionItems.length > 0) {
+                // If no suggestion is highlighted, select the first suggestion by default
+                const suggestion = suggestionItems[0].textContent;
+                const words = this.value.split(' ');
+                words[words.length - 1] = suggestion; // Replace last word with suggestion
+                textarea.value = words.join(' ') + ' '; // Add a space after the suggestion
                 suggestionContainer.style.display = 'none';
             }
+        } else if (event.key === ' ') { // If space is pressed
+            suggestionContainer.style.display = 'none'; // Hide suggestions
         }
     });
 
@@ -459,12 +461,18 @@ function attachModalSuggestionHandler() {
     let highlightedIndex = -1; // Track the highlighted suggestion index
 
     modalTextarea.addEventListener('input', function () {
-        const value = this.value.toLowerCase();
+        const value = this.value;
         const words = value.split(' ');
         const lastWord = words[words.length - 1];
 
+        // Return if the last character is a space
+        if (lastWord.trim() === '') {
+            modalSuggestionContainer.style.display = 'none';
+            return; // Early return to avoid processing suggestions
+        }
+
         const filteredSuggestions = descriptions.filter(description =>
-            description.toLowerCase().includes(lastWord)
+            description.toLowerCase().includes(lastWord.toLowerCase())
         );
 
         modalSuggestionContainer.innerHTML = '';
@@ -478,7 +486,7 @@ function attachModalSuggestionHandler() {
 
                 suggestionDiv.addEventListener('click', function () {
                     words[words.length - 1] = suggestion;
-                    modalTextarea.value = words.join(' ');
+                    modalTextarea.value = words.join(' ') + ' '; // Add a space after the suggestion
                     modalSuggestionContainer.style.display = 'none';
                 });
 
@@ -501,28 +509,24 @@ function attachModalSuggestionHandler() {
             event.preventDefault();
             highlightedIndex = (highlightedIndex - 1 + suggestionItems.length) % suggestionItems.length; // Move up
             updateSuggestionHighlight();
-        } else if (event.key === 'ArrowRight') {
-            event.preventDefault();
-            if (suggestionItems.length > 0) {
-                // Use highlighted index, or the first suggestion if nothing is highlighted
-                const suggestionToSelect = highlightedIndex >= 0 ? suggestionItems[highlightedIndex] : suggestionItems[0];
-                if (suggestionToSelect) {
-                    const suggestion = suggestionToSelect.textContent;
-                    const words = modalTextarea.value.split(' ');
-                    words[words.length - 1] = suggestion;
-                    modalTextarea.value = words.join(' ');
-                    modalSuggestionContainer.style.display = 'none';
-                }
-            }
-        } else if (event.key === 'Enter') {
+        } else if (event.key === 'Enter' || event.key === 'ArrowRight') {
             event.preventDefault();
             if (highlightedIndex >= 0 && highlightedIndex < suggestionItems.length) {
                 const suggestion = suggestionItems[highlightedIndex].textContent;
-                const words = modalTextarea.value.split(' ');
-                words[words.length - 1] = suggestion;
-                modalTextarea.value = words.join(' ');
+                const words = this.value.split(' ');
+                words[words.length - 1] = suggestion; // Replace last word with suggestion
+                modalTextarea.value = words.join(' ') + ' '; // Add a space after the suggestion
+                modalSuggestionContainer.style.display = 'none';
+            } else if (suggestionItems.length > 0) {
+                // If no suggestion is highlighted, select the first suggestion by default
+                const suggestion = suggestionItems[0].textContent;
+                const words = this.value.split(' ');
+                words[words.length - 1] = suggestion; // Replace last word with suggestion
+                modalTextarea.value = words.join(' ') + ' '; // Add a space after the suggestion
                 modalSuggestionContainer.style.display = 'none';
             }
+        } else if (event.key === ' ') { // If space is pressed
+            modalSuggestionContainer.style.display = 'none'; // Hide suggestions
         }
     });
 
@@ -539,6 +543,7 @@ function attachModalSuggestionHandler() {
         }
     });
 }
+
 
 
     // Function to update the serial number in all rows
