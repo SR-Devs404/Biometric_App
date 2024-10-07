@@ -45,6 +45,7 @@ use App\Http\Controllers\form_layouts\HorizontalForm;
 use App\Http\Controllers\tables\Basic as TablesBasic;
 use App\Http\Controllers\crm\TenantController;
 use App\Http\Controllers\crm\CRMController;
+use App\Http\Controllers\crm\LegerController;
 use App\Http\Controllers\user_management\UserManagementController;
 use App\Http\Controllers\billing\EstimationController;
 use App\Http\Controllers\billing\InvoiceController;
@@ -83,11 +84,18 @@ Route::post('/gst-updation', [CRMController::class, 'gstUpdation'])->name('gst-u
 Route::get('/productCategory-list', [CRMController::class, 'productCategoryList'])->name('productCategory-list');
 Route::post('/productCategory-creation', [CRMController::class, 'productCategoryCreation'])->name('productCategory-create');
 Route::post('/productCategory-updation', [CRMController::class, 'productCategoryUpdation'])->name('productCategory-update');
+//productMaster
 Route::get('/product-list', [CRMController::class, 'productList'])->name('product-list');
+Route::post('/product-creation', [CRMController::class, 'productCreation'])->name('product-create');
+Route::post('/product-updation', [CRMController::class, 'productUpdation'])->name('product-update');
 //userManagement
 Route::get('/manage-employee', [UserManagementController::class, 'userList'])->name('user-list');
 Route::post('/employee-creation', [UserManagementController::class, 'userCreation'])->name('user-create');
 Route::post('/employee-updation', [UserManagementController::class, 'userUpdation'])->name('user-update');
+//HeaderManagement
+Route::get('/header-list', [CRMController::class, 'headerList'])->name('header-list');
+Route::post('/header-creation', [CRMController::class, 'headerCreation'])->name('header-create');
+Route::post('/header-updation', [CRMController::class, 'headerUpdation'])->name('header-update');
 
 //clientManagement
 Route::get('/manage-client', [UserManagementController::class, 'clientList'])->name('client-list');
@@ -109,6 +117,11 @@ Route::get('/estimate/{client}', [EstimationController::class, 'estimationAkc'])
 
 //deletion
 Route::post('/delete', [UserManagementController::class, 'dataDeletion'])->name('data-delete');
+
+//Leger
+Route::get('/expense-list', [LegerController::class, 'expenseList'])->name('expense-list');
+Route::post('/expense-creation', [LegerController::class, 'expenseCreation'])->name('expense-create');
+Route::post('/expense-updation', [LegerController::class, 'expenseUpdation'])->name('expense-update');
 });
 // layout
 Route::get('/layouts/without-menu', [WithoutMenu::class, 'index'])->name('layouts-without-menu');

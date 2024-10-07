@@ -16,6 +16,7 @@ class Productmaster extends Model
         'gstid',
         'brand',
         'unit',
+        'price',
         'created_by',
         'updated_by',
         'status',
@@ -34,10 +35,10 @@ class Productmaster extends Model
         }
     public function categoryInfo()
         {
-            return $this->belongsTo(User::class, 'categoryid', 'id');
+            return $this->belongsTo(Productcategory::class, 'categoryid', 'id');
         }
      public function gstInfo()
            {
-            return $this->belongsTo(User::class, 'gstid', 'id');
+            return $this->belongsTo(Gstpage::class, 'gstid', 'id');
             }
 }

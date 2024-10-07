@@ -62,11 +62,14 @@
             <tr class="clickable-row"
              data-id="{{ $productlt->id }}" 
             data-name="{{$productlt->name}}" 
-            data-name="{{$productlt->hsncode}}" 
-            data-name="{{$productlt->brand}}" 
-            data-name="{{$productlt->unit}}" 
-            data-name="{{$productlt->categoryInfo->name}}" 
-            data-name="{{$productlt->gstInfo->name}}" 
+            data-hsncode="{{$productlt->hsncode}}" 
+            data-brand="{{$productlt->brand}}" 
+            data-unit="{{$productlt->unit}}" 
+            data-price="{{$productlt->price}}" 
+            data-categoryid="{{$productlt->categoryInfo->name}}" 
+            data-cid="{{$productlt->categoryInfo->id}}" 
+            data-gstid="{{$productlt->gstInfo->name}}" 
+            data-gid="{{$productlt->gstInfo->id}}" 
             data-description="{{$productlt->description}}"
             data-created="{{ $productlt->created_at }}" 
             data-updated="{{ $productlt->updated_at }}" 
@@ -107,21 +110,61 @@
                 <input type="hidden" id="hidden-product-id" value="">
                 <input type="hidden" id="hidden-product_name" value="">                
                 <input type="hidden" id="hidden-description" value="">
+                <input type="hidden" id="hidden-hsncode" value="">
+                <input type="hidden" id="hidden-brand" value="">
+                <input type="hidden" id="hidden-price" value="">
+                <input type="hidden" id="hidden-unit" value="">
+                <input type="hidden" id="hidden-categoryid" value="">
+                <input type="hidden" id="hidden-gstid" value="">
                 
                     <i class="mdi mdi-laptop modal-icon"></i>
                     <div class="modal-label">Product Name</div>
                     <div class="modal-value" id="modal-product_name"></div>
                     <i class="mdi mdi-pencil edit-icon" id="edit-product_name" style="cursor:pointer;"></i>
                 </div>
-                
+                <div class="modal-row">
+                    <i class="mdi mdi-account-tie modal-icon"></i>
+                    <div class="modal-label">HSN Code</div>
+                    <div class="modal-value" id="modal-hsncode" style="padding: 5px; border-radius: 4px;"></div>
+                    <i class="mdi mdi-pencil edit-icon" id="edit-hsncode" style="cursor:pointer;"></i>
+                </div>
+                <div class="modal-row">
+                    <i class="mdi mdi-account-tie modal-icon"></i>
+                    <div class="modal-label">Brand</div>
+                    <div class="modal-value" id="modal-brand" style="padding: 5px; border-radius: 4px;"></div>
+                    <i class="mdi mdi-pencil edit-icon" id="edit-brand" style="cursor:pointer;"></i>
+                </div>
+                <div class="modal-row">
+                    <i class="mdi mdi-account-tie modal-icon"></i>
+                    <div class="modal-label">Price</div>
+                    <div class="modal-value" id="modal-price" style="padding: 5px; border-radius: 4px;"></div>
+                    <i class="mdi mdi-pencil edit-icon" id="edit-price" style="cursor:pointer;"></i>
+                </div>
              
+                <div class="modal-row">
+                    <i class="mdi mdi-account-tie modal-icon"></i>
+                    <div class="modal-label">Unit</div>
+                    <div class="modal-value" id="modal-unit" style="padding: 5px; border-radius: 4px;"></div>
+                    <i class="mdi mdi-pencil edit-icon" id="edit-unit" style="cursor:pointer;"></i>
+                </div>
+                <div class="modal-row">
+                    <i class="mdi mdi-account-tie modal-icon"></i>
+                    <div class="modal-label">Type</div>
+                    <div class="modal-value" id="modal-categoryid" style="padding: 5px; border-radius: 4px;"></div>
+                    <i class="mdi mdi-pencil edit-icon" id="edit-categoryid" style="cursor:pointer;"></i>
+                </div>
+                <div class="modal-row">
+                    <i class="mdi mdi-account-tie modal-icon"></i>
+                    <div class="modal-label">GST</div>
+                    <div class="modal-value" id="modal-gstid" style="padding: 5px; border-radius: 4px;"></div>
+                    <i class="mdi mdi-pencil edit-icon" id="edit-gstid" style="cursor:pointer;"></i>
+                </div>
                 <div class="modal-row">
                     <i class="mdi mdi-account-tie modal-icon"></i>
                     <div class="modal-label">Description</div>
                     <div class="modal-value" id="modal-description" style="padding: 5px; border-radius: 4px;"></div>
                     <i class="mdi mdi-pencil edit-icon" id="edit-description" style="cursor:pointer;"></i>
                 </div>
-
 
                 
                 <!-- Created At -->
@@ -162,6 +205,32 @@
                             <input type="hidden" id="id" name="id" class="form-control"  value="" />
                                 <input type="text" id="product_name" name="product_name" class="form-control" value="" />
                                 <input type="text" id="description" name="description" class="form-control" value=""  />
+                                <input type="text" id="hsncode" name="hsncode" class="form-control" value=""  />
+                                <input type="text" id="brand" name="brand" class="form-control" value=""  />
+                                <input type="text" id="price" name="price" class="form-control" value=""  />
+                                <input type="text" id="unit" name="unit" class="form-control" value=""  />
+                                 <!-- Other fields -->
+          <div class="mb-4">
+          
+            <select id="categoryid" name="categoryid" class="form-select text-capitalize w-100">
+                <option value="" disabled selected>Select Type</option>
+                @foreach($productCategory as $pdtCategory)
+                    <option value="{{ $pdtCategory->id }}">{{ $pdtCategory->name }}</option>
+                @endforeach
+            </select>
+        </div>
+         <!-- Other fields -->
+         <div class="mb-4">
+            
+            <select id="gstid" name="gstid" class="form-select text-capitalize w-100">
+                <option value="" disabled selected>Select GST</option>
+                @foreach($productGst as $pdtGst)
+                    <option value="{{ $pdtGst->id }}">{{ $pdtGst->name }}</option>
+                @endforeach
+            </select>
+        </div>
+                                
+
                                
                             </form>  
                             </div>
@@ -217,7 +286,7 @@
   <div class="modal-dialog">
     <div class="modal-content">
       <div class="modal-header">
-        <h5 class="modal-title" id="tenantRegistrationModalLabel">product Creations</h5>
+        <h5 class="modal-title" id="tenantRegistrationModalLabel">Product Creations</h5>
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
       <div class="modal-body">
@@ -231,26 +300,43 @@
           <!-- Other fields -->
           <div class="input-group input-group-merge mb-4">
             <span id="input-group-text" class="input-group-text"><i class="mdi mdi-account-group"></i></span>
-            <input type="text" class="form-control" id="product_hsncode" name="product_hsncode" placeholder="product HSN Code" aria-label="product HSN Code" required />
+            <input type="text" class="form-control" id="hsncode" name="hsncode" placeholder="Product HSN Code" aria-label="product HSN Code" required />
+          </div>
+          <div class="input-group input-group-merge mb-4">
+            <select id="categoryid" name="categoryid" class="form-select text-capitalize">
+                <option value="" disabled selected>Select  Type</option> <!-- Placeholder option -->
+                @foreach($productCategory as $pdtCategory)
+                    <option value="{{ $pdtCategory->id }}">{{ $pdtCategory->name }}</option>
+                @endforeach
+            </select>
+        </div>
+        <div class="input-group input-group-merge mb-4">
+            <select id="gstid" name="gstid" class="form-select text-capitalize">
+                <option value="" disabled selected>Select  GST</option> <!-- Placeholder option -->
+                @foreach($productGst as $pdtGst)
+                    <option value="{{ $pdtGst->id }}">{{ $pdtGst->name }}</option>
+                @endforeach
+            </select>
+        </div>
+        <div class="input-group input-group-merge mb-4">
+            <span id="input-group-text" class="input-group-text"><i class="mdi mdi-account-group"></i></span>
+            <input type="text" class="form-control" id="brand" name="brand" placeholder="Product Brand" aria-label="product price" required />
           </div>
           <div class="input-group input-group-merge mb-4">
             <span id="input-group-text" class="input-group-text"><i class="mdi mdi-account-group"></i></span>
-            <input type="text" class="form-control" id="product_type" name="product_type" placeholder="Product Type" aria-label="product Type" required />
+            <input type="text" class="form-control" id="unit" name="unit" placeholder="Product Unit" aria-label="product price" required />
+          </div>
+          
+          <div class="input-group input-group-merge mb-4">
+            <span id="input-group-text" class="input-group-text"><i class="mdi mdi-account-group"></i></span>
+            <input type="text" class="form-control" id="price" name="price" placeholder="Product Price" aria-label="product price" required />
+          </div>
+          <div class="input-group input-group-merge mb-4">
+          <span id="input-group-text" class="input-group-text"><i class="mdi mdi-account-group"></i></span>   
+          <textarea id="description" name="description" class="form-control" rows="3" placeholder="Description"></textarea>
+                
           </div>
          
-          <div class="input-group input-group-merge mb-4">
-            <span id="input-group-text" class="input-group-text"><i class="mdi mdi-account-group"></i></span>
-            <input type="text" class="form-control" id="product_gst" name="product_gst" placeholder="Product GST" aria-label="product GST" required />
-          </div>
-          <div class="input-group input-group-merge mb-4">
-            <span id="input-group-text" class="input-group-text"><i class="mdi mdi-account-group"></i></span>
-            <input type="text" class="form-control" id="product_price" name="product_price" placeholder="Product Price" aria-label="product price" required />
-          </div>
-
-          <div class="input-group input-group-merge mb-4">
-            <span id="input-group-text" class="input-group-text"><i class="mdi mdi-account-group"></i></span>
-            <input type="textarea" class="form-control" id="description" name="description" placeholder="Description" />
-          </div>
 
         </form>
       </div>
@@ -313,12 +399,30 @@ $(document).ready(function () {
         // Hide all input fields first
         $('#product_name').hide();
         $('#description').hide();
+        $('#hsncode').hide();
+        $('#brand').hide();
+        $('#price').hide();
+        $('#unit').hide();
+        $('#categoryid').hide();
+        $('#gstid').hide();
         
 
         document.getElementById('id').value = $('#hidden-product-id').val();
         document.getElementById('product_name').value = $('#hidden-product_name').val();
         document.getElementById('description').value = $('#hidden-description').val();
+        document.getElementById('hsncode').value = $('#hidden-hsncode').val();
+        document.getElementById('brand').value = $('#hidden-brand').val();
+        document.getElementById('price').value = $('#hidden-price').val();
+        document.getElementById('unit').value = $('#hidden-unit').val();
+        document.getElementById('categoryid').value = $('#hidden-categoryid').val();
+        document.getElementById('gstid').value = $('#hidden-gstid').val();
+        
+        let cid = $('#hidden-categoryid').val();
 
+         $('#categoryid').val(cid);
+         let gid = $('#hidden-gstid').val();
+
+             $('#gstid').val(gid);
        
         if (field === 'modal-product_name') {
             // Show only the input for technology name
@@ -329,6 +433,32 @@ $(document).ready(function () {
             // Show only the multi-select for menus
             $('#description').show();
         } 
+        else if (field === 'modal-hsncode') {
+            // Show only the multi-select for menus
+            $('#hsncode').show();
+        } 
+        else if (field === 'modal-brand') {
+            // Show only the multi-select for menus
+            $('#brand').show();
+        } 
+        else if (field === 'modal-unit') {
+            // Show only the multi-select for menus
+            $('#unit').show();
+        } 
+        else if (field === 'modal-price') {
+            // Show only the multi-select for menus
+            $('#price').show();
+        } 
+        else if (field === 'modal-categoryid') {
+            // Show only the multi-select for menus
+            $('#categoryid').show();
+        } 
+        else if (field === 'modal-gstid') {
+            // Show only the multi-select for menus
+            $('#gstid').show();
+        } 
+
+
 
         $('#editModalTitle').text(`Edit ${label}`);
         // Show and center the secondary modal over the main modal
@@ -379,6 +509,15 @@ $('#detailModal').on('hidden.bs.modal', function() {
             // Get data from row attributes
             let productName = row.getAttribute('data-name');
             let description = row.getAttribute('data-description');
+            let hsncode = row.getAttribute('data-hsncode');
+            let brand = row.getAttribute('data-brand');
+            let unit = row.getAttribute('data-unit');
+            let price = row.getAttribute('data-price');
+            let categoryid = row.getAttribute('data-categoryid');
+            let gstid = row.getAttribute('data-gstid');
+            let cid = row.getAttribute('data-cid');
+            let gid = row.getAttribute('data-gid');
+          
             let createdAt = row.getAttribute('data-created');
             let updatedAt = row.getAttribute('data-updated');
             let updatedBy = row.getAttribute('data-updatedby');
@@ -389,7 +528,14 @@ $('#detailModal').on('hidden.bs.modal', function() {
 
             // Populate modal fields  Test
             document.getElementById('modal-product_name').innerText = productName;
-            document.getElementById('modal-description').innerText = description;                       
+            document.getElementById('modal-description').innerText = description;   
+            document.getElementById('modal-hsncode').innerText = hsncode; 
+            document.getElementById('modal-brand').innerText = brand;                     
+            document.getElementById('modal-unit').innerText = unit; 
+            document.getElementById('modal-price').innerText = price; 
+            document.getElementById('modal-categoryid').innerText = categoryid; 
+            document.getElementById('modal-gstid').innerText = gstid; 
+           
             document.getElementById('modal-created').innerText = createdAt;
             document.getElementById('modal-updatedby').innerText = updatedBy;
             document.getElementById('modal-updated').innerText = updatedAt;
@@ -398,6 +544,12 @@ $('#detailModal').on('hidden.bs.modal', function() {
             document.getElementById('hidden-product-id').value = id;
             
             document.getElementById('hidden-description').value = description;
+            document.getElementById('hidden-hsncode').value = hsncode; 
+            document.getElementById('hidden-brand').value = brand;                     
+            document.getElementById('hidden-unit').value = unit; 
+            document.getElementById('hidden-price').value = price; 
+            document.getElementById('hidden-categoryid').value = cid; 
+            document.getElementById('hidden-gstid').value = gid; 
             
 
 
@@ -429,7 +581,7 @@ $(document).ready(function () {
 
                   showAlert(response.message, 'alert-success', 'mdi mdi-check-circle-outline');
           setTimeout(() => {
-            window.location.href = "{{ route('productproduct-list') }}";
+            window.location.href = "{{ route('product-list') }}";
           }, 3000);
         } else {
           $('#tenantRegistrationModal').modal('hide');
@@ -485,15 +637,26 @@ $(document).ready(function () {
                   $('#editModal').modal('hide');
                   showAlert(response.message, 'alert-success', 'mdi mdi-check-circle-outline');
 
-                  document.getElementById('modal-product_name').innerText = response.data.productName;
-                  
+                  document.getElementById('modal-product_name').innerText = response.data.productName;                  
                   document.getElementById('modal-description').innerText = response.data.description;
+                  document.getElementById('modal-hsncode').innerText = response.data.hsncode; 
+                  document.getElementById('modal-brand').innerText = response.data.brand;                     
+                  document.getElementById('modal-unit').innerText = response.data.unit; 
+                  document.getElementById('modal-price').innerText = response.data.price; 
+                  document.getElementById('modal-categoryid').innerText = response.data.categoryid; 
+                  document.getElementById('modal-gstid').innerText = response.data.gstid; 
                   document.getElementById('modal-createdby').innerText = response.data.created_by;
                   document.getElementById('modal-created').innerText = response.data.created_at;
                   document.getElementById('modal-updatedby').innerText = response.data.updatedBy;
                   document.getElementById('modal-updated').innerText = response.data.updated_at;
                   document.getElementById('hidden-product_name').value = response.data.productName;
                   document.getElementById('hidden-description').value = response.data.description;
+                  document.getElementById('hidden-hsncode').innerText = response.data.hsncode; 
+                  document.getElementById('hidden-brand').innerText = response.data.brand;                     
+                  document.getElementById('hidden-unit').innerText = response.data.unit; 
+                  document.getElementById('hidden-price').innerText = response.data.price; 
+                  document.getElementById('hidden-categoryid').innerText = response.data.categoryid; 
+                  document.getElementById('hidden-gstid').innerText = response.data.gstid; 
                   
           setTimeout(() => {
             var modal = new bootstrap.Modal(document.getElementById('detailModal'), {});
@@ -503,7 +666,7 @@ $(document).ready(function () {
           $('#editModal').modal('hide');
           showAlert(response.message, 'alert-danger', 'mdi mdi-alert-outline');
           setTimeout(() => {
-          // location.reload();
+         location.reload();
           }, 3000);
         }
       },
