@@ -28,4 +28,9 @@ class EstimateServiceAkc extends Model
         'discount',
         'project_id'
     ];
+
+    public function estimateInfo()
+    {
+        return $this->belongsTo(EstimateAkc::class, 'est_id', 'id');
+    }
 }

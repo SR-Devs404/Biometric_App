@@ -46,4 +46,9 @@ public function clientInfo(){
 
 }
 
+public function estServiceInfo()
+{
+        return $this->hasMany(EstimateServiceAkc::class, 'est_id', 'id');
+}
+
 }
