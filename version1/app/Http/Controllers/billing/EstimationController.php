@@ -123,8 +123,8 @@ public function estimationCreationAkc(Request $request){
 
 }
 
-public function estimateUpdateAKC(){
-    
+public function estimateUpdateAKC(Request $request){
+
 }
 
 }
