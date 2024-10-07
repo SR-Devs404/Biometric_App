@@ -45,8 +45,7 @@ class EstimationController extends Controller
     
     $categories = Productcategory::all(); // Fetching categories
 
-    $descriptions = EstimateServiceAkc::where('type',1)->pluck('description')->toArray(); // Get descriptions
-
+    $descriptions = EstimateServiceAkc::where('type', 1)->distinct()->pluck('description')->toArray();
     $latestEstimate = EstimateAkc::withTrashed()->latest('id')->first();
 
     $estCount = $latestEstimate ? $latestEstimate->id : 0; // If no records, default to 0
