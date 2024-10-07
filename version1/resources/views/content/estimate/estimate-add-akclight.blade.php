@@ -354,7 +354,6 @@ document.addEventListener('DOMContentLoaded', function() {
         modalSuggestionContainer.style.display = 'none';
 
         // Attach suggestion handler for the modal textarea
-        attachModalSuggestionHandler();
     }
 
     // Save description from modal to the correct row
@@ -442,7 +441,7 @@ document.addEventListener('DOMContentLoaded', function() {
     function updateSuggestionHighlight() {
         const suggestionItems = suggestionContainer.children;
         Array.from(suggestionItems).forEach((item, index) => {
-            item.style.backgroundColor = (index === highlightedIndex) ? '#e9ecef' : 'transparent'; // Highlight the selected suggestion
+            item.style.backgroundColor = (index === highlightedIndex) ? '#1a1a1a' : 'transparent'; // Highlight the selected suggestion
         });
     }
 
@@ -589,6 +588,7 @@ function attachModalSuggestionHandler() {
 
     // Attach suggestion handlers to the initial textarea
     document.querySelectorAll('.description-textarea').forEach(attachSuggestionHandler);
+    attachModalSuggestionHandler();
 
     // Calculate total amount
     document.querySelector('#estimationTable tbody').addEventListener('input', function(e) {
@@ -630,7 +630,6 @@ function attachModalSuggestionHandler() {
     }
 
     // Attach suggestion handlers to the initial textarea
-    document.querySelectorAll('.description-textarea').forEach(attachSuggestionHandler);
 });
 </script>
 
