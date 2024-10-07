@@ -673,7 +673,7 @@ $(document).ready(function () {
 
                 // Make the AJAX request
                 $.ajax({
-                    url: "{{ route('esitmate-create-akc') }}",
+                    url: "{{ route('esitmate-update-akc') }}",
                     type: 'POST',
                     data: formData,
                     success: function (response) {
