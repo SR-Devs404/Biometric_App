@@ -136,6 +136,62 @@ public function estimationEditAkc(Request $request,$id){
 }
 public function estimationUpdateAKC(Request $request){
 
+    $id = $request->id;
+
+    $estimate = EstimateAkc::findOrFail($id);
+
+    // Get service data from the request
+    $services = $request->service_id;
+
+    // Collect existing service IDs to track which ones need to be deleted
+    $existingServiceIds = $estimate->estServiceInfo()->pluck('id')->toArray();
+    $updatedServiceIds = [];
+
+    foreach ($services as $serviceData) {
+        if (isset($serviceData['id'])) {
+            // Update existing service
+            $service = EstimateServiceAkc::findOrFail($serviceData['id']);
+            $service->update([
+                's_no' => $serviceData['s_no'],
+                'category' => $serviceData['category'],
+                'description' => $serviceData['description'],
+                'area' => $serviceData['area'],
+                'rate' => $serviceData['rate'],
+                'amount' => $serviceData['total'],
+                'remarks' => $serviceData['remarks'],
+            ]);
+            // Add the service ID to the updated list
+            $updatedServiceIds[] = $serviceData['id'];
+        } else {
+            // Create new service
+            $newService = new EstimateServiceAkc([
+                'estimate_id' => $estimate->id,
+                's_no' => $serviceData['s_no'],
+                'category' => $serviceData['category'],
+                'description' => $serviceData['description'],
+                'area' => $serviceData['area'],
+                'rate' => $serviceData['rate'],
+                'amount' => $serviceData['total'],
+                'remarks' => $serviceData['remarks'],
+            ]);
+            $newService->save();
+            // Add the new service ID to the updated list (to avoid deletion)
+            $updatedServiceIds[] = $newService->id;
+        }
+    }
+
+    // Delete services that were removed in the form
+    $servicesToDelete = array_diff($existingServiceIds, $updatedServiceIds);
+    EstimateServiceAkc::whereIn('id', $servicesToDelete)->delete();
+
+    // Update estimate total, discount, and grand total
+    $estimate->update([
+        'total_amount' => $request->input('total_amount'),
+        'discount' => $request->input('discount'),
+        'grand_total' => $request->input('grand_total'),
+    ]);
+
+    return redirect()->back()->with('success', 'Estimate updated successfully');
 }
 
 }
