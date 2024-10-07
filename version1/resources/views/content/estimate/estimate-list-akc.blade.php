@@ -174,21 +174,12 @@ $isNavbar = false;
                   <!-- Icon to view details -->
                   <i class="hover-link mdi mdi-eye view-details " style="cursor:pointer;" title="View"></i>
 
-                  <!-- Conditional icons based on bank info -->
-                  @if(!$client->bankInfo->isEmpty())
-                      <!-- Bank icon and Account icon if bankInfo exists -->
-                      <i class="hover-link mdi mdi-bank bank-icon" style="cursor:pointer;" title="Bank Details"></i>
-                  @else
-                      <!-- Add bank icon if bankInfo is empty -->
-                      <i class="hover-link mdi mdi-plus-circle add-bank-icon" style="cursor:pointer;" title="Add Bank"></i>
-                  @endif
-
-
-                  <a href="{{ route('account-settings', ['id' => $client->id]) }}" title="Edit" class="hover-link">
+                
+                  <a href="{{ route('account-edit-akc', ['id' => $estimate->id]) }}" title="Edit" class="hover-link">
                     <i class="mdi mdi-pencil" style="cursor:pointer;"></i>
                   </a>
                   <!-- Delete icon -->
-                  <i class="hover-link mdi mdi-delete delete-icon" style="cursor:pointer;" title="Delete" data-id="{{ $client->id }}" data-type="user"></i>
+                  <i class="hover-link mdi mdi-delete delete-icon" style="cursor:pointer;" title="Delete" data-id="{{ $estimate->id }}" data-type="user"></i>
               </div>
 
                 </td> 
@@ -197,7 +188,7 @@ $isNavbar = false;
                 </td>
                 <td style="min-width: 150px; max-width: 100%;">
                     <a href="#" 
-                      onclick="handleClick(event, '{{ route('account-settings', ['id' => $estimate->id]) }}')" 
+                      onclick="handleClick(event, '{{ route('data-delete', ['id' => $estimate->id]) }}')" 
                       title="Edit" 
                       class="hover-link">
                         {{ $estimate->est_no }}

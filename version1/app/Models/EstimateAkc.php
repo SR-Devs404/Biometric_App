@@ -4,22 +4,26 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
+
 
 class EstimateAkc extends Model
 {
-    use HasFactory;
+    use HasFactory, SoftDeletes;
 
     protected $fillable = [
         'user_id',
         'est_no',
-        'total_amount_a',
-        'total_amount_b',
+        'total_amount',
         'grand_total',
         'remarks',
         'created_by',
         'updated_by',
         'status',
-        'advance_amount'
+        'advance_amount',
+        'project_id',
+        'discount',
+        'type'
     ];
 
     public function statusInfo()
@@ -40,6 +44,16 @@ public function updatedByInfo()
 public function clientInfo(){
     return $this->belongsTo(User::class, 'user_id', 'id');
 
+}
+
+public function estServiceInfo()
+{
+        return $this->hasMany(EstimateServiceAkc::class, 'est_id', 'id');
+}
+
+public function userInfo()
+{
+        return $this->belongsTo(User::class, 'user_id', 'id');
 }
 
 }
