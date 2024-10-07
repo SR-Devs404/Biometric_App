@@ -127,10 +127,11 @@ public function estimationEditAkc(Request $request,$id){
     
     $categories = Productcategory::all(); // Fetching categories
 
+    $estimate = EstimateAkc::with(['userInfo:id,name','estServiceInfo'])->find($id);
 
     $descriptions = EstimateServiceAkc::where('type', 1)->distinct()->pluck('description')->toArray();
 
-    return view('content.estimate.estimate-add-akclight', compact('client', 'categories','descriptions','estNo'));
+    return view('content.estimate.estimate-edit-akc', compact('categories','descriptions','estimate'));
 
 }
 public function estimationUpdateAKC(Request $request){

@@ -51,4 +51,9 @@ public function estServiceInfo()
         return $this->hasMany(EstimateServiceAkc::class, 'est_id', 'id');
 }
 
+public function userInfo()
+{
+        return $this->belongsTo(User::class, 'user_id', 'id');
+}
+
 }
