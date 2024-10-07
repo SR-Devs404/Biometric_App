@@ -210,8 +210,8 @@
         <!-- Left Side: Client Info -->
         <div class="card-left">
             <h4 class="client-title">Client Information</h4>
-            <p class="client-detail"><strong>Name:</strong> {{ $client->name }}</p>
-            <p class="client-detail"><strong>Project:</strong> {{ $client->project }}</p>
+            <p class="client-detail"><strong>Name:</strong> {{ $estimate->userInfo->name }}</p>
+            <p class="client-detail"><strong>Project:</strong> </p>
         </div>
         
         <!-- Center: Estimation Title -->
@@ -221,16 +221,16 @@
         
         <!-- Right Side: Date and Estimate No. -->
         <div class="card-right">
-            <p class="estimate-detail"><strong>Date:</strong> {{ date('Y-m-d') }}</p>
-            <p class="estimate-detail"><strong>Estimate No:</strong> {{$estNo}}</p>
+        <h4 class="client-title">Estimate Information</h4>
+        <p class="estimate-detail"><strong>Date:</strong> {{ $estimate->created_at->format('d F Y') }}</p>
+        <p class="estimate-detail"><strong>Estimate No:</strong> {{$estimate->est_no}}</p>
         </div>
     </div>
 
     <!-- Editable Table for Estimation -->
     <form id="estimationForm">
     @csrf
-    <input type="hidden" class="form-control" id="id" name="id" value="{{$client->id}}"/>
-    <input type="hidden" class="form-control" id="est_no" name="est_no" value="{{$estNo}}"/>
+    <input type="hidden" class="form-control" id="id" name="id" value="{{$estimate->id}}"/>
 
     <table class="table table-borderless floating-table" id="estimationTable">
     <thead style="background-color: #1a1a1a; color: #800000; font-weight: 600; text-transform: uppercase;">
@@ -247,12 +247,13 @@
     </thead>
     <tbody>
         <!-- Example Row -->
-        <tr style="background-color: rgba(255, 255, 255, 0.05);">
+         @foreach ( $estimate->estServiceInfo as $estSerivce )
+         <tr style="background-color: rgba(255, 255, 255, 0.05);">
             <td>
-                <input type="text" class="form-control serial-number" name="s_no[]" value="1"/>
+                <input type="text" class="form-control serial-number" name="s_no[]" value="{{$estSerivce->s_no}}"/>
             </td>
             <td>
-                <input type="text" list="categorySuggestions" class="form-control category-input" name="categories[]" placeholder="Category" required />
+                <input type="text" list="categorySuggestions" class="form-control category-input" name="categories[]" value="{{$estSerivce->category}}" placeholder="Category" required />
                 <datalist id="categorySuggestions">
                     @foreach($categories as $category)
                         <option value="{{ $category->name }}">{{ $category->name }}</option>
@@ -261,22 +262,24 @@
             </td>
             <td style="position: relative;">
                 <!-- Textarea for Description -->
-                <textarea class="form-control description-textarea" rows="3" name="descriptions[]" placeholder="Click to enter description"></textarea>
+                <textarea class="form-control description-textarea" rows="3" name="descriptions[]" placeholder="Click to enter description">{{$estSerivce->description}}</textarea>
                 <!-- Zoom icon for modal -->
                 <span class="zoom-icon" data-bs-toggle="modal" data-bs-target="#descriptionModal">&#x1F50D;</span>
                 <!-- Custom suggestions dropdown -->
                 <div class="suggestions-container" style="position: relative; display: flex; flex-direction: column; background-color: black; -webkit-text-fill-color: whitesmoke; border: 1px solid #ccc; max-height: 110px; border-radius: 10px; overflow-y: auto; display: none; width: 100%; z-index: 1100;"></div>
 
             </td>
-            <td><input type="number" class="form-control area-input" name="areas[]" placeholder="Area"></td>
-            <td><input type="number" class="form-control rate-input" name="rates[]" placeholder="Rate"></td>
-            <td><input type="text" class="form-control total-amount" name="totals[]" placeholder="Total" readonly></td>
-            <td><input type="text" class="form-control remarks-input" name="remarks[]" placeholder="Remarks"></td>
+            <td><input type="number" class="form-control area-input" name="areas[]" value="{{$estSerivce->area}}" placeholder="Area"></td>
+            <td><input type="number" class="form-control rate-input" name="rates[]" value="{{$estSerivce->rate}}" placeholder="Rate"></td>
+            <td><input type="text" class="form-control total-amount" name="totals[]" value="{{$estSerivce->amount}}" placeholder="Total" readonly></td>
+            <td><input type="text" class="form-control remarks-input" name="remarks[]" value="{{$estSerivce->remarks}}" placeholder="Remarks"></td>
             <td>
                 <button class="btn btn-glow add-row">+</button>
                 <button class="btn btn-glow remove-row">-</button>
             </td>
         </tr>
+         @endforeach
+        
     </tbody>
     <tfoot>
     <tr>

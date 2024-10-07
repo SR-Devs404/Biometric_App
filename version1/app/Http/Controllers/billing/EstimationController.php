@@ -96,7 +96,7 @@ public function estimationCreationAkc(Request $request){
             'description' => $request->descriptions[$key] ?? null,
             'area' => $request->areas[$key] ?? null,
             'rate' => $request->rates[$key] ?? null,
-            'total' => $request->totals[$key] ?? null,
+            'amount' => $request->totals[$key] ?? null,
             'remarks' => $request->remarks[$key] ?? null,
             'type' => 1,
             'project_id' => 1,
