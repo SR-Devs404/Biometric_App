@@ -17,6 +17,7 @@ use App\Models\Groupname;
 use App\Models\Gstpage;
 use App\Models\Productcategory;
 use App\Models\Productmaster;
+use App\Models\Headerpage;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
@@ -848,7 +849,7 @@ public function techUpdate(Request $request)
                         'categoryName' => $category->name,
                        'description' => $category->description,
                         'createdBy' => $createdBy->name,
-                        'updatedBy' => $updatedBy->updatedByInfo->name,
+                        'updatedBy' => $updatedBy->name,
                         'created_at' => $category->created_at,
                         'updated_at' => $category->updated_at,
                         'id' => $category->id,
@@ -875,10 +876,222 @@ public function techUpdate(Request $request)
 // Product Master  Module
 public function productList(){
 
-    $productList = Productmaster::with(['statusInfo','createdByInfo:id,name','updatedByInfo:id,name','categoryInfo:id,name','gstInfo:id,name'])->paginate(10);
+    $productList = Productmaster::with(['statusInfo','userInfo:id,name','updatedByInfo:id,name','categoryInfo:id,name','gstInfo:id,name'])->paginate(10);
+
+    $productCategory = Productcategory::all();
+    $productGst = Gstpage::all();
 
 
-    return view('content.crm.productMaster', compact('productList'));
+    return view('content.crm.productMaster', compact('productList','productCategory','productGst'));
+
+}
+
+public function productCreation(Request $request){
+       
+    $request->validate([
+        'product_name' => 'required|string|unique:productmasters,name',
+        
+       
+    ]);
+  $created_by = Auth::user()->id;
+    try {
+        // Start the transaction
+        DB::beginTransaction();
+
+        // Create new tenant entry in the tenants table
+        $productData = Productmaster::create([
+            'name' => $request->product_name,
+            'description' => $request->description,
+            'hsncode' => $request->hsncode,
+            'categoryid' => $request->categoryid,
+            'gstid' => $request->gstid,
+            'brand' => $request->brand,
+            'unit' => $request->unit,
+            'price' => $request->price,
+            'created_by' => $created_by,
+            'status' =>1,
+          
+        ]);
+
+        
+        DB::commit();
+
+        return response()->json(['success' => true, 'message' => 'Product Info created successfully!'], 200);
+
+    } catch (\Exception $e) {
+        // Rollback the transaction on error
+        if (DB::transactionLevel() > 0) {
+            DB::rollBack();
+        }
+
+        return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 400);
+    }
+
+
+}
+public function productUpdation(Request $request){
+    
+   // dd($request);
+
+   try {
+        DB::beginTransaction();
+
+        $id = $request->id;
+       
+        $product = Productmaster::find($id);
+        $updated_by = Auth::user()->id;
+
+        if ($product) {
+            $product->name = $request->product_name ?: $product->name;
+            $product->hsncode = $request->hsncode ?: $product->hsncode;
+            $product->categoryid = $request->categoryid ?: $product->categoryid;
+            $product->gstid = $request->gstid ?: $product->gstid;
+            $product->brand = $request->brand ?: $product->brand;
+            $product->unit = $request->unit ?: $product->unit;
+            $product->price = $request->price ?: $product->price;
+           
+            $product->description = $request->description ?: $product->description;
+            $product->updated_by = $updated_by;
+            $product->save();
+
+            DB::commit();
+    
+           
+            $createdBy = User::find($product->created_by);
+            $updatedBy = User::find($product->updated_by);
+            $responseData = [
+                'success' => true,
+                'message' => 'Product updated successfully!',
+                'data' => [
+                    'productName' => $product->name,
+                   'description' => $product->description,
+                   'hsncode' => $product->hsncode,
+                   'brand' => $product->brand,
+                   'unit' => $product->unit,
+                   'price' => $product->price,
+                   'categoryid' => $product->categoryInfo->name,
+                   'gstid' => $product->gstInfo->name,
+                    'createdBy' => $createdBy->name,
+                    'updatedBy' => $updatedBy->name,
+                    'created_at' => $product->created_at,
+                    'updated_at' => $product->updated_at,
+                    'id' => $product->id,
+                    
+                ]
+            ];
+        
+            return response()->json($responseData, 200);        
+        } else {
+            return response()->json(['success' => false, 'message' => 'Status not found!'], 404);
+        }
+
+     } catch (\Exception $e) {
+    //     // Rollback the transaction on error
+         if (DB::transactionLevel() > 0) {
+             DB::rollBack();
+         }
+
+         return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 400);
+     }     
+
+}
+
+// Header Master  Module
+public function headerList(){
+
+    $headerList = Headerpage::with('statusInfo')->with('userInfo:id,name')->with('updatedByInfo:id,name')->paginate(10);
+
+
+    return view('content.crm.headerPage', compact('headerList'));
+
+}
+public function headerCreation(Request $request){
+       
+    $request->validate([
+        'header_name' => 'required|string|unique:headerpages,name',
+        
+       
+    ]);
+  $created_by = Auth::user()->id;
+    try {
+        // Start the transaction
+        DB::beginTransaction();
+
+        // Create new tenant entry in the tenants table
+        $headerData = Headerpage::create([
+            'name' => $request->header_name,
+            'created_by' => $created_by,
+            'status' =>1,
+            'description' => $request->description,
+        ]);
+
+        
+        DB::commit();
+
+        return response()->json(['success' => true, 'message' => 'Header Info created successfully!'], 200);
+
+    } catch (\Exception $e) {
+        // Rollback the transaction on error
+        if (DB::transactionLevel() > 0) {
+            DB::rollBack();
+        }
+
+        return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 400);
+    }
+
+
+}
+public function headerUpdation(Request $request){
+        
+
+    try {
+        DB::beginTransaction();
+
+        $id = $request->id;
+       
+        $header = Headerpage::find($id);
+        $updated_by = Auth::user()->id;
+
+        if ($header) {
+            $header->name = $request->header_name ?: $header->name;
+           
+            $header->description = $request->description ?: $header->description;
+            $header->updated_by =$updated_by;
+            $header->save();
+
+            DB::commit();
+    
+           
+            $createdBy = User::find($header->created_by);
+            $updatedBy = User::find($header->updated_by);
+            $responseData = [
+                'success' => true,
+                'message' => 'header updated successfully!',
+                'data' => [
+                    'headerName' => $header->name,
+                   'description' => $header->description,
+                    'createdBy' => $createdBy->name,
+                    'updatedBy' => $updatedBy->name,
+                    'created_at' => $header->created_at,
+                    'updated_at' => $header->updated_at,
+                    'id' => $header->id,
+                    
+                ]
+            ];
+        
+            return response()->json($responseData, 200);        
+        } else {
+            return response()->json(['success' => false, 'message' => 'Status not found!'], 404);
+        }
+
+    } catch (\Exception $e) {
+        // Rollback the transaction on error
+        if (DB::transactionLevel() > 0) {
+           DB::rollBack();
+     }
+
+        return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 400);
+    }     
 
 }
     
