@@ -530,7 +530,7 @@ function attachModalSuggestionHandler() {
     function updateSuggestionHighlight() {
         const suggestionItems = modalSuggestionContainer.children;
         Array.from(suggestionItems).forEach((item, index) => {
-            item.style.backgroundColor = (index === highlightedIndex) ? '#e9ecef' : 'transparent'; // Highlight the selected suggestion
+            item.style.backgroundColor = (index === highlightedIndex) ? '#1a1a1a' : 'transparent'; // Highlight the selected suggestion
         });
     }
 
