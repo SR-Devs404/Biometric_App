@@ -27,8 +27,5 @@ class Role extends Model
         'option' => 'array'
 
     ];
-    public function optionInfo()
-{
-    return $this->belongsTo(Options::class, 'option', 'id');
-}
+    
 }

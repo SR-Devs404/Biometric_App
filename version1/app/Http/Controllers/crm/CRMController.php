@@ -225,7 +225,16 @@ public function techUpdate(Request $request)
           //Role Module
     public function roleList(){
 
-        $roleList = Role::with('optionInfo')->selectRaw('*, json_length(menu) as menuCount, json_length(sub_menu) as submenuCount')->paginate(10);
+        $roleList = Role::addSelect([
+            // Comma-separated menu names
+            'menuNames' => Menu::selectRaw('GROUP_CONCAT(menus.name ORDER BY menus.name ASC)')
+                ->whereRaw('JSON_CONTAINS(roles.menu, JSON_QUOTE(CAST(menus.id AS CHAR)))')
+                ->limit(1),
+    
+            'subMenuNames' => Menu::selectRaw('GROUP_CONCAT(menus.name ORDER BY menus.name ASC)')
+                ->whereRaw('JSON_CONTAINS(roles.sub_menu, JSON_QUOTE(CAST(menus.id AS CHAR)))')
+                ->limit(1)
+        ])->paginate(10);
 
         $options = Options::all();
 
