@@ -172,8 +172,9 @@ $isNavbar = false;
             <td>
             <div class="circle-btn">
                   <!-- Icon to view details -->
-                  <i class="hover-link mdi mdi-eye view-details " style="cursor:pointer;" title="View"></i>
-
+                  <a href="{{ route('estimate-view-akc', ['id' => $estimate->id]) }}" title="Edit" class="hover-link">
+                  <i class="hover-link mdi mdi-eye" style="cursor:pointer;" title="View"></i>
+                  </a>
                 
                   <a href="{{ route('account-edit-akc', ['id' => $estimate->id]) }}" title="Edit" class="hover-link">
                     <i class="mdi mdi-pencil" style="cursor:pointer;"></i>
