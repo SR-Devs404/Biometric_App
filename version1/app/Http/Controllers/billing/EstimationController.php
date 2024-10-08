@@ -140,43 +140,86 @@ public function estimationUpdateAKC(Request $request){
         'id' => 'required|integer',
     ]);
 
-    $user = Auth::user();
+    try {
+        // Start the transaction
+        DB::beginTransaction();
+ 
+            $user = Auth::user();
 
-    $id = $request->id;
+            $id = $request->id;
 
-    $estimate = EstimateAkc::find($id);
+            $estimate = EstimateAkc::find($id);
 
-    $servicesIDs = $request->service_id;
+            $servicesIDs = $request->service_id;
 
-    $existingServiceIds = $estimate->estServiceInfo()->pluck('id')->toArray();
+            $existingServiceIds = $estimate->estServiceInfo()->pluck('id')->toArray();
 
-    $deleteIDs = array_diff($existingServiceIds, $servicesIDs);
+            $deleteIDs = array_diff($existingServiceIds, $servicesIDs);
 
-    if(!empty($deleteIDs)){
-        $estimate->estServiceInfo()->whereIn('id', $deleteIDs)->forceDelete();
+            if(!empty($deleteIDs)){
+                $estimate->estServiceInfo()->whereIn('id', $deleteIDs)->forceDelete();
+            }
+
+            foreach ($request->service_id as $key => $serviceID) {
+
+                if($serviceID != 0){
+                    EstimateServiceAkc::where('id',$serviceID)->update([
+                        'user_id' => $estimate->user_id,
+                        's_no' => $request->s_no[$key] ?? null,
+                        'category' => $request->category[$key] ?? null,
+                        'description' => $request->descriptions[$key] ?? null,
+                        'area' => $request->areas[$key] ?? null,
+                        'rate' => $request->rates[$key] ?? null,
+                        'amount' => $request->totals[$key] ?? null,
+                        'remarks' => $request->remarks[$key] ?? null,
+                        'type' => 1,
+                        'project_id' => 1,
+                        'total_amount' => $request->total_amount,
+                        'grand_total' => $request->grand_total,
+                        'discount' => $request->discount,
+                        'updated_by' => $user->id
+                    ]);
+                }
+                else{
+                    EstimateServiceAkc::create([
+                        'user_id' => $estimate->user_id,
+                        's_no' => $request->s_no[$key] ?? null,
+                        'est_id'=> $estimate->id,
+                        'category' => $request->category[$key] ?? null,
+                        'description' => $request->descriptions[$key] ?? null,
+                        'area' => $request->areas[$key] ?? null,
+                        'rate' => $request->rates[$key] ?? null,
+                        'amount' => $request->totals[$key] ?? null,
+                        'remarks' => $request->remarks[$key] ?? null,
+                        'type' => 1,
+                        'project_id' => 1,
+                        'total_amount' => $request->total_amount,
+                        'grand_total' => $request->grand_total,
+                        'discount' => $request->discount,
+                        'created_by' => $user->id
+                    ]);
+                }
+                
+            }
+
+            $estimate->total_amount = $request->total_amount;
+            $estimate->grand_total = $request->grand_total;
+            $estimate->discount = $request->discount;
+            $estimate->updated_by = $user->id;
+            $estimate->save();
+
+            DB::commit();
+    
+            return response()->json(['success' => true, 'message' => 'Estimation Updated successfully!'], 200);
+    
+        } catch (\Exception $e) {
+            // Rollback the transaction on error uiuoirewruwoerwe
+            if (DB::transactionLevel() > 0) {
+                DB::rollBack();
+            }
+    
+            return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 400);
+        }
     }
-
-    foreach ($request->categories as $key => $category) {
-        EstimateServiceAkc::create([
-            'user_id' => $request->id,
-            's_no' => $request->s_no[$key] ?? null,
-            'est_id'=> $estimate->id,
-            'category' => $category,
-            'description' => $request->descriptions[$key] ?? null,
-            'area' => $request->areas[$key] ?? null,
-            'rate' => $request->rates[$key] ?? null,
-            'amount' => $request->totals[$key] ?? null,
-            'remarks' => $request->remarks[$key] ?? null,
-            'type' => 1,
-            'project_id' => 1,
-            'total_amount' => $request->total_amount,
-            'grand_total' => $request->grand_total,
-            'discount' => $request->discount,
-            'created_by' => $user->id
-        ]);
-    }
-
-    return redirect()->back()->with('success', 'Estimate updated successfully');
-}
 
 }
