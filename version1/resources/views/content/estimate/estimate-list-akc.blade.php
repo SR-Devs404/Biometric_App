@@ -201,8 +201,8 @@ $isNavbar = false;
                     <span class="badge" style="background-color: {{ $estimate->statusInfo->color }};">{{ $estimate->statusInfo->name }}</span>
                 </td>
                 <td style="min-width: 150px; max-width: 100%;">{{ $estimate->createdByInfo->name }}</td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $estimate->updatedByInfo->name ?? '' }}</td>
                 <td style="min-width: 150px; max-width: 100%;">{{ $estimate->created_at }}</td>
+                <td style="min-width: 150px; max-width: 100%;">{{ $estimate->updatedByInfo->name ?? '' }}</td>
                 <td style="min-width: 150px; max-width: 100%;">{{ $estimate->updated_at }}</td>
             </tr>
             @endforeach
