@@ -8,167 +8,249 @@ $isNavbar = false;
 
 @section('content')
 <style>
-    /* Back Arrow Styling */
-    .back-arrow {
-        background-color: transparent;
-        border: none;
-        color: #611e19;
-        font-size: 2rem;
-        cursor: pointer;
-        position: absolute;
-        left: 20px;
-        top: 1px;
-        transition: transform 0.3s ease, color 0.3s ease;
+    /* Global Styles */
+    body {
+        font-family: Arial, sans-serif;
+        background-color: #f4f7fa;
+        color: #333;
     }
 
-    .back-arrow:hover {
-        transform: scale(1.15);
-        color: #ffffff;
-    }
-
-    /* Floating Card */
-    .floating-card {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        background: #f8f9fa;
-        color: #333333;
-        padding: 15px;
+    /* Main Card Styling */
+    .main-card {
+        background-color: #ffffff;
         border-radius: 8px;
-        box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3);
-        margin-bottom: 20px;
+        box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+        padding: 20px;
         margin-top: 20px;
     }
 
-    /* Card Sections */
-    .card-left, .card-right {
-        flex: 1;
-        padding: 5px;
+    /* Sub Card Styling */
+    .sub-card {
+        background-color: #f8f9fa; /* Light background for sub card */
+        border-radius: 8px;
+        box-shadow: 0 5px 10px rgba(0, 0, 0, 0.1);
+        padding: 15px;
+        margin-bottom: 20px; /* Space between cards */
+    }
+
+    /* Title and Client Info */
+    .client-title {
+        font-weight: bold;
+        font-size: 1.5rem; 
+        color: #611e19; 
+        text-align: center; 
+    }
+
+    /* Button Styling */
+    .btn-neon {
+        background-color: #611e19; /* Maroon color for buttons */
+        border: none;
+        color: #ffffff;
+        padding: 10px 20px; 
+        border-radius: 5px; 
+        font-weight: bold; 
+        text-transform: uppercase; 
+        transition: all 0.3s ease; 
+        margin-left: 10px; /* Space between buttons */
+    }
+
+    .btn-neon:hover {
+        background-color: #ffffff; 
+        color: #611e19; 
+        box-shadow: 0px 0px 30px rgba(97, 30, 25, 0.8);
     }
 
     /* Table Styling */
     #estimationTable {
-        background-color: #f8f9fa;
-        border-radius: 8px;
-        border: none;
-        color: #333333;
-        box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
-        width: 100%;
+        width: 100%; 
+        border-collapse: collapse; 
+        margin-top: 20px; 
     }
 
-    /* Table Header */
     thead th {
-        font-weight: 700 !important;
         background-color: #611e19 !important;
         color: white !important;
-        border-bottom: 2px solid #495057;
+        padding: 12px; 
+        font-weight: bold !important;
     }
 
-    /* Neon Buttons */
-    .btn-neon {
-        background-color: #611e19;
-        border: 2px solid #611e19;
-        color: #ffffff;
-        transition: all 0.3s ease;
-        padding: 6px 28px;
-        border-radius: 8px;
-        font-weight: 700;
-        text-transform: uppercase;
+    tbody td {
+        padding: 10px; 
+        border-bottom: 1px solid #ddd !important; 
+        color: #000 !important;
+        font-weight: bold !important;
     }
 
-    .btn-neon:hover {
-        background-color: #ffffff;
-        color: #611e19;
-        box-shadow: 0px 0px 30px rgba(97, 30, 25, 0.8);
+    tfoot td {
+        font-weight: bolder !important; 
+        color: #611e19 !important; /* Keep footer label color maroon */
+        
     }
 
-    /* Inputs */
-    .form-control {
-        background-color: transparent;
-        color: #333333;
-        border: 1px solid #6c757d;
-        border-radius: 5px;
-        transition: border-color 0.3s ease, box-shadow 0.3s ease;
+    /* Change only the values in the footer to black */
+    tfoot td:not(:first-child) {
+        color: black !important; /* Black color for footer values */
     }
 
-    .form-control:focus {
-        border-color: #611e19;
-        box-shadow: 0 0 12px rgba(97, 30, 25, 0.75);
+    /* Add borders to all cells */
+    table, td {
+        border: 1.5px solid #611e19; /* Maroon border for rows and columns */
     }
+
+    table, th {
+        border: 1.5px solid black; /* Maroon border for rows and columns */
+    }
+    
+    /* Footer Styles */
+    .footer {
+        margin-top: 20px;
+        text-align: center;
+        font-size: 0.9rem;
+        color: #777;
+    }
+
+    .divider {
+        border-top: 1px solid #ccc;
+        margin-top: 20px;
+        margin-bottom: 20px;
+    }
+    
+    /* Contact Information */
+    .contact-info {
+        font-weight: bold;
+    }
+
+    /* Centered Text */
+    .centered-text {
+        text-align: center;
+        color: black; /* Black color for centered text */
+    }
+    
+    /* Responsive Design */
+    @media (max-width: 768px) {
+      .client-title {
+          font-size: 1.2rem; /* Adjust title size for smaller screens */
+      }
+      .btn-neon {
+          font-size: 1rem; /* Adjust button size for smaller screens */
+      }
+      tbody td {
+          padding: 8px; /* Adjust padding for smaller screens */
+      }
+      thead th {
+          padding: 8px; /* Adjust header padding for smaller screens */
+      }
+   }
 </style>
 
-<!-- Single card design for the entire PDF view -->
-<div class="card" style="margin-top: 20px;">
-    <div class="card-header border-bottom">
-        <!-- Breadcrumb and Header -->
-        <nav aria-label="breadcrumb">
-            <ol class="breadcrumb">
-                <li class="breadcrumb-item">
-                    <a href="javascript:void(0);">Estimate</a>
-                </li>
-                <li class="breadcrumb-item active">
-                    <a href="javascript:void(0);">PDF View</a>
-                </li>
-            </ol>
-        </nav>
-    </div>
+<!-- Breadcrumb Navigation -->
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item">
+            <a href="javascript:void(0);">Estimate</a>
+        </li>
+        <li class="breadcrumb-item active">
+            <a href="javascript:void(0);">PDF View</a>
+        </li>
+    </ol>
+</nav>
 
-        <div class="card-left">
-            <h5 class="client-title">Estimate Amount: ₹ 35,50,000</h5>
-        </div>
-        <div class="card-right">
-            <h5 class="client-title">Estimate No: Est-1</h5>
-        </div>
+<!-- Main Card Content -->
+<div class="main-card">
     
-        <div class="row mb-1">
-                <p class="client-detail"><strong> Proposed Residence for {{$estimate->userInfo->name}}-Civil Work Quotation-reg</strong></p>
-        </div>
+     <!-- Separate Card for Estimate Details -->
+     <div class="sub-card">
+         <div class="d-flex justify-content-between align-items-center mb-3">
+             
+             <!-- Estimate Number -->
+             <div class="text-start">
+                <h5 class="client-title">Estimate No.: Est-{{ $estimate->id }}</h5>
+             </div>
 
-        <!-- Editable Table for Estimation -->
-        <form id="estimationForm">
-            @csrf
-            <table class="table table-borderless floating-table" id="estimationTable">
-                <thead style="background-color: #611e19; color: #fff;">
-                    <tr>
-                        <th>#</th>
-                        <th>Category</th>
-                        <th>Description of Work</th>
-                        <th>Area (sq.ft)</th>
-                        <th>Rate (Rs/sq.ft)</th>
-                        <th>Total Amount (Rs)</th>
-                        <th>Remarks</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach($estimate->estServiceInfo as $service)
-                    <tr style="background-color: #f8f9fa;">
-                        <td>{{ $service->s_no }}</td>
-                        <td>{{ $service->category }}</td>
-                        <td>{{ $service->description }}</td>
-                        <td>{{ $service->area }}</td>
-                        <td>{{ $service->rate }}</td>
-                        <td>{{ $service->amount }}</td>
-                        <td>{{ $service->remarks }}</td>
-                    </tr>
-                    @endforeach
-                </tbody>
-                <tfoot>
-                    <tr>
-                        <td colspan="5" class="text-end" style="font-weight: bold; color: #e01e10;">Total Estimate:</td>
-                        <td colspan="2">{{ $estimate->total_amount }}</td>
-                    </tr>
-                    <tr>
-                        <td colspan="5" class="text-end" style="font-weight: bold; color: #e01e10;">Discount:</td>
-                        <td colspan="2">{{ $estimate->discount }}</td>
-                    </tr>
-                    <tr>
-                        <td colspan="5" class="text-end" style="font-weight: bold; color: #e01e10;">Grand Total:</td>
-                        <td colspan="2">{{ $estimate->grand_total }}</td>
-                    </tr>
-                </tfoot>
-            </table>
-        </form>
+             <!-- Estimate Amount -->
+             <div class="text-center flex-grow-1">
+                <h5 class="client-title">Estimate Amount</h5>
+                <h4 style="color:#611e19; font-weight:bold;">₹ {{ number_format($estimate->total_amount) }}</h4>
+             </div>
+
+             <!-- Action Buttons -->
+             <div class="text-end">
+                <a href="{{ route('estimate-edit-akc', ['id' => $estimate->id]) }}" title="Edit" class="btn-neon">
+                    <i class="mdi mdi-pencil"></i> Edit
+                </a>
+                <a href="{{ route('estimate-edit-akc', ['id' => $estimate->id]) }}" title="Download" class="btn-neon">
+                    <i class="mdi mdi-download"></i> Download
+                </a>
+             </div>
+         </div>
+     </div>
+
+     <!-- Logo -->
+     <img src="{{ asset('assets/img/icons/brands/akc.jpeg') }}" alt="logo" class="logo-image" style="max-height:100px;width:auto;margin:auto;display:block;">
+     
+     <!-- Client Details -->
+     <div class="row mb-1 text-center accent-bg">
+         <p class="centered-text"><strong>Proposed Residence for {{$estimate->userInfo->name}} - Civil Work Quotation-reg</strong></p>
+     </div>
+
+     <!-- Editable Table for Estimation -->
+     <form id="estimationForm">
+         @csrf
+         <table class="table table-borderless" id="estimationTable">
+             <thead>
+                 <tr>
+                     <th>#</th>
+                     <th>Category</th>
+                     <th>Description of Work</th>
+                     <th>Area (sq.ft)</th>
+                     <th>Rate (Rs/sq.ft)</th>
+                     <th>Total Amount (Rs)</th>
+                     <th>Remarks</th>
+                 </tr>
+             </thead>
+             <tbody>
+                 @foreach($estimate->estServiceInfo as $service)
+                 <tr style="background-color:#f8f9fa;">
+                     <td>{{ $service->s_no }}</td>
+                     <td>{{ $service->category }}</td>
+                     <td>{{ $service->description }}</td>
+                     <td>{{ $service->area }}</td>
+                     <td>{{ number_format($service->rate) }}</td>
+                     <td>{{ number_format($service->amount) }}</td>
+                     <td>{{ $service->remarks }}</td>
+                 </tr>
+                 @endforeach
+             </tbody>
+             <tfoot>
+                 <tr>
+                     <td colspan="5" class="text-end">Total Estimate:</td>
+                     <td colspan="2">{{ number_format($estimate->total_amount) }}</td>
+                 </tr>
+                 <tr>
+                     <td colspan="5" class="text-end">Discount:</td>
+                     <td colspan="2">{{ number_format($estimate->discount) }}</td>
+                 </tr>
+                 <tr>
+                     <td colspan="5" class="text-end">Grand Total:</td>
+                     <td colspan="2">{{ number_format($estimate->grand_total) }}</td>
+                 </tr>
+             </tfoot>
+         </table>
+
+         <!-- Amount in Words -->
+         <p class="centered-text" style="font-weight:bold;">Amount in Words: Rupees Thirty Five Lakhs Fifty Thousand Only</p>
+
+         <!-- Divider -->
+         <div class="divider"></div>
+
+         <!-- Footer with Contact Information -->
+         <div class="footer">
+             <p class="contact-info">Phone Number: +91-1234567890 | Email: info@corporate.com</p><br />
+             Address: 123 Corporate Lane, Business City, ABC
+         </div>
+
+     </form>
+
 </div>
 
 @endsection
-
