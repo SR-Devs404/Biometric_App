@@ -136,6 +136,12 @@ public function estimationEditAkc(Request $request,$id){
 }
 public function estimationUpdateAKC(Request $request){
 
+    $request->validate([
+        'id' => 'required|integer',
+    ]);
+
+    $user = Auth::user();
+
     $id = $request->id;
 
     $estimate = EstimateAkc::find($id);
@@ -148,6 +154,26 @@ public function estimationUpdateAKC(Request $request){
 
     if(!empty($deleteIDs)){
         $estimate->estServiceInfo()->whereIn('id', $deleteIDs)->forceDelete();
+    }
+
+    foreach ($request->categories as $key => $category) {
+        EstimateServiceAkc::create([
+            'user_id' => $request->id,
+            's_no' => $request->s_no[$key] ?? null,
+            'est_id'=> $estimate->id,
+            'category' => $category,
+            'description' => $request->descriptions[$key] ?? null,
+            'area' => $request->areas[$key] ?? null,
+            'rate' => $request->rates[$key] ?? null,
+            'amount' => $request->totals[$key] ?? null,
+            'remarks' => $request->remarks[$key] ?? null,
+            'type' => 1,
+            'project_id' => 1,
+            'total_amount' => $request->total_amount,
+            'grand_total' => $request->grand_total,
+            'discount' => $request->discount,
+            'created_by' => $user->id
+        ]);
     }
 
     return redirect()->back()->with('success', 'Estimate updated successfully');
