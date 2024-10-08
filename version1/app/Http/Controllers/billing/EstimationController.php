@@ -228,9 +228,6 @@ public function estimationUpdateAKC(Request $request) {
             DB::rollBack();
         }
 
-        // Log error and return a generic message
-        Log::error('Estimation Update Error: ' . $e->getMessage());
-
         return response()->json(['success' => false, 'message' => 'An error occurred while updating the estimation.'], 400);
     }
 }
