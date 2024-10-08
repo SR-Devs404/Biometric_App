@@ -1,16 +1,7 @@
 @extends('layouts/contentNavbarLayout')
 
 @section('content')
-<style>
-  .hover-link {
-    color: #878787; /* Default color */
-    text-decoration: none; /* Remove underline */
-  }
 
-  .hover-link:hover {
-    color: #aa33ff; /* Change to your desired hover color, e.g., red */
-  }
-</style>
 <div class="row g-4 mb-6">
   <div class="col-sm-6 col-xl-3 mb-4">
     <div class="card">
