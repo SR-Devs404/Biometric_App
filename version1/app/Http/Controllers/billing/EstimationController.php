@@ -249,9 +249,12 @@ public function estimationViewAkc(Request $request,$id){
 
     $grandTotalInWords = ucwords($grandTotalInWords);
 
-    $descriptions = EstimateServiceAkc::where('type', 1)->distinct()->pluck('description')->toArray();
 
     return view('content.estimate.estimate-view-akc', compact('categories','descriptions','estimate','grandTotalInWords','groupedServices'));
+
+}
+
+public function akcpdf(Request $request,$id,$type){
 
 }
 
