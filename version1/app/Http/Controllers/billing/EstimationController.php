@@ -26,6 +26,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\File;
+use NumberToWords\NumberToWords;
 
 class EstimationController extends Controller
 {
@@ -234,13 +235,23 @@ public function estimationUpdateAKC(Request $request) {
 
 public function estimationViewAkc(Request $request,$id){
 
-    $categories = Productcategory::all(); // Fetching categories
+    $numberToWords = new NumberToWords();
 
     $estimate = EstimateAkc::with(['userInfo:id,name','estServiceInfo'])->find($id);
 
-    $descriptions = EstimateServiceAkc::where('type', 1)->distinct()->pluck('description')->toArray();
+    $groupedServices = $estimate->estServiceInfo->groupBy('category');
 
-    return view('content.estimate.estimate-view-akc', compact('categories','descriptions','estimate'));
+    $numberTransformer = $numberToWords->getNumberTransformer('en');
+
+    $grandTotalInWords = $numberTransformer->toWords($estimate->grand_total);
+
+    $grandTotalInWords = ucwords($grandTotalInWords);
+
+    return view('content.estimate.estimate-view-akc', compact('estimate','grandTotalInWords','groupedServices'));
+
+}
+
+public function akcpdf(Request $request,$id,$type){
 
 }
 

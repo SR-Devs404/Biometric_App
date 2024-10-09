@@ -84,12 +84,14 @@ $isNavbar = false;
     tfoot td {
         font-weight: bolder !important; 
         color: #611e19 !important; /* Keep footer label color maroon */
+        border: 1.5px solid #611e19 !important;
         
     }
 
     /* Change only the values in the footer to black */
     tfoot td:not(:first-child) {
         color: black !important; /* Black color for footer values */
+        border: 1.5px solid #611e19 !important;
     }
 
     /* Add borders to all cells */
@@ -110,15 +112,22 @@ $isNavbar = false;
     }
 
     .divider {
-        border-top: 1px solid #ccc;
+        border-top: 1px solid #611e19;
         margin-top: 20px;
         margin-bottom: 20px;
     }
     
     /* Contact Information */
     .contact-info {
-        font-weight: bold;
-    }
+    color: #09264a; /* Set text color to navy blue or change to black if you prefer */
+    font-weight: bold; /* Make the text bold */
+    font-size: 18px; /* Increase the font size */
+}
+
+.contact-info i {
+    color: #611e19; /* Keep the icon color as you wanted */
+    margin-right: 8px; /* Add spacing between icon and text */
+}
 
     /* Centered Text */
     .centered-text {
@@ -141,6 +150,21 @@ $isNavbar = false;
           padding: 8px; /* Adjust header padding for smaller screens */
       }
    }
+
+   .image-container {
+    position: relative; /* To position child elements relative to this container */
+}
+
+.date-display {
+    position: absolute;
+    bottom: 42px; /* Adjust as needed */
+    right: 10px; /* Adjust as needed */
+    background-color: rgba(255, 255, 255, 0.7); /* Optional: background for better readability */
+    padding: 5px; /* Optional: padding for aesthetics */
+    border-radius: 5px; /* Optional: rounded corners */
+    font-weight: bold; /* Optional: bold text */
+    color: #611e19; /* Maroon color for text */
+}
 </style>
 
 <!-- Breadcrumb Navigation -->
@@ -186,67 +210,93 @@ $isNavbar = false;
      </div>
 
      <!-- Logo -->
-     <img src="{{ asset('assets/img/icons/brands/akc.jpeg') }}" alt="logo" class="logo-image" style="max-height:100px;width:auto;margin:auto;display:block;">
-     
+     <div class="image-container" style="position: relative; display: inline-block;">
+    <img src="{{ asset('assets/img/icons/brands/akc_pdf.png') }}" alt="logo" class="logo-image" style="max-height:600px;width:900px;margin:auto;display:block;">
+    
+    <!-- Date Display -->
+    <div class="date-display">
+        Date: {{ \Carbon\Carbon::parse($estimate->created_at)->format('d F Y') }}
+    </div>
+</div>     
      <!-- Client Details -->
      <div class="row mb-1 text-center accent-bg">
-         <p class="centered-text"><strong>Proposed Residence for {{$estimate->userInfo->name}} - Civil Work Quotation-reg</strong></p>
+         <p class="centered-text"><strong>Proposed Residence for Mr/Mrs.{{$estimate->userInfo->name}} - Civil Work Quotation-reg</strong></p>
      </div>
 
      <!-- Editable Table for Estimation -->
      <form id="estimationForm">
          @csrf
          <table class="table table-borderless" id="estimationTable">
-             <thead>
-                 <tr>
-                     <th>#</th>
-                     <th>Category</th>
-                     <th>Description of Work</th>
-                     <th>Area (sq.ft)</th>
-                     <th>Rate (Rs/sq.ft)</th>
-                     <th>Total Amount (Rs)</th>
-                     <th>Remarks</th>
-                 </tr>
-             </thead>
-             <tbody>
-                 @foreach($estimate->estServiceInfo as $service)
-                 <tr style="background-color:#f8f9fa;">
-                     <td>{{ $service->s_no }}</td>
-                     <td>{{ $service->category }}</td>
-                     <td>{{ $service->description }}</td>
-                     <td>{{ $service->area }}</td>
-                     <td>{{ number_format($service->rate) }}</td>
-                     <td>{{ number_format($service->amount) }}</td>
-                     <td>{{ $service->remarks }}</td>
-                 </tr>
-                 @endforeach
-             </tbody>
-             <tfoot>
-                 <tr>
-                     <td colspan="5" class="text-end">Total Estimate:</td>
-                     <td colspan="2">{{ number_format($estimate->total_amount) }}</td>
-                 </tr>
-                 <tr>
-                     <td colspan="5" class="text-end">Discount:</td>
-                     <td colspan="2">{{ number_format($estimate->discount) }}</td>
-                 </tr>
-                 <tr>
-                     <td colspan="5" class="text-end">Grand Total:</td>
-                     <td colspan="2">{{ number_format($estimate->grand_total) }}</td>
-                 </tr>
-             </tfoot>
-         </table>
+    <thead>
+        <tr>
+            <th>#</th>
+            <th>Category</th>
+            <th>Description of Work</th>
+            <th>Area (sq.ft)</th>
+            <th>Rate (Rs/sq.ft)</th>
+            <th>Total Amount (Rs)</th>
+            <th>Remarks</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach($groupedServices as $category => $services)
+            @php
+                $rowCount = count($services); // Total number of services in this category
+            @endphp
+
+            @foreach ($services as $index => $service)
+                <tr style="background-color:#f8f9fa;">
+                    <td>{{ $service->s_no }}</td>
+
+                    <!-- Display category only on the first row -->
+                    @if ($index === 0)
+                        <td rowspan="{{ $rowCount }}">{{ $category }}</td>
+                    @endif
+
+                    <td>{{ $service->description }}</td>
+                    <td>{{ $service->area }}</td>
+                    <td>{{ number_format($service->rate) }}</td>
+                    <td>{{ number_format($service->amount) }}</td>
+                    <td>{{ $service->remarks }}</td>
+                </tr>
+            @endforeach
+        @endforeach
+    </tbody>
+    <tfoot>
+        <tr>
+            <td colspan="5" class="text-end">Total Estimate:</td>
+            <td colspan="2">{{ number_format($estimate->total_amount) }}</td>
+        </tr>
+        <tr>
+            <td colspan="5" class="text-end">Discount:</td>
+            <td colspan="2">{{ number_format($estimate->discount) }}</td>
+        </tr>
+        <tr>
+            <td colspan="5" class="text-end">Grand Total:</td>
+            <td colspan="2">{{ number_format($estimate->grand_total) }}</td>
+        </tr>
+    </tfoot>
+</table>
 
          <!-- Amount in Words -->
-         <p class="centered-text" style="font-weight:bold;">Amount in Words: Rupees Thirty Five Lakhs Fifty Thousand Only</p>
+         <p class="centered-text" style="font-weight:bold;">Amount in Words: {{$grandTotalInWords}}</p>
 
          <!-- Divider -->
          <div class="divider"></div>
 
          <!-- Footer with Contact Information -->
          <div class="footer">
-             <p class="contact-info">Phone Number: +91-1234567890 | Email: info@corporate.com</p><br />
-             Address: 123 Corporate Lane, Business City, ABC
+         <p class="contact-info">
+            <i class="mdi mdi-phone"></i> +91 80568 90077  
+
+            |
+              
+            <i class="mdi mdi-email"></i> akcsalem@gmail.com
+         </p>
+
+         <p class="contact-info">
+            <i class="mdi mdi-map-marker"></i> G-3, Palaniappa Complex, 3rd Main Road, Shivaya Nagar, Reddiyur, Salem - 636004.
+         </p>
          </div>
 
      </form>
