@@ -250,7 +250,7 @@
          @foreach ( $estimate->estServiceInfo as $estSerivce )
          <tr style="background-color: rgba(255, 255, 255, 0.05);">
             <td>
-                <input type="hidden" class="form-control est-service-id" name="id" id="id" value="{{$estSerivce->id}}" />
+                <input type="hidden" class="form-control est-service-id" name="service_id[]" id="service_id" value="{{$estSerivce->id}}" />
                 <input type="text" class="form-control serial-number" name="s_no[]" value="{{$estSerivce->s_no}}"/>
             </td>
             <td>
@@ -297,7 +297,7 @@
     </tr>
 </tfoot>
 </table>
-<button type="submit" class="btn-neon">Submit Estimation</button>
+<button type="submit" class="btn-neon">Update Estimation</button>
 </form>
 
 <!-- Modal for Description -->
@@ -566,7 +566,7 @@ function attachModalSuggestionHandler() {
             const newRow = row.cloneNode(true);
 
             // Reset values for the new row
-            newRow.querySelector('.est-service-id').value = ''; 
+            newRow.querySelector('.est-service-id').value = 0; 
             newRow.querySelector('.serial-number').value = ''; 
             newRow.querySelector('.category-input').value = '';
             newRow.querySelector('.description-textarea').value = '';

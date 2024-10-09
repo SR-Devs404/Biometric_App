@@ -172,14 +172,15 @@ $isNavbar = false;
             <td>
             <div class="circle-btn">
                   <!-- Icon to view details -->
-                  <i class="hover-link mdi mdi-eye view-details " style="cursor:pointer;" title="View"></i>
-
+                  <a href="{{ route('estimate-view-akc', ['id' => $estimate->id]) }}" title="Edit" class="hover-link">
+                  <i class="hover-link mdi mdi-eye" style="cursor:pointer;" title="View"></i>
+                  </a>
                 
-                  <a href="{{ route('account-edit-akc', ['id' => $estimate->id]) }}" title="Edit" class="hover-link">
+                  <a href="{{ route('estimate-edit-akc', ['id' => $estimate->id]) }}" title="Edit" class="hover-link">
                     <i class="mdi mdi-pencil" style="cursor:pointer;"></i>
                   </a>
                   <!-- Delete icon -->
-                  <i class="hover-link mdi mdi-delete delete-icon" style="cursor:pointer;" title="Delete" data-id="{{ $estimate->id }}" data-type="user"></i>
+                  <i class="hover-link mdi mdi-delete delete-icon" style="cursor:pointer;" title="Delete" data-id="{{ $estimate->id }}" data-type="estimate"></i>
               </div>
 
                 </td> 
@@ -188,7 +189,7 @@ $isNavbar = false;
                 </td>
                 <td style="min-width: 150px; max-width: 100%;">
                     <a href="#" 
-                      onclick="handleClick(event, '{{ route('data-delete', ['id' => $estimate->id]) }}')" 
+                      onclick="handleClick(event, '{{ route('estimate-edit-akc', ['id' => $estimate->id]) }}')" 
                       title="Edit" 
                       class="hover-link">
                         {{ $estimate->est_no }}
@@ -201,8 +202,8 @@ $isNavbar = false;
                     <span class="badge" style="background-color: {{ $estimate->statusInfo->color }};">{{ $estimate->statusInfo->name }}</span>
                 </td>
                 <td style="min-width: 150px; max-width: 100%;">{{ $estimate->createdByInfo->name }}</td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $estimate->updatedByInfo->name ?? '' }}</td>
                 <td style="min-width: 150px; max-width: 100%;">{{ $estimate->created_at }}</td>
+                <td style="min-width: 150px; max-width: 100%;">{{ $estimate->updatedByInfo->name ?? '' }}</td>
                 <td style="min-width: 150px; max-width: 100%;">{{ $estimate->updated_at }}</td>
             </tr>
             @endforeach

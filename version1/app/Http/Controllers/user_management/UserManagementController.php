@@ -15,6 +15,8 @@ use App\Models\Tenant;
 use App\Models\Options;
 use App\Models\Groupname;
 use App\Models\BankDetails;
+use App\Models\EstimateAkc;
+use App\Models\EstimateServiceAkc;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
@@ -472,7 +474,7 @@ public function generateRandomColorGD()
     try {
         DB::beginTransaction();
 
-    if($type = "user"){
+    if($type == "user"){
         $userData = User::find($id);
         if($userData){
             $bankData = BankDetails::where('user_id',$userData->id)->first();
@@ -488,6 +490,32 @@ public function generateRandomColorGD()
             DB::commit();
     
             return response()->json(['success' => true, 'message' => 'Data Binned successfully!'], 200);
+
+        }
+        else{
+            return response()->json([
+                'success' => false,
+                'message' => 'Data Not Found',
+            ], 404);
+    
+        }
+    }
+    elseif($type == "estimate"){
+        $estimate = EstimateAkc::find($id);
+        if($estimate){
+            $estimateService = EstimateServiceAkc::where('est_id',$estimate->id)->get();
+            foreach($estimateService as $estService){
+                $estService->updated_by = $user->id;
+                $estService->save();
+                $estService->delete();    
+            }
+            $estimate->updated_by = $user->id;
+            $estimate->save();
+            $estimate->delete();   
+
+            DB::commit();
+    
+            return response()->json(['success' => true, 'message' => 'Deleted successfully!'], 200);
 
         }
         else{

@@ -162,7 +162,6 @@
                 <th style=" min-width: 150px; max-width: 100%; text-align: center;">Role</th>
                 <th style=" min-width: 150px; max-width: 100%; text-align: center;">Total Main Menu</th>
                 <th style=" min-width: 150px; max-width: 100%; text-align: center;">Total Sub Menu</th>
-                <th style=" min-width: 150px; max-width: 100%; text-align: center;">Option</th>
                 <th style=" min-width: 150px; max-width: 100%; text-align: center;">Created At</th>
                 <th style=" min-width: 150px; max-width: 100%; text-align: center;">Updated At</th>
             </tr>
@@ -178,9 +177,8 @@
                 </td> 
                 <td style="text-align: center;">{{ ($roleList->currentPage() - 1) * $roleList->perPage() + $index + 1 }}</td>
                 <td style=" min-width: 150px; max-width: 100%;">{{ $role->role }}</td>
-                <td style=" min-width: 150px; max-width: 100%;">{{ $role->menuCount }}</td>
-                <td style=" min-width: 150px; max-width: 100%;">{{ $role->submenuCount }}</td>
-                <td style=" min-width: 150px; max-width: 100%;">{{ $role->optionInfo->name }}</td>
+                <td style=" min-width: 150px; max-width: 100%;">{{ $role->menuNames }}</td>
+                <td style=" min-width: 150px; max-width: 100%;">{{ $role->subMenuNames }}</td>
                 <td style=" min-width: 150px; max-width: 100%;">{{ $role->created_at }}</td>
                 <td style=" min-width: 150px; max-width: 100%;">{{ $role->updated_at }}</td>
             </tr>

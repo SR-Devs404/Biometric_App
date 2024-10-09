@@ -131,3 +131,12 @@ table td {
 .pagination .page-item {
     margin: 0 5px; /* Space between pagination items */
 }
+
+.hover-link {
+    color: #878787; /* Default color */
+    text-decoration: none; /* Remove underline */
+  }
+
+  .hover-link:hover {
+    color: #aa33ff; /* Change to your desired hover color, e.g., red */
+  }

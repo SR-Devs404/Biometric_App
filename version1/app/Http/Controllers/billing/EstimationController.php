@@ -134,7 +134,113 @@ public function estimationEditAkc(Request $request,$id){
     return view('content.estimate.estimate-edit-akc', compact('categories','descriptions','estimate'));
 
 }
-public function estimationUpdateAKC(Request $request){
+public function estimationUpdateAKC(Request $request) {
+    $request->validate([
+        'id' => 'required|integer',
+        'service_id' => 'required|array',
+        's_no.*' => 'nullable|integer',
+        'categories.*' => 'nullable|string',
+        'descriptions.*' => 'nullable|string',
+        'areas.*' => 'nullable|numeric',
+        'rates.*' => 'nullable|numeric',
+        'totals.*' => 'nullable|numeric',
+        'remarks.*' => 'nullable|string',
+        'total_amount' => 'required|numeric',
+        'grand_total' => 'required|numeric',
+        'discount' => 'nullable|numeric'
+    ]);
+
+    try {
+        // Start the transaction
+        DB::beginTransaction();
+
+        $user = Auth::user();
+        $id = $request->id;
+
+        // Find the estimate record
+        $estimate = EstimateAkc::find($id);
+
+        // Fetch existing service IDs related to the estimate
+        $servicesIDs = $request->service_id;
+        $existingServiceIds = $estimate->estServiceInfo()->pluck('id')->toArray();
+
+        // Identify and force delete the services that are no longer needed
+        $deleteIDs = array_diff($existingServiceIds, $servicesIDs);
+        if (!empty($deleteIDs)) {
+            $estimate->estServiceInfo()->whereIn('id', $deleteIDs)->forceDelete();
+        }
+
+        // Update existing services or create new ones
+        foreach ($request->service_id as $key => $serviceID) {
+            if ($serviceID != 0) {
+                EstimateServiceAkc::where('id', $serviceID)->update([
+                    'user_id' => $estimate->user_id,
+                    's_no' => $request->s_no[$key] ?? null,
+                    'category' => $request->categories[$key] ?? null,
+                    'description' => $request->descriptions[$key] ?? null,
+                    'area' => $request->areas[$key] ?? null,
+                    'rate' => $request->rates[$key] ?? null,
+                    'amount' => $request->totals[$key] ?? null,
+                    'remarks' => $request->remarks[$key] ?? null,
+                    'type' => 1,
+                    'project_id' => 1,
+                    'total_amount' => $request->total_amount,
+                    'grand_total' => $request->grand_total,
+                    'discount' => $request->discount,
+                    'updated_by' => $user->id
+                ]);
+            } else {
+                EstimateServiceAkc::create([
+                    'user_id' => $estimate->user_id,
+                    's_no' => $request->s_no[$key] ?? null,
+                    'est_id' => $estimate->id,
+                    'category' => $request->categories[$key] ?? null,
+                    'description' => $request->descriptions[$key] ?? null,
+                    'area' => $request->areas[$key] ?? null,
+                    'rate' => $request->rates[$key] ?? null,
+                    'amount' => $request->totals[$key] ?? null,
+                    'remarks' => $request->remarks[$key] ?? null,
+                    'type' => 1,
+                    'project_id' => 1,
+                    'total_amount' => $request->total_amount,
+                    'grand_total' => $request->grand_total,
+                    'discount' => $request->discount,
+                    'created_by' => $user->id
+                ]);
+            }
+        }
+
+        // Update estimate with new totals
+        $estimate->total_amount = $request->total_amount;
+        $estimate->grand_total = $request->grand_total;
+        $estimate->discount = $request->discount;
+        $estimate->updated_by = $user->id;
+        $estimate->save();
+
+        // Commit transaction
+        DB::commit();
+
+        return response()->json(['success' => true, 'message' => 'Estimation Updated successfully!'], 200);
+
+    } catch (\Exception $e) {
+        // Rollback the transaction on error
+        if (DB::transactionLevel() > 0) {
+            DB::rollBack();
+        }
+
+        return response()->json(['success' => false, 'message' => 'An error occurred while updating the estimation.'], 400);
+    }
+}
+
+public function estimationViewAkc(Request $request,$id){
+
+    $categories = Productcategory::all(); // Fetching categories
+
+    $estimate = EstimateAkc::with(['userInfo:id,name','estServiceInfo'])->find($id);
+
+    $descriptions = EstimateServiceAkc::where('type', 1)->distinct()->pluck('description')->toArray();
+
+    return view('content.estimate.estimate-view-akc', compact('categories','descriptions','estimate'));
 
 }
 
