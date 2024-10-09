@@ -84,12 +84,14 @@ $isNavbar = false;
     tfoot td {
         font-weight: bolder !important; 
         color: #611e19 !important; /* Keep footer label color maroon */
+        border: 1.5px solid #611e19 !important;
         
     }
 
     /* Change only the values in the footer to black */
     tfoot td:not(:first-child) {
         color: black !important; /* Black color for footer values */
+        border: 1.5px solid #611e19 !important;
     }
 
     /* Add borders to all cells */
@@ -122,6 +124,7 @@ $isNavbar = false;
 
     /* Centered Text */
     .centered-text {
+        margin-top: 20px;
         text-align: center;
         color: black; /* Black color for centered text */
     }
