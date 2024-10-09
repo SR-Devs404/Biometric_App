@@ -235,8 +235,6 @@ public function estimationUpdateAKC(Request $request) {
 
 public function estimationViewAkc(Request $request,$id){
 
-    $categories = Productcategory::all(); // Fetching categories
-
     $numberToWords = new NumberToWords();
 
     $estimate = EstimateAkc::with(['userInfo:id,name','estServiceInfo'])->find($id);
@@ -249,8 +247,7 @@ public function estimationViewAkc(Request $request,$id){
 
     $grandTotalInWords = ucwords($grandTotalInWords);
 
-
-    return view('content.estimate.estimate-view-akc', compact('categories','descriptions','estimate','grandTotalInWords','groupedServices'));
+    return view('content.estimate.estimate-view-akc', compact('estimate','grandTotalInWords','groupedServices'));
 
 }
 
