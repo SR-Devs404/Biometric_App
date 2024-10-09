@@ -12,7 +12,6 @@ use App\Models\User;
 use App\Models\Technology;
 use App\Models\TechnologyRole;
 use App\Models\Tenant;
-use App\Models\Options;
 use App\Models\Groupname;
 use App\Models\BankDetails;
 use App\Models\EstimateAkc;
@@ -27,6 +26,10 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\File;
 use NumberToWords\NumberToWords;
+use Carbon\Carbon;
+use Dompdf\Dompdf;
+use Dompdf\Options;
+
 
 class EstimationController extends Controller
 {
@@ -251,8 +254,94 @@ public function estimationViewAkc(Request $request,$id){
 
 }
 
-public function akcpdf(Request $request,$id,$type){
+public function akcpdf(Request $request, $id, $type)
+{
+    if ($type == "estimate") {
+        
+        // Convert logo to Data URL
+        $logoDataURL = $this->convertImageToDataURL('assets/img/icons/brands/akc_pdf.png');
+        
+        if (!$logoDataURL) {
+            abort(404, 'Logo not found.');
+        }
 
+        // Fetch estimate details
+        $estimate = EstimateAkc::with(['userInfo:id,name', 'estServiceInfo'])->find($id);
+        
+        if (!$estimate) {
+            abort(404, 'Estimate not found.');
+        }
+
+        // Group services by category
+        $groupedServices = $estimate->estServiceInfo->groupBy('category');
+
+        // Convert grand total to words
+        $numberToWords = new NumberToWords();
+        $numberTransformer = $numberToWords->getNumberTransformer('en');
+        
+        // Ensure grand_total is numeric before conversion
+        if (is_numeric($estimate->grand_total)) {
+          $grandTotalInWords = ucwords($numberTransformer->toWords($estimate->grand_total));
+          } else {
+              abort(500, 'Invalid grand total.');
+          }
+
+        // Create a new PDF instance
+        $pdfOptions = new Options();
+        
+       // Enable HTML5 and PHP parsing
+       $pdfOptions->set('isHtml5ParserEnabled', true);
+       $pdfOptions->set('isPhpEnabled', true);
+       
+       // Instantiate Dompdf
+       $pdf = new Dompdf($pdfOptions);
+       
+       // Load HTML content into the PDF
+       $htmlContent = view('content.pdf.akc.estimate-pdf', [
+           'estimate' => $estimate,
+           'groupedServices' => $groupedServices,
+           'grandTotalInWords' => $grandTotalInWords,
+           'logo' => $logoDataURL,
+       ])->render();
+
+       // Load HTML into Dompdf
+       $pdf->loadHtml($htmlContent);
+
+       // Render the PDF
+       $pdf->render();
+
+       // Return the generated PDF as a download response
+       return response()->stream(function() use ($pdf) {
+           echo $pdf->output();
+       }, 200, [
+           'Content-Type' => 'application/pdf',
+           'Content-Disposition' => 'attachment; filename="Akc-' . str_replace(' ', '_', trim($estimate->userInfo->name)) . '.pdf"',
+       ]);
+   }
 }
+
+        public function convertImageToDataURL($imagePath)
+        {
+            // Get the full path of the image
+            $fullPath = public_path($imagePath);
+
+            // Check if the file exists
+            if (!file_exists($fullPath)) {
+                return null; // or handle the error as needed
+            }
+
+            // Get the file contents
+            $fileContents = file_get_contents($fullPath);
+
+            // Get the file type
+            $fileType = pathinfo($fullPath, PATHINFO_EXTENSION);
+
+            // Encode the file contents to Base64
+            $base64 = base64_encode($fileContents);
+
+            // Create the Data URL
+            return 'data:image/' . $fileType . ';base64,' . $base64;
+        }
+
 
 }

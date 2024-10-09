@@ -1,12 +1,8 @@
-@php
-$isNavbar = false;
-@endphp
+<!DOCTYPE html>
+<html>
 
-@extends('layouts/contentNavbarLayout')
-
-@section('title', 'Estimation PDF View')
-
-@section('content')
+<head>
+    <title>Estimate PDF</title>
 <style>
     /* Global Styles */
     body {
@@ -166,27 +162,15 @@ $isNavbar = false;
     color: #611e19; /* Maroon color for text */
 }
 </style>
-
-<!-- Breadcrumb Navigation -->
-<nav aria-label="breadcrumb">
-    <ol class="breadcrumb">
-        <li class="breadcrumb-item">
-            <a href="javascript:void(0);">Estimate</a>
-        </li>
-        <li class="breadcrumb-item active">
-            <a href="javascript:void(0);">PDF View</a>
-        </li>
-    </ol>
-</nav>
-
-<!-- Main Card Content -->
+</head>
+<body>
 <div class="main-card">
     
      <!-- Separate Card for Estimate Details -->
      
      <!-- Logo -->
      <div class="image-container" style="position: relative; display: inline-block;">
-    <img src="{{ asset('assets/img/icons/brands/akc_pdf.png') }}" alt="logo" class="logo-image" style="max-height:600px;width:900px;margin:auto;display:block;">
+    <img src="{{$logo}}" alt="logo" class="logo-image" style="max-height:600px;width:900px;margin:auto;display:block;">
     
     <!-- Date Display -->
     <div class="date-display">
@@ -199,8 +183,7 @@ $isNavbar = false;
      </div>
 
      <!-- Editable Table for Estimation -->
-     <form id="estimationForm">
-         @csrf
+
          <table class="table table-borderless" id="estimationTable">
     <thead>
         <tr>
@@ -273,9 +256,7 @@ $isNavbar = false;
             <i class="mdi mdi-map-marker"></i> G-3, Palaniappa Complex, 3rd Main Road, Shivaya Nagar, Reddiyur, Salem - 636004.
          </p>
          </div>
-
-     </form>
-
 </div>
 
-@endsection
+</body>
+</html>
