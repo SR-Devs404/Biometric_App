@@ -9,8 +9,10 @@ class Expense extends Model
 {
     use HasFactory;
     protected $fillable = [
-        'name',
+        'headerid',
         'description',
+        'amount',
+        'in_date',
         'created_by',
         'updated_by',
         'status',
@@ -18,6 +20,10 @@ class Expense extends Model
     public function statusInfo()
     {
         return $this->belongsTo(Status::class, 'status', 'id');
+    }
+    public function headerInfo()
+    {
+        return $this->belongsTo(Headerpage::class, 'headerid', 'id');
     }
     public function userInfo()
     {

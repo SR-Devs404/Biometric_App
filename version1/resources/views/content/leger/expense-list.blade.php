@@ -4,7 +4,7 @@
  <nav aria-label="breadcrumb">
       <ol class="breadcrumb">
         <li class="breadcrumb-item">
-          <a href="javascript:void(0);">Header</a>
+          <a href="javascript:void(0);">Expense</a>
         </li>
         <li class="breadcrumb-item">
           <a href="javascript:void(0);">List</a>
@@ -66,7 +66,7 @@
         <input type="search" class="form-control" placeholder="Search User">
       </div>
       <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#tenantRegistrationModal">
-        Create New Header
+        Create New Expense
       </button>
     
     </div>
@@ -79,33 +79,40 @@
             <tr>
                 <th style="width: 4px"></th>                
                 <th style="width: 18px; text-align: center;">S.NO</th>
+                <th style="min-width: 150px; max-width: 100%; text-align: center;">Date</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Name</th>
-                <th style="min-width: 150px; max-width: 100%; text-align: center;">Description</th>
-                <th style="min-width: 150px; max-width: 100%; text-align: center;">Status</th>
+                <th style="min-width: 150px; max-width: 100%; text-align: center;">Amount</th>
+                <th style="min-width: 150px; max-width: 100%; text-align: center;">Description</th>                
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Created By</th>
                
             </tr>
         </thead>
         <tbody>
-            @foreach($headerList as $index => $headerlt)
+            @foreach($expenseList as $index => $expenselt)
             <!-- Main row -->
           
-            <tr class="clickable-row" data-id="{{ $headerlt->id }}" data-name="{{$headerlt->name}}"  data-description="{{$headerlt->description}}" data-created="{{ $headerlt->created_at }}" data-updated="{{ $headerlt->updated_at }}" data-updatedby="{{ $headerlt->updatedByInfo->name ?? "" }}">
+            <tr class="clickable-row" 
+            data-id="{{ $expenselt->id }}" 
+            data-name="{{$expenselt->headerInfo->name}}" 
+            data-amount="{{$expenselt->amount}}" 
+            data-headerid="{{$expenselt->headerInfo->id}}" 
+             data-description="{{$expenselt->description}}" 
+             data-created="{{ $expenselt->created_at }}" 
+             data-updated="{{ $expenselt->updated_at }}" 
+             data-updatedby="{{ $expenselt->updatedByInfo->name ?? "" }}">
             <td>
                     <div class="circle-btn">
                         <i class="mdi mdi-eye view-details" style="cursor:pointer;"></i>
                     </div>
                 </td> 
                 <td style="text-align: center;">
-                    {{ ($headerList->currentPage() - 1) * $headerList->perPage() + $index + 1 }} <!-- Pagination S.NO -->
+                    {{ ($expenseList->currentPage() - 1) * $expenseList->perPage() + $index + 1 }} <!-- Pagination S.NO -->
                 </td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $headerlt->name }}</td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $headerlt->description }}</td>
-                
-                <td style=" min-width: 150px; max-width: 100%;">
-                    <span class="badge" style="background-color: {{ $headerlt->statusInfo->color }};">{{ $headerlt->statusInfo->name }}</span>
-                </td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $headerlt->userInfo->name }}</td>
+                <td style="min-width: 150px; max-width: 100%;"> {{ \Carbon\Carbon::parse($expenselt->in_date)->format('d/m/Y') }}</td>
+                <td style="min-width: 150px; max-width: 100%;">{{ $expenselt->headerInfo->name }}</td>
+                <td style="min-width: 150px; max-width: 100%;">{{ $expenselt->amount }}</td>
+                <td style="min-width: 150px; max-width: 100%;">{{ $expenselt->description }}</td>                           
+                <td style="min-width: 150px; max-width: 100%;">{{ $expenselt->userInfo->name }}</td>
                 
             </tr>
             @endforeach
@@ -118,22 +125,28 @@
     <div class="modal-dialog modal-lg modal-dialog-centered">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title"><i class="mdi mdi-information-outline"></i> Header Details</h5>
+                <h5 class="modal-title"><i class="mdi mdi-information-outline"></i> Expense Details</h5>
                 <button type="button" id="close1" class="btn-close" data-bs-dismiss="modal" aria-label="Close" onclick="location.reload();"></button>
             </div>
             <div class="modal-body">
                 <!--  Name -->
                 <div class="modal-row">
-                <input type="hidden" id="hidden-header-id" value="">
-                <input type="hidden" id="hidden-header_name" value="">                
+                <input type="hidden" id="hidden-expense-id" value="">
+                <input type="hidden" id="hidden-expense_name" value="">      
+                <input type="hidden" id="hidden-amount" value="">            
                 <input type="hidden" id="hidden-description" value="">
                 
                     <i class="mdi mdi-laptop modal-icon"></i>
-                    <div class="modal-label">Header Name</div>
-                    <div class="modal-value" id="modal-header_name"></div>
-                    <i class="mdi mdi-pencil edit-icon" id="edit-header_name" style="cursor:pointer;"></i>
-                </div>
+                    <div class="modal-label">Expense Name</div>
+                    <div class="modal-value" id="modal-expense_name"></div>
+                                   </div>
                 
+                <div class="modal-row">
+                    <i class="mdi mdi-account-tie modal-icon"></i>
+                    <div class="modal-label">Amount</div>
+                    <div class="modal-value" id="modal-amount" style="padding: 5px; border-radius: 4px;"></div>
+                    <i class="mdi mdi-pencil edit-icon" id="edit-amount" style="cursor:pointer;"></i>
+                </div>
              
                 <div class="modal-row">
                     <i class="mdi mdi-account-tie modal-icon"></i>
@@ -180,7 +193,7 @@
                             <form id="tenant-form-name">
                             @csrf
                             <input type="hidden" id="id" name="id" class="form-control"  value="" />
-                                <input type="text" id="header_name" name="header_name" class="form-control" value="" />
+                                <input type="text" id="amount" name="amount" class="form-control" value="" />
                                 <input type="text" id="description" name="description" class="form-control" value=""  />
                                
                             </form>  
@@ -203,27 +216,27 @@
 <!-- Pagination -->
 <div class="card-footer d-flex justify-content-between align-items-center p-3 bg-light border-top">
     <div>
-        Showing <strong>{{ $headerList->firstItem() }}</strong> to <strong>{{ $headerList->lastItem() }}</strong> of <strong>{{ $headerList->total() }}</strong> entries
+        Showing <strong>{{ $expenseList->firstItem() }}</strong> to <strong>{{ $expenseList->lastItem() }}</strong> of <strong>{{ $expenseList->total() }}</strong> entries
     </div>
     <nav aria-label="Page navigation">
         <ul class="pagination mb-0">
             <!-- Previous Page Link -->
-            <li class="page-item {{ $headerList->onFirstPage() ? 'disabled' : '' }}">
-                <a class="page-link" href="{{ $headerList->previousPageUrl() }}" aria-label="Previous">
+            <li class="page-item {{ $expenseList->onFirstPage() ? 'disabled' : '' }}">
+                <a class="page-link" href="{{ $expenseList->previousPageUrl() }}" aria-label="Previous">
                     <span aria-hidden="true">&laquo;</span>
                 </a>
             </li>
 
             <!-- Pagination Links -->
-            @foreach ($headerList->getUrlRange(1, $headerList->lastPage()) as $page => $url)
-                <li class="page-item {{ $page == $headerList->currentPage() ? 'active' : '' }}">
+            @foreach ($expenseList->getUrlRange(1, $expenseList->lastPage()) as $page => $url)
+                <li class="page-item {{ $page == $expenseList->currentPage() ? 'active' : '' }}">
                     <a class="page-link" href="{{ $url }}">{{ $page }}</a>
                 </li>
             @endforeach
 
             <!-- Next Page Link -->
-            <li class="page-item {{ $headerList->hasMorePages() ? '' : 'disabled' }}">
-                <a class="page-link" href="{{ $headerList->nextPageUrl() }}" aria-label="Next">
+            <li class="page-item {{ $expenseList->hasMorePages() ? '' : 'disabled' }}">
+                <a class="page-link" href="{{ $expenseList->nextPageUrl() }}" aria-label="Next">
                     <span aria-hidden="true">&raquo;</span>
                 </a>
             </li>
@@ -237,7 +250,7 @@
   <div class="modal-dialog">
     <div class="modal-content">
       <div class="modal-header">
-        <h5 class="modal-title" id="tenantRegistrationModalLabel">Header Creations</h5>
+        <h5 class="modal-title" id="tenantRegistrationModalLabel">Expense Creations</h5>
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
       <div class="modal-body">
@@ -245,15 +258,29 @@
           @csrf
           <!-- Form fields here -->
           <div class="input-group input-group-merge mb-4">
+            <select id="headerid" name="headerid" class="form-select text-capitalize" required>
+                <option value="" disabled selected>Select  Header</option> <!-- Placeholder option -->
+                @foreach($headerList as $headerlt)
+                    <option value="{{ $headerlt->id }}">{{ $headerlt->name }}</option>
+                @endforeach
+            </select>
+        </div>
+        <div class="form-floating form-floating-outline mb-4">
+          <input class="form-control" type="date" id="in_date" name="in_date" required/>
+          <label for="date-input">Date</label>
+        </div>
+          <div class="input-group input-group-merge mb-4">
             <span id="input-group-text" class="input-group-text"><i class="mdi mdi-account-group"></i></span>
-            <input type="text" class="form-control" id="header_name" name="header_name" placeholder="Header Name" aria-label="Header Name" required />
+            <input type="text" class="form-control" id="amount" name="amount" placeholder="Expense Amount" aria-label="Expense Amount" required />
           </div>
+
           <!-- Other fields -->
          
           <div class="input-group input-group-merge mb-4">
-            <span id="input-group-text" class="input-group-text"><i class="mdi mdi-account-group"></i></span>
-            <input type="text" class="form-control" id="description" name="description" placeholder="Description" />
-          </div>
+          <span id="input-group-text" class="input-group-text"><i class="mdi mdi-account-group"></i></span>
+              <textarea id="description" name="description" class="form-control" rows="3" placeholder="Description"></textarea>
+            </div>
+         
 
         </form>
       </div>
@@ -314,18 +341,18 @@ $(document).ready(function () {
         let currentValue = $editIcon.siblings('.modal-value').text();
 
         // Hide all input fields first
-        $('#header_name').hide();
+        $('#amount').hide();
         $('#description').hide();
         
 
-        document.getElementById('id').value = $('#hidden-header-id').val();
-        document.getElementById('header_name').value = $('#hidden-header_name').val();
+        document.getElementById('id').value = $('#hidden-expense-id').val();
+        document.getElementById('amount').value = $('#hidden-amount').val();
         document.getElementById('description').value = $('#hidden-description').val();
 
        
-        if (field === 'modal-header_name') {
+        if (field === 'modal-amount') {
             // Show only the input for technology name
-            $('#header_name').show();
+            $('#amount').show();
        
         } 
         else if (field === 'modal-description') {
@@ -380,7 +407,8 @@ $('#detailModal').on('hidden.bs.modal', function() {
             let row = this.closest('tr');
 
             // Get data from row attributes
-            let headerName = row.getAttribute('data-name');
+            let expenseName = row.getAttribute('data-name');
+            let amount = row.getAttribute('data-amount');
             let description = row.getAttribute('data-description');
             let createdAt = row.getAttribute('data-created');
             let updatedAt = row.getAttribute('data-updated');
@@ -391,14 +419,16 @@ $('#detailModal').on('hidden.bs.modal', function() {
 
 
             // Populate modal fields  Test
-            document.getElementById('modal-header_name').innerText = headerName;
+            document.getElementById('modal-amount').innerText = amount;
+            document.getElementById('modal-expense_name').innerText = expenseName;
             document.getElementById('modal-description').innerText = description;                       
             document.getElementById('modal-created').innerText = createdAt;
             document.getElementById('modal-updatedby').innerText = updatedBy;
             document.getElementById('modal-updated').innerText = updatedAt;
 
-            document.getElementById('hidden-header_name').value = headerName;
-            document.getElementById('hidden-header-id').value = id;
+            document.getElementById('hidden-expense_name').value = expenseName;
+            document.getElementById('hidden-expense-id').value = id;
+            document.getElementById('hidden-amount').value = amount;
             
             document.getElementById('hidden-description').value = description;
             
@@ -423,7 +453,7 @@ $(document).ready(function () {
         const formData = $(this).serialize();
 
         $.ajax({
-            url: "{{ route('header-create') }}",
+            url: "{{ route('expense-create') }}",
             type: 'POST',
             data: formData,
             success: function (response) {
@@ -432,7 +462,7 @@ $(document).ready(function () {
 
                   showAlert(response.message, 'alert-success', 'mdi mdi-check-circle-outline');
           setTimeout(() => {
-            window.location.href = "{{ route('header-list') }}";
+            window.location.href = "{{ route('expense-list') }}";
           }, 3000);
         } else {
           $('#tenantRegistrationModal').modal('hide');
@@ -480,7 +510,7 @@ $(document).ready(function () {
         const formData = $(this).serialize();
 
         $.ajax({
-            url: "{{ route('header-update') }}",
+            url: "{{ route('expense-update') }}",
             type: 'POST',
             data: formData,
             success: function (response) {
@@ -488,15 +518,17 @@ $(document).ready(function () {
                   $('#editModal').modal('hide');
                   showAlert(response.message, 'alert-success', 'mdi mdi-check-circle-outline');
 
-                  document.getElementById('modal-header_name').innerText = response.data.headerName;
-                  
+                  document.getElementById('modal-expense_name').innerText = response.data.expenseName;      
+                  document.getElementById('modal-amount').innerText = response.data.amount;              
                   document.getElementById('modal-description').innerText = response.data.description;
                   document.getElementById('modal-createdby').innerText = response.data.created_by;
                   document.getElementById('modal-created').innerText = response.data.created_at;
                   document.getElementById('modal-updatedby').innerText = response.data.updatedBy;
                   document.getElementById('modal-updated').innerText = response.data.updated_at;
-                  document.getElementById('hidden-header_name').value = response.data.headerName;
+                  document.getElementById('hidden-expense_name').value = response.data.expenseName;
                   document.getElementById('hidden-description').value = response.data.description;
+                  document.getElementById('hidden-amount').value = response.data.amount;
+                  
                   
           setTimeout(() => {
             var modal = new bootstrap.Modal(document.getElementById('detailModal'), {});
