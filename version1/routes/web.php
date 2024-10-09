@@ -125,6 +125,9 @@ Route::post('/delete', [UserManagementController::class, 'dataDeletion'])->name(
 Route::get('/expense-list', [LegerController::class, 'expenseList'])->name('expense-list');
 Route::post('/expense-creation', [LegerController::class, 'expenseCreation'])->name('expense-create');
 Route::post('/expense-updation', [LegerController::class, 'expenseUpdation'])->name('expense-update');
+Route::get('/expense-add', [LegerController::class, 'expenseAdd'])->name('expense-add');
+Route::post('/expense-bulk', [LegerController::class, 'expenseBulkadd'])->name('expense-create-bulk');
+
 });
 // layout
 Route::get('/layouts/without-menu', [WithoutMenu::class, 'index'])->name('layouts-without-menu');
