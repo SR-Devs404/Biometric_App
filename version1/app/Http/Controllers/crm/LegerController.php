@@ -57,4 +57,16 @@ public function expenseCreation(Request $request){
 
 
 }
+public function expenseAdd(Request $request)
+{       
+    $headerList = Headerpage::all();
+    $descriptions = collect();
+    return view('content.leger.expense-add',compact('headerList','descriptions'));
+  }
+  public function expenseBulkadd(Request $request)
+{       
+    $headerList = Headerpage::all();
+    $descriptions = collect();
+    return view('content.leger.expense-add',compact('headerList','descriptions'));
+  }
 }
