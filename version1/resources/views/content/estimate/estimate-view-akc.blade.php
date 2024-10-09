@@ -227,45 +227,56 @@ $isNavbar = false;
      <form id="estimationForm">
          @csrf
          <table class="table table-borderless" id="estimationTable">
-             <thead>
-                 <tr>
-                     <th>#</th>
-                     <th>Category</th>
-                     <th>Description of Work</th>
-                     <th>Area (sq.ft)</th>
-                     <th>Rate (Rs/sq.ft)</th>
-                     <th>Total Amount (Rs)</th>
-                     <th>Remarks</th>
-                 </tr>
-             </thead>
-             <tbody>
-                 @foreach($estimate->estServiceInfo as $service)
-                 <tr style="background-color:#f8f9fa;">
-                     <td>{{ $service->s_no }}</td>
-                     <td>{{ $service->category }}</td>
-                     <td>{{ $service->description }}</td>
-                     <td>{{ $service->area }}</td>
-                     <td>{{ number_format($service->rate) }}</td>
-                     <td>{{ number_format($service->amount) }}</td>
-                     <td>{{ $service->remarks }}</td>
-                 </tr>
-                 @endforeach
-             </tbody>
-             <tfoot>
-                 <tr>
-                     <td colspan="5" class="text-end">Total Estimate:</td>
-                     <td colspan="2">{{ number_format($estimate->total_amount) }}</td>
-                 </tr>
-                 <tr>
-                     <td colspan="5" class="text-end">Discount:</td>
-                     <td colspan="2">{{ number_format($estimate->discount) }}</td>
-                 </tr>
-                 <tr>
-                     <td colspan="5" class="text-end">Grand Total:</td>
-                     <td colspan="2">{{ number_format($estimate->grand_total) }}</td>
-                 </tr>
-             </tfoot>
-         </table>
+    <thead>
+        <tr>
+            <th>#</th>
+            <th>Category</th>
+            <th>Description of Work</th>
+            <th>Area (sq.ft)</th>
+            <th>Rate (Rs/sq.ft)</th>
+            <th>Total Amount (Rs)</th>
+            <th>Remarks</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach($groupedServices as $category => $services)
+            @php
+                $rowCount = count($services); // Total number of services in this category
+            @endphp
+
+            @foreach ($services as $index => $service)
+                <tr style="background-color:#f8f9fa;">
+                    <td>{{ $service->s_no }}</td>
+
+                    <!-- Display category only on the first row -->
+                    @if ($index === 0)
+                        <td rowspan="{{ $rowCount }}">{{ $category }}</td>
+                    @endif
+
+                    <td>{{ $service->description }}</td>
+                    <td>{{ $service->area }}</td>
+                    <td>{{ number_format($service->rate) }}</td>
+                    <td>{{ number_format($service->amount) }}</td>
+                    <td>{{ $service->remarks }}</td>
+                </tr>
+            @endforeach
+        @endforeach
+    </tbody>
+    <tfoot>
+        <tr>
+            <td colspan="5" class="text-end">Total Estimate:</td>
+            <td colspan="2">{{ number_format($estimate->total_amount) }}</td>
+        </tr>
+        <tr>
+            <td colspan="5" class="text-end">Discount:</td>
+            <td colspan="2">{{ number_format($estimate->discount) }}</td>
+        </tr>
+        <tr>
+            <td colspan="5" class="text-end">Grand Total:</td>
+            <td colspan="2">{{ number_format($estimate->grand_total) }}</td>
+        </tr>
+    </tfoot>
+</table>
 
          <!-- Amount in Words -->
          <p class="centered-text" style="font-weight:bold;">Amount in Words: {{$grandTotalInWords}}</p>

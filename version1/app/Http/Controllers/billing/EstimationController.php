@@ -241,6 +241,8 @@ public function estimationViewAkc(Request $request,$id){
 
     $estimate = EstimateAkc::with(['userInfo:id,name','estServiceInfo'])->find($id);
 
+    $groupedServices = $estimate->estServiceInfo->groupBy('category');
+
     $numberTransformer = $numberToWords->getNumberTransformer('en');
 
     $grandTotalInWords = $numberTransformer->toWords($estimate->grand_total);
@@ -249,7 +251,7 @@ public function estimationViewAkc(Request $request,$id){
 
     $descriptions = EstimateServiceAkc::where('type', 1)->distinct()->pluck('description')->toArray();
 
-    return view('content.estimate.estimate-view-akc', compact('categories','descriptions','estimate','grandTotalInWords'));
+    return view('content.estimate.estimate-view-akc', compact('categories','descriptions','estimate','grandTotalInWords','groupedServices'));
 
 }
 
