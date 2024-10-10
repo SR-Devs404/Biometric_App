@@ -29,6 +29,7 @@ use NumberToWords\NumberToWords;
 use Carbon\Carbon;
 use Dompdf\Dompdf;
 use Dompdf\Options;
+use Barryvdh\DomPDF\Facade\Pdf;
 
 
 class EstimationController extends Controller
@@ -259,11 +260,14 @@ public function akcpdf(Request $request, $id, $type)
     if ($type == "estimate") {
         
         // Convert logo to Data URL
-        $logoDataURL = $this->convertImageToDataURL('assets/img/icons/brands/akc_pdf.png');
+        $logoPath = public_path('assets/img/icons/brands/akc_pdf.png');
         
-        if (!$logoDataURL) {
+        if (!file_exists($logoPath)) {
             abort(404, 'Logo not found.');
         }
+        
+        // Convert image to Data URL
+        $logoDataURL = 'data:image/png;base64,' . base64_encode(file_get_contents($logoPath));
 
         // Fetch estimate details
         $estimate = EstimateAkc::with(['userInfo:id,name', 'estServiceInfo'])->find($id);
@@ -279,17 +283,14 @@ public function akcpdf(Request $request, $id, $type)
         $numberToWords = new NumberToWords();
         $numberTransformer = $numberToWords->getNumberTransformer('en');
         
-        // Ensure grand_total is numeric before conversion
         if (is_numeric($estimate->grand_total)) {
           $grandTotalInWords = ucwords($numberTransformer->toWords($estimate->grand_total));
           } else {
               abort(500, 'Invalid grand total.');
           }
 
-        // Create a new PDF instance
-        $pdfOptions = new Options();
-        
-       // Enable HTML5 and PHP parsing
+       // Create a new PDF instance
+       $pdfOptions = new Options();
        $pdfOptions->set('isHtml5ParserEnabled', true);
        $pdfOptions->set('isPhpEnabled', true);
        
@@ -303,6 +304,9 @@ public function akcpdf(Request $request, $id, $type)
            'grandTotalInWords' => $grandTotalInWords,
            'logo' => $logoDataURL,
        ])->render();
+
+       // Debugging line to check rendered HTML (remove after debugging)
+       // dd($htmlContent);
 
        // Load HTML into Dompdf
        $pdf->loadHtml($htmlContent);
@@ -319,29 +323,27 @@ public function akcpdf(Request $request, $id, $type)
        ]);
    }
 }
+public function convertImageToDataURL($imagePath)
+{
+    // Get the full path of the image
+    $fullPath = public_path($imagePath);
 
-        public function convertImageToDataURL($imagePath)
-        {
-            // Get the full path of the image
-            $fullPath = public_path($imagePath);
+    // Check if the file exists
+    if (!file_exists($fullPath)) {
+        return null; // or handle the error as needed
+    }
 
-            // Check if the file exists
-            if (!file_exists($fullPath)) {
-                return null; // or handle the error as needed
-            }
+    // Get the file contents
+    $fileContents = file_get_contents($fullPath);
 
-            // Get the file contents
-            $fileContents = file_get_contents($fullPath);
+    // Get the file type
+    $fileType = pathinfo($fullPath, PATHINFO_EXTENSION);
 
-            // Get the file type
-            $fileType = pathinfo($fullPath, PATHINFO_EXTENSION);
+    // Encode the file contents to Base64
+    $base64 = base64_encode($fileContents);
 
-            // Encode the file contents to Base64
-            $base64 = base64_encode($fileContents);
-
-            // Create the Data URL
-            return 'data:image/' . $fileType . ';base64,' . $base64;
-        }
-
+    // Create the Data URL
+    return 'data:image/' . $fileType . ';base64,' . $base64;
+}
 
 }

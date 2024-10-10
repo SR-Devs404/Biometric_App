@@ -4,8 +4,6 @@ $isNavbar = false;
 
 @extends('layouts/contentNavbarLayout')
 
-@section('title', 'Estimation PDF View')
-
 @section('content')
 <style>
     /* Global Styles */
@@ -85,7 +83,6 @@ $isNavbar = false;
         font-weight: bolder !important; 
         color: #611e19 !important; /* Keep footer label color maroon */
         border: 1.5px solid #611e19 !important;
-        
     }
 
     /* Change only the values in the footer to black */
@@ -119,15 +116,15 @@ $isNavbar = false;
     
     /* Contact Information */
     .contact-info {
-    color: #09264a; /* Set text color to navy blue or change to black if you prefer */
-    font-weight: bold; /* Make the text bold */
-    font-size: 18px; /* Increase the font size */
-}
+        color: #09264a; /* Set text color to navy blue or change to black if you prefer */
+        font-weight: bold; /* Make the text bold */
+        font-size: 18px; /* Increase the font size */
+    }
 
-.contact-info i {
-    color: #611e19; /* Keep the icon color as you wanted */
-    margin-right: 8px; /* Add spacing between icon and text */
-}
+    .contact-info i {
+        color: #611e19; /* Keep the icon color as you wanted */
+        margin-right: 8px; /* Add spacing between icon and text */
+    }
 
     /* Centered Text */
     .centered-text {
@@ -152,19 +149,47 @@ $isNavbar = false;
    }
 
    .image-container {
-    position: relative; /* To position child elements relative to this container */
-}
+       position: relative; /* To position child elements relative to this container */
+   }
 
-.date-display {
-    position: absolute;
-    bottom: 42px; /* Adjust as needed */
-    right: 10px; /* Adjust as needed */
-    background-color: rgba(255, 255, 255, 0.7); /* Optional: background for better readability */
-    padding: 5px; /* Optional: padding for aesthetics */
-    border-radius: 5px; /* Optional: rounded corners */
-    font-weight: bold; /* Optional: bold text */
-    color: #611e19; /* Maroon color for text */
-}
+   .date-display {
+       position: absolute;
+       bottom: 42px; /* Adjust as needed */
+       right: 10px; /* Adjust as needed */
+       background-color: rgba(255, 255, 255, 0.7); /* Optional: background for better readability */
+       padding: 5px; /* Optional: padding for aesthetics */
+       border-radius: 5px; /* Optional: rounded corners */
+       font-weight: bold; /* Optional: bold text */
+       color: #611e19; /* Maroon color for text */
+   }
+
+   @media print {
+        /* Hide all unwanted elements */
+        .header,  /* Replace with your actual header class */
+        .breadcrumb,
+        #print-button, /* Hide the print button if necessary */
+        #other-elements, /* Any other elements you want to hide */
+        .sub-card, /* Hide sub-cards */
+        /* Add any additional classes or selectors here that should be hidden */
+        .another-element { /* Example of another element to hide */
+            display: none !important; /* Hide unwanted elements */
+        }
+
+        /* Make main card fill the entire print page */
+        .main-card {
+            margin: 0; /* Remove margins */
+            padding: 0; /* Remove padding */
+            width: 100%; /* Make it full width */
+            height: 100vh; /* Make it full height */
+            box-shadow: none; /* Remove any shadows */
+        }
+
+        /* Set the body to have no margin or padding for print */
+        body {
+            margin: 0; /* Remove body margin */
+            padding: 0; /* Remove body padding */
+        }
+    }
 </style>
 
 <!-- Breadcrumb Navigation -->
@@ -205,6 +230,9 @@ $isNavbar = false;
                 <a href="{{ route('pdf-akc', ['id' => $estimate->id,'type' => "estimate"]) }}" title="Download" class="btn-neon">
                     <i class="mdi mdi-download"></i> Download
                 </a>
+                <a href="javascript:void(0);" title="Print" class="btn-neon" onclick="window.print();">
+        <i class="mdi mdi-printer"></i> Print
+    </a>
              </div>
          </div>
      </div>
