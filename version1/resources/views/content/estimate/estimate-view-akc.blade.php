@@ -230,9 +230,6 @@ $isNavbar = false;
                 <a href="{{ route('pdf-akc', ['id' => $estimate->id,'type' => "estimate"]) }}" title="Download" class="btn-neon">
                     <i class="mdi mdi-download"></i> Download
                 </a>
-                <a href="javascript:void(0);" title="Print" class="btn-neon" onclick="window.print();">
-        <i class="mdi mdi-printer"></i> Print
-    </a>
              </div>
          </div>
      </div>
