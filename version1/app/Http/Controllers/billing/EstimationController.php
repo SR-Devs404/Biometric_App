@@ -471,7 +471,20 @@ public function akcpdf(Request $request, $id, $type)
                       // Load the HTML content into the PDF generator (like Dompdf or Snappy)
             $pdf = App::make('dompdf.wrapper');
             $pdf->loadHTML($html);
-            return $pdf->stream('estimate_' . $estimate->id . '.pdf'); // Stream the generated PDF to the browser
+            $name = $estimate->userInfo->name;
+
+// Use preg_replace to replace spaces and special characters with underscores
+$cleanedName = preg_replace('/[^a-zA-Z0-9_]/', '_', $name);
+
+// If you want to replace multiple underscores that may result from consecutive special characters
+$cleanedName = preg_replace('/_+/', '_', $cleanedName);
+
+// Optionally, trim any leading or trailing underscores
+$cleanedName = trim($cleanedName, '_');
+
+$date = Carbon::parse($estimate->created_at)->format('d-F-Y');
+
+            return $pdf->stream('Akc-' . $estimate->est_no . '-' . $cleanedName . '-' . $date.  '.pdf'); // Stream the generated PDF to the browser
         }
     } catch (\Exception $e) {
         // Handle exceptions as needed
