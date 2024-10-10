@@ -30,7 +30,7 @@ use Carbon\Carbon;
 use Dompdf\Dompdf;
 use Dompdf\Options;
 use Barryvdh\DomPDF\Facade\Pdf;
-
+use Illuminate\Support\Facades\App;
 
 class EstimationController extends Controller
 {
@@ -437,16 +437,16 @@ public function akcpdf(Request $request, $id, $type)
                     $html .= '</tbody>
                               <tfoot>
     <tr>
-        <td colspan="5" class="text-end" style="text-align:right; padding-right: 10px;">Total Estimate:</td>
-        <td colspan="2" style="color: black; padding-left: 10px;">' . number_format($estimate->total_amount) . '</td>
+        <td colspan="5" class="text-end" style="text-align:right; padding-right: 15px;">Total Estimate:</td>
+        <td colspan="2" style="color: black; padding-left: 30px;">' . number_format($estimate->total_amount) . '</td>
     </tr>
     <tr>
-        <td colspan="5" class="text-end" style="text-align:right; padding-right: 10px; ">Discount:</td>
-        <td colspan="2" style="color: black; padding-left: 10px;">' . number_format($estimate->discount) . '</td>
+        <td colspan="5" class="text-end" style="text-align:right; padding-right: 15px; ">Discount:</td>
+        <td colspan="2" style="color: black; padding-left: 30px;">' . number_format($estimate->discount) . '</td>
     </tr>
     <tr>
-        <td colspan="5" class="text-end" style="text-align:right; padding-right: 10px;">Grand Total:</td>
-        <td colspan="2" style="color: black; padding-left: 10px;">' . number_format($estimate->grand_total) . '</td>
+        <td colspan="5" class="text-end" style="text-align:right; padding-right: 15px;">Grand Total:</td>
+        <td colspan="2" style="color: black; padding-left: 30px;">' . number_format($estimate->grand_total) . '</td>
     </tr>
 </tfoot>
 
@@ -469,7 +469,7 @@ public function akcpdf(Request $request, $id, $type)
                       </html>';
             
                       // Load the HTML content into the PDF generator (like Dompdf or Snappy)
-            $pdf = \App::make('dompdf.wrapper');
+            $pdf = App::make('dompdf.wrapper');
             $pdf->loadHTML($html);
             return $pdf->stream('estimate_' . $estimate->id . '.pdf'); // Stream the generated PDF to the browser
         }
