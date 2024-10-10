@@ -268,6 +268,9 @@ public function akcpdf(Request $request, $id, $type)
 
             // Get the image path
             $logoPath = public_path('assets/img/icons/brands/akc_pdf.png');
+            $phoneIcon = public_path('assets/img/icons/brands/phone.svg');
+            $emailIcon = public_path('assets/img/icons/brands/email.svg');
+            $mapIcon = public_path('assets/img/icons/brands/map-marker.svg');
 
             // Build the HTML content directly in the backend with provided design
             $html = '
@@ -290,23 +293,6 @@ public function akcpdf(Request $request, $id, $type)
                         color: #611e19;
                         text-align: center;
                         margin-bottom: 10px; /* Added margin for spacing */
-                    }
-            
-                    /* Button Styling */
-                    .btn-neon {
-                        background-color: #611e19;
-                        border: none;
-                        color: #ffffff;
-                        padding: 10px 20px;
-                        border-radius: 5px;
-                        font-weight: bold;
-                        text-transform: uppercase;
-                        margin-left: 10px;
-                    }
-            
-                    .btn-neon:hover {
-                        background-color: #ffffff;
-                        color: #611e19;
                     }
             
                     /* Table Styling */
@@ -334,6 +320,7 @@ public function akcpdf(Request $request, $id, $type)
                         font-weight: bolder;
                         color: #611e19;
                         border: 1.5px solid #611e19;
+                        padding: 10px;
                     }
             
                     table, td {
@@ -371,20 +358,14 @@ public function akcpdf(Request $request, $id, $type)
                         font-size: 18px;
                     }
             
-                    .contact-info i {
-                        color: #611e19;
-                        margin-right: 8px;
-                    }
+                    
             
                     .centered-text {
                         text-align: center;
                         color: black;
+                        margin-bottom: 50px;
                     }
-                        .contact-info svg {
-    color: #611e19; /* Icon color */
-    margin-right: 8px; /* Space between icon and text */
-    vertical-align: middle; /* Align icon with text */
-}
+                        
 
             
                     .image-container {
@@ -473,27 +454,18 @@ public function akcpdf(Request $request, $id, $type)
                           <p class="centered-text" style="font-weight:bold;">Amount in Words: ' . $grandTotalInWords . '</p>
                           <div class="divider"></div>
 <div class="footer">
-    <p class="contact-info">
-        <!-- Phone Icon -->
-        <svg xmlns="http://www.w3.org/2000/svg" class="mdi mdi-phone" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M22 16.92c-1.05 0-2.1-.36-3.04-1.04-.93-.67-1.89-1.58-2.62-2.72-.67-1.05-1.01-2.35-.98-3.71.02-.67.01-1.35.02-2.01 0-.46.03-.93.09-1.39C15.62 5.2 14.62 4 13.23 4H11.03c-1.57 0-2.63.8-3.38 1.64-.75.84-1.02 1.87-.94 2.91.16 1.65-.1 3.29-1.08 4.5-1.26 1.62-2.52 2.79-3.47 3.73A21.89 21.89 0 0 0 6 22c7.2 0 12.44-6.73 12.67-14.07.04-.71.02-1.42.03-2.14 0-1.64.36-2.73-1.04-3.04z"></path>
-        </svg> 
-        +91 80568 90077 |
-        <!-- Email Icon -->
-        <svg xmlns="http://www.w3.org/2000/svg" class="mdi mdi-email" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M22 4H2c-1.11 0-2 .89-2 2v12c0 1.11.89 2 2 2h20c1.11 0 2-.89 2-2V6c0-1.11-.89-2-2-2zm0 4l-10 6L2 8V6l10 6 10-6v2z"></path>
-        </svg>
-        akcsalem@gmail.com
-    </p>
-    <p class="contact-info">
-        <!-- Map Marker Icon -->
-        <svg xmlns="http://www.w3.org/2000/svg" class="mdi mdi-map-marker" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M12 2C8.13 2 5 5.13 5 9c0 3.75 5 11 7 13 2-2 7-9.25 7-13 0-3.87-3.13-7-7-7zm0 9c-1.66 0-3-1.34-3-3s1.34-3 3-3 3 1.34 3 3-1.34 3-3 3z"></path>
-        </svg>
-        G-3, Palaniappa Complex, 3rd Main Road, Shivaya Nagar, Reddiyur, Salem - 636004.
-    </p>
-</div>
-                      </body>
+                              <p class="contact-info">
+                                  <img src="' . $phoneIcon . '" alt="Phone Icon" style="width: 24px; height: 24px; vertical-align: bottom; margin-right: 8px;"> 
+                                  +91 80568 90077  | 
+                                  <img src="' . $emailIcon . '" alt="Email Icon" style="width: 26px; height: 24px; vertical-align: bottom; margin-right: 8px;">
+                                  akcsalem@gmail.com
+                              </p>
+                              <p class="contact-info">
+                                  <img src="' . $mapIcon . '" alt="Map Icon" style="width: 24px; height: 24px; vertical-align: middle; margin-right: 8px;">
+                                  G-3, Palaniappa Complex, 3rd Main Road, Shivaya Nagar, Reddiyur, Salem - 636004.
+                              </p>
+                          </div>                      
+                          </body>
                       </html>';
             
                       // Load the HTML content into the PDF generator (like Dompdf or Snappy)
