@@ -266,223 +266,16 @@ public function akcpdf(Request $request, $id, $type)
             $numberTransformer = $numberToWords->getNumberTransformer('en');
             $grandTotalInWords = ucwords($numberTransformer->toWords($estimate->grand_total));
 
-            // Get the image path
-            $logoPath = public_path('assets/img/icons/brands/akc_pdf.png');
-            $phoneIcon = public_path('assets/img/icons/brands/phone.svg');
-            $emailIcon = public_path('assets/img/icons/brands/email.svg');
-            $mapIcon = public_path('assets/img/icons/brands/map-marker.svg');
+            $html = $this->estimateAkcPdf($estimate,$groupedServices,$grandTotalInWords);
 
-            // Build the HTML content directly in the backend with provided design
-            $html = '
-            <!DOCTYPE html>
-            <html>
-            <head>
-                <title>Estimate PDF</title>
-                <style>
-                    /* Global Styles */
-                    body {
-                        position: relative; /* Set position for absolute child */
-                        min-height: 100vh; /* Ensure body takes at least full height */
-                        margin: 0; /* Remove default margin */
-                    }
-            
-                    /* Title and Client Info */
-                    .client-title {
-                        font-weight: bold;
-                        font-size: 1.5rem;
-                        color: #611e19;
-                        text-align: center;
-                        margin-bottom: 10px; /* Added margin for spacing */
-                    }
-            
-                    /* Table Styling */
-                    #estimationTable {
-                        width: 100%;
-                        border-collapse: collapse;
-                        margin-top: 20px;
-                    }
-            
-                    thead th {
-                        background-color: #611e19;
-                        color: white;
-                        padding: 12px;
-                        font-weight: bold;
-                    }
-            
-                    tbody td {
-                        padding: 10px;
-                        border-bottom: 1px solid #ddd;
-                        color: #000;
-                        font-weight: bold;
-                    }
-            
-                    tfoot td {
-                        font-weight: bolder;
-                        color: #611e19;
-                        border: 1.5px solid #611e19;
-                        padding: 10px;
-                    }
-            
-                    table, td {
-                        border: 1.5px solid #611e19;
-                    }
-            
-                    table, th {
-                        border: 1.5px solid black;
-                    }
-            
-                    /* Footer Styles */
-                    
-            
-                    .divider {
-                            position: absolute;
-                            bottom: 80px; /* Positions the divider at the bottom */
-                            left: 0; /* Aligns to the left */
-                            right: 0; /* Stretches to the right */
-                            border-top: 1px solid #611e19;
-                            margin-top: 20px; /* Optional margin */
-                            margin-bottom: 20px; /* Optional margin */
-                        }
-
-                        .footer {
-                        position: absolute;
-                        text-align: center;
-                        font-size: 0.9rem;
-                        color: #777;
-                        bottom: 0px;
-                    }
-            
-                    .contact-info {
-                        color: #09264a;
-                        font-weight: bold;
-                        font-size: 18px;
-                    }
-            
-                    
-            
-                    .centered-text {
-                        text-align: center;
-                        color: black;
-                        margin-bottom: 50px;
-                    }
-                        
-
-            
-                    .image-container {
-                        position: relative;
-                        top: 10px;
-                        display: inline-block;
-                        text-align: center; /* Center the logo */
-                        margin-bottom: 20px; /* Added margin for spacing */
-                    }
-            .date-display {
-                position: absolute;
-                top: 95px; /* Adjust as needed */
-                right: 10px; /* Adjust as needed */
-                background-color: rgba(255, 255, 255, 0.7); /* Optional: background for better readability */
-                padding: 5px; /* Optional: padding for aesthetics */
-                border-radius: 5px; /* Optional: rounded corners */
-                font-weight: bold; /* Optional: bold text */
-                color: #611e19; /* Maroon color for text */
-            }
-                    .logo {
-                        max-width: 700px; /* Adjusted width of the logo */
-                        height: auto; /* Maintain aspect ratio */
-                    }
-                </style>
-            </head>
-            <body>
-                <div class="image-container">
-                    <img src="' . $logoPath . '" alt="logo" class="logo">
-                    <div class="date-display">
-                        Date: ' . \Carbon\Carbon::parse($estimate->created_at)->format('d F Y') . '
-                    </div>
-                </div>
-                <div class="row mb-1 text-center accent-bg">
-                    <p class="centered-text"><strong>Proposed Residence for Mr/Mrs. ' . $estimate->userInfo->name . ' - Civil Work Quotation-reg</strong></p>
-                </div>
-                <table class="table table-borderless" id="estimationTable">
-                    <thead>
-                        <tr>
-                            <th>#</th>
-                            <th>Category</th>
-                            <th>Description of Work</th>
-                            <th>Area (sq.ft)</th>
-                            <th>Rate (Rs/sq.ft)</th>
-                            <th>Total Amount (Rs)</th>
-                            <th>Remarks</th>
-                        </tr>
-                    </thead>
-                    <tbody>';
-            
-                    $rowCount = 0; // Initialize row count
-                    foreach ($groupedServices as $category => $services) {
-                        $rowCount = count($services); // Total number of services in this category
-                        foreach ($services as $index => $service) {
-                            $html .= '<tr style="background-color:#f8f9fa;">
-                                        <td>' . $service->s_no . '</td>';
-                            // Display category only on the first row
-                            if ($index === 0) {
-                                $html .= '<td rowspan="' . $rowCount . '">' . $category . '</td>';
-                            }
-                            $html .= '<td>' . $service->description . '</td>
-                                      <td>' . $service->area . '</td>
-                                      <td>' . number_format($service->rate) . '</td>
-                                      <td>' . number_format($service->amount) . '</td>
-                                      <td>' . $service->remarks . '</td>
-                                      </tr>';
-                        }
-                    }
-            
-                    $html .= '</tbody>
-                              <tfoot>
-    <tr>
-        <td colspan="5" class="text-end" style="text-align:right; padding-right: 15px;">Total Estimate:</td>
-        <td colspan="2" style="color: black; padding-left: 30px;">' . number_format($estimate->total_amount) . '</td>
-    </tr>
-    <tr>
-        <td colspan="5" class="text-end" style="text-align:right; padding-right: 15px; ">Discount:</td>
-        <td colspan="2" style="color: black; padding-left: 30px;">' . number_format($estimate->discount) . '</td>
-    </tr>
-    <tr>
-        <td colspan="5" class="text-end" style="text-align:right; padding-right: 15px;">Grand Total:</td>
-        <td colspan="2" style="color: black; padding-left: 30px;">' . number_format($estimate->grand_total) . '</td>
-    </tr>
-</tfoot>
-
-                          </table>
-                          <p class="centered-text" style="font-weight:bold;">Amount in Words: ' . $grandTotalInWords . '</p>
-                          <div class="divider"></div>
-<div class="footer">
-                              <p class="contact-info">
-                                  <img src="' . $phoneIcon . '" alt="Phone Icon" style="width: 24px; height: 24px; vertical-align: bottom; margin-right: 8px;"> 
-                                  +91 80568 90077  | 
-                                  <img src="' . $emailIcon . '" alt="Email Icon" style="width: 26px; height: 24px; vertical-align: bottom; margin-right: 8px;">
-                                  akcsalem@gmail.com
-                              </p>
-                              <p class="contact-info">
-                                  <img src="' . $mapIcon . '" alt="Map Icon" style="width: 24px; height: 24px; vertical-align: middle; margin-right: 8px;">
-                                  G-3, Palaniappa Complex, 3rd Main Road, Shivaya Nagar, Reddiyur, Salem - 636004.
-                              </p>
-                          </div>                      
-                          </body>
-                      </html>';
-            
-                      // Load the HTML content into the PDF generator (like Dompdf or Snappy)
             $pdf = App::make('dompdf.wrapper');
             $pdf->loadHTML($html);
-            $name = $estimate->userInfo->name;
+        
+            $cleanedName = $this->cleaneName($estimate->userInfo->name);
 
-// Use preg_replace to replace spaces and special characters with underscores
-$cleanedName = preg_replace('/[^a-zA-Z0-9_]/', '_', $name);
+            $dateType = "d-F-Y";
 
-// If you want to replace multiple underscores that may result from consecutive special characters
-$cleanedName = preg_replace('/_+/', '_', $cleanedName);
-
-// Optionally, trim any leading or trailing underscores
-$cleanedName = trim($cleanedName, '_');
-
-$date = Carbon::parse($estimate->created_at)->format('d-F-Y');
+            $date = $this->dateFormat($estimate->created_at,$dateType);
 
             return $pdf->stream('Akc-' . $estimate->est_no . '-' . $cleanedName . '-' . $date.  '.pdf'); // Stream the generated PDF to the browser
         }
@@ -492,5 +285,271 @@ $date = Carbon::parse($estimate->created_at)->format('d-F-Y');
     }
 }
 
+    private function dateFormat($date,$dateType){
+
+        if ($dateType == "d-F-Y") {
+            $dateFormat = Carbon::parse($date)->format('d-F-Y');
+        } elseif ($dateType == "d F Y") {
+            $dateFormat = Carbon::parse($date)->format('d F Y');
+        } elseif ($dateType == "Y-m-d") {
+            $dateFormat = Carbon::parse($date)->format('Y-m-d');
+        } elseif ($dateType == "Y/m/d") {
+            $dateFormat = Carbon::parse($date)->format('Y/m/d');
+        } elseif ($dateType == "d/m/Y") {
+            $dateFormat = Carbon::parse($date)->format('d/m/Y');
+        } elseif ($dateType == "d-m-Y") {
+            $dateFormat = Carbon::parse($date)->format('d-m-Y');
+        } elseif ($dateType == "Y M d") {
+            $dateFormat = Carbon::parse($date)->format('Y M d');
+        } elseif ($dateType == "Y F d") {
+            $dateFormat = Carbon::parse($date)->format('Y F d');
+        } elseif ($dateType == "d M Y") {
+            $dateFormat = Carbon::parse($date)->format('d M Y');
+        } elseif ($dateType == "d.m.Y") {
+            $dateFormat = Carbon::parse($date)->format('d.m.Y');
+        } elseif ($dateType == "Y.m.d") {
+            $dateFormat = Carbon::parse($date)->format('Y.m.d');
+        } elseif ($dateType == "m/d/Y") {
+            $dateFormat = Carbon::parse($date)->format('m/d/Y');
+        } elseif ($dateType == "m-d-Y") {
+            $dateFormat = Carbon::parse($date)->format('m-d-Y');
+        } elseif ($dateType == "m F Y") {
+            $dateFormat = Carbon::parse($date)->format('m F Y');
+        } elseif ($dateType == "m M Y") {
+            $dateFormat = Carbon::parse($date)->format('m M Y');
+        } elseif ($dateType == "d/m/y") {
+            $dateFormat = Carbon::parse($date)->format('d/m/y');
+        } elseif ($dateType == "d-m-y") {
+            $dateFormat = Carbon::parse($date)->format('d-m-y');
+        } elseif ($dateType == "d.m.y") {
+            $dateFormat = Carbon::parse($date)->format('d.m.y');
+        } elseif ($dateType == "y/m/d") {
+            $dateFormat = Carbon::parse($date)->format('y/m/d');
+        } elseif ($dateType == "y-m-d") {
+            $dateFormat = Carbon::parse($date)->format('y-m-d');
+        } else {
+            // Default format if none of the cases match
+            $dateFormat = Carbon::parse($date)->format('Y-m-d');
+        }
+
+        return $dateFormat;
+    }
+    private function cleaneName($name){
+
+        $cleanedName = preg_replace('/[^a-zA-Z0-9_]/', '_', $name);
+
+        $cleanedName = preg_replace('/_+/', '_', $cleanedName);
+
+        $cleanedName = trim($cleanedName, '_');
+
+        return $cleanedName;
+
+    }
+
+    private function estimateAkcPdf($estimate,$groupedServices,$grandTotalInWords){
+
+        $logoPath = public_path('assets/img/icons/brands/akc_pdf.png');
+        $phoneIcon = public_path('assets/img/icons/brands/phone.svg');
+        $emailIcon = public_path('assets/img/icons/brands/email.svg');
+        $mapIcon = public_path('assets/img/icons/brands/map-marker.svg');
+
+        // Build the HTML content directly in the backend with provided design
+        $html = '
+        <!DOCTYPE html>
+        <html>
+        <head>
+            <title>Estimate PDF</title>
+            <style>
+                /* Global Styles */
+                body {
+                    position: relative; /* Set position for absolute child */
+                    min-height: 100vh; /* Ensure body takes at least full height */
+                    margin: 0; /* Remove default margin */
+                }
+        
+                /* Title and Client Info */
+                .client-title {
+                    font-weight: bold;
+                    font-size: 1.5rem;
+                    color: #611e19;
+                    text-align: center;
+                    margin-bottom: 10px; /* Added margin for spacing */
+                }
+        
+                /* Table Styling */
+                #estimationTable {
+                    width: 100%;
+                    border-collapse: collapse;
+                    margin-top: 20px;
+                }
+        
+                thead th {
+                    background-color: #611e19;
+                    color: white;
+                    padding: 12px;
+                    font-weight: bold;
+                }
+        
+                tbody td {
+                    padding: 10px;
+                    border-bottom: 1px solid #ddd;
+                    color: #000;
+                    font-weight: bold;
+                }
+        
+                tfoot td {
+                    font-weight: bolder;
+                    color: #611e19;
+                    border: 1.5px solid #611e19;
+                    padding: 10px;
+                }
+        
+                table, td {
+                    border: 1.5px solid #611e19;
+                }
+        
+                table, th {
+                    border: 1.5px solid black;
+                }
+        
+                /* Footer Styles */
+                
+        
+                .divider {
+                        position: absolute;
+                        bottom: 80px; /* Positions the divider at the bottom */
+                        left: 0; /* Aligns to the left */
+                        right: 0; /* Stretches to the right */
+                        border-top: 1px solid #611e19;
+                        margin-top: 20px; /* Optional margin */
+                        margin-bottom: 20px; /* Optional margin */
+                    }
+
+                    .footer {
+                    position: absolute;
+                    text-align: center;
+                    font-size: 0.9rem;
+                    color: #777;
+                    bottom: 0px;
+                }
+        
+                .contact-info {
+                    color: #09264a;
+                    font-weight: bold;
+                    font-size: 18px;
+                }
+        
+                
+        
+                .centered-text {
+                    text-align: center;
+                    color: black;
+                    margin-bottom: 50px;
+                }
+                    
+
+        
+                .image-container {
+                    position: relative;
+                    top: 10px;
+                    display: inline-block;
+                    text-align: center; /* Center the logo */
+                    margin-bottom: 20px; /* Added margin for spacing */
+                }
+        .date-display {
+            position: absolute;
+            top: 95px; /* Adjust as needed */
+            right: 10px; /* Adjust as needed */
+            background-color: rgba(255, 255, 255, 0.7); /* Optional: background for better readability */
+            padding: 5px; /* Optional: padding for aesthetics */
+            border-radius: 5px; /* Optional: rounded corners */
+            font-weight: bold; /* Optional: bold text */
+            color: #611e19; /* Maroon color for text */
+        }
+                .logo {
+                    max-width: 700px; /* Adjusted width of the logo */
+                    height: auto; /* Maintain aspect ratio */
+                }
+            </style>
+        </head>
+        <body>
+            <div class="image-container">
+                <img src="' . $logoPath . '" alt="logo" class="logo">
+                <div class="date-display">
+                    Date: ' . \Carbon\Carbon::parse($estimate->created_at)->format('d F Y') . '
+                </div>
+            </div>
+            <div class="row mb-1 text-center accent-bg">
+                <p class="centered-text"><strong>Proposed Residence for Mr/Mrs. ' . $estimate->userInfo->name . ' - Civil Work Quotation-reg</strong></p>
+            </div>
+            <table class="table table-borderless" id="estimationTable">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Category</th>
+                        <th>Description of Work</th>
+                        <th>Area (sq.ft)</th>
+                        <th>Rate (Rs/sq.ft)</th>
+                        <th>Total Amount (Rs)</th>
+                        <th>Remarks</th>
+                    </tr>
+                </thead>
+                <tbody>';
+        
+                $rowCount = 0; // Initialize row count
+                foreach ($groupedServices as $category => $services) {
+                    $rowCount = count($services); // Total number of services in this category
+                    foreach ($services as $index => $service) {
+                        $html .= '<tr style="background-color:#f8f9fa;">
+                                    <td>' . $service->s_no . '</td>';
+                        // Display category only on the first row
+                        if ($index === 0) {
+                            $html .= '<td rowspan="' . $rowCount . '">' . $category . '</td>';
+                        }
+                        $html .= '<td>' . $service->description . '</td>
+                                <td>' . $service->area . '</td>
+                                <td>' . number_format($service->rate) . '</td>
+                                <td>' . number_format($service->amount) . '</td>
+                                <td>' . $service->remarks . '</td>
+                                </tr>';
+                    }
+                }
+        
+                $html .= '</tbody>
+                        <tfoot>
+    <tr>
+    <td colspan="5" class="text-end" style="text-align:right; padding-right: 15px;">Total Estimate:</td>
+    <td colspan="2" style="color: black; padding-left: 30px;">' . number_format($estimate->total_amount) . '</td>
+    </tr>
+    <tr>
+    <td colspan="5" class="text-end" style="text-align:right; padding-right: 15px; ">Discount:</td>
+    <td colspan="2" style="color: black; padding-left: 30px;">' . number_format($estimate->discount) . '</td>
+    </tr>
+    <tr>
+    <td colspan="5" class="text-end" style="text-align:right; padding-right: 15px;">Grand Total:</td>
+    <td colspan="2" style="color: black; padding-left: 30px;">' . number_format($estimate->grand_total) . '</td>
+    </tr>
+    </tfoot>
+
+                    </table>
+                    <p class="centered-text" style="font-weight:bold;">Amount in Words: ' . $grandTotalInWords . '</p>
+                    <div class="divider"></div>
+    <div class="footer">
+                        <p class="contact-info">
+                            <img src="' . $phoneIcon . '" alt="Phone Icon" style="width: 24px; height: 24px; vertical-align: bottom; margin-right: 8px;"> 
+                            +91 80568 90077  | 
+                            <img src="' . $emailIcon . '" alt="Email Icon" style="width: 26px; height: 24px; vertical-align: bottom; margin-right: 8px;">
+                            akcsalem@gmail.com
+                        </p>
+                        <p class="contact-info">
+                            <img src="' . $mapIcon . '" alt="Map Icon" style="width: 24px; height: 24px; vertical-align: middle; margin-right: 8px;">
+                            G-3, Palaniappa Complex, 3rd Main Road, Shivaya Nagar, Reddiyur, Salem - 636004.
+                        </p>
+                    </div>                      
+                    </body>
+                </html>';
+
+                return $html;
+    }
 
 }
