@@ -120,7 +120,7 @@ Route::post('/estimate-updation', [EstimationController::class, 'estimationUpdat
 Route::get('/view-estimate/{id}', [EstimationController::class, 'estimationViewAkc'])->name('estimate-view-akc');
 
 //pdf
-Route::get('/pdf-akc', [EstimationController::class, 'akcpdf'])->name('pdf-akc');
+Route::get('/pdf-akc/{id}/{type}', [EstimationController::class, 'akcpdf'])->name('pdf-akc');
 
 //deletion
 Route::post('/delete', [UserManagementController::class, 'dataDeletion'])->name('data-delete');
