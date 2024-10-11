@@ -680,7 +680,7 @@ $(document).ready(function () {
                         if (response.success) {
                             showAlert(response.message, 'alert-success', 'mdi mdi-check-circle-outline');
                             setTimeout(() => {
-                                window.location.href = "{{ route('estimate-list-akc') }}";
+                                window.location.href = "{{ route('estimate-view-akc', ['id' => $estimate->id]) }}";
                             }, 3000);
                         } else {
                             showAlert(response.message, 'alert-danger', 'mdi mdi-alert-outline');
