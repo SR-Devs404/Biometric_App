@@ -231,6 +231,7 @@
     @csrf
     <input type="hidden" class="form-control" id="id" name="id" value="{{$client->id}}"/>
     <input type="hidden" class="form-control" id="est_no" name="est_no" value="{{$estNo}}"/>
+    <input type="hidden" class="form-control" id="tempType" name="tempType" value="1"/>
 
     <table class="table table-borderless floating-table" id="estimationTable">
     <thead style="background-color: #1a1a1a; color: #800000; font-weight: 600; text-transform: uppercase;">
@@ -681,7 +682,7 @@ $(document).ready(function () {
                 }
 
                 // Serialize the form data and append the temp and templateName
-                const formData = $(this).serialize() + '&temp=' + temp + '&tempName=' + templateName;
+                const formData = $(this).serialize() + '&temp=' + temp + '&tempName=' + templateName ;
 
                 // Make the AJAX request
                 $.ajax({
