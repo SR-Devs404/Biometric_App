@@ -681,7 +681,7 @@ $(document).ready(function () {
                 }
 
                 // Serialize the form data and append the temp and templateName
-                const formData = $(this).serialize() + '&temp=' + temp + '&templateName=' + templateName;
+                const formData = $(this).serialize() + '&temp=' + temp + '&tempName=' + templateName;
 
                 // Make the AJAX request
                 $.ajax({
