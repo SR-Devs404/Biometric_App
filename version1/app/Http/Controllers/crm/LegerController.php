@@ -65,8 +65,36 @@ public function expenseAdd(Request $request)
   }
   public function expenseBulkadd(Request $request)
 {       
-    $headerList = Headerpage::all();
-    $descriptions = collect();
-    return view('content.leger.expense-add',compact('headerList','descriptions'));
+    $user = Auth::user();
+
+    try {
+        // Start the transaction
+        DB::beginTransaction();
+
+//dd($request);
+
+       foreach ($request->headerid as $key => $header) {
+      
+            Expense::create([
+                'headerid' => $request->headerid[$key],
+                'description' => $request->remarks[$key] ?? null,  // Provide default value if empty
+                'amount' => $request->totals[$key],
+                'created_by' => $user->id,
+                'in_date' => $request->in_date[$key],
+            ]);
+        
+    }
+    DB::commit();
+    
+            return response()->json(['success' => true, 'message' => 'Expense created successfully!'], 200);
+    
+        } catch (\Exception $e) {
+            // Rollback the transaction on error uiuoirewruwoerwe
+            if (DB::transactionLevel() > 0) {
+                DB::rollBack();
+            }
+    
+            return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 400);
+        }
   }
 }
