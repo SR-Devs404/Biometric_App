@@ -476,7 +476,7 @@ public function akcpdf(Request $request, $id, $type)
             <div class="image-container">
                 <img src="' . $logoPath . '" alt="logo" class="logo">
                 <div class="date-display">
-                    Date: ' . \Carbon\Carbon::parse($estimate->created_at)->format('d F Y') . '
+                    Date: ' . Carbon::parse($estimate->created_at)->format('d F Y') . '
                 </div>
             </div>
             <div class="row mb-1 text-center accent-bg">
