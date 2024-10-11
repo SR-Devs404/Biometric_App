@@ -244,12 +244,13 @@
          
             <td><input class="form-control in-date" type="date"  name="in_date[]" /></td>
             <td>
-                <input type="text" list="categorySuggestions" class="form-control category-input" name="categories[]" placeholder="Category" required />
-                <datalist id="categorySuggestions">
-                    @foreach($headerList as $headerlt)
-                        <option value="{{ $headerlt->id }}">{{ $headerlt->name }}</option>
-                    @endforeach
-                </datalist>
+                <select  name="headerid[]" class="form-select text-capitalize headerid-input" required>
+                <option value="" disabled selected>Select  Header</option> <!-- Placeholder option -->
+                @foreach($headerList as $headerlt)
+                    <option value="{{ $headerlt->id }}">{{ $headerlt->name }}</option>
+                @endforeach
+            </select>
+                
             </td>
             <td><input type="text" class="form-control total-amount" name="totals[]" placeholder="Total" ></td>
             <td><input type="text" class="form-control remarks-input" name="remarks[]" placeholder="Remarks"></td>
@@ -317,7 +318,7 @@ document.addEventListener('DOMContentLoaded', function() {
             // Reset values for the new row
             newRow.querySelector('.serial-number').value = ''; 
             newRow.querySelector('.in-date').value = ''; 
-            newRow.querySelector('.category-input').value = '';
+            newRow.querySelector('.headerid-input').value = '';
            
             newRow.querySelector('.total-amount').value = '';
             newRow.querySelector('.remarks-input').value = '';
@@ -338,7 +339,12 @@ document.addEventListener('DOMContentLoaded', function() {
        
     });
 
- 
+    document.querySelector('#estimationTable tbody').addEventListener('input', function(e) {
+        
+           
+            updateGrandTotal(); // Recalculate grand total every time a row is updated
+        
+    });
     
 
     // Function to update grand total
@@ -376,7 +382,7 @@ $(document).ready(function () {
             reverseButtons: true,
         }).then((result) => {
             if (result.isConfirmed) {
-                
+                const formData = $(this).serialize() ;
                 // Make the AJAX request
                 $.ajax({
                     url: "{{ route('expense-create-bulk') }}",
