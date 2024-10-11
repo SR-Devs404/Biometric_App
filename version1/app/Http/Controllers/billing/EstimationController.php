@@ -62,6 +62,7 @@ class EstimationController extends Controller
 
 public function estimationCreationAkc(Request $request){
 
+    dd($request);
 
     $request->validate([
         'id' => 'required|integer',

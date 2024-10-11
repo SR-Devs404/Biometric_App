@@ -641,6 +641,7 @@ function attachModalSuggestionHandler() {
 
 <script>
 $(document).ready(function () {
+    // Listen for form submission
     $('#estimationForm').on('submit', function (e) {
         e.preventDefault();
 
@@ -652,19 +653,35 @@ $(document).ready(function () {
                     <input type="checkbox" id="saveTemplate" />
                     <label for="saveTemplate"> Note: Do you want to save it as a template?</label>
                 </div>
+                <div id="templateNameContainer" style="display:none; margin-top: 10px;">
+                    <label for="templateName">Template Name:</label>
+                    <input type="text" id="templateName" class="swal2-input" placeholder="Enter template name" />
+                </div>
             `,
             icon: 'warning',
             showCancelButton: true,
             cancelButtonText: 'No, cancel!',
             confirmButtonText: 'Yes, submit it!',
             reverseButtons: true,
+            preConfirm: () => {
+                // If checkbox is checked but no template name provided, show validation error
+                if ($('#saveTemplate').is(':checked') && !$('#templateName').val()) {
+                    Swal.showValidationMessage('Please enter the template name.');
+                }
+            }
         }).then((result) => {
             if (result.isConfirmed) {
-                // Get checkbox value
+                // Get checkbox value (1 if checked, 0 if not)
                 const temp = $('#saveTemplate').is(':checked') ? 1 : 0;
+                let templateName = '';
 
-                // Serialize the form data and append the temp variable
-                const formData = $(this).serialize() + '&temp=' + temp;
+                // If template is to be saved, get the name from the input field
+                if (temp) {
+                    templateName = $('#templateName').val();
+                }
+
+                // Serialize the form data and append the temp and templateName
+                const formData = $(this).serialize() + '&temp=' + temp + '&templateName=' + templateName;
 
                 // Make the AJAX request
                 $.ajax({
@@ -695,8 +712,19 @@ $(document).ready(function () {
                 });
             }
         });
+
+        // Show/hide the template name input based on checkbox status
+        $(document).on('change', '#saveTemplate', function () {
+            if ($(this).is(':checked')) {
+                $('#templateNameContainer').show();
+            } else {
+                $('#templateNameContainer').hide();
+                $('#templateName').val(''); // Clear template name input if checkbox is unchecked
+            }
+        });
     });
 
+    // Function to display alerts
     function showAlert(message, alertType, iconClass) {
         $('#alertMessage').text(message);
         $('#alertContainer').removeClass('alert-success alert-danger').addClass(alertType);
@@ -713,5 +741,6 @@ $(document).ready(function () {
         }, 3000);
     }
 });
+
 </script>
 @endsection
