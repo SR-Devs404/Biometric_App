@@ -19,6 +19,7 @@ use App\Models\EstimateServiceAkc;
 use App\Models\InvoiceAkc;
 use App\Models\InvoiceServiceAkc;
 use App\Models\Productcategory;
+use App\Models\Template;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
@@ -62,8 +63,6 @@ class EstimationController extends Controller
 
 public function estimationCreationAkc(Request $request){
 
-    dd($request);
-
     $request->validate([
         'id' => 'required|integer',
         'categories.*' => 'required|string',
@@ -81,6 +80,19 @@ public function estimationCreationAkc(Request $request){
         // Start the transaction
         DB::beginTransaction();
 
+
+        if($request->temp == 1){
+            $template = Template::create([
+                'name' => $request->tempName,
+                'type' => $request->tempType,
+                'created_by' => $user->id
+            ]);
+
+            $tempID = $template->id;
+        }
+        else{
+            $tempID = 0;
+        }
         $estimate = EstimateAkc::create([
             'user_id' => $request->id,
             'project_id' => 1,
@@ -109,7 +121,8 @@ public function estimationCreationAkc(Request $request){
             'total_amount' => $request->total_amount,
             'grand_total' => $request->grand_total,
             'discount' => $request->discount,
-            'created_by' => $user->id
+            'created_by' => $user->id,
+            'temp_id' => $tempID
         ]);
     }
 
