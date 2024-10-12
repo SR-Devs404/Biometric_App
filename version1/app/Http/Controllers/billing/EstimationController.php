@@ -43,14 +43,13 @@ class EstimationController extends Controller
 
         $templates = Template::all();
 
-        return view('content.estimate.estimate-list-akc',compact('estimateList','clientList','templates'));
+        return view('content.estimate.akc.estimate.estimate-list-akc',compact('estimateList','clientList','templates'));
 
     }
 
     public function estimationAkc(Request $request, $client,$temp,$type)
 {
         $client = User::find($request->client);
-
 
         $latestEstimate = EstimateAkc::withTrashed()->latest('id')->first();
     
@@ -65,7 +64,7 @@ class EstimationController extends Controller
             $categories = EstimateServiceAkc::select('category')->where('type', $type)->get();
             $descriptions = EstimateServiceAkc::where('type', $type)->distinct()->pluck('description')->toArray();
 
-            return view('content.estimate.estimate-add-akclight', compact('client', 'categories','descriptions','estNo'));
+            return view('content.estimate.akc.estimate.estimate-add-akclight', compact('client', 'categories','descriptions','estNo'));
         }
         elseif($type == 2){
 
@@ -79,7 +78,7 @@ class EstimationController extends Controller
         
         $estimateService = EstimateServiceAkc::where('temp_id', $temp)->get();
     
-        return view('content.estimate.estimate-temp-akc', compact('client','categories','descriptions','estNo','estimateService'));
+        return view('content.estimate.akc.estimate.estimate-temp-akc', compact('client','categories','descriptions','estNo','estimateService'));
     
     }
     
@@ -174,7 +173,7 @@ public function estimationEditAkc(Request $request,$id){
 
     $descriptions = EstimateServiceAkc::where('type', 1)->distinct()->pluck('description')->toArray();
 
-    return view('content.estimate.estimate-edit-akc', compact('categories','descriptions','estimate'));
+    return view('content.estimate.akc.estimate.estimate-edit-akc', compact('categories','descriptions','estimate'));
 
 }
 public function estimationUpdateAKC(Request $request) {
@@ -289,7 +288,7 @@ public function estimationViewAkc(Request $request,$id){
 
     $grandTotalInWords = ucwords($grandTotalInWords);
 
-    return view('content.estimate.estimate-view-akc', compact('estimate','grandTotalInWords','groupedServices'));
+    return view('content.estimate.akc.estimate.estimate-view-akc', compact('estimate','grandTotalInWords','groupedServices'));
 
 }
 
