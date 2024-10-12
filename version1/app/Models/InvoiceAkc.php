@@ -27,4 +27,34 @@ class InvoiceAkc extends Model
         'advance_amount',
         'type'
     ];
+
+    public function statusInfo()
+{
+    return $this->belongsTo(Status::class, 'status', 'id');
+}
+
+public function createdByInfo()
+{
+        return $this->belongsTo(User::class, 'created_by', 'id');
+}
+
+public function updatedByInfo()
+{
+        return $this->belongsTo(User::class, 'updated_by', 'id');
+}
+
+public function clientInfo(){
+    return $this->belongsTo(User::class, 'user_id', 'id');
+
+}
+
+public function invServiceInfo()
+{
+        return $this->hasMany(InvoiceServiceAkc::class, 'inv_id', 'id');
+}
+
+public function userInfo()
+{
+        return $this->belongsTo(User::class, 'user_id', 'id');
+}
 }

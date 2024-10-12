@@ -29,4 +29,9 @@ class InvoiceServiceAkc extends Model
         'temp_id',
         'unit'
     ];
+
+    public function invoiceInfo()
+    {
+        return $this->belongsTo(EstimateAkc::class, 'inv_id', 'id');
+    }
 }
