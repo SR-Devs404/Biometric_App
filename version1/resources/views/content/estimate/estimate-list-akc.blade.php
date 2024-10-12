@@ -488,6 +488,15 @@ $isNavbar = false;
                 @endforeach
               </select>
             </div>
+            <div class="mb-4">
+              <label for="role" class="form-label">Select Template</label>
+              <select id="temp" name="temp" class="form-select text-capitalize w-100">
+                <option value="0">Select Template</option>
+                @foreach($templates as $temp)
+                  <option value="{{ $temp->id }}">{{ $temp->name }}</option>
+                @endforeach
+              </select>
+            </div>
           </div>
         </form>
       </div>
@@ -524,17 +533,40 @@ document.getElementById('submit-link').addEventListener('click', function(e) {
 
     // Get the selected client ID
     var clientSelect = document.getElementById('client');
+    var tempSelect = document.getElementById('temp');
+
     var clientId = clientSelect.value;
+
+    var tempId = tempSelect.value;
 
     // Check if a client is selected
     if (!clientId) {
-        alert('Please select a client');
+      const message = 'Please Select a Client';
+        showAlert(message, 'alert-danger', 'mdi mdi-alert-outline');
+        setTimeout(() => {
+        }, 3000);
         return;
     }
 
     // Construct the URL with the client ID as a parameter and redirect
-    var url = "{{ url('estimate') }}/" + clientId;
+    var url = "{{ url('estimate') }}/" + clientId + "/" + tempId;
     window.location.href = url;
+
+    function showAlert(message, alertType, iconClass) {
+    $('#alertMessage').text(message);
+    $('#alertContainer').removeClass('alert-success alert-danger').addClass(alertType);
+    $('#alertContainer').show();
+    $('#alertContainer .icon-left i').attr('class', iconClass);
+
+    $('.progress-bar').css('width', '100%');
+    setTimeout(() => {
+      $('.progress-bar').css('width', '0%');
+    }, 50);
+
+    setTimeout(() => {
+      $('#alertContainer').fadeOut();
+    }, 3000);
+  }
 });
 </script>
 <script> 

@@ -41,24 +41,38 @@ class EstimationController extends Controller
 
         $clientList = User::select(['id', 'user_id', 'name'])->where('type', 1)->get();
 
-        return view('content.estimate.estimate-list-akc',compact('estimateList','clientList'));
+        $templates = Template::where('type',1)->get();
+
+        return view('content.estimate.estimate-list-akc',compact('estimateList','clientList','templates'));
 
     }
 
-    public function estimationAkc(Request $request, $client)
+    public function estimationAkc(Request $request, $client,$temp)
 {
     $client = User::find($request->client);
-    
+
     $categories = Productcategory::all(); // Fetching categories
 
-    $descriptions = EstimateServiceAkc::where('type', 1)->distinct()->pluck('description')->toArray();
-    $latestEstimate = EstimateAkc::withTrashed()->latest('id')->first();
-
-    $estCount = $latestEstimate ? $latestEstimate->id : 0; // If no records, default to 0
+        $descriptions = EstimateServiceAkc::where('type', 1)->distinct()->pluck('description')->toArray();
+        $latestEstimate = EstimateAkc::withTrashed()->latest('id')->first();
     
-    $estNo = "Est-" . ($estCount + 1);
-
-    return view('content.estimate.estimate-add-akclight', compact('client', 'categories','descriptions','estNo'));
+        $estCount = $latestEstimate ? $latestEstimate->id : 0; // If no records, default to 0
+        
+        $estNo = "Est-" . ($estCount + 1);
+    
+    if($temp == 0){
+        
+        return view('content.estimate.estimate-add-akclight', compact('client', 'categories','descriptions','estNo'));
+    
+    }
+    else{
+        
+        $estimateService = EstimateServiceAkc::where('temp_id', $temp)->get();
+    
+        return view('content.estimate.estimate-edit-akc', compact('client','categories','descriptions','estNo','estimateService'));
+    
+    }
+    
 }
 
 public function estimationCreationAkc(Request $request){
