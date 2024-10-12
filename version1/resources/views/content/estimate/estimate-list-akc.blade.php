@@ -489,6 +489,15 @@ $isNavbar = false;
               </select>
             </div>
             <div class="mb-4">
+              <label for="role" class="form-label">Select Bill Type</label>
+              <select id="client" name="client" class="form-select text-capitalize w-100">
+                <option value="" disabled selected>Select Bill Type</option>
+                  <option value="1">Estimate</option>
+                  <option value="2">Material Estimate</option>
+                  <option value="3">Pre Bill</option>
+              </select>
+            </div>
+            <div class="mb-4">
               <label for="role" class="form-label">Select Template</label>
               <select id="temp" name="temp" class="form-select text-capitalize w-100">
                 <option value="0">Select Template</option>
