@@ -567,10 +567,13 @@ document.getElementById('submit-link').addEventListener('click', function(e) {
     // Get the selected client ID
     var clientSelect = document.getElementById('client');
     var tempSelect = document.getElementById('temp');
+    var typeSelect = document.getElementById('type');
 
     var clientId = clientSelect.value;
 
     var tempId = tempSelect.value;
+
+    var type =typeSelect.value;
 
     // Check if a client is selected
     if (!clientId) {
@@ -581,8 +584,16 @@ document.getElementById('submit-link').addEventListener('click', function(e) {
         return;
     }
 
+    if (!type) {
+      const message = 'Please Select a Type';
+        showAlert(message, 'alert-danger', 'mdi mdi-alert-outline');
+        setTimeout(() => {
+        }, 3000);
+        return;
+    }
+
     // Construct the URL with the client ID as a parameter and redirect
-    var url = "{{ url('estimate') }}/" + clientId + "/" + tempId;
+    var url = "{{ url('estimate') }}/" + clientId + "/" + tempId + "/" + type;
     window.location.href = url;
 
     function showAlert(message, alertType, iconClass) {

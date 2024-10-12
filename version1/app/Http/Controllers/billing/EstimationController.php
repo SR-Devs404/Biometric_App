@@ -47,13 +47,11 @@ class EstimationController extends Controller
 
     }
 
-    public function estimationAkc(Request $request, $client,$temp)
+    public function estimationAkc(Request $request, $client,$temp,$type)
 {
-    $client = User::find($request->client);
+        $client = User::find($request->client);
 
-    $categories = EstimateServiceAkc::pluck('category')->toArray(); // Fetching categories
 
-        $descriptions = EstimateServiceAkc::where('type', 1)->distinct()->pluck('description')->toArray();
         $latestEstimate = EstimateAkc::withTrashed()->latest('id')->first();
     
         $estCount = $latestEstimate ? $latestEstimate->id : 0; // If no records, default to 0
@@ -61,9 +59,21 @@ class EstimationController extends Controller
         $estNo = "Est-" . ($estCount + 1);
     
     if($temp == 0){
+
+        if($type == 1){
+
+            $categories = EstimateServiceAkc::select('category')->where('type', $type)->get();
+            $descriptions = EstimateServiceAkc::where('type', $type)->distinct()->pluck('description')->toArray();
+
+            return view('content.estimate.estimate-add-akclight', compact('client', 'categories','descriptions','estNo'));
+        }
+        elseif($type == 2){
+
+        }
+        elseif($type == 3){
+
+        }
         
-        return view('content.estimate.estimate-add-akclight', compact('client', 'categories','descriptions','estNo'));
-    
     }
     else{
         
@@ -158,7 +168,7 @@ public function estimationCreationAkc(Request $request){
 
 public function estimationEditAkc(Request $request,$id){
     
-    $categories = Productcategory::all(); // Fetching categories
+    $categories = EstimateServiceAkc::select('category')->get();
 
     $estimate = EstimateAkc::with(['userInfo:id,name','estServiceInfo'])->find($id);
 
