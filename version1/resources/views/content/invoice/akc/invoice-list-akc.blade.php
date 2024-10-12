@@ -148,63 +148,63 @@ $isNavbar = false;
             </tr>
         </thead>
         <tbody>
-            @foreach($estimateList as $index => $estimate)
+            @foreach($invoiceList as $index => $invoice)
             <!-- Main row -->
           
             <tr class="clickable-row" 
-            data-id="{{ $estimate->id }}" 
-            data-client="{{ $estimate->clientInfo->name}}" 
-            data-userID="{{ $estimate->user_id}}" 
-            data-estNo="{{ $estimate->est_no}}"
-            data-amountA="{{ $estimate->total_amount_a }}"
-            data-amountB="{{ $estimate->total_amount_b }}"
-            data-grandTotal="{{ $estimate->grand_total }}"
-            data-statusName="{{ $estimate->statusInfo->name }}"
-            data-statusColor="{{ $estimate->statusInfo->color }}"
-            data-status="{{ $estimate->status }}"
-            data-advanceAmount="{{ $estimate->advance_amount }}"
-            data-created="{{ $estimate->created_at }}" 
-            data-updated="{{ $estimate->updated_at }}" 
-            data-createdby="{{ $estimate->createdByInfo->name }}" 
-            data-updatedby="{{ $estimate->updatedByInfo->name ?? "" }}" 
+            data-id="{{ $invoice->id }}" 
+            data-client="{{ $invoice->clientInfo->name}}" 
+            data-userID="{{ $invoice->user_id}}" 
+            data-invNo="{{ $invoice->est_no}}"
+            data-amountA="{{ $invoice->total_amount_a }}"
+            data-amountB="{{ $invoice->total_amount_b }}"
+            data-grandTotal="{{ $invoice->grand_total }}"
+            data-statusName="{{ $invoice->statusInfo->name }}"
+            data-statusColor="{{ $invoice->statusInfo->color }}"
+            data-status="{{ $invoice->status }}"
+            data-advanceAmount="{{ $invoice->advance_amount }}"
+            data-created="{{ $invoice->created_at }}" 
+            data-updated="{{ $invoice->updated_at }}" 
+            data-createdby="{{ $invoice->createdByInfo->name }}" 
+            data-updatedby="{{ $invoice->updatedByInfo->name ?? "" }}" 
           >
             
             <td>
             <div class="circle-btn">
                   <!-- Icon to view details -->
-                  <a href="{{ route('estimate-view-akc', ['id' => $estimate->id]) }}" title="Edit" class="hover-link">
+                  <a href="{{ route('estimate-view-akc', ['id' => $invoice->id]) }}" title="Edit" class="hover-link">
                   <i class="hover-link mdi mdi-eye" style="cursor:pointer;" title="View"></i>
                   </a>
                 
-                  <a href="{{ route('estimate-edit-akc', ['id' => $estimate->id]) }}" title="Edit" class="hover-link">
+                  <a href="{{ route('estimate-edit-akc', ['id' => $invoice->id]) }}" title="Edit" class="hover-link">
                     <i class="mdi mdi-pencil" style="cursor:pointer;"></i>
                   </a>
                   <!-- Delete icon -->
-                  <i class="hover-link mdi mdi-delete delete-icon" style="cursor:pointer;" title="Delete" data-id="{{ $estimate->id }}" data-type="estimate"></i>
+                  <i class="hover-link mdi mdi-delete delete-icon" style="cursor:pointer;" title="Delete" data-id="{{ $invoice->id }}" data-type="estimate"></i>
               </div>
 
                 </td> 
                 <td style="text-align: center;">
-                    {{ ($estimateList->currentPage() - 1) * $estimateList->perPage() + $index + 1 }} <!-- Pagination S.NO -->
+                    {{ ($invoiceList->currentPage() - 1) * $invoiceList->perPage() + $index + 1 }} <!-- Pagination S.NO -->
                 </td>
                 <td style="min-width: 150px; max-width: 100%;">
                     <a href="#" 
-                      onclick="handleClick(event, '{{ route('estimate-edit-akc', ['id' => $estimate->id]) }}')" 
+                      onclick="handleClick(event, '{{ route('estimate-edit-akc', ['id' => $invoice->id]) }}')" 
                       title="Edit" 
                       class="hover-link">
-                        {{ $estimate->est_no }}
+                        {{ $invoice->est_no }}
                     </a>
                 </td>               
-                 <td style="min-width: 150px; max-width: 100%;">{{ $estimate->clientInfo->name }}</td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $estimate->advance_amount }}</td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $estimate->grand_total }}</td>                
+                 <td style="min-width: 150px; max-width: 100%;">{{ $invoice->clientInfo->name }}</td>
+                <td style="min-width: 150px; max-width: 100%;">{{ $invoice->advance_amount }}</td>
+                <td style="min-width: 150px; max-width: 100%;">{{ $invoice->grand_total }}</td>                
                 <td style=" min-width: 150px; max-width: 100%;">
-                    <span class="badge" style="background-color: {{ $estimate->statusInfo->color }};">{{ $estimate->statusInfo->name }}</span>
+                    <span class="badge" style="background-color: {{ $invoice->statusInfo->color }};">{{ $invoice->statusInfo->name }}</span>
                 </td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $estimate->createdByInfo->name }}</td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $estimate->created_at }}</td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $estimate->updatedByInfo->name ?? '' }}</td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $estimate->updated_at }}</td>
+                <td style="min-width: 150px; max-width: 100%;">{{ $invoice->createdByInfo->name }}</td>
+                <td style="min-width: 150px; max-width: 100%;">{{ $invoice->created_at }}</td>
+                <td style="min-width: 150px; max-width: 100%;">{{ $invoice->updatedByInfo->name ?? '' }}</td>
+                <td style="min-width: 150px; max-width: 100%;">{{ $invoice->updated_at }}</td>
             </tr>
             @endforeach
         </tbody>
@@ -436,27 +436,27 @@ $isNavbar = false;
 <!-- Pagination -->
 <div class="card-footer d-flex justify-content-between align-items-center p-3 bg-light border-top">
     <div>
-        Showing <strong>{{ $estimateList->firstItem() }}</strong> to <strong>{{ $estimateList->lastItem() }}</strong> of <strong>{{ $estimateList->total() }}</strong> entries
+        Showing <strong>{{ $invoiceList->firstItem() }}</strong> to <strong>{{ $invoiceList->lastItem() }}</strong> of <strong>{{ $invoiceList->total() }}</strong> entries
     </div>
     <nav aria-label="Page navigation">
         <ul class="pagination mb-0">
             <!-- Previous Page Link -->
-            <li class="page-item {{ $estimateList->onFirstPage() ? 'disabled' : '' }}">
-                <a class="page-link" href="{{ $estimateList->previousPageUrl() }}" aria-label="Previous">
+            <li class="page-item {{ $invoiceList->onFirstPage() ? 'disabled' : '' }}">
+                <a class="page-link" href="{{ $invoiceList->previousPageUrl() }}" aria-label="Previous">
                     <span aria-hidden="true">&laquo;</span>
                 </a>
             </li>
 
             <!-- Pagination Links -->
-            @foreach ($estimateList->getUrlRange(1, $estimateList->lastPage()) as $page => $url)
-                <li class="page-item {{ $page == $estimateList->currentPage() ? 'active' : '' }}">
+            @foreach ($invoiceList->getUrlRange(1, $invoiceList->lastPage()) as $page => $url)
+                <li class="page-item {{ $page == $invoiceList->currentPage() ? 'active' : '' }}">
                     <a class="page-link" href="{{ $url }}">{{ $page }}</a>
                 </li>
             @endforeach
 
             <!-- Next Page Link -->
-            <li class="page-item {{ $estimateList->hasMorePages() ? '' : 'disabled' }}">
-                <a class="page-link" href="{{ $estimateList->nextPageUrl() }}" aria-label="Next">
+            <li class="page-item {{ $invoiceList->hasMorePages() ? '' : 'disabled' }}">
+                <a class="page-link" href="{{ $invoiceList->nextPageUrl() }}" aria-label="Next">
                     <span aria-hidden="true">&raquo;</span>
                 </a>
             </li>

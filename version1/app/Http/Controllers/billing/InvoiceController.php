@@ -38,13 +38,13 @@ class InvoiceController extends Controller
 {
     public function invoiceListAkc(){
 
-        $inoiceList = InvoiceAkc::with('statusInfo','clientInfo:id,user_id,name,email','createdByInfo:id,name','updatedByInfo:id,name')->paginate(10);
+        $invoiceList = InvoiceAkc::with('statusInfo','clientInfo:id,user_id,name,email','createdByInfo:id,name','updatedByInfo:id,name')->paginate(10);
 
         $clientList = User::select(['id', 'user_id', 'name'])->where('type', 1)->get();
 
         $templates = Template::all();
 
-        return view('content.estimate.estimate-list-akc',compact('inoiceList','clientList','templates'));
+        return view('content.estimate.estimate-list-akc',compact('invoiceList','clientList','templates'));
 
     }
 }
