@@ -51,7 +51,7 @@ class EstimationController extends Controller
 {
     $client = User::find($request->client);
 
-    $categories = Productcategory::all(); // Fetching categories
+    $categories = EstimateServiceAkc::pluck('category')->toArray(); // Fetching categories
 
         $descriptions = EstimateServiceAkc::where('type', 1)->distinct()->pluck('description')->toArray();
         $latestEstimate = EstimateAkc::withTrashed()->latest('id')->first();
