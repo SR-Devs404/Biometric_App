@@ -41,7 +41,7 @@ class EstimationController extends Controller
 
         $clientList = User::select(['id', 'user_id', 'name'])->where('type', 1)->get();
 
-        $templates = Template::where('type',1)->get();
+        $templates = Template::all();
 
         return view('content.estimate.estimate-list-akc',compact('estimateList','clientList','templates'));
 
@@ -283,17 +283,6 @@ public function estimationViewAkc(Request $request,$id){
 
 }
 
-
-public function prdouctEstimateList(){
-    $estimateList = EstimateAkc::with('statusInfo','clientInfo:id,user_id,name,email','createdByInfo:id,name','updatedByInfo:id,name')->paginate(10);
-
-    $clientList = User::select(['id', 'user_id', 'name'])->where('type', 1)->get();
-
-    $templates = Template::where('type',2)->get();
-
-    return view('content.estimate.estimate-list-akc',compact('estimateList','clientList','templates'));
-
-}
 
 //*******************************PDF SECTION*******************************************************//
 public function akcpdf(Request $request, $id, $type)
