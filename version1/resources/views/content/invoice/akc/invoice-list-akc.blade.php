@@ -140,6 +140,10 @@ $isNavbar = false;
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Client</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Advance Payement</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Total Amount</th>
+                <th style="min-width: 150px; max-width: 100%; text-align: center;">Paid Amount</th>
+                <th style="min-width: 150px; max-width: 100%; text-align: center;">Due Amount</th>
+                <th style="min-width: 150px; max-width: 100%; text-align: center;">Paid Date</th>
+                <th style="min-width: 150px; max-width: 100%; text-align: center;">Due Date</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Status</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Created BY</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Created At</th>
@@ -192,12 +196,16 @@ $isNavbar = false;
                       onclick="handleClick(event, '{{ route('estimate-edit-akc', ['id' => $invoice->id]) }}')" 
                       title="Edit" 
                       class="hover-link">
-                        {{ $invoice->est_no }}
+                        {{ $invoice->inv_no }}
                     </a>
                 </td>               
                  <td style="min-width: 150px; max-width: 100%;">{{ $invoice->clientInfo->name }}</td>
                 <td style="min-width: 150px; max-width: 100%;">{{ $invoice->advance_amount }}</td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $invoice->grand_total }}</td>                
+                <td style="min-width: 150px; max-width: 100%;">{{ $invoice->grand_total }}</td>  
+                <td style="min-width: 150px; max-width: 100%;">{{ $invoice->paid_amount }}</td>
+                <td style="min-width: 150px; max-width: 100%;">{{ $invoice->due_amount }}</td>
+                <td style="min-width: 150px; max-width: 100%;">{{ $invoice->paid_date }}</td>
+                <td style="min-width: 150px; max-width: 100%;">{{ $invoice->due_date }}</td>              
                 <td style=" min-width: 150px; max-width: 100%;">
                     <span class="badge" style="background-color: {{ $invoice->statusInfo->color }};">{{ $invoice->statusInfo->name }}</span>
                 </td>
