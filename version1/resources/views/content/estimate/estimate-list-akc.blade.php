@@ -489,23 +489,21 @@ $isNavbar = false;
               </select>
             </div>
             <div class="mb-4">
-              <label for="role" class="form-label">Select Bill Type</label>
-              <select id="client" name="client" class="form-select text-capitalize w-100">
-                <option value="" disabled selected>Select Bill Type</option>
+                <label for="type" class="form-label">Select Bill Type</label>
+                <select id="type" name="type" class="form-select text-capitalize w-100">
+                  <option value="" disabled selected>Select Bill Type</option>
                   <option value="1">Estimate</option>
                   <option value="2">Material Estimate</option>
                   <option value="3">Pre Bill</option>
-              </select>
-            </div>
-            <div class="mb-4">
-              <label for="role" class="form-label">Select Template</label>
-              <select id="temp" name="temp" class="form-select text-capitalize w-100">
-                <option value="0">Select Template</option>
-                @foreach($templates as $temp)
-                  <option value="{{ $temp->id }}">{{ $temp->name }}</option>
-                @endforeach
-              </select>
-            </div>
+                </select>
+              </div>
+
+              <div class="mb-4">
+                <label for="temp" class="form-label">Select Template</label>
+                <select id="temp" name="temp" class="form-select text-capitalize w-100">
+                  <option value="0">Select Template</option>
+                </select>
+              </div>
           </div>
         </form>
       </div>
@@ -536,6 +534,32 @@ $isNavbar = false;
 @endsection
 @section('page-script')
 <script src="https://code.jquery.com/ui/1.13.0/jquery-ui.min.js"></script>
+<script>
+  const templates = @json($templates); // Convert Laravel data to JavaScript object
+
+  document.addEventListener('DOMContentLoaded', function () {
+    const typeSelect = document.getElementById('type');
+    const tempSelect = document.getElementById('temp');
+
+    // Listen for changes in the "Bill Type" dropdown
+    typeSelect.addEventListener('change', function () {
+      const selectedType = this.value;
+
+      // Clear previous template options
+      tempSelect.innerHTML = '<option value="0">Select Template</option>';
+
+      // Filter templates by selected type and append them to the template dropdown
+      templates.forEach(template => {
+        if (template.type == selectedType) {
+          const option = document.createElement('option');
+          option.value = template.id;
+          option.textContent = template.name;
+          tempSelect.appendChild(option);
+        }
+      });
+    });
+  });
+</script>
 <script>
 document.getElementById('submit-link').addEventListener('click', function(e) {
     e.preventDefault();
