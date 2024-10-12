@@ -297,7 +297,7 @@
     </tr>
 </tfoot>
 </table>
-<button type="submit" class="btn-neon">Update Estimation</button>
+<button type="submit" class="btn-neon">Submit Estimation</button>
 </form>
 
 <!-- Modal for Description -->
@@ -338,7 +338,6 @@
 
 <script src="https://code.jquery.com/ui/1.13.0/jquery-ui.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-
 <script>
 document.addEventListener('DOMContentLoaded', function() {
     let currentRow = null; // Track the currently opened row
@@ -566,8 +565,6 @@ function attachModalSuggestionHandler() {
             const row = event.target.closest('tr');
             const newRow = row.cloneNode(true);
 
-            // Reset values for the new row
-            newRow.querySelector('.est-service-id').value = 0; 
             newRow.querySelector('.serial-number').value = ''; 
             newRow.querySelector('.category-input').value = '';
             newRow.querySelector('.description-textarea').value = '';
