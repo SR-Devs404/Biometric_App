@@ -494,6 +494,7 @@ $isNavbar = false;
                   <option value="" disabled selected>Select Bill Type</option>
                   <option value="1">Estimate</option>
                   <option value="2">Material Estimate</option>
+                  <option value="3">Work Process Estimate</option>
                 </select>
               </div>
 
