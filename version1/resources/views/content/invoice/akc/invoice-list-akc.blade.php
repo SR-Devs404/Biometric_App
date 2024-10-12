@@ -492,8 +492,8 @@ $isNavbar = false;
                 <label for="type" class="form-label">Select Bill Type</label>
                 <select id="type" name="type" class="form-select text-capitalize w-100">
                   <option value="" disabled selected>Select Bill Type</option>
-                  <option value="1">Estimate</option>
-                  <option value="2">Material Estimate</option>
+                  <option value="3">Invoice</option>
+                  <option value="4">Pre Invoice</option>
                 </select>
               </div>
 
