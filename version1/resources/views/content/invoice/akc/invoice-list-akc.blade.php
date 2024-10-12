@@ -136,7 +136,7 @@ $isNavbar = false;
             <tr>
                 <th style="width: 4px"></th>                
                 <th style="width: 18px; text-align: center;">S.NO</th>
-                <th style="min-width: 150px; max-width: 100%; text-align: center;">Estimation No</th>
+                <th style="min-width: 150px; max-width: 100%; text-align: center;">Invoice No</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Client</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Advance Payement</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Total Amount</th>

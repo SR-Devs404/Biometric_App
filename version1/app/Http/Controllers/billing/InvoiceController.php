@@ -44,7 +44,7 @@ class InvoiceController extends Controller
 
         $templates = Template::all();
 
-        return view('content.estimate.estimate-list-akc',compact('invoiceList','clientList','templates'));
+        return view('content.invoice.akc.invoice-list-akc',compact('invoiceList','clientList','templates'));
 
     }
 }
