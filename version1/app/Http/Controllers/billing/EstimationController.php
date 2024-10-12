@@ -116,7 +116,7 @@ public function estimationCreationAkc(Request $request){
             'type' => 1,
             'created_by' => $user->id,
             'status' => 12,
-            'discount' => $request->discount
+            'discount' => $request->discount ?? 0,
         ]);
 
     foreach ($request->categories as $key => $category) {
@@ -134,7 +134,7 @@ public function estimationCreationAkc(Request $request){
             'project_id' => 1,
             'total_amount' => $request->total_amount,
             'grand_total' => $request->grand_total,
-            'discount' => $request->discount,
+            'discount' => $request->discount ?? 0,
             'created_by' => $user->id,
             'temp_id' => $tempID
         ]);
