@@ -26,7 +26,8 @@ class EstimateServiceAkc extends Model
         'category',
         's_no',
         'discount',
-        'project_id'
+        'project_id',
+        'temp_id'
     ];
 
     public function estimateInfo()
