@@ -71,6 +71,11 @@ class EstimationController extends Controller
         }
         elseif($type == 3){
 
+            $categories = EstimateServiceAkc::select('category')->where('type', $type)->get();
+            $descriptions = EstimateServiceAkc::where('type', $type)->distinct()->pluck('description')->toArray();
+
+            return view('content.estimate.akc.work.work-add-akclight', compact('client', 'categories','descriptions','estNo'));
+
         }
         
     }
