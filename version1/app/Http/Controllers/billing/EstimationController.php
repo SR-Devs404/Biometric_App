@@ -69,7 +69,7 @@ class EstimationController extends Controller
         
         $estimateService = EstimateServiceAkc::where('temp_id', $temp)->get();
     
-        return view('content.estimate.estimate-edit-akc', compact('client','categories','descriptions','estNo','estimateService'));
+        return view('content.estimate.estimate-temp-akc', compact('client','categories','descriptions','estNo','estimateService'));
     
     }
     
