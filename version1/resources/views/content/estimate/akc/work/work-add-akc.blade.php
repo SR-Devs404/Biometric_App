@@ -237,7 +237,7 @@
     <thead style="background-color: #1a1a1a; color: #800000; font-weight: 600; text-transform: uppercase;">
         <tr>
             <th style="width: 8%">#</th> <!-- Editable Serial Number Column -->
-            <th style="width: 15%">Category</th> <!-- Category Column -->
+            <th style="width: 20%">Category</th> <!-- Category Column -->
             <th style="width: 30%">Description of Work</th>
             <th style="width: 12%">Percentage of Amount to be</th>
             <th style="width: 12%">Total Amount (Rs)</th>
@@ -268,8 +268,8 @@
                 <div class="suggestions-container" style="position: relative; display: flex; flex-direction: column; background-color: black; -webkit-text-fill-color: whitesmoke; border: 1px solid #ccc; max-height: 110px; border-radius: 10px; overflow-y: auto; display: none; width: 100%; z-index: 1100;"></div>
 
             </td>
-            <td><input type="number" class="form-control area-input" name="percentage[]" placeholder="Percentage"></td>
-            <td><input type="text" class="form-control total-amount" name="totals[]" placeholder="Total" readonly></td>
+            <td><input type="number" class="form-control percentage-input" name="percentage[]" placeholder="Area"></td>
+            <td><input type="text" class="form-control total-amount" name="totals[]" placeholder="Total"></td>
             <td><input type="text" class="form-control remarks-input" name="remarks[]" placeholder="Remarks"></td>
             <td>
                 <button class="btn btn-glow add-row">+</button>
@@ -564,8 +564,7 @@ function attachModalSuggestionHandler() {
             newRow.querySelector('.serial-number').value = ''; 
             newRow.querySelector('.category-input').value = '';
             newRow.querySelector('.description-textarea').value = '';
-            newRow.querySelector('.area-input').value = '';
-            newRow.querySelector('.rate-input').value = '';
+            newRow.querySelector('.percentage-input').value = '';
             newRow.querySelector('.total-amount').value = '';
             newRow.querySelector('.remarks-input').value = '';
 
@@ -596,12 +595,8 @@ function attachModalSuggestionHandler() {
 
     // Calculate total amount
     document.querySelector('#estimationTable tbody').addEventListener('input', function(e) {
-        if (e.target.classList.contains('area-input') || e.target.classList.contains('rate-input')) {
+        if (e.target.classList.contains('total-amount')) {
             const row = e.target.closest('tr');
-            const area = parseFloat(row.querySelector('.area-input').value) || 0;
-            const rate = parseFloat(row.querySelector('.rate-input').value) || 0;
-            const total = area * rate;
-            row.querySelector('.total-amount').value = total.toFixed(2);
             updateGrandTotal(); // Recalculate grand total every time a row is updated
         }
     });
