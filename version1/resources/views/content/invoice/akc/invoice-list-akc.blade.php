@@ -124,7 +124,7 @@ $isNavbar = false;
         <input type="search" class="form-control" placeholder="Search User">
       </div>
       <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#tenantRegistrationModal">
-        Create Estimation
+        Create Invoice
       </button>
     </div>
   </div>
