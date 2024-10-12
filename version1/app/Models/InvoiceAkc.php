@@ -11,9 +11,10 @@ class InvoiceAkc extends Model
 
     protected $fillable = [
         'user_id',
+        'project_id',
         'inv_no',
-        'total_amount_a',
-        'total_amount_b',
+        'total_amount',
+        'discount',
         'grand_total',
         'remarks',
         'created_by',
@@ -23,6 +24,7 @@ class InvoiceAkc extends Model
         'due_date',
         'paid_amount',
         'due_amount',
-        'advance_amount'
+        'advance_amount',
+        'type'
     ];
 }

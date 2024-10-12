@@ -22,7 +22,11 @@ class InvoiceServiceAkc extends Model
         'type',
         'created_by',
         'updated_by',
-        'status',
-        'advance_amount'
+        'category',
+        's_no',
+        'discount',
+        'project_id',
+        'temp_id',
+        'unit'
     ];
 }
