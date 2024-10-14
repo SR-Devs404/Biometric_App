@@ -101,6 +101,7 @@ public function estimationCreationAkc(Request $request){
         'totals.*' => 'nullable|numeric',
         'remarks.*' => 'nullable|string',
         'grand_total' => 'nullable|numeric',
+        'unit.*' => 'nullable',
     ]);
 
     $user = Auth::user();
@@ -128,7 +129,7 @@ public function estimationCreationAkc(Request $request){
             'est_no'=> $request->est_no,
             'total_amount' => $request->total_amount,
             'grand_total' => $request->grand_total,
-            'type' => 1,
+            'type' => $request->tempType,
             'created_by' => $user->id,
             'status' => 12,
             'discount' => $request->discount ?? 0,
@@ -143,9 +144,10 @@ public function estimationCreationAkc(Request $request){
             'description' => $request->descriptions[$key] ?? null,
             'area' => $request->areas[$key] ?? null,
             'rate' => $request->rates[$key] ?? null,
+            'unit' => $request->unit[$key] ?? null,
             'amount' => $request->totals[$key] ?? null,
             'remarks' => $request->remarks[$key] ?? null,
-            'type' => 1,
+            'type' => $request->tempType,
             'project_id' => 1,
             'total_amount' => $request->total_amount,
             'grand_total' => $request->grand_total,

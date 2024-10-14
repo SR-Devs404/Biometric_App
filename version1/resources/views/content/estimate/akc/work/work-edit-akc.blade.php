@@ -251,8 +251,8 @@
          <tr style="background-color: rgba(255, 255, 255, 0.05);">
             <td>
                 <input type="hidden" class="form-control est-service-id" name="service_id[]" id="service_id" value="{{$estSerivce->id}}" />
-                <td><input type="hidden" class="form-control area-input" name="areas[]" value="0" ></td>
-                <td><input type="hidden" class="form-control rate-input" name="rates[]" value="0" ></td>
+                <input type="hidden" class="form-control area-input" name="areas[]" value="0" />
+                <input type="hidden" class="form-control rate-input" name="rates[]" value="0" />
                 <input type="text" class="form-control serial-number" name="s_no[]" value="{{$estSerivce->s_no}}"/>
             </td>
             <td>
@@ -273,7 +273,7 @@
 
             </td>
             <td><input type="number" class="form-control unit-input" name="unit[]" value="{{$estSerivce->unit}}" placeholder="%"></td>
-            <td><input type="text" class="form-control total-amount" name="totals[]" value="{{$estSerivce->amount}}" placeholder="Total" readonly></td>
+            <td><input type="text" class="form-control total-amount" name="totals[]" value="{{$estSerivce->amount}}" placeholder="Total"></td>
             <td><input type="text" class="form-control remarks-input" name="remarks[]" value="{{$estSerivce->remarks}}" placeholder="Remarks"></td>
             <td>
                 <button class="btn btn-glow add-row">+</button>

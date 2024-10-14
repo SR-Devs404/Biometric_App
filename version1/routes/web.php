@@ -119,7 +119,6 @@ Route::post('/estimate-creation', [EstimationController::class, 'estimationCreat
 Route::get('/estimate-edit/{id}/{type}', [EstimationController::class, 'estimationEditAkc'])->name('estimate-edit-akc');
 Route::post('/estimate-updation', [EstimationController::class, 'estimationUpdateAKC'])->name('esitmate-update-akc');
 Route::get('/view-estimate/{id}', [EstimationController::class, 'estimationViewAkc'])->name('estimate-view-akc');
-Route::post('/estimate-creation', [EstimationController::class, 'workEstCreationAkc'])->name('work-est-create-akc');
 
 //invoice
 Route::get('/billing-invoice', [InvoiceController::class, 'invoiceListAkc'])->name('esti-list-akc');

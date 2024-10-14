@@ -249,6 +249,9 @@
         <!-- Example Row -->
         <tr style="background-color: rgba(255, 255, 255, 0.05);">
             <td>
+                <input type="hidden" class="form-control area-input" name="areas[]" value="0" />
+                <input type="hidden" class="form-control rate-input" name="rates[]" value="0" />
+
                 <input type="text" class="form-control serial-number" name="s_no[]" value="1"/>
             </td>
             <td>
@@ -268,7 +271,7 @@
                 <div class="suggestions-container" style="position: relative; display: flex; flex-direction: column; background-color: black; -webkit-text-fill-color: whitesmoke; border: 1px solid #ccc; max-height: 110px; border-radius: 10px; overflow-y: auto; display: none; width: 100%; z-index: 1100;"></div>
 
             </td>
-            <td><input type="number" class="form-control percentage-input" name="percentage[]" placeholder="%"></td>
+            <td><input type="number" class="form-control unit-input" name="unit[]" placeholder="%"></td>
             <td><input type="text" class="form-control total-amount" name="totals[]" placeholder="Total"></td>
             <td><input type="text" class="form-control remarks-input" name="remarks[]" placeholder="Remarks"></td>
             <td>
@@ -564,9 +567,11 @@ function attachModalSuggestionHandler() {
             newRow.querySelector('.serial-number').value = ''; 
             newRow.querySelector('.category-input').value = '';
             newRow.querySelector('.description-textarea').value = '';
-            newRow.querySelector('.percentage-input').value = '';
+            newRow.querySelector('.unit-input').value = '';
             newRow.querySelector('.total-amount').value = '';
             newRow.querySelector('.remarks-input').value = '';
+            newRow.querySelector('.area-input').value = 0;
+            newRow.querySelector('.rate-input').value = 0;
 
             row.after(newRow);
 
@@ -679,7 +684,7 @@ $(document).ready(function () {
 
                 // Make the AJAX request
                 $.ajax({
-                    url: "{{ route('work-est-create-akc') }}",
+                    url: "{{ route('esitmate-create-akc') }}",
                     type: 'POST',
                     data: formData,
                     success: function (response) {

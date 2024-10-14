@@ -252,7 +252,7 @@
          <tr style="background-color: rgba(255, 255, 255, 0.05);">
             <td>
                 <input type="hidden" class="form-control est-service-id" name="service_id[]" id="service_id" value="{{$estSerivce->id}}" />
-                <td><input type="hidden" class="form-control unit-input" name="unit[]" value="0" ></td>
+                <input type="hidden" class="form-control unit-input" name="unit[]" value="0" />
                 <input type="text" class="form-control serial-number" name="s_no[]" value="{{$estSerivce->s_no}}"/>
             </td>
             <td>
