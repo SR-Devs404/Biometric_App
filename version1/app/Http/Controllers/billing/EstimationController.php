@@ -93,7 +93,7 @@ class EstimationController extends Controller
         }
         elseif($type == 3){
     
-            return view('content.estimate.akc.estimate.estimate-temp-akc', compact('client','categories','descriptions','estNo','estimateService'));
+            return view('content.estimate.akc.work.work-temp-akc', compact('client','categories','descriptions','estNo','estimateService'));
 
         }
     
