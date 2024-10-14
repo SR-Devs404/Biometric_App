@@ -282,15 +282,15 @@
     </tbody>
     <tfoot>
     <tr>
-        <td colspan="5" style="font-weight: bold; color: #e01e10; text-align: right;">Total Estimate:</td>
+        <td colspan="4" style="font-weight: bold; color: #e01e10; text-align: right;">Total Estimate:</td>
         <td colspan="2"><input type="text" class="form-control total-input" id="totalEstimate" name="total_amount" readonly></td>
     </tr>
     <tr>
-        <td colspan="5" style="font-weight: bold; color: #e01e10; text-align: right;">Discount:</td>
+        <td colspan="4" style="font-weight: bold; color: #e01e10; text-align: right;">Discount:</td>
         <td colspan="2"><input type="text" class="form-control discount-input" id="discount" name="discount"></td>
     </tr>
     <tr>
-        <td colspan="5" style="font-weight: bold; color: #e01e10; text-align: right;">Grand Total:</td>
+        <td colspan="4" style="font-weight: bold; color: #e01e10; text-align: right;">Grand Total:</td>
         <td colspan="2"><input type="text" class="form-control grand-total-input" id="grandTotal" name="grand_total"></td>
     </tr>
 </tfoot>
