@@ -219,7 +219,7 @@ $isNavbar = false;
              <!-- Estimate Amount -->
              <div class="text-center flex-grow-1">
                 <h5 class="client-title">Estimate Amount</h5>
-                <h4 style="color:#611e19; font-weight:bold;">₹ {{ number_format($estimate->grand_total) }}</h4>
+                <h4 style="color:#611e19; font-weight:bold;">{{ \App\Helpers\NumberFormatter::formatIndian($estimate->grand_total) }}</h4>
              </div>
 
              <!-- Action Buttons -->
@@ -248,7 +248,7 @@ $isNavbar = false;
      <p style="text-align: left; padding-left: 65px; font-weight: bold;"><strong>To:</strong></p>
      <p style="text-align: left; padding-left: 90px; font-weight: bold;"><strong>{{$estimate->userInfo->name}},<br>Salem</strong></p>
          <p class="centered-text"><strong>Sub: Proposed construction of residential building – Quote –Abstract- reg</strong></p><br/>
-         <p style="text-align:right; padding-right: 30px; font-weight: bold;"><strong>Total estimated amount:  ₹ {{ \App\Helpers\NumberFormatter::formatIndian($estimate->grand_total) }}</strong></p>
+         <p style="text-align:right; padding-right: 30px; font-weight: bold;"><strong>Total estimated amount: {{ \App\Helpers\NumberFormatter::formatIndian($estimate->grand_total) }}</strong></p>
      </div>
 
      <!-- Editable Table for Estimation -->

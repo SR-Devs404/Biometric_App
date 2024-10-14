@@ -51,34 +51,35 @@ class IndianNumberTransformer
 class NumberFormatter
 {
     public static function formatIndian($number)
-    {
-        // Convert to string and handle if the number is zero
-        $number = (string) $number;
-        if ($number == '0') {
-            return '0'; // Return '0' directly
-        }
-
-        $decimal = ''; // Initialize decimal part if present
-
-        // Check if there are decimal points
-        if (strpos($number, '.') !== false) {
-            list($number, $decimal) = explode('.', $number);
-            $decimal = '.' . $decimal; // Keep the decimal point with the fractional part
-        }
-
-        // If the number is less than 1000, return the number as is without formatting
-        if (strlen($number) <= 3) {
-            return $number . $decimal; // Return the number directly if it's below 1000
-        }
-
-        $lastThree = substr($number, -3);  // Get the last 3 digits
-        $rest = substr($number, 0, -3);    // Get the rest of the number
-
-        // Add commas for every 2 digits before the last 3 digits
-        if (strlen($rest) > 0) {
-            $rest = preg_replace('/\B(?=(\d{2})+(?!\d))/', ',', $rest);
-        }
-
-        return $rest . ',' . $lastThree . $decimal;  // Combine both parts
+{
+    // Convert to string and handle if the number is zero
+    $number = (string) $number;
+    if ($number == '0') {
+        return '₹0'; // Return '₹0' directly
     }
+
+    $decimal = ''; // Initialize decimal part if present
+
+    // Check if there are decimal points
+    if (strpos($number, '.') !== false) {
+        list($number, $decimal) = explode('.', $number);
+        $decimal = '.' . $decimal; // Keep the decimal point with the fractional part
+    }
+
+    // If the number is less than 1000, return the number as is without formatting
+    if (strlen($number) <= 3) {
+        return '₹' . $number . $decimal; // Return the number with ₹ directly if it's below 1000
+    }
+
+    $lastThree = substr($number, -3);  // Get the last 3 digits
+    $rest = substr($number, 0, -3);    // Get the rest of the number
+
+    // Add commas for every 2 digits before the last 3 digits
+    if (strlen($rest) > 0) {
+        $rest = preg_replace('/\B(?=(\d{2})+(?!\d))/', ',', $rest);
+    }
+
+    return '₹' . $rest . ',' . $lastThree . $decimal;  // Combine both parts with ₹
+}
+
 }
