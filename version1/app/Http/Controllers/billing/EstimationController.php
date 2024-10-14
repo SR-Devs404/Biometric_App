@@ -56,24 +56,23 @@ class EstimationController extends Controller
         $estCount = $latestEstimate ? $latestEstimate->id : 0; // If no records, default to 0
         
         $estNo = "Est-" . ($estCount + 1);
+
+        $categories = EstimateServiceAkc::select('category')->where('type', $type)->get();
+        $descriptions = EstimateServiceAkc::where('type', $type)->distinct()->pluck('description')->toArray();
+
     
     if($temp == 0){
 
         if($type == 1){
 
-            $categories = EstimateServiceAkc::select('category')->where('type', $type)->get();
-            $descriptions = EstimateServiceAkc::where('type', $type)->distinct()->pluck('description')->toArray();
 
             return view('content.estimate.akc.estimate.estimate-add-akclight', compact('client', 'categories','descriptions','estNo'));
         }
         elseif($type == 2){
 
         }
+        
         elseif($type == 3){
-
-            $categories = EstimateServiceAkc::select('category')->where('type', $type)->get();
-            
-            $descriptions = EstimateServiceAkc::where('type', $type)->distinct()->pluck('description')->toArray();
 
             return view('content.estimate.akc.work.work-add-akc', compact('client', 'categories','descriptions','estNo'));
 
