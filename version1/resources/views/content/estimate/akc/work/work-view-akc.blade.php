@@ -227,7 +227,7 @@ $isNavbar = false;
                 <a href="{{ route('estimate-edit-akc', ['id' => $estimate->id , 'type' => $estimate->type]) }}" title="Edit" class="btn-neon">
                     <i class="mdi mdi-pencil"></i> Edit
                 </a>
-                <a href="{{ route('pdf-akc', ['id' => $estimate->id,'type' => "estimate"]) }}" title="Download" class="btn-neon">
+                <a href="{{ route('pdf-akc', ['id' => $estimate->id,'type' => $estimate->type]) }}" title="Download" class="btn-neon">
                     <i class="mdi mdi-download"></i> Download
                 </a>
              </div>
@@ -245,7 +245,8 @@ $isNavbar = false;
 </div>     
      <!-- Client Details -->
      <div class="row mb-1 text-center accent-bg">
-     <p style="text-align: left; padding-left: 65px; font-weight: bold;"><strong>To:</strong></p><br/>
+     <p style="text-align: left; padding-left: 65px; font-weight: bold;"><strong>To:</strong></p>
+     <p style="text-align: left; padding-left: 90px; font-weight: bold;"><strong>{{$estimate->userInfo->name}},<br>Salem</strong></p>
          <p class="centered-text"><strong>Sub: Proposed construction of residential building – Quote –Abstract- reg</strong></p><br/>
          <p style="text-align:right; padding-right: 30px; font-weight: bold;"><strong>Total estimated amount:  ₹ {{ \App\Helpers\NumberFormatter::formatIndian($estimate->grand_total) }}</strong></p>
      </div>
@@ -306,6 +307,10 @@ $isNavbar = false;
          <!-- Amount in Words -->
          <p class="centered-text" style="font-weight:bold;">Amount in Words: {{$grandTotalInWords}}</p>
 
+         <p class="centered-text" style="padding-right: 490px; padding-top: 15px;">Note:</p>
+         <p class="centered-text" style="font-size: 16px; font-style: italic;">
+    Other specified extra works will be provided in separate running bills.
+</p>
          <!-- Divider -->
          <div class="divider"></div>
 
