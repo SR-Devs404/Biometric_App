@@ -81,10 +81,21 @@ class EstimationController extends Controller
         
     }
     else{
-        
         $estimateService = EstimateServiceAkc::where('temp_id', $temp)->get();
+
+        if($type == 1){
     
-        return view('content.estimate.akc.estimate.estimate-temp-akc', compact('client','categories','descriptions','estNo','estimateService'));
+            return view('content.estimate.akc.estimate.estimate-temp-akc', compact('client','categories','descriptions','estNo','estimateService'));
+    
+        }
+        elseif($type == 2){
+
+        }
+        elseif($type == 3){
+    
+            return view('content.estimate.akc.estimate.estimate-temp-akc', compact('client','categories','descriptions','estNo','estimateService'));
+
+        }
     
     }
     

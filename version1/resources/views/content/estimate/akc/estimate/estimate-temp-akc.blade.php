@@ -251,6 +251,7 @@
          @foreach ( $estimateService as $estSerivce )
          <tr style="background-color: rgba(255, 255, 255, 0.05);">
             <td>
+                <input type="hidden" class="form-control unit-input" name="unit[]" value="0" />
                 <input type="text" class="form-control serial-number" name="s_no[]" value="{{$estSerivce->s_no}}"/>
             </td>
             <td>
@@ -572,6 +573,7 @@ function attachModalSuggestionHandler() {
             newRow.querySelector('.rate-input').value = '';
             newRow.querySelector('.total-amount').value = '';
             newRow.querySelector('.remarks-input').value = '';
+            newRow.querySelector('.unit-input').value = 0;
 
             row.after(newRow);
 
