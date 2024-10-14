@@ -171,15 +171,24 @@ public function estimationCreationAkc(Request $request){
 
 }
 
-public function estimationEditAkc(Request $request,$id){
+public function estimationEditAkc(Request $request,$id,$type){
     
-    $categories = EstimateServiceAkc::select('category')->get();
+    $categories = EstimateServiceAkc::select('category')->where('type',$type)->distinct()->get();
 
     $estimate = EstimateAkc::with(['userInfo:id,name','estServiceInfo'])->find($id);
 
-    $descriptions = EstimateServiceAkc::where('type', 1)->distinct()->pluck('description')->toArray();
+    $descriptions = EstimateServiceAkc::where('type',$type)->distinct()->pluck('description')->toArray();
 
-    return view('content.estimate.akc.estimate.estimate-edit-akc', compact('categories','descriptions','estimate'));
+    if($type == 1){
+        return view('content.estimate.akc.estimate.estimate-edit-akc', compact('categories','descriptions','estimate'));
+    }
+    elseif($type == 2){
+        return view('content.estimate.akc.estimate.estimate-edit-akc', compact('categories','descriptions','estimate'));
+    }
+    elseif($type == 3){
+        return view('content.estimate.akc.work.work-edit-akc', compact('categories','descriptions','estimate'));
+    }
+
 
 }
 public function estimationUpdateAKC(Request $request) {
@@ -195,7 +204,8 @@ public function estimationUpdateAKC(Request $request) {
         'remarks.*' => 'nullable|string',
         'total_amount' => 'required|numeric',
         'grand_total' => 'required|numeric',
-        'discount' => 'nullable|numeric'
+        'discount' => 'nullable|numeric',
+        'unit.*' => 'nullable'
     ]);
 
     try {
@@ -230,7 +240,8 @@ public function estimationUpdateAKC(Request $request) {
                     'rate' => $request->rates[$key] ?? null,
                     'amount' => $request->totals[$key] ?? null,
                     'remarks' => $request->remarks[$key] ?? null,
-                    'type' => 1,
+                    'unit' => $request->unit[$key] ?? null,
+                    'type' => $request->tempType,
                     'project_id' => 1,
                     'total_amount' => $request->total_amount,
                     'grand_total' => $request->grand_total,
@@ -248,12 +259,13 @@ public function estimationUpdateAKC(Request $request) {
                     'rate' => $request->rates[$key] ?? null,
                     'amount' => $request->totals[$key] ?? null,
                     'remarks' => $request->remarks[$key] ?? null,
-                    'type' => 1,
+                    'unit' => $request->unit[$key] ?? null,
+                    'type' => $request->tempType,
                     'project_id' => 1,
                     'total_amount' => $request->total_amount,
                     'grand_total' => $request->grand_total,
                     'discount' => $request->discount,
-                    'created_by' => $user->id
+                    'created_by' => $user->id,
                 ]);
             }
         }

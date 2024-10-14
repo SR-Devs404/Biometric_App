@@ -176,7 +176,7 @@ $isNavbar = false;
                   <i class="hover-link mdi mdi-eye" style="cursor:pointer;" title="View"></i>
                   </a>
                 
-                  <a href="{{ route('estimate-edit-akc', ['id' => $estimate->id]) }}" title="Edit" class="hover-link">
+                  <a href="{{ route('estimate-edit-akc', ['id' => $estimate->id, 'type' => $estimate->type]) }}" title="Edit" class="hover-link">
                     <i class="mdi mdi-pencil" style="cursor:pointer;"></i>
                   </a>
                   <!-- Delete icon -->
@@ -189,7 +189,7 @@ $isNavbar = false;
                 </td>
                 <td style="min-width: 150px; max-width: 100%;">
                     <a href="#" 
-                      onclick="handleClick(event, '{{ route('estimate-edit-akc', ['id' => $estimate->id]) }}')" 
+                      onclick="handleClick(event, '{{ route('estimate-edit-akc', ['id' => $estimate->id, 'type' => $estimate->type]) }}')" 
                       title="Edit" 
                       class="hover-link">
                         {{ $estimate->est_no }}
