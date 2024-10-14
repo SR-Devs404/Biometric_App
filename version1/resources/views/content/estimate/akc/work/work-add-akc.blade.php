@@ -268,7 +268,7 @@
                 <div class="suggestions-container" style="position: relative; display: flex; flex-direction: column; background-color: black; -webkit-text-fill-color: whitesmoke; border: 1px solid #ccc; max-height: 110px; border-radius: 10px; overflow-y: auto; display: none; width: 100%; z-index: 1100;"></div>
 
             </td>
-            <td><input type="number" class="form-control percentage-input" name="percentage[]" placeholder="Area"></td>
+            <td><input type="number" class="form-control percentage-input" name="percentage[]" placeholder="%"></td>
             <td><input type="text" class="form-control total-amount" name="totals[]" placeholder="Total"></td>
             <td><input type="text" class="form-control remarks-input" name="remarks[]" placeholder="Remarks"></td>
             <td>
@@ -679,7 +679,7 @@ $(document).ready(function () {
 
                 // Make the AJAX request
                 $.ajax({
-                    url: "{{ route('esitmate-create-akc') }}",
+                    url: "{{ route('work-est-create-akc') }}",
                     type: 'POST',
                     data: formData,
                     success: function (response) {

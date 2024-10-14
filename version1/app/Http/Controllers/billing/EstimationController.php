@@ -37,7 +37,7 @@ class EstimationController extends Controller
 {
     public function estimationListAkc(){
 
-        $estimateList = EstimateAkc::with('statusInfo','clientInfo:id,user_id,name,email','createdByInfo:id,name','updatedByInfo:id,name')->paginate(10);
+        $estimateList = EstimateAkc::with('statusInfo','clientInfo:id,user_id,name,email','createdByInfo:id,name','updatedByInfo:id,name')->orderBy('id', 'desc')->paginate(10);
 
         $clientList = User::select(['id', 'user_id', 'name'])->where('type', 1)->get();
 
@@ -348,7 +348,8 @@ public function workEstCreationAkc(Request $request){
             'est_id'=> $estimate->id,
             'category' => $category,
             'description' => $request->descriptions[$key] ?? null,
-            'unit' => $request->areas[$key] ?? null,
+            'area' => 0,
+            'unit' => $request->percentage[$key] ?? null,
             'amount' => $request->totals[$key] ?? null,
             'remarks' => $request->remarks[$key] ?? null,
             'type' => 3,
