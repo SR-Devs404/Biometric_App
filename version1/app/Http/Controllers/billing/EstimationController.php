@@ -32,6 +32,7 @@ use Dompdf\Dompdf;
 use Dompdf\Options;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Support\Facades\App;
+use App\Helpers\IndianNumberTransformer;
 
 class EstimationController extends Controller
 {
@@ -71,7 +72,7 @@ class EstimationController extends Controller
         elseif($type == 2){
 
         }
-        
+
         elseif($type == 3){
 
             return view('content.estimate.akc.work.work-add-akc', compact('client', 'categories','descriptions','estNo'));
@@ -304,101 +305,32 @@ public function estimationUpdateAKC(Request $request) {
     }
 }
 
-public function estimationViewAkc(Request $request,$id){
-
-    $numberToWords = new NumberToWords();
+public function estimationViewAkc(Request $request,$id,$type){
 
     $estimate = EstimateAkc::find($id);
 
     $groupedServices = $estimate->estServiceInfo->groupBy('category');
 
-    $numberTransformer = $numberToWords->getNumberTransformer('en');
+    $indianNumberTransformer = new IndianNumberTransformer();
 
-    $grandTotalInWords = $numberTransformer->toWords($estimate->grand_total);
+    $grandTotalInWords = $indianNumberTransformer->toWords($estimate->grand_total);
+
+    if (substr($estimate->grand_total, -1) == '0') {
+        $grandTotalInWords = rtrim($grandTotalInWords, ' zero');
+    }
 
     $grandTotalInWords = ucwords($grandTotalInWords);
 
-    return view('content.estimate.akc.estimate.estimate-view-akc', compact('estimate','grandTotalInWords','groupedServices'));
+    if($type == 1){
+        return view('content.estimate.akc.estimate.estimate-view-akc', compact('estimate','grandTotalInWords','groupedServices'));
 
-}
-
-public function workEstCreationAkc(Request $request){
-
-    $request->validate([
-        'id' => 'required|integer',
-        'categories.*' => 'required|string',
-        'descriptions.*' => 'nullable|string',
-        'percentage.*' => 'nullable|numeric',
-        'totals.*' => 'nullable|numeric',
-        'remarks.*' => 'nullable|string',
-        'grand_total' => 'nullable|numeric',
-    ]);
-
-    $user = Auth::user();
-
-    try {
-        // Start the transaction
-        DB::beginTransaction();
-
-
-        if($request->temp == 1){
-            $template = Template::create([
-                'name' => $request->tempName,
-                'type' => $request->tempType,
-                'created_by' => $user->id
-            ]);
-
-            $tempID = $template->id;
-        }
-        else{
-            $tempID = 0;
-        }
-        $estimate = EstimateAkc::create([
-            'user_id' => $request->id,
-            'project_id' => 1,
-            'est_no'=> $request->est_no,
-            'total_amount' => $request->total_amount,
-            'grand_total' => $request->grand_total,
-            'type' => 3,
-            'created_by' => $user->id,
-            'status' => 12,
-            'discount' => $request->discount ?? 0,
-        ]);
-
-    foreach ($request->categories as $key => $category) {
-        EstimateServiceAkc::create([
-            'user_id' => $request->id,
-            's_no' => $request->s_no[$key] ?? null,
-            'est_id'=> $estimate->id,
-            'category' => $category,
-            'description' => $request->descriptions[$key] ?? null,
-            'area' => 0,
-            'unit' => $request->percentage[$key] ?? null,
-            'amount' => $request->totals[$key] ?? null,
-            'remarks' => $request->remarks[$key] ?? null,
-            'type' => 3,
-            'project_id' => 1,
-            'total_amount' => $request->total_amount,
-            'grand_total' => $request->grand_total,
-            'discount' => $request->discount ?? 0,
-            'created_by' => $user->id,
-            'temp_id' => $tempID
-        ]);
     }
+    elseif($type == 2){
 
-    DB::commit();
-    
-            return response()->json(['success' => true, 'message' => 'Estimation created successfully!'], 200);
-    
-        } catch (\Exception $e) {
-            // Rollback the transaction on error uiuoirewruwoerwe
-            if (DB::transactionLevel() > 0) {
-                DB::rollBack();
-            }
-    
-            return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 400);
-        }
-    
+    }
+    elseif($type == 3){
+        return view('content.estimate.akc.work.work-view-akc', compact('estimate','grandTotalInWords','groupedServices'));
+    }
 
 }
 

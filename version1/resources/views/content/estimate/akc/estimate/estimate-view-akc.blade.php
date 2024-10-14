@@ -219,12 +219,12 @@ $isNavbar = false;
              <!-- Estimate Amount -->
              <div class="text-center flex-grow-1">
                 <h5 class="client-title">Estimate Amount</h5>
-                <h4 style="color:#611e19; font-weight:bold;">₹ {{ number_format($estimate->total_amount) }}</h4>
+                <h4 style="color:#611e19; font-weight:bold;">₹ {{ \App\Helpers\NumberFormatter::formatIndian($estimate->grand_total) }}</h4>
              </div>
 
              <!-- Action Buttons -->
              <div class="text-end">
-                <a href="{{ route('estimate-edit-akc', ['id' => $estimate->id]) }}" title="Edit" class="btn-neon">
+                <a href="{{ route('estimate-edit-akc', ['id' => $estimate->id , 'type' => $estimate->type]) }}" title="Edit" class="btn-neon">
                     <i class="mdi mdi-pencil"></i> Edit
                 </a>
                 <a href="{{ route('pdf-akc', ['id' => $estimate->id,'type' => "estimate"]) }}" title="Download" class="btn-neon">
@@ -280,8 +280,8 @@ $isNavbar = false;
 
                     <td>{{ $service->description }}</td>
                     <td>{{ $service->area }}</td>
-                    <td>{{ number_format($service->rate) }}</td>
-                    <td>{{ number_format($service->amount) }}</td>
+                    <td>{{ \App\Helpers\NumberFormatter::formatIndian($service->rate) }}</td>
+                    <td>{{ \App\Helpers\NumberFormatter::formatIndian($service->amount) }}</td>
                     <td>{{ $service->remarks }}</td>
                 </tr>
             @endforeach
@@ -290,15 +290,15 @@ $isNavbar = false;
     <tfoot>
         <tr>
             <td colspan="5" class="text-end">Total Estimate:</td>
-            <td colspan="2">{{ number_format($estimate->total_amount) }}</td>
+            <td colspan="2">{{ \App\Helpers\NumberFormatter::formatIndian($estimate->total_amount) }}</td>
         </tr>
         <tr>
             <td colspan="5" class="text-end">Discount:</td>
-            <td colspan="2">{{ number_format($estimate->discount) }}</td>
+            <td colspan="2">{{ \App\Helpers\NumberFormatter::formatIndian($estimate->discount) }}</td>
         </tr>
         <tr>
             <td colspan="5" class="text-end">Grand Total:</td>
-            <td colspan="2">{{ number_format($estimate->grand_total) }}</td>
+            <td colspan="2">{{ \App\Helpers\NumberFormatter::formatIndian($estimate->grand_total) }}</td>
         </tr>
     </tfoot>
 </table>
