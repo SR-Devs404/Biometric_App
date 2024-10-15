@@ -50,5 +50,60 @@ class InvoiceController extends Controller
 
     public function invoiceAkc(Request $request,$client,$temp,$type){
 
+        $client = User::find($request->client);
+
+        $latestInvoice = InvoiceAkc::withTrashed()->latest('id')->first();
+    
+        $invCount = $latestInvoice ? $latestInvoice->id : 0; // If no records, default to 0
+        
+        $invNo = "Inv-" . ($invCount + 1);
+
+        $categories = InvoiceServiceAkc::select('category')->where('type', $type)->get();
+        $descriptions = InvoiceServiceAkc::where('type', $type)->distinct()->pluck('description')->toArray();
+
+        $preInvoice = InvoiceAkc::select('id')->where('user_id',$client)->where('type',$type)->latest('id')->first();
+
+        if(!empty($preInvoice)){
+            
+            $invoice = InvoiceAkc::find($preInvoice);
+        }
+        else{
+
+            $preEstimate = EstimateAkc::select('id')->where('user_id',$client)->where('type', 3)->latest('id')->first();
+
+            $invoice = EstimateAkc::find($preEstimate);
+        }
+
+    
+    if($temp == 0){
+
+        if($type == 4){
+
+
+            return view('content.invoice.akc.invoice.invoice-add-akc', compact('client', 'categories','descriptions','invNo'));
+        }
+        elseif($type == 5){
+
+        }
+        
+    }
+    else{
+        $estimateService = InvoiceServiceAkc::where('temp_id', $temp)->get();
+
+        if($type == 1){
+    
+            return view('content.estimate.akc.estimate.estimate-temp-akc', compact('client','categories','descriptions','invNo','estimateService'));
+    
+        }
+        elseif($type == 2){
+
+        }
+        elseif($type == 3){
+    
+            return view('content.estimate.akc.work.work-temp-akc', compact('client','categories','descriptions','invNo','estimateService'));
+
+        }
+    
+    }
     }
 }
