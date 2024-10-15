@@ -627,11 +627,19 @@ function attachModalSuggestionHandler() {
 
     // Calculate total amount
     document.querySelector('#estimationTable tbody').addEventListener('input', function(e) {
-        if (e.target.classList.contains('total-amount-2')) {
-            const row = e.target.closest('tr');
-            updateGrandTotal(); // Recalculate grand total every time a row is updated
-        }
-    });
+    if (e.target.classList.contains('unit-input-2')) {
+        const row = e.target.closest('tr');
+        const unit = parseFloat(row.querySelector('.unit-input-2').value) || 0;
+        const rate = parseFloat("{{$invoice->total_amount}}") || 0;
+        
+        // Assuming "unit" is a percentage of the rate (for example, if unit is 15, calculate 15% of the rate)
+        const total = (unit / 100) * rate;  // Calculate as percentage of rate
+        row.querySelector('.total-amount-2').value = total.toFixed(2);
+
+        updateGrandTotal(); // Recalculate grand total every time a row is updated
+    }
+});
+
 
     // Listen for changes in the discount input to recalculate the grand total
     document.getElementById('discount').addEventListener('input', function() {
