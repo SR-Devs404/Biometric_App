@@ -302,10 +302,10 @@ tfoot td {
     <tr>
         <td colspan="4" style="font-weight: bold; color: #e01e10; text-align: right;">Total Estimate:</td>
         <td colspan="2">
-            <input type="text" class="form-control total-input" id="totalEstimate" name="total_amount" value="{{$invoice->total_amount}}" readonly>
+            <input type="text" class="form-control total-input" id="totalEstimate-1" name="total_amount" value="{{$invoice->total_amount}}" readonly>
         </td>
         <td colspan="2">
-            <input type="text" class="form-control total-input" id="totalEstimate" name="total_amount"  readonly>
+            <input type="text" class="form-control total-input" id="totalEstimate-2" name="total_amount"  readonly>
         </td>
     </tr>
     <tr>
@@ -627,7 +627,7 @@ function attachModalSuggestionHandler() {
 
     // Calculate total amount
     document.querySelector('#estimationTable tbody').addEventListener('input', function(e) {
-        if (e.target.classList.contains('total-amount')) {
+        if (e.target.classList.contains('total-amount-2')) {
             const row = e.target.closest('tr');
             updateGrandTotal(); // Recalculate grand total every time a row is updated
         }
@@ -643,12 +643,12 @@ function attachModalSuggestionHandler() {
         let totalEstimate = 0;
 
         // Calculate total estimate by summing all row totals
-        document.querySelectorAll('.total-amount').forEach(input => {
+        document.querySelectorAll('.total-amount-2').forEach(input => {
             totalEstimate += parseFloat(input.value) || 0;
         });
 
         // Display total estimate in the Total Estimate field
-        document.getElementById('totalEstimate').value = totalEstimate.toFixed(2);
+        document.getElementById('totalEstimate-2').value = totalEstimate.toFixed(2);
 
         // Get the discount value
         const discount = parseFloat(document.getElementById('discount').value) || 0;
