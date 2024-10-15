@@ -121,8 +121,8 @@ Route::post('/estimate-updation', [EstimationController::class, 'estimationUpdat
 Route::get('/view-estimate/{id}/{type}', [EstimationController::class, 'estimationViewAkc'])->name('estimate-view-akc');
 
 //invoice
-Route::get('/billing-invoice', [InvoiceController::class, 'invoiceListAkc'])->name('esti-list-akc');
-
+Route::get('/billing-invoice', [InvoiceController::class, 'invoiceListAkc'])->name('invoice-list-akc');
+Route::get('/invoice/{client}/{temp}/{type}', [InvoiceController::class, 'invoiceAkc'])->name('invoice-akc');
 //pdf
 Route::get('/pdf-akc/{id}/{type}', [EstimationController::class, 'akcpdf'])->name('pdf-akc');
 

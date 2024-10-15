@@ -47,4 +47,8 @@ class InvoiceController extends Controller
         return view('content.invoice.akc.invoice-list-akc',compact('invoiceList','clientList','templates'));
 
     }
+
+    public function invoiceAkc(Request $request,$client,$temp,$type){
+
+    }
 }
