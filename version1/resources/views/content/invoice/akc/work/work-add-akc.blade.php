@@ -285,10 +285,10 @@ tfoot td {
                 <div class="suggestions-container" style="position: relative; display: flex; flex-direction: column; background-color: black; -webkit-text-fill-color: whitesmoke; border: 1px solid #ccc; max-height: 110px; border-radius: 10px; overflow-y: auto; display: none; width: 100%; z-index: 1100;"></div>
 
             </td>
-            <td><input type="number" class="form-control unit-input" name="unit[]" value="{{$invSerivce->unit}}" placeholder="%"></td>
-            <td><input type="number" class="form-control unit-input" name="unit[]" value="{{$invSerivce->unit}}" placeholder="%"></td>
-            <td><input type="text" class="form-control total-amount" name="totals[]" value="{{$invSerivce->amount}}" placeholder="Total"></td>
-            <td><input type="text" class="form-control total-amount" name="totals[]" value="{{$invSerivce->amount}}" placeholder="Total"></td>
+            <td><input type="number" class="form-control unit-input-1" name="unit1[]" value="{{$invSerivce->unit}}" placeholder="%"></td>
+            <td><input type="number" class="form-control unit-input-2" name="unit2[]"  placeholder="%"></td>
+            <td><input type="text" class="form-control total-amount-1" name="totals1[]" value="{{$invSerivce->amount}}" placeholder="Total"></td>
+            <td><input type="text" class="form-control total-amount-2" name="totals2[]" value="{{$invSerivce->amount}}" placeholder="Total"></td>
             <td><input type="text" class="form-control remarks-input" name="remarks[]" value="{{$invSerivce->remarks}}" placeholder="Remarks"></td>
             <td>
                 <button class="btn btn-glow add-row">+</button>
