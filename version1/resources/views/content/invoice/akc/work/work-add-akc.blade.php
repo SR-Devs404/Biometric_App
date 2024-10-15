@@ -231,16 +231,15 @@
     @csrf
     <input type="hidden" class="form-control" id="id" name="id" value="{{$client->id}}"/>
     <input type="hidden" class="form-control" id="est_no" name="est_no" value="{{$estNo}}"/>
-    <input type="hidden" class="form-control" id="tempType" name="tempType" value="3"/>
+    <input type="hidden" class="form-control" id="tempType" name="tempType" value="4"/>
 
     <table class="table table-borderless floating-table" id="estimationTable">
     <thead style="background-color: #1a1a1a; color: #800000; font-weight: 600; text-transform: uppercase;">
         <tr>
-            <th style="width: 8%">#</th> <!-- Editable Serial Number Column -->
-            <th style="width: 15%">Category</th> <!-- Category Column -->
+        <th style="width: 8%">#</th> <!-- Editable Serial Number Column -->
+            <th style="width: 20%">Category</th> <!-- Category Column -->
             <th style="width: 30%">Description of Work</th>
-            <th style="width: 12%">Area (sq.ft)</th>
-            <th style="width: 12%">Rate (Rs/sq.ft)</th>
+            <th style="width: 12%">Percentage of Amount to be</th>
             <th style="width: 12%">Total Amount (Rs)</th>
             <th style="width: 25%">Remarks</th>
             <th style="width: 2%">Actions</th>
@@ -248,16 +247,16 @@
     </thead>
     <tbody>
         <!-- Example Row -->
-         @foreach ( $estimateService as $estSerivce )
+         @foreach ( $invoice->invServiceInfo as $invSerivce )
          <tr style="background-color: rgba(255, 255, 255, 0.05);">
             <td>
                 <input type="hidden" class="form-control area-input" name="areas[]" value="0" />
                 <input type="hidden" class="form-control rate-input" name="rates[]" value="0" />
 
-                <input type="text" class="form-control serial-number" name="s_no[]" value="{{$estSerivce->s_no}}"/>
+                <input type="text" class="form-control serial-number" name="s_no[]" value="{{$invSerivce->s_no}}"/>
             </td>
             <td>
-                <input type="text" list="categorySuggestions" class="form-control category-input" name="categories[]" value="{{$estSerivce->category}}" placeholder="Category" required />
+                <input type="text" list="categorySuggestions" class="form-control category-input" name="categories[]" value="{{$invSerivce->category}}" placeholder="Category" required />
                 <datalist id="categorySuggestions">
                     @foreach($categories as $category)
                         <option value="{{ $category->name }}">{{ $category->name }}</option>
@@ -266,16 +265,16 @@
             </td>
             <td style="position: relative;">
                 <!-- Textarea for Description -->
-                <textarea class="form-control description-textarea" rows="3" name="descriptions[]" placeholder="Click to enter description">{{$estSerivce->description}}</textarea>
+                <textarea class="form-control description-textarea" rows="3" name="descriptions[]" placeholder="Click to enter description">{{$invSerivce->description}}</textarea>
                 <!-- Zoom icon for modal -->
                 <span class="zoom-icon" data-bs-toggle="modal" data-bs-target="#descriptionModal">&#x1F50D;</span>
                 <!-- Custom suggestions dropdown -->
                 <div class="suggestions-container" style="position: relative; display: flex; flex-direction: column; background-color: black; -webkit-text-fill-color: whitesmoke; border: 1px solid #ccc; max-height: 110px; border-radius: 10px; overflow-y: auto; display: none; width: 100%; z-index: 1100;"></div>
 
             </td>
-            <td><input type="number" class="form-control unit-input" name="unit[]" value="{{$estSerivce->unit}}" placeholder="%"></td>
-            <td><input type="text" class="form-control total-amount" name="totals[]" value="{{$estSerivce->amount}}" placeholder="Total"></td>
-            <td><input type="text" class="form-control remarks-input" name="remarks[]" value="{{$estSerivce->remarks}}" placeholder="Remarks"></td>
+            <td><input type="number" class="form-control unit-input" name="unit[]" value="{{$invSerivce->unit}}" placeholder="%"></td>
+            <td><input type="text" class="form-control total-amount" name="totals[]" value="{{$invSerivce->amount}}" placeholder="Total"></td>
+            <td><input type="text" class="form-control remarks-input" name="remarks[]" value="{{$invSerivce->remarks}}" placeholder="Remarks"></td>
             <td>
                 <button class="btn btn-glow add-row">+</button>
                 <button class="btn btn-glow remove-row">-</button>
@@ -286,16 +285,16 @@
     </tbody>
     <tfoot>
     <tr>
-        <td colspan="5" style="font-weight: bold; color: #e01e10; text-align: right;">Total Estimate:</td>
-        <td colspan="2"><input type="text" class="form-control total-input" id="totalEstimate" name="total_amount" readonly></td>
+        <td colspan="4" style="font-weight: bold; color: #e01e10; text-align: right;">Total Estimate:</td>
+        <td colspan="2"><input type="text" class="form-control total-input" id="totalEstimate" name="total_amount" value="{{$invoice->total_amount}}" readonly></td>
     </tr>
     <tr>
-        <td colspan="5" style="font-weight: bold; color: #e01e10; text-align: right;">Discount:</td>
-        <td colspan="2"><input type="text" class="form-control discount-input" id="discount" name="discount"></td>
+        <td colspan="4" style="font-weight: bold; color: #e01e10; text-align: right;">Discount:</td>
+        <td colspan="2"><input type="text" class="form-control discount-input" id="discount" name="discount" value="{{$invoice->discount}}"></td>
     </tr>
     <tr>
-        <td colspan="5" style="font-weight: bold; color: #e01e10; text-align: right;">Grand Total:</td>
-        <td colspan="2"><input type="text" class="form-control grand-total-input" id="grandTotal" name="grand_total"></td>
+        <td colspan="4" style="font-weight: bold; color: #e01e10; text-align: right;">Grand Total:</td>
+        <td colspan="2"><input type="text" class="form-control grand-total-input" id="grandTotal" name="grand_total" value="{{$invoice->grand_total}}"></td>
     </tr>
 </tfoot>
 </table>

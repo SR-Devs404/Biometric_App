@@ -80,7 +80,7 @@ class InvoiceController extends Controller
         if($type == 4){
 
 
-            return view('content.invoice.akc.invoice.invoice-add-akc', compact('client', 'categories','descriptions','invNo'));
+            return view('content.invoice.akc.work.work-add-akc', compact('client', 'categories','descriptions','invNo','invoice'));
         }
         elseif($type == 5){
 

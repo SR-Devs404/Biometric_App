@@ -237,10 +237,9 @@
     <thead style="background-color: #1a1a1a; color: #800000; font-weight: 600; text-transform: uppercase;">
         <tr>
             <th style="width: 8%">#</th> <!-- Editable Serial Number Column -->
-            <th style="width: 15%">Category</th> <!-- Category Column -->
+            <th style="width: 20%">Category</th> <!-- Category Column -->
             <th style="width: 30%">Description of Work</th>
-            <th style="width: 12%">Area (sq.ft)</th>
-            <th style="width: 12%">Rate (Rs/sq.ft)</th>
+            <th style="width: 12%">Percentage of Amount to be</th>
             <th style="width: 12%">Total Amount (Rs)</th>
             <th style="width: 25%">Remarks</th>
             <th style="width: 2%">Actions</th>
