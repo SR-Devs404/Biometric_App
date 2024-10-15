@@ -49,9 +49,9 @@ class EstimationController extends Controller
 
     }
 
-    public function estimationAkc(Request $request, $client,$temp,$type)
+    public function estimationAkc(Request $request, $clientID,$temp,$type)
 {
-        $client = User::find($request->client);
+        $client = User::find($clientID);
 
         $latestEstimate = EstimateAkc::withTrashed()->latest('id')->first();
     

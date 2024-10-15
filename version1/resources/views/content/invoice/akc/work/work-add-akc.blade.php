@@ -73,7 +73,7 @@
 
     /* Table Header */
     thead th {
-        font-weight: 700 !important;
+        font-weight: bold !important;
         background-color: #611e19 !important; /* Dark grey for a modern look */
         color: white !important;
         border-bottom: 2px solid #495057; /* Subtle separation for the header */
@@ -81,13 +81,24 @@
 
     /* Table Styling */
     #estimationTable {
-        background-color: #f8f9fa; /* Light gray */
-        border-radius: 8px;
-        border: none;
-        color: #333333; /* Dark text */
-        box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
-        transition: all 0.4s ease-in-out;
-    }
+    display: block; /* Enable block display for responsiveness */
+    overflow-x: auto; /* Allow horizontal scrolling */
+    background-color: #f8f9fa; /* Light gray */
+    border-radius: 8px;
+    border: none;
+    color: #333333; /* Dark text */
+    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
+    transition: all 0.4s ease-in-out;
+}
+
+tfoot tr {
+    border-top: 2px solid #611e19; /* Maroon border for separation */
+}
+
+tfoot td {
+    padding: 10px; /* Add padding for better spacing */
+    border-left: 1px solid #611e19;
+}
 
     .floating-table {
         width: 100%;
@@ -164,7 +175,7 @@
         position: relative;
         bottom: 20px;
         right: 10px;
-        left: 125px;
+        left: 80px;
         cursor: pointer;
         font-size: 1.2rem;
         color: #333;
@@ -199,7 +210,7 @@
         border: 2px solid #611e19;
     }
 </style>
-<div class="container-fluid p-4">
+<div class="container-fluid p-3">
     <!-- Back Arrow Above the Card -->
     <button class="back-arrow" onclick="window.history.back();">
         &#8592; <!-- Unicode for left arrow -->
@@ -230,17 +241,19 @@
     <form id="estimationForm">
     @csrf
     <input type="hidden" class="form-control" id="id" name="id" value="{{$client->id}}"/>
-    <input type="hidden" class="form-control" id="est_no" name="est_no" value="{{$estNo}}"/>
+    <input type="hidden" class="form-control" id="est_no" name="est_no" value="{{$invNo}}"/>
     <input type="hidden" class="form-control" id="tempType" name="tempType" value="4"/>
 
     <table class="table table-borderless floating-table" id="estimationTable">
     <thead style="background-color: #1a1a1a; color: #800000; font-weight: 600; text-transform: uppercase;">
         <tr>
-        <th style="width: 8%">#</th> <!-- Editable Serial Number Column -->
-            <th style="width: 20%">Category</th> <!-- Category Column -->
+        <th style="width: 10%">#</th> <!-- Editable Serial Number Column -->
+            <th style="width: 25%">Category</th> <!-- Category Column -->
             <th style="width: 30%">Description of Work</th>
-            <th style="width: 12%">Percentage of Amount to be</th>
+            <th style="width: 5%">Percentage of amount to be released</th>
+            <th style="width: 5%">Achieved Percentage of works</th>
             <th style="width: 12%">Total Amount (Rs)</th>
+            <th style="width: 10%">Amount of Completed works</th>
             <th style="width: 25%">Remarks</th>
             <th style="width: 2%">Actions</th>
         </tr>
@@ -273,6 +286,8 @@
 
             </td>
             <td><input type="number" class="form-control unit-input" name="unit[]" value="{{$invSerivce->unit}}" placeholder="%"></td>
+            <td><input type="number" class="form-control unit-input" name="unit[]" value="{{$invSerivce->unit}}" placeholder="%"></td>
+            <td><input type="text" class="form-control total-amount" name="totals[]" value="{{$invSerivce->amount}}" placeholder="Total"></td>
             <td><input type="text" class="form-control total-amount" name="totals[]" value="{{$invSerivce->amount}}" placeholder="Total"></td>
             <td><input type="text" class="form-control remarks-input" name="remarks[]" value="{{$invSerivce->remarks}}" placeholder="Remarks"></td>
             <td>
@@ -286,15 +301,24 @@
     <tfoot>
     <tr>
         <td colspan="4" style="font-weight: bold; color: #e01e10; text-align: right;">Total Estimate:</td>
-        <td colspan="2"><input type="text" class="form-control total-input" id="totalEstimate" name="total_amount" value="{{$invoice->total_amount}}" readonly></td>
+        <td colspan="2">
+            <input type="text" class="form-control total-input" id="totalEstimate" name="total_amount" value="{{$invoice->total_amount}}" readonly>
+        </td>
+        <td colspan="2">
+            <input type="text" class="form-control total-input" id="totalEstimate" name="total_amount" value="{{$invoice->total_amount}}" readonly>
+        </td>
     </tr>
     <tr>
-        <td colspan="4" style="font-weight: bold; color: #e01e10; text-align: right;">Discount:</td>
-        <td colspan="2"><input type="text" class="form-control discount-input" id="discount" name="discount" value="{{$invoice->discount}}"></td>
+        <td colspan="6" style="font-weight: bold; color: #e01e10; text-align: right;">Received amount as on 14-08-24(B):</td>
+        <td colspan="2">
+            <input type="text" class="form-control discount-input" id="discount" name="discount" value="{{$invoice->discount}}">
+        </td>
     </tr>
     <tr>
-        <td colspan="4" style="font-weight: bold; color: #e01e10; text-align: right;">Grand Total:</td>
-        <td colspan="2"><input type="text" class="form-control grand-total-input" id="grandTotal" name="grand_total" value="{{$invoice->grand_total}}"></td>
+        <td colspan="6" style="font-weight: bold; color: #e01e10; text-align: right;">Balance Amount to be paid at this stage-(C) = (A)-(B)</td>
+        <td colspan="2">
+            <input type="text" class="form-control grand-total-input" id="grandTotal" name="grand_total" value="{{$invoice->grand_total}}">
+        </td>
     </tr>
 </tfoot>
 </table>

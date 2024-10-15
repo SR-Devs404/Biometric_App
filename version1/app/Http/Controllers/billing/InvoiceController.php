@@ -48,9 +48,9 @@ class InvoiceController extends Controller
 
     }
 
-    public function invoiceAkc(Request $request,$client,$temp,$type){
+    public function invoiceAkc(Request $request,$clientID,$temp,$type){
 
-        $client = User::find($request->client);
+        $client = User::find($clientID);
 
         $latestInvoice = InvoiceAkc::withTrashed()->latest('id')->first();
     
@@ -61,17 +61,20 @@ class InvoiceController extends Controller
         $categories = InvoiceServiceAkc::select('category')->where('type', $type)->get();
         $descriptions = InvoiceServiceAkc::where('type', $type)->distinct()->pluck('description')->toArray();
 
-        $preInvoice = InvoiceAkc::select('id')->where('user_id',$client)->where('type',$type)->latest('id')->first();
+        $preInvoice = InvoiceAkc::select('id')->where('user_id', $clientID)->where('type', $type)->latest('id')->first();
 
-        if(!empty($preInvoice)){
-            
-            $invoice = InvoiceAkc::find($preInvoice);
-        }
-        else{
+        if ($preInvoice) {
+            // Pass the ID to find()
+            $invoice = InvoiceAkc::find($preInvoice->id);
+        } else {
+            $preEstimate = EstimateAkc::where('user_id', $clientID)->where('type', 3)->latest('id')->first();
 
-            $preEstimate = EstimateAkc::select('id')->where('user_id',$client)->where('type', 3)->latest('id')->first();
-
-            $invoice = EstimateAkc::find($preEstimate);
+            if ($preEstimate) {
+                // Pass the ID to find()
+                $invoice = EstimateAkc::find($preEstimate->id);
+            } else {
+                $invoice = null; // If no estimate is found
+            }
         }
 
     
