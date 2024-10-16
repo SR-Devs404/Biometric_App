@@ -1,6 +1,10 @@
  /* Specific CSS for Modern and Colorful Modal */
+ :root {
+    --primary-color: #9e1fff;
+    
+  }
  .modern-modal .modal-header {
-    background-color: #9e1fff; /* Green header */
+    background-color: var(--primary-color); /* Green header */
     color: #fff;
     display: flex;
     align-items: center; /* Vertically center elements */
@@ -57,7 +61,7 @@
 
 .modern-modal .modal-icon {
     font-size: 24px;
-    color: #9e1fff; /* Teal color for icons */
+    color: var(--primary-color); /* Teal color for icons */
     margin-right: 15px;
 }
 

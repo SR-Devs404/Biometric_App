@@ -24,14 +24,18 @@
 <link rel="stylesheet" href="{{ asset('assets/css/alert.css') }}">
 <link rel="stylesheet" href="{{ asset('assets/css/select.css') }}">
 <link rel="stylesheet" href="{{ asset('assets/css/modal.css') }}">
+<link rel="stylesheet" href="{{ asset('assets/demo.css') }}">
 
   <!-- Include Scripts for customizer, helper, analytics, config -->
-  @include('layouts/sections/scriptsIncludes')
+  @include('layouts/sections/scriptsIncludes') 
+  <script src="{{ asset('assets/js/theme.js') }}"></script>
   <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
 <script src="https://code.jquery.com/ui/1.13.0/jquery-ui.min.js"></script>
 <script src="{{ asset('assets/js/select.js') }}"></script>
 <script src="{{ asset('assets/js/delete.js') }}"></script>
+@stack('scripts')
+
 </head>
 
 <body>
@@ -63,7 +67,18 @@
 
   <!-- Include Scripts -->
   @include('layouts/sections/scripts')
+  <!-- Scripts -->
 
+    
+    @push('scripts')
+        <script>
+           
+                setTheme('#008000', '#008000', '#008000','008000'); // Change colors dynamically
+          
+        </script>
+    @endpush
+
+    @stack('scripts')
 </body>
 
 </html>

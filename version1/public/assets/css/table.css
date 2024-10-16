@@ -1,3 +1,8 @@
+
+:root {
+    --primary-color: #aa33ff;
+    
+  }
 #scrollable-container {
     overflow-x: auto;
     overflow-y: auto; /* Allow vertical scroll */
@@ -43,7 +48,7 @@ table td {
 }
 
 .table-responsive::-webkit-scrollbar-thumb {
-    background-color: #aa33ff; /* Color of the scrollbar thumb */
+    background-color: var(--primary-color); /* Color of the scrollbar thumb */
     border-radius: 10px; /* Rounded edges for the thumb */
 }
 
@@ -103,7 +108,7 @@ table td {
 }
 
 .pagination .page-link {
-    color: #aa33ff; /* Bootstrap primary color */
+    color: var(--primary-color); /* Bootstrap primary color */
     background-color: #fff; /* White background for links */
     border: 1px solid #dee2e6; /* Border for links */
     border-radius: 0.25rem; /* Rounded corners */
@@ -117,15 +122,15 @@ table td {
 .pagination .page-item.active .page-link {
     z-index: 1;
     color: #fff; /* White text for active page */
-    background-color: #aa33ff; /* Primary color for active page */
-    border-color: #aa33ff; /* Match border with active background */
+    background-color: var(--primary-color); /* Primary color for active page */
+    border-color: var(--primary-color); /* Match border with active background */
 }
 
 .pagination .page-item.disabled .page-link {
     z-index: 1;
     color: #6c757d; /* Grey text for disabled links */
     background-color: #fff; /* White background for disabled links */
-    border-color: #aa33ff; /* Match border with active background */
+    border-color: var(--primary-color); /* Match border with active background */
 }
 
 .pagination .page-item {
@@ -138,5 +143,5 @@ table td {
   }
 
   .hover-link:hover {
-    color: #aa33ff; /* Change to your desired hover color, e.g., red */
+    color: var(--primary-color); /* Change to your desired hover color, e.g., red */
   }
