@@ -127,7 +127,7 @@ class InvoiceController extends Controller
             ]);
     
         foreach ($request->categories as $key => $category) {
-            InvoiceAkc::create([
+            InvoiceServiceAkc::create([
                 'user_id' => $request->id,
                 's_no' => $request->s_no[$key] ?? null,
                 'est_id'=> $invoice->id,
