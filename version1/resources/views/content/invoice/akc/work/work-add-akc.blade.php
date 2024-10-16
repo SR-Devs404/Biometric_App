@@ -311,13 +311,47 @@ tfoot td {
     <tr>
         @if ($client->advance_amount != 0 && $newBill == 0)
         <td colspan="6" style="font-weight: bold; color: #e01e10; text-align: right;">Received amount as on {{ $client->advance_date->format('d-m-y') }}:</td>
-        @endif
         <td colspan="2">
            <div style="display: flex; align-items: center;">
                 <span style="margin-right: 10px; color: #611e19;">B:</span>
-                <input type="text" class="form-control received-input" id="received" name="received" readonly>
+                <input type="text" class="form-control received-input" id="received" name="received" value="{{$client->advance_amount}}" readonly>
             </div>
         </td>
+        @elseif ($client->advance_amount == 0 && $newBill == 0)
+        <td colspan="6" style="font-weight: bold; color: #e01e10; text-align: right;">Received amount:</td>
+        <td colspan="2">
+           <div style="display: flex; align-items: center;">
+                <span style="margin-right: 10px; color: #611e19;">B:</span>
+                <input type="text" class="form-control received-input" id="received" name="received" value="0" readonly>
+            </div>
+        </td>
+        @elseif ($newBill == 1)
+            @if ($invoice->paid_amount == 0 && $client->advance_amount != 0)
+            <td colspan="6" style="font-weight: bold; color: #e01e10; text-align: right;">Received amount as on {{ $client->advance_date->format('d-m-y') }}:</td>
+                <td colspan="2">
+                <div style="display: flex; align-items: center;">
+                        <span style="margin-right: 10px; color: #611e19;">B:</span>
+                        <input type="text" class="form-control received-input" id="received" name="received" value="{{$client->advance_amount}}" readonly>
+                    </div>
+                </td>
+            @elseif ($invoice->paid_amount == 0 && $client->advance_amount == 0)   
+            <td colspan="6" style="font-weight: bold; color: #e01e10; text-align: right;">Received amount:</td>
+                <td colspan="2">
+                <div style="display: flex; align-items: center;">
+                        <span style="margin-right: 10px; color: #611e19;">B:</span>
+                        <input type="text" class="form-control received-input" id="received" name="received" value="0" readonly>
+                    </div>  
+            </td> 
+            @elseif ($invoice->paid_amount != 0)
+            <td colspan="6" style="font-weight: bold; color: #e01e10; text-align: right;">Received amount as on {{ $invoice->paid_date->format('d-m-y') }}:</td>
+                <td colspan="2">
+                <div style="display: flex; align-items: center;">
+                        <span style="margin-right: 10px; color: #611e19;">B:</span>
+                        <input type="text" class="form-control received-input" id="received" name="received" value="{{$invoice->paid_amount}}" readonly>
+                    </div>
+            </td>
+            @endif
+        @endif
     </tr>
     <tr>
         <td colspan="6" style="font-weight: bold; color: #e01e10; text-align: right;">Balance Amount to be paid at this stage-(C) = (A)-(B)</td>
