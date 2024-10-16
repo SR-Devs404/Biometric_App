@@ -28,7 +28,9 @@ class InvoiceServiceAkc extends Model
         'discount',
         'project_id',
         'temp_id',
-        'unit'
+        'unit',
+        'unit_2',
+        'total_amount_2'
     ];
 
     public function invoiceInfo()

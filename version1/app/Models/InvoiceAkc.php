@@ -25,7 +25,6 @@ class InvoiceAkc extends Model
         'due_date',
         'paid_amount',
         'due_amount',
-        'advance_amount',
         'type'
     ];
 
