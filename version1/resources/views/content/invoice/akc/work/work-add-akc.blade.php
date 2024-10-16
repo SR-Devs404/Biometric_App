@@ -294,7 +294,7 @@ tfoot td {
             @if ($newBill == 0)
             <td><input type="text" class="form-control total-amount-2" name="totals2[]"  placeholder="Total"></td>
             @else
-            <td><input type="number" class="form-control unit-input-2" name="unit2[]"  value="{{$invSerivce->amount_2}}" placeholder="%"></td>
+            <td><input type="text" class="form-control total-amount-2" name="totals2[]"  value="{{$invSerivce->amount_2}}" placeholder="Total"></td>
             @endif
             <td><input type="text" class="form-control remarks-input" name="remarks[]" value="{{$invSerivce->remarks}}" placeholder="Remarks"></td>
         </tr>
@@ -682,9 +682,9 @@ function attachModalSuggestionHandler() {
         const row = e.target.closest('tr');
         const unit = parseFloat(row.querySelector('.unit-input-2').value) || 0;
         const rate = parseFloat("{{$invoice->total_amount}}") || 0;
-        
         // Assuming "unit" is a percentage of the rate (for example, if unit is 15, calculate 15% of the rate)
         const total = (unit / 100) * rate;  // Calculate as percentage of rate
+    
         row.querySelector('.total-amount-2').value = total.toFixed(2);
 
         updateGrandTotal(); // Recalculate grand total every time a row is updated
