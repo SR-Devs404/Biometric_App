@@ -166,7 +166,22 @@ class InvoiceController extends Controller
 
 
     public function invoiceEditAkc(Request $request,$id,$type){
+        
+    $categories = InvoiceServiceAkc::select('category')->where('type',$type)->distinct()->get();
 
+    $estimate = InvoiceAkc::with(['userInfo:id,name','estServiceInfo'])->find($id);
+
+    $descriptions = InvoiceServiceAkc::where('type',$type)->distinct()->pluck('description')->toArray();
+
+    if($type == 1){
+        return view('content.estimate.akc.estimate.estimate-edit-akc', compact('categories','descriptions','estimate'));
+    }
+    elseif($type == 2){
+        return view('content.estimate.akc.estimate.estimate-edit-akc', compact('categories','descriptions','estimate'));
+    }
+    elseif($type == 3){
+        return view('content.estimate.akc.work.work-edit-akc', compact('categories','descriptions','estimate'));
+    }
     }
     
 }
