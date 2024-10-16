@@ -356,7 +356,7 @@ tfoot td {
     <tr>
         <td colspan="6" style="font-weight: bold; color: #e01e10; text-align: right;">Balance Amount to be paid at this stage-(C) = (A)-(B)</td>
         <td colspan="2">
-            <input type="text" class="form-control grand-total-input" id="grandTotal" name="grand_total" value="{{$invoice->grand_total}}">
+            <input type="text" class="form-control grand-total-input" id="grandTotal" name="grand_total">
         </td>
     </tr>
 </tfoot>
