@@ -359,7 +359,7 @@ tfoot td {
                 <td colspan="2">
                 <div style="display: flex; align-items: center;">
                         <span style="margin-right: 10px; color: #611e19;">B:</span>
-                        <input type="text" class="form-control received-input" id="received" name="received" value="{{$invoice->paid_amount}}" readonly>
+                        <input type="text" class="form-control received-input" id="received" name="received" value="{{$invoice->received_amount}}" readonly>
                     </div>
             </td>
             @endif
