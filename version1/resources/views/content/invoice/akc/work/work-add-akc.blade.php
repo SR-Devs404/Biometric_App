@@ -249,7 +249,7 @@ tfoot td {
         <tr>
         <th style="width: 8%">#</th> <!-- Editable Serial Number Column -->
             <th style="width: 19%">Category</th> <!-- Category Column -->
-            <th style="width: 30%">Description of Work</th>
+            <th style="width: 29%">Description of Work</th>
             <th style="width: 4%; font-size: 9px;">Percentage of amount to be released</th>
             <th style="width: 5%; font-size: 9px;">Achieved Percentage of works</th>
             <th style="width: 11%">Total Amount (Rs)</th>
@@ -681,7 +681,7 @@ function attachModalSuggestionHandler() {
 
 
     // Listen for changes in the discount input to recalculate the grand total
-    document.getElementById('discount').addEventListener('input', function() {
+    document.getElementById('received').addEventListener('input', function() {
         updateGrandTotal(); // Recalculate grand total whenever the discount is changed
     });
 
@@ -698,7 +698,7 @@ function attachModalSuggestionHandler() {
         document.getElementById('totalEstimate-2').value = totalEstimate.toFixed(2);
 
         // Get the discount value
-        const discount = parseFloat(document.getElementById('recived').value) || 0;
+        const discount = parseFloat(document.getElementById('received').value) || 0;
 
         // Calculate grand total by subtracting the discount from the total estimate
         const grandTotal = totalEstimate - discount;
