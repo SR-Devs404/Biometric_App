@@ -285,9 +285,17 @@ tfoot td {
 
             </td>
             <td><input type="number" class="form-control unit-input-1" name="unit1[]" value="{{$invSerivce->unit}}" placeholder="%" readonly></td>
+            @if ($newBill == 0)
             <td><input type="number" class="form-control unit-input-2" name="unit2[]"  placeholder="%"></td>
+            @else
+            <td><input type="number" class="form-control unit-input-2" name="unit2[]"  value="{{$invSerivce->unit_2}}" placeholder="%"></td>
+            @endif
             <td><input type="text" class="form-control total-amount-1" name="totals1[]" value="{{$invSerivce->amount}}" placeholder="Total" readonly></td>
+            @if ($newBill == 0)
             <td><input type="text" class="form-control total-amount-2" name="totals2[]"  placeholder="Total"></td>
+            @else
+            <td><input type="number" class="form-control unit-input-2" name="unit2[]"  value="{{$invSerivce->amount_2}}" placeholder="%"></td>
+            @endif
             <td><input type="text" class="form-control remarks-input" name="remarks[]" value="{{$invSerivce->remarks}}" placeholder="Remarks"></td>
         </tr>
          @endforeach
@@ -303,7 +311,11 @@ tfoot td {
         <td colspan="2">
             <div style="display: flex; align-items: center;">
                 <span style="margin-right: 10px; color: #611e19;">A:</span>
+                @if ($newBill == 0)
                 <input type="text" class="form-control total-input" id="totalEstimate-2" name="total_amount_2" readonly>
+                @else
+                <input type="text" class="form-control total-input" id="totalEstimate-2" name="total_amount_2" value="{{$invoice->total_amount_2}}" readonly>
+                @endif
             </div>
         </td>
 
@@ -343,7 +355,7 @@ tfoot td {
                     </div>  
             </td> 
             @elseif ($invoice->paid_amount != 0)
-            <td colspan="6" style="font-weight: bold; color: #e01e10; text-align: right;">Received amount as on {{ $invoice->paid_date->format('d-m-y') }}:</td>
+            <td colspan="6" style="font-weight: bold; color: #e01e10; text-align: right;">Received amount as on {{ $invoice->paid_date }}:</td>
                 <td colspan="2">
                 <div style="display: flex; align-items: center;">
                         <span style="margin-right: 10px; color: #611e19;">B:</span>
