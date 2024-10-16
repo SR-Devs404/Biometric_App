@@ -165,8 +165,8 @@ class InvoiceController extends Controller
     }
 
 
-    public function invoiceEditAkc(){
-        
+    public function invoiceEditAkc(Request $request,$id,$type){
+
     }
     
 }
