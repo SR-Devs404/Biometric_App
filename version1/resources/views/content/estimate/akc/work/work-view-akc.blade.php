@@ -219,15 +219,15 @@ $isNavbar = false;
              <!-- Estimate Amount -->
              <div class="text-center flex-grow-1">
                 <h5 class="client-title">Estimate Amount</h5>
-                <h4 style="color:#611e19; font-weight:bold;">₹ {{ number_format($estimate->total_amount) }}</h4>
+                <h4 style="color:#611e19; font-weight:bold;">{{ \App\Helpers\NumberFormatter::formatIndian($estimate->grand_total) }}</h4>
              </div>
 
              <!-- Action Buttons -->
              <div class="text-end">
-                <a href="{{ route('estimate-edit-akc', ['id' => $estimate->id]) }}" title="Edit" class="btn-neon">
+                <a href="{{ route('estimate-edit-akc', ['id' => $estimate->id , 'type' => $estimate->type]) }}" title="Edit" class="btn-neon">
                     <i class="mdi mdi-pencil"></i> Edit
                 </a>
-                <a href="{{ route('pdf-akc', ['id' => $estimate->id,'type' => "estimate"]) }}" title="Download" class="btn-neon">
+                <a href="{{ route('pdf-akc', ['id' => $estimate->id,'type' => $estimate->type]) }}" title="Download" class="btn-neon">
                     <i class="mdi mdi-download"></i> Download
                 </a>
              </div>
@@ -245,7 +245,10 @@ $isNavbar = false;
 </div>     
      <!-- Client Details -->
      <div class="row mb-1 text-center accent-bg">
-         <p class="centered-text"><strong>Proposed Residence for Mr/Mrs.{{$estimate->userInfo->name}} - Civil Work Quotation-reg</strong></p>
+     <p style="text-align: left; padding-left: 65px; font-weight: bold;"><strong>To:</strong></p>
+     <p style="text-align: left; padding-left: 90px; font-weight: bold;"><strong>{{$estimate->userInfo->name}},<br>Salem</strong></p>
+         <p class="centered-text"><strong>Sub: Proposed construction of residential building – Quote –Abstract- reg</strong></p><br/>
+         <p style="text-align:right; padding-right: 30px; font-weight: bold;"><strong>Total estimated amount: {{ \App\Helpers\NumberFormatter::formatIndian($estimate->grand_total) }}</strong></p>
      </div>
 
      <!-- Editable Table for Estimation -->
@@ -257,8 +260,7 @@ $isNavbar = false;
             <th>#</th>
             <th>Category</th>
             <th>Description of Work</th>
-            <th>Area (sq.ft)</th>
-            <th>Rate (Rs/sq.ft)</th>
+            <th>Percentage of Amount to be</th>
             <th>Total Amount (Rs)</th>
             <th>Remarks</th>
         </tr>
@@ -279,9 +281,8 @@ $isNavbar = false;
                     @endif
 
                     <td>{{ $service->description }}</td>
-                    <td>{{ $service->area }}</td>
-                    <td>{{ number_format($service->rate) }}</td>
-                    <td>{{ number_format($service->amount) }}</td>
+                    <td>{{ $service->unit }}%</td>
+                    <td>{{ \App\Helpers\NumberFormatter::formatIndian($service->amount) }}</td>
                     <td>{{ $service->remarks }}</td>
                 </tr>
             @endforeach
@@ -289,16 +290,16 @@ $isNavbar = false;
     </tbody>
     <tfoot>
         <tr>
-            <td colspan="5" class="text-end">Total Estimate:</td>
-            <td colspan="2">{{ number_format($estimate->total_amount) }}</td>
+            <td colspan="4" class="text-end">Total Estimate:</td>
+            <td colspan="2">{{ \App\Helpers\NumberFormatter::formatIndian($estimate->total_amount) }}</td>
         </tr>
         <tr>
-            <td colspan="5" class="text-end">Discount:</td>
-            <td colspan="2">{{ number_format($estimate->discount) }}</td>
+            <td colspan="4" class="text-end">Discount:</td>
+            <td colspan="2">{{ \App\Helpers\NumberFormatter::formatIndian($estimate->discount) }}</td>
         </tr>
         <tr>
-            <td colspan="5" class="text-end">Grand Total:</td>
-            <td colspan="2">{{ number_format($estimate->grand_total) }}</td>
+            <td colspan="4" class="text-end">Grand Total:</td>
+            <td colspan="2">{{ \App\Helpers\NumberFormatter::formatIndian($estimate->grand_total) }}</td>
         </tr>
     </tfoot>
 </table>
@@ -306,6 +307,10 @@ $isNavbar = false;
          <!-- Amount in Words -->
          <p class="centered-text" style="font-weight:bold;">Amount in Words: {{$grandTotalInWords}}</p>
 
+         <p class="centered-text" style="padding-right: 490px; padding-top: 15px;">Note:</p>
+         <p class="centered-text" style="font-size: 16px; font-style: italic;">
+    Other specified extra works will be provided in separate running bills.
+</p>
          <!-- Divider -->
          <div class="divider"></div>
 

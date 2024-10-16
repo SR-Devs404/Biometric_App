@@ -1,8 +1,11 @@
-<!DOCTYPE html>
-<html>
-<head>
-    <title>Estimate PDF</title>
-    <style>
+@php
+$isNavbar = false;
+@endphp
+
+@extends('layouts/contentNavbarLayout')
+
+@section('content')
+<style>
     /* Global Styles */
     body {
         font-family: Arial, sans-serif;
@@ -188,134 +191,141 @@
         }
     }
 </style>
-</head>
 
-<body>
+<!-- Breadcrumb Navigation -->
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item">
+            <a href="javascript:void(0);">Estimate</a>
+        </li>
+        <li class="breadcrumb-item active">
+            <a href="javascript:void(0);">PDF View</a>
+        </li>
+    </ol>
+</nav>
+
+<!-- Main Card Content -->
 <div class="main-card">
     
-    <!-- Separate Card for Estimate Details -->
-    <div class="sub-card">
-        <div class="d-flex justify-content-between align-items-center mb-3">
-            
-            <!-- Estimate Number -->
-            <div class="text-start">
-               <h5 class="client-title">Estimate No.: Est-{{ $estimate->id }}</h5>
-            </div>
+     <!-- Separate Card for Estimate Details -->
+     <div class="sub-card">
+         <div class="d-flex justify-content-between align-items-center mb-3">
+             
+             <!-- Estimate Number -->
+             <div class="text-start">
+                <h5 class="client-title">Estimate No.: Est-{{ $estimate->id }}</h5>
+             </div>
 
-            <!-- Estimate Amount -->
-            <div class="text-center flex-grow-1">
-               <h5 class="client-title">Estimate Amount</h5>
-               <h4 style="color:#611e19; font-weight:bold;">₹ {{ number_format($estimate->total_amount) }}</h4>
-            </div>
+             <!-- Estimate Amount -->
+             <div class="text-center flex-grow-1">
+                <h5 class="client-title">Estimate Amount</h5>
+                <h4 style="color:#611e19; font-weight:bold;">₹ {{ \App\Helpers\NumberFormatter::formatIndian($estimate->grand_total) }}</h4>
+             </div>
 
-            <!-- Action Buttons -->
-            <div class="text-end">
-               <a href="{{ route('estimate-edit-akc', ['id' => $estimate->id]) }}" title="Edit" class="btn-neon">
-                   <i class="mdi mdi-pencil"></i> Edit
-               </a>
-               <a href="{{ route('pdf-akc', ['id' => $estimate->id,'type' => "estimate"]) }}" title="Download" class="btn-neon">
-                   <i class="mdi mdi-download"></i> Download
-               </a>
-               <a href="javascript:void(0);" title="Print" class="btn-neon" onclick="window.print();">
-       <i class="mdi mdi-printer"></i> Print
-   </a>
-            </div>
-        </div>
+             <!-- Action Buttons -->
+             <div class="text-end">
+                <a href="{{ route('estimate-edit-akc', ['id' => $estimate->id , 'type' => $estimate->type]) }}" title="Edit" class="btn-neon">
+                    <i class="mdi mdi-pencil"></i> Edit
+                </a>
+                <a href="{{ route('pdf-akc', ['id' => $estimate->id,'type' => $estimate->type]) }}" title="Download" class="btn-neon">
+                    <i class="mdi mdi-download"></i> Download
+                </a>
+             </div>
+         </div>
+     </div>
+
+     <!-- Logo -->
+     <div class="image-container" style="position: relative; display: inline-block;">
+    <img src="{{ asset('assets/img/icons/brands/akc_pdf.png') }}" alt="logo" class="logo-image" style="max-height:600px;width:900px;margin:auto;display:block;">
+    
+    <!-- Date Display -->
+    <div class="date-display">
+        Date: {{ \Carbon\Carbon::parse($estimate->created_at)->format('d F Y') }}
     </div>
-
-    <!-- Logo -->
-    <div class="image-container" style="position: relative; display: inline-block;">
-   <img src="{{ asset('assets/img/icons/brands/akc_pdf.png') }}" alt="logo" class="logo-image" style="max-height:600px;width:900px;margin:auto;display:block;">
-   
-   <!-- Date Display -->
-   <div class="date-display">
-       Date: {{ \Carbon\Carbon::parse($estimate->created_at)->format('d F Y') }}
-   </div>
 </div>     
-    <!-- Client Details -->
-    <div class="row mb-1 text-center accent-bg">
-        <p class="centered-text"><strong>Proposed Residence for Mr/Mrs.{{$estimate->userInfo->name}} - Civil Work Quotation-reg</strong></p>
-    </div>
+     <!-- Client Details -->
+     <div class="row mb-1 text-center accent-bg">
+         <p class="centered-text"><strong>Proposed Residence for Mr/Mrs.{{$estimate->userInfo->name}} - Civil Work Quotation-reg</strong></p>
+     </div>
 
-    <!-- Editable Table for Estimation -->
-    <form id="estimationForm">
-        @csrf
-        <table class="table table-borderless" id="estimationTable">
-   <thead>
-       <tr>
-           <th>#</th>
-           <th>Category</th>
-           <th>Description of Work</th>
-           <th>Area (sq.ft)</th>
-           <th>Rate (Rs/sq.ft)</th>
-           <th>Total Amount (Rs)</th>
-           <th>Remarks</th>
-       </tr>
-   </thead>
-   <tbody>
-       @foreach($groupedServices as $category => $services)
-           @php
-               $rowCount = count($services); // Total number of services in this category
-           @endphp
+     <!-- Editable Table for Estimation -->
+     <form id="estimationForm">
+         @csrf
+         <table class="table table-borderless" id="estimationTable">
+    <thead>
+        <tr>
+            <th>#</th>
+            <th>Category</th>
+            <th>Description of Work</th>
+            <th>Area (sq.ft)</th>
+            <th>Rate (Rs/sq.ft)</th>
+            <th>Total Amount (Rs)</th>
+            <th>Remarks</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach($groupedServices as $category => $services)
+            @php
+                $rowCount = count($services); // Total number of services in this category
+            @endphp
 
-           @foreach ($services as $index => $service)
-               <tr style="background-color:#f8f9fa;">
-                   <td>{{ $service->s_no }}</td>
+            @foreach ($services as $index => $service)
+                <tr style="background-color:#f8f9fa;">
+                    <td>{{ $service->s_no }}</td>
 
-                   <!-- Display category only on the first row -->
-                   @if ($index === 0)
-                       <td rowspan="{{ $rowCount }}">{{ $category }}</td>
-                   @endif
+                    <!-- Display category only on the first row -->
+                    @if ($index === 0)
+                        <td rowspan="{{ $rowCount }}">{{ $category }}</td>
+                    @endif
 
-                   <td>{{ $service->description }}</td>
-                   <td>{{ $service->area }}</td>
-                   <td>{{ number_format($service->rate) }}</td>
-                   <td>{{ number_format($service->amount) }}</td>
-                   <td>{{ $service->remarks }}</td>
-               </tr>
-           @endforeach
-       @endforeach
-   </tbody>
-   <tfoot>
-       <tr>
-           <td colspan="5" class="text-end">Total Estimate:</td>
-           <td colspan="2">{{ number_format($estimate->total_amount) }}</td>
-       </tr>
-       <tr>
-           <td colspan="5" class="text-end">Discount:</td>
-           <td colspan="2">{{ number_format($estimate->discount) }}</td>
-       </tr>
-       <tr>
-           <td colspan="5" class="text-end">Grand Total:</td>
-           <td colspan="2">{{ number_format($estimate->grand_total) }}</td>
-       </tr>
-   </tfoot>
+                    <td>{{ $service->description }}</td>
+                    <td>{{ $service->area }}</td>
+                    <td>{{ \App\Helpers\NumberFormatter::formatIndian($service->rate) }}</td>
+                    <td>{{ \App\Helpers\NumberFormatter::formatIndian($service->amount) }}</td>
+                    <td>{{ $service->remarks }}</td>
+                </tr>
+            @endforeach
+        @endforeach
+    </tbody>
+    <tfoot>
+        <tr>
+            <td colspan="5" class="text-end">Total Estimate:</td>
+            <td colspan="2">{{ \App\Helpers\NumberFormatter::formatIndian($estimate->total_amount) }}</td>
+        </tr>
+        <tr>
+            <td colspan="5" class="text-end">Discount:</td>
+            <td colspan="2">{{ \App\Helpers\NumberFormatter::formatIndian($estimate->discount) }}</td>
+        </tr>
+        <tr>
+            <td colspan="5" class="text-end">Grand Total:</td>
+            <td colspan="2">{{ \App\Helpers\NumberFormatter::formatIndian($estimate->grand_total) }}</td>
+        </tr>
+    </tfoot>
 </table>
 
-        <!-- Amount in Words -->
-        <p class="centered-text" style="font-weight:bold;">Amount in Words: {{$grandTotalInWords}}</p>
+         <!-- Amount in Words -->
+         <p class="centered-text" style="font-weight:bold;">Amount in Words: {{$grandTotalInWords}}</p>
 
-        <!-- Divider -->
-        <div class="divider"></div>
+         <!-- Divider -->
+         <div class="divider"></div>
 
-        <!-- Footer with Contact Information -->
-        <div class="footer">
-        <p class="contact-info">
-           <i class="mdi mdi-phone"></i> +91 80568 90077  
+         <!-- Footer with Contact Information -->
+         <div class="footer">
+         <p class="contact-info">
+            <i class="mdi mdi-phone"></i> +91 80568 90077  
 
-           |
-             
-           <i class="mdi mdi-email"></i> akcsalem@gmail.com
-        </p>
+            |
+              
+            <i class="mdi mdi-email"></i> akcsalem@gmail.com
+         </p>
 
-        <p class="contact-info">
-           <i class="mdi mdi-map-marker"></i> G-3, Palaniappa Complex, 3rd Main Road, Shivaya Nagar, Reddiyur, Salem - 636004.
-        </p>
-        </div>
+         <p class="contact-info">
+            <i class="mdi mdi-map-marker"></i> G-3, Palaniappa Complex, 3rd Main Road, Shivaya Nagar, Reddiyur, Salem - 636004.
+         </p>
+         </div>
 
-    </form>
+     </form>
 
 </div>
-</body>
 
-</html>
+@endsection

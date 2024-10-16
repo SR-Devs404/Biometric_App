@@ -172,11 +172,11 @@ $isNavbar = false;
             <td>
             <div class="circle-btn">
                   <!-- Icon to view details -->
-                  <a href="{{ route('estimate-view-akc', ['id' => $estimate->id]) }}" title="Edit" class="hover-link">
+                  <a href="{{ route('estimate-view-akc', ['id' => $estimate->id, 'type' => $estimate->type]) }}" title="Edit" class="hover-link">
                   <i class="hover-link mdi mdi-eye" style="cursor:pointer;" title="View"></i>
                   </a>
                 
-                  <a href="{{ route('estimate-edit-akc', ['id' => $estimate->id]) }}" title="Edit" class="hover-link">
+                  <a href="{{ route('estimate-edit-akc', ['id' => $estimate->id, 'type' => $estimate->type]) }}" title="Edit" class="hover-link">
                     <i class="mdi mdi-pencil" style="cursor:pointer;"></i>
                   </a>
                   <!-- Delete icon -->
@@ -189,7 +189,7 @@ $isNavbar = false;
                 </td>
                 <td style="min-width: 150px; max-width: 100%;">
                     <a href="#" 
-                      onclick="handleClick(event, '{{ route('estimate-edit-akc', ['id' => $estimate->id]) }}')" 
+                      onclick="handleClick(event, '{{ route('estimate-view-akc', ['id' => $estimate->id, 'type' => $estimate->type]) }}')" 
                       title="Edit" 
                       class="hover-link">
                         {{ $estimate->est_no }}
@@ -489,14 +489,21 @@ $isNavbar = false;
               </select>
             </div>
             <div class="mb-4">
-              <label for="role" class="form-label">Select Template</label>
-              <select id="temp" name="temp" class="form-select text-capitalize w-100">
-                <option value="0">Select Template</option>
-                @foreach($templates as $temp)
-                  <option value="{{ $temp->id }}">{{ $temp->name }}</option>
-                @endforeach
-              </select>
-            </div>
+                <label for="type" class="form-label">Select Bill Type</label>
+                <select id="type" name="type" class="form-select text-capitalize w-100">
+                  <option value="" disabled selected>Select Bill Type</option>
+                  <option value="1">Estimate</option>
+                  <option value="2">Material Estimate</option>
+                  <option value="3">Work Process Estimate</option>
+                </select>
+              </div>
+
+              <div class="mb-4">
+                <label for="temp" class="form-label">Select Template</label>
+                <select id="temp" name="temp" class="form-select text-capitalize w-100">
+                  <option value="0">Select Template</option>
+                </select>
+              </div>
           </div>
         </form>
       </div>
@@ -528,16 +535,45 @@ $isNavbar = false;
 @section('page-script')
 <script src="https://code.jquery.com/ui/1.13.0/jquery-ui.min.js"></script>
 <script>
+  const templates = @json($templates); // Convert Laravel data to JavaScript object
+
+  document.addEventListener('DOMContentLoaded', function () {
+    const typeSelect = document.getElementById('type');
+    const tempSelect = document.getElementById('temp');
+
+    // Listen for changes in the "Bill Type" dropdown
+    typeSelect.addEventListener('change', function () {
+      const selectedType = this.value;
+
+      // Clear previous template options
+      tempSelect.innerHTML = '<option value="0">Select Template</option>';
+
+      // Filter templates by selected type and append them to the template dropdown
+      templates.forEach(template => {
+        if (template.type == selectedType) {
+          const option = document.createElement('option');
+          option.value = template.id;
+          option.textContent = template.name;
+          tempSelect.appendChild(option);
+        }
+      });
+    });
+  });
+</script>
+<script>
 document.getElementById('submit-link').addEventListener('click', function(e) {
     e.preventDefault();
 
     // Get the selected client ID
     var clientSelect = document.getElementById('client');
     var tempSelect = document.getElementById('temp');
+    var typeSelect = document.getElementById('type');
 
     var clientId = clientSelect.value;
 
     var tempId = tempSelect.value;
+
+    var type =typeSelect.value;
 
     // Check if a client is selected
     if (!clientId) {
@@ -548,8 +584,16 @@ document.getElementById('submit-link').addEventListener('click', function(e) {
         return;
     }
 
+    if (!type) {
+      const message = 'Please Select a Type';
+        showAlert(message, 'alert-danger', 'mdi mdi-alert-outline');
+        setTimeout(() => {
+        }, 3000);
+        return;
+    }
+
     // Construct the URL with the client ID as a parameter and redirect
-    var url = "{{ url('estimate') }}/" + clientId + "/" + tempId;
+    var url = "{{ url('estimate') }}/" + clientId + "/" + tempId + "/" + type;
     window.location.href = url;
 
     function showAlert(message, alertType, iconClass) {

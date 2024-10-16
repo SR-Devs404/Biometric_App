@@ -4,10 +4,11 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class InvoiceServiceAkc extends Model
 {
-    use HasFactory;
+    use HasFactory, SoftDeletes;
 
     protected $fillable = [
         'user_id',
@@ -22,7 +23,16 @@ class InvoiceServiceAkc extends Model
         'type',
         'created_by',
         'updated_by',
-        'status',
-        'advance_amount'
+        'category',
+        's_no',
+        'discount',
+        'project_id',
+        'temp_id',
+        'unit'
     ];
+
+    public function invoiceInfo()
+    {
+        return $this->belongsTo(EstimateAkc::class, 'inv_id', 'id');
+    }
 }

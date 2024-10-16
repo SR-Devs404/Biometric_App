@@ -73,7 +73,7 @@
 
     /* Table Header */
     thead th {
-        font-weight: 700 !important;
+        font-weight: bold !important;
         background-color: #611e19 !important; /* Dark grey for a modern look */
         color: white !important;
         border-bottom: 2px solid #495057; /* Subtle separation for the header */
@@ -81,13 +81,24 @@
 
     /* Table Styling */
     #estimationTable {
-        background-color: #f8f9fa; /* Light gray */
-        border-radius: 8px;
-        border: none;
-        color: #333333; /* Dark text */
-        box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
-        transition: all 0.4s ease-in-out;
-    }
+    display: block; /* Enable block display for responsiveness */
+    overflow-x: auto; /* Allow horizontal scrolling */
+    background-color: #f8f9fa; /* Light gray */
+    border-radius: 8px;
+    border: none;
+    color: #333333; /* Dark text */
+    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
+    transition: all 0.4s ease-in-out;
+}
+
+tfoot tr {
+    border-top: 2px solid #611e19; /* Maroon border for separation */
+}
+
+tfoot td {
+    padding: 10px; /* Add padding for better spacing */
+    border-left: 1px solid #611e19;
+}
 
     .floating-table {
         width: 100%;
@@ -164,7 +175,7 @@
         position: relative;
         bottom: 20px;
         right: 10px;
-        left: 125px;
+        left: 135px;
         cursor: pointer;
         font-size: 1.2rem;
         color: #333;
@@ -199,7 +210,7 @@
         border: 2px solid #611e19;
     }
 </style>
-<div class="container-fluid p-4">
+<div class="container-fluid p-3">
     <!-- Back Arrow Above the Card -->
     <button class="back-arrow" onclick="window.history.back();">
         &#8592; <!-- Unicode for left arrow -->
@@ -216,13 +227,13 @@
         
         <!-- Center: Estimation Title -->
         <div class="card-center">
-            <h1 class="estimation-title">ESTIMATION</h1>
+            <h1 class="estimation-title">Invoice</h1>
         </div>
         
         <!-- Right Side: Date and Estimate No. -->
         <div class="card-right">
             <p class="estimate-detail"><strong>Date:</strong> {{ date('Y-m-d') }}</p>
-            <p class="estimate-detail"><strong>Estimate No:</strong> {{$estNo}}</p>
+            <p class="estimate-detail"><strong>Estimate No:</strong> {{$invNo}}</p>
         </div>
     </div>
 
@@ -230,30 +241,34 @@
     <form id="estimationForm">
     @csrf
     <input type="hidden" class="form-control" id="id" name="id" value="{{$client->id}}"/>
-    <input type="hidden" class="form-control" id="est_no" name="est_no" value="{{$estNo}}"/>
-    <input type="hidden" class="form-control" id="tempType" name="tempType" value="1"/>
+    <input type="hidden" class="form-control" id="est_no" name="est_no" value="{{$invNo}}"/>
+    <input type="hidden" class="form-control" id="tempType" name="tempType" value="4"/>
 
     <table class="table table-borderless floating-table" id="estimationTable">
     <thead style="background-color: #1a1a1a; color: #800000; font-weight: 600; text-transform: uppercase;">
         <tr>
-            <th style="width: 8%">#</th> <!-- Editable Serial Number Column -->
-            <th style="width: 15%">Category</th> <!-- Category Column -->
+        <th style="width: 8%">#</th> <!-- Editable Serial Number Column -->
+            <th style="width: 19%">Category</th> <!-- Category Column -->
             <th style="width: 30%">Description of Work</th>
-            <th style="width: 12%">Area (sq.ft)</th>
-            <th style="width: 12%">Rate (Rs/sq.ft)</th>
-            <th style="width: 12%">Total Amount (Rs)</th>
-            <th style="width: 25%">Remarks</th>
-            <th style="width: 2%">Actions</th>
+            <th style="width: 4%; font-size: 9px;">Percentage of amount to be released</th>
+            <th style="width: 5%; font-size: 9px;">Achieved Percentage of works</th>
+            <th style="width: 11%">Total Amount (Rs)</th>
+            <th style="width: 12%; font-size: 10px;">Amount of Completed works</th>
+            <th style="width: 25%;">Remarks</th>
         </tr>
     </thead>
     <tbody>
         <!-- Example Row -->
-        <tr style="background-color: rgba(255, 255, 255, 0.05);">
+         @foreach ( $invoice->invServiceInfo as $invSerivce )
+         <tr style="background-color: rgba(255, 255, 255, 0.05);">
             <td>
-                <input type="text" class="form-control serial-number" name="s_no[]" value="1"/>
+                <input type="hidden" class="form-control area-input" name="areas[]" value="0" />
+                <input type="hidden" class="form-control rate-input" name="rates[]" value="0" />
+
+                <input type="text" class="form-control serial-number" name="s_no[]" value="{{$invSerivce->s_no}}"/>
             </td>
             <td>
-                <input type="text" list="categorySuggestions" class="form-control category-input" name="categories[]" placeholder="Category" required />
+                <input type="text" list="categorySuggestions" class="form-control category-input" name="categories[]" value="{{$invSerivce->category}}" placeholder="Category" required />
                 <datalist id="categorySuggestions">
                     @foreach($categories as $category)
                         <option value="{{ $category->name }}">{{ $category->name }}</option>
@@ -262,35 +277,43 @@
             </td>
             <td style="position: relative;">
                 <!-- Textarea for Description -->
-                <textarea class="form-control description-textarea" rows="3" name="descriptions[]" placeholder="Click to enter description"></textarea>
+                <textarea class="form-control description-textarea" rows="3" name="descriptions[]" placeholder="Click to enter description">{{$invSerivce->description}}</textarea>
                 <!-- Zoom icon for modal -->
                 <span class="zoom-icon" data-bs-toggle="modal" data-bs-target="#descriptionModal">&#x1F50D;</span>
                 <!-- Custom suggestions dropdown -->
                 <div class="suggestions-container" style="position: relative; display: flex; flex-direction: column; background-color: black; -webkit-text-fill-color: whitesmoke; border: 1px solid #ccc; max-height: 110px; border-radius: 10px; overflow-y: auto; display: none; width: 100%; z-index: 1100;"></div>
 
             </td>
-            <td><input type="number" class="form-control area-input" name="areas[]" placeholder="Area"></td>
-            <td><input type="number" class="form-control rate-input" name="rates[]" placeholder="Rate"></td>
-            <td><input type="text" class="form-control total-amount" name="totals[]" placeholder="Total" readonly></td>
-            <td><input type="text" class="form-control remarks-input" name="remarks[]" placeholder="Remarks"></td>
-            <td>
-                <button class="btn btn-glow add-row">+</button>
-                <button class="btn btn-glow remove-row">-</button>
-            </td>
+            <td><input type="number" class="form-control unit-input-1" name="unit1[]" value="{{$invSerivce->unit}}" placeholder="%" readonly></td>
+            <td><input type="number" class="form-control unit-input-2" name="unit2[]"  placeholder="%"></td>
+            <td><input type="text" class="form-control total-amount-1" name="totals1[]" value="{{$invSerivce->amount}}" placeholder="Total" readonly></td>
+            <td><input type="text" class="form-control total-amount-2" name="totals2[]"  placeholder="Total"></td>
+            <td><input type="text" class="form-control remarks-input" name="remarks[]" value="{{$invSerivce->remarks}}" placeholder="Remarks"></td>
         </tr>
+         @endforeach
+        
     </tbody>
     <tfoot>
     <tr>
-        <td colspan="5" style="font-weight: bold; color: #e01e10; text-align: right;">Total Estimate:</td>
-        <td colspan="2"><input type="text" class="form-control total-input" id="totalEstimate" name="total_amount" readonly></td>
+        <td colspan="4" style="font-weight: bold; color: #e01e10; text-align: right;">Total Estimate:</td>
+        <td colspan="2">
+            <input type="text" class="form-control total-input" id="totalEstimate-1" name="total_amount" value="{{$invoice->total_amount}}" readonly>
+        </td>
+        <td colspan="2">
+            <input type="text" class="form-control total-input" id="totalEstimate-2" name="total_amount"  readonly>
+        </td>
     </tr>
     <tr>
-        <td colspan="5" style="font-weight: bold; color: #e01e10; text-align: right;">Discount:</td>
-        <td colspan="2"><input type="text" class="form-control discount-input" id="discount" name="discount"></td>
+        <td colspan="6" style="font-weight: bold; color: #e01e10; text-align: right;">Received amount as on 14-08-24(B):</td>
+        <td colspan="2">
+            <input type="text" class="form-control discount-input" id="discount" name="discount" value="{{$invoice->discount}}">
+        </td>
     </tr>
     <tr>
-        <td colspan="5" style="font-weight: bold; color: #e01e10; text-align: right;">Grand Total:</td>
-        <td colspan="2"><input type="text" class="form-control grand-total-input" id="grandTotal" name="grand_total"></td>
+        <td colspan="6" style="font-weight: bold; color: #e01e10; text-align: right;">Balance Amount to be paid at this stage-(C) = (A)-(B)</td>
+        <td colspan="2">
+            <input type="text" class="form-control grand-total-input" id="grandTotal" name="grand_total" value="{{$invoice->grand_total}}">
+        </td>
     </tr>
 </tfoot>
 </table>
@@ -562,14 +585,15 @@ function attachModalSuggestionHandler() {
             const row = event.target.closest('tr');
             const newRow = row.cloneNode(true);
 
-            // Reset values for the new row
             newRow.querySelector('.serial-number').value = ''; 
             newRow.querySelector('.category-input').value = '';
             newRow.querySelector('.description-textarea').value = '';
-            newRow.querySelector('.area-input').value = '';
-            newRow.querySelector('.rate-input').value = '';
+            newRow.querySelector('.area-input').value = 0;
+            newRow.querySelector('.rate-input').value = 0;
             newRow.querySelector('.total-amount').value = '';
             newRow.querySelector('.remarks-input').value = '';
+            newRow.querySelector('.unit-input').value = '';
+
 
             row.after(newRow);
 
@@ -598,15 +622,19 @@ function attachModalSuggestionHandler() {
 
     // Calculate total amount
     document.querySelector('#estimationTable tbody').addEventListener('input', function(e) {
-        if (e.target.classList.contains('area-input') || e.target.classList.contains('rate-input')) {
-            const row = e.target.closest('tr');
-            const area = parseFloat(row.querySelector('.area-input').value) || 0;
-            const rate = parseFloat(row.querySelector('.rate-input').value) || 0;
-            const total = area * rate;
-            row.querySelector('.total-amount').value = total.toFixed(2);
-            updateGrandTotal(); // Recalculate grand total every time a row is updated
-        }
-    });
+    if (e.target.classList.contains('unit-input-2')) {
+        const row = e.target.closest('tr');
+        const unit = parseFloat(row.querySelector('.unit-input-2').value) || 0;
+        const rate = parseFloat("{{$invoice->total_amount}}") || 0;
+        
+        // Assuming "unit" is a percentage of the rate (for example, if unit is 15, calculate 15% of the rate)
+        const total = (unit / 100) * rate;  // Calculate as percentage of rate
+        row.querySelector('.total-amount-2').value = total.toFixed(2);
+
+        updateGrandTotal(); // Recalculate grand total every time a row is updated
+    }
+});
+
 
     // Listen for changes in the discount input to recalculate the grand total
     document.getElementById('discount').addEventListener('input', function() {
@@ -618,12 +646,12 @@ function attachModalSuggestionHandler() {
         let totalEstimate = 0;
 
         // Calculate total estimate by summing all row totals
-        document.querySelectorAll('.total-amount').forEach(input => {
+        document.querySelectorAll('.total-amount-2').forEach(input => {
             totalEstimate += parseFloat(input.value) || 0;
         });
 
         // Display total estimate in the Total Estimate field
-        document.getElementById('totalEstimate').value = totalEstimate.toFixed(2);
+        document.getElementById('totalEstimate-2').value = totalEstimate.toFixed(2);
 
         // Get the discount value
         const discount = parseFloat(document.getElementById('discount').value) || 0;

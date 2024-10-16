@@ -112,13 +112,17 @@ Route::post('/profile-update', [UserManagementController::class, 'updateProfile'
 Route::get('/bank-details/{id}', [UserManagementController::class, 'bankDetails'])->name('bank-details');
 
 //billingAkc
+//estimation
 Route::get('/billing-estimate', [EstimationController::class, 'estimationListAkc'])->name('estimate-list-akc');
-Route::get('/estimate/{client}/{temp}', [EstimationController::class, 'estimationAkc'])->name('estimate-akc');
+Route::get('/estimate/{client}/{temp}/{type}', [EstimationController::class, 'estimationAkc'])->name('estimate-akc');
 Route::post('/estimate-creation', [EstimationController::class, 'estimationCreationAkc'])->name('esitmate-create-akc');
-Route::get('/estimate-edit/{id}', [EstimationController::class, 'estimationEditAkc'])->name('estimate-edit-akc');
+Route::get('/estimate-edit/{id}/{type}', [EstimationController::class, 'estimationEditAkc'])->name('estimate-edit-akc');
 Route::post('/estimate-updation', [EstimationController::class, 'estimationUpdateAKC'])->name('esitmate-update-akc');
-Route::get('/view-estimate/{id}', [EstimationController::class, 'estimationViewAkc'])->name('estimate-view-akc');
+Route::get('/view-estimate/{id}/{type}', [EstimationController::class, 'estimationViewAkc'])->name('estimate-view-akc');
 
+//invoice
+Route::get('/billing-invoice', [InvoiceController::class, 'invoiceListAkc'])->name('invoice-list-akc');
+Route::get('/invoice/{client}/{type}', [InvoiceController::class, 'invoiceAkc'])->name('invoice-akc');
 //pdf
 Route::get('/pdf-akc/{id}/{type}', [EstimationController::class, 'akcpdf'])->name('pdf-akc');
 

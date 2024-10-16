@@ -210,8 +210,8 @@
         <!-- Left Side: Client Info -->
         <div class="card-left">
             <h4 class="client-title">Client Information</h4>
-            <p class="client-detail"><strong>Name:</strong> {{ $estimate->userInfo->name }}</p>
-            <p class="client-detail"><strong>Project:</strong> </p>
+            <p class="client-detail"><strong>Name:</strong> {{ $client->name }}</p>
+            <p class="client-detail"><strong>Project:</strong> {{ $client->project }}</p>
         </div>
         
         <!-- Center: Estimation Title -->
@@ -221,25 +221,25 @@
         
         <!-- Right Side: Date and Estimate No. -->
         <div class="card-right">
-        <h4 class="client-title">Estimate Information</h4>
-        <p class="estimate-detail"><strong>Date:</strong> {{ $estimate->created_at->format('d F Y') }}</p>
-        <p class="estimate-detail"><strong>Estimate No:</strong> {{$estimate->est_no}}</p>
+            <p class="estimate-detail"><strong>Date:</strong> {{ date('Y-m-d') }}</p>
+            <p class="estimate-detail"><strong>Estimate No:</strong> {{$estNo}}</p>
         </div>
     </div>
 
     <!-- Editable Table for Estimation -->
     <form id="estimationForm">
     @csrf
-    <input type="hidden" class="form-control" id="id" name="id" value="{{$estimate->id}}"/>
+    <input type="hidden" class="form-control" id="id" name="id" value="{{$client->id}}"/>
+    <input type="hidden" class="form-control" id="est_no" name="est_no" value="{{$estNo}}"/>
+    <input type="hidden" class="form-control" id="tempType" name="tempType" value="3"/>
 
     <table class="table table-borderless floating-table" id="estimationTable">
     <thead style="background-color: #1a1a1a; color: #800000; font-weight: 600; text-transform: uppercase;">
         <tr>
             <th style="width: 8%">#</th> <!-- Editable Serial Number Column -->
-            <th style="width: 15%">Category</th> <!-- Category Column -->
+            <th style="width: 20%">Category</th> <!-- Category Column -->
             <th style="width: 30%">Description of Work</th>
-            <th style="width: 12%">Area (sq.ft)</th>
-            <th style="width: 12%">Rate (Rs/sq.ft)</th>
+            <th style="width: 12%">Percentage of Amount to be</th>
             <th style="width: 12%">Total Amount (Rs)</th>
             <th style="width: 25%">Remarks</th>
             <th style="width: 2%">Actions</th>
@@ -247,10 +247,12 @@
     </thead>
     <tbody>
         <!-- Example Row -->
-         @foreach ( $estimate->estServiceInfo as $estSerivce )
+         @foreach ( $estimateService as $estSerivce )
          <tr style="background-color: rgba(255, 255, 255, 0.05);">
             <td>
-                <input type="hidden" class="form-control est-service-id" name="service_id[]" id="service_id" value="{{$estSerivce->id}}" />
+                <input type="hidden" class="form-control area-input" name="areas[]" value="0" />
+                <input type="hidden" class="form-control rate-input" name="rates[]" value="0" />
+
                 <input type="text" class="form-control serial-number" name="s_no[]" value="{{$estSerivce->s_no}}"/>
             </td>
             <td>
@@ -270,9 +272,8 @@
                 <div class="suggestions-container" style="position: relative; display: flex; flex-direction: column; background-color: black; -webkit-text-fill-color: whitesmoke; border: 1px solid #ccc; max-height: 110px; border-radius: 10px; overflow-y: auto; display: none; width: 100%; z-index: 1100;"></div>
 
             </td>
-            <td><input type="number" class="form-control area-input" name="areas[]" value="{{$estSerivce->area}}" placeholder="Area"></td>
-            <td><input type="number" class="form-control rate-input" name="rates[]" value="{{$estSerivce->rate}}" placeholder="Rate"></td>
-            <td><input type="text" class="form-control total-amount" name="totals[]" value="{{$estSerivce->amount}}" placeholder="Total" readonly></td>
+            <td><input type="number" class="form-control unit-input" name="unit[]" value="{{$estSerivce->unit}}" placeholder="%"></td>
+            <td><input type="text" class="form-control total-amount" name="totals[]" value="{{$estSerivce->amount}}" placeholder="Total"></td>
             <td><input type="text" class="form-control remarks-input" name="remarks[]" value="{{$estSerivce->remarks}}" placeholder="Remarks"></td>
             <td>
                 <button class="btn btn-glow add-row">+</button>
@@ -285,19 +286,19 @@
     <tfoot>
     <tr>
         <td colspan="5" style="font-weight: bold; color: #e01e10; text-align: right;">Total Estimate:</td>
-        <td colspan="2"><input type="text" class="form-control total-input" id="totalEstimate" name="total_amount" value="{{$estimate->total_amount}}" readonly></td>
+        <td colspan="2"><input type="text" class="form-control total-input" id="totalEstimate" name="total_amount" readonly></td>
     </tr>
     <tr>
         <td colspan="5" style="font-weight: bold; color: #e01e10; text-align: right;">Discount:</td>
-        <td colspan="2"><input type="text" class="form-control discount-input" id="discount" name="discount" value="{{$estimate->discount}}"></td>
+        <td colspan="2"><input type="text" class="form-control discount-input" id="discount" name="discount"></td>
     </tr>
     <tr>
         <td colspan="5" style="font-weight: bold; color: #e01e10; text-align: right;">Grand Total:</td>
-        <td colspan="2"><input type="text" class="form-control grand-total-input" id="grandTotal" name="grand_total" value="{{$estimate->grand_total}}"></td>
+        <td colspan="2"><input type="text" class="form-control grand-total-input" id="grandTotal" name="grand_total"></td>
     </tr>
 </tfoot>
 </table>
-<button type="submit" class="btn-neon">Update Estimation</button>
+<button type="submit" class="btn-neon">Submit Estimation</button>
 </form>
 
 <!-- Modal for Description -->
@@ -565,15 +566,15 @@ function attachModalSuggestionHandler() {
             const row = event.target.closest('tr');
             const newRow = row.cloneNode(true);
 
-            // Reset values for the new row
-            newRow.querySelector('.est-service-id').value = 0; 
             newRow.querySelector('.serial-number').value = ''; 
             newRow.querySelector('.category-input').value = '';
             newRow.querySelector('.description-textarea').value = '';
-            newRow.querySelector('.area-input').value = '';
-            newRow.querySelector('.rate-input').value = '';
+            newRow.querySelector('.area-input').value = 0;
+            newRow.querySelector('.rate-input').value = 0;
             newRow.querySelector('.total-amount').value = '';
             newRow.querySelector('.remarks-input').value = '';
+            newRow.querySelector('.unit-input').value = '';
+
 
             row.after(newRow);
 
@@ -602,12 +603,8 @@ function attachModalSuggestionHandler() {
 
     // Calculate total amount
     document.querySelector('#estimationTable tbody').addEventListener('input', function(e) {
-        if (e.target.classList.contains('area-input') || e.target.classList.contains('rate-input')) {
+        if (e.target.classList.contains('total-amount')) {
             const row = e.target.closest('tr');
-            const area = parseFloat(row.querySelector('.area-input').value) || 0;
-            const rate = parseFloat(row.querySelector('.rate-input').value) || 0;
-            const total = area * rate;
-            row.querySelector('.total-amount').value = total.toFixed(2);
             updateGrandTotal(); // Recalculate grand total every time a row is updated
         }
     });
@@ -646,6 +643,7 @@ function attachModalSuggestionHandler() {
 
 <script>
 $(document).ready(function () {
+    // Listen for form submission
     $('#estimationForm').on('submit', function (e) {
         e.preventDefault();
 
@@ -657,30 +655,46 @@ $(document).ready(function () {
                     <input type="checkbox" id="saveTemplate" />
                     <label for="saveTemplate"> Note: Do you want to save it as a template?</label>
                 </div>
+                <div id="templateNameContainer" style="display:none; margin-top: 10px;">
+                    <label for="templateName">Template Name:</label>
+                    <input type="text" id="templateName" class="swal2-input" placeholder="Enter template name" />
+                </div>
             `,
             icon: 'warning',
             showCancelButton: true,
             cancelButtonText: 'No, cancel!',
             confirmButtonText: 'Yes, submit it!',
             reverseButtons: true,
+            preConfirm: () => {
+                // If checkbox is checked but no template name provided, show validation error
+                if ($('#saveTemplate').is(':checked') && !$('#templateName').val()) {
+                    Swal.showValidationMessage('Please enter the template name.');
+                }
+            }
         }).then((result) => {
             if (result.isConfirmed) {
-                // Get checkbox value
+                // Get checkbox value (1 if checked, 0 if not)
                 const temp = $('#saveTemplate').is(':checked') ? 1 : 0;
+                let templateName = '';
 
-                // Serialize the form data and append the temp variable
-                const formData = $(this).serialize() + '&temp=' + temp;
+                // If template is to be saved, get the name from the input field
+                if (temp) {
+                    templateName = $('#templateName').val();
+                }
+
+                // Serialize the form data and append the temp and templateName
+                const formData = $(this).serialize() + '&temp=' + temp + '&tempName=' + templateName ;
 
                 // Make the AJAX request
                 $.ajax({
-                    url: "{{ route('esitmate-update-akc') }}",
+                    url: "{{ route('esitmate-create-akc') }}",
                     type: 'POST',
                     data: formData,
                     success: function (response) {
                         if (response.success) {
                             showAlert(response.message, 'alert-success', 'mdi mdi-check-circle-outline');
                             setTimeout(() => {
-                                window.location.href = "{{ route('estimate-view-akc', ['id' => $estimate->id]) }}";
+                                window.location.href = "{{ route('estimate-list-akc') }}";
                             }, 3000);
                         } else {
                             showAlert(response.message, 'alert-danger', 'mdi mdi-alert-outline');
@@ -700,8 +714,19 @@ $(document).ready(function () {
                 });
             }
         });
+
+        // Show/hide the template name input based on checkbox status
+        $(document).on('change', '#saveTemplate', function () {
+            if ($(this).is(':checked')) {
+                $('#templateNameContainer').show();
+            } else {
+                $('#templateNameContainer').hide();
+                $('#templateName').val(''); // Clear template name input if checkbox is unchecked
+            }
+        });
     });
 
+    // Function to display alerts
     function showAlert(message, alertType, iconClass) {
         $('#alertMessage').text(message);
         $('#alertContainer').removeClass('alert-success alert-danger').addClass(alertType);
@@ -718,5 +743,6 @@ $(document).ready(function () {
         }, 3000);
     }
 });
+
 </script>
 @endsection
