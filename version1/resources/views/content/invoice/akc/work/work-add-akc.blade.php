@@ -253,7 +253,7 @@ tfoot td {
             <th style="width: 4%; font-size: 9px;">Percentage of amount to be released</th>
             <th style="width: 5%; font-size: 9px;">Achieved Percentage of works</th>
             <th style="width: 11%">Total Amount (Rs)</th>
-            <th style="width: 12%; font-size: 10px;">Amount of Completed works</th>
+            <th style="width: 13%; font-size: 10px;">Amount of Completed works</th>
             <th style="width: 25%;">Remarks</th>
         </tr>
     </thead>
@@ -698,7 +698,7 @@ function attachModalSuggestionHandler() {
         document.getElementById('totalEstimate-2').value = totalEstimate.toFixed(2);
 
         // Get the discount value
-        const discount = parseFloat(document.getElementById('discount').value) || 0;
+        const discount = parseFloat(document.getElementById('received').value) || 0;
 
         // Calculate grand total by subtracting the discount from the total estimate
         const grandTotal = totalEstimate - discount;
@@ -721,51 +721,27 @@ $(document).ready(function () {
         // Show SweetAlert confirmation
         Swal.fire({
             title: 'Confirmation',
-            html: `
-                <div>
-                    <input type="checkbox" id="saveTemplate" />
-                    <label for="saveTemplate"> Note: Do you want to save it as a template?</label>
-                </div>
-                <div id="templateNameContainer" style="display:none; margin-top: 10px;">
-                    <label for="templateName">Template Name:</label>
-                    <input type="text" id="templateName" class="swal2-input" placeholder="Enter template name" />
-                </div>
-            `,
             icon: 'warning',
             showCancelButton: true,
             cancelButtonText: 'No, cancel!',
             confirmButtonText: 'Yes, submit it!',
             reverseButtons: true,
-            preConfirm: () => {
-                // If checkbox is checked but no template name provided, show validation error
-                if ($('#saveTemplate').is(':checked') && !$('#templateName').val()) {
-                    Swal.showValidationMessage('Please enter the template name.');
-                }
-            }
         }).then((result) => {
             if (result.isConfirmed) {
-                // Get checkbox value (1 if checked, 0 if not)
-                const temp = $('#saveTemplate').is(':checked') ? 1 : 0;
-                let templateName = '';
-
-                // If template is to be saved, get the name from the input field
-                if (temp) {
-                    templateName = $('#templateName').val();
-                }
-
+                
                 // Serialize the form data and append the temp and templateName
-                const formData = $(this).serialize() + '&temp=' + temp + '&tempName=' + templateName ;
+                const formData = $(this).serialize();
 
                 // Make the AJAX request
                 $.ajax({
-                    url: "{{ route('esitmate-create-akc') }}",
+                    url: "{{ route('invoice-create-akc') }}",
                     type: 'POST',
                     data: formData,
                     success: function (response) {
                         if (response.success) {
                             showAlert(response.message, 'alert-success', 'mdi mdi-check-circle-outline');
                             setTimeout(() => {
-                                window.location.href = "{{ route('estimate-list-akc') }}";
+                                window.location.href = "{{ route('invoice-list-akc') }}";
                             }, 3000);
                         } else {
                             showAlert(response.message, 'alert-danger', 'mdi mdi-alert-outline');

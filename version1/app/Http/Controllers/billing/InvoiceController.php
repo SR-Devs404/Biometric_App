@@ -88,6 +88,11 @@ class InvoiceController extends Controller
         }
         
     }
+
+    public function invoiceCreationAkc(Request $request){
+
+        dd($request);
+    }
     
 }
 
