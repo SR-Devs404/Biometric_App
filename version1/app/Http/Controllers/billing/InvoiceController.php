@@ -116,7 +116,7 @@ class InvoiceController extends Controller
             $invoice = InvoiceAkc::create([
                 'user_id' => $request->id,
                 'project_id' => 1,
-                'est_no'=> $request->est_no,
+                'inv_no'=> $request->inv_no,
                 'total_amount' => $request->total_amount_1,
                 'grand_total' => $request->grand_total,
                 'type' => $request->tempType,
@@ -130,7 +130,7 @@ class InvoiceController extends Controller
             InvoiceServiceAkc::create([
                 'user_id' => $request->id,
                 's_no' => $request->s_no[$key] ?? null,
-                'est_id'=> $invoice->id,
+                'inv_id'=> $invoice->id,
                 'category' => $category,
                 'description' => $request->descriptions[$key] ?? null,
                 'area' => $request->areas[$key] ?? null,
