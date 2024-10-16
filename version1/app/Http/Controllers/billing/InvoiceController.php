@@ -66,9 +66,10 @@ class InvoiceController extends Controller
         if ($preInvoice) {
             // Pass the ID to find()
             $invoice = InvoiceAkc::find($preInvoice->id);
+            $newBill = 0;
         } else {
             $preEstimate = EstimateAkc::where('user_id', $clientID)->where('type', 3)->latest('id')->first();
-
+            $newBill = 1;
             if ($preEstimate) {
                 // Pass the ID to find()
                 $invoice = EstimateAkc::find($preEstimate->id);
@@ -80,7 +81,7 @@ class InvoiceController extends Controller
         if($type == 1){
 
 
-            return view('content.invoice.akc.work.work-add-akc', compact('client', 'categories','descriptions','invNo','invoice'));
+            return view('content.invoice.akc.work.work-add-akc', compact('client', 'categories','descriptions','invNo','invoice','newBill'));
         }
         elseif($type == 2){
 

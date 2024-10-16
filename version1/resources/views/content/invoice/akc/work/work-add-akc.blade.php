@@ -299,14 +299,24 @@ tfoot td {
         <td colspan="2">
             <input type="text" class="form-control total-input" id="totalEstimate-1" name="total_amount" value="{{$invoice->total_amount}}" readonly>
         </td>
+    
         <td colspan="2">
-            <input type="text" class="form-control total-input" id="totalEstimate-2" name="total_amount"  readonly>
+            <div style="display: flex; align-items: center;">
+                <span style="margin-right: 10px; color: #611e19;">A:</span>
+                <input type="text" class="form-control total-input" id="totalEstimate-2" name="total_amount" readonly>
+            </div>
         </td>
+
     </tr>
     <tr>
-        <td colspan="6" style="font-weight: bold; color: #e01e10; text-align: right;">Received amount as on 14-08-24(B):</td>
+        @if ($client->advance_amount != 0 && $newBill == 0)
+        <td colspan="6" style="font-weight: bold; color: #e01e10; text-align: right;">Received amount as on {{ $client->advance_date->format('d-m-y') }}:</td>
+        @endif
         <td colspan="2">
-            <input type="text" class="form-control discount-input" id="discount" name="discount" value="{{$invoice->discount}}">
+           <div style="display: flex; align-items: center;">
+                <span style="margin-right: 10px; color: #611e19;">B:</span>
+                <input type="text" class="form-control received-input" id="received" name="received" readonly>
+            </div>
         </td>
     </tr>
     <tr>
