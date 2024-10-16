@@ -30,7 +30,7 @@ class InvoiceServiceAkc extends Model
         'temp_id',
         'unit',
         'unit_2',
-        'total_amount_2'
+        'amount_2'
     ];
 
     public function invoiceInfo()

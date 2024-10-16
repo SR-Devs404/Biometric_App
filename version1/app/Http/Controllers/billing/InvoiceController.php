@@ -113,7 +113,7 @@ class InvoiceController extends Controller
     
     
             
-            $estimate = InvoiceAkc::create([
+            $invoice = InvoiceAkc::create([
                 'user_id' => $request->id,
                 'project_id' => 1,
                 'est_no'=> $request->est_no,
@@ -130,19 +130,20 @@ class InvoiceController extends Controller
             InvoiceAkc::create([
                 'user_id' => $request->id,
                 's_no' => $request->s_no[$key] ?? null,
-                'est_id'=> $estimate->id,
+                'est_id'=> $invoice->id,
                 'category' => $category,
                 'description' => $request->descriptions[$key] ?? null,
                 'area' => $request->areas[$key] ?? null,
                 'rate' => $request->rates[$key] ?? null,
-                'unit' => $request->unit[$key] ?? null,
-                'amount' => $request->totals[$key] ?? null,
+                'unit' => $request->unit1[$key] ?? null,
+                'unit_2' => $request->unit2[$key] ?? null,
+                'amount' => $request->totals1[$key] ?? null,
+                'amount_2' => $request->totals2[$key] ?? null,
                 'remarks' => $request->remarks[$key] ?? null,
                 'type' => $request->tempType,
                 'project_id' => 1,
-                'total_amount' => $request->total_amount,
+                'total_amount' => $request->total_amount_1,
                 'grand_total' => $request->grand_total,
-                'discount' => $request->discount ?? 0,
                 'created_by' => $user->id,
             ]);
         }
