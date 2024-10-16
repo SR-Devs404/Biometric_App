@@ -310,7 +310,8 @@ tfoot td {
     </tr>
     <tr>
         @if ($client->advance_amount != 0 && $newBill == 0)
-        <td colspan="6" style="font-weight: bold; color: #e01e10; text-align: right;">Received amount as on {{ $client->advance_date->format('d-m-y') }}:</td>
+        <td colspan="4" style="font-weight: bold; color: #e01e10; text-align: right;">Advance Amount: {{$client->advance_amount}}</td>
+        <td colspan="2" style="font-weight: bold; color: #e01e10; text-align: right;">Received amount as on {{ $client->advance_date }}:</td>
         <td colspan="2">
            <div style="display: flex; align-items: center;">
                 <span style="margin-right: 10px; color: #611e19;">B:</span>
@@ -327,7 +328,7 @@ tfoot td {
         </td>
         @elseif ($newBill == 1)
             @if ($invoice->paid_amount == 0 && $client->advance_amount != 0)
-            <td colspan="6" style="font-weight: bold; color: #e01e10; text-align: right;">Received amount as on {{ $client->advance_date->format('d-m-y') }}:</td>
+            <td colspan="6" style="font-weight: bold; color: #e01e10; text-align: right;">Received amount as on {{ $client->advance_date }}:</td>
                 <td colspan="2">
                 <div style="display: flex; align-items: center;">
                         <span style="margin-right: 10px; color: #611e19;">B:</span>
