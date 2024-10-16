@@ -124,6 +124,7 @@ class InvoiceController extends Controller
                 'status' => 12,
                 'totam_amount_2' => $request->total_amount_2,
                 'due_amount' => $request->grand_total,
+                'received_amount' => $request->received,
             ]);
     
         foreach ($request->categories as $key => $category) {
