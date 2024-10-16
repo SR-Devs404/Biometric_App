@@ -500,17 +500,11 @@ $isNavbar = false;
                 <label for="type" class="form-label">Select Bill Type</label>
                 <select id="type" name="type" class="form-select text-capitalize w-100">
                   <option value="" disabled selected>Select Bill Type</option>
-                  <option value="4">Invoice</option>
-                  <option value="5">Pre Invoice</option>
+                  <option value="1">Pre Invoice</option>
+                  <option value="2">Invoice</option>
                 </select>
               </div>
 
-              <div class="mb-4">
-                <label for="temp" class="form-label">Select Template</label>
-                <select id="temp" name="temp" class="form-select text-capitalize w-100">
-                  <option value="0">Select Template</option>
-                </select>
-              </div>
           </div>
         </form>
       </div>
@@ -541,44 +535,17 @@ $isNavbar = false;
 @endsection
 @section('page-script')
 <script src="https://code.jquery.com/ui/1.13.0/jquery-ui.min.js"></script>
-<script>
-  const templates = @json($templates); // Convert Laravel data to JavaScript object
 
-  document.addEventListener('DOMContentLoaded', function () {
-    const typeSelect = document.getElementById('type');
-    const tempSelect = document.getElementById('temp');
-
-    // Listen for changes in the "Bill Type" dropdown
-    typeSelect.addEventListener('change', function () {
-      const selectedType = this.value;
-
-      // Clear previous template options
-      tempSelect.innerHTML = '<option value="0">Select Template</option>';
-
-      // Filter templates by selected type and append them to the template dropdown
-      templates.forEach(template => {
-        if (template.type == selectedType) {
-          const option = document.createElement('option');
-          option.value = template.id;
-          option.textContent = template.name;
-          tempSelect.appendChild(option);
-        }
-      });
-    });
-  });
-</script>
 <script>
 document.getElementById('submit-link').addEventListener('click', function(e) {
     e.preventDefault();
 
     // Get the selected client ID
     var clientSelect = document.getElementById('client');
-    var tempSelect = document.getElementById('temp');
+
     var typeSelect = document.getElementById('type');
 
     var clientId = clientSelect.value;
-
-    var tempId = tempSelect.value;
 
     var type =typeSelect.value;
 
@@ -600,7 +567,7 @@ document.getElementById('submit-link').addEventListener('click', function(e) {
     }
 
     // Construct the URL with the client ID as a parameter and redirect
-    var url = "{{ url('invoice') }}/" + clientId + "/" + tempId + "/" + type;
+    var url = "{{ url('invoice') }}/" + clientId + "/" + type;
     window.location.href = url;
 
     function showAlert(message, alertType, iconClass) {

@@ -48,7 +48,7 @@ class InvoiceController extends Controller
 
     }
 
-    public function invoiceAkc(Request $request,$clientID,$temp,$type){
+    public function invoiceAkc(Request $request,$clientID,$type){
 
         $client = User::find($clientID);
 
@@ -77,36 +77,16 @@ class InvoiceController extends Controller
             }
         }
 
-    
-    if($temp == 0){
-
-        if($type == 4){
+        if($type == 1){
 
 
             return view('content.invoice.akc.work.work-add-akc', compact('client', 'categories','descriptions','invNo','invoice'));
         }
-        elseif($type == 5){
+        elseif($type == 2){
 
         }
         
     }
-    else{
-        $estimateService = InvoiceServiceAkc::where('temp_id', $temp)->get();
-
-        if($type == 1){
     
-            return view('content.estimate.akc.estimate.estimate-temp-akc', compact('client','categories','descriptions','invNo','estimateService'));
-    
-        }
-        elseif($type == 2){
-
-        }
-        elseif($type == 3){
-    
-            return view('content.estimate.akc.work.work-temp-akc', compact('client','categories','descriptions','invNo','estimateService'));
-
-        }
-    
-    }
-    }
 }
+

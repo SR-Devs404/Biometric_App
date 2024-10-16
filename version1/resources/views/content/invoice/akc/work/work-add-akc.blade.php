@@ -175,7 +175,7 @@ tfoot td {
         position: relative;
         bottom: 20px;
         right: 10px;
-        left: 100px;
+        left: 135px;
         cursor: pointer;
         font-size: 1.2rem;
         color: #333;
@@ -247,15 +247,14 @@ tfoot td {
     <table class="table table-borderless floating-table" id="estimationTable">
     <thead style="background-color: #1a1a1a; color: #800000; font-weight: 600; text-transform: uppercase;">
         <tr>
-        <th style="width: 9%">#</th> <!-- Editable Serial Number Column -->
-            <th style="width: 20%">Category</th> <!-- Category Column -->
+        <th style="width: 8%">#</th> <!-- Editable Serial Number Column -->
+            <th style="width: 19%">Category</th> <!-- Category Column -->
             <th style="width: 30%">Description of Work</th>
-            <th style="width: 5%; font-size: 9px;">Percentage of amount to be released</th>
+            <th style="width: 4%; font-size: 9px;">Percentage of amount to be released</th>
             <th style="width: 5%; font-size: 9px;">Achieved Percentage of works</th>
-            <th style="width: 12%">Total Amount (Rs)</th>
+            <th style="width: 11%">Total Amount (Rs)</th>
             <th style="width: 12%; font-size: 10px;">Amount of Completed works</th>
             <th style="width: 25%;">Remarks</th>
-            <th style="width: 2%">Actions</th>
         </tr>
     </thead>
     <tbody>
@@ -290,10 +289,6 @@ tfoot td {
             <td><input type="text" class="form-control total-amount-1" name="totals1[]" value="{{$invSerivce->amount}}" placeholder="Total" readonly></td>
             <td><input type="text" class="form-control total-amount-2" name="totals2[]"  placeholder="Total"></td>
             <td><input type="text" class="form-control remarks-input" name="remarks[]" value="{{$invSerivce->remarks}}" placeholder="Remarks"></td>
-            <td>
-                <button class="btn btn-glow add-row">+</button>
-                <button class="btn btn-glow remove-row">-</button>
-            </td>
         </tr>
          @endforeach
         
