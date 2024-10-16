@@ -169,19 +169,17 @@ class InvoiceController extends Controller
         
     $categories = InvoiceServiceAkc::select('category')->where('type',$type)->distinct()->get();
 
-    $estimate = InvoiceAkc::with(['userInfo:id,name','estServiceInfo'])->find($id);
+    $invoice = InvoiceAkc::find($id);
 
     $descriptions = InvoiceServiceAkc::where('type',$type)->distinct()->pluck('description')->toArray();
 
     if($type == 1){
-        return view('content.estimate.akc.estimate.estimate-edit-akc', compact('categories','descriptions','estimate'));
+        return view('content.invoice.akc.invoice.work-edit-akc', compact('categories','descriptions','invoice'));
     }
     elseif($type == 2){
-        return view('content.estimate.akc.estimate.estimate-edit-akc', compact('categories','descriptions','estimate'));
+        return view('content.estimate.akc.estimate.estimate-edit-akc', compact('categories','descriptions','invoice'));
     }
-    elseif($type == 3){
-        return view('content.estimate.akc.work.work-edit-akc', compact('categories','descriptions','estimate'));
-    }
+    
     }
     
 }
