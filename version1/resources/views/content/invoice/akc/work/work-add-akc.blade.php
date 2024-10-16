@@ -241,8 +241,8 @@ tfoot td {
     <form id="estimationForm">
     @csrf
     <input type="hidden" class="form-control" id="id" name="id" value="{{$client->id}}"/>
-    <input type="hidden" class="form-control" id="est_no" name="est_no" value="{{$invNo}}"/>
-    <input type="hidden" class="form-control" id="tempType" name="tempType" value="4"/>
+    <input type="hidden" class="form-control" id="inv_no" name="inv_no" value="{{$invNo}}"/>
+    <input type="hidden" class="form-control" id="tempType" name="tempType" value="1"/>
 
     <table class="table table-borderless floating-table" id="estimationTable">
     <thead style="background-color: #1a1a1a; color: #800000; font-weight: 600; text-transform: uppercase;">
@@ -297,13 +297,13 @@ tfoot td {
     <tr>
         <td colspan="4" style="font-weight: bold; color: #e01e10; text-align: right;">Total Estimate:</td>
         <td colspan="2">
-            <input type="text" class="form-control total-input" id="totalEstimate-1" name="total_amount" value="{{$invoice->total_amount}}" readonly>
+            <input type="text" class="form-control total-input" id="totalEstimate-1" name="total_amount_1" value="{{$invoice->total_amount}}" readonly>
         </td>
     
         <td colspan="2">
             <div style="display: flex; align-items: center;">
                 <span style="margin-right: 10px; color: #611e19;">A:</span>
-                <input type="text" class="form-control total-input" id="totalEstimate-2" name="total_amount" readonly>
+                <input type="text" class="form-control total-input" id="totalEstimate-2" name="total_amount_2" readonly>
             </div>
         </td>
 

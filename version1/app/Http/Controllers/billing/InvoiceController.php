@@ -112,32 +112,22 @@ class InvoiceController extends Controller
             DB::beginTransaction();
     
     
-            if($request->temp == 1){
-                $template = Template::create([
-                    'name' => $request->tempName,
-                    'type' => $request->tempType,
-                    'created_by' => $user->id
-                ]);
-    
-                $tempID = $template->id;
-            }
-            else{
-                $tempID = 0;
-            }
-            $estimate = EstimateAkc::create([
+            
+            $estimate = InvoiceAkc::create([
                 'user_id' => $request->id,
                 'project_id' => 1,
                 'est_no'=> $request->est_no,
-                'total_amount' => $request->total_amount,
+                'total_amount' => $request->total_amount_1,
                 'grand_total' => $request->grand_total,
                 'type' => $request->tempType,
                 'created_by' => $user->id,
                 'status' => 12,
-                'discount' => $request->discount ?? 0,
+                'totam_amount_2' => $request->total_amount_2,
+                'due_amount' => $request->grand_total,
             ]);
     
         foreach ($request->categories as $key => $category) {
-            EstimateServiceAkc::create([
+            InvoiceAkc::create([
                 'user_id' => $request->id,
                 's_no' => $request->s_no[$key] ?? null,
                 'est_id'=> $estimate->id,
@@ -154,7 +144,6 @@ class InvoiceController extends Controller
                 'grand_total' => $request->grand_total,
                 'discount' => $request->discount ?? 0,
                 'created_by' => $user->id,
-                'temp_id' => $tempID
             ]);
         }
     
