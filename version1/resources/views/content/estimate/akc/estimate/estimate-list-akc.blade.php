@@ -136,7 +136,7 @@ $isNavbar = false;
             </div>
             <!-- Search Field -->
             <div class="ms-2">
-                <input type="search" name="search" value="{{ request('search') }}" class="form-control" placeholder="Search User" id="searchInput">
+                <input type="search" name="search" value="{{ request('search') }}" class="form-control" placeholder="Search" id="searchInput">
             </div>
 
             <button type="button" class="btn btn-primary ms-2" data-bs-toggle="modal" data-bs-target="#tenantRegistrationModal">
