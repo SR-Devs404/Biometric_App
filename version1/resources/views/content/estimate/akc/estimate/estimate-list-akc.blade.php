@@ -88,19 +88,18 @@ $isNavbar = false;
     </div>
     <div class="col-md-4 user_plan">
       <select id="UserPlan" class="form-select text-capitalize">
-      <option value="0"> Select Status </option>
-        @foreach($statusList as $status)
-                  <option value="{{ $status->id }}">{{ $status->name }}</option>
-                @endforeach      
+      <option value="0">Select Bill Type</option>
+                  <option value="1">Estimate</option>
+                  <option value="2">Material Estimate</option>
+                  <option value="3">Work Process Estimate</option>      
         </select>
-      </select>
     </div>
     <div class="col-md-4 user_status">
       <select id="FilterTransaction" class="form-select text-capitalize">
-        <option value=""> Select Status </option>
-        <option value="Pending" class="text-capitalize">Pending</option>
-        <option value="Active" class="text-capitalize">Active</option>
-        <option value="Inactive" class="text-capitalize">Inactive</option>
+      <option value="0"> Select Status </option>
+        @foreach($statusList as $status)
+                  <option value="{{ $status->id }}">{{ $status->name }}</option>
+        @endforeach 
       </select>
     </div>
   </div>
@@ -149,23 +148,7 @@ $isNavbar = false;
             @foreach($estimateList as $index => $estimate)
             <!-- Main row -->
           
-            <tr class="clickable-row" 
-            data-id="{{ $estimate->id }}" 
-            data-client="{{ $estimate->clientInfo->name}}" 
-            data-userID="{{ $estimate->user_id}}" 
-            data-estNo="{{ $estimate->est_no}}"
-            data-amountA="{{ $estimate->total_amount_a }}"
-            data-amountB="{{ $estimate->total_amount_b }}"
-            data-grandTotal="{{ $estimate->grand_total }}"
-            data-statusName="{{ $estimate->statusInfo->name }}"
-            data-statusColor="{{ $estimate->statusInfo->color }}"
-            data-status="{{ $estimate->status }}"
-            data-advanceAmount="{{ $estimate->advance_amount }}"
-            data-created="{{ $estimate->created_at }}" 
-            data-updated="{{ $estimate->updated_at }}" 
-            data-createdby="{{ $estimate->createdByInfo->name }}" 
-            data-updatedby="{{ $estimate->updatedByInfo->name ?? "" }}" 
-          >
+            <tr class="clickable-row">
             
             <td>
             <div class="circle-btn">
@@ -208,227 +191,7 @@ $isNavbar = false;
         </tbody>
     </table>
 </div>
-
 <!-- Modern and Colorful Modal -->
-<div class="modal fade modern-modal" id="detailModal" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-lg modal-dialog-centered">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title"><i class="mdi mdi-information-outline"></i>Client Details</h5>
-                <button type="button" id="close1" class="btn-close" data-bs-dismiss="modal" aria-label="Close" onclick="location.reload();"></button>
-            </div>
-            <div class="modal-body">
-                <!-- Technology Name -->
-                <div class="modal-row">
-                <input type="hidden" id="hidden-user-id" value="">
-                <input type="hidden" id="hidden-user-name" value="">
-                <input type="hidden" id="hidden-user-role" value="">
-                <input type="hidden" id="hidden-user-email" value="">
-                <input type="hidden" id="hidden-user-user_id" value="">
-
-                    <i class="mdi mdi-laptop modal-icon"></i>
-                    <div class="modal-label">Client Name</div>
-                    <div class="modal-value" id="modal-user-name"></div>
-                    <i class="mdi mdi-pencil edit-icon" id="edit-user-name" style="cursor:pointer;"></i>
-                </div>
-                <!-- Tech Roles -->
-                <div class="modal-row">
-                    <i class="mdi mdi-account-tie modal-icon"></i>
-                    <div class="modal-label">Client ID</div>
-                    <div class="modal-value" id="modal-user-user_id" style="padding: 5px; border-radius: 4px;"></div>
-                    <i class="mdi mdi-pencil edit-icon" id="edit-user-user_id" style="cursor:pointer;"></i>
-                </div>
-
-                <div class="modal-row">
-                    <i class="mdi mdi-account-tie modal-icon"></i>
-                    <div class="modal-label">Email</div>
-                    <div class="modal-value" id="modal-user-email" style="padding: 5px; border-radius: 4px;"></div>
-                    <i class="mdi mdi-pencil edit-icon" id="edit-user-email" style="cursor:pointer;"></i>
-                </div>
-
-                <div class="modal-row">
-                    <i class="mdi mdi-account-tie modal-icon"></i>
-                    <div class="modal-label">Mobile Number</div>
-                    <div class="modal-value" id="modal-user-mobile" style="padding: 5px; border-radius: 4px;"></div>
-                    <i class="mdi mdi-pencil edit-icon" id="edit-user-mobile" style="cursor:pointer;"></i>
-                </div>
-
-                <div class="modal-row">
-                    <i class="mdi mdi-account-tie modal-icon"></i>
-                    <div class="modal-label">Role</div>
-                    <div class="modal-value" id="modal-user-role" style="padding: 5px; border-radius: 4px;"></div>
-                    <i class="mdi mdi-pencil edit-icon" id="edit-user-role" style="cursor:pointer;"></i>
-                </div>
-
-                <div class="modal-row">
-                    <i class="mdi mdi-laptop modal-icon"></i>
-                    <div class="modal-label">Created By</div>
-                    <div class="modal-value" id="modal-createdby"></div>
-                </div>
-                <div class="modal-row">
-                    <i class="mdi mdi-laptop modal-icon"></i>
-                    <div class="modal-label">Updated By</div>
-                    <div class="modal-value" id="modal-updatedby"></div>
-                </div>
-                <!-- Created At -->
-                <div class="modal-row">
-                    <i class="mdi mdi-calendar-check modal-icon"></i>
-                    <div class="modal-label">Created At</div>
-                    <div class="modal-value" id="modal-created-at"></div>
-                </div>
-                <!-- Updated At -->
-                <div class="modal-row">
-                    <i class="mdi mdi-calendar-refresh modal-icon"></i>
-                    <div class="modal-label">Updated At</div>
-                    <div class="modal-value" id="modal-updated-at"></div>
-                </div>
-            </div>
-                        <div class="modal-footer">
-                        <button type="button" id="close1" class="btn btn-secondary" data-bs-dismiss="modal" onclick="location.reload();">Close</button>
-                        </div>
-            
-<!-- Secondary Modal for Editing (Initially Hidden) -->
-<div class="modal fade" id="editModal" tabindex="-1" aria-hidden="true">
-                    <div class="modal-dialog modal-sm">
-                        <div class="modal-content">
-                            <div class="modal-header">
-                                <h5 class="modal-title" id="editModalTitle"></h5>
-                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                            </div>
-                            <div class="modal-body">
-                            <form id="tenant-form-name">
-                            @csrf
-                            <input type="hidden" id="id" name="id" class="form-control"  value="" />
-                                <input type="text" id="edit-name" name="name" class="form-control" />
-                                <input type="text" id="edit-emp_id" name="emp_id" class="form-control" />
-                                <input type="text" id="edit-email" name="email" class="form-control" />
-                                <input type="text" id="edit-mobile" name="mobile" class="form-control" />
-                            </form>  
-                            </div>
-                            <div class="modal-footer">
-                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-                                <button type="submit" class="btn btn-primary" form="tenant-form-name">Save</button>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            
-<!-- Secondary Modal for Editing (Initially Hidden) -->
-
-        </div>
-    </div>
-    <div class="modal fade modern-modal" id="detailModal2" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-lg modal-dialog-centered">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title"><i class="mdi mdi-information-outline"></i>Bank Details</h5>
-                <button type="button" id="close1" class="btn-close" data-bs-dismiss="modal" aria-label="Close" onclick="location.reload();"></button>
-            </div>
-            <div class="modal-body">
-                <!-- Technology Name -->
-                <div class="modal-row">
-                <input type="hidden" id="hidden-bank-id" value="">
-                <input type="hidden" id="hidden-bank-name" value="">
-                <input type="hidden" id="hidden-ac-no" value="">
-                <input type="hidden" id="hidden-ifsc-code" value="">
-                <input type="hidden" id="hidden-branch" value="">
-                <input type="hidden" id="hidden-address" value="">
-
-                    <i class="mdi mdi-laptop modal-icon"></i>
-                    <div class="modal-label">Bank Name</div>
-                    <div class="modal-value" id="modal-bank-name"></div>
-                    <i class="mdi mdi-pencil edit-icon" id="edit-bank-name" style="cursor:pointer;"></i>
-                </div>
-                <!-- Tech Roles -->
-                <div class="modal-row">
-                    <i class="mdi mdi-account-tie modal-icon"></i>
-                    <div class="modal-label">Account No</div>
-                    <div class="modal-value" id="modal-ac-no" style="padding: 5px; border-radius: 4px;"></div>
-                    <i class="mdi mdi-pencil edit-icon" id="edit-ac-no" style="cursor:pointer;"></i>
-                </div>
-
-                <div class="modal-row">
-                    <i class="mdi mdi-account-tie modal-icon"></i>
-                    <div class="modal-label">IFSC Code</div>
-                    <div class="modal-value" id="modal-ifsc-code" style="padding: 5px; border-radius: 4px;"></div>
-                    <i class="mdi mdi-pencil edit-icon" id="edit-ifsc-code" style="cursor:pointer;"></i>
-                </div>
-
-                <div class="modal-row">
-                    <i class="mdi mdi-account-tie modal-icon"></i>
-                    <div class="modal-label">Branch</div>
-                    <div class="modal-value" id="modal-branch" style="padding: 5px; border-radius: 4px;"></div>
-                    <i class="mdi mdi-pencil edit-icon" id="edit-branch" style="cursor:pointer;"></i>
-                </div>
-
-                <div class="modal-row">
-                    <i class="mdi mdi-account-tie modal-icon"></i>
-                    <div class="modal-label">Address</div>
-                    <div class="modal-value" id="modal-address" style="padding: 5px; border-radius: 4px;"></div>
-                    <i class="mdi mdi-pencil edit-icon" id="edit-address" style="cursor:pointer;"></i>
-                </div>
-
-                <div class="modal-row">
-                    <i class="mdi mdi-laptop modal-icon"></i>
-                    <div class="modal-label">Created By</div>
-                    <div class="modal-value" id="modal-bank-createdby"></div>
-                </div>
-                <div class="modal-row">
-                    <i class="mdi mdi-laptop modal-icon"></i>
-                    <div class="modal-label">Updated By</div>
-                    <div class="modal-value" id="modal-bank-updatedby"></div>
-                </div>
-                <!-- Created At -->
-                <div class="modal-row">
-                    <i class="mdi mdi-calendar-check modal-icon"></i>
-                    <div class="modal-label">Created At</div>
-                    <div class="modal-value" id="modal-bank-created-at"></div>
-                </div>
-                <!-- Updated At -->
-                <div class="modal-row">
-                    <i class="mdi mdi-calendar-refresh modal-icon"></i>
-                    <div class="modal-label">Updated At</div>
-                    <div class="modal-value" id="modal-bank-updated-at"></div>
-                </div>
-            </div>
-                        <div class="modal-footer">
-                        <button type="button" id="close1" class="btn btn-secondary" data-bs-dismiss="modal" onclick="location.reload();">Close</button>
-                        </div>
-            
-<!-- Secondary Modal for Editing (Initially Hidden) -->
-<div class="modal fade" id="editModal2" tabindex="-1" aria-hidden="true">
-                    <div class="modal-dialog modal-sm">
-                        <div class="modal-content">
-                            <div class="modal-header">
-                                <h5 class="modal-title" id="editModal2Title"></h5>
-                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                            </div>
-                            <div class="modal-body">
-                            <form id="bank-form-name">
-                            @csrf
-                            <input type="hidden" id="bank-id" name="id" class="form-control"  value="" />
-                                <input type="text" id="bank-name" name="name" class="form-control" />
-                                <input type="text" id="ac-no" name="ac_no" class="form-control" />
-                                <input type="text" id="ifsc-code" name="ifsc" class="form-control" />
-                                <input type="text" id="branch" name="branch" class="form-control" />
-                                <textarea id="address" name="bank_address" class="form-control" rows="3" placeholder="Enter Bank Address"></textarea>
-                                </form>  
-                            </div>
-                            <div class="modal-footer">
-                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-                                <button type="submit" class="btn btn-primary" form="bank-form-name">Save</button>
-                            </div>
-
-                        </div>
-                    </div>
-                </div>
-            </div>
-            
-<!-- Secondary Modal for Editing (Initially Hidden) -->
-
-        </div>
-    </div>
 </div>
 
 <!-- Pagination -->

@@ -47,7 +47,7 @@ class EstimationController extends Controller
 
         $templates = Template::all();
 
-        return view('content.estimate.akc.estimate.estimate-list-akc',compact('estimateList','clientList','templates'));
+        return view('content.estimate.akc.estimate.estimate-list-akc',compact('estimateList','clientList','templates','statusList'));
 
     }
 
