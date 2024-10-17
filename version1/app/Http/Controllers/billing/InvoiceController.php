@@ -186,16 +186,12 @@ class InvoiceController extends Controller
 
         $request->validate([
             'id' => 'required|integer',
-            'categories.*' => 'required|string',
-            'descriptions.*' => 'nullable|string',
-            'areas.*' => 'nullable|numeric',
-            'rates.*' => 'nullable|numeric',
-            'totals1.*' => 'nullable|numeric',
             'totals2.*' => 'nullable|numeric',
             'remarks.*' => 'nullable|string',
             'grand_total' => 'nullable|numeric',
             'unit1.*' => 'nullable',
             'unit2.*' => 'nullable',
+            'total_amount_2' => 'nullable|numeric'
         ]);
     
         $user = Auth::user();
