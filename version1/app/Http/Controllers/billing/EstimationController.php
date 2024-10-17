@@ -37,20 +37,40 @@ use App\Helpers\NumberFormatter;
 
 class EstimationController extends Controller
 {
-    public function estimationListAkc(){
-
-        $estimateList = EstimateAkc::with('statusInfo','clientInfo:id,user_id,name,email','createdByInfo:id,name','updatedByInfo:id,name')->orderBy('id', 'desc')->paginate(10);
-
+    public function estimationListAkc(Request $request) {
+        // Fetch filter inputs from the request
+        $clientId = $request->input('client_id', 0);  // Default to 0 if no client selected
+        $billType = $request->input('bill_type', 0);  // Default to 0 if no bill type selected
+        $statusId = $request->input('status_id', 0);  // Default to 0 if no status selected
+    
+        // Build the query for estimates
+        $query = EstimateAkc::with('statusInfo','clientInfo:id,user_id,name,email','createdByInfo:id,name','updatedByInfo:id,name')
+                    ->orderBy('id', 'desc');
+    
+        // Apply filters conditionally
+        if ($clientId != 0) {
+            $query->where('user_id', $clientId);
+        }
+    
+        if ($billType != 0) {
+            $query->where('type', $billType);
+        }
+    
+        if ($statusId != 0) {
+            $query->where('status', $statusId);
+        }
+    
+        // Paginate results
+        $estimateList = $query->paginate(10);
+    
+        // Fetch data for the filters
         $clientList = User::select(['id', 'user_id', 'name'])->where('type', 1)->get();
-
         $statusList = Status::all();
-
         $templates = Template::all();
-
-        return view('content.estimate.akc.estimate.estimate-list-akc',compact('estimateList','clientList','templates','statusList'));
-
+    
+        return view('content.estimate.akc.estimate.estimate-list-akc', compact('estimateList', 'clientList', 'templates', 'statusList'));
     }
-
+    
     public function estimationAkc(Request $request, $clientID,$temp,$type)
 {
         $client = User::find($clientID);

@@ -75,34 +75,41 @@ $isNavbar = false;
 <hr class="my-4">
 
 <div class="card">
-<div class="card-header border-bottom">
-  <h6 class="card-title mb-0">Filters</h6>
-  <div class="d-flex justify-content-between align-items-center row pt-4 pb-2 gap-4 gap-md-0 gx-5">
-    <div class="col-md-4 user_role">
-      <select id="UserRole" class="form-select text-capitalize">
-        <option value="0"> Select Client </option>
-        @foreach($clientList as $client)
-                  <option value="{{ $client->id }}">{{ $client->name }}</option>
-                @endforeach      
-        </select>
+    <div class="card-header border-bottom">
+        <h6 class="card-title mb-0">Filters</h6>
+        <form method="GET" action="{{ route('estimate-list-akc') }}">
+            <div class="d-flex justify-content-between align-items-center row pt-4 pb-2 gap-4 gap-md-0 gx-5">
+                <div class="col-md-4 user_role">
+                    <select id="UserRole" name="client_id" class="form-select text-capitalize" onchange="this.form.submit()">
+                        <option value="0">Select Client</option>
+                        @foreach($clientList as $client)
+                            <option value="{{ $client->id }}" {{ request('client_id') == $client->id ? 'selected' : '' }}>
+                                {{ $client->name }}
+                            </option>
+                        @endforeach
+                    </select>
+                </div>
+                <div class="col-md-4 user_plan">
+                    <select id="UserPlan" name="bill_type" class="form-select text-capitalize" onchange="this.form.submit()">
+                        <option value="0">Select Bill Type</option>
+                        <option value="1" {{ request('bill_type') == 1 ? 'selected' : '' }}>Estimate</option>
+                        <option value="2" {{ request('bill_type') == 2 ? 'selected' : '' }}>Material Estimate</option>
+                        <option value="3" {{ request('bill_type') == 3 ? 'selected' : '' }}>Work Process Estimate</option>
+                    </select>
+                </div>
+                <div class="col-md-4 user_status">
+                    <select id="FilterTransaction" name="status_id" class="form-select text-capitalize" onchange="this.form.submit()">
+                        <option value="0">Select Status</option>
+                        @foreach($statusList as $status)
+                            <option value="{{ $status->id }}" {{ request('status_id') == $status->id ? 'selected' : '' }}>
+                                {{ $status->name }}
+                            </option>
+                        @endforeach
+                    </select>
+                </div>
+            </div>
+        </form>
     </div>
-    <div class="col-md-4 user_plan">
-      <select id="UserPlan" class="form-select text-capitalize">
-      <option value="0">Select Bill Type</option>
-                  <option value="1">Estimate</option>
-                  <option value="2">Material Estimate</option>
-                  <option value="3">Work Process Estimate</option>      
-        </select>
-    </div>
-    <div class="col-md-4 user_status">
-      <select id="FilterTransaction" class="form-select text-capitalize">
-      <option value="0"> Select Status </option>
-        @foreach($statusList as $status)
-                  <option value="{{ $status->id }}">{{ $status->name }}</option>
-        @endforeach 
-      </select>
-    </div>
-  </div>
 </div>
 
 <!-- Add margin to create space between the filters and the export/search/add section -->
