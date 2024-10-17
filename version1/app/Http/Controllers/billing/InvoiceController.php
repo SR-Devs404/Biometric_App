@@ -243,7 +243,7 @@ class InvoiceController extends Controller
 
         $invoice = InvoiceAkc::find($id);
     
-        $groupedServices = $invoice->estServiceInfo->groupBy('category');
+        $groupedServices = $invoice->invServiceInfo->groupBy('category');
     
         $indianNumberTransformer = new IndianNumberTransformer();
     
