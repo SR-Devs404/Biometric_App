@@ -79,6 +79,7 @@ $isNavbar = false;
         <h6 class="card-title mb-0">Filters</h6>
         <form method="GET" action="{{ route('estimate-list-akc') }}">
             <div class="d-flex justify-content-between align-items-center row pt-4 pb-2 gap-4 gap-md-0 gx-5">
+                <!-- Client Filter -->
                 <div class="col-md-4 user_role">
                     <select id="UserRole" name="client_id" class="form-select text-capitalize" onchange="this.form.submit()">
                         <option value="0">Select Client</option>
@@ -89,6 +90,7 @@ $isNavbar = false;
                         @endforeach
                     </select>
                 </div>
+                <!-- Bill Type Filter -->
                 <div class="col-md-4 user_plan">
                     <select id="UserPlan" name="bill_type" class="form-select text-capitalize" onchange="this.form.submit()">
                         <option value="0">Select Bill Type</option>
@@ -97,6 +99,7 @@ $isNavbar = false;
                         <option value="3" {{ request('bill_type') == 3 ? 'selected' : '' }}>Work Process Estimate</option>
                     </select>
                 </div>
+                <!-- Status Filter -->
                 <div class="col-md-4 user_status">
                     <select id="FilterTransaction" name="status_id" class="form-select text-capitalize" onchange="this.form.submit()">
                         <option value="0">Select Status</option>
@@ -114,122 +117,117 @@ $isNavbar = false;
 
 <!-- Add margin to create space between the filters and the export/search/add section -->
 <div class="card">
-  <div class="card-header d-flex justify-content-between align-items-center">
-    <!-- Export button -->
-    <div>
-      <button class="btn btn-secondary dropdown-toggle">
-        <i class="mdi mdi-download"></i> Export
-      </button>
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <!-- Export button -->
+        <div>
+            <button class="btn btn-secondary dropdown-toggle">
+                <i class="mdi mdi-download"></i> Export
+            </button>
+        </div>
+
+        <!-- Search bar, Date filter, and Add Estimation Button -->
+        <div class="d-flex align-items-center">
+            <!-- Date Filter -->
+            <div class="me-3">
+                <input type="date" name="filter_date" value="{{ request('filter_date') }}" class="form-control" onchange="this.form.submit()">
+            </div>
+            <!-- Search Field -->
+            <div class="me-3">
+                <input type="search" name="search" value="{{ request('search') }}" class="form-control" placeholder="Search User" onchange="this.form.submit()">
+            </div>
+            <!-- Create Estimation Button -->
+            <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#tenantRegistrationModal">
+                Create Estimation
+            </button>
+        </div>
     </div>
 
-    <!-- Search bar and Add New User -->
-    <div class="d-flex align-items-center">
-      <div class="me-3">
-        <input type="search" class="form-control" placeholder="Search User">
-      </div>
-      <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#tenantRegistrationModal">
-        Create Estimation
-      </button>
+    <!-- Scrollable table -->
+    <div class="card-datatable table-responsive" style="max-height: 500px; overflow-y: hidden; overflow-x: auto;">
+        <table class="table table-hover">
+            <thead>
+                <tr>
+                    <th style="width: 4px"></th>                
+                    <th style="width: 18px; text-align: center;">S.NO</th>
+                    <th style="min-width: 150px; max-width: 100%; text-align: center;">Estimation No</th>
+                    <th style="min-width: 150px; max-width: 100%; text-align: center;">Client</th>
+                    <th style="min-width: 150px; max-width: 100%; text-align: center;">Advance Payment</th>
+                    <th style="min-width: 150px; max-width: 100%; text-align: center;">Total Amount</th>
+                    <th style="min-width: 150px; max-width: 100%; text-align: center;">Status</th>
+                    <th style="min-width: 150px; max-width: 100%; text-align: center;">Created BY</th>
+                    <th style="min-width: 150px; max-width: 100%; text-align: center;">Created At</th>
+                    <th style="min-width: 150px; max-width: 100%; text-align: center;">Updated By</th>
+                    <th style="min-width: 150px; max-width: 100%; text-align: center;">Updated At</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach($estimateList as $index => $estimate)
+                    <tr class="clickable-row">
+                        <td>
+                            <div class="circle-btn">
+                                <a href="{{ route('estimate-view-akc', ['id' => $estimate->id, 'type' => $estimate->type]) }}" title="View" class="hover-link">
+                                    <i class="mdi mdi-eye" style="cursor:pointer;"></i>
+                                </a>
+                                <a href="{{ route('estimate-edit-akc', ['id' => $estimate->id, 'type' => $estimate->type]) }}" title="Edit" class="hover-link">
+                                    <i class="mdi mdi-pencil" style="cursor:pointer;"></i>
+                                </a>
+                                <i class="mdi mdi-delete delete-icon" style="cursor:pointer;" title="Delete" data-id="{{ $estimate->id }}" data-type="estimate"></i>
+                            </div>
+                        </td> 
+                        <td style="text-align: center;">
+                            {{ ($estimateList->currentPage() - 1) * $estimateList->perPage() + $index + 1 }} <!-- Pagination S.NO -->
+                        </td>
+                        <td style="min-width: 150px; max-width: 100%;">
+                            <a href="#" onclick="handleClick(event, '{{ route('estimate-view-akc', ['id' => $estimate->id, 'type' => $estimate->type]) }}')" title="View" class="hover-link">
+                                {{ $estimate->est_no }}
+                            </a>
+                        </td>               
+                        <td style="min-width: 150px; max-width: 100%;">{{ $estimate->clientInfo->name }}</td>
+                        <td style="min-width: 150px; max-width: 100%;">{{ $estimate->advance_amount }}</td>
+                        <td style="min-width: 150px; max-width: 100%;">{{ $estimate->grand_total }}</td>                
+                        <td style="min-width: 150px; max-width: 100%;">
+                            <span class="badge" style="background-color: {{ $estimate->statusInfo->color }};">{{ $estimate->statusInfo->name }}</span>
+                        </td>
+                        <td style="min-width: 150px; max-width: 100%;">{{ $estimate->createdByInfo->name }}</td>
+                        <td style="min-width: 150px; max-width: 100%;">{{ $estimate->created_at }}</td>
+                        <td style="min-width: 150px; max-width: 100%;">{{ $estimate->updatedByInfo->name ?? '' }}</td>
+                        <td style="min-width: 150px; max-width: 100%;">{{ $estimate->updated_at }}</td>
+                    </tr>
+                @endforeach
+            </tbody>
+        </table>
     </div>
-  </div>
 
-  <!-- Scrollable table -->
-  <div class="card-datatable table-responsive" style="max-height: 500px; overflow-y: hidden; overflow-x: auto;">
-    <table class="table table-hover">
-        <thead>
-            <tr>
-                <th style="width: 4px"></th>                
-                <th style="width: 18px; text-align: center;">S.NO</th>
-                <th style="min-width: 150px; max-width: 100%; text-align: center;">Estimation No</th>
-                <th style="min-width: 150px; max-width: 100%; text-align: center;">Client</th>
-                <th style="min-width: 150px; max-width: 100%; text-align: center;">Advance Payement</th>
-                <th style="min-width: 150px; max-width: 100%; text-align: center;">Total Amount</th>
-                <th style="min-width: 150px; max-width: 100%; text-align: center;">Status</th>
-                <th style="min-width: 150px; max-width: 100%; text-align: center;">Created BY</th>
-                <th style="min-width: 150px; max-width: 100%; text-align: center;">Created At</th>
-                <th style="min-width: 150px; max-width: 100%; text-align: center;">Updated By</th>
-                <th style="min-width: 150px; max-width: 100%; text-align: center;">Updated At</th>
-            </tr>
-        </thead>
-        <tbody>
-            @foreach($estimateList as $index => $estimate)
-            <!-- Main row -->
-          
-            <tr class="clickable-row">
-            
-            <td>
-            <div class="circle-btn">
-                  <!-- Icon to view details -->
-                  <a href="{{ route('estimate-view-akc', ['id' => $estimate->id, 'type' => $estimate->type]) }}" title="Edit" class="hover-link">
-                  <i class="hover-link mdi mdi-eye" style="cursor:pointer;" title="View"></i>
-                  </a>
-                
-                  <a href="{{ route('estimate-edit-akc', ['id' => $estimate->id, 'type' => $estimate->type]) }}" title="Edit" class="hover-link">
-                    <i class="mdi mdi-pencil" style="cursor:pointer;"></i>
-                  </a>
-                  <!-- Delete icon -->
-                  <i class="hover-link mdi mdi-delete delete-icon" style="cursor:pointer;" title="Delete" data-id="{{ $estimate->id }}" data-type="estimate"></i>
-              </div>
-
-                </td> 
-                <td style="text-align: center;">
-                    {{ ($estimateList->currentPage() - 1) * $estimateList->perPage() + $index + 1 }} <!-- Pagination S.NO -->
-                </td>
-                <td style="min-width: 150px; max-width: 100%;">
-                    <a href="#" 
-                      onclick="handleClick(event, '{{ route('estimate-view-akc', ['id' => $estimate->id, 'type' => $estimate->type]) }}')" 
-                      title="Edit" 
-                      class="hover-link">
-                        {{ $estimate->est_no }}
+    <!-- Pagination -->
+    <div class="card-footer d-flex justify-content-between align-items-center p-3 bg-light border-top">
+        <div>
+            Showing <strong>{{ $estimateList->firstItem() }}</strong> to <strong>{{ $estimateList->lastItem() }}</strong> of <strong>{{ $estimateList->total() }}</strong> entries
+        </div>
+        <nav aria-label="Page navigation">
+            <ul class="pagination mb-0">
+                <!-- Previous Page Link -->
+                <li class="page-item {{ $estimateList->onFirstPage() ? 'disabled' : '' }}">
+                    <a class="page-link" href="{{ $estimateList->previousPageUrl() }}" aria-label="Previous">
+                        <span aria-hidden="true">&laquo;</span>
                     </a>
-                </td>               
-                 <td style="min-width: 150px; max-width: 100%;">{{ $estimate->clientInfo->name }}</td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $estimate->advance_amount }}</td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $estimate->grand_total }}</td>                
-                <td style=" min-width: 150px; max-width: 100%;">
-                    <span class="badge" style="background-color: {{ $estimate->statusInfo->color }};">{{ $estimate->statusInfo->name }}</span>
-                </td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $estimate->createdByInfo->name }}</td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $estimate->created_at }}</td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $estimate->updatedByInfo->name ?? '' }}</td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $estimate->updated_at }}</td>
-            </tr>
-            @endforeach
-        </tbody>
-    </table>
-</div>
-<!-- Modern and Colorful Modal -->
-</div>
-
-<!-- Pagination -->
-<div class="card-footer d-flex justify-content-between align-items-center p-3 bg-light border-top">
-    <div>
-        Showing <strong>{{ $estimateList->firstItem() }}</strong> to <strong>{{ $estimateList->lastItem() }}</strong> of <strong>{{ $estimateList->total() }}</strong> entries
-    </div>
-    <nav aria-label="Page navigation">
-        <ul class="pagination mb-0">
-            <!-- Previous Page Link -->
-            <li class="page-item {{ $estimateList->onFirstPage() ? 'disabled' : '' }}">
-                <a class="page-link" href="{{ $estimateList->previousPageUrl() }}" aria-label="Previous">
-                    <span aria-hidden="true">&laquo;</span>
-                </a>
-            </li>
-
-            <!-- Pagination Links -->
-            @foreach ($estimateList->getUrlRange(1, $estimateList->lastPage()) as $page => $url)
-                <li class="page-item {{ $page == $estimateList->currentPage() ? 'active' : '' }}">
-                    <a class="page-link" href="{{ $url }}">{{ $page }}</a>
                 </li>
-            @endforeach
 
-            <!-- Next Page Link -->
-            <li class="page-item {{ $estimateList->hasMorePages() ? '' : 'disabled' }}">
-                <a class="page-link" href="{{ $estimateList->nextPageUrl() }}" aria-label="Next">
-                    <span aria-hidden="true">&raquo;</span>
-                </a>
-            </li>
-        </ul>
-    </nav>
+                <!-- Pagination Links -->
+                @foreach ($estimateList->getUrlRange(1, $estimateList->lastPage()) as $page => $url)
+                    <li class="page-item {{ $page == $estimateList->currentPage() ? 'active' : '' }}">
+                        <a class="page-link" href="{{ $url }}">{{ $page }}</a>
+                    </li>
+                @endforeach
+
+                <!-- Next Page Link -->
+                <li class="page-item {{ !$estimateList->hasMorePages() ? 'disabled' : '' }}">
+                    <a class="page-link" href="{{ $estimateList->nextPageUrl() }}" aria-label="Next">
+                        <span aria-hidden="true">&raquo;</span>
+                    </a>
+                </li>
+            </ul>
+        </nav>
+    </div>
 </div>
 
 </div>
