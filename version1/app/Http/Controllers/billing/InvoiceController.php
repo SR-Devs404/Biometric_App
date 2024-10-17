@@ -122,7 +122,7 @@ class InvoiceController extends Controller
                 'type' => $request->tempType,
                 'created_by' => $user->id,
                 'status' => 12,
-                'totam_amount_2' => $request->total_amount_2,
+                'total_amount_2' => $request->total_amount_2,
                 'due_amount' => $request->grand_total,
                 'received_amount' => $request->received,
             ]);
@@ -174,10 +174,10 @@ class InvoiceController extends Controller
     $descriptions = InvoiceServiceAkc::where('type',$type)->distinct()->pluck('description')->toArray();
 
     if($type == 1){
-        return view('content.invoice.akc.invoice.work-edit-akc', compact('categories','descriptions','invoice'));
+        return view('content.invoice.akc.work.work-edit-akc', compact('categories','descriptions','invoice'));
     }
     elseif($type == 2){
-        return view('content.estimate.akc.estimate.estimate-edit-akc', compact('categories','descriptions','invoice'));
+        return view('content.estimate.akc.invoice.invoice-edit-akc', compact('categories','descriptions','invoice'));
     }
     
     }

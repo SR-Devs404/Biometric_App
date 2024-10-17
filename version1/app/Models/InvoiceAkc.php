@@ -26,7 +26,8 @@ class InvoiceAkc extends Model
         'paid_amount',
         'due_amount',
         'type',
-        'total_amount_2'
+        'total_amount_2',
+        'received_amount'
     ];
 
     public function statusInfo()
