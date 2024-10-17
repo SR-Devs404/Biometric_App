@@ -307,7 +307,7 @@ tfoot td {
 
     </tr>
     <tr>
-            @if ($invoice->paid_amount == 0 && $invoice->userInfo->advance_amount != 0)
+            @if ($invoice->paid_amount == 0 && $invoice->userInfo->advance_amount == $invoice->received_amount)
             <td colspan="6" style="font-weight: bold; color: #e01e10; text-align: right;">Received amount as Advance on {{ $invoice->userInfo->advance_date }}:</td>
                 <td colspan="2">
                 <div style="display: flex; align-items: center;">
@@ -323,7 +323,7 @@ tfoot td {
                         <input type="text" class="form-control received-input" id="received" name="received" value="0" readonly>
                     </div>  
             </td> 
-            @elseif ($invoice->paid_amount != 0)
+            @else
             <td colspan="6" style="font-weight: bold; color: #e01e10; text-align: right;">Received amount as on {{ $invoice->paid_date }}:</td>
                 <td colspan="2">
                 <div style="display: flex; align-items: center;">
