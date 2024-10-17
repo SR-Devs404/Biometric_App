@@ -82,7 +82,10 @@ class EstimationController extends Controller
             $query->where('est_no', 'LIKE', "%{$search}%")  // Search in estimation number
                   ->orWhereHas('clientInfo', function ($q) use ($search) {
                       $q->where('name', 'LIKE', "%{$search}%");  // Search in client name
-                  });
+                  })
+                  ->orWhereHas('statusInfo', function ($q) use ($search) {
+                    $q->where('name', 'LIKE', "%{$search}%");  // Search in client name
+                });
         });
     }
 

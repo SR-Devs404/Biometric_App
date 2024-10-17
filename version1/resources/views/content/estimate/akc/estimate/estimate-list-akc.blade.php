@@ -145,7 +145,6 @@ $isNavbar = false;
         </div>
     </div>
     </form>
-</div>
     <!-- Scrollable table -->
     <div class="card-datatable table-responsive" style="max-height: 500px; overflow-y: hidden; overflow-x: auto;">
         <table class="table table-hover">
@@ -201,7 +200,7 @@ $isNavbar = false;
             </tbody>
         </table>
     </div>
-
+</div>
     <!-- Pagination -->
     <div class="card-footer d-flex justify-content-between align-items-center p-3 bg-light border-top">
         <div>
