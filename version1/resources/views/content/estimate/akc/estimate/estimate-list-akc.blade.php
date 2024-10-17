@@ -80,13 +80,11 @@ $isNavbar = false;
   <div class="d-flex justify-content-between align-items-center row pt-4 pb-2 gap-4 gap-md-0 gx-5">
     <div class="col-md-4 user_role">
       <select id="UserRole" class="form-select text-capitalize">
-        <option value=""> Select Role </option>
-        <option value="Admin">Admin</option>
-        <option value="Author">Author</option>
-        <option value="Editor">Editor</option>
-        <option value="Maintainer">Maintainer</option>
-        <option value="Subscriber">Subscriber</option>
-      </select>
+        <option value="0"> Select Client </option>
+        @foreach($clientList as $client)
+                  <option value="{{ $client->id }}">{{ $client->name }}</option>
+                @endforeach      
+        </select>
     </div>
     <div class="col-md-4 user_plan">
       <select id="UserPlan" class="form-select text-capitalize">
