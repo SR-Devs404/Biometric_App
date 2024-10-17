@@ -182,5 +182,64 @@ class InvoiceController extends Controller
     
     }
     
+    public function invoiceUpdateAKC(Request $request){
+
+        $request->validate([
+            'id' => 'required|integer',
+            'categories.*' => 'required|string',
+            'descriptions.*' => 'nullable|string',
+            'areas.*' => 'nullable|numeric',
+            'rates.*' => 'nullable|numeric',
+            'totals1.*' => 'nullable|numeric',
+            'totals2.*' => 'nullable|numeric',
+            'remarks.*' => 'nullable|string',
+            'grand_total' => 'nullable|numeric',
+            'unit1.*' => 'nullable',
+            'unit2.*' => 'nullable',
+        ]);
+    
+        $user = Auth::user();
+    
+        try {
+            // Start the transaction
+            DB::beginTransaction();
+    
+    
+            
+            $invoice = InvoiceAkc::where('id',$request->id)->update([
+                'total_amount' => $request->total_amount_1,
+                'grand_total' => $request->grand_total,
+                'updated_by' => $user->id,
+                'status' => 12,
+                'total_amount_2' => $request->total_amount_2,
+                'due_amount' => $request->grand_total,
+            ]);
+    
+        foreach ($request->service_id as $key => $serviceID) {
+            InvoiceServiceAkc::where('id', $serviceID)->update([
+                's_no' => $request->s_no[$key] ?? null,
+                'unit_2' => $request->unit2[$key] ?? null,
+                'amount_2' => $request->totals2[$key] ?? null,
+                'remarks' => $request->remarks[$key] ?? null,
+                'grand_total' => $request->grand_total,
+                'updated_by' => $user->id,
+            ]);
+        }
+    
+        DB::commit();
+        
+                return response()->json(['success' => true, 'message' => 'Invoice created successfully!'], 200);
+        
+            } catch (\Exception $e) {
+                // Rollback the transaction on error uiuoirewruwoerwe
+                if (DB::transactionLevel() > 0) {
+                    DB::rollBack();
+                }
+        
+                return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 400);
+            }
+        
+    }
+
 }
 

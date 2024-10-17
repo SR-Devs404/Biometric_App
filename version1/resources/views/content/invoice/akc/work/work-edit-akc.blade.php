@@ -260,6 +260,7 @@ tfoot td {
          @foreach ( $invoice->invServiceInfo as $invSerivce )
          <tr style="background-color: rgba(255, 255, 255, 0.05);">
             <td>
+                <input type="hidden" class="form-control est-service-id" name="service_id[]" id="service_id" value="{{$invSerivce->id}}" />
                 <input type="hidden" class="form-control area-input" name="areas[]" value="0" />
                 <input type="hidden" class="form-control rate-input" name="rates[]" value="0" />
 

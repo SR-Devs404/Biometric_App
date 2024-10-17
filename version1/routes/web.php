@@ -125,6 +125,7 @@ Route::get('/billing-invoice', [InvoiceController::class, 'invoiceListAkc'])->na
 Route::get('/invoice/{client}/{type}', [InvoiceController::class, 'invoiceAkc'])->name('invoice-akc');
 Route::post('/invoice-creation', [InvoiceController::class, 'invoiceCreationAkc'])->name('invoice-create-akc');
 Route::get('/invoice-edit/{id}/{type}', [InvoiceController::class, 'invoiceEditAkc'])->name('invoice-edit-akc');
+Route::post('/invoice-updation', [InvoiceController::class, 'invoiceUpdateAKC'])->name('invoice-update-akc');
 
 //pdf
 Route::get('/pdf-akc/{id}/{type}', [EstimationController::class, 'akcpdf'])->name('pdf-akc');
