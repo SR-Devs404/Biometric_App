@@ -32,6 +32,8 @@ use Dompdf\Dompdf;
 use Dompdf\Options;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Support\Facades\App;
+use App\Helpers\IndianNumberTransformer;
+use App\Helpers\NumberFormatter;
 
 
 class InvoiceController extends Controller
@@ -236,6 +238,33 @@ class InvoiceController extends Controller
             }
         
     }
+
+    public function invoiceViewAkc(Request $request,$id,$type){
+
+        $invoice = InvoiceAkc::find($id);
+    
+        $groupedServices = $invoice->estServiceInfo->groupBy('category');
+    
+        $indianNumberTransformer = new IndianNumberTransformer();
+    
+        $grandTotalInWords = $indianNumberTransformer->toWords($invoice->grand_total);
+    
+        if (substr($invoice->grand_total, -1) == '0') {
+            $grandTotalInWords = rtrim($grandTotalInWords, ' zero');
+        }
+    
+        $grandTotalInWords = ucwords($grandTotalInWords);
+    
+        if($type == 1){
+            return view('content.invoice.akc.work.work-view-akc', compact('invoice','grandTotalInWords','groupedServices'));
+    
+        }
+        elseif($type == 2){
+    
+        }
+    
+    }
+    
 
 }
 
