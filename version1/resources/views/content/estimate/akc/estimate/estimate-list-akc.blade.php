@@ -88,11 +88,11 @@ $isNavbar = false;
     </div>
     <div class="col-md-4 user_plan">
       <select id="UserPlan" class="form-select text-capitalize">
-      <option value="0">Select Bill Type</option>
-      <option value="1">Estimate</option>
-      <option value="2">Material Estimate</option>
-      <option value="3">Work Process Estimate</option>
-
+      <option value="0"> Select Status </option>
+        @foreach($statusList as $status)
+                  <option value="{{ $status->id }}">{{ $status->name }}</option>
+                @endforeach      
+        </select>
       </select>
     </div>
     <div class="col-md-4 user_status">

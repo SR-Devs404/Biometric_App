@@ -43,6 +43,8 @@ class EstimationController extends Controller
 
         $clientList = User::select(['id', 'user_id', 'name'])->where('type', 1)->get();
 
+        $statusList = Status::all();
+
         $templates = Template::all();
 
         return view('content.estimate.akc.estimate.estimate-list-akc',compact('estimateList','clientList','templates'));
