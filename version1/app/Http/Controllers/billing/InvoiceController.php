@@ -228,7 +228,7 @@ class InvoiceController extends Controller
     
         DB::commit();
         
-                return response()->json(['success' => true, 'message' => 'Invoice created successfully!'], 200);
+                return response()->json(['success' => true, 'message' => 'Invoice Updated successfully!'], 200);
         
             } catch (\Exception $e) {
                 // Rollback the transaction on error uiuoirewruwoerwe
