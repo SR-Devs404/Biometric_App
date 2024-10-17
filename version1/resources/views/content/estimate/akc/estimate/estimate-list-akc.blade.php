@@ -334,7 +334,7 @@ $isNavbar = false;
         clearTimeout(debounceTimer);
         debounceTimer = setTimeout(function() {
             document.getElementById('filterForm').submit(); 
-        }, 500); 
+        }, 600); 
     }
 
     // Attach the debounce function to the search input

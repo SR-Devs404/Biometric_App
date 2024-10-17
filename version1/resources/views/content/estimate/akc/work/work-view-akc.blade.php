@@ -227,7 +227,7 @@ $isNavbar = false;
                 <a href="{{ route('estimate-edit-akc', ['id' => $estimate->id , 'type' => $estimate->type]) }}" title="Edit" class="btn-neon">
                     <i class="mdi mdi-pencil"></i> Edit
                 </a>
-                <a href="{{ route('pdf-akc', ['id' => $estimate->id,'type' => $estimate->type]) }}" title="Download" class="btn-neon">
+                <a href="{{ route('est-pdf-akc', ['id' => $estimate->id,'type' => $estimate->type]) }}" title="Download" class="btn-neon">
                     <i class="mdi mdi-download"></i> Download
                 </a>
              </div>

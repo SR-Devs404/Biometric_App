@@ -489,6 +489,7 @@ class InvoiceController extends Controller
             border-radius: 5px; /* Optional: rounded corners */
             font-weight: bold; /* Optional: bold text */
             color: #611e19; /* Maroon color for text */
+            font-size: 18px;
         }
                 .logo {
                     width: 1000px; /* Adjusted width of the logo */
