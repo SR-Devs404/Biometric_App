@@ -241,19 +241,19 @@ tfoot td {
     <form id="estimationForm">
     @csrf
     <input type="hidden" class="form-control" id="id" name="id" value="{{$client->id}}"/>
-    <input type="hidden" class="form-control" id="est_no" name="est_no" value="{{$invNo}}"/>
-    <input type="hidden" class="form-control" id="tempType" name="tempType" value="4"/>
+    <input type="hidden" class="form-control" id="inv_no" name="inv_no" value="{{$invNo}}"/>
+    <input type="hidden" class="form-control" id="tempType" name="tempType" value="1"/>
 
     <table class="table table-borderless floating-table" id="estimationTable">
     <thead style="background-color: #1a1a1a; color: #800000; font-weight: 600; text-transform: uppercase;">
         <tr>
         <th style="width: 8%">#</th> <!-- Editable Serial Number Column -->
             <th style="width: 19%">Category</th> <!-- Category Column -->
-            <th style="width: 30%">Description of Work</th>
+            <th style="width: 29%">Description of Work</th>
             <th style="width: 4%; font-size: 9px;">Percentage of amount to be released</th>
             <th style="width: 5%; font-size: 9px;">Achieved Percentage of works</th>
             <th style="width: 11%">Total Amount (Rs)</th>
-            <th style="width: 12%; font-size: 10px;">Amount of Completed works</th>
+            <th style="width: 13%; font-size: 10px;">Amount of Completed works</th>
             <th style="width: 25%;">Remarks</th>
         </tr>
     </thead>
@@ -285,9 +285,17 @@ tfoot td {
 
             </td>
             <td><input type="number" class="form-control unit-input-1" name="unit1[]" value="{{$invSerivce->unit}}" placeholder="%" readonly></td>
+            @if ($newBill == 0)
             <td><input type="number" class="form-control unit-input-2" name="unit2[]"  placeholder="%"></td>
+            @else
+            <td><input type="number" class="form-control unit-input-2" name="unit2[]"  value="{{$invSerivce->unit_2}}" placeholder="%"></td>
+            @endif
             <td><input type="text" class="form-control total-amount-1" name="totals1[]" value="{{$invSerivce->amount}}" placeholder="Total" readonly></td>
+            @if ($newBill == 0)
             <td><input type="text" class="form-control total-amount-2" name="totals2[]"  placeholder="Total"></td>
+            @else
+            <td><input type="text" class="form-control total-amount-2" name="totals2[]"  value="{{$invSerivce->amount_2}}" placeholder="Total"></td>
+            @endif
             <td><input type="text" class="form-control remarks-input" name="remarks[]" value="{{$invSerivce->remarks}}" placeholder="Remarks"></td>
         </tr>
          @endforeach
@@ -297,22 +305,70 @@ tfoot td {
     <tr>
         <td colspan="4" style="font-weight: bold; color: #e01e10; text-align: right;">Total Estimate:</td>
         <td colspan="2">
-            <input type="text" class="form-control total-input" id="totalEstimate-1" name="total_amount" value="{{$invoice->total_amount}}" readonly>
+            <input type="text" class="form-control total-input" id="totalEstimate-1" name="total_amount_1" value="{{$invoice->total_amount}}" readonly>
         </td>
+    
         <td colspan="2">
-            <input type="text" class="form-control total-input" id="totalEstimate-2" name="total_amount"  readonly>
+            <div style="display: flex; align-items: center;">
+                <span style="margin-right: 10px; color: #611e19;">A:</span>
+                @if ($newBill == 0)
+                <input type="text" class="form-control total-input" id="totalEstimate-2" name="total_amount_2" readonly>
+                @else
+                <input type="text" class="form-control total-input" id="totalEstimate-2" name="total_amount_2" value="{{$invoice->total_amount_2}}" readonly>
+                @endif
+            </div>
         </td>
+
     </tr>
     <tr>
-        <td colspan="6" style="font-weight: bold; color: #e01e10; text-align: right;">Received amount as on 14-08-24(B):</td>
+        @if ($client->advance_amount != 0 && $newBill == 0)
+        <td colspan="6" style="font-weight: bold; color: #e01e10; text-align: right;">Received amount as Advance on {{ $client->advance_date }}:</td>
         <td colspan="2">
-            <input type="text" class="form-control discount-input" id="discount" name="discount" value="{{$invoice->discount}}">
+           <div style="display: flex; align-items: center;">
+                <span style="margin-right: 10px; color: #611e19;">B:</span>
+                <input type="text" class="form-control received-input" id="received" name="received" value="{{$client->advance_amount}}" readonly>
+            </div>
         </td>
+        @elseif ($client->advance_amount == 0 && $newBill == 0)
+        <td colspan="6" style="font-weight: bold; color: #e01e10; text-align: right;">Received amount:</td>
+        <td colspan="2">
+           <div style="display: flex; align-items: center;">
+                <span style="margin-right: 10px; color: #611e19;">B:</span>
+                <input type="text" class="form-control received-input" id="received" name="received" value="0" readonly>
+            </div>
+        </td>
+        @elseif ($newBill == 1)
+            @if ($invoice->paid_amount == 0 && $client->advance_amount != 0)
+            <td colspan="6" style="font-weight: bold; color: #e01e10; text-align: right;">Received amount as Advance on {{ $client->advance_date }}:</td>
+                <td colspan="2">
+                <div style="display: flex; align-items: center;">
+                        <span style="margin-right: 10px; color: #611e19;">B:</span>
+                        <input type="text" class="form-control received-input" id="received" name="received" value="{{$client->advance_amount}}" readonly>
+                    </div>
+                </td>
+            @elseif ($invoice->paid_amount == 0 && $client->advance_amount == 0)   
+            <td colspan="6" style="font-weight: bold; color: #e01e10; text-align: right;">Received amount:</td>
+                <td colspan="2">
+                <div style="display: flex; align-items: center;">
+                        <span style="margin-right: 10px; color: #611e19;">B:</span>
+                        <input type="text" class="form-control received-input" id="received" name="received" value="0" readonly>
+                    </div>  
+            </td> 
+            @elseif ($invoice->paid_amount != 0)
+            <td colspan="6" style="font-weight: bold; color: #e01e10; text-align: right;">Received amount as on {{ $invoice->paid_date }}:</td>
+                <td colspan="2">
+                <div style="display: flex; align-items: center;">
+                        <span style="margin-right: 10px; color: #611e19;">B:</span>
+                        <input type="text" class="form-control received-input" id="received" name="received" value="{{$invoice->received_amount}}" readonly>
+                    </div>
+            </td>
+            @endif
+        @endif
     </tr>
     <tr>
-        <td colspan="6" style="font-weight: bold; color: #e01e10; text-align: right;">Balance Amount to be paid at this stage-(C) = (A)-(B)</td>
+        <td colspan="6" style="font-weight: bold; color: #e01e10; text-align: right;">Balance Amount to be paid at this stage C = A - B</td>
         <td colspan="2">
-            <input type="text" class="form-control grand-total-input" id="grandTotal" name="grand_total" value="{{$invoice->grand_total}}">
+            <input type="text" class="form-control grand-total-input" id="grandTotal" name="grand_total" readonly>
         </td>
     </tr>
 </tfoot>
@@ -626,9 +682,9 @@ function attachModalSuggestionHandler() {
         const row = e.target.closest('tr');
         const unit = parseFloat(row.querySelector('.unit-input-2').value) || 0;
         const rate = parseFloat("{{$invoice->total_amount}}") || 0;
-        
         // Assuming "unit" is a percentage of the rate (for example, if unit is 15, calculate 15% of the rate)
         const total = (unit / 100) * rate;  // Calculate as percentage of rate
+    
         row.querySelector('.total-amount-2').value = total.toFixed(2);
 
         updateGrandTotal(); // Recalculate grand total every time a row is updated
@@ -637,7 +693,7 @@ function attachModalSuggestionHandler() {
 
 
     // Listen for changes in the discount input to recalculate the grand total
-    document.getElementById('discount').addEventListener('input', function() {
+    document.getElementById('received').addEventListener('input', function() {
         updateGrandTotal(); // Recalculate grand total whenever the discount is changed
     });
 
@@ -654,7 +710,7 @@ function attachModalSuggestionHandler() {
         document.getElementById('totalEstimate-2').value = totalEstimate.toFixed(2);
 
         // Get the discount value
-        const discount = parseFloat(document.getElementById('discount').value) || 0;
+        const discount = parseFloat(document.getElementById('received').value) || 0;
 
         // Calculate grand total by subtracting the discount from the total estimate
         const grandTotal = totalEstimate - discount;
@@ -677,51 +733,27 @@ $(document).ready(function () {
         // Show SweetAlert confirmation
         Swal.fire({
             title: 'Confirmation',
-            html: `
-                <div>
-                    <input type="checkbox" id="saveTemplate" />
-                    <label for="saveTemplate"> Note: Do you want to save it as a template?</label>
-                </div>
-                <div id="templateNameContainer" style="display:none; margin-top: 10px;">
-                    <label for="templateName">Template Name:</label>
-                    <input type="text" id="templateName" class="swal2-input" placeholder="Enter template name" />
-                </div>
-            `,
             icon: 'warning',
             showCancelButton: true,
             cancelButtonText: 'No, cancel!',
             confirmButtonText: 'Yes, submit it!',
             reverseButtons: true,
-            preConfirm: () => {
-                // If checkbox is checked but no template name provided, show validation error
-                if ($('#saveTemplate').is(':checked') && !$('#templateName').val()) {
-                    Swal.showValidationMessage('Please enter the template name.');
-                }
-            }
         }).then((result) => {
             if (result.isConfirmed) {
-                // Get checkbox value (1 if checked, 0 if not)
-                const temp = $('#saveTemplate').is(':checked') ? 1 : 0;
-                let templateName = '';
-
-                // If template is to be saved, get the name from the input field
-                if (temp) {
-                    templateName = $('#templateName').val();
-                }
-
+                
                 // Serialize the form data and append the temp and templateName
-                const formData = $(this).serialize() + '&temp=' + temp + '&tempName=' + templateName ;
+                const formData = $(this).serialize();
 
                 // Make the AJAX request
                 $.ajax({
-                    url: "{{ route('esitmate-create-akc') }}",
+                    url: "{{ route('invoice-create-akc') }}",
                     type: 'POST',
                     data: formData,
                     success: function (response) {
                         if (response.success) {
                             showAlert(response.message, 'alert-success', 'mdi mdi-check-circle-outline');
                             setTimeout(() => {
-                                window.location.href = "{{ route('estimate-list-akc') }}";
+                                window.location.href = "{{ route('invoice-list-akc') }}";
                             }, 3000);
                         } else {
                             showAlert(response.message, 'alert-danger', 'mdi mdi-alert-outline');
