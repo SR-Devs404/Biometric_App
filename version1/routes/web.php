@@ -130,6 +130,7 @@ Route::get('/view-invoice/{id}/{type}', [InvoiceController::class, 'invoiceViewA
 
 //pdf
 Route::get('/pdf-akc/{id}/{type}', [EstimationController::class, 'akcpdf'])->name('pdf-akc');
+Route::get('/pdf-akc/{id}/{type}', [InvoiceController::class, 'akcpdf'])->name('inv-pdf-akc');
 
 //deletion
 Route::post('/delete', [UserManagementController::class, 'dataDeletion'])->name('data-delete');
