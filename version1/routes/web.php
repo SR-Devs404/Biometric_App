@@ -46,6 +46,7 @@ use App\Http\Controllers\tables\Basic as TablesBasic;
 use App\Http\Controllers\crm\TenantController;
 use App\Http\Controllers\crm\CRMController;
 use App\Http\Controllers\crm\LegerController;
+use App\Http\Controllers\crm\SettingController;
 use App\Http\Controllers\user_management\UserManagementController;
 use App\Http\Controllers\billing\EstimationController;
 use App\Http\Controllers\billing\InvoiceController;
@@ -111,6 +112,7 @@ Route::post('/account-update', [UserManagementController::class, 'accountUpdate'
 Route::post('/profile-update', [UserManagementController::class, 'updateProfile'])->name('profile-update');
 Route::get('/bank-details/{id}', [UserManagementController::class, 'bankDetails'])->name('bank-details');
 
+
 //billingAkc
 //estimation
 Route::get('/billing-estimate', [EstimationController::class, 'estimationListAkc'])->name('estimate-list-akc');
@@ -136,6 +138,8 @@ Route::post('/expense-updation', [LegerController::class, 'expenseUpdation'])->n
 Route::get('/expense-add', [LegerController::class, 'expenseAdd'])->name('expense-add');
 Route::post('/expense-bulk', [LegerController::class, 'expenseBulkadd'])->name('expense-create-bulk');
 
+//Settings
+Route::get('/app-settings', [SettingController::class, 'appSettings'])->name('app-settings');
 });
 // layout
 Route::get('/layouts/without-menu', [WithoutMenu::class, 'index'])->name('layouts-without-menu');
