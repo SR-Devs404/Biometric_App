@@ -715,7 +715,7 @@ $(document).ready(function () {
 
                 // Make the AJAX request
                 $.ajax({
-                    url: "{{ route('invoice-create-akc') }}",
+                    url: "{{ route('invoice-update-akc') }}",
                     type: 'POST',
                     data: formData,
                     success: function (response) {
