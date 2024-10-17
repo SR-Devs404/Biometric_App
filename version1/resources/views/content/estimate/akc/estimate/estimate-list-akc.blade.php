@@ -7,7 +7,7 @@ $isNavbar = false;
 @section('title', 'Without navbar - Layouts')
 
 @section('content')
-
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
 <!-- Layout Demo -->
 <div class="card mb-6">
   <div class="card-widget-separator-wrapper">
@@ -76,8 +76,14 @@ $isNavbar = false;
 
 <div class="card">
     <div class="card-header border-bottom">
-        <h6 class="card-title mb-0">Filters</h6>
-        <form method="GET" action="{{ route('estimate-list-akc') }}">
+        <div class="d-flex justify-content-between align-items-center">
+            <!-- Filters Heading -->
+            <h6 class="card-title mb-0">Filters</h6>
+
+            <!-- Reset Filters Button -->
+            <button type="button" class="btn btn-danger ms-2" onclick="resetFilters()">Reset Filters</button>
+        </div>
+        <form method="GET" action="{{ route('estimate-list-akc') }}" id="filterForm">
             <div class="d-flex justify-content-between align-items-center row pt-4 pb-2 gap-4 gap-md-0 gx-5">
                 <!-- Client Filter -->
                 <div class="col-md-4 user_role">
@@ -110,38 +116,36 @@ $isNavbar = false;
                         @endforeach
                     </select>
                 </div>
+                <div class="col-md-4"></div>
             </div>
-        </form>
     </div>
 </div>
 
-<!-- Add margin to create space between the filters and the export/search/add section -->
 <div class="card">
     <div class="card-header d-flex justify-content-between align-items-center">
-        <!-- Export button -->
         <div>
             <button class="btn btn-secondary dropdown-toggle">
                 <i class="mdi mdi-download"></i> Export
             </button>
         </div>
 
-        <!-- Search bar, Date filter, and Add Estimation Button -->
         <div class="d-flex align-items-center">
-            <!-- Date Filter -->
-            <div class="me-3">
-                <input type="date" name="filter_date" value="{{ request('filter_date') }}" class="form-control" onchange="this.form.submit()">
+            <!-- Single Date Field for Date Range -->
+            <div class="ms-2">
+                <input type="text" id="filterDateRange" name="filter_date_range" value="{{ request('filter_date_range') }}" class="form-control" placeholder="Select Date Range">
             </div>
             <!-- Search Field -->
-            <div class="me-3">
-                <input type="search" name="search" value="{{ request('search') }}" class="form-control" placeholder="Search User" onchange="this.form.submit()">
+            <div class="ms-2">
+                <input type="search" name="search" value="{{ request('search') }}" class="form-control" placeholder="Search User" id="searchInput">
             </div>
-            <!-- Create Estimation Button -->
-            <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#tenantRegistrationModal">
+
+            <button type="button" class="btn btn-primary ms-2" data-bs-toggle="modal" data-bs-target="#tenantRegistrationModal">
                 Create Estimation
             </button>
         </div>
     </div>
-
+    </form>
+</div>
     <!-- Scrollable table -->
     <div class="card-datatable table-responsive" style="max-height: 500px; overflow-y: hidden; overflow-x: auto;">
         <table class="table table-hover">
@@ -211,16 +215,14 @@ $isNavbar = false;
                         <span aria-hidden="true">&laquo;</span>
                     </a>
                 </li>
-
-                <!-- Pagination Links -->
+                <!-- Pagination Elements -->
                 @foreach ($estimateList->getUrlRange(1, $estimateList->lastPage()) as $page => $url)
                     <li class="page-item {{ $page == $estimateList->currentPage() ? 'active' : '' }}">
                         <a class="page-link" href="{{ $url }}">{{ $page }}</a>
                     </li>
                 @endforeach
-
                 <!-- Next Page Link -->
-                <li class="page-item {{ !$estimateList->hasMorePages() ? 'disabled' : '' }}">
+                <li class="page-item {{ $estimateList->hasMorePages() ? '' : 'disabled' }}">
                     <a class="page-link" href="{{ $estimateList->nextPageUrl() }}" aria-label="Next">
                         <span aria-hidden="true">&raquo;</span>
                     </a>
@@ -228,8 +230,6 @@ $isNavbar = false;
             </ul>
         </nav>
     </div>
-</div>
-
 </div>
 <!-- Tenant Registration Modal -->
 <div class="modal fade" id="tenantRegistrationModal" tabindex="-1" aria-labelledby="tenantRegistrationModalLabel" aria-hidden="true">
@@ -300,6 +300,48 @@ $isNavbar = false;
 @endsection
 @section('page-script')
 <script src="https://code.jquery.com/ui/1.13.0/jquery-ui.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+<script>
+    function resetFilters() {
+        // Reset select fields
+        document.getElementById('UserRole').value = "0";
+        document.getElementById('UserPlan').value = "0";
+        document.getElementById('FilterTransaction').value = "0";
+
+        // Reset input fields (Date Range and Search)
+        document.getElementById('filterDateRange').value = "";
+        document.getElementById('searchInput').value = "";
+
+        // Submit the form after resetting
+        document.getElementById('filterForm').submit();
+    }
+</script>
+<script>
+    flatpickr("#filterDateRange", {
+    mode: "range", // Enable date range selection
+    dateFormat: "Y-m-d", // Format the selected dates
+    onClose: function(selectedDates, dateStr, instance) {
+        // Submit the form when the date range selection is complete
+        document.getElementById('filterForm').submit();
+    }
+});
+
+</script>
+<script>
+    let debounceTimer;
+
+    // Debounce function to delay search submission
+    function debounceSearch() {
+        clearTimeout(debounceTimer);
+        debounceTimer = setTimeout(function() {
+            document.getElementById('filterForm').submit(); 
+        }, 500); 
+    }
+
+    // Attach the debounce function to the search input
+    document.getElementById('searchInput').addEventListener('input', debounceSearch);
+</script>
+
 <script>
   const templates = @json($templates); // Convert Laravel data to JavaScript object
 
