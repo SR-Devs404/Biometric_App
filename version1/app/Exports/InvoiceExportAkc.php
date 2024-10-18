@@ -70,7 +70,7 @@ class InvoiceExportAkc implements FromCollection, WithHeadings, WithColumnWidths
         // Fetch the data and select necessary fields
         return $query->get()->map(function ($invoice) {
             return [
-                'Invoice No' => $invoice->est_no,
+                'Invoice No' => $invoice->inv_no,
                 'Client' => optional($invoice->clientInfo)->name,
                 'Due Amount' => $invoice->due_amount,
                 'Paid Amount' => $invoice->paid_amount,
@@ -107,10 +107,10 @@ class InvoiceExportAkc implements FromCollection, WithHeadings, WithColumnWidths
         return [
             'A' => 20, 
             'B' => 30, 
-            'C' => 25, 
-            'D' => 25, 
-            'E' => 25, 
-            'F' => 25, 
+            'C' => 15, 
+            'D' => 15, 
+            'E' => 15, 
+            'F' => 15, 
             'G' => 25, 
             'H' => 25, 
             'I' => 15,
