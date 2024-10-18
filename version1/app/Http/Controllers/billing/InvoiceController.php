@@ -44,9 +44,11 @@ class InvoiceController extends Controller
 
         $clientList = User::select(['id', 'user_id', 'name'])->where('type', 1)->get();
 
+        $statusList = Status::all();
+
         $templates = Template::all();
 
-        return view('content.invoice.akc.invoice-list-akc',compact('invoiceList','clientList','templates'));
+        return view('content.invoice.akc.invoice-list-akc',compact('invoiceList','clientList','templates','statusList'));
 
     }
 
