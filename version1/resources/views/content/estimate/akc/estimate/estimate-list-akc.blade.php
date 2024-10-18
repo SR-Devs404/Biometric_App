@@ -130,8 +130,8 @@ $isNavbar = false;
                 'status_id' => request('status_id'),
                 'filter_date_range' => request('filter_date_range'),
                 'search' => request('search')
-            ]) }}" class="btn btn-secondary dropdown-toggle">
-                <i class="mdi mdi-download"></i> Export
+            ]) }}" class="btn btn-secondary">
+                <i class="mdi mdi-file-excel-outline"></i> Export
             </a>
 </div>
 
