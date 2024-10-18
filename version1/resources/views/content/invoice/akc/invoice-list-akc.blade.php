@@ -100,9 +100,8 @@ $isNavbar = false;
                 <div class="col-md-4 user_plan">
                     <select id="UserPlan" name="bill_type" class="form-select text-capitalize" onchange="this.form.submit()">
                         <option value="0">Select Bill Type</option>
-                        <option value="1" {{ request('bill_type') == 1 ? 'selected' : '' }}>Estimate</option>
-                        <option value="2" {{ request('bill_type') == 2 ? 'selected' : '' }}>Material Estimate</option>
-                        <option value="3" {{ request('bill_type') == 3 ? 'selected' : '' }}>Work Process Estimate</option>
+                        <option value="1" {{ request('bill_type') == 1 ? 'selected' : '' }}>Pre Bill</option>
+                        <option value="2" {{ request('bill_type') == 2 ? 'selected' : '' }}>Invoice</option>
                     </select>
                 </div>
                 <!-- Status Filter -->
