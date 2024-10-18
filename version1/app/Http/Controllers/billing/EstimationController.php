@@ -37,18 +37,70 @@ use App\Helpers\NumberFormatter;
 
 class EstimationController extends Controller
 {
-    public function estimationListAkc(){
+    public function estimationListAkc(Request $request)
+{
+    // Fetch filter inputs from the request
+    $clientId = $request->input('client_id', 0);  // Default to 0 if no client selected
+    $billType = $request->input('bill_type', 0);  // Default to 0 if no bill type selected
+    $statusId = $request->input('status_id', 0);  // Default to 0 if no status selected
+    $filterDateRange = $request->input('filter_date_range'); // Date range filter
+    $search = $request->input('search');          // Search query
 
-        $estimateList = EstimateAkc::with('statusInfo','clientInfo:id,user_id,name,email','createdByInfo:id,name','updatedByInfo:id,name')->orderBy('id', 'desc')->paginate(10);
-
-        $clientList = User::select(['id', 'user_id', 'name'])->where('type', 1)->get();
-
-        $templates = Template::all();
-
-        return view('content.estimate.akc.estimate.estimate-list-akc',compact('estimateList','clientList','templates'));
-
+    // Build the query for estimates
+    $query = EstimateAkc::with('statusInfo', 'clientInfo:id,user_id,name,email', 'createdByInfo:id,name', 'updatedByInfo:id,name')
+                ->orderBy('id', 'desc');
+    
+    // Apply filters conditionally
+    if ($clientId != 0) {
+        $query->where('user_id', $clientId);
     }
 
+    if ($billType != 0) {
+        $query->where('type', $billType);
+    }
+
+    if ($statusId != 0) {
+        $query->where('status', $statusId);
+    }
+
+    // Apply date range filter
+    if (!empty($filterDateRange)) {
+        // Split the date range into start and end date
+        $dates = explode(' to ', $filterDateRange);
+        if (count($dates) == 2) {
+            $startDate = $dates[0];
+            $endDate = $dates[1];
+
+            // Filter the query based on the date range
+            $query->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
+        }
+    }
+
+    // Apply search filter (search by estimation number or client name)
+    if (!empty($search)) {
+        $query->where(function ($query) use ($search) {
+            $query->where('est_no', 'LIKE', "%{$search}%")  // Search in estimation number
+                  ->orWhereHas('clientInfo', function ($q) use ($search) {
+                      $q->where('name', 'LIKE', "%{$search}%");  // Search in client name
+                  })
+                  ->orWhereHas('statusInfo', function ($q) use ($search) {
+                    $q->where('name', 'LIKE', "%{$search}%");  // Search in client name
+                });
+        });
+    }
+
+    // Paginate results
+    $estimateList = $query->paginate(10);
+
+    // Fetch data for the filters
+    $clientList = User::select(['id', 'user_id', 'name'])->where('type', 1)->get();
+    $statusList = Status::all();
+    $templates = Template::all();
+
+    return view('content.estimate.akc.estimate.estimate-list-akc', compact('estimateList', 'clientList', 'templates', 'statusList'));
+}
+
+    
     public function estimationAkc(Request $request, $clientID,$temp,$type)
 {
         $client = User::find($clientID);

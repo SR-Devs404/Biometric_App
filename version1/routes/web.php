@@ -50,7 +50,8 @@ use App\Http\Controllers\crm\SettingController;
 use App\Http\Controllers\user_management\UserManagementController;
 use App\Http\Controllers\billing\EstimationController;
 use App\Http\Controllers\billing\InvoiceController;
-
+use App\Exports\EstimatesExportAkc;
+use Maatwebsite\Excel\Facades\Excel;
 
 
 // Main Page Route
@@ -131,9 +132,14 @@ Route::post('/invoice-updation', [InvoiceController::class, 'invoiceUpdateAKC'])
 Route::get('/view-invoice/{id}/{type}', [InvoiceController::class, 'invoiceViewAkc'])->name('invoice-view-akc');
 
 //pdf
-Route::get('/pdf-akc/{id}/{type}', [EstimationController::class, 'akcpdf'])->name('pdf-akc');
-Route::get('/pdf-akc/{id}/{type}', [InvoiceController::class, 'akcpdf'])->name('inv-pdf-akc');
+Route::get('/est-pdf-akc/{id}/{type}', [EstimationController::class, 'akcpdf'])->name('est-pdf-akc');
+Route::get('/inv-pdf-akc/{id}/{type}', [InvoiceController::class, 'akcpdf'])->name('inv-pdf-akc');
 
+//excel
+Route::get('/export-estimates-akc', function () {
+    $filters = request()->only(['client_id', 'bill_type', 'status_id','filter_date_range','search']); // Get the filters from the request
+    return Excel::download(new EstimatesExportAkc($filters), 'Akc_Estimate_List.xlsx');
+})->name('export-estimates-akc');
 //deletion
 Route::post('/delete', [UserManagementController::class, 'dataDeletion'])->name('data-delete');
 
