@@ -38,7 +38,7 @@ use App\Helpers\NumberFormatter;
 
 class InvoiceController extends Controller
 {
-    public function invoiceListAkc(){
+    public function invoiceListAkc(Request $request){
 
         $invoiceList = InvoiceAkc::with('statusInfo','clientInfo:id,user_id,name,email','createdByInfo:id,name','updatedByInfo:id,name')->paginate(10);
 
