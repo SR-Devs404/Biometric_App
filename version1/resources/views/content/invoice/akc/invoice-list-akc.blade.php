@@ -8,6 +8,8 @@ $isNavbar = false;
 
 @section('content')
 
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+
 <!-- Layout Demo -->
 <div class="card mb-6">
   <div class="card-widget-separator-wrapper">

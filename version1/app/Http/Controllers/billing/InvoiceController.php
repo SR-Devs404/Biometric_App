@@ -75,7 +75,7 @@ class InvoiceController extends Controller
 
         if (!empty($search)) {
             $query->where(function ($query) use ($search) {
-                $query->where('est_no', 'LIKE', "%{$search}%")  // Search in estimation number
+                $query->where('inv_no', 'LIKE', "%{$search}%")  // Search in estimation number
                       ->orWhereHas('clientInfo', function ($q) use ($search) {
                           $q->where('name', 'LIKE', "%{$search}%");  // Search in client name
                       })
