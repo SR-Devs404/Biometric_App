@@ -5,7 +5,7 @@
 <script src="{{ asset(mix('assets/vendor/libs/node-waves/node-waves.js')) }}"></script>
 <script src="{{ asset(mix('assets/vendor/libs/perfect-scrollbar/perfect-scrollbar.js')) }}"></script>
 <script src="{{ asset(mix('assets/vendor/js/menu.js')) }}"></script>
-<script src="{{ asset('js/theme.js') }}"></script>
+<script src="{{ asset('assets/js/theme.js') }}"></script>
 @yield('vendor-script')
 <!-- END: Page Vendor JS-->
 <!-- BEGIN: Theme JS-->
