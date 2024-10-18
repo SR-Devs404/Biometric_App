@@ -5,10 +5,11 @@ namespace App\Exports;
 use App\Models\InvoiceAkc;
 use Maatwebsite\Excel\Concerns\FromCollection;
 use Maatwebsite\Excel\Concerns\WithHeadings;
+use Maatwebsite\Excel\Concerns\WithColumnWidths;  
 use Illuminate\Support\Facades\DB;
 
 
-class InvoiceExportAkc implements FromCollection, WithHeadings
+class InvoiceExportAkc implements FromCollection, WithHeadings, WithColumnWidths
 {
     protected $filters;
 
@@ -98,6 +99,22 @@ class InvoiceExportAkc implements FromCollection, WithHeadings
             'Updated By',
             'Created At',
             'Updated At',
+        ];
+    }
+
+    public function columnWidths(): array
+    {
+        return [
+            'A' => 20, 
+            'B' => 30, 
+            'C' => 25, 
+            'D' => 25, 
+            'E' => 25, 
+            'F' => 25, 
+            'G' => 25, 
+            'H' => 25, 
+            'I' => 15,
+            'K' => 15
         ];
     }
 }
