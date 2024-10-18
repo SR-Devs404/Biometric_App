@@ -124,12 +124,12 @@ $isNavbar = false;
 <div class="card">
     <div class="card-header d-flex justify-content-between align-items-center">
     <div>
-    <form method="GET" action="{{ route('export-estimates-akc') }}">
-        <button type="submit" class="btn btn-secondary dropdown-toggle">
-            <i class="mdi mdi-download"></i> Export
-        </button>
-    </form>
+    <a href="{{ route('export-estimates-akc') }}" class="btn btn-secondary dropdown-toggle">
+        <i class="mdi mdi-download"></i> Export
+    </a>
 </div>
+
+
 
 
         <div class="d-flex align-items-center">

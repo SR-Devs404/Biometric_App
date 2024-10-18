@@ -54,7 +54,6 @@ use App\Exports\EstimatesExportAkc;
 use Maatwebsite\Excel\Facades\Excel;
 
 
-
 // Main Page Route
 Route::middleware(['auth'])->group(function () {
 Route::get('/dashboard', [Analytics::class, 'index'])->name('dashboard-analytics');
