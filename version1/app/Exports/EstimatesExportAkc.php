@@ -11,6 +11,12 @@ class EstimatesExportAkc implements FromCollection, WithHeadings
     /**
     * @return \Illuminate\Support\Collection
     */
+
+    protected $filters;
+    public function __construct($filters)
+    {
+        $this->filters = $filters;
+    }
     public function collection()
     {
         // Fetch estimates and return the required fields

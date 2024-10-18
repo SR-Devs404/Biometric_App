@@ -124,13 +124,16 @@ $isNavbar = false;
 <div class="card">
     <div class="card-header d-flex justify-content-between align-items-center">
     <div>
-    <a href="{{ route('export-estimates-akc') }}" class="btn btn-secondary dropdown-toggle">
-        <i class="mdi mdi-download"></i> Export
-    </a>
+    <a href="{{ route('export-estimates-akc', [
+                'client_id' => request('client_id'),
+                'bill_type' => request('bill_type'),
+                'status_id' => request('status_id'),
+                'filter_date_range' => request('filter_date_range'),
+                'search' => request('search')
+            ]) }}" class="btn btn-secondary dropdown-toggle">
+                <i class="mdi mdi-download"></i> Export
+            </a>
 </div>
-
-
-
 
         <div class="d-flex align-items-center">
             <!-- Single Date Field for Date Range -->

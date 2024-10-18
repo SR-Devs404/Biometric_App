@@ -137,9 +137,9 @@ Route::get('/inv-pdf-akc/{id}/{type}', [InvoiceController::class, 'akcpdf'])->na
 
 //excel
 Route::get('/export-estimates-akc', function () {
-    return Excel::download(new EstimatesExportAkc, 'Akc_Estimate_List.xlsx');
+    $filters = request()->only(['client_id', 'bill_type', 'status_id','filter_date_range','search']); // Get the filters from the request
+    return Excel::download(new EstimatesExportAkc($filters), 'Akc_Estimate_List.xlsx');
 })->name('export-estimates-akc');
-
 //deletion
 Route::post('/delete', [UserManagementController::class, 'dataDeletion'])->name('data-delete');
 
