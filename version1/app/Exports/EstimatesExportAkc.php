@@ -104,8 +104,8 @@ class EstimatesExportAkc implements FromCollection, WithHeadings, WithColumnWidt
             'D' => 20, // Status
             'E' => 25, // Created By
             'F' => 25, // Updated By
-            'G' => 20, // Created At
-            'H' => 20, // Updated At
+            'G' => 15, // Created At
+            'H' => 15, // Updated At
         ];
     }
 }
