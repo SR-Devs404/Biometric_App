@@ -125,7 +125,7 @@ $isNavbar = false;
 <div class="card">
     <div class="card-header d-flex justify-content-between align-items-center">
     <div>
-    <a href="{{ route('export-estimates-akc', [
+    <a href="{{ route('export-invoice-akc', [
                 'client_id' => request('client_id'),
                 'bill_type' => request('bill_type'),
                 'status_id' => request('status_id'),

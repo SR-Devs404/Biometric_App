@@ -24,7 +24,7 @@ class InvoiceExportAkc implements FromCollection, WithHeadings
     {
         $query = InvoiceAkc::query();
 
-        $query->with(['statusInfo', 'createdByInfo', 'updatedByInfo', 'clientInfo', 'estServiceInfo']);
+        $query->with(['statusInfo', 'createdByInfo', 'updatedByInfo', 'clientInfo', 'invServiceInfo']);
 
         // Apply client filter
         if (!empty($this->filters['client_id']) && $this->filters['client_id'] != 0) {

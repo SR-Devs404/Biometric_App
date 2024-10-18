@@ -5,9 +5,10 @@ namespace App\Exports;
 use App\Models\EstimateAkc;
 use Maatwebsite\Excel\Concerns\FromCollection;
 use Maatwebsite\Excel\Concerns\WithHeadings;
+use Maatwebsite\Excel\Concerns\WithColumnWidths;  
 use Illuminate\Support\Facades\DB;
 
-class EstimatesExportAkc implements FromCollection, WithHeadings
+class EstimatesExportAkc implements FromCollection, WithHeadings, WithColumnWidths
 {
     protected $filters;
 
@@ -91,6 +92,20 @@ class EstimatesExportAkc implements FromCollection, WithHeadings
             'Updated By',
             'Created At',
             'Updated At',
+        ];
+    }
+
+    public function columnWidths(): array
+    {
+        return [
+            'A' => 20, // Estimation No
+            'B' => 30, // Client
+            'C' => 15, // Total Amount
+            'D' => 20, // Status
+            'E' => 25, // Created By
+            'F' => 25, // Updated By
+            'G' => 20, // Created At
+            'H' => 20, // Updated At
         ];
     }
 }

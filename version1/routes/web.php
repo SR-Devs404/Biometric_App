@@ -51,6 +51,7 @@ use App\Http\Controllers\user_management\UserManagementController;
 use App\Http\Controllers\billing\EstimationController;
 use App\Http\Controllers\billing\InvoiceController;
 use App\Exports\EstimatesExportAkc;
+use App\Exports\InvoiceExportAkc;
 use Maatwebsite\Excel\Facades\Excel;
 
 
@@ -140,6 +141,10 @@ Route::get('/export-estimates-akc', function () {
     $filters = request()->only(['client_id', 'bill_type', 'status_id','filter_date_range','search']); // Get the filters from the request
     return Excel::download(new EstimatesExportAkc($filters), 'Akc_Estimate_List.xlsx');
 })->name('export-estimates-akc');
+Route::get('/export-invoice-akc', function () {
+    $filters = request()->only(['client_id', 'bill_type', 'status_id','filter_date_range','search']); // Get the filters from the request
+    return Excel::download(new InvoiceExportAkc($filters), 'Akc_Invoice_List.xlsx');
+})->name('export-invoice-akc');
 //deletion
 Route::post('/delete', [UserManagementController::class, 'dataDeletion'])->name('data-delete');
 
