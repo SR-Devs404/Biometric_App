@@ -50,6 +50,8 @@ use App\Http\Controllers\crm\SettingController;
 use App\Http\Controllers\user_management\UserManagementController;
 use App\Http\Controllers\billing\EstimationController;
 use App\Http\Controllers\billing\InvoiceController;
+use App\Exports\EstimatesExportAkc;
+use Maatwebsite\Excel\Facades\Excel;
 
 
 
@@ -133,6 +135,11 @@ Route::get('/view-invoice/{id}/{type}', [InvoiceController::class, 'invoiceViewA
 //pdf
 Route::get('/est-pdf-akc/{id}/{type}', [EstimationController::class, 'akcpdf'])->name('est-pdf-akc');
 Route::get('/inv-pdf-akc/{id}/{type}', [InvoiceController::class, 'akcpdf'])->name('inv-pdf-akc');
+
+//excel
+Route::get('/export-estimates-akc', function () {
+    return Excel::download(new EstimatesExportAkc, 'Akc_Estimate_List.xlsx');
+})->name('export-estimates-akc');
 
 //deletion
 Route::post('/delete', [UserManagementController::class, 'dataDeletion'])->name('data-delete');

@@ -123,11 +123,14 @@ $isNavbar = false;
 
 <div class="card">
     <div class="card-header d-flex justify-content-between align-items-center">
-        <div>
-            <button class="btn btn-secondary dropdown-toggle">
-                <i class="mdi mdi-download"></i> Export
-            </button>
-        </div>
+    <div>
+    <form method="GET" action="{{ route('export-estimates-akc') }}">
+        <button type="submit" class="btn btn-secondary dropdown-toggle">
+            <i class="mdi mdi-download"></i> Export
+        </button>
+    </form>
+</div>
+
 
         <div class="d-flex align-items-center">
             <!-- Single Date Field for Date Range -->
