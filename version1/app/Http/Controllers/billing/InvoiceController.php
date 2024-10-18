@@ -94,7 +94,15 @@ class InvoiceController extends Controller
 
         $templates = Template::all();
 
-        return view('content.invoice.akc.invoice-list-akc',compact('invoiceList','clientList','templates','statusList'));
+        $invoiceCount = InvoiceAkc::count(); // Total number of invoices
+
+        $paidAmount = InvoiceAkc::sum('paid_amount');
+        $dueAmount = InvoiceAkc::sum('due_amount');
+
+        $totalAmount = $paidAmount + $dueAmount;
+
+
+        return view('content.invoice.akc.invoice-list-akc',compact('invoiceList','clientList','templates','statusList','invoiceCount','totalAmount','paidAmount','dueAmount'));
 
     }
 
