@@ -14,7 +14,7 @@ class EstimatesExportAkc implements FromCollection, WithHeadings
     public function collection()
     {
         // Fetch estimates and return the required fields
-        return EstimateAkc::select('est_no', 'client_id', 'advance_amount', 'grand_total', 'status_id', 'created_at', 'updated_at')->get();
+        return EstimateAkc::select('est_no', 'user_id', 'grand_total', 'status', 'created_at', 'updated_at')->get();
     }
 
     public function headings(): array
@@ -23,7 +23,6 @@ class EstimatesExportAkc implements FromCollection, WithHeadings
         return [
             'Estimation No',
             'Client',
-            'Advance Payment',
             'Total Amount',
             'Status',
             'Created At',
