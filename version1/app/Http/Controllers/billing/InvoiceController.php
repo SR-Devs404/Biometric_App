@@ -40,7 +40,53 @@ class InvoiceController extends Controller
 {
     public function invoiceListAkc(Request $request){
 
-        $invoiceList = InvoiceAkc::with('statusInfo','clientInfo:id,user_id,name,email','createdByInfo:id,name','updatedByInfo:id,name')->paginate(10);
+        $clientId = $request->input('client_id', 0);  // Default to 0 if no client selected
+        $billType = $request->input('bill_type', 0);  // Default to 0 if no bill type selected
+        $statusId = $request->input('status_id', 0);  // Default to 0 if no status selected
+        $filterDateRange = $request->input('filter_date_range'); // Date range filter
+        $search = $request->input('search');          // Search query
+
+
+        $query = InvoiceAkc::with('statusInfo','clientInfo:id,user_id,name,email','createdByInfo:id,name','updatedByInfo:id,name')->orderBy('id', 'desc');
+
+        if ($clientId != 0) {
+            $query->where('user_id', $clientId);
+        }
+    
+        if ($billType != 0) {
+            $query->where('type', $billType);
+        }
+    
+        if ($statusId != 0) {
+            $query->where('status', $statusId);
+        }
+
+        if (!empty($filterDateRange)) {
+            // Split the date range into start and end date
+            $dates = explode(' to ', $filterDateRange);
+            if (count($dates) == 2) {
+                $startDate = $dates[0];
+                $endDate = $dates[1];
+    
+                // Filter the query based on the date range
+                $query->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
+            }
+        }
+
+        if (!empty($search)) {
+            $query->where(function ($query) use ($search) {
+                $query->where('est_no', 'LIKE', "%{$search}%")  // Search in estimation number
+                      ->orWhereHas('clientInfo', function ($q) use ($search) {
+                          $q->where('name', 'LIKE', "%{$search}%");  // Search in client name
+                      })
+                      ->orWhereHas('statusInfo', function ($q) use ($search) {
+                        $q->where('name', 'LIKE', "%{$search}%");  // Search in client name
+                    });
+            });
+        }
+
+        $invoiceList = $query->paginate(10);
+
 
         $clientList = User::select(['id', 'user_id', 'name'])->where('type', 1)->get();
 
