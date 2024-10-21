@@ -20,9 +20,9 @@ class SettingController extends Controller
 
     }
 
-    public function settingsUpdate(Request $request){
+    public function basicInfo(Request $request){
 
-        dd($request);
+
 
     }
 }

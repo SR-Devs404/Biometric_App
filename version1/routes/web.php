@@ -157,7 +157,7 @@ Route::post('/expense-bulk', [LegerController::class, 'expenseBulkadd'])->name('
 
 //Settings
 Route::get('/app-settings', [SettingController::class, 'appSettings'])->name('app-settings');
-Route::post('/settings-update', [SettingController::class, 'settingsUpdate'])->name('settings-update');
+Route::post('/basicInfo-update', [SettingController::class, 'basicInfo'])->name('basicInfo-update');
 
 });
 // layout
