@@ -233,6 +233,7 @@
 </div>
 
 @endsection
+@section('page-script')
 <script>
 $(document).ready(function () {
     $('#basic-info').on('submit', function (e) {
@@ -286,3 +287,5 @@ $(document).ready(function () {
 });
 
 </script>
+
+@endsection
