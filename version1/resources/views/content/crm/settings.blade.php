@@ -167,7 +167,7 @@
   <div class="col-xl-10  justify-content-center align-items-center" >
     <div class="card mb-4">
       <div class="card-header d-flex align-items-center justify-content-between">
-        <h5 class="mb-0">Basic with Icons</h5> <small class="text-muted float-end">Merged input group</small>
+        <h5 class="mb-0">App Theme</h5> <small class="text-muted float-end">Theme Colors</small>
       </div>
       <div class="card-body" style="width: 100%;">
         <form>
@@ -182,7 +182,7 @@
             </div>
           </div>
           <div class="row mb-4">
-            <label class="col-sm-2 col-form-label" for="basic-icon-default-fullname">Primary Color</label>
+            <label class="col-sm-2 col-form-label" for="basic-icon-default-fullname">Hover Color</label>
             <div class="col-sm-6">
               <div class="input-group input-group-merge">
               <span id="input-group-text" class="input-group-text"><i class="mdi mdi-brush-outline"></i></span>
@@ -191,22 +191,20 @@
             </div>
           </div>
           <div class="row mb-4">
-            <label class="col-sm-2 col-form-label" for="basic-icon-default-email">Email</label>
+          <label class="col-sm-2 col-form-label" for="basic-icon-default-fullname">Hover Color</label>
             <div class="col-sm-6">
               <div class="input-group input-group-merge">
-                <span class="input-group-text"><i class="mdi mdi-email-outline"></i></span>
-                <input type="text" id="basic-icon-default-email" class="form-control" placeholder="john.doe" aria-label="john.doe" aria-describedby="basic-icon-default-email2" />
-                <span id="basic-icon-default-email2" class="input-group-text">@example.com</span>
+              <span id="input-group-text" class="input-group-text"><i class="mdi mdi-brush-outline"></i></span>
+              <input type="color" class="form-control form-control-color" id="status_color" name="status_color" aria-label="Status Color">
               </div>
-              <div class="form-text"> You can use letters, numbers & periods </div>
             </div>
-          </div>
+            </div>
           <div class="row mb-4">
-            <label class="col-sm-2 form-label" for="basic-icon-default-phone">Phone No</label>
+          <label class="col-sm-2 col-form-label" for="basic-icon-default-fullname">Hover Color</label>
             <div class="col-sm-6">
               <div class="input-group input-group-merge">
-                <span id="basic-icon-default-phone2" class="input-group-text"><i class="mdi mdi-phone"></i></span>
-                <input type="text" id="basic-icon-default-phone" class="form-control phone-mask" placeholder="658 799 8941" aria-label="658 799 8941" aria-describedby="basic-icon-default-phone2" />
+              <span id="input-group-text" class="input-group-text"><i class="mdi mdi-brush-outline"></i></span>
+              <input type="color" class="form-control form-control-color" id="status_color" name="status_color" aria-label="Status Color">
               </div>
             </div>
           </div>
