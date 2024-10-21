@@ -27,14 +27,7 @@ class Settings extends Model
         'email',
         'company'
     ];
-    public function statusInfo()
-    {
-        return $this->belongsTo(Status::class, 'status', 'id');
-    }
-    public function headerInfo()
-    {
-        return $this->belongsTo(Headerpage::class, 'headerid', 'id');
-    }
+    
     public function userInfo()
     {
         return $this->belongsTo(User::class, 'created_by', 'id');

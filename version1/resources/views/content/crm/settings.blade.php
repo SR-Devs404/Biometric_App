@@ -242,7 +242,7 @@ $(document).ready(function () {
         const formData = $(this).serialize();
 
         $.ajax({
-            url: "{{ route('status-create') }}",
+            url: "{{ route('settings-update') }}",
             type: 'POST',
             data: formData,
             success: function (response) {
