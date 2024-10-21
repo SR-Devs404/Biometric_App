@@ -171,6 +171,7 @@
       </div>
       <div class="card-body" style="width: 100%;">
         <form id="theme">
+          @csrf
         <input type="hidden" name="id" id="settings_id-2" value="{{ $theme->id ?? 0 }}">
           <div class="row mb-4">
             <label class="col-sm-2 col-form-label" for="basic-icon-default-fullname">Primary Color</label>
