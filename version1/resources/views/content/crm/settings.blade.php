@@ -266,11 +266,17 @@ $(document).ready(function () {
                             }, 3000);
                         } else {
                             showAlert(response.message, 'alert-danger', 'mdi mdi-alert-outline');
+                            setTimeout(() => {
+                                location.reload(); // Redirect after 3 seconds
+                            }, 3000);
                         }
                     },
                     error: function (xhr, status, error) {
                         const message = xhr.responseJSON?.message || 'An unexpected error occurred.';
                         showAlert(message, 'alert-danger', 'mdi mdi-alert-outline');
+                        setTimeout(() => {
+                                location.reload(); // Redirect after 3 seconds
+                            }, 3000);
                     }
                 });
             }
@@ -458,11 +464,17 @@ $(document).ready(function () {
                             }, 3000);
                         } else {
                             showAlert(response.message, 'alert-danger', 'mdi mdi-alert-outline');
+                            setTimeout(() => {
+                                location.reload(); // Redirect after 3 seconds
+                            }, 3000);
                         }
                     },
                     error: function (xhr, status, error) {
                         const message = xhr.responseJSON?.message || 'An unexpected error occurred.';
                         showAlert(message, 'alert-danger', 'mdi mdi-alert-outline');
+                        setTimeout(() => {
+                                location.reload(); // Redirect after 3 seconds
+                            }, 3000);
                     }
                 });
             }

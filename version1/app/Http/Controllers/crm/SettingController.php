@@ -177,7 +177,47 @@ public function prefixSuffix(Request $request){
 
     public function themeUpdate(Request $request){
 
-        dd($request);
+        $request->validate([
+            'primary_color' => 'required|string',
+            'hover_color' => 'required|string',
+            'focus_color' => 'required|string',
+            'text_color' => 'required|string',
+            'id' => 'required|integer',
+        ]);
+    
+        DB::beginTransaction();
+    
+        $user = Auth::user();
+        $id = $request->id;
+    
+        try {
+            // Prepare the data to be saved or updated
+            $data = [
+                'primaryColor' => $request->primary_color,
+                'hoverColor' => $request->hover_color,
+                'focusColor' => $request->focus_color,
+                'textColor' => $request->text_color,
+            ];
+    
+            // Add `updated_by` or `created_by` depending on the ID
+            if ($id != 0) {
+                $data['updated_by'] = $user->id;
+            } else {
+                $data['created_by'] = $user->id;
+            }
+    
+            // Update if exists, otherwise create new
+            Settings::updateOrCreate(['id' => $id], $data);
+    
+            DB::commit();
+    
+            return response()->json(['success' => true, 'message' => 'Theme updated successfully'], 200);
+    
+        } catch (\Exception $e) {
+            DB::rollBack();
+    
+            return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 400);
+        }
 
     }
 }
