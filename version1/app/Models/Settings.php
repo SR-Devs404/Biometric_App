@@ -9,20 +9,23 @@ class Settings extends Model
 {
     use HasFactory;
     protected $fillable = [
-       'Name' ,
-  'address' ,
-  'created_at' ,
-  'created_by' ,
-  'updated_at' ,
-  'estimation_prefix',
-  'estimation_sufix',
-  'invoice_prefix',
-  'invoice_sufix',
-  'preinvoice_prefix',
-  'preinvoice_sufix',
-  'icon_path',
-  'icon_name' ,
-  'updated_by', 
+        'Name' ,
+        'address' ,
+        'created_at' ,
+        'created_by' ,
+        'updated_at' ,
+        'estimation_prefix',
+        'estimation_sufix',
+        'invoice_prefix',
+        'invoice_sufix',
+        'preinvoice_prefix',
+        'preinvoice_sufix',
+        'icon_path',
+        'icon_name' ,
+        'updated_by', 
+        'mobile',
+        'email',
+        'company'
     ];
     public function statusInfo()
     {

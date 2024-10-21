@@ -19,4 +19,8 @@ class SettingController extends Controller
         return view('content.crm.settings', compact('data'));
 
     }
+
+    public function basicInfo(){
+        
+    }
 }
