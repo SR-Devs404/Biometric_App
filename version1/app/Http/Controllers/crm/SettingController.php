@@ -9,6 +9,9 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\File;
+
 class SettingController extends Controller
 {
     //
@@ -21,7 +24,7 @@ class SettingController extends Controller
     }
 
     public function basicInfo(Request $request){
-        
+
         // Validate the incoming request
         $request->validate([
             'name' => 'required|string',
@@ -66,5 +69,61 @@ class SettingController extends Controller
             return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 400);
         }
     }
+
+    public function updateProfile(Request $request){
+
+    $request->validate([
+        'profile_image' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048', // 2MB max size
+        'id' => 'required|integer',
+    ]);
+
+    try {
+        DB::beginTransaction();
+
+        $id = $request->id;
+
+        if($id != 0){
+            $settings = Settings::find($request->id); // Retrieve the user by ID
+            $profileImageName = $settings->icon_path; // Get the current profile image name
+    
+            if ($request->hasFile('profile_image')) {
+                // Delete the old image if it exists
+                if ($profileImageName && Storage::disk('profile_images')->exists($profileImageName)) {
+                    Storage::disk('profile_images')->delete($profileImageName);
+                }
+    
+                // Store the new image using the profile_images disk
+                $newProfileImage = $request->file('profile_image');
+                $profileImageName = time() . '.' . $newProfileImage->getClientOriginalExtension();
+                $newProfileImage->storeAs('', $profileImageName, 'profile_images');
+    
+                // Update the user data
+                $settings->icon_path = $profileImageName;
+                $settings->icon_name = $profileImageName;
+                $settings->save();
+            }
+    
+        }
+        else{
+            
+            if ($request->hasFile('profile_image')) {
+    
+                $newProfileImage = $request->file('profile_image');
+                $profileImageName = time() . '.' . $newProfileImage->getClientOriginalExtension();
+                $newProfileImage->storeAs('', $profileImageName, 'profile_images');
+    
+                $settings = Settings::create(['icon_path'=> $profileImageName,'icon_name'=> $profileImageName]);
+            }
+        }
+        
+        DB::commit();
+
+        return response()->json(['success' => true, 'message' => 'Profile updated successfully'], 200);
+    } catch (\Exception $e) {
+        DB::rollBack();
+        return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 400);
+    }
+}
+
 
 }
