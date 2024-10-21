@@ -249,7 +249,7 @@ $(document).ready(function () {
 
                   showAlert(response.message, 'alert-success', 'mdi mdi-check-circle-outline');
           setTimeout(() => {
-            window.location.href = "{{ route('staus-list') }}";
+            window.location.href = "{{ route('settings-update') }}";
           }, 3000);
         } else {
           showAlert(response.message, 'alert-danger', 'mdi mdi-alert-outline');

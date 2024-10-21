@@ -20,7 +20,9 @@ class SettingController extends Controller
 
     }
 
-    public function settingsUpdate(){
+    public function settingsUpdate(Request $request){
+
+        dd($request);
 
     }
 }
