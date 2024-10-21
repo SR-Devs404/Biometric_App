@@ -5,17 +5,19 @@
 <div class="col-xl-10  justify-content-center align-items-center" >
     <div class="card mb-4">
       <div class="card-header d-flex align-items-center justify-content-between">
-        <h5 class="mb-0">Basic with Icons</h5> <small class="text-muted float-end">Merged input group</small>
+        <h5 class="mb-0">Basic Info</h5> <small class="text-muted float-end">App Settings</small>
       </div>
       <div class="card-body" style="width: 100%;">
         <form id="basic-info">
         @csrf
+        <input class="form-control" type="hidden" id="id" name="id" value="{{ $settings->id ?? '' }}" autofocus />
+
           <div class="row mb-4">
             <label class="col-sm-2 col-form-label" for="name">Name</label>
             <div class="col-sm-8">
               <div class="input-group input-group-merge">
                 <span id="basic-icon-default-fullname2" class="input-group-text"><i class="mdi mdi-account-outline"></i></span>
-                <input type="text" class="form-control" id="name" name="name" placeholder="John Doe" aria-label="John Doe" aria-describedby="basic-icon-default-fullname2" />
+                <input type="text" class="form-control" id="name" name="name" value="{{ $settings->Name ?? '' }}" placeholder="John Doe" aria-label="John Doe" aria-describedby="basic-icon-default-fullname2" />
               </div>
             </div>
           </div>
@@ -24,7 +26,7 @@
             <div class="col-sm-8">
               <div class="input-group input-group-merge">
                 <span id="basic-icon-default-company2" class="input-group-text"><i class="mdi mdi-office-building-outline"></i></span>
-                <input type="text" id="company" name="company" class="form-control" placeholder="ACME Inc." aria-label="ACME Inc." aria-describedby="basic-icon-default-company2" />
+                <input type="text" id="company" name="company" class="form-control" value="{{ $settings->company ?? '' }}" placeholder="ACME Inc." aria-label="ACME Inc." aria-describedby="basic-icon-default-company2" />
               </div>
             </div>
           </div>
@@ -33,7 +35,7 @@
             <div class="col-sm-6">
               <div class="input-group input-group-merge">
                 <span class="input-group-text"><i class="mdi mdi-email-outline"></i></span>
-                <input type="text" id="email" name="email" class="form-control" placeholder="john.doe" aria-label="john.doe" aria-describedby="basic-icon-default-email2" />
+                <input type="text" id="email" name="email" class="form-control" value="{{ $settings->email ?? '' }}" placeholder="john.doe" aria-label="john.doe" aria-describedby="basic-icon-default-email2" />
                 <span id="basic-icon-default-email2" class="input-group-text">@example.com</span>
               </div>
               <div class="form-text"> You can use letters, numbers & periods </div>
@@ -44,7 +46,7 @@
             <div class="col-sm-6">
               <div class="input-group input-group-merge">
                 <span id="basic-icon-default-phone2" class="input-group-text"><i class="mdi mdi-phone"></i></span>
-                <input type="text" id="phone" name="phone" class="form-control phone-mask" placeholder="658 799 8941" aria-label="658 799 8941" aria-describedby="basic-icon-default-phone2" />
+                <input type="text" id="phone" name="phone" class="form-control phone-mask" value="{{ $settings->mobile ?? '' }}" placeholder="658 799 8941" aria-label="658 799 8941" aria-describedby="basic-icon-default-phone2" />
               </div>
             </div>
           </div>

@@ -14,13 +14,13 @@ class SettingController extends Controller
     //
     public function appSettings(){
 
-        //$groupList = Groupname::with('statusInfo')->with('userInfo:id,name')->with('commonInfo:id,name')->paginate(10);
-             $data="";
-        return view('content.crm.settings', compact('data'));
+        $settings = Settings::first();
+        
+        return view('content.crm.settings', compact('settings'));
 
     }
 
     public function basicInfo(){
-        
+
     }
 }
