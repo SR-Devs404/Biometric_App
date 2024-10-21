@@ -8,4 +8,11 @@ use Illuminate\Database\Eloquent\Model;
 class ThemeColorPage extends Model
 {
     use HasFactory;
+
+    protected $fillable = [
+        'primaryColor',
+        'hoverColor',
+        'focusColor',
+        'textColor',
+    ];
 }
