@@ -98,7 +98,7 @@
         <h5 class="mb-0">Basic with Icons</h5> <small class="text-muted float-end">Prefix & Suffix</small>
       </div>
       <div class="card-body" style="width: 100%;">
-        <form>
+        <form id="prefix-suffix">
           <div class="row mb-4">
             <label class="col-sm-2 col-form-label" for="basic-icon-default-fullname">Estimation Prefix</label>
             
@@ -153,7 +153,7 @@
           
           <div class="row justify-content-end">
             <div class="col-sm-10">
-              <button type="submit" class="btn btn-primary">Send</button>
+              <button type="submit" class="btn btn-primary" form="prefix-suffix">Send</button>
             </div>
           </div>
         </form>
