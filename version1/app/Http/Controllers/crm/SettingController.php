@@ -46,7 +46,6 @@ class SettingController extends Controller
                 'company' => $request->company,
                 'email' => $request->email,
                 'mobile' => $request->mobile,
-                'role_id' => $request->role,
             ];
 
             // Add `updated_by` or `created_by` depending on the ID
@@ -125,5 +124,53 @@ class SettingController extends Controller
     }
 }
 
+public function prefixSuffix(Request $request){
+    $request->validate([
+        'est_prefix' => 'required|string',
+        'est_suffix' => 'required|string',
+        'pre_inv_prefix' => 'required|string',
+        'pre_inv_suffix' => 'required|string',
+        'inv_prefix' => 'required|string',
+        'inv_suffix' => 'required|string',
+        'id' => 'required|integer',
+    ]);
+
+    DB::beginTransaction();
+
+    $user = Auth::user();
+    $id = $request->id;
+
+    try {
+        // Prepare the data to be saved or updated
+        $data = [
+            'estimation_prefix' => $request->est_prefix,
+            'estimation_sufix' => $request->est_suffix,
+            'invoice_prefix' => $request->inv_prefix,
+            'invoice_sufix' => $request->inv_suffix,
+            'preinvoice_prefix' => $request->pre_inv_prefix,
+            'preinvoice_sufix' => $request->pre_inv_suffix,
+
+        ];
+
+        // Add `updated_by` or `created_by` depending on the ID
+        if ($id != 0) {
+            $data['updated_by'] = $user->id;
+        } else {
+            $data['created_by'] = $user->id;
+        }
+
+        // Update if exists, otherwise create new
+        Settings::updateOrCreate(['id' => $id], $data);
+
+        DB::commit();
+
+        return response()->json(['success' => true, 'message' => 'Prefix & Suffix updated successfully'], 200);
+
+    } catch (\Exception $e) {
+        DB::rollBack();
+
+        return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 400);
+    }
+}
 
 }

@@ -99,6 +99,7 @@
       </div>
       <div class="card-body" style="width: 100%;">
         <form id="prefix-suffix">
+        <input type="hidden" name="id" id="settings_id-2" value="{{ $settings->id ?? 0 }}">
           <div class="row mb-4">
             <label class="col-sm-2 col-form-label" for="basic-icon-default-fullname">Estimation Prefix</label>
             
@@ -384,7 +385,7 @@ $(document).ready(function () {
 
                 // Make the AJAX request
                 $.ajax({
-                    url: "{{ route('basicInfo-update') }}",  // Make sure this route is correct
+                    url: "{{ route('prefix-suffix-update') }}",  // Make sure this route is correct
                     type: 'POST',
                     data: formData,
                     success: function (response) {

@@ -159,6 +159,7 @@ Route::post('/expense-bulk', [LegerController::class, 'expenseBulkadd'])->name('
 Route::get('/app-settings', [SettingController::class, 'appSettings'])->name('app-settings');
 Route::post('/basicInfo-update', [SettingController::class, 'basicInfo'])->name('basicInfo-update');
 Route::post('/settings-profile-update', [SettingController::class, 'updateProfile'])->name('settings-profile-update');
+Route::post('/prefix-suffix-update', [SettingController::class, 'prefixSuffix'])->name('prefix-suffix-update');
 });
 // layout
 Route::get('/layouts/without-menu', [WithoutMenu::class, 'index'])->name('layouts-without-menu');
