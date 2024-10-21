@@ -105,14 +105,14 @@
             <div class="col-sm-4">
               <div class="input-group input-group-merge">
                 <span id="basic-icon-default-fullname2" class="input-group-text"><i class="mdi mdi-account-outline"></i></span>
-                <input type="text" class="form-control" id="basic-icon-default-fullname" name="est_prefix" placeholder="AKC/EST/" aria-label="" aria-describedby="basic-icon-default-fullname2" />
+                <input type="text" class="form-control" id="basic-icon-default-fullname" name="est_prefix" value="{{ $settings->estimation_prefix ?? '' }}" placeholder="AKC/EST/" aria-label="" aria-describedby="basic-icon-default-fullname2" />
               </div>
             </div>
             <label class="col-sm-2 col-form-label" for="basic-icon-default-fullname">Estimation Suffix</label>
             <div class="col-sm-4">
               <div class="input-group input-group-merge">
                 <span id="basic-icon-default-fullname2" class="input-group-text"><i class="mdi mdi-account-outline"></i></span>
-                <input type="text" class="form-control" id="basic-icon-default-fullname" name="est_suffix" placeholder="/24-25"  />
+                <input type="text" class="form-control" id="basic-icon-default-fullname" name="est_suffix" value="{{ $settings->estimation_sufix ?? '' }}" placeholder="/24-25"  />
               </div>
             </div>
           </div>
@@ -122,14 +122,14 @@
             <div class="col-sm-4">
               <div class="input-group input-group-merge">
                 <span id="basic-icon-default-fullname2" class="input-group-text"><i class="mdi mdi-account-outline"></i></span>
-                <input type="text" class="form-control" id="basic-icon-default-fullname" name="pre_inv_prefix" placeholder="AKC/PI/" aria-label="" aria-describedby="basic-icon-default-fullname2" />
+                <input type="text" class="form-control" id="basic-icon-default-fullname" name="pre_inv_prefix" value="{{ $settings->preinvoice_prefix ?? '' }}" placeholder="AKC/PI/" aria-label="" aria-describedby="basic-icon-default-fullname2" />
               </div>
             </div>
             <label class="col-sm-2 col-form-label" for="basic-icon-default-fullname">PreInvoice Suffix</label>
             <div class="col-sm-4">
               <div class="input-group input-group-merge">
                 <span id="basic-icon-default-fullname2" class="input-group-text"><i class="mdi mdi-account-outline"></i></span>
-                <input type="text" class="form-control" id="basic-icon-default-fullname" name="pre_inv_suffix" placeholder="/24-25"  />
+                <input type="text" class="form-control" id="basic-icon-default-fullname" name="pre_inv_suffix" value="{{ $settings->preinvoice_sufix ?? '' }}" placeholder="/24-25"  />
               </div>
             </div>
           </div>
@@ -139,14 +139,14 @@
             <div class="col-sm-4">
               <div class="input-group input-group-merge">
                 <span id="basic-icon-default-fullname2" class="input-group-text"><i class="mdi mdi-account-outline"></i></span>
-                <input type="text" class="form-control" id="basic-icon-default-fullname" name="inv_prefix" placeholder="AKC/Inv/"  />
+                <input type="text" class="form-control" id="basic-icon-default-fullname" name="inv_prefix" value="{{ $settings->invoice_prefix ?? '' }}" placeholder="AKC/Inv/"  />
               </div>
             </div>
             <label class="col-sm-2 col-form-label" for="basic-icon-default-fullname">Invoice Suffix</label>
             <div class="col-sm-4">
               <div class="input-group input-group-merge">
                 <span id="basic-icon-default-fullname2" class="input-group-text"><i class="mdi mdi-account-outline"></i></span>
-                <input type="text" class="form-control" id="basic-icon-default-fullname" name="inv_suffix" placeholder="/24-25"  />
+                <input type="text" class="form-control" id="basic-icon-default-fullname" name="inv_suffix" value="{{ $settings->invoice_sufix ?? '' }}" placeholder="/24-25"  />
               </div>
             </div>
           </div>
@@ -364,5 +364,66 @@ $(document).ready(function () {
     }
 });
 </script>
+<script>
+$(document).ready(function () {
+    $('#prefix-suffix').on('submit', function (e) {
+        e.preventDefault();
 
+        Swal.fire({
+            title: 'Confirmation',
+            icon: 'warning',
+            showCancelButton: true,
+            cancelButtonText: 'No, cancel!',
+            confirmButtonText: 'Yes, submit it!',
+            reverseButtons: true,
+        }).then((result) => {
+            if (result.isConfirmed) {
+                
+                // Serialize the form data and append the temp and templateName
+                const formData = $(this).serialize();
+
+                // Make the AJAX request
+                $.ajax({
+                    url: "{{ route('basicInfo-update') }}",  // Make sure this route is correct
+                    type: 'POST',
+                    data: formData,
+                    success: function (response) {
+                        if (response.success) {
+                            showAlert(response.message, 'alert-success', 'mdi mdi-check-circle-outline');
+                            setTimeout(() => {
+                                window.location.href = "{{ route('app-settings') }}"; // Redirect after 3 seconds
+                            }, 3000);
+                        } else {
+                            showAlert(response.message, 'alert-danger', 'mdi mdi-alert-outline');
+                        }
+                    },
+                    error: function (xhr, status, error) {
+                        const message = xhr.responseJSON?.message || 'An unexpected error occurred.';
+                        showAlert(message, 'alert-danger', 'mdi mdi-alert-outline');
+                    }
+                });
+            }
+        });
+    });
+
+    // Show alert function
+    function showAlert(message, alertType, iconClass) {
+        $('#alertMessage').text(message);
+        $('#alertContainer').removeClass('alert-success alert-danger').addClass(alertType);
+        $('#alertContainer').show();
+        $('#alertContainer .icon-left i').attr('class', iconClass);
+
+        // Reset progress bar animation
+        $('.progress-bar').css('width', '100%');
+        setTimeout(() => {
+            $('.progress-bar').css('width', '0%');
+        }, 50);
+
+        // Hide the alert after 3 seconds
+        setTimeout(() => {
+            $('#alertContainer').fadeOut();
+        }, 3000);
+    }
+});
+</script>
 @endsection
