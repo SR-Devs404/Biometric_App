@@ -15,12 +15,12 @@ class SettingController extends Controller
     public function appSettings(){
 
         $settings = Settings::first();
-        
+
         return view('content.crm.settings', compact('settings'));
 
     }
 
-    public function basicInfo(){
+    public function settingsUpdate(){
 
     }
 }
