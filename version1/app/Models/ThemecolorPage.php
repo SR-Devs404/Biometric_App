@@ -8,19 +8,4 @@ use Illuminate\Database\Eloquent\Model;
 class ThemeColorPage extends Model
 {
     use HasFactory;
-    protected $fillable = [
-        'primaryColor',
-        'hoverColor',
-        'focusColor',
-        'textColor',
-    ];
-    
-    public function userInfo()
-    {
-        return $this->belongsTo(User::class, 'created_by', 'id');
-    }
-    public function updatedByInfo()
-       {
-        return $this->belongsTo(User::class, 'updated_by', 'id');
-        }
 }
