@@ -14,6 +14,8 @@ class ThemeColorPage extends Model
         'hoverColor',
         'focusColor',
         'textColor',
+        'created_by',
+        'update_by',
     ];
 
     public function userInfo()
