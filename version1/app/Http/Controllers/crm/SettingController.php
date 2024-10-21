@@ -21,56 +21,50 @@ class SettingController extends Controller
     }
 
     public function basicInfo(Request $request){
-
+        
+        // Validate the incoming request
         $request->validate([
             'name' => 'required|string',
             'company' => 'required|string',
-            'email' => 'required|string|unique:users,email,' . $request->id,
-            'mobile' => 'required|string|unique:users,mobile_no,' . $request->id,
-            'id' => 'required',
+            'email' => 'required|string',
+            'mobile' => 'required|string',
+            'id' => 'required|integer',
         ]);
+
+        DB::beginTransaction();
+
+        $user = Auth::user();
+        $id = $request->id;
+
         try {
-            DB::beginTransaction();
-    
-            $id = $request->id;
-    
-           $user = Auth::user();
-    
-            if($id != 0){
-                $settings = Settings::find($id);
+            // Prepare the data to be saved or updated
+            $data = [
+                'Name' => $request->name,
+                'company' => $request->company,
+                'email' => $request->email,
+                'mobile' => $request->mobile,
+                'role_id' => $request->role,
+            ];
 
+            // Add `updated_by` or `created_by` depending on the ID
+            if ($id != 0) {
+                $data['updated_by'] = $user->id;
+            } else {
+                $data['created_by'] = $user->id;
             }
-            else{
-                $settings = new Settings;
 
-            }
+            // Update if exists, otherwise create new
+            Settings::updateOrCreate(['id' => $id], $data);
 
-                $settings->Name = $request->name;
-                $settings->company =  $request->company;
-                $settings->email = $request->email;
-                $settings->mobile = $request->mobile;
-                $settings->role_id = $request->role;
-                if($id != 0){
-                    $settings->updated_by = $user->id;
-                }
-                else{
+            DB::commit();
 
-                }
-                $settings->save();
-    
-                DB::commit();
-           
-                return response()->json(['success' => true, 'message' => 'Settings update successfully'], 200);
-            
-    
+            return response()->json(['success' => true, 'message' => 'Settings updated successfully'], 200);
+
         } catch (\Exception $e) {
-            // Rollback the transaction on error
-            if (DB::transactionLevel() > 0) {
-                DB::rollBack();
-            }
-    
+            DB::rollBack();
+
             return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 400);
         }
-
     }
+
 }
