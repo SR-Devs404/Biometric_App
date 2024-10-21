@@ -170,14 +170,14 @@
         <h5 class="mb-0">App Theme</h5> <small class="text-muted float-end">Theme Colors</small>
       </div>
       <div class="card-body" style="width: 100%;">
-        <form>
-
+        <form id="theme">
+        <input type="hidden" name="id" id="settings_id-2" value="{{ $theme->id ?? 0 }}">
           <div class="row mb-4">
             <label class="col-sm-2 col-form-label" for="basic-icon-default-fullname">Primary Color</label>
             <div class="col-sm-6">
               <div class="input-group input-group-merge">
               <span id="input-group-text" class="input-group-text"><i class="mdi mdi-brush-outline"></i></span>
-              <input type="color" class="form-control form-control-color" id="status_color" name="status_color" aria-label="Status Color">
+              <input type="color" class="form-control form-control-color" id="primary_color" name="primary_color" value="{{ $theme->primaryColor ?? '' }}" aria-label="Status Color">
               </div>
             </div>
           </div>
@@ -186,32 +186,32 @@
             <div class="col-sm-6">
               <div class="input-group input-group-merge">
               <span id="input-group-text" class="input-group-text"><i class="mdi mdi-brush-outline"></i></span>
-              <input type="color" class="form-control form-control-color" id="status_color" name="status_color" aria-label="Status Color">
+              <input type="color" class="form-control form-control-color" id="hover_color" name="hover_color" value="{{ $theme->hoverColor ?? '' }}" aria-label="Status Color">
               </div>
             </div>
           </div>
           <div class="row mb-4">
-          <label class="col-sm-2 col-form-label" for="basic-icon-default-fullname">Hover Color</label>
+          <label class="col-sm-2 col-form-label" for="basic-icon-default-fullname">Focus Color</label>
             <div class="col-sm-6">
               <div class="input-group input-group-merge">
               <span id="input-group-text" class="input-group-text"><i class="mdi mdi-brush-outline"></i></span>
-              <input type="color" class="form-control form-control-color" id="status_color" name="status_color" aria-label="Status Color">
+              <input type="color" class="form-control form-control-color" id="focus_color" name="focus_color" value="{{ $theme->focusColor ?? '' }}" aria-label="Status Color">
               </div>
             </div>
             </div>
           <div class="row mb-4">
-          <label class="col-sm-2 col-form-label" for="basic-icon-default-fullname">Hover Color</label>
+          <label class="col-sm-2 col-form-label" for="basic-icon-default-fullname">Text Color</label>
             <div class="col-sm-6">
               <div class="input-group input-group-merge">
               <span id="input-group-text" class="input-group-text"><i class="mdi mdi-brush-outline"></i></span>
-              <input type="color" class="form-control form-control-color" id="status_color" name="status_color" aria-label="Status Color">
+              <input type="color" class="form-control form-control-color" id="text_color" name="text_color" value="{{ $theme->textColor ?? '' }}" aria-label="Status Color">
               </div>
             </div>
           </div>
           
           <div class="row justify-content-end">
             <div class="col-sm-10">
-              <button type="submit" class="btn btn-primary">Send</button>
+              <button type="submit" class="btn btn-primary" form="theme">Send</button>
             </div>
           </div>
         </form>

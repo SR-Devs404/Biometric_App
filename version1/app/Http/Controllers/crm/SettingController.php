@@ -4,7 +4,7 @@ namespace App\Http\Controllers\crm;
 use App\Http\Controllers\Controller;
 use App\Models\CommonData;
 use App\Models\Settings;
-use App\Models\ThemecolorPage;
+use App\Models\ThemeColorPage;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\DB;
@@ -19,7 +19,9 @@ class SettingController extends Controller
 
         $settings = Settings::first();
 
-        return view('content.crm.settings', compact('settings'));
+        $theme = ThemeColorPage::first();
+
+        return view('content.crm.settings', compact('settings','theme'));
 
     }
 
