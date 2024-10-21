@@ -175,4 +175,9 @@ public function prefixSuffix(Request $request){
     }
 }
 
+    public function themeUpdate(Request $request){
+
+        dd($request);
+
+    }
 }

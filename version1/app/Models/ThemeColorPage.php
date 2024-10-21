@@ -15,4 +15,14 @@ class ThemeColorPage extends Model
         'focusColor',
         'textColor',
     ];
+
+    public function userInfo()
+    {
+        return $this->belongsTo(User::class, 'created_by', 'id');
+    }
+    public function updatedByInfo()
+       {
+        return $this->belongsTo(User::class, 'updated_by', 'id');
+        }
+
 }

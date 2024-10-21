@@ -160,6 +160,8 @@ Route::get('/app-settings', [SettingController::class, 'appSettings'])->name('ap
 Route::post('/basicInfo-update', [SettingController::class, 'basicInfo'])->name('basicInfo-update');
 Route::post('/settings-profile-update', [SettingController::class, 'updateProfile'])->name('settings-profile-update');
 Route::post('/prefix-suffix-update', [SettingController::class, 'prefixSuffix'])->name('prefix-suffix-update');
+Route::post('/theme-update', [SettingController::class, 'themeUpdate'])->name('theme-update');
+
 });
 // layout
 Route::get('/layouts/without-menu', [WithoutMenu::class, 'index'])->name('layouts-without-menu');

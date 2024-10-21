@@ -366,6 +366,68 @@ $(document).ready(function () {
 </script>
 <script>
 $(document).ready(function () {
+    $('#theme').on('submit', function (e) {
+        e.preventDefault();
+
+        Swal.fire({
+            title: 'Confirmation',
+            icon: 'warning',
+            showCancelButton: true,
+            cancelButtonText: 'No, cancel!',
+            confirmButtonText: 'Yes, submit it!',
+            reverseButtons: true,
+        }).then((result) => {
+            if (result.isConfirmed) {
+                
+                // Serialize the form data and append the temp and templateName
+                const formData = $(this).serialize();
+
+                // Make the AJAX request
+                $.ajax({
+                    url: "{{ route('theme-update') }}",  // Make sure this route is correct
+                    type: 'POST',
+                    data: formData,
+                    success: function (response) {
+                        if (response.success) {
+                            showAlert(response.message, 'alert-success', 'mdi mdi-check-circle-outline');
+                            setTimeout(() => {
+                                window.location.href = "{{ route('app-settings') }}"; // Redirect after 3 seconds
+                            }, 3000);
+                        } else {
+                            showAlert(response.message, 'alert-danger', 'mdi mdi-alert-outline');
+                        }
+                    },
+                    error: function (xhr, status, error) {
+                        const message = xhr.responseJSON?.message || 'An unexpected error occurred.';
+                        showAlert(message, 'alert-danger', 'mdi mdi-alert-outline');
+                    }
+                });
+            }
+        });
+    });
+
+    // Show alert function
+    function showAlert(message, alertType, iconClass) {
+        $('#alertMessage').text(message);
+        $('#alertContainer').removeClass('alert-success alert-danger').addClass(alertType);
+        $('#alertContainer').show();
+        $('#alertContainer .icon-left i').attr('class', iconClass);
+
+        // Reset progress bar animation
+        $('.progress-bar').css('width', '100%');
+        setTimeout(() => {
+            $('.progress-bar').css('width', '0%');
+        }, 50);
+
+        // Hide the alert after 3 seconds
+        setTimeout(() => {
+            $('#alertContainer').fadeOut();
+        }, 3000);
+    }
+});
+</script>
+<script>
+$(document).ready(function () {
     $('#prefix-suffix').on('submit', function (e) {
         e.preventDefault();
 
