@@ -10,7 +10,7 @@
       <div class="card-body" style="width: 100%;">
         <form id="basic-info">
         @csrf
-        <input class="form-control" type="hidden" id="id" name="id" value="{{ $settings->id ?? '' }}" autofocus />
+        <input class="form-control" type="hidden" id="id" name="id" value="{{ $settings->id ?? 0 }}" autofocus />
 
           <div class="row mb-4">
             <label class="col-sm-2 col-form-label" for="name">Name</label>
