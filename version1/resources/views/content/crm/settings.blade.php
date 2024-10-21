@@ -46,7 +46,7 @@
             <div class="col-sm-6">
               <div class="input-group input-group-merge">
                 <span id="basic-icon-default-phone2" class="input-group-text"><i class="mdi mdi-phone"></i></span>
-                <input type="text" id="phone" name="phone" class="form-control phone-mask" value="{{ $settings->mobile ?? '' }}" placeholder="658 799 8941" aria-label="658 799 8941" aria-describedby="basic-icon-default-phone2" />
+                <input type="text" id="mobile" name="mobile" class="form-control phone-mask" value="{{ $settings->mobile ?? '' }}" placeholder="658 799 8941" aria-label="658 799 8941" aria-describedby="basic-icon-default-phone2" />
               </div>
             </div>
           </div>
