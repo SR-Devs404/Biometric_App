@@ -207,7 +207,7 @@ public function prefixSuffix(Request $request){
             }
     
             // Update if exists, otherwise create new
-            Settings::updateOrCreate(['id' => $id], $data);
+            ThemeColorPage::updateOrCreate(['id' => $id], $data);
     
             DB::commit();
     
