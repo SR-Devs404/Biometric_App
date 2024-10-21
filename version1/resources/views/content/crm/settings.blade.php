@@ -95,7 +95,7 @@
    <div class="col-xl-10  justify-content-center align-items-center" >
     <div class="card mb-4">
       <div class="card-header d-flex align-items-center justify-content-between">
-        <h5 class="mb-0">Basic with Icons</h5> <small class="text-muted float-end">Merged input group</small>
+        <h5 class="mb-0">Basic with Icons</h5> <small class="text-muted float-end">Prefix & Suffix</small>
       </div>
       <div class="card-body" style="width: 100%;">
         <form>
@@ -105,14 +105,14 @@
             <div class="col-sm-4">
               <div class="input-group input-group-merge">
                 <span id="basic-icon-default-fullname2" class="input-group-text"><i class="mdi mdi-account-outline"></i></span>
-                <input type="text" class="form-control" id="basic-icon-default-fullname" placeholder="AKC/EST/" aria-label="" aria-describedby="basic-icon-default-fullname2" />
+                <input type="text" class="form-control" id="basic-icon-default-fullname" name="est_prefix" placeholder="AKC/EST/" aria-label="" aria-describedby="basic-icon-default-fullname2" />
               </div>
             </div>
             <label class="col-sm-2 col-form-label" for="basic-icon-default-fullname">Estimation Suffix</label>
             <div class="col-sm-4">
               <div class="input-group input-group-merge">
                 <span id="basic-icon-default-fullname2" class="input-group-text"><i class="mdi mdi-account-outline"></i></span>
-                <input type="text" class="form-control" id="basic-icon-default-fullname" placeholder="/24-25"  />
+                <input type="text" class="form-control" id="basic-icon-default-fullname" name="est_suffix" placeholder="/24-25"  />
               </div>
             </div>
           </div>
@@ -122,14 +122,14 @@
             <div class="col-sm-4">
               <div class="input-group input-group-merge">
                 <span id="basic-icon-default-fullname2" class="input-group-text"><i class="mdi mdi-account-outline"></i></span>
-                <input type="text" class="form-control" id="basic-icon-default-fullname" placeholder="AKC/PI/" aria-label="" aria-describedby="basic-icon-default-fullname2" />
+                <input type="text" class="form-control" id="basic-icon-default-fullname" name="pre_inv_prefix" placeholder="AKC/PI/" aria-label="" aria-describedby="basic-icon-default-fullname2" />
               </div>
             </div>
             <label class="col-sm-2 col-form-label" for="basic-icon-default-fullname">PreInvoice Suffix</label>
             <div class="col-sm-4">
               <div class="input-group input-group-merge">
                 <span id="basic-icon-default-fullname2" class="input-group-text"><i class="mdi mdi-account-outline"></i></span>
-                <input type="text" class="form-control" id="basic-icon-default-fullname" placeholder="/24-25"  />
+                <input type="text" class="form-control" id="basic-icon-default-fullname" name="pre_inv_suffix" placeholder="/24-25"  />
               </div>
             </div>
           </div>
@@ -139,14 +139,14 @@
             <div class="col-sm-4">
               <div class="input-group input-group-merge">
                 <span id="basic-icon-default-fullname2" class="input-group-text"><i class="mdi mdi-account-outline"></i></span>
-                <input type="text" class="form-control" id="basic-icon-default-fullname" placeholder="AKC/Inv/"  />
+                <input type="text" class="form-control" id="basic-icon-default-fullname" name="inv_prefix" placeholder="AKC/Inv/"  />
               </div>
             </div>
             <label class="col-sm-2 col-form-label" for="basic-icon-default-fullname">Invoice Suffix</label>
             <div class="col-sm-4">
               <div class="input-group input-group-merge">
                 <span id="basic-icon-default-fullname2" class="input-group-text"><i class="mdi mdi-account-outline"></i></span>
-                <input type="text" class="form-control" id="basic-icon-default-fullname" placeholder="/24-25"  />
+                <input type="text" class="form-control" id="basic-icon-default-fullname" name="inv_suffix" placeholder="/24-25"  />
               </div>
             </div>
           </div>
