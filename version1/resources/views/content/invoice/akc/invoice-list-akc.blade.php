@@ -562,7 +562,7 @@ $isNavbar = false;
           <!-- Amount Received Currently -->
           <div class="mb-3">
             <label for="currentReceivedAmount" class="form-label">Amount Received Currently</label>
-            <input type="number" class="form-control" id="currentReceivedAmount" name="amount" required>
+            <input type="number" class="form-control" id="currentReceivedAmount" name="amount">
           </div>
 
           <!-- Status -->
@@ -579,7 +579,7 @@ $isNavbar = false;
           <!-- Note -->
           <div class="mb-3">
             <label for="note" class="form-label">Note</label>
-            <textarea class="form-control" id="note" name="note" rows="3"></textarea>
+            <textarea class="form-control" id="note" name="note" rows="3" required></textarea>
           </div>
 
           <button type="submit" class="btn btn-primary">Update</button>
