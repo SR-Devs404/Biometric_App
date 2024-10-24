@@ -196,7 +196,8 @@ $isNavbar = false;
                     title="Update Amount/Status" 
                     data-id="{{ $invoice->id }}" 
                     data-due-amount="{{ $invoice->due_amount }}" 
-                    data-status="{{ $invoice->status }}">
+                    data-status="{{ $invoice->status }}"
+                    data-recevied-amount="{{$invoice->paid_amount}}">
                   </i>
               </div>
 
