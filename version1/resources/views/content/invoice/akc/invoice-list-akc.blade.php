@@ -569,9 +569,10 @@ $isNavbar = false;
           <div class="mb-3">
             <label for="status" class="form-label">Status</label>
             <select class="form-select" id="status" name="status" required>
-              <option value="pending">Pending</option>
-              <option value="paid">Paid</option>
-              <option value="overdue">Overdue</option>
+            <option value="" disabled selected>Select Status</option>
+              @foreach($statusList as $status)
+              <option value="{{ $status->id }}">{{ $status->name }}</option>
+              @endforeach
             </select>
           </div>
 
