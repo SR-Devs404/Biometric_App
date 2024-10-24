@@ -1262,7 +1262,7 @@ $(document).ready(function () {
         const formData = $(this).serialize();
 
         $.ajax({
-            url: "{{ route('user-create') }}",
+            url: "{{ route('invoice-bill-update-akc') }}",
             type: 'POST',
             data: formData,
             success: function (response) {
