@@ -543,7 +543,7 @@ $isNavbar = false;
       <div class="modal-body">
         <form id="updateInvoiceForm">
         @csrf
-          <input type="hidden" id="invoiceId" name="id">
+          <input type="hidden" class="form-control" id="invoiceId" name="id" value="">
 
           <!-- Row for Received and Due Amount -->
           <div class="row">
@@ -1257,7 +1257,7 @@ $(document).ready(function () {
 
 <script>
 $(document).ready(function () {
-    $('#updateInvoiceModal').on('submit', function (e) {
+    $('#updateInvoiceForm').on('submit', function (e) {
         e.preventDefault();
 
         const formData = $(this).serialize();

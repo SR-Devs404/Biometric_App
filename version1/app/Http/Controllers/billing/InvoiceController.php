@@ -327,7 +327,8 @@ class InvoiceController extends Controller
     $request->validate([
         'id' => 'required|integer',
         'amount' => 'nullable|numeric',
-        'note' => 'required|string'
+        'note' => 'required|string',
+        'status' => 'required|integer'
     ]);
 
     $user = Auth::user();
@@ -336,6 +337,7 @@ class InvoiceController extends Controller
     // If the amount is null, default it to 0
     $amount = $request->amount ?? 0;
     $note = $request->note;
+    $status = $request->status;
 
     try {
         // Start the transaction
@@ -349,8 +351,9 @@ class InvoiceController extends Controller
             $invoice->increment('received_amount', $amount);
             $invoice->decrement('due_amount', $amount);
 
-            $invoice->paid_date = Carbon::now()->format('d-m-Y'); 
+            $invoice->paid_date = Carbon::now(); 
             $invoice->remarks = $note;
+            $invoice->status = $status;
             $invoice->save();
         }
 
