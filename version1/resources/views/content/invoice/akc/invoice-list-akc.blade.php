@@ -542,6 +542,7 @@ $isNavbar = false;
       </div>
       <div class="modal-body">
         <form id="updateInvoiceForm">
+        @csrf
           <input type="hidden" id="invoiceId" name="id">
 
           <!-- Row for Received and Due Amount -->
@@ -582,7 +583,7 @@ $isNavbar = false;
             <textarea class="form-control" id="note" name="note" rows="3" required></textarea>
           </div>
 
-          <button type="submit" class="btn btn-primary">Update</button>
+          <button type="submit" class="btn btn-primary" form="updateInvoiceForm">Update</button>
         </form>
       </div>
     </div>
