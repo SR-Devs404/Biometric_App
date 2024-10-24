@@ -542,7 +542,7 @@ $isNavbar = false;
       </div>
       <div class="modal-body">
         <form id="updateInvoiceForm">
-          <input type="hidden" id="invoiceId" name="invoice_id">
+          <input type="hidden" id="invoiceId" name="id">
 
           <!-- Row for Received and Due Amount -->
           <div class="row">

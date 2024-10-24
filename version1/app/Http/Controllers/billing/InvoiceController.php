@@ -320,6 +320,54 @@ class InvoiceController extends Controller
         }
     
     }
+
+
+    public function invoiceBillUpdateAKC(Request $request)
+{
+    $request->validate([
+        'id' => 'required|integer',
+        'amount' => 'nullable|numeric',
+        'note' => 'required|string'
+    ]);
+
+    $user = Auth::user();
+    $id = $request->id;
+    
+    // If the amount is null, default it to 0
+    $amount = $request->amount ?? 0;
+    $note = $request->note;
+
+    try {
+        // Start the transaction
+        DB::beginTransaction();
+
+        $invoice = InvoiceAkc::find($id);
+
+        if ($invoice) {
+            // Update the amounts and notes
+            $invoice->increment('paid_amount', $amount);
+            $invoice->increment('received_amount', $amount);
+            $invoice->decrement('due_amount', $amount);
+
+            // Save the note
+            $invoice->remarks = $note;
+            $invoice->save();
+        }
+
+        DB::commit();
+        
+        return response()->json(['success' => true, 'message' => 'Invoice updated successfully!'], 200);
+
+    } catch (\Exception $e) {
+        // Rollback the transaction on error
+        if (DB::transactionLevel() > 0) {
+            DB::rollBack();
+        }
+
+        return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 400);
+    }
+}
+
     
     public function akcpdf(Request $request, $id, $type)
 {
