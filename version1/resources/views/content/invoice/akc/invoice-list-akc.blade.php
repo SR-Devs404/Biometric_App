@@ -543,11 +543,28 @@ $isNavbar = false;
         <form id="updateInvoiceForm">
           <input type="hidden" id="invoiceId" name="invoice_id">
 
-          <div class="mb-3">
-            <label for="dueAmount" class="form-label">Due Amount</label>
-            <input type="number" class="form-control" id="dueAmount" name="due_amount" required>
+          <!-- Row for Received and Due Amount -->
+          <div class="row">
+            <!-- Received Amount (readonly) -->
+            <div class="col-md-6 mb-3">
+              <label for="receivedAmount" class="form-label">Received Amount</label>
+              <input type="number" class="form-control" id="receivedAmount" name="received_amount" readonly disabled>
+            </div>
+
+            <!-- Due Amount (readonly) -->
+            <div class="col-md-6 mb-3">
+              <label for="dueAmount" class="form-label">Due Amount</label>
+              <input type="number" class="form-control" id="dueAmount" name="due_amount" readonly disabled>
+            </div>
           </div>
 
+          <!-- Amount Received Currently -->
+          <div class="mb-3">
+            <label for="currentReceivedAmount" class="form-label">Amount Received Currently</label>
+            <input type="number" class="form-control" id="currentReceivedAmount" name="current_received_amount" required>
+          </div>
+
+          <!-- Status -->
           <div class="mb-3">
             <label for="status" class="form-label">Status</label>
             <select class="form-select" id="status" name="status" required>
@@ -557,12 +574,19 @@ $isNavbar = false;
             </select>
           </div>
 
+          <!-- Note -->
+          <div class="mb-3">
+            <label for="note" class="form-label">Note</label>
+            <textarea class="form-control" id="note" name="note" rows="3"></textarea>
+          </div>
+
           <button type="submit" class="btn btn-primary">Update</button>
         </form>
       </div>
     </div>
   </div>
 </div>
+
 
 <!-- Alert container -->
 <div id="alertContainer" class="alert alert-fixed" style="display:none;">
