@@ -712,11 +712,13 @@ $('#editModal2').draggable({
     var invoiceId = $(this).data('id');
     var dueAmount = $(this).data('due-amount');
     var status = $(this).data('status');
+    var receivedAmount = $(this).data('recevied-amount');
 
     // Populate the modal inputs with the data
     $('#invoiceId').val(invoiceId);
     $('#dueAmount').val(dueAmount);
     $('#status').val(status);
+    $('#receivedAmount').val(receivedAmount);
 
     // Show the modal
     $('#updateInvoiceModal').modal('show');
