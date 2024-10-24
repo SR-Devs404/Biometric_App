@@ -349,7 +349,7 @@ class InvoiceController extends Controller
             $invoice->increment('received_amount', $amount);
             $invoice->decrement('due_amount', $amount);
 
-            // Save the note
+            $invoice->paid_date = Carbon::now()->format('d-m-Y'); 
             $invoice->remarks = $note;
             $invoice->save();
         }

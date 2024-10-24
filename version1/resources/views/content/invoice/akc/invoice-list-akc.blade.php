@@ -1271,13 +1271,13 @@ $(document).ready(function () {
 
                   showAlert(response.message, 'alert-success', 'mdi mdi-check-circle-outline');
           setTimeout(() => {
-            window.location.href = "{{ route('user-list') }}";
+            location.reload();
           }, 3000);
         } else {
           $('#updateInvoiceModal').modal('hide');
           showAlert(response.message, 'alert-danger', 'mdi mdi-alert-outline');
           setTimeout(() => {
-          // location.reload();
+          location.reload();
           }, 3000);
         }
       },
