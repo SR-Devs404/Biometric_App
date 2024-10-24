@@ -178,24 +178,7 @@ $isNavbar = false;
             @foreach($invoiceList as $index => $invoice)
             <!-- Main row -->
           
-            <tr class="clickable-row" 
-            data-id="{{ $invoice->id }}" 
-            data-client="{{ $invoice->clientInfo->name}}" 
-            data-userID="{{ $invoice->user_id}}" 
-            data-invNo="{{ $invoice->est_no}}"
-            data-amountA="{{ $invoice->total_amount_a }}"
-            data-amountB="{{ $invoice->total_amount_b }}"
-            data-grandTotal="{{ $invoice->grand_total }}"
-            data-statusName="{{ $invoice->statusInfo->name }}"
-            data-statusColor="{{ $invoice->statusInfo->color }}"
-            data-status="{{ $invoice->status }}"
-            data-advanceAmount="{{ $invoice->advance_amount }}"
-            data-created="{{ $invoice->created_at }}" 
-            data-updated="{{ $invoice->updated_at }}" 
-            data-createdby="{{ $invoice->createdByInfo->name }}" 
-            data-updatedby="{{ $invoice->updatedByInfo->name ?? "" }}" 
-          >
-            
+            <tr class="clickable-row" >
             <td>
             <div class="circle-btn">
                   <!-- Icon to view details -->
@@ -208,6 +191,13 @@ $isNavbar = false;
                   </a>
                   <!-- Delete icon -->
                   <i class="hover-link mdi mdi-delete delete-icon" style="cursor:pointer;" title="Delete" data-id="{{ $invoice->id }}" data-type="estimate"></i>
+
+                  <i class="hover-link mdi mdi-currency-usd update-icon" style="cursor:pointer;" 
+                    title="Update Amount/Status" 
+                    data-id="{{ $invoice->id }}" 
+                    data-due-amount="{{ $invoice->due_amount }}" 
+                    data-status="{{ $invoice->status }}">
+                  </i>
               </div>
 
                 </td> 
@@ -541,6 +531,38 @@ $isNavbar = false;
   </div>
 </div>
 
+<!-- Update Invoice Modal -->
+<div class="modal fade" id="updateInvoiceModal" tabindex="-1" aria-labelledby="updateInvoiceModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="updateInvoiceModalLabel">Update Invoice</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <form id="updateInvoiceForm">
+          <input type="hidden" id="invoiceId" name="invoice_id">
+
+          <div class="mb-3">
+            <label for="dueAmount" class="form-label">Due Amount</label>
+            <input type="number" class="form-control" id="dueAmount" name="due_amount" required>
+          </div>
+
+          <div class="mb-3">
+            <label for="status" class="form-label">Status</label>
+            <select class="form-select" id="status" name="status" required>
+              <option value="pending">Pending</option>
+              <option value="paid">Paid</option>
+              <option value="overdue">Overdue</option>
+            </select>
+          </div>
+
+          <button type="submit" class="btn btn-primary">Update</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
 
 <!-- Alert container -->
 <div id="alertContainer" class="alert alert-fixed" style="display:none;">
@@ -659,7 +681,22 @@ $('#editModal2').draggable({
   handle: '.modal-header'
 });
 </script>
+<script>
+  $(document).on('click', '.update-icon', function() {
+    // Get the data attributes from the clicked icon
+    var invoiceId = $(this).data('id');
+    var dueAmount = $(this).data('due-amount');
+    var status = $(this).data('status');
 
+    // Populate the modal inputs with the data
+    $('#invoiceId').val(invoiceId);
+    $('#dueAmount').val(dueAmount);
+    $('#status').val(status);
+
+    // Show the modal
+    $('#updateInvoiceModal').modal('show');
+  });
+</script>
 <script>
 $(document).ready(function () {
     let $detailModal = $('#detailModal');
