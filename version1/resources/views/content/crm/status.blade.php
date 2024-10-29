@@ -179,7 +179,7 @@
         </thead>
         <tbody>
             @foreach($statues as $index => $status)
-            <tr class="clickable-row" data-id="{{ $status->id }}" data-name="{{ $status->name }}" data-color="{{ $status->color }}" data-created="{{ $status->created_at }}" data-updated="{{ $status->updated_at }}" data-description="{{ $status->description }}">
+            <tr class="clickable-row" data-id="{{ $status->id }}" data-name="{{ $status->name }}" data-color="{{ $status->color }}" data-created="{{ $status->created_at }}" data-updated="{{ $status->updated_at }}" data-description="{{ $status->description }}" data-type="{{ $status->type }}">
                 <td>
                     <div class="circle-btn">
                         <i class="mdi mdi-eye view-details" style="cursor:pointer;"></i>
@@ -263,10 +263,16 @@
                             <div class="modal-body">
                             <form id="tenant-form-name">
                             @csrf
-                                <input type="hidden" id="id" name="id" class="form-control"  value="{{$status->id}}" />
+                                <input type="hidden" id="id" name="id" class="form-control"  value="" />
                                 <input type="text" id="editModalInput" name="name" class="form-control" />
                                 <input type="color" id="status_color" name="status_color" class="form-control" />
                                 <input type="text" id="description" name="description" class="form-control" />
+                                <select id="edit-type" name="type" class="form-select text-capitalize w-100">
+                                <option value="" disabled selected>Select Type</option>
+                                <option value="1">Common Status</option>
+                                <option value="2">Estimate Status</option>
+                                <option value="3">Invoice Status</option>
+                                </select>
                               </form>   
                             </div>
                             <div class="modal-footer">
@@ -405,16 +411,20 @@ $(document).ready(function () {
         $('#status_color').hide();
         $('#description').hide();
 
-  
+        document.getElementById('id').value = $('#hidden-status-id').val();
+        document.getElementById('editModalInput').value = $('#hidden-status-name').val();
+        document.getElementById('status_color').value = $('#hidden-status-color').val();
+        document.getElementById('description').value = $('#hidden-status-description').val();
+
         if (field === 'modal-status-name') {
             // Show only the input for technology name
-            $('#editModalInput').val(currentValue).show();
+            $('#editModalInput').show();
         } else if (field === 'modal-status-color') {
             // Show only the multi-select for menus
-            $('#status_color').val(currentValue).show();
+            $('#status_color').show();
 
         } else if (field === 'modal-description') {
-           $('#description').val(currentValue).show();
+           $('#description').show();
         }
 
         $('#editModalTitle').text(`Edit ${label}`);
@@ -464,6 +474,8 @@ $('#detailModal').on('hidden.bs.modal', function() {
             let row = this.closest('tr');
 
             // Get data from row attributes
+            let id =row.getAttribute('data-id')
+            let type =row.getAttribute('data-type')
             let statusName = row.getAttribute('data-name');
             let statusColor = row.getAttribute('data-color');
             let description = row.getAttribute('data-description');
@@ -479,6 +491,11 @@ $('#detailModal').on('hidden.bs.modal', function() {
             document.getElementById('modal-created-at').innerText = createdAt;
             document.getElementById('modal-updated-at').innerText = updatedAt;
 
+            document.getElementById('hidden-status-id').value = id;
+            document.getElementById('hidden-status-name').value = statusName;
+            document.getElementById('hidden-status-color').value = statusColor;
+            document.getElementById('hidden-status-type').value = type;
+            document.getElementById('hidden-status-description').value = description;
             // Show the modal
             var modal = new bootstrap.Modal(document.getElementById('detailModal'), {});
             modal.show();
