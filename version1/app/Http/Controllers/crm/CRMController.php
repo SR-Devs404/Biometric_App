@@ -562,6 +562,7 @@ public function techUpdate(Request $request)
                     'success' => true,
                     'message' => 'Status updated successfully!',
                     'data' => [
+                        'id' => $status->id,
                         'name' => $status->name,
                         'status_color' => $status->color,
                         'description' => $status->description,

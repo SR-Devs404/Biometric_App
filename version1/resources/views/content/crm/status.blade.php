@@ -623,6 +623,18 @@ $(document).ready(function () {
                   $('#editModal').modal('hide');
                   showAlert(response.message, 'alert-success', 'mdi mdi-check-circle-outline');
 
+                  let type = response.data.type;
+                  let typeName;
+                  if(type == 1){
+                    typeName = "Common Status";
+                  }
+                  else if(type == 2){
+                    typeName = "Estimate Status";
+                  }
+                  else if(type == 3){
+                    typeName = "Invoice Status";
+                  }
+
                   document.getElementById('modal-status-name').innerText = response.data.name;
             document.getElementById('modal-status-color').style.backgroundColor = response.data.status_color;
             document.getElementById('modal-status-color').style.color = '#fff';
@@ -630,6 +642,13 @@ $(document).ready(function () {
             document.getElementById('modal-description').innerText = response.data.description;
             document.getElementById('modal-created-at').innerText = response.data.created_at;
             document.getElementById('modal-updated-at').innerText = response.data.updated_at;
+
+            document.getElementById('hidden-status-id').value = response.data.id;
+            document.getElementById('hidden-status-name').value = response.data.name;
+            document.getElementById('hidden-status-color').value = response.data.status_color;
+            document.getElementById('hidden-status-type').value = typeName;
+            document.getElementById('hidden-status-description').value = response.data.description;
+
             
           setTimeout(() => {
             var modal = new bootstrap.Modal(document.getElementById('detailModal'), {});
