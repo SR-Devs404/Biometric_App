@@ -60,6 +60,14 @@
       z-index: 10; /* Ensure it appears above the table during scroll */
       padding: 10px;
   }
+
+  :root {
+    --primary-color: {{ $themeColors->primaryColor }};
+  --primary-hover-color: {{ $themeColors->hoverColor }};
+  --primary-focus-color: {{ $themeColors->focusColor }};
+  --primary-text-color: {{ $themeColors->textColor }};
+  
+  }
 </style>
   <!--/ Layout Content -->
 
@@ -71,14 +79,14 @@
 
     
   @push('scripts')
-    <script>
+    <!-- <script>
             setTheme(
                 '{{ $themeColors->primaryColor }}', 
                 '{{ $themeColors->hoverColor }}', 
                 '{{ $themeColors->focusColor }}', 
                 '{{ $themeColors->textColor }}'
             );
-    </script>
+    </script> -->
 @endpush
 
     @stack('scripts')
