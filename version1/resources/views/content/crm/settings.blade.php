@@ -68,7 +68,11 @@
       <div class="card-body">
         <div class="d-flex align-items-start align-items-sm-center gap-4">
         <div class="profile-image-wrapper">
-        <img id="profile-image-preview" src="{{ asset('profile_images/' . $settings->icon_path) }}" alt="Profile Image" style="width: 130px; height: 130px;" />
+        <img id="profile-image-preview" 
+     src="{{ $settings && $settings->icon_path ? asset('profile_images/' . $settings->icon_path) : asset('imag/avatars/1.png') }}" 
+     alt="Profile Image" 
+     style="width: 130px; height: 130px;" />
+
         </div>        
         <div class="button-wrapper">
             <form id="profile-form" enctype="multipart/form-data">

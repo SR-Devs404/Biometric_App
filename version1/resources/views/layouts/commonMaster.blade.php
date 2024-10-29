@@ -6,7 +6,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, minimum-scale=1.0, maximum-scale=1.0" />
 
-  <title>@yield('title') | SR INFOSOLUTIONS - Admin Panel </title>
+  <title>@yield('title') | {{ config('variables.templateSuffix') ? config('variables.templateSuffix') : '' }} </title>
   <meta name="description" content="{{ config('variables.templateDescription') ? config('variables.templateDescription') : '' }}" />
   <meta name="keywords" content="{{ config('variables.templateKeyword') ? config('variables.templateKeyword') : '' }}">
   <!-- laravel CRUD token -->
@@ -73,7 +73,7 @@
     @push('scripts')
         <script>
            
-                setTheme('#008000', '#008000', '#008000','008000'); // Change colors dynamically
+                setTheme('#611e19', '#611e19', '#611e19','#611e19'); // Change colors dynamically
           
         </script>
     @endpush

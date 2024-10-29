@@ -31,7 +31,7 @@
     {{-- active menu method --}}
     @php
       $activeClass = null;
-      $currentRouteName =  Route::currentRouteName();
+      $currentRouteName =  Request::segment(count(Request::segments()));
 
       if ($currentRouteName === $menu->slug) {
           $activeClass = 'active';

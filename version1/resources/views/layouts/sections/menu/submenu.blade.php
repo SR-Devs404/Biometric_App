@@ -6,7 +6,7 @@
     @php
       $activeClass = null;
       $active = 'active open';
-      $currentRouteName = Route::currentRouteName();
+      $currentRouteName = Request::segment(count(Request::segments()));
 
       if ($currentRouteName === $submenu->slug) {
           $activeClass = 'active';
