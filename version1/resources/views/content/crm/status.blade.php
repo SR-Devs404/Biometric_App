@@ -417,7 +417,7 @@ $(document).ready(function () {
         document.getElementById('description').value = $('#hidden-status-description').val();
 
         let role = $('#hidden-status-type').val();
-        
+
         if (field === 'modal-status-name') {
             // Show only the input for technology name
             $('#editModalInput').show();
@@ -484,8 +484,19 @@ $('#detailModal').on('hidden.bs.modal', function() {
             let createdAt = row.getAttribute('data-created');
             let updatedAt = row.getAttribute('data-updated');
 
+              let typeName;
+              if(type == 1){
+                typeName = "Common Status";
+              }
+              else if(type == 2){
+                typeName = "Estimate Status";
+              }
+              else if(type == 3){
+                typeName = "Invoice Status";
+              }
             // Populate modal fields
             document.getElementById('modal-status-name').innerText = statusName;
+            document.getElementById('modal-status-type').innerText = typeName;
             document.getElementById('modal-status-color').style.backgroundColor = statusColor;
             document.getElementById('modal-status-color').style.color = '#fff';
             document.getElementById('modal-status-color').innerText = statusColor; // This will display the color value text
