@@ -230,6 +230,13 @@
                 </div>
 
                 <div class="modal-row">
+                    <i class="mdi mdi-account-tie modal-icon"></i>
+                    <div class="modal-label">Type</div>
+                    <div class="modal-value" id="modal-status-type" style="padding: 5px; border-radius: 4px;"></div>
+                    <i class="mdi mdi-pencil edit-icon" id="edit-status-type" style="cursor:pointer;"></i>
+                </div>
+
+                <div class="modal-row">
                     <i class="mdi mdi-laptop modal-icon"></i>
                     <div class="modal-label">Description</div>
                     <div class="modal-value" id="modal-description"></div>
