@@ -403,6 +403,7 @@ $(document).ready(function () {
     $('#editModalInput').hide();
     $('#status_color').hide();
     $('#description').hide();
+    $('#description').hide();
 
     // Event listener for edit icons
     $('.edit-icon').on('click', function (e) {
@@ -417,13 +418,16 @@ $(document).ready(function () {
         $('#editModalInput').hide();
         $('#status_color').hide();
         $('#description').hide();
+        $('#edit-type').hide();
 
         document.getElementById('id').value = $('#hidden-status-id').val();
         document.getElementById('editModalInput').value = $('#hidden-status-name').val();
         document.getElementById('status_color').value = $('#hidden-status-color').val();
         document.getElementById('description').value = $('#hidden-status-description').val();
 
-        let role = $('#hidden-status-type').val();
+        let type = $('#hidden-status-type').val();
+
+        $('#edit-type').val(type);
 
         if (field === 'modal-status-name') {
             // Show only the input for technology name
@@ -434,6 +438,10 @@ $(document).ready(function () {
 
         } else if (field === 'modal-description') {
            $('#description').show();
+        }
+
+        else if (field === 'modal-status-type'){
+          $('#edit-type').show();
         }
 
         $('#editModalTitle').text(`Edit ${label}`);
