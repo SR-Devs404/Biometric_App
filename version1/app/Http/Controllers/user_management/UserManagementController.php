@@ -526,12 +526,34 @@ public function generateRandomColorGD()
     
         }
     }
+    elseif($type == "status"){
+        $status = Status::find($id);
+        if($status){
+            $status->updated_by = $user->id;
+            $status->save();
+            $status->delete();   
+
+            DB::commit();
+    
+            return response()->json(['success' => true, 'message' => 'Deleted successfully!'], 200);
+
+        }
+        else{
+            return response()->json([
+                'success' => false,
+                'message' => 'Data Not Found',
+            ], 404);
+    
+        }
+    }
+
     else {
         return response()->json([
             'success' => false,
             'message' => 'Undefined Type',
         ], 404);
     }
+    
 
     } catch (\Exception $e) {
         // Rollback the transaction on error

@@ -1260,7 +1260,7 @@ $(document).ready(function () {
 <script>
     window.routes = {
         dataDelete: "{{ route('data-delete') }}",
-        clientList: "{{ route('client-list') }}"
+        clientList: "{{ route('status-list') }}"
     };
     csrfToken = "{{ csrf_token() }}";  // Corrected the variable name
 </script>
