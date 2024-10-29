@@ -692,6 +692,13 @@ $(document).ready(function () {
 });
 
 </script>
+<script>
+    window.routes = {
+        dataDelete: "{{ route('data-delete') }}",
+        clientList: "{{ route('staus-list') }}"
+    };
+    csrfToken = "{{ csrf_token() }}";  // Corrected the variable name
+</script>
 
 @endsection
 

@@ -529,8 +529,7 @@ public function generateRandomColorGD()
     elseif($type == "status"){
         $status = Status::find($id);
         if($status){
-            $status->updated_by = $user->id;
-            $status->save();
+            
             $status->delete();   
 
             DB::commit();
