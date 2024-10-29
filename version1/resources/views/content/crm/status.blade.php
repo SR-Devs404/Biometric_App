@@ -416,6 +416,8 @@ $(document).ready(function () {
         document.getElementById('status_color').value = $('#hidden-status-color').val();
         document.getElementById('description').value = $('#hidden-status-description').val();
 
+        let role = $('#hidden-status-type').val();
+        
         if (field === 'modal-status-name') {
             // Show only the input for technology name
             $('#editModalInput').show();

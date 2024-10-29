@@ -509,6 +509,7 @@ public function techUpdate(Request $request)
         $request->validate([
             'name' => 'required|string|unique:statuses,name',
             'status_color' => 'required|string',
+            'type' => 'required|integer'
         ]);
     
         try {
@@ -518,7 +519,8 @@ public function techUpdate(Request $request)
             $status = Status::create([
                 'name' => $request->name,
                 'color' => $request->status_color,
-                'description'=> $request->description
+                'description'=> $request->description,
+                'type' => $request->type
             ]);
     
             
@@ -551,6 +553,7 @@ public function techUpdate(Request $request)
                 $status->name = $request->name ?: $status->name;
                 $status->color = !empty($request->status_color) ? $request->status_color : $status->color;
                 $status->description = $request->description ?: $status->description;
+                $status->type = $request->type;
                 $status->save();
     
                 DB::commit();
@@ -564,6 +567,7 @@ public function techUpdate(Request $request)
                         'description' => $status->description,
                         'created_at' => $status->created_at,
                         'updated_at' => $status->updated_at,
+                        'type' => $status->type,
                     ]
                 ];
             
