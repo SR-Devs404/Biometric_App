@@ -70,13 +70,16 @@
   <!-- Scripts -->
 
     
-    @push('scripts')
-        <script>
-           
-                setTheme('#611e19', '#611e19', '#611e19','#611e19'); // Change colors dynamically
-          
-        </script>
-    @endpush
+  @push('scripts')
+    <script>
+            setTheme(
+                '{{ $themeColors->primaryColor }}', 
+                '{{ $themeColors->hoverColor }}', 
+                '{{ $themeColors->focusColor }}', 
+                '{{ $themeColors->textColor }}'
+            );
+    </script>
+@endpush
 
     @stack('scripts')
 </body>
