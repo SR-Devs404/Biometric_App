@@ -331,7 +331,15 @@
                 <span id="input-group-text" class="input-group-text"><i class="mdi mdi-brush-outline"></i></span>
                 <input type="color" class="form-control form-control-color" id="status_color" name="status_color" aria-label="Status Color">
           </div>
-
+          <div class="mb-4">
+              <label for="role" class="form-label">Select Type</label>
+              <select id="role" name="role" class="form-select text-capitalize w-100">
+                <option value="" disabled selected>Select Type</option>
+                  <option value="1">Common Status</option>
+                  <option value="2">Estimate Status</option>
+                  <option value="3">Invoice Status</option>
+              </select>
+            </div>
           <div class="input-group input-group-merge mb-4">
             <span id="input-group-text" class="input-group-text"><i class="mdi mdi-cloud-outline"></i></span>
             <input type="text" class="form-control" id="description" name="description" placeholder="Description" aria-label="Description" required />
