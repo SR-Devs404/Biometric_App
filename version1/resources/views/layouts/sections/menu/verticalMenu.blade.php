@@ -2,10 +2,13 @@
 
   <!-- ! Hide app brand if navbar-full -->
   <div class="app-brand demo">
-    <a href="{{url('/')}}" class="app-brand-link">
+    <a href="{{url('/dashboard')}}" class="app-brand-link">
       <span class="app-brand-logo demo me-1">
       </span>
-      <span class="app-brand-text demo menu-text fw-semibold ms-2">{{config('variables.templateName')}}</span>
+      <span class="app-brand-text demo menu-text fw-semibold ms-0" style="margin-top: 10px;">
+      <img src="{{ asset(config('custom.appIcon')) }}" alt="App Icon" style="width: 50px; height: 50px;">
+    {{ config('custom.appName') }}
+</span>
     </a>
 
     <a href="javascript:void(0);" class="layout-menu-toggle menu-link text-large ms-auto">
