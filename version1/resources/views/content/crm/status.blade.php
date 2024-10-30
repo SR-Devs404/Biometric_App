@@ -1,5 +1,5 @@
 @extends('layouts/contentNavbarLayout')
-
+@section('title', 'Status')
 @section('content')
 <style>
   .form-control-color {

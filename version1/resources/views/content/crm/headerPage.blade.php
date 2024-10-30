@@ -1,5 +1,5 @@
 @extends('layouts/contentNavbarLayout')
-
+@section('title', 'Header')
 @section('content')
  <nav aria-label="breadcrumb">
       <ol class="breadcrumb">

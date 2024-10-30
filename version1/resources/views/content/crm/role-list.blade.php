@@ -1,5 +1,5 @@
 @extends('layouts/contentNavbarLayout')
-
+@section('title', 'Role')
 @section('content')
 
 

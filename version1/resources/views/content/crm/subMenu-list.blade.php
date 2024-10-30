@@ -1,5 +1,5 @@
 @extends('layouts/contentNavbarLayout')
-
+@section('title', 'SubMenu')
 @section('content')
 
 <div class="row g-4 mb-6">
