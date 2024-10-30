@@ -1,5 +1,5 @@
 @extends('layouts/contentNavbarLayout')
-
+@section('title', 'Employee')
 @section('content')
 <style>
   .hover-link {
