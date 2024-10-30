@@ -50,7 +50,15 @@
               </div>
             </div>
           </div>
-          
+          <div class="row mb-4">
+            <label class="col-sm-2 form-label" for="website">Website</label>
+            <div class="col-sm-6">
+              <div class="input-group input-group-merge">
+                <span id="basic-icon-default-website" class="input-group-text"><i class="mdi mdi-earth"></i></span>
+                <input type="text" id="website" name="website" class="form-control website-mask" value="{{ $settings->website ?? '' }}" placeholder="https://example.com" aria-label="https://example.com" aria-describedby="basic-icon-default-website" />
+              </div>
+            </div>
+          </div>
           <div class="row justify-content-end">
             <div class="col-sm-10">
               <button type="submit" class="btn btn-primary" form="basic-info">Send</button>

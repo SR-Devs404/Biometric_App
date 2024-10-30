@@ -25,7 +25,8 @@ class Settings extends Model
         'updated_by', 
         'mobile',
         'email',
-        'company'
+        'company',
+        'website'
     ];
     
     public function userInfo()

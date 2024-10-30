@@ -30,7 +30,7 @@ class AppServiceProvider extends ServiceProvider
     $settings = Settings::first();
     if ($settings) {
         Config::set('custom.appName', $settings->company);
-        Config::set('custom.appWebsite', $settings->creator_url);
+        Config::set('custom.appWebsite', $settings->website);
         Config::set('custom.appEmail', $settings->email);
         Config::set('custom.appMobile', $settings->mobile);
         Config::set('custom.appIcon', 'profile_images/' . $settings->icon_path);
