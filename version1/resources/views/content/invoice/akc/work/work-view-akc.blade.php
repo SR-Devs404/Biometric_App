@@ -3,7 +3,7 @@ $isNavbar = false;
 @endphp
 
 @extends('layouts/contentNavbarLayout')
-
+@section('title', 'Invoice')
 @section('content')
 <style>
     /* Global Styles */

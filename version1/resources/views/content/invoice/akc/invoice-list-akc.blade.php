@@ -4,7 +4,7 @@ $isNavbar = false;
 
 @extends('layouts/contentNavbarLayout')
 
-@section('title', 'Without navbar - Layouts')
+@section('title', 'Invoice')
 
 @section('content')
 
