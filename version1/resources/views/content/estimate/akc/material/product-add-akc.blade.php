@@ -1,7 +1,7 @@
 @extends('layouts/blankLayout')
 
 
-@section('title', 'Blank layout - Layouts')
+@section('title', 'Estimate')
 
 
 @section('content')

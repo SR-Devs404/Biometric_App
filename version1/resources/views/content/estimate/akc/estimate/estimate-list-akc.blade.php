@@ -4,7 +4,7 @@ $isNavbar = false;
 
 @extends('layouts/contentNavbarLayout')
 
-@section('title', 'Without navbar - Layouts')
+@section('title', 'Estimate')
 
 @section('content')
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
