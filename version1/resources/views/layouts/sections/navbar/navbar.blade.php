@@ -79,17 +79,19 @@ $navbarDetached = ($navbarDetached ?? '');
                     <div class="dropdown-divider my-1"></div>
                 </li>
                 <li>
-                    <a class="dropdown-item" href="javascript:void(0);">
+                    <a class="dropdown-item" href={{ route('account-settings', ['id' => auth()->user()->id]) }}>
                         <i class="mdi mdi-account-outline me-1 mdi-20px"></i>
                         <span class="align-middle">My Profile</span>
                     </a>
                 </li>
+                @if (auth()->user()->role_id == 1)
                 <li>
-                    <a class="dropdown-item" href={{ route('account-settings', ['id' => auth()->user()->id]) }}>
+                    <a class="dropdown-item" href={{ route('app-settings') }}>
                         <i class='mdi mdi-cog-outline me-1 mdi-20px'></i>
                         <span class="align-middle">Settings</span>
                     </a>
                 </li>
+                @endif
                 <li>
                     <a class="dropdown-item" href="javascript:void(0);">
                         <span class="d-flex align-items-center align-middle">
