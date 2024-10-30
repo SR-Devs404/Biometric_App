@@ -35,6 +35,8 @@ class AppServiceProvider extends ServiceProvider
         Config::set('custom.appMobile', $settings->mobile);
         Config::set('custom.appIcon', 'profile_images/' . $settings->icon_path);
         Config::set('custom.appSuffix', $settings->company);
+        Config::set('custom.wapp', 'https://wa.me/91' .$settings->mobile);
+        Config::set('custom.emailLink','https://mail.google.com/mail/?view=cm&fs=1&to='.$settings->email);
     }
 }
 }
