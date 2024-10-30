@@ -5,6 +5,8 @@ namespace App\Providers;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Facades\View;
 use App\Models\ThemeColorPage;
+use App\Models\Settings;
+use Illuminate\Support\Facades\Config;
 class AppServiceProvider extends ServiceProvider
 {
   /**
@@ -24,5 +26,14 @@ class AppServiceProvider extends ServiceProvider
         $themeColors = ThemeColorPage::first();
         $view->with('themeColors', $themeColors);
     });
+
+    $settings = Settings::first();
+    if ($settings) {
+        Config::set('custom.appName', $settings->company);
+        Config::set('custom.appWebsite', $settings->creator_url);
+        Config::set('custom.appEmail', $settings->email);
+        Config::set('custom.appMobile', $settings->mobile);
+        Config::set('custom.appIcon', $settings->icon_path);
+    }
 }
 }
