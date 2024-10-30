@@ -47,7 +47,7 @@ class InvoiceController extends Controller
         $search = $request->input('search');          // Search query
 
 
-        $query = InvoiceAkc::with('statusInfo','clientInfo:id,user_id,name,email','createdByInfo:id,name','updatedByInfo:id,name')->orderBy('id', 'desc');
+        $query = InvoiceAkc::with(['statusInfo','clientInfo:id,user_id,name,email','createdByInfo:id,name','updatedByInfo:id,name'])->orderBy('id', 'desc');
 
         if ($clientId != 0) {
             $query->where('user_id', $clientId);
