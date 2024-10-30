@@ -47,9 +47,7 @@ class EstimationController extends Controller
     $search = $request->input('search');          // Search query
 
     // Build the query for estimates
-    $query = EstimateAkc::with('statusInfo', 'clientInfo:id,user_id,name,email', 'createdByInfo:id,name', 'updatedByInfo:id,name')
-                ->orderBy('id', 'desc');
-    
+    $query = EstimateAkc::with(['statusInfo', 'clientInfo:id,user_id,name,email', 'createdByInfo:id,name', 'updatedByInfo:id,name'])->orderBy('id', 'desc');
     // Apply filters conditionally
     if ($clientId != 0) {
         $query->where('user_id', $clientId);
