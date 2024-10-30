@@ -34,6 +34,7 @@ class AppServiceProvider extends ServiceProvider
         Config::set('custom.appEmail', $settings->email);
         Config::set('custom.appMobile', $settings->mobile);
         Config::set('custom.appIcon', $settings->icon_path);
+        Config::set('custom.appSuffix', $settings->company);
     }
 }
 }
