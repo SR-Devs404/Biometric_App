@@ -8,9 +8,9 @@
         </script>,<span class="text-danger"> <i class="tf-icons mdi mdi-heart"></i> </span><a href="{{ (!empty(config('custom.appWebsite')) ? config('custom.appWebsite') : '') }}" target="_blank" class="footer-link fw-medium">{{ (!empty(config('custom.appName')) ? config('custom.appName') : '') }}</a>
       </div>
       <div  class="d-none d-lg-inline-block">
-        <a href="{{ config('custom.emailLink') ? config('custom.emailLink') : '#' }}" class="footer-link me-3" target="_blank">Email: {{ config('custom.appEmail') ? config('custom.appEmail') : '' }}</a>
-        <a href="{{ config('custom.wapp') ? config('custom.wapp') : '#' }}" target="_blank" class="footer-link me-3">Contact: +91 {{ config('custom.appMobile') ? config('custom.appMobile') : '' }}</a>
-        <a href="{{ config('custom.support') ? config('custom.support') : '#' }}" target="_blank" class="footer-link d-none d-sm-inline-block">Support</a>
+        <a href="{{ config('custom.emailLink') ? config('custom.emailLink') : '#' }}" class="footer-link me-3" target="_blank"><i class="tf-icons mdi mdi-email"></i> {{ config('custom.appEmail') ? config('custom.appEmail') : '' }}</a>
+        <a href="{{ config('custom.wapp') ? config('custom.wapp') : '#' }}" target="_blank" class="footer-link me-3"><i class="tf-icons mdi mdi-phone"></i> +91 {{ config('custom.appMobile') ? config('custom.appMobile') : '' }}</a>
+        <a href="{{ config('custom.support') ? config('custom.support') : '#' }}" target="_blank" class="footer-link d-none d-sm-inline-block"><i class="tf-icons mdi mdi-headset"></i> Support</a>
       </div>
     </div>
   </div>
