@@ -50,6 +50,7 @@ use App\Http\Controllers\crm\SettingController;
 use App\Http\Controllers\user_management\UserManagementController;
 use App\Http\Controllers\billing\EstimationController;
 use App\Http\Controllers\billing\InvoiceController;
+use App\Http\Controllers\srinfo\SRINFOController;
 use App\Exports\EstimatesExportAkc;
 use App\Exports\InvoiceExportAkc;
 use Maatwebsite\Excel\Facades\Excel;
@@ -147,6 +148,9 @@ Route::get('/export-invoice-akc', function () {
 })->name('export-invoice-akc');
 //deletion
 Route::post('/delete', [UserManagementController::class, 'dataDeletion'])->name('data-delete');
+
+//srinfo
+Route::get('/job-list', [SRINFOController::class, 'jobList'])->name('job-list-sr');
 
 //Leger
 Route::get('/expense-list', [LegerController::class, 'expenseList'])->name('expense-list');

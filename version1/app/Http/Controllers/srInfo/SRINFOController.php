@@ -1,7 +1,7 @@
 <?php
 
-namespace App\Http\Controllers;
-
+namespace App\Http\Controllers\srinfo;
+use App\Http\Controllers\Controller;
 use App\Models\JobListSr;
 use App\Models\Status;
 use Illuminate\Http\Request;
@@ -11,7 +11,7 @@ class SRINFOController extends Controller
     
     public function jobList(Request $request){
 
-        $jobList = JobListSr::all();
+        $jobList = JobListSr::paginate(10);
 
         $statusList = Status::all();
 

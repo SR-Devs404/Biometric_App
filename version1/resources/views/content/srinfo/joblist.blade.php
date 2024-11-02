@@ -145,7 +145,7 @@
         <input type="search" class="form-control" placeholder="Search User">
       </div>
       <a href="{{ route('client-add') }}" class="btn btn-primary">
-    Add Client
+    Add Job
       </a>
     </div>
   </div>
