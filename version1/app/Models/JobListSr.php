@@ -8,4 +8,19 @@ use Illuminate\Database\Eloquent\Model;
 class JobListSr extends Model
 {
     use HasFactory;
+
+    protected $fillable = [
+        'user_id',
+        'job_id',
+        'service_type',
+        'brand',
+        'model',
+        'serial_no',
+        'service_amount',
+        'status',
+        'complaints',
+        'remarks',
+        'created_by',
+        'update_by'
+    ];
 }
