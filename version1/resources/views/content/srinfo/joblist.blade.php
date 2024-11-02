@@ -484,7 +484,7 @@
   <div class="modal-dialog">
     <div class="modal-content">
       <div class="modal-header">
-        <h5 class="modal-title" id="tenantRegistrationModalLabel">User Creations</h5>
+        <h5 class="modal-title" id="tenantRegistrationModalLabel">New Job</h5>
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
       <div class="modal-body">
@@ -495,15 +495,25 @@
           <div id="client-details-section">
             <h6>Client Details</h6>
             <div class="input-group input-group-merge mb-4">
-              <span class="input-group-text"><i class="mdi mdi-account-group"></i></span>
-              <input type="text" class="form-control" id="name" name="name" placeholder="Client Name" aria-label="Client Name" required />
+              <span class="input-group-text"><i class="mdi mdi-account-phone"></i></span>
+              <input type="text" class="form-control" id="mobile" name="mobile" placeholder="Mobiele No" aria-label="Mobiele No" required />
             </div>
 
             <div class="input-group input-group-merge mb-4">
-              <span class="input-group-text"><i class="mdi mdi-account-group"></i></span>
-              <input type="text" class="form-control" id="client_id" name="client_id" placeholder="Client ID" aria-label="Client ID" required />
+              <span class="input-group-text"><i class="mdi mdi-account-user"></i></span>
+              <input type="text" class="form-control" id="client" name="client" placeholder="Client Name" aria-label="Client Name" required />
             </div>
 
+            <div class="mb-4">
+            <label for="role" class="form-label">Select Service Type</label>
+            <select id="role" name="role" class="form-select text-capitalize w-100">
+                <option value="" disabled selected>Select Service Type</option>
+                    <option value="Laptop">Laptop</option>
+                    <option value="Desktop">Desktop</option>
+                    <option value="Printer">Printer</option>
+                    <option value="Recovery">Recovery</option>
+            </select>
+        </div>
             <div class="input-group input-group-merge mb-4">
               <span class="input-group-text"><i class="mdi mdi-email"></i></span>
               <input type="email" class="form-control" id="email" name="email" placeholder="example@gmail.com" aria-label="example@gmail.com" required />
@@ -563,7 +573,7 @@
   <div class="modal-dialog">
     <div class="modal-content">
       <div class="modal-header">
-        <h5 class="modal-title" id="tenantRegistrationModalLabel">User Creations</h5>
+        <h5 class="modal-title" id="tenantRegistrationModalLabel">New Job</h5>
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
       <div class="modal-body">
