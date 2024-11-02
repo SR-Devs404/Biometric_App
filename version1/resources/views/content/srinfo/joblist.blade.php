@@ -144,9 +144,9 @@
       <div class="me-3">
         <input type="search" class="form-control" placeholder="Search User">
       </div>
-      <a href="{{ route('client-add') }}" class="btn btn-primary">
-    Add Job
-      </a>
+      <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#tenantRegistrationModal">
+        Add Job
+      </button>
     </div>
   </div>
 
