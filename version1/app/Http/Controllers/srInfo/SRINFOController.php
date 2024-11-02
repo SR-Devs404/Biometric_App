@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\JobListSr;
+use App\Models\Status;
 use Illuminate\Http\Request;
 
 class SRINFOController extends Controller
@@ -12,7 +13,9 @@ class SRINFOController extends Controller
 
         $jobList = JobListSr::all();
 
-        return view('content.srinfo.joblist', compact('jobList'));
+        $statusList = Status::all();
+
+        return view('content.srinfo.joblist', compact('jobList','statusList'));
 
     }
 }

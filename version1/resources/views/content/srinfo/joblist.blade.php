@@ -164,8 +164,8 @@
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Brand</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Model No</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Status</th>
-                <th style="min-width: 150px; max-width: 100%; text-align: center;">Remarks</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Service Amount</th>
+                <th style="min-width: 150px; max-width: 100%; text-align: center;">Remarks</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Created By</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Updated By</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Created At</th>
@@ -173,11 +173,11 @@
             </tr>
         </thead>
         <tbody>
-            @foreach($clientList as $index => $client)
+            @foreach($jobList as $index => $job)
             <!-- Main row -->
           
             <tr class="clickable-row" 
-            data-id="{{ $client->id }}" 
+            data-id="{{ $job->id }}" 
           >
             
             <td>
@@ -185,49 +185,39 @@
                   <!-- Icon to view details -->
                   <i class="hover-link mdi mdi-eye view-details " style="cursor:pointer;" title="View"></i>
 
-                  <!-- Conditional icons based on bank info -->
-                  @if(!$client->bankInfo->isEmpty())
-                      <!-- Bank icon and Account icon if bankInfo exists -->
-                      <i class="hover-link mdi mdi-bank bank-icon" style="cursor:pointer;" title="Bank Details"></i>
-                  @else
-                      <!-- Add bank icon if bankInfo is empty -->
-                      <i class="hover-link mdi mdi-plus-circle add-bank-icon" style="cursor:pointer;" title="Add Bank"></i>
-                  @endif
-
-
-                  <a href="{{ route('account-settings', ['id' => $client->id]) }}" title="Edit" class="hover-link">
+                  <a href="{{ route('account-settings', ['id' => $job->id]) }}" title="Edit" class="hover-link">
                     <i class="mdi mdi-pencil" style="cursor:pointer;"></i>
                   </a>
                   <!-- Delete icon -->
-                  <i class="hover-link mdi mdi-delete delete-icon" style="cursor:pointer;" title="Delete" data-id="{{ $client->id }}" data-type="user"></i>
+                  <i class="hover-link mdi mdi-delete delete-icon" style="cursor:pointer;" title="Delete" data-id="{{ $job->id }}" data-type="job"></i>
               </div>
 
                 </td> 
                 <td style="text-align: center;">
-                    {{ ($clientList->currentPage() - 1) * $clientList->perPage() + $index + 1 }} <!-- Pagination S.NO -->
+                    {{ ($jobList->currentPage() - 1) * $jobList->perPage() + $index + 1 }} <!-- Pagination S.NO -->
                 </td>
                 <td style="min-width: 150px; max-width: 100%;">
                     <a href="#" 
-                      onclick="handleClick(event, '{{ route('account-settings', ['id' => $client->id]) }}')" 
+                      onclick="handleClick(event, '{{ route('account-settings', ['id' => $job->id]) }}')" 
                       title="Edit" 
                       class="hover-link">
-                        {{ $client->name }}
+                        {{ $job->job_id }}
                     </a>
                 </td>               
-                 <td style="min-width: 150px; max-width: 100%;">{{ $client->user_id }}</td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $client->email }}</td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $client->mobile_no }}</td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $client->roleInfo->role }}</td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $client->menuNames }}</td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $client->subMenuNames }}</td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $client->optionNames }}</td>
+                 <td style="min-width: 150px; max-width: 100%;">{{ $job->job_id }}</td>
+                <td style="min-width: 150px; max-width: 100%;">{{ $job->user_id }}</td>
+                <td style="min-width: 150px; max-width: 100%;">{{ $job->complaint }}</td>
+                <td style="min-width: 150px; max-width: 100%;">{{ $job->service_type }}</td>
+                <td style="min-width: 150px; max-width: 100%;">{{ $job->brand }}</td>
+                <td style="min-width: 150px; max-width: 100%;">{{ $job->model_no }}</td>
                 <td style=" min-width: 150px; max-width: 100%;">
-                    <span class="badge" style="background-color: {{ $client->statusInfo->color }};">{{ $client->statusInfo->name }}</span>
+                    <span class="badge" style="background-color: {{ $job->statusInfo->color }};">{{ $job->statusInfo->name }}</span>
                 </td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $client->createdByInfo->name }}</td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $client->updatedByInfo->name ?? '' }}</td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $client->created_at }}</td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $client->updated_at }}</td>
+                <td style="min-width: 150px; max-width: 100%;">{{ $job->remarks }}</td>
+                <td style="min-width: 150px; max-width: 100%;">{{ $job->created_by }}</td>
+                <td style="min-width: 150px; max-width: 100%;">{{ $job->updated_by }}</td>
+                <td style="min-width: 150px; max-width: 100%;">{{ $job->created_at }}</td>
+                <td style="min-width: 150px; max-width: 100%;">{{ $job->updated_at }}</td>
             </tr>
             @endforeach
         </tbody>
@@ -328,12 +318,7 @@
                                 <input type="text" id="edit-emp_id" name="emp_id" class="form-control" />
                                 <input type="text" id="edit-email" name="email" class="form-control" />
                                 <input type="text" id="edit-mobile" name="mobile" class="form-control" />
-                                <select id="edit-role" name="edit-role" class="form-select text-capitalize w-100">
-                                    <option value="" disabled selected>Select Role</option>
-                                    @foreach($roles as $role)
-                                        <option value="{{ $role->id }}">{{ $role->role }}</option>
-                                    @endforeach
-                                </select>
+                                
                             </form>  
                             </div>
                             <div class="modal-footer">
@@ -465,27 +450,27 @@
 <!-- Pagination -->
 <div class="card-footer d-flex justify-content-between align-items-center p-3 bg-light border-top">
     <div>
-        Showing <strong>{{ $clientList->firstItem() }}</strong> to <strong>{{ $clientList->lastItem() }}</strong> of <strong>{{ $clientList->total() }}</strong> entries
+        Showing <strong>{{ $jobList->firstItem() }}</strong> to <strong>{{ $jobList->lastItem() }}</strong> of <strong>{{ $jobList->total() }}</strong> entries
     </div>
     <nav aria-label="Page navigation">
         <ul class="pagination mb-0">
             <!-- Previous Page Link -->
-            <li class="page-item {{ $clientList->onFirstPage() ? 'disabled' : '' }}">
-                <a class="page-link" href="{{ $clientList->previousPageUrl() }}" aria-label="Previous">
+            <li class="page-item {{ $jobList->onFirstPage() ? 'disabled' : '' }}">
+                <a class="page-link" href="{{ $jobList->previousPageUrl() }}" aria-label="Previous">
                     <span aria-hidden="true">&laquo;</span>
                 </a>
             </li>
 
             <!-- Pagination Links -->
-            @foreach ($clientList->getUrlRange(1, $clientList->lastPage()) as $page => $url)
-                <li class="page-item {{ $page == $clientList->currentPage() ? 'active' : '' }}">
+            @foreach ($jobList->getUrlRange(1, $jobList->lastPage()) as $page => $url)
+                <li class="page-item {{ $page == $jobList->currentPage() ? 'active' : '' }}">
                     <a class="page-link" href="{{ $url }}">{{ $page }}</a>
                 </li>
             @endforeach
 
             <!-- Next Page Link -->
-            <li class="page-item {{ $clientList->hasMorePages() ? '' : 'disabled' }}">
-                <a class="page-link" href="{{ $clientList->nextPageUrl() }}" aria-label="Next">
+            <li class="page-item {{ $jobList->hasMorePages() ? '' : 'disabled' }}">
+                <a class="page-link" href="{{ $jobList->nextPageUrl() }}" aria-label="Next">
                     <span aria-hidden="true">&raquo;</span>
                 </a>
             </li>
@@ -527,16 +512,6 @@
             <div class="input-group input-group-merge mb-4">
               <span class="input-group-text"><i class="mdi mdi-phone"></i></span>
               <input type="text" class="form-control" id="mobile_no" name="mobile_no" placeholder="Mobile Number" aria-label="Mobile Number" required />
-            </div>
-
-            <div class="mb-4">
-              <label for="role" class="form-label">Select Roles</label>
-              <select id="role" name="role" class="form-select text-capitalize w-100">
-                <option value="" disabled selected>Select Role</option>
-                @foreach($roles as $role)
-                  <option value="{{ $role->id }}">{{ $role->role }}</option>
-                @endforeach
-              </select>
             </div>
             
             <!-- Button to toggle Bank Details -->
