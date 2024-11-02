@@ -495,12 +495,12 @@
           <div id="client-details-section">
             <h6>Client Details</h6>
             <div class="input-group input-group-merge mb-4">
-              <span class="input-group-text"><i class="mdi mdi-account-phone"></i></span>
+              <span class="input-group-text"><i class="mdi mdi-phone"></i></span>
               <input type="text" class="form-control" id="mobile" name="mobile" placeholder="Mobiele No" aria-label="Mobiele No" required />
             </div>
 
             <div class="input-group input-group-merge mb-4">
-              <span class="input-group-text"><i class="mdi mdi-account-user"></i></span>
+              <span class="input-group-text"><i class="mdi mdi-account"></i></span>
               <input type="text" class="form-control" id="client" name="client" placeholder="Client Name" aria-label="Client Name" required />
             </div>
 
