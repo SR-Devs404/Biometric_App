@@ -23,4 +23,20 @@ class JobListSr extends Model
         'created_by',
         'update_by'
     ];
+
+    public function serviceTypeInfo()
+    {
+        return $this->belongsTo(SelectSr::class, 'service_type');
+    }
+
+    public function brandInfo()
+    {
+        return $this->belongsTo(SelectSr::class, 'brand');
+    }
+
+    public function modelInfo()
+    {
+        return $this->belongsTo(SelectSr::class, 'model');
+
+    }
 }
