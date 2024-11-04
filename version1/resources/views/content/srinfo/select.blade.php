@@ -150,7 +150,7 @@
       </button>
       </div>
       <div class="me-3">
-      <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#tenantRegistrationModal">
+      <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#brandModal">
         Add Brand
       </button>
       </div>
@@ -520,7 +520,7 @@
           <!-- Client Details Section -->
           <div id="client-details-section">
             <div class="input-group input-group-merge mb-4">
-              <span class="input-group-text"><i class="mdi mdi-bank"></i></span>
+              <span class="input-group-text"><i class="mdi mdi-monitor-multiple"></i></span>
               <input type="text" class="form-control" id="brand" name="name" placeholder="Brand Name" aria-label="Brand Name" />
             </div> 
             <div class="mb-4">
