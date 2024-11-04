@@ -53,13 +53,32 @@ class SRINFOController extends Controller
 
     public function selectList(Request $request){
 
-        $slectList = SelectSr::with(['typeInfo','parent'])->paginate(10);
+        $search = $request->search;
+        $type = $request->input('type', 0);
+
+        $query = SelectSr::with(['typeInfo','parent'])->orderBy('id', 'desc');
+
+        if($type != 0){
+            $query->where('type',$type);
+        }
+
+        if(!empty($search)){
+            $query->where(function ($query) use ($search) {
+                $query->where('name', 'LIKE', "%{$search}%");  // Search in estimation number                      
+            });
+        }
+
+        $slectList = $query->paginate(10);
 
         $serviceTypes = SelectSr::where('type',3)->get();
 
         $brands = SelectSr::where('type',4)->get();
 
-        return view('content.srinfo.select', compact('slectList','serviceTypes','brands'));
+        $models = SelectSr::where('type',5)->get();
+
+        $types = CommonData::whereIn('id',[3,4,5])->get();
+
+        return view('content.srinfo.select', compact('slectList','serviceTypes','brands','models','types'));
     }
 
     public function selectCreation(Request $request){

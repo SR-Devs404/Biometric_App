@@ -97,47 +97,35 @@
 
 <div class="card">
 <div class="card-header border-bottom">
-  <h6 class="card-title mb-0">Filters</h6>
+<div class="d-flex justify-content-between align-items-center">
+            <!-- Filters Heading -->
+            <h6 class="card-title mb-0">Filters</h6>
+
+            <!-- Reset Filters Button -->
+            <button type="button" class="btn btn-danger ms-2" onclick="resetFilters()">Reset Filters</button>
+        </div>
+        <form method="GET" action="{{ route('select-list-sr') }}" id="filterForm">
   <div class="d-flex justify-content-between align-items-center row pt-4 pb-2 gap-4 gap-md-0 gx-5">
-    <div class="col-md-4 user_role">
-      <select id="UserRole" class="form-select text-capitalize">
-        <option value=""> Select Role </option>
-        <option value="Admin">Admin</option>
-        <option value="Author">Author</option>
-        <option value="Editor">Editor</option>
-        <option value="Maintainer">Maintainer</option>
-        <option value="Subscriber">Subscriber</option>
-      </select>
-    </div>
-    <div class="col-md-4 user_plan">
-      <select id="UserPlan" class="form-select text-capitalize">
-        <option value=""> Select Plan </option>
-        <option value="Basic">Basic</option>
-        <option value="Company">Company</option>
-        <option value="Enterprise">Enterprise</option>
-        <option value="Team">Team</option>
-      </select>
-    </div>
-    <div class="col-md-4 user_status">
-      <select id="FilterTransaction" class="form-select text-capitalize">
-        <option value=""> Select Status </option>
-        <option value="Pending" class="text-capitalize">Pending</option>
-        <option value="Active" class="text-capitalize">Active</option>
-        <option value="Inactive" class="text-capitalize">Inactive</option>
-      </select>
-    </div>
-  </div>
 </div>
 
 <!-- Add margin to create space between the filters and the export/search/add section -->
 <div class="card">
   <div class="card-header d-flex justify-content-between align-items-center">
 
-     <div></div>
+     <div>
+     <select id="FilterTransaction" name="type" class="form-select text-capitalize" onchange="this.form.submit()">
+                        <option value="0">Select type</option>
+                        @foreach($types as $type)
+                            <option value="{{ $type->id }}" {{ request('type') == $type->id ? 'selected' : '' }}>
+                                {{ $type->name }}
+                            </option>
+                        @endforeach
+                    </select>
+     </div>
 
     <div class="d-flex align-items-center">
       <div class="me-3">
-        <input type="search" class="form-control" placeholder="Search User">
+      <input type="search" name="search" value="{{ request('search') }}" class="form-control" placeholder="Search" id="searchInput">
       </div>
       <div class="me-3">
       <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#tenantRegistrationModal">
@@ -156,7 +144,7 @@
       </div>
     </div>
   </div>
-
+</form>
   <!-- Scrollable table -->
   <div class="card-datatable table-responsive" style="max-height: 500px; overflow-y: hidden; overflow-x: auto;">
     <table class="table table-hover">
@@ -476,6 +464,29 @@
 @endsection
 @section('page-script')
 <script src="https://code.jquery.com/ui/1.13.0/jquery-ui.min.js"></script>
+<script>
+    function resetFilters() {
+
+        document.getElementById('FilterTransaction').value = "0";
+        document.getElementById('searchInput').value = "";
+
+        document.getElementById('filterForm').submit();
+    }
+</script>
+<script>
+    let debounceTimer;
+
+    // Debounce function to delay search submission
+    function debounceSearch() {
+        clearTimeout(debounceTimer);
+        debounceTimer = setTimeout(function() {
+            document.getElementById('filterForm').submit(); 
+        }, 600); 
+    }
+
+    // Attach the debounce function to the search input
+    document.getElementById('searchInput').addEventListener('input', debounceSearch);
+</script>
 
 <script>
 $(document).ready(function () {
