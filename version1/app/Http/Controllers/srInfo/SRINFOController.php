@@ -20,6 +20,7 @@ use App\Models\InvoiceAkc;
 use App\Models\InvoiceServiceAkc;
 use App\Models\Productcategory;
 use App\Models\Template;
+use App\Models\SelectSr;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
@@ -48,5 +49,12 @@ class SRINFOController extends Controller
 
         return view('content.srinfo.joblist', compact('jobList','statusList','clientList'));
 
+    }
+
+    public function slectList(Request $request){
+
+        $slectList = SelectSr::paginate(10);
+
+        return view('content.srinfo.select', compact('slectList'));
     }
 }
