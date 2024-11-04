@@ -86,7 +86,18 @@ class SRINFOController extends Controller
     
         DB::commit();
         
-                return response()->json(['success' => true, 'message' => 'Estimation created successfully!'], 200);
+                $type = $request->type;
+
+                if($type == 3){
+                    $msg = "Service";
+                }
+                elseif($type == 4){
+                    $msg = "Brand";
+                }
+                else{
+                    $msg = "Model No";
+                }
+                return response()->json(['success' => true, 'message' => $msg.' created successfully!'], 200);
         
             } catch (\Exception $e) {
                 // Rollback the transaction on error uiuoirewruwoerwe
