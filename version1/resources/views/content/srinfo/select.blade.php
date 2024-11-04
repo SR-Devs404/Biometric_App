@@ -144,9 +144,21 @@
       <div class="me-3">
         <input type="search" class="form-control" placeholder="Search User">
       </div>
+      <div class="me-3">
       <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#tenantRegistrationModal">
-        Add Job
+        Add Service
       </button>
+      </div>
+      <div class="me-3">
+      <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#tenantRegistrationModal">
+        Add Brand
+      </button>
+      </div>
+      <div class="me-3">
+      <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#tenantRegistrationModal">
+        Add Model
+      </button>
+      </div>
     </div>
   </div>
 
@@ -508,39 +520,6 @@
               <input type="text" class="form-control" id="mobile_no" name="mobile_no" placeholder="Mobile Number" aria-label="Mobile Number" required />
             </div>
             
-            <!-- Button to toggle Bank Details -->
-            <button type="button" id="toggle-bank-details" class="btn btn-info w-100">Add Bank Details</button>
-          </div>
-
-          <!-- Bank Details Section (Initially hidden) -->
-          <div id="bank-details-section" style="display:none;">
-            <h6>Bank Details</h6>
-            <div class="input-group input-group-merge mb-4">
-              <span class="input-group-text"><i class="mdi mdi-bank"></i></span>
-              <input type="text" class="form-control" id="bank_name" name="bank_name" placeholder="Bank Name" aria-label="Bank Name" />
-            </div>
-
-            <div class="input-group input-group-merge mb-4">
-              <span class="input-group-text"><i class="mdi mdi-bank"></i></span>
-              <input type="text" class="form-control" id="ac_no" name="ac_no" placeholder="Account Number" aria-label="Account Number" />
-            </div>
-
-            <div class="input-group input-group-merge mb-4">
-              <span class="input-group-text"><i class="mdi mdi-bank-transfer"></i></span>
-              <input type="text" class="form-control" id="ifsc" name="ifsc" placeholder="IFSC Code" aria-label="IFSC Code" />
-            </div>
-
-            <div class="input-group input-group-merge mb-4">
-              <span class="input-group-text"><i class="mdi mdi-bank-transfer"></i></span>
-              <input type="text" class="form-control" id="branch" name="branch" placeholder="Branch" aria-label="Branch" />
-            </div>
-
-            <div class="mb-4">
-              <label for="bank_address" class="form-label">Bank Address</label>
-              <textarea id="bank_address" name="bank_address" class="form-control" rows="3" placeholder="Enter Bank Address"></textarea>
-            </div>
-            <!-- Button to toggle back to Client Details -->
-            <button type="button" id="toggle-client-details" class="btn btn-secondary w-100">Back to Client Details</button>
           </div>
         </form>
       </div>

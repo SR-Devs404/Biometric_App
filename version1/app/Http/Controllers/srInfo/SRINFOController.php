@@ -51,7 +51,7 @@ class SRINFOController extends Controller
 
     }
 
-    public function slectList(Request $request){
+    public function selectList(Request $request){
 
         $slectList = SelectSr::paginate(10);
 

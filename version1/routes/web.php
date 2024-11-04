@@ -151,6 +151,8 @@ Route::post('/delete', [UserManagementController::class, 'dataDeletion'])->name(
 
 //srinfo
 Route::get('/job-list', [SRINFOController::class, 'jobList'])->name('job-list-sr');
+Route::get('/select-list', [SRINFOController::class, 'selectList'])->name('select-list-sr');
+
 
 //Leger
 Route::get('/expense-list', [LegerController::class, 'expenseList'])->name('expense-list');
