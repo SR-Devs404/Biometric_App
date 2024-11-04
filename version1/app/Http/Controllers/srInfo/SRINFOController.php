@@ -65,12 +65,11 @@ class SRINFOController extends Controller
     public function selectCreation(Request $request){
         $request->validate([
             'type' => 'required|integer',
-            'categories.*' => 'required|string',
+            'name' => 'required|string',
             'parent_id' => 'required|integer',
 
         ]);
     
-        $user = Auth::user();
     
         try {
             // Start the transaction
@@ -81,9 +80,57 @@ class SRINFOController extends Controller
                     'name' => $request->name,
                     'type' => $request->type,
                     'parent_id' => $request->parent_id,
-                    'created_by' => $user->id
                 ]);
     
+        DB::commit();
+        
+                $type = $request->type;
+
+                if($type == 3){
+                    $msg = "Service";
+                }
+                elseif($type == 4){
+                    $msg = "Brand";
+                }
+                else{
+                    $msg = "Model No";
+                }
+                return response()->json(['success' => true, 'message' => $msg.' created successfully!'], 200);
+        
+            } catch (\Exception $e) {
+                // Rollback the transaction on error uiuoirewruwoerwe
+                if (DB::transactionLevel() > 0) {
+                    DB::rollBack();
+                }
+        
+                return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 400);
+            }
+        
+    }
+
+    public function selectUpdations(Request $request){
+        $request->validate([
+            'type' => 'required|integer',
+            'name' => 'required|string',
+            'parent_id' => 'required|integer',
+            'id' => 'required|integer',
+        ]);
+    
+        $id = $request->id;
+    
+        try {
+            // Start the transaction
+            DB::beginTransaction();
+    
+                $select = SelectSr::find($id);
+            
+            if($select){
+                $select->name = $request->name;
+                $select->type = $request->type;
+                $select->parent_id = $request->parent_id;
+                $select->save();
+            }    
+                
         DB::commit();
         
                 $type = $request->type;
