@@ -190,9 +190,8 @@
             <td>
             <div class="circle-btn">
                   
-                  <a href="{{ route('account-settings', ['id' => $select->id]) }}" title="Edit" class="hover-link">
-                    <i class="mdi mdi-pencil" style="cursor:pointer;"></i>
-                  </a>
+            <i class="hover-link mdi mdi-pencil edit-select " style="cursor:pointer;" title="Edit"></i>
+                  
                   <!-- Delete icon -->
                   <i class="hover-link mdi mdi-delete delete-icon" style="cursor:pointer;" title="Delete" data-id="{{ $select->id }}" data-type="job"></i>
               </div>
@@ -358,7 +357,75 @@
   </div>
 </div>
 
+<div class="modal fade" id="serviceEdit" tabindex="-1" aria-labelledby="tenantRegistrationModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="tenantRegistrationModalLabel">Service Edit</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <form id="serviceEdit-form">
+          @csrf
+          <input type="hidden" class="form-control" id="service-id" name="id" value="" >
+          <input type="hidden" class="form-control" id="type-Sevice" name="type" value="3" >
+          <input type="hidden" class="form-control" id="parent_id-Service" name="parent_id" value="0" >
+          <!-- Client Details Section -->
+          <div id="client-details-section">
+            <div class="input-group input-group-merge mb-4">
+              <span class="input-group-text"><i class="mdi mdi-service"></i></span>
+              <input type="text" class="form-control" id="service-name" name="name" placeholder="Service Type" aria-label="Service Type" required />
+            </div>
+          </div>
+        </form>
+      </div>
 
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+        <button type="submit" class="btn btn-primary" form="serviceEdit-form">Submit</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal fade" id="brandEdit" tabindex="-1" aria-labelledby="tenantRegistrationModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="tenantRegistrationModalLabel">Service Edit</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <form id="brandEdit-form">
+          @csrf
+          <input type="hidden" class="form-control" id="brand-id" name="id" value="" >
+          <input type="hidden" class="form-control" id="type-brand" name="type" value="3" >
+          <!-- Client Details Section -->
+          <div id="client-details-section">
+            <div class="input-group input-group-merge mb-4">
+              <span class="input-group-text"><i class="mdi mdi-service"></i></span>
+              <input type="text" class="form-control" id="brand-name" name="name" placeholder="Service Type" aria-label="Service Type" required />
+            </div>
+            <div class="mb-4">
+              <label for="role" class="form-label">Select Service Type</label>
+              <select id="brand-parent_id" name="parent_id" class="form-select text-capitalize w-100">
+                <option value="" disabled selected>Select Service Type</option>
+                @foreach($serviceTypes as $serviceType)
+                  <option value="{{ $serviceType->id }}">{{ $serviceType->name }}</option>
+                @endforeach
+              </select>
+            </div>
+          </div>
+        </form>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+        <button type="submit" class="btn btn-primary" form="brandEdit-form">Submit</button>
+      </div>
+    </div>
+  </div>
+</div>
 
 <!-- Alert container -->
 <div id="alertContainer" class="alert alert-fixed" style="display:none;">
@@ -377,25 +444,6 @@
 @section('page-script')
 <script src="https://code.jquery.com/ui/1.13.0/jquery-ui.min.js"></script>
 
-<script> 
-  $('#editModal').draggable({
-  handle: '.modal-header'
-});
-$('#editModal2').draggable({
-  handle: '.modal-header'
-});
-</script>
-<script>
-  document.getElementById('toggle-bank-details').addEventListener('click', function() {
-    document.getElementById('client-details-section').style.display = 'none';
-    document.getElementById('bank-details-section').style.display = 'block';
-  });
-
-  document.getElementById('toggle-client-details').addEventListener('click', function() {
-    document.getElementById('bank-details-section').style.display = 'none';
-    document.getElementById('client-details-section').style.display = 'block';
-  });
-</script>
 <script>
 $(document).ready(function () {
     let $detailModal = $('#detailModal');
@@ -482,50 +530,31 @@ $('#detailModal').on('hidden.bs.modal', function() {
 </script>
 <script>
     document.addEventListener('DOMContentLoaded', function () {
-    document.querySelectorAll('.view-details').forEach(item => {
+    document.querySelectorAll('.edit-select').forEach(item => {
         item.addEventListener('click', function () {
             let row = this.closest('tr');
 
             // Get data from row attributes
             let name = row.getAttribute('data-name');
-            let email = row.getAttribute('data-email');
-            let userID = row.getAttribute('data-userID');
-            let createdAt = row.getAttribute('data-created');
-            let updatedAt = row.getAttribute('data-updated');
+            let type = row.getAttribute('data-type');
             let id = row.getAttribute('data-id');
-            let role = row.getAttribute('data-role');
+            let parentID = row.getAttribute('data-parent_id');
 
-            let roleID = row.getAttribute('data-roleID');
-            let menu = row.getAttribute('data-menu');
-            let menuNames = row.getAttribute('data-menuNames');
-            let createdBy = row.getAttribute('data-createdby');
-            let updatedBy = row.getAttribute('data-updatedby');
-            let subMenu = row.getAttribute('data-subMenu');
-            let subMenuNames = row.getAttribute('data-subMenuNames');
-            let option = row.getAttribute('data-options');
-            let optionNames = row.getAttribute('data-optionNames');
-            let mobile = row.getAttribute('data-mobileNo');
-            // Populate modal fields
-            document.getElementById('modal-user-name').innerText = name;
-            document.getElementById('modal-user-email').innerText = email;
-            document.getElementById('modal-user-user_id').innerText = userID;
-            document.getElementById('modal-user-role').innerText = role;
-            document.getElementById('modal-user-mobile').innerText = mobile;
-
-            document.getElementById('modal-createdby').innerText = createdBy;
-            document.getElementById('modal-updatedby').innerText = updatedBy;
-            document.getElementById('modal-created-at').innerText = createdAt;
-            document.getElementById('modal-updated-at').innerText = updatedAt;
-
-            document.getElementById('hidden-user-name').value = name;
-            document.getElementById('hidden-user-id').value = id;
-            document.getElementById('hidden-user-user_id').value = userID;
-            document.getElementById('hidden-user-email').value = email;
-            document.getElementById('hidden-user-role').value = roleID;
-
-            // Show the modal
-            var modal = new bootstrap.Modal(document.getElementById('detailModal'), {});
+            if (type == 3){
+            document.getElementById('service-id').value = id;
+            document.getElementById('service-name').value = name;
+            var modal = new bootstrap.Modal(document.getElementById('serviceEdit'), {});
             modal.show();
+
+            }
+            else if (type == 4){
+                document.getElementById('brand-id').value = id;
+            document.getElementById('brand-name').value = name;
+            $('#brand-parent_id').val(parentID);
+            var modal = new bootstrap.Modal(document.getElementById('brandEdit'), {});
+            modal.show();
+            }
+           
         });
     });
 
