@@ -486,12 +486,12 @@
       <div class="modal-body">
         <form id="tenant-form">
           @csrf
-
+          <input type="hidden" class="form-control" id="type" name="type" value="3" >
           <!-- Client Details Section -->
           <div id="client-details-section">
             <div class="input-group input-group-merge mb-4">
               <span class="input-group-text"><i class="mdi mdi-service"></i></span>
-              <input type="text" class="form-control" id="service" name="service" placeholder="Service" aria-label="Service" required />
+              <input type="text" class="form-control" id="service" name="name" placeholder="Service Type" aria-label="Service Type" required />
             </div>
           </div>
         </form>
