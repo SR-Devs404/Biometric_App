@@ -487,6 +487,7 @@
         <form id="tenant-form">
           @csrf
           <input type="hidden" class="form-control" id="type" name="type" value="3" >
+          <input type="hidden" class="form-control" id="parent_id" name="parent_id" value="0" >
           <!-- Client Details Section -->
           <div id="client-details-section">
             <div class="input-group input-group-merge mb-4">
