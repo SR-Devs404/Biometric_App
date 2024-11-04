@@ -41,7 +41,7 @@ class SRINFOController extends Controller
     
     public function jobList(Request $request){
 
-        $jobList = JobListSr::paginate(10);
+        $jobList = JobListSr::with(['serviceTypeInfo','brandInfo','modelInfo'])->orderBy('id', 'desc')->paginate(10);
 
         $statusList = Status::all();
 
