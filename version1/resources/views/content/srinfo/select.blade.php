@@ -194,7 +194,7 @@
                     <i class="mdi mdi-pencil" style="cursor:pointer;"></i>
                   </a>
                   <!-- Delete icon -->
-                  <i class="hover-link mdi mdi-delete delete-icon" style="cursor:pointer;" title="Delete" data-id="{{ $job->id }}" data-type="job"></i>
+                  <i class="hover-link mdi mdi-delete delete-icon" style="cursor:pointer;" title="Delete" data-id="{{ $select->id }}" data-type="job"></i>
               </div>
 
                 </td> 
@@ -209,9 +209,9 @@
                         {{ $select->name }}
                     </a>
                 </td>               
-                <td style="min-width: 150px; max-width: 100%;">{{ $select->type }}</td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $select->created_by }}</td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $select->updated_by }}</td>
+                <td style="min-width: 150px; max-width: 100%;">{{ $select->typeInfo->name }}</td>
+                <td style="min-width: 150px; max-width: 100%;">{{ $select->createdByInfo->name }}</td>
+                <td style="min-width: 150px; max-width: 100%;">{{ $select->updatedByInfo->name ?? '' }}</td>
                 <td style="min-width: 150px; max-width: 100%;">{{ $select->created_at }}</td>
                 <td style="min-width: 150px; max-width: 100%;">{{ $select->updated_at }}</td>
             </tr>
