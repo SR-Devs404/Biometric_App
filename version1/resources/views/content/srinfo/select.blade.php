@@ -1,5 +1,5 @@
 @extends('layouts/contentNavbarLayout')
-@section('title', 'Job')
+@section('title', 'Select')
 @section('content')
 
 <div class="row g-4 mb-6">
@@ -132,7 +132,7 @@
 <!-- Add margin to create space between the filters and the export/search/add section -->
 <div class="card">
   <div class="card-header d-flex justify-content-between align-items-center">
-    
+
      <div></div>
 
     <div class="d-flex align-items-center">
