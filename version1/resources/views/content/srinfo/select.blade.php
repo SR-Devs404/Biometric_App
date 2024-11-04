@@ -155,7 +155,7 @@
       </button>
       </div>
       <div class="me-3">
-      <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#tenantRegistrationModal">
+      <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#modelModal">
         Add Model
       </button>
       </div>
@@ -548,7 +548,7 @@
   <div class="modal-dialog">
     <div class="modal-content">
       <div class="modal-header">
-        <h5 class="modal-title" id="tenantRegistrationModalLabel">Brand</h5>
+        <h5 class="modal-title" id="tenantRegistrationModalLabel">Model</h5>
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
       <div class="modal-body">
@@ -558,13 +558,13 @@
           <!-- Client Details Section -->
           <div id="client-details-section">
             <div class="input-group input-group-merge mb-4">
-              <span class="input-group-text"><i class="mdi mdi-monitor-multiple"></i></span>
-              <input type="text" class="form-control" id="model" name="name" placeholder="Brand Name" aria-label="Brand Name" />
+              <span class="input-group-text"><i class="mdi mdi-format-line-weight"></i></span>
+              <input type="text" class="form-control" id="model" name="name" placeholder="Model No" aria-label="Model No" />
             </div> 
             <div class="mb-4">
-              <label for="role" class="form-label">Select Service Type</label>
+              <label for="role" class="form-label">Select Brand</label>
               <select id="parent_id" name="parent_id" class="form-select text-capitalize w-100">
-                <option value="" disabled selected>Select Service Type</option>
+                <option value="" disabled selected>Select Brand</option>
                 @foreach($brands as $brand)
                   <option value="{{ $brand->id }}">{{ $brand->name }}</option>
                 @endforeach

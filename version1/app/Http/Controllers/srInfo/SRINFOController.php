@@ -61,4 +61,41 @@ class SRINFOController extends Controller
 
         return view('content.srinfo.select', compact('slectList','serviceTypes','brands'));
     }
+
+    public function selectCreation(Request $request){
+        $request->validate([
+            'type' => 'required|integer',
+            'categories.*' => 'required|string',
+            'parent_id' => 'required|integer',
+
+        ]);
+    
+        $user = Auth::user();
+    
+        try {
+            // Start the transaction
+            DB::beginTransaction();
+    
+    
+                $select = SelectSr::create([
+                    'name' => $request->name,
+                    'type' => $request->type,
+                    'parent_id' => $request->parent_id,
+                    'created_by' => $user->id
+                ]);
+    
+        DB::commit();
+        
+                return response()->json(['success' => true, 'message' => 'Estimation created successfully!'], 200);
+        
+            } catch (\Exception $e) {
+                // Rollback the transaction on error uiuoirewruwoerwe
+                if (DB::transactionLevel() > 0) {
+                    DB::rollBack();
+                }
+        
+                return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 400);
+            }
+        
+    }
 }
