@@ -182,13 +182,14 @@
           
             <tr class="clickable-row" 
             data-id="{{ $select->id }}" 
+            data-name="{{ $select->name }}"
+            data-type="{{ $select->type }}"
+            data-parent_id="{{ $select->parent_id }}"
           >
             
             <td>
             <div class="circle-btn">
-                  <!-- Icon to view details -->
-                  <i class="hover-link mdi mdi-eye view-details " style="cursor:pointer;" title="View"></i>
-
+                  
                   <a href="{{ route('account-settings', ['id' => $select->id]) }}" title="Edit" class="hover-link">
                     <i class="mdi mdi-pencil" style="cursor:pointer;"></i>
                   </a>
@@ -201,8 +202,7 @@
                     {{ ($slectList->currentPage() - 1) * $slectList->perPage() + $index + 1 }} <!-- Pagination S.NO -->
                 </td>
                 <td style="min-width: 150px; max-width: 100%;">
-                    <a href="#" 
-                      onclick="handleClick(event, '{{ route('account-settings', ['id' => $select->id]) }}')" 
+                    <a href="#"  
                       title="Edit" 
                       class="hover-link">
                         {{ $select->name }}
