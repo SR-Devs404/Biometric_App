@@ -516,13 +516,22 @@
       <div class="modal-body">
         <form id="brand-form">
           @csrf
-
+          <input type="hidden" class="form-control" id="type" name="type" value="4" >
           <!-- Client Details Section -->
           <div id="client-details-section">
             <div class="input-group input-group-merge mb-4">
               <span class="input-group-text"><i class="mdi mdi-bank"></i></span>
-              <input type="text" class="form-control" id="brand" name="brand" placeholder="Brand Name" aria-label="Brand Name" />
-            </div>     
+              <input type="text" class="form-control" id="brand" name="name" placeholder="Brand Name" aria-label="Brand Name" />
+            </div> 
+            <div class="mb-4">
+              <label for="role" class="form-label">Select Service Type</label>
+              <select id="parent_id" name="parent_id" class="form-select text-capitalize w-100">
+                <option value="" disabled selected>Select Service Type</option>
+                @foreach($serviceTypes as $serviceType)
+                  <option value="{{ $serviceType->id }}">{{ $serviceType->name }}</option>
+                @endforeach
+              </select>
+            </div>    
           </div>
         </form>
       </div>

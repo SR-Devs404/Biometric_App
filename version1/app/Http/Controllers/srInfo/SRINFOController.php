@@ -55,6 +55,10 @@ class SRINFOController extends Controller
 
         $slectList = SelectSr::paginate(10);
 
-        return view('content.srinfo.select', compact('slectList'));
+        $serviceTypes = SelectSr::where('type',3)->get();
+
+        $brands = SelectSr::where('type',4)->get();
+
+        return view('content.srinfo.select', compact('slectList','serviceTypes','brands'));
     }
 }
