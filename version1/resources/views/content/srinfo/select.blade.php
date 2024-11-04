@@ -132,14 +132,9 @@
 <!-- Add margin to create space between the filters and the export/search/add section -->
 <div class="card">
   <div class="card-header d-flex justify-content-between align-items-center">
-    <!-- Export button -->
-    <div>
-      <button class="btn btn-secondary dropdown-toggle">
-        <i class="mdi mdi-download"></i> Export
-      </button>
-    </div>
+    
+     <div></div>
 
-    <!-- Search bar and Add New User -->
     <div class="d-flex align-items-center">
       <div class="me-3">
         <input type="search" class="form-control" placeholder="Search User">
