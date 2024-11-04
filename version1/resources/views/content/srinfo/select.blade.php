@@ -171,8 +171,7 @@
                 <th style="width: 18px; text-align: center;">S.NO</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Name</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Type</th>
-                <th style="min-width: 150px; max-width: 100%; text-align: center;">Created By</th>
-                <th style="min-width: 150px; max-width: 100%; text-align: center;">Updated By</th>
+                <th style="min-width: 150px; max-width: 100%; text-align: center;">Belongs To</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Created At</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Updated At</th>
             </tr>
@@ -210,8 +209,7 @@
                     </a>
                 </td>               
                 <td style="min-width: 150px; max-width: 100%;">{{ $select->typeInfo->name }}</td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $select->createdByInfo->name }}</td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $select->updatedByInfo->name ?? '' }}</td>
+                <td style="min-width: 150px; max-width: 100%;">{{ $select->parent->name ?? '' }}</td>
                 <td style="min-width: 150px; max-width: 100%;">{{ $select->created_at }}</td>
                 <td style="min-width: 150px; max-width: 100%;">{{ $select->updated_at }}</td>
             </tr>

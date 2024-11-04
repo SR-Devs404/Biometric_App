@@ -53,7 +53,7 @@ class SRINFOController extends Controller
 
     public function selectList(Request $request){
 
-        $slectList = SelectSr::with(['createdByInfo:id,name','updatedByInfo:id,name','typeInfo'])->paginate(10);
+        $slectList = SelectSr::with(['typeInfo','parent'])->paginate(10);
 
         $serviceTypes = SelectSr::where('type',3)->get();
 

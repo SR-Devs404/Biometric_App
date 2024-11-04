@@ -17,17 +17,12 @@ class SelectSr extends Model
 
     public function typeInfo()
 {
-    return $this->belongsTo(Status::class, 'type', 'id');
+    return $this->belongsTo(CommonData::class, 'type', 'id');
 }
 
-public function createdByInfo()
-{
-        return $this->belongsTo(User::class, 'created_by', 'id');
-}
-
-public function updatedByInfo()
-{
-        return $this->belongsTo(User::class, 'updated_by', 'id');
-}
+public function parent()
+    {
+        return $this->belongsTo(SelectSr::class, 'parent_id');
+    }
 
 }
