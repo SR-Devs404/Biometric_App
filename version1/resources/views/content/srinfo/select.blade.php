@@ -399,7 +399,7 @@
         <form id="brandEdit-form">
           @csrf
           <input type="hidden" class="form-control" id="brand-id" name="id" value="" >
-          <input type="hidden" class="form-control" id="type-brand" name="type" value="3" >
+          <input type="hidden" class="form-control" id="type-brand" name="type" value="4" >
           <!-- Client Details Section -->
           <div id="client-details-section">
             <div class="input-group input-group-merge mb-4">
@@ -427,6 +427,44 @@
   </div>
 </div>
 
+<div class="modal fade" id="modelEdit" tabindex="-1" aria-labelledby="tenantRegistrationModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="tenantRegistrationModalLabel">Service Edit</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <form id="modelEdit-form">
+          @csrf
+          <input type="hidden" class="form-control" id="model-id" name="id" value="" >
+          <input type="hidden" class="form-control" id="type-model" name="type" value="5" >
+          <!-- Client Details Section -->
+          <div id="client-details-section">
+            <div class="input-group input-group-merge mb-4">
+              <span class="input-group-text"><i class="mdi mdi-service"></i></span>
+              <input type="text" class="form-control" id="model-name" name="name" placeholder="Service Type" aria-label="Service Type" required />
+            </div>
+            <div class="mb-4">
+              <label for="role" class="form-label">Select Service Type</label>
+              <select id="model-parent_id" name="parent_id" class="form-select text-capitalize w-100">
+                <option value="" disabled selected>Select Service Type</option>
+                @foreach($brands as $brand)
+                  <option value="{{ $brand->id }}">{{ $brand->name }}</option>
+                @endforeach
+              </select>
+            </div>
+          </div>
+        </form>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+        <button type="submit" class="btn btn-primary" form="modelEdit-form">Submit</button>
+      </div>
+    </div>
+  </div>
+</div>
 <!-- Alert container -->
 <div id="alertContainer" class="alert alert-fixed" style="display:none;">
   <div class="d-flex align-items-center">
@@ -554,7 +592,13 @@ $('#detailModal').on('hidden.bs.modal', function() {
             var modal = new bootstrap.Modal(document.getElementById('brandEdit'), {});
             modal.show();
             }
-           
+            else if (type == 5){
+                document.getElementById('model-id').value = id;
+            document.getElementById('model-name').value = name;
+            $('#model-parent_id').val(parentID);
+            var modal = new bootstrap.Modal(document.getElementById('modelEdit'), {});
+            modal.show();
+            }
         });
     });
 
