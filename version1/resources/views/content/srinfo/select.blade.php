@@ -157,15 +157,8 @@
             <tr>
                 <th style="width: 4px"></th>                
                 <th style="width: 18px; text-align: center;">S.NO</th>
-                <th style="min-width: 150px; max-width: 100%; text-align: center;">Job ID</th>
-                <th style="min-width: 150px; max-width: 100%; text-align: center;">Client</th>
-                <th style="min-width: 150px; max-width: 100%; text-align: center;">Complaint</th>
-                <th style="min-width: 150px; max-width: 100%; text-align: center;">Service Type</th>
-                <th style="min-width: 150px; max-width: 100%; text-align: center;">Brand</th>
-                <th style="min-width: 150px; max-width: 100%; text-align: center;">Model No</th>
-                <th style="min-width: 150px; max-width: 100%; text-align: center;">Status</th>
-                <th style="min-width: 150px; max-width: 100%; text-align: center;">Service Amount</th>
-                <th style="min-width: 150px; max-width: 100%; text-align: center;">Remarks</th>
+                <th style="min-width: 150px; max-width: 100%; text-align: center;">Name</th>
+                <th style="min-width: 150px; max-width: 100%; text-align: center;">Type</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Created By</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Updated By</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Created At</th>
@@ -173,11 +166,11 @@
             </tr>
         </thead>
         <tbody>
-            @foreach($jobList as $index => $job)
+            @foreach($slectList as $index => $select)
             <!-- Main row -->
           
             <tr class="clickable-row" 
-            data-id="{{ $job->id }}" 
+            data-id="{{ $select->id }}" 
           >
             
             <td>
@@ -185,7 +178,7 @@
                   <!-- Icon to view details -->
                   <i class="hover-link mdi mdi-eye view-details " style="cursor:pointer;" title="View"></i>
 
-                  <a href="{{ route('account-settings', ['id' => $job->id]) }}" title="Edit" class="hover-link">
+                  <a href="{{ route('account-settings', ['id' => $select->id]) }}" title="Edit" class="hover-link">
                     <i class="mdi mdi-pencil" style="cursor:pointer;"></i>
                   </a>
                   <!-- Delete icon -->
@@ -194,30 +187,21 @@
 
                 </td> 
                 <td style="text-align: center;">
-                    {{ ($jobList->currentPage() - 1) * $jobList->perPage() + $index + 1 }} <!-- Pagination S.NO -->
+                    {{ ($slectList->currentPage() - 1) * $slectList->perPage() + $index + 1 }} <!-- Pagination S.NO -->
                 </td>
                 <td style="min-width: 150px; max-width: 100%;">
                     <a href="#" 
-                      onclick="handleClick(event, '{{ route('account-settings', ['id' => $job->id]) }}')" 
+                      onclick="handleClick(event, '{{ route('account-settings', ['id' => $select->id]) }}')" 
                       title="Edit" 
                       class="hover-link">
-                        {{ $job->job_id }}
+                        {{ $select->name }}
                     </a>
                 </td>               
-                 <td style="min-width: 150px; max-width: 100%;">{{ $job->job_id }}</td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $job->user_id }}</td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $job->complaint }}</td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $job->service_type }}</td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $job->brand }}</td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $job->model_no }}</td>
-                <td style=" min-width: 150px; max-width: 100%;">
-                    <span class="badge" style="background-color: {{ $job->statusInfo->color }};">{{ $job->statusInfo->name }}</span>
-                </td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $job->remarks }}</td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $job->created_by }}</td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $job->updated_by }}</td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $job->created_at }}</td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $job->updated_at }}</td>
+                <td style="min-width: 150px; max-width: 100%;">{{ $select->type }}</td>
+                <td style="min-width: 150px; max-width: 100%;">{{ $select->created_by }}</td>
+                <td style="min-width: 150px; max-width: 100%;">{{ $select->updated_by }}</td>
+                <td style="min-width: 150px; max-width: 100%;">{{ $select->created_at }}</td>
+                <td style="min-width: 150px; max-width: 100%;">{{ $select->updated_at }}</td>
             </tr>
             @endforeach
         </tbody>
@@ -450,27 +434,27 @@
 <!-- Pagination -->
 <div class="card-footer d-flex justify-content-between align-items-center p-3 bg-light border-top">
     <div>
-        Showing <strong>{{ $jobList->firstItem() }}</strong> to <strong>{{ $jobList->lastItem() }}</strong> of <strong>{{ $jobList->total() }}</strong> entries
+        Showing <strong>{{ $slectList->firstItem() }}</strong> to <strong>{{ $slectList->lastItem() }}</strong> of <strong>{{ $slectList->total() }}</strong> entries
     </div>
     <nav aria-label="Page navigation">
         <ul class="pagination mb-0">
             <!-- Previous Page Link -->
-            <li class="page-item {{ $jobList->onFirstPage() ? 'disabled' : '' }}">
-                <a class="page-link" href="{{ $jobList->previousPageUrl() }}" aria-label="Previous">
+            <li class="page-item {{ $slectList->onFirstPage() ? 'disabled' : '' }}">
+                <a class="page-link" href="{{ $slectList->previousPageUrl() }}" aria-label="Previous">
                     <span aria-hidden="true">&laquo;</span>
                 </a>
             </li>
 
             <!-- Pagination Links -->
-            @foreach ($jobList->getUrlRange(1, $jobList->lastPage()) as $page => $url)
-                <li class="page-item {{ $page == $jobList->currentPage() ? 'active' : '' }}">
+            @foreach ($slectList->getUrlRange(1, $slectList->lastPage()) as $page => $url)
+                <li class="page-item {{ $page == $slectList->currentPage() ? 'active' : '' }}">
                     <a class="page-link" href="{{ $url }}">{{ $page }}</a>
                 </li>
             @endforeach
 
             <!-- Next Page Link -->
-            <li class="page-item {{ $jobList->hasMorePages() ? '' : 'disabled' }}">
-                <a class="page-link" href="{{ $jobList->nextPageUrl() }}" aria-label="Next">
+            <li class="page-item {{ $slectList->hasMorePages() ? '' : 'disabled' }}">
+                <a class="page-link" href="{{ $slectList->nextPageUrl() }}" aria-label="Next">
                     <span aria-hidden="true">&raquo;</span>
                 </a>
             </li>
