@@ -520,7 +520,7 @@
           <div id="client-details-section">
             <div class="input-group input-group-merge mb-4">
               <span class="input-group-text"><i class="mdi mdi-bank"></i></span>
-              <input type="text" class="form-control" id="bank_name" name="bank_name" placeholder="Bank Name" aria-label="Bank Name" />
+              <input type="text" class="form-control" id="brand" name="brand" placeholder="Brand Name" aria-label="Brand Name" />
             </div>     
           </div>
         </form>
@@ -528,7 +528,7 @@
 
       <div class="modal-footer">
         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-        <button type="submit" class="btn btn-primary" form="bank-form">Submit</button>
+        <button type="submit" class="btn btn-primary" form="brand-form">Submit</button>
       </div>
     </div>
   </div>
