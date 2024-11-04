@@ -480,7 +480,7 @@
   <div class="modal-dialog">
     <div class="modal-content">
       <div class="modal-header">
-        <h5 class="modal-title" id="tenantRegistrationModalLabel">New Job</h5>
+        <h5 class="modal-title" id="tenantRegistrationModalLabel">Service</h5>
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
       <div class="modal-body">
@@ -489,37 +489,10 @@
 
           <!-- Client Details Section -->
           <div id="client-details-section">
-            <h6>Client Details</h6>
             <div class="input-group input-group-merge mb-4">
-              <span class="input-group-text"><i class="mdi mdi-phone"></i></span>
-              <input type="text" class="form-control" id="mobile" name="mobile" placeholder="Mobiele No" aria-label="Mobiele No" required />
+              <span class="input-group-text"><i class="mdi mdi-service"></i></span>
+              <input type="text" class="form-control" id="service" name="service" placeholder="Service" aria-label="Service" required />
             </div>
-
-            <div class="input-group input-group-merge mb-4">
-              <span class="input-group-text"><i class="mdi mdi-account"></i></span>
-              <input type="text" class="form-control" id="client" name="client" placeholder="Client Name" aria-label="Client Name" required />
-            </div>
-
-            <div class="mb-4">
-            <label for="role" class="form-label">Select Service Type</label>
-            <select id="role" name="role" class="form-select text-capitalize w-100">
-                <option value="" disabled selected>Select Service Type</option>
-                    <option value="Laptop">Laptop</option>
-                    <option value="Desktop">Desktop</option>
-                    <option value="Printer">Printer</option>
-                    <option value="Recovery">Recovery</option>
-            </select>
-        </div>
-            <div class="input-group input-group-merge mb-4">
-              <span class="input-group-text"><i class="mdi mdi-email"></i></span>
-              <input type="email" class="form-control" id="email" name="email" placeholder="example@gmail.com" aria-label="example@gmail.com" required />
-            </div>
-
-            <div class="input-group input-group-merge mb-4">
-              <span class="input-group-text"><i class="mdi mdi-phone"></i></span>
-              <input type="text" class="form-control" id="mobile_no" name="mobile_no" placeholder="Mobile Number" aria-label="Mobile Number" required />
-            </div>
-            
           </div>
         </form>
       </div>
@@ -532,44 +505,22 @@
   </div>
 </div>
 
-<div class="modal fade" id="bankModal" tabindex="-1" aria-labelledby="tenantRegistrationModalLabel" aria-hidden="true">
+<div class="modal fade" id="brandModal" tabindex="-1" aria-labelledby="tenantRegistrationModalLabel" aria-hidden="true">
   <div class="modal-dialog">
     <div class="modal-content">
       <div class="modal-header">
-        <h5 class="modal-title" id="tenantRegistrationModalLabel">New Job</h5>
+        <h5 class="modal-title" id="tenantRegistrationModalLabel">Brand</h5>
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
       <div class="modal-body">
-        <form id="bank-form">
+        <form id="brand-form">
           @csrf
 
           <!-- Client Details Section -->
           <div id="client-details-section">
-            <h6>Bank Details</h6>
-            <input type="hidden" class="form-control" id="hidden-id" name="id" value="">
             <div class="input-group input-group-merge mb-4">
               <span class="input-group-text"><i class="mdi mdi-bank"></i></span>
               <input type="text" class="form-control" id="bank_name" name="bank_name" placeholder="Bank Name" aria-label="Bank Name" />
-            </div>
-
-            <div class="input-group input-group-merge mb-4">
-              <span class="input-group-text"><i class="mdi mdi-bank"></i></span>
-              <input type="text" class="form-control" id="ac_no" name="ac_no" placeholder="Account Number" aria-label="Account Number" />
-            </div>
-
-            <div class="input-group input-group-merge mb-4">
-              <span class="input-group-text"><i class="mdi mdi-bank-transfer"></i></span>
-              <input type="text" class="form-control" id="ifsc" name="ifsc" placeholder="IFSC Code" aria-label="IFSC Code" />
-            </div>
-
-            <div class="input-group input-group-merge mb-4">
-              <span class="input-group-text"><i class="mdi mdi-bank-transfer"></i></span>
-              <input type="text" class="form-control" id="branch" name="branch" placeholder="Branch" aria-label="Branch" />
-            </div>
-
-            <div class="mb-4">
-              <label for="bank_address" class="form-label">Bank Address</label>
-              <textarea id="bank_address" name="bank_address" class="form-control" rows="3" placeholder="Enter Bank Address"></textarea>
             </div>     
           </div>
         </form>
