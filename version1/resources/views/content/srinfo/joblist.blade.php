@@ -1,7 +1,11 @@
 @extends('layouts/contentNavbarLayout')
 @section('title', 'Job')
 @section('content')
-
+<style>/* Custom width for modal */
+.modal-lg-custom {
+  max-width: 900px; /* Adjust this value as needed */
+}
+</style>
 <div class="row g-4 mb-6">
   <div class="col-sm-6 col-xl-3 mb-4">
     <div class="card">
@@ -481,7 +485,7 @@
 </div>
 <!-- Tenant Registration Modal -->
 <div class="modal fade" id="tenantRegistrationModal" tabindex="-1" aria-labelledby="tenantRegistrationModalLabel" aria-hidden="true">
-  <div class="modal-dialog">
+  <div class="modal-dialog modal-lg-custom"> <!-- Custom class added here -->
     <div class="modal-content">
       <div class="modal-header">
         <h5 class="modal-title" id="tenantRegistrationModalLabel">New Job</h5>
@@ -490,41 +494,71 @@
       <div class="modal-body">
         <form id="tenant-form">
           @csrf
-
+          
           <!-- Client Details Section -->
           <div id="client-details-section">
             <h6>Client Details</h6>
-            <div class="input-group input-group-merge mb-4">
-              <span class="input-group-text"><i class="mdi mdi-phone"></i></span>
-              <input type="text" class="form-control" id="mobile" name="mobile" placeholder="Mobiele No" aria-label="Mobiele No" required />
+            <div class="row mb-4">
+              <div class="col-md-6">
+                <div class="input-group input-group-merge">
+                  <span class="input-group-text"><i class="mdi mdi-phone"></i></span>
+                  <input type="text" class="form-control" id="mobile" name="mobile" placeholder="Mobile No" aria-label="Mobile No" required />
+                </div>
+              </div>
+              <div class="col-md-6">
+                <div class="input-group input-group-merge">
+                  <span class="input-group-text"><i class="mdi mdi-account"></i></span>
+                  <input type="text" class="form-control" id="client" name="client" placeholder="Client Name" aria-label="Client Name" required />
+                </div>
+              </div>
             </div>
 
-            <div class="input-group input-group-merge mb-4">
-              <span class="input-group-text"><i class="mdi mdi-account"></i></span>
-              <input type="text" class="form-control" id="client" name="client" placeholder="Client Name" aria-label="Client Name" required />
+            <div class="row mb-4">
+              <div class="col-md-4">
+                <label for="service" class="form-label">Select Service Type</label>
+                <select id="service" name="service" class="form-select text-capitalize">
+                  <option value="" disabled selected>Select Service Type</option>
+                  @foreach ($selectList as $selectService)
+                    @if ($selectService->type == 3)
+                      <option value="{{ $selectService->id }}">{{ $selectService->name }}</option>
+                    @endif
+                  @endforeach
+                </select>
+              </div>
+              <div class="col-md-4">
+                <label for="brand" class="form-label">Select Brand</label>
+                <select id="brand" name="brand" class="form-select text-capitalize">
+                  <option value="" disabled selected>Select Brand</option>
+                  @foreach ($selectList as $selectService)
+                    @if ($selectService->type == 4)
+                      <option value="{{ $selectService->id }}">{{ $selectService->name }}</option>
+                    @endif
+                  @endforeach
+                </select>
+              </div>
+              <div class="col-md-4">
+                <label for="model" class="form-label">Select Model</label>
+                <select id="model" name="model" class="form-select text-capitalize">
+                  <option value="" disabled selected>Select Model</option>
+                  @foreach ($selectList as $selectService)
+                    @if ($selectService->type == 5)
+                      <option value="{{ $selectService->id }}">{{ $selectService->name }}</option>
+                    @endif
+                  @endforeach
+                </select>
+              </div>
             </div>
 
             <div class="mb-4">
-            <label for="role" class="form-label">Select Service Type</label>
-            <select id="role" name="role" class="form-select text-capitalize w-100">
-                <option value="" disabled selected>Select Service Type</option>
-                  @foreach ($selectList as $selectService)
-                  @if ($selectService->type == 3)
-                  <option value="{{ $selectService->id }}">{{ $selectService->name }}</option>
-                  @endif
-                  @endforeach
-            </select>
-        </div>
-            <div class="input-group input-group-merge mb-4">
-              <span class="input-group-text"><i class="mdi mdi-email"></i></span>
-              <input type="email" class="form-control" id="email" name="email" placeholder="example@gmail.com" aria-label="example@gmail.com" required />
+              <label for="complaint" class="form-label">Complaint</label>
+              <textarea id="complaint" name="complaint" class="form-control" rows="3" placeholder="Enter Complaint"></textarea>
             </div>
 
-            <div class="input-group input-group-merge mb-4">
-              <span class="input-group-text"><i class="mdi mdi-phone"></i></span>
-              <input type="text" class="form-control" id="mobile_no" name="mobile_no" placeholder="Mobile Number" aria-label="Mobile Number" required />
+            <div class="mb-4">
+              <label for="remark" class="form-label">Remark</label>
+              <textarea id="remark" name="remark" class="form-control" rows="3" placeholder="Enter Remark"></textarea>
             </div>
-            
+
             <!-- Button to toggle Bank Details -->
             <button type="button" id="toggle-bank-details" class="btn btn-info w-100">Add Bank Details</button>
           </div>
