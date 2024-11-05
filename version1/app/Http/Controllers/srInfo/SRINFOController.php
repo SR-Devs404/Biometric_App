@@ -47,7 +47,9 @@ class SRINFOController extends Controller
 
         $clientList = User::where('type',1)->get();
 
-        return view('content.srinfo.joblist', compact('jobList','statusList','clientList'));
+        $selectList = SelectSr::all();
+
+        return view('content.srinfo.joblist', compact('jobList','statusList','clientList','selectList'));
 
     }
 

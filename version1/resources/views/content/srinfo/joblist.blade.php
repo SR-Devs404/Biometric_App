@@ -508,10 +508,11 @@
             <label for="role" class="form-label">Select Service Type</label>
             <select id="role" name="role" class="form-select text-capitalize w-100">
                 <option value="" disabled selected>Select Service Type</option>
-                    <option value="Laptop">Laptop</option>
-                    <option value="Desktop">Desktop</option>
-                    <option value="Printer">Printer</option>
-                    <option value="Recovery">Recovery</option>
+                  @foreach ($selectList as $selectService)
+                  @if ($selectService->type == 3)
+                  <option value="{{ $selectService->id }}">{{ $selectService->name }}</option>
+                  @endif
+                  @endforeach
             </select>
         </div>
             <div class="input-group input-group-merge mb-4">
