@@ -502,7 +502,12 @@
               <div class="col-md-6">
                 <div class="input-group input-group-merge">
                   <span class="input-group-text"><i class="mdi mdi-phone"></i></span>
-                  <input type="text" class="form-control" id="mobile" name="mobile" placeholder="Mobile No" aria-label="Mobile No" required />
+                  <input type="text" list="mobileSuggestions" class="form-control" id="mobile" name="mobile" placeholder="Mobile No" aria-label="Mobile No" required />
+                  <datalist id="mobileSuggestions">
+                    @foreach($clientList as $client)
+                        <option value="{{ $client->mobile_no }}">{{ $client->name }}</option>
+                    @endforeach
+                </datalist>
                 </div>
               </div>
               <div class="col-md-6">
@@ -672,7 +677,34 @@
 @endsection
 @section('page-script')
 <script src="https://code.jquery.com/ui/1.13.0/jquery-ui.min.js"></script>
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    const mobileInput = document.getElementById('mobile');
+    const clientInput = document.getElementById('client');
 
+    // Create a mapping of mobile numbers to client names
+    const clientList = {
+        @foreach($clientList as $client)
+            "{{ $client->mobile_no }}": "{{ $client->name }}",
+        @endforeach
+    };
+
+    // Listen for changes in the mobile input
+    mobileInput.addEventListener('input', function () {
+        const selectedMobile = mobileInput.value;
+
+        // Check if the mobile number exists in the client list
+        if (clientList[selectedMobile]) {
+            // Set the client name based on the selected mobile number
+            clientInput.value = clientList[selectedMobile];
+        } else {
+            // Clear the client name if no match is found
+            clientInput.value = '';
+        }
+    });
+});
+
+</script>
 <script> 
   $('#editModal').draggable({
   handle: '.modal-header'
