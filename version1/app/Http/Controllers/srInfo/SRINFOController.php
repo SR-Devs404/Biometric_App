@@ -49,7 +49,9 @@ class SRINFOController extends Controller
 
         $selectList = SelectSr::all();
 
-        return view('content.srinfo.joblist', compact('jobList','statusList','clientList','selectList'));
+        $dealers = User::whereIn('role_id',[5,6])->where('is_active',1)->get();
+
+        return view('content.srinfo.joblist', compact('jobList','statusList','clientList','selectList','dealers'));
 
     }
 

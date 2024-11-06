@@ -643,70 +643,22 @@
             <div id="order-details-section" style="display:none;">
               <h6>Order Details</h6>
 
-              <!-- First Row -->
               <div class="row mb-4">
-                <div class="col-md-6">
-                  <div class="input-group input-group-merge">
-                    <span class="input-group-text"><i class="mdi mdi-email"></i></span>
-                    <input type="text" class="form-control" id="email" name="email" placeholder="Email" aria-label="Email" />
-                  </div>
-                </div>
-                <div class="col-md-6">
-                  <div class="input-group input-group-merge">
-                    <span class="input-group-text"><i class="mdi mdi-pin"></i></span>
-                    <input type="text" class="form-control" id="zipcode" name="zipcode" placeholder="Zip Code" aria-label="Zip Code" />
-                  </div>
-                </div>
+              <div class="col-md-6">
+                <label for="product" class="form-label">Select Product</label>
+                <select id="product" name="product" class="form-select">
+                  <option value="" disabled selected>Select Product</option>
+                  <!-- Add dynamic products here -->
+                </select>
               </div>
-
-              <!-- Second Row -->
-              <div class="row mb-4">
-                <div class="col-md-6">
-                  <div class="input-group input-group-merge">
-                    <span class="input-group-text"><i class="mdi mdi-bank"></i></span>
-                    <input type="text" class="form-control" id="bank_name" name="bank_name" placeholder="Bank Name" aria-label="Bank Name" />
-                  </div>
-                </div>
-                <div class="col-md-6">
-                  <div class="input-group input-group-merge">
-                    <span class="input-group-text"><i class="mdi mdi-bank"></i></span>
-                    <input type="text" class="form-control" id="ac_no" name="ac_no" placeholder="Account Number" aria-label="Account Number" />
-                  </div>
-                </div>
+              <div class="col-md-6">
+                <label for="dealer" class="form-label">Select Dealer</label>
+                <input type="text" list="dealerSuggestions" class="form-control" id="dealer" name="dealer" placeholder="Dealer" aria-label="Dealer" />
+                <datalist id="dealerSuggestions">
+                  <!-- Dealer options will be populated here dynamically -->
+                </datalist>
               </div>
-
-              <!-- Third Row -->
-              <div class="row mb-4">
-                <div class="col-md-6">
-                  <div class="input-group input-group-merge">
-                    <span class="input-group-text"><i class="mdi mdi-bank-transfer"></i></span>
-                    <input type="text" class="form-control" id="ifsc" name="ifsc" placeholder="IFSC Code" aria-label="IFSC Code" />
-                  </div>
-                </div>
-                <div class="col-md-6">
-                  <div class="input-group input-group-merge">
-                    <span class="input-group-text"><i class="mdi mdi-bank-transfer"></i></span>
-                    <input type="text" class="form-control" id="branch" name="branch" placeholder="Branch" aria-label="Branch" />
-                  </div>
-                </div>
-              </div>
-
-              <!-- Fourth Row -->
-              <div class="row mb-4">
-                <div class="col-md-6">
-                  <div class="mb-4">
-                    <label for="address" class="form-label">Address</label>
-                    <textarea id="address" name="address" class="form-control" rows="3" placeholder="Enter Address"></textarea>
-                  </div>
-                </div>
-                <div class="col-md-6">
-                  <div class="mb-4">
-                    <label for="bank_address" class="form-label">Bank Address</label>
-                    <textarea id="bank_address" name="bank_address" class="form-control" rows="3" placeholder="Enter Bank Address"></textarea>
-                  </div>
-                </div>
-              </div>
-
+            </div>
               <!-- Back Button -->
               <button type="button" id="toggle-job1-details" class="btn btn-secondary w-100">Back to Job</button>
             </div>
@@ -722,56 +674,6 @@
   </div>
 </div>
 
-<div class="modal fade" id="bankModal" tabindex="-1" aria-labelledby="tenantRegistrationModalLabel" aria-hidden="true">
-  <div class="modal-dialog">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h5 class="modal-title" id="tenantRegistrationModalLabel">New Job</h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-      </div>
-      <div class="modal-body">
-        <form id="bank-form">
-          @csrf
-
-          <!-- Client Details Section -->
-          <div id="client-details-section">
-            <h6>Bank Details</h6>
-            <input type="hidden" class="form-control" id="hidden-id" name="id" value="">
-            <div class="input-group input-group-merge mb-4">
-              <span class="input-group-text"><i class="mdi mdi-bank"></i></span>
-              <input type="text" class="form-control" id="bank_name" name="bank_name" placeholder="Bank Name" aria-label="Bank Name" />
-            </div>
-
-            <div class="input-group input-group-merge mb-4">
-              <span class="input-group-text"><i class="mdi mdi-bank"></i></span>
-              <input type="text" class="form-control" id="ac_no" name="ac_no" placeholder="Account Number" aria-label="Account Number" />
-            </div>
-
-            <div class="input-group input-group-merge mb-4">
-              <span class="input-group-text"><i class="mdi mdi-bank-transfer"></i></span>
-              <input type="text" class="form-control" id="ifsc" name="ifsc" placeholder="IFSC Code" aria-label="IFSC Code" />
-            </div>
-
-            <div class="input-group input-group-merge mb-4">
-              <span class="input-group-text"><i class="mdi mdi-bank-transfer"></i></span>
-              <input type="text" class="form-control" id="branch" name="branch" placeholder="Branch" aria-label="Branch" />
-            </div>
-
-            <div class="mb-4">
-              <label for="bank_address" class="form-label">Bank Address</label>
-              <textarea id="bank_address" name="bank_address" class="form-control" rows="3" placeholder="Enter Bank Address"></textarea>
-            </div>     
-          </div>
-        </form>
-      </div>
-
-      <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-        <button type="submit" class="btn btn-primary" form="bank-form">Submit</button>
-      </div>
-    </div>
-  </div>
-</div>
 
 
 <!-- Alert container -->
