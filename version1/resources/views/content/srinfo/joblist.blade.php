@@ -500,14 +500,15 @@
             <h6>Client Details</h6>
             <div class="row mb-4">
               <div class="col-md-6">
-                <div class="input-group input-group-merge">
-                  <span class="input-group-text"><i class="mdi mdi-phone"></i></span>
-                  <input type="text" list="mobileSuggestions" class="form-control" id="mobile" name="mobile" placeholder="Mobile No" aria-label="Mobile No" required />
-                  <datalist id="mobileSuggestions">
+              <datalist id="mobileSuggestions">
                     @foreach($clientList as $client)
                         <option value="{{ $client->mobile_no }}">{{ $client->name }}</option>
                     @endforeach
                 </datalist>
+                <div class="input-group input-group-merge">
+                  <span class="input-group-text"><i class="mdi mdi-phone"></i></span>
+                  <input type="text" list="mobileSuggestions" class="form-control" id="mobile" name="mobile" placeholder="Mobile No" aria-label="Mobile No" required />
+                  
                 </div>
               </div>
               <div class="col-md-6">
@@ -546,15 +547,18 @@
 
             </div>
 
-            <div class="mb-4">
-              <label for="complaint" class="form-label">Complaint</label>
-              <textarea id="complaint" name="complaint" class="form-control" rows="3" placeholder="Enter Complaint"></textarea>
+            <div class="row mb-4">
+              <div class="col-md-6">
+                <label for="complaint" class="form-label">Complaint</label>
+                <textarea id="complaint" name="complaint" class="form-control" rows="3" placeholder="Enter Complaint"></textarea>
+              </div>
+
+              <div class="col-md-6">
+                <label for="remark" class="form-label">Remark</label>
+                <textarea id="remark" name="remark" class="form-control" rows="3" placeholder="Enter Remark"></textarea>
+              </div>
             </div>
 
-            <div class="mb-4">
-              <label for="remark" class="form-label">Remark</label>
-              <textarea id="remark" name="remark" class="form-control" rows="3" placeholder="Enter Remark"></textarea>
-            </div>
 
             <!-- Button to toggle Bank Details -->
             <button type="button" id="toggle-bank-details" class="btn btn-info w-100">Add Bank Details</button>
