@@ -538,10 +538,12 @@
               </div>
               <div class="col-md-4">
                 <label for="model" class="form-label">Select Model</label>
-                <select id="model" name="model" class="form-select text-capitalize">
-                  <option value="" disabled selected>Select Model</option>
-                </select>
+                <input type="text" list="modelSuggestions" class="form-control" id="model" name="model" placeholder="Model No" aria-label="Model No" required />
+                <datalist id="modelSuggestions">
+                  <!-- Options will be populated here dynamically -->
+                </datalist>
               </div>
+
             </div>
 
             <div class="mb-4">
@@ -700,27 +702,49 @@
 
   document.addEventListener('DOMContentLoaded', function () {
     const typeSelect = document.getElementById('service');
-    const tempSelect = document.getElementById('brand');
+    const brandSelect = document.getElementById('brand');
+    const modelDatalist = document.getElementById('modelSuggestions');
 
-    // Listen for changes in the "Bill Type" dropdown
+    // Listen for changes in the "Service Type" dropdown
     typeSelect.addEventListener('change', function () {
       const selectedType = this.value;
 
-      // Clear previous template options
-      tempSelect.innerHTML = '<option value="0">Select Brand</option>';
+      // Clear previous brand options
+      brandSelect.innerHTML = '<option value="" disabled selected>Select Brand</option>';
 
-      // Filter templates by selected type and append them to the template dropdown
+      // Filter templates by selected type and append them to the brand dropdown
       templates.forEach(template => {
         if (template.parent_id == selectedType) {
           const option = document.createElement('option');
           option.value = template.id;
           option.textContent = template.name;
-          tempSelect.appendChild(option);
+          brandSelect.appendChild(option);
+        }
+      });
+
+      // Clear previous model suggestions
+      modelDatalist.innerHTML = '';
+    });
+
+    // Listen for changes in the "Brand" dropdown
+    brandSelect.addEventListener('change', function () {
+      const selectedBrand = this.value;
+
+      // Clear previous model suggestions
+      modelDatalist.innerHTML = '';
+
+      // Filter templates by selected brand and append them to the datalist
+      templates.forEach(template => {
+        if (template.parent_id == selectedBrand) {
+          const option = document.createElement('option');
+          option.value = template.name; // Set the option's value to the template name
+          modelDatalist.appendChild(option);
         }
       });
     });
   });
 </script>
+
 <script> 
   $('#editModal').draggable({
   handle: '.modal-header'
