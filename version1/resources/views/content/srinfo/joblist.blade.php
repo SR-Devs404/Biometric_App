@@ -496,7 +496,7 @@
           @csrf
           
           <!-- Client Details Section -->
-          <div id="client-details-section">
+          <div id="job-details-section">
             <h6>Client Details</h6>
             <div class="row mb-4">
               <div class="col-md-6">
@@ -564,41 +564,83 @@
               </div>
 
               <div class="col-md-6">
-              <button type="button" id="toggle-bank-details" class="btn btn-primary w-100">Add Client Details</button>
+              <button type="button" id="toggle-client-details" class="btn btn-primary w-100">Add Client Details</button>
               </div>
             </div>
           </div>
 
           <!-- Bank Details Section (Initially hidden) -->
-          <div id="bank-details-section" style="display:none;">
-            <h6>Bank Details</h6>
-            <div class="input-group input-group-merge mb-4">
-              <span class="input-group-text"><i class="mdi mdi-bank"></i></span>
-              <input type="text" class="form-control" id="bank_name" name="bank_name" placeholder="Bank Name" aria-label="Bank Name" />
+          <div id="client-details-section" style="display:none;">
+              <h6>Client Details</h6>
+
+              <!-- First Row -->
+              <div class="row mb-4">
+                <div class="col-md-6">
+                  <div class="input-group input-group-merge">
+                    <span class="input-group-text"><i class="mdi mdi-email"></i></span>
+                    <input type="text" class="form-control" id="email" name="email" placeholder="Email" aria-label="Email" />
+                  </div>
+                </div>
+                <div class="col-md-6">
+                  <div class="input-group input-group-merge">
+                    <span class="input-group-text"><i class="mdi mdi-pin"></i></span>
+                    <input type="text" class="form-control" id="zipcode" name="zipcode" placeholder="Zip Code" aria-label="Zip Code" />
+                  </div>
+                </div>
+              </div>
+
+              <!-- Second Row -->
+              <div class="row mb-4">
+                <div class="col-md-6">
+                  <div class="input-group input-group-merge">
+                    <span class="input-group-text"><i class="mdi mdi-bank"></i></span>
+                    <input type="text" class="form-control" id="bank_name" name="bank_name" placeholder="Bank Name" aria-label="Bank Name" />
+                  </div>
+                </div>
+                <div class="col-md-6">
+                  <div class="input-group input-group-merge">
+                    <span class="input-group-text"><i class="mdi mdi-bank"></i></span>
+                    <input type="text" class="form-control" id="ac_no" name="ac_no" placeholder="Account Number" aria-label="Account Number" />
+                  </div>
+                </div>
+              </div>
+
+              <!-- Third Row -->
+              <div class="row mb-4">
+                <div class="col-md-6">
+                  <div class="input-group input-group-merge">
+                    <span class="input-group-text"><i class="mdi mdi-bank-transfer"></i></span>
+                    <input type="text" class="form-control" id="ifsc" name="ifsc" placeholder="IFSC Code" aria-label="IFSC Code" />
+                  </div>
+                </div>
+                <div class="col-md-6">
+                  <div class="input-group input-group-merge">
+                    <span class="input-group-text"><i class="mdi mdi-bank-transfer"></i></span>
+                    <input type="text" class="form-control" id="branch" name="branch" placeholder="Branch" aria-label="Branch" />
+                  </div>
+                </div>
+              </div>
+
+              <!-- Fourth Row -->
+              <div class="row mb-4">
+                <div class="col-md-6">
+                  <div class="mb-4">
+                    <label for="address" class="form-label">Address</label>
+                    <textarea id="address" name="address" class="form-control" rows="3" placeholder="Enter Address"></textarea>
+                  </div>
+                </div>
+                <div class="col-md-6">
+                  <div class="mb-4">
+                    <label for="bank_address" class="form-label">Bank Address</label>
+                    <textarea id="bank_address" name="bank_address" class="form-control" rows="3" placeholder="Enter Bank Address"></textarea>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Back Button -->
+              <button type="button" id="toggle-job-details" class="btn btn-secondary w-100">Back to Job</button>
             </div>
 
-            <div class="input-group input-group-merge mb-4">
-              <span class="input-group-text"><i class="mdi mdi-bank"></i></span>
-              <input type="text" class="form-control" id="ac_no" name="ac_no" placeholder="Account Number" aria-label="Account Number" />
-            </div>
-
-            <div class="input-group input-group-merge mb-4">
-              <span class="input-group-text"><i class="mdi mdi-bank-transfer"></i></span>
-              <input type="text" class="form-control" id="ifsc" name="ifsc" placeholder="IFSC Code" aria-label="IFSC Code" />
-            </div>
-
-            <div class="input-group input-group-merge mb-4">
-              <span class="input-group-text"><i class="mdi mdi-bank-transfer"></i></span>
-              <input type="text" class="form-control" id="branch" name="branch" placeholder="Branch" aria-label="Branch" />
-            </div>
-
-            <div class="mb-4">
-              <label for="bank_address" class="form-label">Bank Address</label>
-              <textarea id="bank_address" name="bank_address" class="form-control" rows="3" placeholder="Enter Bank Address"></textarea>
-            </div>
-            <!-- Button to toggle back to Client Details -->
-            <button type="button" id="toggle-client-details" class="btn btn-secondary w-100">Back to Client Details</button>
-          </div>
         </form>
       </div>
 
@@ -763,14 +805,14 @@ $('#editModal2').draggable({
 });
 </script>
 <script>
-  document.getElementById('toggle-bank-details').addEventListener('click', function() {
-    document.getElementById('client-details-section').style.display = 'none';
-    document.getElementById('bank-details-section').style.display = 'block';
+  document.getElementById('toggle-client-details').addEventListener('click', function() {
+    document.getElementById('job-details-section').style.display = 'none';
+    document.getElementById('client-details-section').style.display = 'block';
   });
 
-  document.getElementById('toggle-client-details').addEventListener('click', function() {
-    document.getElementById('bank-details-section').style.display = 'none';
-    document.getElementById('client-details-section').style.display = 'block';
+  document.getElementById('toggle-job-details').addEventListener('click', function() {
+    document.getElementById('client-details-section').style.display = 'none';
+    document.getElementById('job-details-section').style.display = 'block';
   });
 </script>
 <script>
