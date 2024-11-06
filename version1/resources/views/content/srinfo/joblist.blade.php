@@ -559,9 +559,7 @@
               </div>
             </div>
 
-
-            <!-- Button to toggle Bank Details -->
-            <button type="button" id="toggle-bank-details" class="btn btn-info w-100">Add Bank Details</button>
+            <button type="button" id="toggle-bank-details" class="btn btn-info w-100">Add Client Details</button>
           </div>
 
           <!-- Bank Details Section (Initially hidden) -->
