@@ -560,7 +560,7 @@
             </div>
             <div class="row mb-4">
               <div class="col-md-6">
-              <button type="button" id="toggle-bank-details" class="btn btn-primary w-100">Order</button>
+              <button type="button" id="toggle-order-details" class="btn btn-primary w-100">Order</button>
               </div>
 
               <div class="col-md-6">
@@ -639,6 +639,76 @@
 
               <!-- Back Button -->
               <button type="button" id="toggle-job-details" class="btn btn-secondary w-100">Back to Job</button>
+            </div>
+            <div id="order-details-section" style="display:none;">
+              <h6>Order Details</h6>
+
+              <!-- First Row -->
+              <div class="row mb-4">
+                <div class="col-md-6">
+                  <div class="input-group input-group-merge">
+                    <span class="input-group-text"><i class="mdi mdi-email"></i></span>
+                    <input type="text" class="form-control" id="email" name="email" placeholder="Email" aria-label="Email" />
+                  </div>
+                </div>
+                <div class="col-md-6">
+                  <div class="input-group input-group-merge">
+                    <span class="input-group-text"><i class="mdi mdi-pin"></i></span>
+                    <input type="text" class="form-control" id="zipcode" name="zipcode" placeholder="Zip Code" aria-label="Zip Code" />
+                  </div>
+                </div>
+              </div>
+
+              <!-- Second Row -->
+              <div class="row mb-4">
+                <div class="col-md-6">
+                  <div class="input-group input-group-merge">
+                    <span class="input-group-text"><i class="mdi mdi-bank"></i></span>
+                    <input type="text" class="form-control" id="bank_name" name="bank_name" placeholder="Bank Name" aria-label="Bank Name" />
+                  </div>
+                </div>
+                <div class="col-md-6">
+                  <div class="input-group input-group-merge">
+                    <span class="input-group-text"><i class="mdi mdi-bank"></i></span>
+                    <input type="text" class="form-control" id="ac_no" name="ac_no" placeholder="Account Number" aria-label="Account Number" />
+                  </div>
+                </div>
+              </div>
+
+              <!-- Third Row -->
+              <div class="row mb-4">
+                <div class="col-md-6">
+                  <div class="input-group input-group-merge">
+                    <span class="input-group-text"><i class="mdi mdi-bank-transfer"></i></span>
+                    <input type="text" class="form-control" id="ifsc" name="ifsc" placeholder="IFSC Code" aria-label="IFSC Code" />
+                  </div>
+                </div>
+                <div class="col-md-6">
+                  <div class="input-group input-group-merge">
+                    <span class="input-group-text"><i class="mdi mdi-bank-transfer"></i></span>
+                    <input type="text" class="form-control" id="branch" name="branch" placeholder="Branch" aria-label="Branch" />
+                  </div>
+                </div>
+              </div>
+
+              <!-- Fourth Row -->
+              <div class="row mb-4">
+                <div class="col-md-6">
+                  <div class="mb-4">
+                    <label for="address" class="form-label">Address</label>
+                    <textarea id="address" name="address" class="form-control" rows="3" placeholder="Enter Address"></textarea>
+                  </div>
+                </div>
+                <div class="col-md-6">
+                  <div class="mb-4">
+                    <label for="bank_address" class="form-label">Bank Address</label>
+                    <textarea id="bank_address" name="bank_address" class="form-control" rows="3" placeholder="Enter Bank Address"></textarea>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Back Button -->
+              <button type="button" id="toggle-job1-details" class="btn btn-secondary w-100">Back to Job</button>
             </div>
 
         </form>
@@ -809,9 +879,16 @@ $('#editModal2').draggable({
     document.getElementById('job-details-section').style.display = 'none';
     document.getElementById('client-details-section').style.display = 'block';
   });
-
+  document.getElementById('toggle-order-details').addEventListener('click', function() {
+    document.getElementById('job-details-section').style.display = 'none';
+    document.getElementById('order-details-section').style.display = 'block';
+  });
   document.getElementById('toggle-job-details').addEventListener('click', function() {
     document.getElementById('client-details-section').style.display = 'none';
+    document.getElementById('job-details-section').style.display = 'block';
+  });
+  document.getElementById('toggle-job1-details').addEventListener('click', function() {
+    document.getElementById('order-details-section').style.display = 'none';
     document.getElementById('job-details-section').style.display = 'block';
   });
 </script>
