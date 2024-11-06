@@ -558,8 +558,15 @@
                 <textarea id="remark" name="remark" class="form-control" rows="3" placeholder="Enter Remark"></textarea>
               </div>
             </div>
+            <div class="row mb-4">
+              <div class="col-md-6">
+              <button type="button" id="toggle-bank-details" class="btn btn-primary w-100">Order</button>
+              </div>
 
-            <button type="button" id="toggle-bank-details" class="btn btn-info w-100">Add Client Details</button>
+              <div class="col-md-6">
+              <button type="button" id="toggle-bank-details" class="btn btn-primary w-100">Add Client Details</button>
+              </div>
+            </div>
           </div>
 
           <!-- Bank Details Section (Initially hidden) -->
