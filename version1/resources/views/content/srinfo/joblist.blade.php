@@ -540,11 +540,6 @@
                 <label for="model" class="form-label">Select Model</label>
                 <select id="model" name="model" class="form-select text-capitalize">
                   <option value="" disabled selected>Select Model</option>
-                  @foreach ($selectList as $selectService)
-                    @if ($selectService->type == 5)
-                      <option value="{{ $selectService->id }}">{{ $selectService->name }}</option>
-                    @endif
-                  @endforeach
                 </select>
               </div>
             </div>
