@@ -534,11 +534,6 @@
                 <label for="brand" class="form-label">Select Brand</label>
                 <select id="brand" name="brand" class="form-select text-capitalize">
                   <option value="" disabled selected>Select Brand</option>
-                  @foreach ($selectList as $selectService)
-                    @if ($selectService->type == 4)
-                      <option value="{{ $selectService->id }}">{{ $selectService->name }}</option>
-                    @endif
-                  @endforeach
                 </select>
               </div>
               <div class="col-md-4">
@@ -704,6 +699,32 @@
     });
 });
 
+</script>
+<script>
+  const templates = @json($selectList); // Convert Laravel data to JavaScript object
+
+  document.addEventListener('DOMContentLoaded', function () {
+    const typeSelect = document.getElementById('service');
+    const tempSelect = document.getElementById('brand');
+
+    // Listen for changes in the "Bill Type" dropdown
+    typeSelect.addEventListener('change', function () {
+      const selectedType = this.value;
+
+      // Clear previous template options
+      tempSelect.innerHTML = '<option value="0">Select Brand</option>';
+
+      // Filter templates by selected type and append them to the template dropdown
+      templates.forEach(template => {
+        if (template.parent_id == selectedType) {
+          const option = document.createElement('option');
+          option.value = template.id;
+          option.textContent = template.name;
+          tempSelect.appendChild(option);
+        }
+      });
+    });
+  });
 </script>
 <script> 
   $('#editModal').draggable({
