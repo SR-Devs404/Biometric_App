@@ -75,7 +75,7 @@ class SRINFOController extends Controller
         try {
             // Start the transaction
             DB::beginTransaction();
-    
+                $user = Auth::user();
                 $clientId = $request->client_id;
                 $modelId = $request->model_id;
 
@@ -98,6 +98,24 @@ class SRINFOController extends Controller
                     
                     $modelId = $model->id;    
                 }
+
+                $jobCount = JobListSr::count();
+                $jobID = "SR-".$jobCount+1;
+
+                 $job = JobListSr::create([
+                    'job_id' => $jobID,
+                    'user_id' => $clientId,
+                    'service_type' => $request->service,
+                    'brand' => $request->brand,
+                    'model' => $modelId,
+                    'status' => 4,
+                    'complaints' => $request->complaints,
+                    'remarks' => $request->remark,
+                    'created_by' => $user->id,
+                    'order_amount' => $request->total_amount ?? 0,
+                    'advance_amount' => $request->advance_amount ?? 0,
+
+                 ]);
     
         DB::commit();
         

@@ -21,7 +21,9 @@ class JobListSr extends Model
         'complaints',
         'remarks',
         'created_by',
-        'update_by'
+        'update_by',
+        'order_amount',
+        'advance_amount'
     ];
 
     public function serviceTypeInfo()
