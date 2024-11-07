@@ -651,9 +651,9 @@
         <label for="product" class="form-label">Select Product</label>
         <select id="product" name="product[]" class="form-select">
           <option value="" disabled selected>Select Product</option>
-          <!-- Example dynamic products; add actual product options here -->
-          <option value="product1">Product 1</option>
-          <option value="product2">Product 2</option>
+          @foreach ($products as $product)
+            <option value="{{ $product->id }}">{{ $product->name }}</option>
+          @endforeach        
         </select>
       </div>
       <div class="col-md-4">
