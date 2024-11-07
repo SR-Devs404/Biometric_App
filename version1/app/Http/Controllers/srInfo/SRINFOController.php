@@ -21,6 +21,7 @@ use App\Models\InvoiceServiceAkc;
 use App\Models\Productcategory;
 use App\Models\Template;
 use App\Models\SelectSr;
+use App\Models\OrderSr;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
@@ -99,7 +100,7 @@ class SRINFOController extends Controller
                     $modelId = $model->id;    
                 }
 
-                $jobCount = JobListSr::count();
+                $jobCount = JobListSr::withTrashed()->count();
                 $jobID = "SR-".$jobCount+1;
 
                  $job = JobListSr::create([
@@ -116,6 +117,20 @@ class SRINFOController extends Controller
                     'advance_amount' => $request->advance_amount ?? 0,
 
                  ]);
+
+                 if ($request->has('product') && is_array($request->product)) {
+                    foreach ($request->product as $index => $productName) {
+                        if (!empty($productName)) {
+                            $order = new OrderSr();
+                            $order->job_id = $job->id;
+                            $order->product = $request->product_id[$index] ?? null;
+                            $order->dealer = $request->dealer_id[$index] ?? null;
+                            $order->amount = $request->amount[$index] ?? 0;
+                            $order->creted_by = $user->id;
+                            $order->save();
+                        }
+                    }
+                }
     
         DB::commit();
         
