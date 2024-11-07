@@ -498,7 +498,7 @@
           
           <!-- Client Details Section -->
           <div id="job-details-section">
-            <h6>Client Details</h6>
+            <h6>Job Details</h6>
             <input type="hidden" class="form-control" id="client_id" name="client_id" value="0" />
             <div class="row mb-4">
               <div class="col-md-6">
@@ -782,11 +782,12 @@ function calculateTotalAmount() {
   document.addEventListener('DOMContentLoaded', function () {
     const mobileInput = document.getElementById('mobile');
     const clientInput = document.getElementById('client');
+    const clientIdInput = document.getElementById('client_id');
 
-    // Create a mapping of mobile numbers to client names
+    // Create a mapping of mobile numbers to client details (name and id)
     const clientList = {
         @foreach($clientList as $client)
-            "{{ $client->mobile_no }}": "{{ $client->name }}",
+            "{{ $client->mobile_no }}": { name: "{{ $client->name }}", id: "{{ $client->id }}" },
         @endforeach
     };
 
@@ -796,15 +797,16 @@ function calculateTotalAmount() {
 
         // Check if the mobile number exists in the client list
         if (clientList[selectedMobile]) {
-            // Set the client name based on the selected mobile number
-            clientInput.value = clientList[selectedMobile];
+            // Set the client name and ID based on the selected mobile number
+            clientInput.value = clientList[selectedMobile].name;
+            clientIdInput.value = clientList[selectedMobile].id;
         } else {
-            // Clear the client name if no match is found
+            // Clear the client name and ID if no match is found
             clientInput.value = '';
+            clientIdInput.value = 0;
         }
     });
-});
-
+  });
 </script>
 <script>
   const templates = @json($selectList); // Convert Laravel data to JavaScript object
