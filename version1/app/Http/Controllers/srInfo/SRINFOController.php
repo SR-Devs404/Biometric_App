@@ -60,7 +60,6 @@ class SRINFOController extends Controller
 
     public function jobCreation(Request $request){
         $request->validate([
-            'type' => 'required|integer',
             'client' => 'required|string',
             'client_id' => 'required|integer',
             'model_id' => 'required|integer',
@@ -77,7 +76,28 @@ class SRINFOController extends Controller
             // Start the transaction
             DB::beginTransaction();
     
+                $clientId = $request->client_id;
+                $modelId = $request->model_id;
 
+                if($clientId == 0){
+
+                    $client = User::create([
+                        'name' => $request->client,
+                        'mobile_no' => $request->mobile,
+                    ]);
+
+                    $clientId = $client->id;
+                }
+
+                if($modelId == 0){
+                        $model = SelectSr::create([
+                            'name' => $request->model,
+                            'type' => 5,
+                            'parent_id' => $request->brand,
+                        ]);
+                    
+                    $modelId = $model->id;    
+                }
     
         DB::commit();
         
