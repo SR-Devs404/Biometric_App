@@ -810,6 +810,33 @@ function calculateTotalAmount() {
   });
 </script>
 <script>
+  document.addEventListener('DOMContentLoaded', function () {
+    const modelInput = document.getElementById('model');
+    const modelIdInput = document.getElementById('model_id');
+
+    // Create a mapping of mobile numbers to client details (name and id)
+    const modelList = {
+        @foreach($selectList as $select)
+            "{{ $select->name }}": { id: "{{ $select->id }}" },
+        @endforeach
+    };
+
+    // Listen for changes in the mobile input
+    modelInput.addEventListener('input', function () {
+        const selectedModel = modelInput.value;
+
+        // Check if the mobile number exists in the client list
+        if (modelList[selectedModel]) {
+          
+          modelIdInput.value = modelList[selectedModel].id;
+        } else {
+            // Clear the client name and ID if no match is found
+            modelIdInput.value = 0;
+        }
+    });
+  });
+</script>
+<script>
   const templates = @json($selectList); // Convert Laravel data to JavaScript object
 
   document.addEventListener('DOMContentLoaded', function () {
