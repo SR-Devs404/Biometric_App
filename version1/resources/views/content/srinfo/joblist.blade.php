@@ -499,6 +499,7 @@
           <!-- Client Details Section -->
           <div id="job-details-section">
             <h6>Client Details</h6>
+            <input type="hidden" class="form-control" id="client_id" name="client_id" value="0" />
             <div class="row mb-4">
               <div class="col-md-6">
               <datalist id="mobileSuggestions">
