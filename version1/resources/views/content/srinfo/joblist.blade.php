@@ -1066,7 +1066,7 @@ $(document).ready(function () {
         const formData = $(this).serialize();
 
         $.ajax({
-            url: "{{ route('client-create') }}",
+            url: "{{ route('job-create-sr') }}",
             type: 'POST',
             data: formData,
             success: function (response) {
@@ -1075,7 +1075,7 @@ $(document).ready(function () {
 
                   showAlert(response.message, 'alert-success', 'mdi mdi-check-circle-outline');
           setTimeout(() => {
-            window.location.href = "{{ route('client-list') }}";
+            location.reload();
           }, 3000);
         } else {
           $('#tenantRegistrationModal').modal('hide');
