@@ -35,6 +35,7 @@ use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Support\Facades\App;
 use App\Helpers\IndianNumberTransformer;
 use App\Helpers\NumberFormatter;
+use App\Models\Productmaster;
 
 class SRINFOController extends Controller
 {
@@ -51,7 +52,9 @@ class SRINFOController extends Controller
 
         $dealers = User::whereIn('role_id',[5,6])->where('is_active',1)->get();
 
-        return view('content.srinfo.joblist', compact('jobList','statusList','clientList','selectList','dealers'));
+        $products = Productmaster::select('id,name')->get();
+
+        return view('content.srinfo.joblist', compact('jobList','statusList','clientList','selectList','dealers','products'));
 
     }
 
