@@ -667,7 +667,7 @@
         <label for="amount" class="form-label">Amount</label>
         <div class="input-group input-group-merge">
           <span class="input-group-text"><i class="mdi mdi-currency-inr"></i></span>
-          <input type="text" class="form-control" id="amount" name="amount[]" placeholder="Order Amount" aria-label="Order Amount" />
+          <input type="text" class="form-control order-amount" name="amount[]" placeholder="Order Amount" aria-label="Order Amount" oninput="calculateTotalAmount()" />
         </div>
       </div>
       <div class="col-md-1 d-flex align-items-end">
@@ -682,7 +682,7 @@
         <label for="total_amount" class="form-label">Total Amount</label>
         <div class="input-group input-group-merge">
           <span class="input-group-text"><i class="mdi mdi-currency-inr"></i></span>
-          <input type="text" class="form-control" id="total_amount" name="total_amount" placeholder="Total Amount" aria-label="Total Amount" />
+          <input type="text" class="form-control" id="total_amount" name="total_amount" placeholder="Total Amount" aria-label="Total Amount" readonly />
         </div>
       </div>
       <div class="col-md-6">
@@ -697,6 +697,7 @@
     <!-- Back Button -->
     <button type="button" id="toggle-job1-details" class="btn btn-secondary w-100">Back to Job</button>
 </div>
+
 
         </form>
       </div>
@@ -750,7 +751,7 @@ function addProductRow() {
     <div class="col-md-3">
       <div class="input-group input-group-merge">
         <span class="input-group-text"><i class="mdi mdi-currency-inr"></i></span>
-        <input type="text" class="form-control" name="amount[]" placeholder="Order Amount" aria-label="Order Amount" />
+        <input type="text" class="form-control order-amount" name="amount[]" placeholder="Order Amount" aria-label="Order Amount" oninput="calculateTotalAmount()" />
       </div>
     </div>
     <div class="col-md-1 d-flex align-items-end">
@@ -762,6 +763,18 @@ function addProductRow() {
 
 function removeProductRow(button) {
   button.closest('.row').remove();
+  calculateTotalAmount(); // Recalculate total when a row is removed
+}
+
+function calculateTotalAmount() {
+  let total = 0;
+  document.querySelectorAll('.order-amount').forEach(input => {
+    const value = parseFloat(input.value);
+    if (!isNaN(value)) {
+      total += value;
+    }
+  });
+  document.getElementById('total_amount').value = total.toFixed(2);
 }
 </script>
 <script>
