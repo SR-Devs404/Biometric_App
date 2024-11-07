@@ -58,6 +58,42 @@ class SRINFOController extends Controller
 
     }
 
+    public function jobCreation(Request $request){
+        $request->validate([
+            'type' => 'required|integer',
+            'client' => 'required|string',
+            'client_id' => 'required|integer',
+            'model_id' => 'required|integer',
+            'mobile' => 'required|string',
+            'service' => 'required|integer',
+            'brand' => 'required|integer',
+            'model' => 'required|string',
+            'complaint' => 'required|string',
+
+        ]);
+    
+    
+        try {
+            // Start the transaction
+            DB::beginTransaction();
+    
+
+    
+        DB::commit();
+        
+               
+                return response()->json(['success' => true, 'message' => 'Job created successfully!'], 200);
+        
+            } catch (\Exception $e) {
+                // Rollback the transaction on error uiuoirewruwoerwe
+                if (DB::transactionLevel() > 0) {
+                    DB::rollBack();
+                }
+        
+                return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 400);
+            }
+    }
+
     public function selectList(Request $request){
 
         $search = $request->search;
