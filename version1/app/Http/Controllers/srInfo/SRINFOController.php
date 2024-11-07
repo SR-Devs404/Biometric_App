@@ -52,7 +52,7 @@ class SRINFOController extends Controller
 
         $dealers = User::whereIn('role_id',[5,6])->where('is_active',1)->get();
 
-        $products = Productmaster::select('id,name')->get();
+        $products = Productmaster::select('id','name')->get();
 
         return view('content.srinfo.joblist', compact('jobList','statusList','clientList','selectList','dealers','products'));
 

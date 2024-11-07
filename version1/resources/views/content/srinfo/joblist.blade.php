@@ -642,47 +642,61 @@
               <button type="button" id="toggle-job-details" class="btn btn-secondary w-100">Back to Job</button>
             </div>
             <div id="order-details-section" style="display:none;">
-                <h6>Order Details</h6>
+    <h6>Order Details</h6>
 
-                <div class="row mb-4">
-                  <div class="col-md-6">
-                    <label for="product" class="form-label">Select Product</label>
-                    <select id="product" name="product" class="form-select">
-                      <option value="" disabled selected>Select Product</option>
-                      <!-- Example dynamic products; add actual product options here -->
-                      <option value="product1">Product 1</option>
-                      <option value="product2">Product 2</option>
-                    </select>
-                  </div>
-                  <div class="col-md-6">
-                    <label for="service" class="form-label">Select Dealer</label>
-                    <select id="service" name="service" class="form-select text-capitalize">
-                      <option value="" disabled selected>Select Dealer</option>
-                      @foreach ($dealers as $dealer)
-                        <option value="{{ $dealer->id }}">{{ $dealer->name }}</option>
-                      @endforeach
-                    </select>
-                  </div>
-                </div>
+    <div class="row mb-4">
+      <div class="col-md-4">
+        <label for="product" class="form-label">Select Product</label>
+        <select id="product" name="product[]" class="form-select">
+          <option value="" disabled selected>Select Product</option>
+          <!-- Example dynamic products; add actual product options here -->
+          <option value="product1">Product 1</option>
+          <option value="product2">Product 2</option>
+        </select>
+      </div>
+      <div class="col-md-4">
+        <label for="service" class="form-label">Select Dealer</label>
+        <select id="service" name="service[]" class="form-select text-capitalize">
+          <option value="" disabled selected>Select Dealer</option>
+          @foreach ($dealers as $dealer)
+            <option value="{{ $dealer->id }}">{{ $dealer->name }}</option>
+          @endforeach
+        </select>
+      </div>
+      <div class="col-md-3">
+        <label for="amount" class="form-label">Amount</label>
+        <div class="input-group input-group-merge">
+          <span class="input-group-text"><i class="mdi mdi-currency-inr"></i></span>
+          <input type="text" class="form-control" id="amount" name="amount[]" placeholder="Order Amount" aria-label="Order Amount" />
+        </div>
+      </div>
+      <div class="col-md-1 d-flex align-items-end">
+        <button type="button" class="btn btn-outline-primary" onclick="addProductRow()">+</button>
+      </div>
+    </div>
 
-                <div class="row mb-4">
-                  <div class="col-md-6">
-                    <div class="input-group input-group-merge">
-                      <span class="input-group-text"><i class="mdi mdi-currency-inr"></i></span>
-                      <input type="text" class="form-control" id="amount" name="amount" placeholder="Order Amount" aria-label="Order Amount" />
-                    </div>
-                  </div>
-                  <div class="col-md-6">
-                    <div class="input-group input-group-merge">
-                      <span class="input-group-text"><i class="mdi mdi-currency-inr"></i></span>
-                      <input type="text" class="form-control" id="advance_amount" name="advance_amount" placeholder="Advance Amount" aria-label="Advance Amount" />
-                    </div>
-                  </div>
-                </div>
-                
-                <!-- Back Button -->
-                <button type="button" id="toggle-job1-details" class="btn btn-secondary w-100">Back to Job</button>
-              </div>
+    <div id="product-rows"></div>
+
+    <div class="row mb-4">
+      <div class="col-md-6">
+        <label for="total_amount" class="form-label">Total Amount</label>
+        <div class="input-group input-group-merge">
+          <span class="input-group-text"><i class="mdi mdi-currency-inr"></i></span>
+          <input type="text" class="form-control" id="total_amount" name="total_amount" placeholder="Total Amount" aria-label="Total Amount" />
+        </div>
+      </div>
+      <div class="col-md-6">
+        <label for="advance_amount" class="form-label">Advance Amount</label>
+        <div class="input-group input-group-merge">
+          <span class="input-group-text"><i class="mdi mdi-currency-inr"></i></span>
+          <input type="text" class="form-control" id="advance_amount" name="advance_amount" placeholder="Advance Amount" aria-label="Advance Amount" />
+        </div>
+      </div>
+    </div>
+
+    <!-- Back Button -->
+    <button type="button" id="toggle-job1-details" class="btn btn-secondary w-100">Back to Job</button>
+</div>
 
         </form>
       </div>
@@ -713,7 +727,43 @@
 @endsection
 @section('page-script')
 <script src="https://code.jquery.com/ui/1.13.0/jquery-ui.min.js"></script>
+<script>
+function addProductRow() {
+  const newRow = document.createElement('div');
+  newRow.classList.add('row', 'mb-4');
+  newRow.innerHTML = `
+    <div class="col-md-4">
+      <select name="product[]" class="form-select">
+        <option value="" disabled selected>Select Product</option>
+        <option value="product1">Product 1</option>
+        <option value="product2">Product 2</option>
+      </select>
+    </div>
+    <div class="col-md-4">
+      <select name="service[]" class="form-select text-capitalize">
+        <option value="" disabled selected>Select Dealer</option>
+        @foreach ($dealers as $dealer)
+          <option value="{{ $dealer->id }}">{{ $dealer->name }}</option>
+        @endforeach
+      </select>
+    </div>
+    <div class="col-md-3">
+      <div class="input-group input-group-merge">
+        <span class="input-group-text"><i class="mdi mdi-currency-inr"></i></span>
+        <input type="text" class="form-control" name="amount[]" placeholder="Order Amount" aria-label="Order Amount" />
+      </div>
+    </div>
+    <div class="col-md-1 d-flex align-items-end">
+      <button type="button" class="btn btn-outline-danger" onclick="removeProductRow(this)">-</button>
+    </div>
+  `;
+  document.getElementById('product-rows').appendChild(newRow);
+}
 
+function removeProductRow(button) {
+  button.closest('.row').remove();
+}
+</script>
 <script>
   document.addEventListener('DOMContentLoaded', function () {
     const mobileInput = document.getElementById('mobile');
