@@ -43,13 +43,25 @@ class SRINFOController extends Controller
     
     public function jobList(Request $request){
 
-        $service = $request->job_service;
+        $service = $request->input('job_service', 0);  
+        $brand = $request->input('job_brand', 0);  
+        $statusId = $request->input('status_id', 0);  
+        $filterDateRange = $request->input('filter_date_range'); 
+        $search = $request->input('search');         
 
-        $brand = $request->job_brand;
+        $query = JobListSr::with(['serviceTypeInfo','brandInfo','modelInfo','statusInfo','clientInfo'])->orderBy('id', 'desc');
 
-        $status = $request->status;
-
-        $jobList = JobListSr::with(['serviceTypeInfo','brandInfo','modelInfo','statusInfo','clientInfo'])->orderBy('id', 'desc')->paginate(10);
+        if ($service != 0) {
+            $query->where('service_type', $service);
+        }
+    
+        if ($brand != 0) {
+            $query->where('brand', $brand);
+        }
+    
+        if ($statusId != 0) {
+            $query->where('status', $statusId);
+        }
 
         $statusList = Status::all();
 
