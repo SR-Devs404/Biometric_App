@@ -43,6 +43,12 @@ class SRINFOController extends Controller
     
     public function jobList(Request $request){
 
+        $service = $request->job_service;
+
+        $brand = $request->job_brand;
+
+        $status = $request->status;
+
         $jobList = JobListSr::with(['serviceTypeInfo','brandInfo','modelInfo','statusInfo','clientInfo'])->orderBy('id', 'desc')->paginate(10);
 
         $statusList = Status::all();
@@ -55,7 +61,9 @@ class SRINFOController extends Controller
 
         $products = Productmaster::select('id','name')->get();
 
-        return view('content.srinfo.joblist', compact('jobList','statusList','clientList','selectList','dealers','products'));
+        $brands = SelectSr::where('parent_id',$service)->where('type',4)->get();
+
+        return view('content.srinfo.joblist', compact('jobList','statusList','clientList','selectList','dealers','products','brands'));
 
     }
 

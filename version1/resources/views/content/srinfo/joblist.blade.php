@@ -113,27 +113,27 @@
             <div class="d-flex justify-content-between align-items-center row pt-4 pb-2 gap-4 gap-md-0 gx-5">
                 <!-- Client Filter -->
                 <div class="col-md-4 user_role">
-                    <select id="jobService" name="job_service" class="form-select text-capitalize" onchange="this.form.submit()">
-                        <option value="0">Select ServiceType</option>
-                        @foreach($selectList as $service)
-                          @if ($service->type == 3)
-                          <option value="{{ $service->id }}" {{ request('client_id') == $service->id ? 'selected' : '' }}>
+                <select id="jobService" name="job_service" class="form-select text-capitalize" onchange="this.form.submit()">
+                    <option value="0">Select ServiceType</option>
+                    @foreach($selectList as $service)
+                        @if ($service->type == 3)
+                            <option value="{{ $service->id }}" {{ request('job_service') == $service->id ? 'selected' : '' }}>
                                 {{ $service->name }}
                             </option>
-                          @endif
-                        @endforeach
-                    </select>
+                        @endif
+                    @endforeach
+                </select>
                 </div>
                 <!-- Bill Type Filter -->
                 <div class="col-md-4 user_plan">
-                    <select id="UserPlan" name="bill_type" class="form-select text-capitalize" onchange="this.form.submit()">
-                    <option value="0">Select Client</option>
-                        @foreach($clientList as $client)
-                            <option value="{{ $client->id }}" {{ request('client_id') == $client->id ? 'selected' : '' }}>
-                                {{ $client->name }}
+                <select id="jobBrand" name="job_brand" class="form-select text-capitalize" onchange="this.form.submit()">
+                    <option value="0">Select Brand</option>
+                    @foreach($brands as $brand)
+                            <option value="{{ $brand->id }}" {{ request('job_brand') == $brand->id ? 'selected' : '' }}>
+                                {{ $brand->name }}
                             </option>
-                        @endforeach
-                    </select>
+                    @endforeach
+                </select>
                 </div>
                 <!-- Status Filter -->
                 <div class="col-md-4 user_status">
@@ -772,8 +772,8 @@
 <script>
     function resetFilters() {
         // Reset select fields
-        document.getElementById('UserRole').value = "0";
-        document.getElementById('UserPlan').value = "0";
+        document.getElementById('jobService').value = "0";
+        document.getElementById('jobBrand').value = "0";
         document.getElementById('FilterTransaction').value = "0";
 
         // Reset input fields (Date Range and Search)
@@ -1187,368 +1187,8 @@ $(document).ready(function () {
 
 </script>
   
-<script>
-$(document).ready(function () {
-    $('#tenant-form-name').on('submit', function (e) {
-        e.preventDefault();
-
-        const formData = $(this).serialize();
-
-        $.ajax({
-            url: "{{ route('user-update') }}",
-            type: 'POST',
-            data: formData,
-            success: function (response) {
-                if (response.success) {
-                  $('#editModal').modal('hide');
-                  showAlert(response.message, 'alert-success', 'mdi mdi-check-circle-outline');
-
-                  document.getElementById('modal-user-name').innerText = response.data.name;
-                  document.getElementById('modal-user-user_id').innerText = response.data.emp_id;
-                  document.getElementById('modal-user-email').innerText = response.data.email;
-                  document.getElementById('modal-user-mobile').innerText = response.data.mobile_no;
-                  document.getElementById('modal-user-role').innerText = response.data.role;
-                  document.getElementById('modal-updatedby').innerText = response.data.created_by;
-                  document.getElementById('modal-createdby').innerText = response.data.updated_by;
-                  document.getElementById('modal-created-at').innerText = response.data.created_at;
-                  document.getElementById('modal-updated-at').innerText = response.data.updated_at;
-
-                  document.getElementById('hidden-user-name').value = response.data.name;
-                  document.getElementById('hidden-user-id').value = response.data.id;
-                  document.getElementById('hidden-user-user_id').value = response.data.emp_id;
-                  document.getElementById('hidden-user-role').value = response.data.role_id;
 
 
-            
-          setTimeout(() => {
-            var modal = new bootstrap.Modal(document.getElementById('detailModal'), {});
-            modal.show();
-          }, 3000);
-        } else {
-          $('#editModal').modal('hide');
-          showAlert(response.message, 'alert-danger', 'mdi mdi-alert-outline');
-          setTimeout(() => {
-          // location.reload();
-          }, 3000);
-        }
-      },
-      error: function (xhr, status, error) {
-        $('#editModal').modal('hide');
-        const message = xhr.responseJSON?.message || 'An unexpected error occurred.';
-        showAlert(message, 'alert-danger', 'mdi mdi-alert-outline');
-        setTimeout(() => {
-        // location.reload();
-        }, 3000);
-            }
-        });
-    });
-
-    function showAlert(message, alertType, iconClass) {
-    $('#alertMessage').text(message);
-    $('#alertContainer').removeClass('alert-success alert-danger').addClass(alertType);
-    $('#alertContainer').show();
-    $('#alertContainer .icon-left i').attr('class', iconClass);
-
-    $('.progress-bar').css('width', '100%');
-    setTimeout(() => {
-      $('.progress-bar').css('width', '0%');
-    }, 50);
-
-    setTimeout(() => {
-      $('#alertContainer').fadeOut();
-    }, 3000);
-  }
-});
-
-</script>
-<script>
-    document.addEventListener('DOMContentLoaded', function () {
-    document.querySelectorAll('.add-bank-icon').forEach(item => {
-        item.addEventListener('click', function () {
-            let row = this.closest('tr');
-
-            let id = row.getAttribute('data-id');
-           
-
-            document.getElementById('hidden-id').value = id;
-            
-            // Show the modal
-            var modal = new bootstrap.Modal(document.getElementById('bankModal'), {});
-            modal.show();
-        });
-    });
-
-
-});
-
-</script>
-
-<script>
-$(document).ready(function () {
-    $('#bank-form').on('submit', function (e) {
-        e.preventDefault();
-
-        const formData = $(this).serialize();
-
-        $.ajax({
-            url: "{{ route('bank-add') }}",
-            type: 'POST',
-            data: formData,
-            success: function (response) {
-                if (response.success) {
-                  $('#bankModal').modal('hide');
-
-                  showAlert(response.message, 'alert-success', 'mdi mdi-check-circle-outline');
-          setTimeout(() => {
-            window.location.href = "{{ route('client-list') }}";
-          }, 3000);
-        } else {
-          $('#bankModal').modal('hide');
-          showAlert(response.message, 'alert-danger', 'mdi mdi-alert-outline');
-          setTimeout(() => {
-          // location.reload();
-          }, 3000);
-        }
-      },
-      error: function (xhr, status, error) {
-        $('#bankModal').modal('hide');
-        const message = xhr.responseJSON?.message || 'An unexpected error occurred.';
-        showAlert(message, 'alert-danger', 'mdi mdi-alert-outline');
-        setTimeout(() => {
-        // location.reload();
-        }, 3000);
-            }
-        });
-    });
-
-    function showAlert(message, alertType, iconClass) {
-    $('#alertMessage').text(message);
-    $('#alertContainer').removeClass('alert-success alert-danger').addClass(alertType);
-    $('#alertContainer').show();
-    $('#alertContainer .icon-left i').attr('class', iconClass);
-
-    $('.progress-bar').css('width', '100%');
-    setTimeout(() => {
-      $('.progress-bar').css('width', '0%');
-    }, 50);
-
-    setTimeout(() => {
-      $('#alertContainer').fadeOut();
-    }, 3000);
-  }
-});
-
-</script>
-
-<script>
-    document.addEventListener('DOMContentLoaded', function () {
-    document.querySelectorAll('.bank-icon').forEach(item => {
-        item.addEventListener('click', function () {
-            let row = this.closest('tr');
-
-            // Get data from row attributes
-            let name = row.getAttribute('data-bank-name');
-            let ac_no = row.getAttribute('data-ac-no');
-            let ifsc = row.getAttribute('data-ifsc-code');
-            let branch = row.getAttribute('data-branch');
-            let address = row.getAttribute('data-address');
-            let id = row.getAttribute('data-bank-id');
-            let createdBy = row.getAttribute('data-bank-created_by');
-            let updatedBy = row.getAttribute('data-bank-updated_by');
-            let createdAt = row.getAttribute('data-bank-created_at');
-            let updatedAt = row.getAttribute('data-bank-updated_at');
-
-
-            // Populate modal fields
-            document.getElementById('modal-bank-name').innerText = name;
-            document.getElementById('modal-ac-no').innerText = ac_no;
-            document.getElementById('modal-ifsc-code').innerText = ifsc;
-            document.getElementById('modal-branch').innerText = branch;
-            document.getElementById('modal-address').innerText = address;
-
-            document.getElementById('modal-bank-createdby').innerText = createdBy;
-            document.getElementById('modal-bank-updatedby').innerText = updatedBy;
-            document.getElementById('modal-bank-created-at').innerText = createdAt;
-            document.getElementById('modal-bank-updated-at').innerText = updatedAt;
-
-            document.getElementById('hidden-bank-name').value = name;
-            document.getElementById('hidden-bank-id').value = id;
-            document.getElementById('hidden-ac-no').value = ac_no;
-            document.getElementById('hidden-ifsc-code').value = ifsc;
-            document.getElementById('hidden-branch').value = branch;
-            document.getElementById('hidden-address').value = address;
-
-
-            var modal = new bootstrap.Modal(document.getElementById('detailModal2'), {});
-            modal.show();
-
-
-        });
-    });
-
-
-});
-
-</script>
-
-<script>
-$(document).ready(function () {
-    let $detailModal = $('#detailModal2');
-    let $editModal = $('#editModal2');
-    // Event listener for edit icons
-    $('.edit-icon').on('click', function (e) {
-        e.preventDefault();
-
-        let $editIcon = $(this);
-        let field = $editIcon.siblings('.modal-value').attr('id');
-        let label = $editIcon.siblings('.modal-label').text();
-        let currentValue = $editIcon.siblings('.modal-value').text();
-
-        // Hide all input fields first
-        $('#bank-name').hide();
-        $('#ac-no').hide();
-        $('#ifsc-code').hide();
-        $('#branch').hide();
-        $('#address').hide();
-
-        document.getElementById('bank-id').value = $('#hidden-bank-id').val();
-        document.getElementById('bank-name').value = $('#hidden-bank-name').val();
-        document.getElementById('ac-no').value = $('#hidden-ac-no').val();
-        document.getElementById('ifsc-code').value = $('#hidden-ifsc-code').val();
-        document.getElementById('branch').value = $('#hidden-branch').val();
-        document.getElementById('address').value = $('#hidden-address').val();
-
-        if (field === 'modal-bank-name') {
-            $('#bank-name').show();
-        } 
-        else if (field === 'modal-ac-no') {
-            $('#ac-no').show();
-        }
-        else if (field === 'modal-ifsc-code') {
-            $('#ifsc-code').show();
-        }
-        else if (field === 'modal-branch') {
-            $('#branch').show();
-        }
-        else if (field === 'modal-address') {
-            $('#address').show();
-        }
-       
-        $('#editModal2Title').text(`Edit ${label}`);
-        $editModal.modal('show');
-
-        // Center the secondary modal within the viewport
-        let $detailModalDialog = $detailModal.find('.modal-dialog');
-        let detailModalOffset = $detailModalDialog.offset();
-        let detailModalWidth = $detailModalDialog.outerWidth();
-        let detailModalHeight = $detailModalDialog.outerHeight();
-        let editModalWidth = $editModal.outerWidth();
-        let editModalHeight = $editModal.outerHeight();
-
-        let top = detailModalOffset.top + (detailModalHeight - editModalHeight);
-        let left = detailModalOffset.left + (detailModalWidth - editModalWidth) / 10;
-
-        $editModal.css({
-            top: "10%",
-            left: left,
-            position: 'absolute',
-            transform: 'none',
-            overflow: 'hidden',
-        });
-
-    });
-
-    // Ensure the main modal remains open when the secondary modal is closed
-    $editModal.on('hidden.bs.modal', function () {
-        // $detailModal.modal('show');
-    });
-});
-
-$('#editModal2').on('show.bs.modal', function() {
-    $('body').addClass('modal-open');
-});
-
-$('#detailModal2').on('hidden.bs.modal', function() {
-    $('#editModal2').modal('hide'); // Hide edit modal if it's open
-});
-
-</script>
-
-<script>
-$(document).ready(function () {
-    $('#bank-form-name').on('submit', function (e) {
-        e.preventDefault();
-
-        const formData = $(this).serialize();
-
-        $.ajax({
-            url: "{{ route('bank-update') }}",
-            type: 'POST',
-            data: formData,
-            success: function (response) {
-                if (response.success) {
-                  $('#editModal2').modal('hide');
-                  showAlert(response.message, 'alert-success', 'mdi mdi-check-circle-outline');
-
-                  document.getElementById('modal-bank-name').innerText = response.data.name;
-                  document.getElementById('modal-ac-no').innerText = response.data.ac_no;
-                  document.getElementById('modal-ifsc-code').innerText = response.data.ifsc;
-                  document.getElementById('modal-branch').innerText = response.data.branch;
-                  document.getElementById('modal-address').innerText = response.data.address;
-                  document.getElementById('modal-bank-updatedby').innerText = response.data.updated_by;
-                  document.getElementById('modal-bank-createdby').innerText = response.data.created_by;
-                  document.getElementById('modal-bank-created-at').innerText = response.data.created_at;
-                  document.getElementById('modal-bank-updated-at').innerText = response.data.updated_at;
-
-                  document.getElementById('hidden-bank-name').value = response.data.name;
-                  document.getElementById('hidden-bank-id').value = response.data.id;
-                  document.getElementById('hidden-ac-no').value = response.data.ac_no;
-                  document.getElementById('hidden-ifsc-code').value = response.data.ifsc;
-                  document.getElementById('hidden-branch').value = response.data.branch;
-                  document.getElementById('hidden-address').value = response.data.address;
-
-            
-          setTimeout(() => {
-            var modal = new bootstrap.Modal(document.getElementById('detailModal2'), {});
-            modal.show();
-          }, 3000);
-        } else {
-          $('#editModal2').modal('hide');
-          showAlert(response.message, 'alert-danger', 'mdi mdi-alert-outline');
-          setTimeout(() => {
-          // location.reload();
-          }, 3000);
-        }
-      },
-      error: function (xhr, status, error) {
-        $('#editModal2').modal('hide');
-        const message = xhr.responseJSON?.message || 'An unexpected error occurred.';
-        showAlert(message, 'alert-danger', 'mdi mdi-alert-outline');
-        setTimeout(() => {
-        // location.reload();
-        }, 3000);
-            }
-        });
-    });
-
-    function showAlert(message, alertType, iconClass) {
-    $('#alertMessage').text(message);
-    $('#alertContainer').removeClass('alert-success alert-danger').addClass(alertType);
-    $('#alertContainer').show();
-    $('#alertContainer .icon-left i').attr('class', iconClass);
-
-    $('.progress-bar').css('width', '100%');
-    setTimeout(() => {
-      $('.progress-bar').css('width', '0%');
-    }, 50);
-
-    setTimeout(() => {
-      $('#alertContainer').fadeOut();
-    }, 3000);
-  }
-});
-
-</script>
 <script>
     window.routes = {
         dataDelete: "{{ route('data-delete') }}",
