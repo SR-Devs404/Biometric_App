@@ -137,7 +137,6 @@ class SRINFOController extends Controller
         'zipcode' => 'nullable|string',
         'address' => 'nullable|string',
     ]);
-
     try {
         DB::beginTransaction();
         $user = Auth::user();

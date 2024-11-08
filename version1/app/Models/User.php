@@ -39,7 +39,8 @@ class User extends Authenticatable
         'contact_no',
         'contact_person',
         'address',
-        'zip_code'
+        'zip_code',
+        'mobile_no'
     ];
 
     /**
