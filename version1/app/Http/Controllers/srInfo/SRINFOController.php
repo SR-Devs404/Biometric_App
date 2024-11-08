@@ -43,7 +43,7 @@ class SRINFOController extends Controller
     
     public function jobList(Request $request){
 
-        $jobList = JobListSr::with(['serviceTypeInfo','brandInfo','modelInfo','statusInfo'])->orderBy('id', 'desc')->paginate(10);
+        $jobList = JobListSr::with(['serviceTypeInfo','brandInfo','modelInfo','statusInfo','clientInfo'])->orderBy('id', 'desc')->paginate(10);
 
         $statusList = Status::all();
 
@@ -91,6 +91,7 @@ class SRINFOController extends Controller
             $client = User::create([
                 'name' => $request->client,
                 'mobile_no' => $request->mobile,
+                'created_by' => $user->id
             ]);
             $clientId = $client->id;
         }

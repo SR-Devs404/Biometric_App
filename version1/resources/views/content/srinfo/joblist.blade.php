@@ -164,10 +164,10 @@
                 <th style="width: 18px; text-align: center;">S.NO</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Job ID</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Client</th>
+                <th style="min-width: 150px; max-width: 100%; text-align: center;">Mobile No</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Complaint</th>
-                <th style="min-width: 150px; max-width: 100%; text-align: center;">Service Type</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Brand</th>
-                <th style="min-width: 150px; max-width: 100%; text-align: center;">Model No</th>
+                <th style="min-width: 150px; max-width: 100%; text-align: center;">Service Type</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Status</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Service Amount</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Remarks</th>
@@ -209,18 +209,19 @@
                         {{ $job->job_id }}
                     </a>
                 </td>               
-                 <td style="min-width: 150px; max-width: 100%;">{{ $job->job_id }}</td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $job->user_id }}</td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $job->complaint }}</td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $job->service_type }}</td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $job->brand }}</td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $job->model_no }}</td>
+                 <td style="min-width: 150px; max-width: 100%;">{{ $job->clientInfo->name }}</td>
+                <td style="min-width: 150px; max-width: 100%;">{{ $job->clientInfo->mobile_no }}</td>
+                <td style="min-width: 150px; max-width: 100%;">{{ $job->complaints }}</td>
+                <td style="min-width: 150px; max-width: 100%;">{{ $job->brandInfo->name }} {{$job->modelInfo->name ?? ''}}</td>
+                <td style="min-width: 150px; max-width: 100%;">{{ $job->serviceTypeInfo->name }}</td>
                 <td style=" min-width: 150px; max-width: 100%;">
                     <span class="badge" style="background-color: {{ $job->statusInfo->color }};">{{ $job->statusInfo->name }}</span>
                 </td>
+                <td style="min-width: 150px; max-width: 100%;">{{ $job->service_amount }}</td>
+                
                 <td style="min-width: 150px; max-width: 100%;">{{ $job->remarks }}</td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $job->created_by }}</td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $job->updated_by }}</td>
+                <td style="min-width: 150px; max-width: 100%;">{{ $job->createdByInfo->name }}</td>
+                <td style="min-width: 150px; max-width: 100%;">{{ $job->updatedByInfo->name ?? '' }}</td>
                 <td style="min-width: 150px; max-width: 100%;">{{ $job->created_at }}</td>
                 <td style="min-width: 150px; max-width: 100%;">{{ $job->updated_at }}</td>
             </tr>
