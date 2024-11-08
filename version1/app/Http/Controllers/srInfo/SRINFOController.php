@@ -162,10 +162,26 @@ class SRINFOController extends Controller
         if ($request->has('product') && is_array($request->product)) {
             foreach ($request->product as $index => $productName) {
                 if (!empty($productName)) {
+                    $productID = $request->product_id[$index] ?? 0;
+                    if($productID == 0){
+                        $product = Productmaster::create([
+                            'name' => $productName,
+                            'created_by' => $user->id
+                        ]);
+                        $productID = $product->id;
+                    }
+                    $dealerID = $request->dealer_id[$index] ?? 0;
+                    if($dealerID == 0){
+                        $dealer = User::create([
+                            'name' => $request->dealer[$index],
+                            'created_by' => $user->id
+                        ]);
+                        $dealerID = $dealer->id;
+                    }
                     OrderSr::create([
                         'job_id' => $job->id,
-                        'product' => $request->product_id[$index] ?? null,
-                        'dealer' => $request->dealer_id[$index] ?? null,
+                        'product' => $productID,
+                        'dealer' => $dealerID,
                         'amount' => $request->amount[$index] ?? 0,
                         'created_by' => $user->id,
                     ]);
