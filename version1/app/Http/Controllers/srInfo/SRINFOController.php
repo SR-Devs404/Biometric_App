@@ -70,6 +70,14 @@ class SRINFOController extends Controller
             'brand' => 'required|integer',
             'model' => 'required|string',
             'complaint' => 'required|string',
+            'bank_name' => 'nullable|string',
+            'account_number' => 'nullable|string',
+            'ifsc_code' => 'nullable|string',
+            'bank_address' => 'nullable|string',
+            'branch' => 'nullable|string',
+            'email' => 'nullable|string',
+            'zipcode' => 'nullable|string',
+            'address' => 'nullable|string',
 
         ]);
     
