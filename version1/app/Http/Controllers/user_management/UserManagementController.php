@@ -215,8 +215,8 @@ class UserManagementController extends Controller
             'role' => 'required',
             // Optionally validate bank details fields if provided
             'bank_name' => 'nullable|string',
-            'account_number' => 'nullable|string',
-            'ifsc_code' => 'nullable|string',
+            'ac_no' => 'nullable|string',
+            'ifsc' => 'nullable|string',
             'bank_address' => 'nullable|string',
             'branch' => 'nullable|string',
             'company' => 'nullable|string',

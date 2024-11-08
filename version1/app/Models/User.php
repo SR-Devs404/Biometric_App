@@ -38,7 +38,8 @@ class User extends Authenticatable
         'company',
         'contact_no',
         'contact_person',
-        'address'
+        'address',
+        'zip_code'
     ];
 
     /**

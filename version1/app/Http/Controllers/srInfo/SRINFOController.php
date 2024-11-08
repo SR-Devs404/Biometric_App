@@ -71,8 +71,8 @@ class SRINFOController extends Controller
             'model' => 'required|string',
             'complaint' => 'required|string',
             'bank_name' => 'nullable|string',
-            'account_number' => 'nullable|string',
-            'ifsc_code' => 'nullable|string',
+            'ac_no' => 'nullable|string',
+            'ifsc' => 'nullable|string',
             'bank_address' => 'nullable|string',
             'branch' => 'nullable|string',
             'email' => 'nullable|string',
@@ -107,6 +107,63 @@ class SRINFOController extends Controller
                         ]);
                     
                     $modelId = $model->id;    
+                }
+
+                $clientUpdate = User::find($clientId);
+
+                if(!empty($request->email)){
+                    $clientUpdate->email;
+                }
+                if(!empty($request->zipcode)){
+                    $clientUpdate->zip_code;
+                }
+                if(!empty($request->address)){
+                    $clientUpdate->address;
+                }
+                $clientUpdate->updated_by = $user->id;
+                $clientUpdate->save();
+
+                $bankUpdate = User::where('user_id',$clientId)->first();
+
+                if(!empty($bankUpdate)){
+                    if(!empty($request->bank_name)){
+                        $bankUpdate->name = $request->bank_name;
+                    }
+
+                    if(!empty($request->ac_no)){
+                        $bankUpdate->ac_no = $request->ac_no;
+                    }
+                    if(!empty($request->ifsc)){
+                        $bankUpdate->ifsc = $request->ifsc;
+                    }
+                    if(!empty($request->bank_address)){
+                        $bankUpdate->address = $request->bank_address;
+                    }
+                    if(!empty($request->branch)){
+                        $bankUpdate->branch = $request->branch;
+                    }
+
+                    $bankUpdate->updated_by = $user->id;
+                    $bankUpdate->save();
+                }
+                else{
+                    if (!empty($request->bank_name) && 
+                            !empty($request->ac_no) && 
+                               !empty($request->ifsc)) {
+    
+            // Create bank details if all fields are filled
+            $bankDetails = BankDetails::create([
+                'user_id' => $clientId, // Assuming you link bank details to the client
+                'name' => $request->bank_name,
+                'ac_no' => $request->ac_no,
+                'ifsc' => $request->ifsc,
+                'address' => $request->bank_address,
+                'branch' => $request->branch,
+                'status' => 1,
+                'created_by' => $user->id
+
+            ]);
+        }   
                 }
 
                 $jobCount = JobListSr::withTrashed()->count();
