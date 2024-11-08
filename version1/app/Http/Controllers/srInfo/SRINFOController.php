@@ -162,22 +162,27 @@ class SRINFOController extends Controller
         if ($request->has('product') && is_array($request->product)) {
             foreach ($request->product as $index => $productName) {
                 if (!empty($productName)) {
+                    // Handle product creation if product_id is 0 or missing
                     $productID = $request->product_id[$index] ?? 0;
-                    if($productID == 0){
+                    if ($productID == 0) {
                         $product = Productmaster::create([
                             'name' => $productName,
-                            'created_by' => $user->id
+                            'created_by' => $user->id,
                         ]);
                         $productID = $product->id;
                     }
+        
+                    // Handle dealer creation if dealer_id is 0 or missing
                     $dealerID = $request->dealer_id[$index] ?? 0;
-                    if($dealerID == 0){
+                    if ($dealerID == 0 && !empty($request->dealer[$index])) {
                         $dealer = User::create([
                             'name' => $request->dealer[$index],
-                            'created_by' => $user->id
+                            'created_by' => $user->id,
                         ]);
                         $dealerID = $dealer->id;
                     }
+        
+                    // Create an order record
                     OrderSr::create([
                         'job_id' => $job->id,
                         'product' => $productID,
@@ -188,7 +193,7 @@ class SRINFOController extends Controller
                 }
             }
         }
-
+        
         DB::commit();
         return response()->json(['success' => true, 'message' => 'Job created successfully!'], 200);
 
