@@ -659,8 +659,8 @@
     </div>
     
     <div class="col-md-4">
-      <label for="service" class="form-label">Select Dealer</label>
-      <input type="text" list="dealerSuggestions" name="service[]" class="form-control" placeholder="Select Dealer" oninput="updateDealerId(this)">
+      <label for="dealer" class="form-label">Select Dealer</label>
+      <input type="text" list="dealerSuggestions" name="dealer[]" class="form-control" placeholder="Select Dealer" oninput="updateDealerId(this)">
       <datalist id="dealerSuggestions">
         @foreach ($dealers as $dealer)
           <option data-id="{{ $dealer->id }}" value="{{ $dealer->name }}"></option>
