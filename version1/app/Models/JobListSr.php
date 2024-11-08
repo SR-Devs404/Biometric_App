@@ -42,4 +42,13 @@ class JobListSr extends Model
         return $this->belongsTo(SelectSr::class, 'model');
 
     }
+    public function statusInfo()
+{
+    return $this->belongsTo(Status::class, 'status', 'id');
+}
+
+public function clientInfo()
+{
+        return $this->belongsTo(User::class, 'user_id', 'id');
+}
 }

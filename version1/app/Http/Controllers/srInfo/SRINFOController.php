@@ -43,7 +43,7 @@ class SRINFOController extends Controller
     
     public function jobList(Request $request){
 
-        $jobList = JobListSr::with(['serviceTypeInfo','brandInfo','modelInfo'])->orderBy('id', 'desc')->paginate(10);
+        $jobList = JobListSr::with(['serviceTypeInfo','brandInfo','modelInfo','statusInfo'])->orderBy('id', 'desc')->paginate(10);
 
         $statusList = Status::all();
 
@@ -66,8 +66,8 @@ class SRINFOController extends Controller
         'client_id' => 'required|integer',
         'model_id' => 'required|integer',
         'mobile' => 'required|string',
-        'service' => 'required|integer',
         'brand' => 'required|integer',
+        'service' => 'required|integer',
         'model' => 'required|string',
         'complaint' => 'required|string',
         'bank_name' => 'nullable|string',
