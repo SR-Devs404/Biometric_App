@@ -170,6 +170,8 @@
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Service Type</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Status</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Service Amount</th>
+                <th style="min-width: 150px; max-width: 100%; text-align: center;">Order Amount</th>
+                <th style="min-width: 150px; max-width: 100%; text-align: center;">Advance Amount</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Remarks</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Created By</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Updated By</th>
@@ -218,7 +220,8 @@
                     <span class="badge" style="background-color: {{ $job->statusInfo->color }};">{{ $job->statusInfo->name }}</span>
                 </td>
                 <td style="min-width: 150px; max-width: 100%;">{{ $job->service_amount }}</td>
-                
+                <td style="min-width: 150px; max-width: 100%;">{{ $job->order_amount }}</td>   
+                <td style="min-width: 150px; max-width: 100%;">{{ $job->advance_amount }}</td>             
                 <td style="min-width: 150px; max-width: 100%;">{{ $job->remarks }}</td>
                 <td style="min-width: 150px; max-width: 100%;">{{ $job->createdByInfo->name }}</td>
                 <td style="min-width: 150px; max-width: 100%;">{{ $job->updatedByInfo->name ?? '' }}</td>
