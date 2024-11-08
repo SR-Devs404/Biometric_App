@@ -63,6 +63,44 @@ class SRINFOController extends Controller
             $query->where('status', $statusId);
         }
 
+        if (!empty($filterDateRange)) {
+            // Split the date range into start and end date
+            $dates = explode(' to ', $filterDateRange);
+            if (count($dates) == 2) {
+                $startDate = $dates[0];
+                $endDate = $dates[1];
+    
+                // Filter the query based on the date range
+                $query->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
+            }
+        }
+
+        if (!empty($search)) {
+            $query->where(function ($query) use ($search) {
+                $query->where('job_id', 'LIKE', "%{$search}%")  
+                      ->orWhereHas('clientInfo', function ($q) use ($search) {
+                          $q->where('name', 'LIKE', "%{$search}%");  
+                      })
+                      ->orWhereHas('clientInfo', function ($q) use ($search) {
+                        $q->where('mobile_no', 'LIKE', "%{$search}%");  
+                      })
+                      ->orWhereHas('serviceTypeInfo', function ($q) use ($search) {
+                        $q->where('name', 'LIKE', "%{$search}%");  
+                      })
+                      ->orWhereHas('brandInfo', function ($q) use ($search) {
+                        $q->where('name', 'LIKE', "%{$search}%");  
+                      })
+                      ->orWhereHas('modelInfo', function ($q) use ($search) {
+                        $q->where('name', 'LIKE', "%{$search}%");  
+                      })
+                      ->orWhereHas('statusInfo', function ($q) use ($search) {
+                        $q->where('name', 'LIKE', "%{$search}%");  
+                    });
+            });
+        }
+
+        $jobList = $query->paginate(10);
+
         $statusList = Status::all();
 
         $clientList = User::where('type',1)->get();
