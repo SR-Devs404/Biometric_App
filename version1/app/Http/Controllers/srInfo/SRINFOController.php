@@ -149,7 +149,8 @@ class SRINFOController extends Controller
             $client = User::create([
                 'name' => $request->client,
                 'mobile_no' => $request->mobile,
-                'created_by' => $user->id
+                'created_by' => $user->id,
+                'password' => Hash::make($request->mobile),
             ]);
             $clientId = $client->id;
         }
@@ -209,7 +210,7 @@ class SRINFOController extends Controller
             'service_type' => $request->service,
             'brand' => $request->brand,
             'model' => $modelId,
-            'status' => 4,
+            'status' => 9,
             'complaints' => $request->complaint,
             'remarks' => $request->remark,
             'created_by' => $user->id,
