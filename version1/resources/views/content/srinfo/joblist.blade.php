@@ -805,7 +805,7 @@ function addProductRow() {
         <input type="hidden" name="product_id[]" class="product-id">
       </div>
       <div class="col-md-4">
-        <input type="text" list="dealerSuggestions" name="service[]" class="form-control" placeholder="Select Dealer" oninput="updateDealerId(this)">
+        <input type="text" list="dealerSuggestions" name="dealer[]" class="form-control" placeholder="Select Dealer" oninput="updateDealerId(this)">
         <input type="hidden" name="dealer_id[]" class="dealer-id">
       </div>
       <div class="col-md-3">
