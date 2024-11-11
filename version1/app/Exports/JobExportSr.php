@@ -89,6 +89,7 @@ class JobExportSr implements FromCollection, WithHeadings, WithColumnWidths
                     'Service Amount' => $job->service_amount,
                     'Order Amount' => $job->order_amount,
                     'Advance Amount' => $job->advance_amount,
+                    'Status' => optional($job->statusInfo)->name,
                     'Created By' => optional($job->createdByInfo)->name,
                     'Updated By' => optional($job->updatedByInfo)->name,
                     'Created At' => $job->created_at->format('d-m-Y'),
@@ -96,4 +97,48 @@ class JobExportSr implements FromCollection, WithHeadings, WithColumnWidths
                 ];
             });
     }
+
+    public function headings(): array
+    {
+        return [
+                    'Job ID',
+                    'Client',
+                    'Mobile No',
+                    'Complaint',
+                    'Service Type',
+                    'Barnd',
+                    'Model',
+                    'Serial No',
+                    'Service Amount',
+                    'Order Amount',
+                    'Advance Amount',
+                    'Status',
+                    'Created By',
+                    'Updated By',
+                    'Created At',
+                    'Updated At',
+        ];
+    }
+
+    public function columnWidths(): array
+    {
+        return [
+            'A' => 20, 
+            'B' => 30, 
+            'C' => 30, 
+            'D' => 50, 
+            'E' => 25, 
+            'F' => 25, 
+            'G' => 25, 
+            'H' => 30, 
+            'I' => 20,
+            'J' => 20,
+            'K' => 20,
+            'L' => 20,
+            'M' => 20,
+            'N' => 15,
+            'O' => 15,
+        ];
+    }
+
 }
