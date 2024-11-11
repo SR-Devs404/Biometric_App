@@ -593,6 +593,23 @@
               </div>
             </div>
             <div class="row mb-4">
+              <div class="col-md-12">
+                <label class="form-label">Accessories Included</label>
+                <div class="form-check form-check-inline">
+                  <input class="form-check-input" type="checkbox" id="bag" name="bag" value="1">
+                  <label class="form-check-label" for="bag">Bag</label>
+                </div>
+                <div class="form-check form-check-inline">
+                  <input class="form-check-input" type="checkbox" id="adapter" name="adapter" value="1">
+                  <label class="form-check-label" for="adapter">Adapter</label>
+                </div>
+                <div class="form-check form-check-inline">
+                  <input class="form-check-input" type="checkbox" id="powerCable" name="power_cable" value="1">
+                  <label class="form-check-label" for="powerCable">Power Cable</label>
+                </div>
+              </div>
+            </div>
+            <div class="row mb-4">
               <div class="col-md-6">
               <button type="button" id="toggle-order-details" class="btn btn-primary w-100">Order</button>
               </div>
