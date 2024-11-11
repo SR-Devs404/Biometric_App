@@ -76,6 +76,24 @@ class JobExportSr implements FromCollection, WithHeadings, WithColumnWidths
 
 
 
-        return JobListSr::all();
+            return $query->get()->map(function ($job) {
+                return [
+                    'Job ID' => $job->job_id,
+                    'Client' => optional($job->clientInfo)->name,
+                    'Mobile No' => optional($job->clientInfo)->mobile_no,
+                    'Complaint' => $job->complaints,
+                    'Service Type' => optional($job->serviceTypeInfo)->name,
+                    'Barnd' => optional($job->brandInfo)->name,
+                    'Model' => optional($job->modelInfo)->name,
+                    'Serial No'=> $job->serial_no,
+                    'Service Amount' => $job->service_amount,
+                    'Order Amount' => $job->order_amount,
+                    'Advance Amount' => $job->advance_amount,
+                    'Created By' => optional($job->createdByInfo)->name,
+                    'Updated By' => optional($job->updatedByInfo)->name,
+                    'Created At' => $job->created_at->format('d-m-Y'),
+                    'Updated At' => $job->updated_at->format('d-m-Y'),
+                ];
+            });
     }
 }
