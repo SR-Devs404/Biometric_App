@@ -154,7 +154,7 @@
 <div class="card">
     <div class="card-header d-flex justify-content-between align-items-center">
     <div>
-    <a href="{{ route('export-estimates-akc', [
+    <a href="{{ route('export-job-sr', [
                 'job_service' => request('job_service'),
                 'job_brand' => request('job_brand'),
                 'status_id' => request('status_id'),

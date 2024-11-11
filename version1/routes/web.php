@@ -53,6 +53,7 @@ use App\Http\Controllers\billing\InvoiceController;
 use App\Http\Controllers\srinfo\SRINFOController;
 use App\Exports\EstimatesExportAkc;
 use App\Exports\InvoiceExportAkc;
+use App\Exports\JobExportSr;
 use Maatwebsite\Excel\Facades\Excel;
 
 
@@ -146,6 +147,11 @@ Route::get('/export-invoice-akc', function () {
     $filters = request()->only(['client_id', 'bill_type', 'status_id','filter_date_range','search']); // Get the filters from the request
     return Excel::download(new InvoiceExportAkc($filters), 'Akc_Invoice_List.xlsx');
 })->name('export-invoice-akc');
+
+Route::get('/export-job-sr', function () {
+    $filters = request()->only(['job_service', 'job_brand', 'status_id','filter_date_range','search']); // Get the filters from the request
+    return Excel::download(new JobExportSr($filters), 'Sr_Job_List.xlsx');
+})->name('export-job-sr');
 //deletion
 Route::post('/delete', [UserManagementController::class, 'dataDeletion'])->name('data-delete');
 
