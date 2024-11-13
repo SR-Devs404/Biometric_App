@@ -836,29 +836,29 @@
 
             <div class="row mb-4">
               <div class="col-md-6">
-                <label for="complaint" class="form-label">Complaint</label>
-                <textarea id="complaint" name="complaint" class="form-control" rows="3" placeholder="Enter Complaint"></textarea>
+                <label for="job-complaint" class="form-label">Complaint</label>
+                <textarea id="job-complaint" name="job-complaint" class="form-control" rows="3" ></textarea>
               </div>
 
               <div class="col-md-6">
-                <label for="remark" class="form-label">Remark</label>
-                <textarea id="remark" name="remark" class="form-control" rows="3" placeholder="Enter Remark"></textarea>
+                <label for="job-remark" class="form-label">Remark</label>
+                <textarea id="job-remark" name="job-remark" class="form-control" rows="3" ></textarea>
               </div>
             </div>
             <div class="row mb-4">
               <div class="col-md-12">
                 <label class="form-label">Accessories Included</label>
                 <div class="form-check form-check-inline">
-                  <input class="form-check-input" type="checkbox" id="bag" name="bag" value="1">
-                  <label class="form-check-label" for="bag">Bag</label>
+                  <input class="form-check-input" type="checkbox" id="job-bag" name="job-bag" value="1">
+                  <label class="form-check-label" for="job-bag">Bag</label>
                 </div>
                 <div class="form-check form-check-inline">
-                  <input class="form-check-input" type="checkbox" id="adapter" name="adapter" value="1">
-                  <label class="form-check-label" for="adapter">Adapter</label>
+                  <input class="form-check-input" type="checkbox" id="job-adapter" name="job-adapter" value="1">
+                  <label class="form-check-label" for="job-adapter">Adapter</label>
                 </div>
                 <div class="form-check form-check-inline">
-                  <input class="form-check-input" type="checkbox" id="powerCable" name="power_cable" value="1">
-                  <label class="form-check-label" for="powerCable">Power Cable</label>
+                  <input class="form-check-input" type="checkbox" id="job-powerCable" name="job-power_cabel" value="1">
+                  <label class="form-check-label" for="job-powerCable">Power Cable</label>
                 </div>
               </div>
             </div>
