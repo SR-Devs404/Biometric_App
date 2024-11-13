@@ -780,6 +780,111 @@
     </div>
   </div>
 </div>
+<div class="modal fade" id="tenantRegistrationModal" tabindex="-1" aria-labelledby="tenantRegistrationModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-lg-custom"> <!-- Custom class added here -->
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="tenantRegistrationModalLabel">New Job</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <form id="tenant-form">
+          @csrf
+          
+          <!-- Client Details Section -->
+          <div id="job-details-section">
+            <h6>Job Details</h6>
+            <input type="hidden" class="form-control" id="client_id" name="client_id" value="0" />
+            <input type="hidden" class="form-control" id="model_id" name="model_id" value="0" />
+            <div class="row mb-4">
+              <div class="col-md-6">
+              <datalist id="mobileSuggestions">
+                    @foreach($clientList as $client)
+                        <option value="{{ $client->mobile_no }}">{{ $client->name }}</option>
+                    @endforeach
+                </datalist>
+                <div class="input-group input-group-merge">
+                  <span class="input-group-text"><i class="mdi mdi-phone"></i></span>
+                  <input type="text" list="mobileSuggestions" class="form-control" id="mobile" name="mobile" placeholder="Mobile No" aria-label="Mobile No" required />
+                  
+                </div>
+              </div>
+              <div class="col-md-6">
+                <div class="input-group input-group-merge">
+                  <span class="input-group-text"><i class="mdi mdi-account"></i></span>
+                  <input type="text" class="form-control" id="client" name="client" placeholder="Client Name" aria-label="Client Name" required />
+                </div>
+              </div>
+            </div>
+
+            <div class="row mb-4">
+              <div class="col-md-4">
+                <label for="service" class="form-label">Select Service Type</label>
+                <select id="service" name="service" class="form-select text-capitalize">
+                  <option value="" disabled selected>Select Service Type</option>
+                  @foreach ($selectList as $selectService)
+                    @if ($selectService->type == 3)
+                      <option value="{{ $selectService->id }}">{{ $selectService->name }}</option>
+                    @endif
+                  @endforeach
+                </select>
+              </div>
+              <div class="col-md-4">
+                <label for="brand" class="form-label">Select Brand</label>
+                <select id="brand" name="brand" class="form-select text-capitalize">
+                  <option value="" disabled selected>Select Brand</option>
+                </select>
+              </div>
+              <div class="col-md-4">
+                <label for="model" class="form-label">Select Model</label>
+                <input type="text" list="modelSuggestions" class="form-control" id="model" name="model" placeholder="Model No" aria-label="Model No" required />
+                <datalist id="modelSuggestions">
+                  <!-- Options will be populated here dynamically -->
+                </datalist>
+              </div>
+
+            </div>
+
+            <div class="row mb-4">
+              <div class="col-md-6">
+                <label for="complaint" class="form-label">Complaint</label>
+                <textarea id="complaint" name="complaint" class="form-control" rows="3" placeholder="Enter Complaint"></textarea>
+              </div>
+
+              <div class="col-md-6">
+                <label for="remark" class="form-label">Remark</label>
+                <textarea id="remark" name="remark" class="form-control" rows="3" placeholder="Enter Remark"></textarea>
+              </div>
+            </div>
+            <div class="row mb-4">
+              <div class="col-md-12">
+                <label class="form-label">Accessories Included</label>
+                <div class="form-check form-check-inline">
+                  <input class="form-check-input" type="checkbox" id="bag" name="bag" value="1">
+                  <label class="form-check-label" for="bag">Bag</label>
+                </div>
+                <div class="form-check form-check-inline">
+                  <input class="form-check-input" type="checkbox" id="adapter" name="adapter" value="1">
+                  <label class="form-check-label" for="adapter">Adapter</label>
+                </div>
+                <div class="form-check form-check-inline">
+                  <input class="form-check-input" type="checkbox" id="powerCable" name="power_cable" value="1">
+                  <label class="form-check-label" for="powerCable">Power Cable</label>
+                </div>
+              </div>
+            </div>
+           </div>
+
+        </form>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+        <button type="submit" class="btn btn-primary" form="tenant-form">Submit</button>
+      </div>
+    </div>
+  </div>
+</div>
 @include('content.alert.alert')
 
 @endsection
