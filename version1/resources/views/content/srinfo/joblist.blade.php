@@ -1183,6 +1183,10 @@ $('#editModal2').draggable({
     document.getElementById('job-details').style.display = 'none';
     document.getElementById('amount-details-section').style.display = 'block';
   });
+  document.getElementById('toggle-job-details-back').addEventListener('click', function() {
+    document.getElementById('amount-details-section').style.display = 'none';
+    document.getElementById('job-details').style.display = 'block';
+  });
 </script>
 <script>
     document.addEventListener('DOMContentLoaded', function () {
