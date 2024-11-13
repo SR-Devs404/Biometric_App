@@ -225,6 +225,7 @@
             data-bag="{{$job->bag}}"
             data-adapter="{{$job->adapter}}"
             data-power_cabel="{{$job->power_cabel}}"
+            data-jobID="{{$job->job_id}}"
 
           >
             
@@ -780,67 +781,55 @@
     </div>
   </div>
 </div>
-<div class="modal fade" id="tenantRegistrationModal" tabindex="-1" aria-labelledby="tenantRegistrationModalLabel" aria-hidden="true">
+<div class="modal fade" id="jobDeatilsModel" tabindex="-1" aria-labelledby="tenantRegistrationModalLabel" aria-hidden="true">
   <div class="modal-dialog modal-lg-custom"> <!-- Custom class added here -->
     <div class="modal-content">
       <div class="modal-header">
-        <h5 class="modal-title" id="tenantRegistrationModalLabel">New Job</h5>
+        <h5 class="modal-title" id="tenantRegistrationModalLabel"> </h5>
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
       <div class="modal-body">
-        <form id="tenant-form">
+        <form id="job-form">
           @csrf
           
           <!-- Client Details Section -->
           <div id="job-details-section">
             <h6>Job Details</h6>
-            <input type="hidden" class="form-control" id="client_id" name="client_id" value="0" />
-            <input type="hidden" class="form-control" id="model_id" name="model_id" value="0" />
+            <input type="hidden" class="form-control" id="id" name="id" value="" />
             <div class="row mb-4">
               <div class="col-md-6">
-              <datalist id="mobileSuggestions">
-                    @foreach($clientList as $client)
-                        <option value="{{ $client->mobile_no }}">{{ $client->name }}</option>
-                    @endforeach
-                </datalist>
                 <div class="input-group input-group-merge">
                   <span class="input-group-text"><i class="mdi mdi-phone"></i></span>
-                  <input type="text" list="mobileSuggestions" class="form-control" id="mobile" name="mobile" placeholder="Mobile No" aria-label="Mobile No" required />
+                  <input type="text"  class="form-control" id="job-mobile" name="job-mobile" value=""  readonly />
                   
                 </div>
               </div>
               <div class="col-md-6">
                 <div class="input-group input-group-merge">
                   <span class="input-group-text"><i class="mdi mdi-account"></i></span>
-                  <input type="text" class="form-control" id="client" name="client" placeholder="Client Name" aria-label="Client Name" required />
+                  <input type="text" class="form-control" id="job-client" name="job-client" value="" readonly />
                 </div>
               </div>
             </div>
 
             <div class="row mb-4">
               <div class="col-md-4">
-                <label for="service" class="form-label">Select Service Type</label>
-                <select id="service" name="service" class="form-select text-capitalize">
-                  <option value="" disabled selected>Select Service Type</option>
-                  @foreach ($selectList as $selectService)
-                    @if ($selectService->type == 3)
-                      <option value="{{ $selectService->id }}">{{ $selectService->name }}</option>
-                    @endif
-                  @endforeach
-                </select>
+              <div class="input-group input-group-merge">
+                  <span class="input-group-text"><i class="mdi mdi-account"></i></span>
+                  <input type="text" class="form-control" id="job-serviceName" name="job-serviceName" value="" readonly />
+                </div>
               </div>
               <div class="col-md-4">
-                <label for="brand" class="form-label">Select Brand</label>
-                <select id="brand" name="brand" class="form-select text-capitalize">
-                  <option value="" disabled selected>Select Brand</option>
-                </select>
+              <div class="input-group input-group-merge">
+                  <span class="input-group-text"><i class="mdi mdi-account"></i></span>
+                  <input type="text" class="form-control" id="job-brandName" name="job-brandName" value="" readonly />
+                </div>
               </div>
               <div class="col-md-4">
-                <label for="model" class="form-label">Select Model</label>
-                <input type="text" list="modelSuggestions" class="form-control" id="model" name="model" placeholder="Model No" aria-label="Model No" required />
-                <datalist id="modelSuggestions">
-                  <!-- Options will be populated here dynamically -->
-                </datalist>
+              <div class="input-group input-group-merge">
+                  <span class="input-group-text"><i class="mdi mdi-account"></i></span>
+                  <input type="text" class="form-control" id="job-modelName" name="job-modelName" value="" readonly />
+                </div>
               </div>
 
             </div>
