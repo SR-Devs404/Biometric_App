@@ -9,6 +9,6 @@ class Status extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['name', 'color','description','status'];
+    protected $fillable = ['name', 'color','description','type'];
 
 }
