@@ -1221,7 +1221,9 @@ $('#editModal2').draggable({
             document.getElementById('job-modelName').value = model;
             document.getElementById('job-complaint').value = complaint;
             document.getElementById('job-remark').value = remark;
-
+            document.getElementById('job-serviceAmount').value = serviceAmount;
+            document.getElementById('job-advanceAmount').value = advanceAmount;
+            document.getElementById('job-orderAmount').value = orderAmount;
             // Set checkboxes based on data attributes (convert to boolean)
             document.getElementById('job-bag').checked = bag === '1';
             document.getElementById('job-adapter').checked = adapter === '1';
