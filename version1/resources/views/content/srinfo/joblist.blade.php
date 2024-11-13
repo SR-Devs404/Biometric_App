@@ -222,6 +222,9 @@
             data-serviceAmount="{{$job->service_amount}}"
             data-advanceAmount="{{$job->advance_amount}}"
             data-orderAmount="{{$job->order_amount}}"
+            data-bag="{{$job->bag}}"
+            data-adapter="{{$job->adapter}}"
+            data-power_cabel="{{$job->power_cabel}}"
 
           >
             
