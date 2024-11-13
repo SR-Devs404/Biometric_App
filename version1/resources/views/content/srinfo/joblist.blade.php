@@ -781,11 +781,12 @@
     </div>
   </div>
 </div>
+
 <div class="modal fade" id="jobDeatilsModel" tabindex="-1" aria-labelledby="jobModalLabel" aria-hidden="true">
-  <div class="modal-dialog modal-lg-custom"> <!-- Custom class added here -->
+  <div class="modal-dialog modal-lg-custom">
     <div class="modal-content">
       <div class="modal-header">
-        <h5 class="modal-title" id="jobModalLabel"> </h5>
+        <h5 class="modal-title" id="jobModalLabel"></h5>
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
       <div class="modal-body">
@@ -793,15 +794,14 @@
           @csrf
           
           <!-- Client Details Section -->
-          <div id="job-details-section">
+          <div id="job-details">
             <h6>Job Details</h6>
             <input type="hidden" class="form-control" id="id" name="id" value="" />
             <div class="row mb-4">
               <div class="col-md-6">
                 <div class="input-group input-group-merge">
                   <span class="input-group-text"><i class="mdi mdi-phone"></i></span>
-                  <input type="text"  class="form-control" id="job-mobile" name="job-mobile" value=""  readonly />
-                  
+                  <input type="text" class="form-control" id="job-mobile" name="job-mobile" value="" readonly />
                 </div>
               </div>
               <div class="col-md-6">
@@ -814,24 +814,25 @@
 
             <div class="row mb-4">
               <div class="col-md-4">
-              <div class="input-group input-group-merge">
-                  <span class="input-group-text"><i class="mdi mdi-account"></i></span>
+                <div class="input-group input-group-merge">
+                  <span class="input-group-text"><i class="mdi mdi-briefcase"></i></span>
                   <input type="text" class="form-control" id="job-serviceName" name="job-serviceName" value="" readonly />
                 </div>
               </div>
               <div class="col-md-4">
-              <div class="input-group input-group-merge">
-                  <span class="input-group-text"><i class="mdi mdi-account"></i></span>
+                <div class="input-group input-group-merge">
+                  <span class="input-group-text"><i class="mdi mdi-tag"></i></span>
                   <input type="text" class="form-control" id="job-brandName" name="job-brandName" value="" readonly />
                 </div>
               </div>
               <div class="col-md-4">
-              <div class="input-group input-group-merge">
-                  <span class="input-group-text"><i class="mdi mdi-account"></i></span>
+                <div class="input-group input-group-merge">
+                  <span class="input-group-text"><i class="mdi mdi-laptop"></i></span>
                   <input type="text" class="form-control" id="job-modelName" name="job-modelName" value="" readonly />
                 </div>
               </div>
             </div>
+
             <div class="row mb-4">
               <div class="col-md-6">
                 <label for="job-complaint" class="form-label">Complaint</label>
@@ -840,9 +841,10 @@
 
               <div class="col-md-6">
                 <label for="job-remark" class="form-label">Remark</label>
-                <textarea id="job-remark" name="job-remark" class="form-control" rows="3" ></textarea>
+                <textarea id="job-remark" name="job-remark" class="form-control" rows="3"></textarea>
               </div>
             </div>
+
             <div class="row mb-4">
               <div class="col-md-12">
                 <label class="form-label">Accessories Included</label>
@@ -860,71 +862,84 @@
                 </div>
               </div>
             </div>
-           </div>
-           <div class="row mb-4">
-              <div class="col-md-6">
-              <button type="button" id="toggle-job-order-details" class="btn btn-primary w-100">Order Details</button>
-              </div>
 
+            <!-- Toggle Buttons for Order and Amount Details -->
+            <div class="row mb-4">
               <div class="col-md-6">
-              <button type="button" id="toggle-job-amount-details" class="btn btn-primary w-100">Amount Details</button>
+                <button type="button" id="toggle-job-order-details" class="btn btn-primary w-100">Order Details</button>
+              </div>
+              <div class="col-md-6">
+                <button type="button" id="toggle-job-amount-details" class="btn btn-primary w-100">Amount Details</button>
               </div>
             </div>
-            <div id="client-details-section" style="display:none;">
-              <h6>Amount Details</h6>
+          </div>
 
-              <div class="row mb-4">
+          <!-- Amount Details Section -->
+          <div id="amount-details-section" style="display:none;">
+            <h6>Amount Details</h6>
+
+            <div class="row mb-4">
               <div class="col-md-4">
-              <div class="input-group input-group-merge">
-                  <span class="input-group-text"><i class="mdi mdi-account"></i></span>
+                <label for="job-serviceAmount" class="form-label">Service Amount</label>
+                <div class="input-group input-group-merge">
+                  <span class="input-group-text"><i class="mdi mdi-currency-inr"></i></span>
                   <input type="text" class="form-control" id="job-serviceAmount" name="job-serviceAmount" value="" readonly />
                 </div>
               </div>
               <div class="col-md-4">
-              <div class="input-group input-group-merge">
-                  <span class="input-group-text"><i class="mdi mdi-account"></i></span>
+                <label for="job-orderAmount" class="form-label">Order Amount</label>
+                <div class="input-group input-group-merge">
+                  <span class="input-group-text"><i class="mdi mdi-currency-inr"></i></span>
                   <input type="text" class="form-control" id="job-orderAmount" name="job-orderAmount" value="" readonly />
                 </div>
               </div>
               <div class="col-md-4">
-              <div class="input-group input-group-merge">
-                  <span class="input-group-text"><i class="mdi mdi-account"></i></span>
+                <label for="job-advanceAmount" class="form-label">Advance Amount</label>
+                <div class="input-group input-group-merge">
+                  <span class="input-group-text"><i class="mdi mdi-currency-inr"></i></span>
                   <input type="text" class="form-control" id="job-advanceAmount" name="job-advanceAmount" value="" readonly />
                 </div>
               </div>
             </div>
+
             <div class="row mb-4">
-              <div class="col-md-4">
-              <div class="input-group input-group-merge">
-                  <span class="input-group-text"><i class="mdi mdi-account"></i></span>
-                  <input type="text" class="form-control" id="job-toatlAmount" name="job-toatlAmount" value="" readonly />
+              <div class="col-md-6">
+                <label for="job-totalAmount" class="form-label">Total Amount</label>
+                <div class="input-group input-group-merge">
+                  <span class="input-group-text"><i class="mdi mdi-calculator"></i></span>
+                  <input type="text" class="form-control" id="job-totalAmount" name="job-totalAmount" value="" readonly />
                 </div>
               </div>
-              <div class="col-md-4">
-              <div class="input-group input-group-merge">
-                  <span class="input-group-text"><i class="mdi mdi-account"></i></span>
+              <div class="col-md-6">
+                <label for="job-balanceAmount" class="form-label">Balance Amount</label>
+                <div class="input-group input-group-merge">
+                  <span class="input-group-text"><i class="mdi mdi-scale-balance"></i></span>
                   <input type="text" class="form-control" id="job-balanceAmount" name="job-balanceAmount" value="" readonly />
-                </div>
-              </div>
-            </div>
-            <div class="row mb-4">
-              <div class="col-md-4">
-              <div class="input-group input-group-merge">
-                  <span class="input-group-text"><i class="mdi mdi-account"></i></span>
-                  <input type="text" class="form-control" id="job-discount" name="job-discount" value="" readonly />
-                </div>
-              </div>
-              <div class="col-md-4">
-              <div class="input-group input-group-merge">
-                  <span class="input-group-text"><i class="mdi mdi-account"></i></span>
-                  <input type="text" class="form-control" id="job-paidAmount" name="job-paidAmount" value="" readonly />
                 </div>
               </div>
               
             </div>
-              <!-- Back Button -->
-              <button type="button" id="toggle-job-details" class="btn btn-secondary w-100">Back to Job</button>
+
+            <div class="row mb-4">
+            <div class="col-md-6">
+                <label for="job-discount" class="form-label">Discount</label>
+                <div class="input-group input-group-merge">
+                  <span class="input-group-text"><i class="mdi mdi-currency-inr"></i></span>
+                  <input type="text" class="form-control" id="job-discount" name="job-discount" value="" readonly />
+                </div>
+              </div>
+              <div class="col-md-6">
+                <label for="job-paidAmount" class="form-label">Paid Amount</label>
+                <div class="input-group input-group-merge">
+                  <span class="input-group-text"><i class="mdi mdi-cash"></i></span>
+                  <input type="text" class="form-control" id="job-paidAmount" name="job-paidAmount" value="" readonly />
+                </div>
+              </div>
             </div>
+
+            <!-- Back Button -->
+            <button type="button" id="toggle-job-details-back" class="btn btn-secondary w-100">Back to Job</button>
+          </div>
         </form>
       </div>
 
@@ -935,6 +950,7 @@
     </div>
   </div>
 </div>
+
 @include('content.alert.alert')
 
 @endsection
@@ -1162,6 +1178,10 @@ $('#editModal2').draggable({
   document.getElementById('toggle-job1-details').addEventListener('click', function() {
     document.getElementById('order-details-section').style.display = 'none';
     document.getElementById('job-details-section').style.display = 'block';
+  });
+  document.getElementById('toggle-job-amount-details').addEventListener('click', function() {
+    document.getElementById('job-details').style.display = 'none';
+    document.getElementById('amount-details-section').style.display = 'block';
   });
 </script>
 <script>
