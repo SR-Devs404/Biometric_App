@@ -217,7 +217,7 @@ class SRINFOController extends Controller
             'advance_amount' => $request->advance_amount ?? 0,
             'bag' => $request->bag ?? 0,
             'adapter' => $request->adapter ?? 0,
-            'power_cable' => $request->power_cable ?? 0,
+            'power_cabel' => $request->power_cable ?? 0,
         ]);
         
 
