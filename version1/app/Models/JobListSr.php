@@ -24,7 +24,10 @@ class JobListSr extends Model
         'created_by',
         'update_by',
         'order_amount',
-        'advance_amount'
+        'advance_amount',
+        'bag',
+        'adapter',
+        'power_cabel'
     ];
 
     public function serviceTypeInfo()

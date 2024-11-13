@@ -216,7 +216,11 @@ class SRINFOController extends Controller
             'created_by' => $user->id,
             'order_amount' => $request->total_amount ?? 0,
             'advance_amount' => $request->advance_amount ?? 0,
+            'bag' => $request->bag ?? 0,
+            'adapter' => $request->adapter ?? 0,
+            'power_cable' => $request->power_cable ?? 0,
         ]);
+        
 
         // Create orders if products are provided
         if ($request->has('product') && is_array($request->product)) {
