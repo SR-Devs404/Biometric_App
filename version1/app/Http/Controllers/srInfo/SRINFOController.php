@@ -49,7 +49,7 @@ class SRINFOController extends Controller
         $filterDateRange = $request->input('filter_date_range'); 
         $search = $request->input('search');         
 
-        $query = JobListSr::with(['serviceTypeInfo','brandInfo','modelInfo','statusInfo','clientInfo'])->orderBy('id', 'desc');
+        $query = JobListSr::with(['serviceTypeInfo','brandInfo','modelInfo','statusInfo','clientInfo','orderInfo'])->orderBy('id', 'desc');
 
         if ($service != 0) {
             $query->where('service_type', $service);
@@ -213,7 +213,7 @@ class SRINFOController extends Controller
             'service_type' => $request->service,
             'brand' => $request->brand,
             'model' => $modelId,
-            'status' => 9,
+            'status' => 5,
             'complaints' => $request->complaint,
             'remarks' => $request->remark,
             'created_by' => $user->id,
@@ -229,6 +229,7 @@ class SRINFOController extends Controller
 
         // Create orders if products are provided
         if ($request->has('product') && is_array($request->product)) {
+
             foreach ($request->product as $index => $productName) {
                 if (!empty($productName)) {
                     // Handle product creation if product_id is 0 or missing

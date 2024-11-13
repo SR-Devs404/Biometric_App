@@ -69,4 +69,8 @@ public function createdByInfo()
         return $this->belongsTo(User::class, 'created_by', 'id');
 }
 
+public function orderInfo()
+{
+        return $this->hasMany(OrderSr::class, 'job_id', 'id');
+}
 }
