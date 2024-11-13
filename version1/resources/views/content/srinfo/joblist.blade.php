@@ -864,14 +864,12 @@
             </div>
 
             <!-- Toggle Buttons for Order and Amount Details -->
-            <div class="row mb-4">
-              <div class="col-md-6">
-                <button type="button" id="toggle-job-order-details" class="btn btn-primary w-100">Order Details</button>
-              </div>
+            <div class="row mb-4 justify-content-center">
               <div class="col-md-6">
                 <button type="button" id="toggle-job-amount-details" class="btn btn-primary w-100">Amount Details</button>
               </div>
             </div>
+
           </div>
 
           <!-- Amount Details Section -->

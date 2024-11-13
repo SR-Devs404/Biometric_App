@@ -100,7 +100,6 @@ class SRINFOController extends Controller
         }
 
         $jobList = $query->paginate(10);
-
         $statusList = Status::all();
 
         $clientList = User::where('type',1)->get();
