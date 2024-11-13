@@ -833,6 +833,27 @@
               </div>
 
             </div>
+            <div class="row mb-4">
+              <div class="col-md-4">
+              <div class="input-group input-group-merge">
+                  <span class="input-group-text"><i class="mdi mdi-account"></i></span>
+                  <input type="text" class="form-control" id="job-serviceAmount" name="job-serviceAmount" value="" readonly />
+                </div>
+              </div>
+              <div class="col-md-4">
+              <div class="input-group input-group-merge">
+                  <span class="input-group-text"><i class="mdi mdi-account"></i></span>
+                  <input type="text" class="form-control" id="job-orderAmount" name="job-orderAmount" value="" readonly />
+                </div>
+              </div>
+              <div class="col-md-4">
+              <div class="input-group input-group-merge">
+                  <span class="input-group-text"><i class="mdi mdi-account"></i></span>
+                  <input type="text" class="form-control" id="job-advanceAmount" name="job-advanceAmount" value="" readonly />
+                </div>
+              </div>
+
+            </div>
 
             <div class="row mb-4">
               <div class="col-md-6">
