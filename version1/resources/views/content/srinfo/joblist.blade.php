@@ -781,11 +781,11 @@
     </div>
   </div>
 </div>
-<div class="modal fade" id="jobDeatilsModel" tabindex="-1" aria-labelledby="tenantRegistrationModalLabel" aria-hidden="true">
+<div class="modal fade" id="jobDeatilsModel" tabindex="-1" aria-labelledby="jobModalLabel" aria-hidden="true">
   <div class="modal-dialog modal-lg-custom"> <!-- Custom class added here -->
     <div class="modal-content">
       <div class="modal-header">
-        <h5 class="modal-title" id="tenantRegistrationModalLabel"> </h5>
+        <h5 class="modal-title" id="jobModalLabel"> </h5>
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
       <div class="modal-body">
@@ -837,7 +837,7 @@
             <div class="row mb-4">
               <div class="col-md-6">
                 <label for="job-complaint" class="form-label">Complaint</label>
-                <textarea id="job-complaint" name="job-complaint" class="form-control" rows="3" ></textarea>
+                <textarea id="job-complaint" name="job-complaint" class="form-control" rows="3" readonly></textarea>
               </div>
 
               <div class="col-md-6">
@@ -869,7 +869,7 @@
 
       <div class="modal-footer">
         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-        <button type="submit" class="btn btn-primary" form="tenant-form">Submit</button>
+        <button type="submit" class="btn btn-primary" form="job-form">Submit</button>
       </div>
     </div>
   </div>
@@ -1104,139 +1104,46 @@ $('#editModal2').draggable({
   });
 </script>
 <script>
-$(document).ready(function () {
-    let $detailModal = $('#detailModal');
-    let $editModal = $('#editModal');
-    // Event listener for edit icons
-    $('.edit-icon').on('click', function (e) {
-        e.preventDefault();
-
-        let $editIcon = $(this);
-        let field = $editIcon.siblings('.modal-value').attr('id');
-        let label = $editIcon.siblings('.modal-label').text();
-        let currentValue = $editIcon.siblings('.modal-value').text();
-
-        // Hide all input fields first
-        $('#edit-name').hide();
-        $('#edit-role').hide();
-        $('#edit-email').hide();
-        $('#edit-emp_id').hide();
-        $('#edit-mobile').hide();
-
-        document.getElementById('id').value = $('#hidden-user-id').val();
-        document.getElementById('edit-name').value = $('#hidden-user-name').val();
-        document.getElementById('edit-email').value = $('#hidden-user-email').val();
-        document.getElementById('edit-emp_id').value = $('#hidden-user-user_id').val();
-
-        let role = $('#hidden-user-role').val();
-
-        $('#edit-role').val(role);
-
-        if (field === 'modal-user-name') {
-            $('#edit-name').show();
-        } 
-        else if (field === 'modal-user-role') {
-            $('#edit-role').show();
-        }
-        else if (field === 'modal-user-mobile') {
-            $('#edit-mobile').show();
-        }
-        else if (field === 'modal-user-email') {
-            $('#edit-email').show();
-        }
-        else if (field === 'modal-user-user_id') {
-            $('#edit-emp_id').show();
-        }
-       
-        $('#editModalTitle').text(`Edit ${label}`);
-        $editModal.modal('show');
-
-        // Center the secondary modal within the viewport
-        let $detailModalDialog = $detailModal.find('.modal-dialog');
-        let detailModalOffset = $detailModalDialog.offset();
-        let detailModalWidth = $detailModalDialog.outerWidth();
-        let detailModalHeight = $detailModalDialog.outerHeight();
-        let editModalWidth = $editModal.outerWidth();
-        let editModalHeight = $editModal.outerHeight();
-
-        let top = detailModalOffset.top + (detailModalHeight - editModalHeight);
-        let left = detailModalOffset.left + (detailModalWidth - editModalWidth) / 10;
-
-        $editModal.css({
-            top: "10%",
-            left: left,
-            position: 'absolute',
-            transform: 'none',
-            overflow: 'hidden',
-        });
-
-    });
-
-    // Ensure the main modal remains open when the secondary modal is closed
-    $editModal.on('hidden.bs.modal', function () {
-        // $detailModal.modal('show');
-    });
-});
-
-$('#editModal').on('show.bs.modal', function() {
-    $('body').addClass('modal-open');
-});
-
-$('#detailModal').on('hidden.bs.modal', function() {
-    $('#editModal').modal('hide'); // Hide edit modal if it's open
-});
-
-</script>
-<script>
     document.addEventListener('DOMContentLoaded', function () {
     document.querySelectorAll('.view-details').forEach(item => {
         item.addEventListener('click', function () {
             let row = this.closest('tr');
 
             // Get data from row attributes
-            let name = row.getAttribute('data-name');
-            let email = row.getAttribute('data-email');
-            let userID = row.getAttribute('data-userID');
-            let createdAt = row.getAttribute('data-created');
-            let updatedAt = row.getAttribute('data-updated');
             let id = row.getAttribute('data-id');
-            let role = row.getAttribute('data-role');
+            let client = row.getAttribute('data-client');
+            let mobile = row.getAttribute('data-mobile');
+            let jobID = row.getAttribute('data-jobID');
+            let serviceName = row.getAttribute('data-serviceType');
+            let brandName = row.getAttribute('data-brand');
+            let model = row.getAttribute('data-model');
+            let complaint = row.getAttribute('data-complaint');
+            let remark = row.getAttribute('data-remark');
+            let bag = row.getAttribute('data-bag');
+            let adapter = row.getAttribute('data-adapter');
+            let power_cabel = row.getAttribute('data-power_cabel');
 
-            let roleID = row.getAttribute('data-roleID');
-            let menu = row.getAttribute('data-menu');
-            let menuNames = row.getAttribute('data-menuNames');
-            let createdBy = row.getAttribute('data-createdby');
-            let updatedBy = row.getAttribute('data-updatedby');
-            let subMenu = row.getAttribute('data-subMenu');
-            let subMenuNames = row.getAttribute('data-subMenuNames');
-            let option = row.getAttribute('data-options');
-            let optionNames = row.getAttribute('data-optionNames');
-            let mobile = row.getAttribute('data-mobileNo');
             // Populate modal fields
-            document.getElementById('modal-user-name').innerText = name;
-            document.getElementById('modal-user-email').innerText = email;
-            document.getElementById('modal-user-user_id').innerText = userID;
-            document.getElementById('modal-user-role').innerText = role;
-            document.getElementById('modal-user-mobile').innerText = mobile;
+            document.getElementById('jobModalLabel').innerText = `Job ID: ${jobID}`;
+            document.getElementById('id').value = id;
+            document.getElementById('job-client').value = client;
+            document.getElementById('job-mobile').value = mobile;
+            document.getElementById('job-serviceName').value = serviceName;
+            document.getElementById('job-brandName').value = brandName;
+            document.getElementById('job-modelName').value = model;
+            document.getElementById('job-complaint').value = complaint;
+            document.getElementById('job-remark').value = remark;
 
-            document.getElementById('modal-createdby').innerText = createdBy;
-            document.getElementById('modal-updatedby').innerText = updatedBy;
-            document.getElementById('modal-created-at').innerText = createdAt;
-            document.getElementById('modal-updated-at').innerText = updatedAt;
-
-            document.getElementById('hidden-user-name').value = name;
-            document.getElementById('hidden-user-id').value = id;
-            document.getElementById('hidden-user-user_id').value = userID;
-            document.getElementById('hidden-user-email').value = email;
-            document.getElementById('hidden-user-role').value = roleID;
+            // Set checkboxes based on data attributes (convert to boolean)
+            document.getElementById('job-bag').checked = bag === '1';
+            document.getElementById('job-adapter').checked = adapter === '1';
+            document.getElementById('job-powerCable').checked = power_cabel === '1';
 
             // Show the modal
-            var modal = new bootstrap.Modal(document.getElementById('detailModal'), {});
+            var modal = new bootstrap.Modal(document.getElementById('jobDeatilsModel'), {});
             modal.show();
         });
     });
-
-
 });
 
 </script>
