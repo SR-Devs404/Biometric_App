@@ -212,6 +212,17 @@
           
             <tr class="clickable-row" 
             data-id="{{ $job->id }}" 
+            data-mobile="{{ $job->clientInfo->mobile_no }}"
+            data-client="{{ $job->clientInfo->name }}"
+            data-complaint="{{$job->complaints}}"
+            data-remark="{{$job->remarks}}"
+            data-serviceType="{{$job->service_type}}"
+            data-brand="{{$job->brand}}"
+            data-model="{{$job->model}}"
+            data-serviceAmount="{{$job->service_amount}}"
+            data-advanceAmount="{{$job->advance_amount}}"
+            data-orderAmount="{{$job->order_amount}}"
+
           >
             
             <td>
