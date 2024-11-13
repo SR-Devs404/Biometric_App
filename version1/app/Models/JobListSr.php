@@ -27,7 +27,10 @@ class JobListSr extends Model
         'advance_amount',
         'bag',
         'adapter',
-        'power_cabel'
+        'power_cabel',
+        'balance_amount',
+        'discount',
+        'paid_amount'
     ];
 
     public function serviceTypeInfo()
