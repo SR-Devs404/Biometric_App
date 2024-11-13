@@ -1207,6 +1207,9 @@ $('#editModal2').draggable({
             let bag = row.getAttribute('data-bag');
             let adapter = row.getAttribute('data-adapter');
             let power_cabel = row.getAttribute('data-power_cabel');
+            let serviceAmount = row.getAttribute('data-serviceAmount');
+            let advanceAmount = row.getAttribute('data-advanceAmount');
+            let orderAmount = row.getAttribute('data-orderAmount');
 
             // Populate modal fields
             document.getElementById('jobModalLabel').innerText = `Job ID: ${jobID}`;
