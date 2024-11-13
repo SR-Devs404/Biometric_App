@@ -30,7 +30,8 @@ class JobListSr extends Model
         'power_cabel',
         'balance_amount',
         'discount',
-        'paid_amount'
+        'paid_amount',
+        'total_amount'
     ];
 
     public function serviceTypeInfo()
