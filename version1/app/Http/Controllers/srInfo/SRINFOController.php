@@ -119,7 +119,6 @@ class SRINFOController extends Controller
 
     public function jobCreation(Request $request)
 {
-    dd($request);
     $request->validate([
         'client' => 'required|string',
         'client_id' => 'required|integer',
