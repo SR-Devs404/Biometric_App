@@ -22,4 +22,14 @@ class OrderSr extends Model
         'update_by',
         'status'
     ];
+
+    public function productInfo(){
+        return $this->belongsTo(Productmaster::class, 'product', 'id');
+
+    }
+
+    public function dealerInfo(){
+        return $this->belongsTo(User::class, 'dealer', 'id');
+
+    }
 }

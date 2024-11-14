@@ -49,7 +49,10 @@ class SRINFOController extends Controller
         $filterDateRange = $request->input('filter_date_range'); 
         $search = $request->input('search');         
 
-        $query = JobListSr::with(['serviceTypeInfo','brandInfo','modelInfo','statusInfo','clientInfo','orderInfo'])->orderBy('id', 'desc');
+        $query = JobListSr::with(['serviceTypeInfo','brandInfo','modelInfo','statusInfo','clientInfo','orderInfo' => function($query) {
+            $query->with(['productInfo:id,name,sale_amount', 'dealerInfo:id,name,sale_amount']);
+        }
+        ])->orderBy('id', 'desc');
 
         if ($service != 0) {
             $query->where('service_type', $service);
@@ -256,7 +259,7 @@ class SRINFOController extends Controller
                         'job_id' => $job->id,
                         'product' => $productID,
                         'dealer' => $dealerID,
-                        'amount' => $request->amount[$index] ?? 0,
+                        'sale_amount' => $request->amount[$index] ?? 0,
                         'created_by' => $user->id,
                     ]);
                 }

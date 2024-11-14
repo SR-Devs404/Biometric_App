@@ -232,6 +232,7 @@
             data-adapter="{{$job->adapter}}"
             data-power_cabel="{{$job->power_cabel}}"
             data-jobID="{{$job->job_id}}"
+            data-orderInfo="{{ json_encode($job->orderInfo) }}"
 
           >
             
@@ -567,6 +568,8 @@
   </div>
 </div>
 
+<!-- Job Details -->
+
 <div class="modal fade" id="jobDeatilsModel" tabindex="-1" aria-labelledby="jobModalLabel" aria-hidden="true">
   <div class="modal-dialog modal-lg-custom">
     <div class="modal-content">
@@ -649,9 +652,13 @@
             </div>
 
             <!-- Toggle Buttons for Order and Amount Details -->
-            <div class="row mb-4 justify-content-center">
+            <div class="row mb-4">
               <div class="col-md-6">
-                <button type="button" id="toggle-job-amount-details" class="btn btn-primary w-100">Amount Details</button>
+              <button type="button" id="toggle-job-order-details" class="btn btn-primary w-100">Order</button>
+              </div>
+
+              <div class="col-md-6">
+              <button type="button" id="toggle-job-amount-details" class="btn btn-primary w-100">Amount Details</button>
               </div>
             </div>
             <div class="modal-footer">
@@ -993,6 +1000,16 @@ $('#editModal2').draggable({
             let serviceAmount = row.getAttribute('data-serviceAmount');
             let advanceAmount = row.getAttribute('data-advanceAmount');
             let orderAmount = row.getAttribute('data-orderAmount');
+
+            let orderInfos = row.getAttribute('data-orderInfo');
+            let orders = JSON.parse(orderInfos);
+console.log(orders);  // Check the structure of the parsed object
+
+orders.forEach(order => {
+    
+});
+
+
 
             // Populate modal fields
             document.getElementById('jobModalLabel').innerText = `Job ID: ${jobID}`;
