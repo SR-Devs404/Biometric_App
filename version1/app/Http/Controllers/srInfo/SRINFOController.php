@@ -275,6 +275,49 @@ class SRINFOController extends Controller
 }
 
 public function jobUpdation(Request $request){
+    $request->validate([
+        'id' => 'required|integer',
+    ]);
+
+    $id = $request->id;
+
+    try {
+        // Start the transaction
+        DB::beginTransaction();
+
+            $job = JobListSr::find($id);
+        
+        if($job){
+            $job->bag = $request->name;
+            $job->adapter = $request->type;
+            $job->power_cabel = $request->parent_id;
+            $job->remarks = 
+            $job->save();
+        }    
+            
+    DB::commit();
+    
+            $type = $request->type;
+
+            if($type == 3){
+                $msg = "Service";
+            }
+            elseif($type == 4){
+                $msg = "Brand";
+            }
+            else{
+                $msg = "Model No";
+            }
+            return response()->json(['success' => true, 'message' => $msg.' created successfully!'], 200);
+    
+        } catch (\Exception $e) {
+            // Rollback the transaction on error uiuoirewruwoerwe
+            if (DB::transactionLevel() > 0) {
+                DB::rollBack();
+            }
+    
+            return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 400);
+        }
 
 }
 
