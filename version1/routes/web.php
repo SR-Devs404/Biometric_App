@@ -161,7 +161,7 @@ Route::get('/select-list', [SRINFOController::class, 'selectList'])->name('selec
 Route::post('/select-create', [SRINFOController::class, 'selectCreation'])->name('select-create-sr');
 Route::post('/select-update', [SRINFOController::class, 'selectUpdations'])->name('select-update-sr');
 Route::post('/job-create', [SRINFOController::class, 'jobCreation'])->name('job-create-sr');
-
+Route::post('/job-update', [SRINFOController::class, 'jobUpdation'])->name('job-update-sr');
 //Leger
 Route::get('/expense-list', [LegerController::class, 'expenseList'])->name('expense-list');
 Route::post('/expense-creation', [LegerController::class, 'expenseCreation'])->name('expense-create');

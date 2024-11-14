@@ -274,6 +274,10 @@ class SRINFOController extends Controller
     }
 }
 
+public function jobUpdation(Request $request){
+
+}
+
     public function selectList(Request $request){
 
         $search = $request->search;
