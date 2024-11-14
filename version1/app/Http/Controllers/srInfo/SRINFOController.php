@@ -50,7 +50,7 @@ class SRINFOController extends Controller
         $search = $request->input('search');         
 
         $query = JobListSr::with(['serviceTypeInfo','brandInfo','modelInfo','statusInfo','clientInfo','orderInfo' => function($query) {
-            $query->with(['productInfo:id,name,sale_amount', 'dealerInfo:id,name,sale_amount']);
+            $query->with(['productInfo:id,name', 'dealerInfo:id,name']);
         }
         ])->orderBy('id', 'desc');
 

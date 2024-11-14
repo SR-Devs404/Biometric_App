@@ -733,6 +733,14 @@
             <!-- Back Button -->
             <button type="button" id="toggle-job-details-back" class="btn btn-secondary w-100">Back to Job</button>
           </div>
+          <div id="job-order-details-section" style="display: none;">
+              <h6>Order Details</h6>
+              <div id="order-details-container"></div>
+              
+              <!-- Back Button -->
+              <button type="button" id="toggle-job-details-back1" class="btn btn-secondary w-100">Back to Job</button>
+          </div>
+
         </form>
       </div>
 
@@ -973,8 +981,16 @@ $('#editModal2').draggable({
     document.getElementById('job-details').style.display = 'none';
     document.getElementById('amount-details-section').style.display = 'block';
   });
+  document.getElementById('toggle-job-order-details').addEventListener('click', function() {
+    document.getElementById('job-details').style.display = 'none';
+    document.getElementById('job-order-details-section').style.display = 'block';
+  });
   document.getElementById('toggle-job-details-back').addEventListener('click', function() {
     document.getElementById('amount-details-section').style.display = 'none';
+    document.getElementById('job-details').style.display = 'block';
+  });
+  document.getElementById('toggle-job-details-back1').addEventListener('click', function() {
+    document.getElementById('job-order-details-section').style.display = 'none';
     document.getElementById('job-details').style.display = 'block';
   });
 </script>
@@ -1002,11 +1018,48 @@ $('#editModal2').draggable({
             let orderAmount = row.getAttribute('data-orderAmount');
 
             let orderInfos = row.getAttribute('data-orderInfo');
-            let orders = JSON.parse(orderInfos);
-console.log(orders);  // Check the structure of the parsed object
+let orders = JSON.parse(orderInfos);
+let orderDetailsContainer = document.getElementById('order-details-container');
 
 orders.forEach(order => {
+    // Create a container for each order
+    let orderRow = document.createElement('div');
+    orderRow.classList.add('row', 'mb-4');
+
+    // Product field
+    let productField = `
+        <div class="col-md-4">
+            <label for="product" class="form-label">Select Product</label>
+            <input type="text" list="productSuggestions" name="product[]" class="form-control" placeholder="Select Product" value="${order.product_info ? order.product_info.name : ''}" oninput="updateProductId(this)" readonly>
+            <input type="hidden" name="product_id[]" class="product-id" value="${order.product_info ? order.product_info.id : ''}">
+        </div>
+    `;
+
+    // Dealer field
+    let dealerField = `
+        <div class="col-md-4">
+            <label for="dealer" class="form-label">Select Dealer</label>
+            <input type="text" list="dealerSuggestions" name="dealer[]" class="form-control" placeholder="Select Dealer" value="${order.dealer_info ? order.dealer_info.name : ''}" oninput="updateDealerId(this)" readonly>
+            <input type="hidden" name="dealer_id[]" class="dealer-id" value="${order.dealer_info ? order.dealer_info.id : ''}">
+        </div>
+    `;
+
+    // Amount field
+    let amountField = `
+        <div class="col-md-3">
+            <label for="amount" class="form-label">Amount</label>
+            <div class="input-group input-group-merge">
+                <span class="input-group-text"><i class="mdi mdi-currency-inr"></i></span>
+                <input type="text" class="form-control order-amount" name="amount[]" placeholder="Order Amount" value="${order.sale_amount || ''}" oninput="calculateTotalAmount()" readonly>
+            </div>
+        </div>
+    `;
+
+    // Append fields to the orderRow div
+    orderRow.innerHTML = productField + dealerField + amountField;
     
+    // Append the orderRow to the orderDetailsContainer
+    orderDetailsContainer.appendChild(orderRow);
 });
 
 
