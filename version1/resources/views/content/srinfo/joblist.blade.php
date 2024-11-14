@@ -654,7 +654,10 @@
                 <button type="button" id="toggle-job-amount-details" class="btn btn-primary w-100">Amount Details</button>
               </div>
             </div>
-
+            <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+        <button type="submit" class="btn btn-primary" form="job-form">Update</button>
+      </div>
           </div>
 
           <!-- Amount Details Section -->
@@ -726,10 +729,7 @@
         </form>
       </div>
 
-      <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-        <button type="submit" class="btn btn-primary" form="job-form">Submit</button>
-      </div>
+      
     </div>
   </div>
 </div>
@@ -1036,6 +1036,7 @@ $(document).ready(function () {
             confirmButtonColor: '#3085d6',
             cancelButtonColor: '#d33',
             confirmButtonText: 'Yes, submit it!',
+            reverseButtons: true,
         }).then((result) => {
             if (result.isConfirmed) {
                 const formData = $(this).serialize();
@@ -1104,6 +1105,7 @@ $(document).ready(function () {
             confirmButtonColor: '#3085d6',
             cancelButtonColor: '#d33',
             confirmButtonText: 'Yes, submit it!',
+            reverseButtons: true,
         }).then((result) => {
             if (result.isConfirmed) {
                 const formData = $(this).serialize();
