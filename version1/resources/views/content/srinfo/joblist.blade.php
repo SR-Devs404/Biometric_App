@@ -626,7 +626,7 @@
 
               <div class="col-md-6">
                 <label for="job-remark" class="form-label">Remark</label>
-                <textarea id="job-remark" name="job-remark" class="form-control" rows="3"></textarea>
+                <textarea id="job-remark" name="job_remark" class="form-control" rows="3"></textarea>
               </div>
             </div>
 
@@ -634,15 +634,15 @@
               <div class="col-md-12">
                 <label class="form-label">Accessories Included</label>
                 <div class="form-check form-check-inline">
-                  <input class="form-check-input" type="checkbox" id="job-bag" name="job-bag" value="1">
+                  <input class="form-check-input" type="checkbox" id="job-bag" name="job_bag" value="1">
                   <label class="form-check-label" for="job-bag">Bag</label>
                 </div>
                 <div class="form-check form-check-inline">
-                  <input class="form-check-input" type="checkbox" id="job-adapter" name="job-adapter" value="1">
+                  <input class="form-check-input" type="checkbox" id="job-adapter" name="job_adapter" value="1">
                   <label class="form-check-label" for="job-adapter">Adapter</label>
                 </div>
                 <div class="form-check form-check-inline">
-                  <input class="form-check-input" type="checkbox" id="job-powerCable" name="job-power_cabel" value="1">
+                  <input class="form-check-input" type="checkbox" id="job-powerCable" name="job_power_cabel" value="1">
                   <label class="form-check-label" for="job-powerCable">Power Cable</label>
                 </div>
               </div>

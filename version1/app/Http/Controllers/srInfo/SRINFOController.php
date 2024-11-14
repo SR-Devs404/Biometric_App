@@ -288,27 +288,17 @@ public function jobUpdation(Request $request){
             $job = JobListSr::find($id);
         
         if($job){
-            $job->bag = $request->name;
-            $job->adapter = $request->type;
-            $job->power_cabel = $request->parent_id;
-            $job->remarks = 
+            $job->bag = $request->job_bag ?? 0;
+            $job->adapter = $request->job_adapter ?? 0;
+            $job->power_cabel = $request->job_power_cabel ?? 0;
+            $job->remarks = $request->job_remark ?? 0;
             $job->save();
         }    
             
     DB::commit();
     
-            $type = $request->type;
-
-            if($type == 3){
-                $msg = "Service";
-            }
-            elseif($type == 4){
-                $msg = "Brand";
-            }
-            else{
-                $msg = "Model No";
-            }
-            return response()->json(['success' => true, 'message' => $msg.' created successfully!'], 200);
+            
+            return response()->json(['success' => true, 'message' => 'Updated successfully!'], 200);
     
         } catch (\Exception $e) {
             // Rollback the transaction on error uiuoirewruwoerwe
