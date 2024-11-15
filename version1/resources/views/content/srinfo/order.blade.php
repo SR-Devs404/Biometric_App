@@ -5,7 +5,7 @@
 
 <style>/* Custom width for modal */
 .modal-lg-custom {
-  max-width: 900px; /* Adjust this value as needed */
+  max-width: 1000px; /* Adjust this value as needed */
 }
 </style>
 <style>
@@ -306,76 +306,83 @@
 </div>
 <!-- Tenant Registration Modal -->
 <div class="modal fade" id="tenantRegistrationModal" tabindex="-1" aria-labelledby="tenantRegistrationModalLabel" aria-hidden="true">
-  <div class="modal-dialog modal-lg-custom"> <!-- Custom class added here -->
+  <div class="modal-dialog modal-lg-custom">
     <div class="modal-content">
       <div class="modal-header">
-        <h5 class="modal-title" id="tenantRegistrationModalLabel">New Job</h5>
+        <h5 class="modal-title" id="tenantRegistrationModalLabel">New Order</h5>
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
       <div class="modal-body">
         <form id="tenant-form">
           @csrf
           
-          <!-- Client Details Section -->
-          <div id="job-details-section">
+          <div id="order-details-section">
           <h6>Order Details</h6>
 
-            <div class="row mb-4">
-            <div class="col-md-4">
+          <div class="row mb-2 align-items-end">
+            <div class="col-md-3">
                 <label for="product" class="form-label">Select Product</label>
                 <input type="text" list="productSuggestions" name="product[]" class="form-control" placeholder="Select Product" oninput="updateProductId(this)">
                 <datalist id="productSuggestions">
-                @foreach ($products as $product)
-                    <option data-id="{{ $product->id }}" value="{{ $product->name }}"></option>
-                @endforeach
+                    @foreach ($products as $product)
+                        <option data-id="{{ $product->id }}" value="{{ $product->name }}"></option>
+                    @endforeach
                 </datalist>
                 <input type="hidden" name="product_id[]" class="product-id">
             </div>
             
-            <div class="col-md-4">
+            <div class="col-md-3">
                 <label for="dealer" class="form-label">Select Dealer</label>
                 <input type="text" list="dealerSuggestions" name="dealer[]" class="form-control" placeholder="Select Dealer" oninput="updateDealerId(this)">
                 <datalist id="dealerSuggestions">
-                @foreach ($dealers as $dealer)
-                    <option data-id="{{ $dealer->id }}" value="{{ $dealer->name }}"></option>
-                @endforeach
+                    @foreach ($dealers as $dealer)
+                        <option data-id="{{ $dealer->id }}" value="{{ $dealer->name }}"></option>
+                    @endforeach
                 </datalist>
                 <input type="hidden" name="dealer_id[]" class="dealer-id">
             </div>
-
-            <div class="col-md-3">
-                <label for="amount" class="form-label">Amount</label>
-                <div class="input-group input-group-merge">
-                <span class="input-group-text"><i class="mdi mdi-currency-inr"></i></span>
-                <input type="text" class="form-control order-amount" name="amount[]" placeholder="Order Amount" oninput="calculateTotalAmount()" />
+            
+            <div class="col-md-2">
+                <label for="qty" class="form-label">Quantity</label>
+                <div class="input-group">
+                    <span class="input-group-text"><i class="mdi mdi-cube-outline"></i></span> <!-- Replaced icon for Quantity -->
+                    <input type="number" class="form-control order-qty" name="qty[]" placeholder="Qty" maxlength="3" style="max-width: 80px;" oninput="this.value = this.value.slice(0, 3);" />
                 </div>
             </div>
             
-            <div class="col-md-1 d-flex align-items-end">
+            <div class="col-md-3">
+                <label for="amount" class="form-label">Amount</label>
+                <div class="input-group">
+                    <span class="input-group-text"><i class="mdi mdi-currency-inr"></i></span>
+                    <input type="number" class="form-control order-amount" name="amount[]" placeholder="Amount" oninput="calculateTotalAmount()" />
+                </div>
+            </div>
+            
+            <div class="col-md-1 d-flex justify-content-end">
                 <button type="button" class="btn btn-outline-primary" onclick="addProductRow()">+</button>
             </div>
-            </div>
+          </div>
 
-            <div id="product-rows"></div>
+          <div id="product-rows"></div>
 
-            <div class="row mb-4">
+          <div class="row mb-4">
             <div class="col-md-6">
                 <label for="total_amount" class="form-label">Total Amount</label>
                 <div class="input-group input-group-merge">
-                <span class="input-group-text"><i class="mdi mdi-currency-inr"></i></span>
-                <input type="text" class="form-control" id="total_amount" name="total_amount" placeholder="Total Amount" readonly />
+                    <span class="input-group-text"><i class="mdi mdi-currency-inr"></i></span>
+                    <input type="text" class="form-control" id="total_amount" name="total_amount" placeholder="Total Amount" readonly />
                 </div>
             </div>
             
             <div class="col-md-6">
                 <label for="advance_amount" class="form-label">Advance Amount</label>
                 <div class="input-group input-group-merge">
-                <span class="input-group-text"><i class="mdi mdi-currency-inr"></i></span>
-                <input type="text" class="form-control" id="advance_amount" name="advance_amount" placeholder="Advance Amount" />
+                    <span class="input-group-text"><i class="mdi mdi-currency-inr"></i></span>
+                    <input type="text" class="form-control" id="advance_amount" name="advance_amount" placeholder="Advance Amount" />
                 </div>
             </div>
-            </div>
-            </div>
+          </div>
+          </div>
         </form>
       </div>
 
