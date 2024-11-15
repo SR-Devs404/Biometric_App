@@ -196,15 +196,13 @@
                 <th style="width: 4px"></th>                
                 <th style="width: 18px; text-align: center;">S.NO</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Status</th>
-                <th style="min-width: 150px; max-width: 100%; text-align: center;">Job ID</th>
+                <th style="min-width: 150px; max-width: 100%; text-align: center;">Product</th>
+                <th style="min-width: 150px; max-width: 100%; text-align: center;">Dealer</th>
+                <th style="min-width: 150px; max-width: 100%; text-align: center;">Sale Amount</th>
+                <th style="min-width: 150px; max-width: 100%; text-align: center;">Purchase Amount</th>
+                <th style="min-width: 150px; max-width: 100%; text-align: center;">Paid Amount</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Client</th>
-                <th style="min-width: 150px; max-width: 100%; text-align: center;">Mobile No</th>
-                <th style="min-width: 150px; max-width: 100%; text-align: center;">Complaint</th>
-                <th style="min-width: 150px; max-width: 100%; text-align: center;">Brand</th>
-                <th style="min-width: 150px; max-width: 100%; text-align: center;">Service Type</th>
-                <th style="min-width: 150px; max-width: 100%; text-align: center;">Service Amount</th>
-                <th style="min-width: 150px; max-width: 100%; text-align: center;">Order Amount</th>
-                <th style="min-width: 150px; max-width: 100%; text-align: center;">Advance Amount</th>
+                <th style="min-width: 150px; max-width: 100%; text-align: center;">Serial No</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Remarks</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Created By</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Updated By</th>
@@ -213,7 +211,7 @@
             </tr>
         </thead>
         <tbody>
-            @foreach($jobList as $index => $job)
+            @foreach($orderList as $index => $order)
             <!-- Main row -->
           
             <tr class="clickable-row" 

@@ -13,10 +13,12 @@ class OrderSr extends Model
         'dealer',
         'job_id',
         'product',
+        's_no',
         'sale_amount',
         'purchase_amount',
         'paid_amount',
         'paid_date',
+        'sold_date',
         'remark',
         'remarks',
         'created_by',
@@ -32,5 +34,9 @@ class OrderSr extends Model
     public function dealerInfo(){
         return $this->belongsTo(User::class, 'dealer', 'id');
 
+    }
+
+    public function statusInfo(){
+        return $this->belongsTo(Status::class, 'status', 'id');
     }
 }
