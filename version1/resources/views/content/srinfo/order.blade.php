@@ -197,12 +197,14 @@
                 <th style="width: 18px; text-align: center;">S.NO</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Status</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Product</th>
+                <th style="min-width: 150px; max-width: 100%; text-align: center;">Serial No</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Dealer</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Sale Amount</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Purchase Amount</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Paid Amount</th>
-                <th style="min-width: 150px; max-width: 100%; text-align: center;">Client</th>
-                <th style="min-width: 150px; max-width: 100%; text-align: center;">Serial No</th>
+                <th style="min-width: 150px; max-width: 100%; text-align: center;">Paid Date</th>
+                <th style="min-width: 150px; max-width: 100%; text-align: center;">Sold Date</th>
+                <th style="min-width: 150px; max-width: 100%; text-align: center;">Job ID</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Remarks</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Created By</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Updated By</th>
