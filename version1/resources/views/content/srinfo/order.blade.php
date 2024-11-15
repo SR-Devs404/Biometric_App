@@ -115,28 +115,26 @@
             <!-- Reset Filters Button -->
             <button type="button" class="btn btn-danger ms-2" onclick="resetFilters()">Reset Filters</button>
         </div>
-        <form method="GET" action="{{ route('job-list-sr') }}" id="filterForm">
+        <form method="GET" action="{{ route('order-list-sr') }}" id="filterForm">
             <div class="d-flex justify-content-between align-items-center row pt-4 pb-2 gap-4 gap-md-0 gx-5">
                 <!-- Client Filter -->
                 <div class="col-md-4 user_role">
-                <select id="jobService" name="job_service" class="form-select text-capitalize" onchange="this.form.submit()">
-                    <option value="0">Select ServiceType</option>
-                    @foreach($selectList as $service)
-                        @if ($service->type == 3)
-                            <option value="{{ $service->id }}" {{ request('job_service') == $service->id ? 'selected' : '' }}>
-                                {{ $service->name }}
+                <select id="orderDealer" name="order_dealer" class="form-select text-capitalize" onchange="this.form.submit()">
+                    <option value="0">Select Dealer</option>
+                    @foreach($dealers as $dealer)
+                            <option value="{{ $dealer->id }}" {{ request('order_dealer') == $dealer->id ? 'selected' : '' }}>
+                                {{ $dealer->name }}
                             </option>
-                        @endif
                     @endforeach
                 </select>
                 </div>
                 <!-- Bill Type Filter -->
                 <div class="col-md-4 user_plan">
-                <select id="jobBrand" name="job_brand" class="form-select text-capitalize" onchange="this.form.submit()">
-                    <option value="0">Select Brand</option>
-                    @foreach($brands as $brand)
-                            <option value="{{ $brand->id }}" {{ request('job_brand') == $brand->id ? 'selected' : '' }}>
-                                {{ $brand->name }}
+                <select id="orderProduct" name="order_product" class="form-select text-capitalize" onchange="this.form.submit()">
+                    <option value="0">Select Product</option>
+                    @foreach($products as $product)
+                            <option value="{{ $product->id }}" {{ request('order_product') == $product->id ? 'selected' : '' }}>
+                                {{ $product->name }}
                             </option>
                     @endforeach
                 </select>
@@ -217,22 +215,12 @@
             <!-- Main row -->
           
             <tr class="clickable-row" 
-            data-id="{{ $job->id }}" 
-            data-mobile="{{ $job->clientInfo->mobile_no }}"
-            data-client="{{ $job->clientInfo->name }}"
-            data-complaint="{{$job->complaints}}"
-            data-remark="{{$job->remarks}}"
-            data-serviceType="{{$job->serviceTypeInfo->name}}"
-            data-brand="{{$job->brandInfo->name }}"
-            data-model="{{$job->modelInfo->name }}"
-            data-serviceAmount="{{$job->service_amount}}"
-            data-advanceAmount="{{$job->advance_amount}}"
-            data-orderAmount="{{$job->order_amount}}"
-            data-bag="{{$job->bag}}"
-            data-adapter="{{$job->adapter}}"
-            data-power_cabel="{{$job->power_cabel}}"
-            data-jobID="{{$job->job_id}}"
-            data-orderInfo="{{ json_encode($job->orderInfo) }}"
+            data-id="{{ $order->id }}"
+            data-remark="{{$order->remarks}}"
+            data-saleAmount="{{$order->sale_amount}}"
+            data-purchaseAmount="{{$order->purchase_amount}}"
+            data-paidAmount="{{$order->paid_amount}}"
+            data-jobID="{{$order->job_id}}"
 
           >
             
@@ -241,41 +229,41 @@
                   <!-- Icon to view details -->
                   <i class="hover-link mdi mdi-eye view-details " style="cursor:pointer;" title="View"></i>
 
-                  <a href="{{ route('account-settings', ['id' => $job->id]) }}" title="Edit" class="hover-link">
+                  <a href="{{ route('account-settings', ['id' => $order->id]) }}" title="Edit" class="hover-link">
                     <i class="mdi mdi-pencil" style="cursor:pointer;"></i>
                   </a>
                   <!-- Delete icon -->
-                  <i class="hover-link mdi mdi-delete delete-icon" style="cursor:pointer;" title="Delete" data-id="{{ $job->id }}" data-type="job"></i>
+                  <i class="hover-link mdi mdi-delete delete-icon" style="cursor:pointer;" title="Delete" data-id="{{ $order->id }}" data-type="job"></i>
               </div>
 
                 </td> 
                 <td style="text-align: center;">
-                    {{ ($jobList->currentPage() - 1) * $jobList->perPage() + $index + 1 }} <!-- Pagination S.NO -->
+                    {{ ($orderList->currentPage() - 1) * $orderList->perPage() + $index + 1 }} <!-- Pagination S.NO -->
                 </td>
                 <td style=" min-width: 150px; max-width: 100%;">
-                    <span class="badge" style="background-color: {{ $job->statusInfo->color }};">{{ $job->statusInfo->name }}</span>
+                    <span class="badge" style="background-color: {{ $order->statusInfo->color }};">{{ $order->statusInfo->name }}</span>
                 </td>
                 <td style="min-width: 150px; max-width: 100%;">
                     <a href="#" 
-                      onclick="handleClick(event, '{{ route('account-settings', ['id' => $job->id]) }}')" 
+                      onclick="handleClick(event, '{{ route('account-settings', ['id' => $order->id]) }}')" 
                       title="Edit" 
                       class="hover-link">
-                        {{ $job->job_id }}
+                        {{ $order->productInfo->name }}
                     </a>
                 </td>               
-                 <td style="min-width: 150px; max-width: 100%;">{{ $job->clientInfo->name }}</td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $job->clientInfo->mobile_no }}</td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $job->complaints }}</td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $job->brandInfo->name }} {{$job->modelInfo->name ?? ''}}</td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $job->serviceTypeInfo->name }}</td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $job->service_amount }}</td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $job->order_amount }}</td>   
-                <td style="min-width: 150px; max-width: 100%;">{{ $job->advance_amount }}</td>             
-                <td style="min-width: 150px; max-width: 100%;">{{ $job->remarks }}</td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $job->createdByInfo->name }}</td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $job->updatedByInfo->name ?? '' }}</td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $job->created_at }}</td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $job->updated_at }}</td>
+                 <td style="min-width: 150px; max-width: 100%;">{{ $order->s_no }}</td>
+                <td style="min-width: 150px; max-width: 100%;">{{ $order->dealerInfo->name }}</td>
+                <td style="min-width: 150px; max-width: 100%;">{{ $order->sale_amount }}</td>
+                <td style="min-width: 150px; max-width: 100%;">{{ $order->purchase_amount }}</td>
+                <td style="min-width: 150px; max-width: 100%;">{{ $order->paid_amount }}</td>
+                <td style="min-width: 150px; max-width: 100%;">{{ $order->paid_date }}</td>
+                <td style="min-width: 150px; max-width: 100%;">{{ $order->sold_date }}</td>   
+                <td style="min-width: 150px; max-width: 100%;">{{ $order->jobInfo->job_id }}</td>             
+                <td style="min-width: 150px; max-width: 100%;">{{ $order->remarks }}</td>
+                <td style="min-width: 150px; max-width: 100%;">{{ $order->createdByInfo->name }}</td>
+                <td style="min-width: 150px; max-width: 100%;">{{ $order->updatedByInfo->name ?? '' }}</td>
+                <td style="min-width: 150px; max-width: 100%;">{{ $order->created_at }}</td>
+                <td style="min-width: 150px; max-width: 100%;">{{ $order->updated_at }}</td>
             </tr>
             @endforeach
         </tbody>
@@ -287,27 +275,27 @@
 <!-- Pagination -->
 <div class="card-footer d-flex justify-content-between align-items-center p-3 bg-light border-top">
     <div>
-        Showing <strong>{{ $jobList->firstItem() }}</strong> to <strong>{{ $jobList->lastItem() }}</strong> of <strong>{{ $jobList->total() }}</strong> entries
+        Showing <strong>{{ $orderList->firstItem() }}</strong> to <strong>{{ $orderList->lastItem() }}</strong> of <strong>{{ $orderList->total() }}</strong> entries
     </div>
     <nav aria-label="Page navigation">
         <ul class="pagination mb-0">
             <!-- Previous Page Link -->
-            <li class="page-item {{ $jobList->onFirstPage() ? 'disabled' : '' }}">
-                <a class="page-link" href="{{ $jobList->previousPageUrl() }}" aria-label="Previous">
+            <li class="page-item {{ $orderList->onFirstPage() ? 'disabled' : '' }}">
+                <a class="page-link" href="{{ $orderList->previousPageUrl() }}" aria-label="Previous">
                     <span aria-hidden="true">&laquo;</span>
                 </a>
             </li>
 
             <!-- Pagination Links -->
-            @foreach ($jobList->getUrlRange(1, $jobList->lastPage()) as $page => $url)
-                <li class="page-item {{ $page == $jobList->currentPage() ? 'active' : '' }}">
+            @foreach ($orderList->getUrlRange(1, $orderList->lastPage()) as $page => $url)
+                <li class="page-item {{ $page == $orderList->currentPage() ? 'active' : '' }}">
                     <a class="page-link" href="{{ $url }}">{{ $page }}</a>
                 </li>
             @endforeach
 
             <!-- Next Page Link -->
-            <li class="page-item {{ $jobList->hasMorePages() ? '' : 'disabled' }}">
-                <a class="page-link" href="{{ $jobList->nextPageUrl() }}" aria-label="Next">
+            <li class="page-item {{ $orderList->hasMorePages() ? '' : 'disabled' }}">
+                <a class="page-link" href="{{ $orderList->nextPageUrl() }}" aria-label="Next">
                     <span aria-hidden="true">&raquo;</span>
                 </a>
             </li>

@@ -441,9 +441,22 @@ public function jobUpdation(Request $request){
 
     public function orderList(Request $request){
 
+        $dealer = $request->input('order_dealer', 0);  
+        $product = $request->input('order_product', 0);  
+        $statusId = $request->input('status_id', 0);  
+        $filterDateRange = $request->input('filter_date_range'); 
+        $search = $request->input('search');         
+
+
         $orderList = OrderSr::paginate(10);
 
-        return view('content.srinfo.order', compact('orderList'));
+        $statusList = Status::all();
+
+        $dealers = User::whereIn('role_id',[5,6])->where('is_active',1)->get();
+
+        $products = OrderSr::with('productInfo:id,name')->where('dealer',$dealer)->get();
+
+        return view('content.srinfo.order', compact('orderList','dealers','statusList','products'));
 
     }
 }
