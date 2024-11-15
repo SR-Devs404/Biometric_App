@@ -452,11 +452,13 @@ public function jobUpdation(Request $request){
 
         $statusList = Status::all();
 
+        $clientList = User::where('type',1)->get();
+
         $dealers = User::whereIn('role_id',[5,6])->where('is_active',1)->get();
 
         $products = OrderSr::with('productInfo:id,name')->where('dealer',$dealer)->get();
 
-        return view('content.srinfo.order', compact('orderList','dealers','statusList','products'));
+        return view('content.srinfo.order', compact('orderList','dealers','statusList','products','clientList'));
 
     }
 }

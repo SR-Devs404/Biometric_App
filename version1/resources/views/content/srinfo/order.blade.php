@@ -318,7 +318,27 @@
           
           <div id="order-details-section">
           <h6>Order Details</h6>
-
+          <input type="hidden" class="form-control" id="client_id" name="client_id" value="0" />
+            <div class="row mb-4">
+              <div class="col-md-6">
+              <datalist id="mobileSuggestions">
+                    @foreach($clientList as $client)
+                        <option value="{{ $client->mobile_no }}">{{ $client->name }}</option>
+                    @endforeach
+                </datalist>
+                <div class="input-group input-group-merge">
+                  <span class="input-group-text"><i class="mdi mdi-phone"></i></span>
+                  <input type="text" list="mobileSuggestions" class="form-control" id="mobile" name="mobile" placeholder="Mobile No" aria-label="Mobile No" required />
+                  
+                </div>
+              </div>
+              <div class="col-md-6">
+                <div class="input-group input-group-merge">
+                  <span class="input-group-text"><i class="mdi mdi-account"></i></span>
+                  <input type="text" class="form-control" id="client" name="client" placeholder="Client Name" aria-label="Client Name" required />
+                </div>
+              </div>
+            </div>
           <div class="row mb-2 align-items-end">
             <div class="col-md-3">
                 <label for="product" class="form-label">Select Product</label>
@@ -381,6 +401,7 @@
                     <input type="text" class="form-control" id="advance_amount" name="advance_amount" placeholder="Advance Amount" />
                 </div>
             </div>
+            
           </div>
           </div>
         </form>
@@ -681,8 +702,8 @@ function addProductRow() {
 
     // Create a mapping of mobile numbers to client details (name and id)
     const clientList = {
-        @foreach($dealers as $dealer)
-            "{{ $dealer->name }}": { name: "{{ $dealer->name }}", id: "{{ $dealer->id }}" },
+        @foreach($clientList as $client)
+            "{{ $client->mobile_no }}": { name: "{{ $client->name }}", id: "{{ $client->id }}" },
         @endforeach
     };
 
