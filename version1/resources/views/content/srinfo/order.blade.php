@@ -320,209 +320,62 @@
           <div id="job-details-section">
           <h6>Order Details</h6>
 
-<div class="row mb-4">
-  <div class="col-md-4">
-    <label for="product" class="form-label">Select Product</label>
-    <input type="text" list="productSuggestions" name="product[]" class="form-control" placeholder="Select Product" oninput="updateProductId(this)">
-    <datalist id="productSuggestions">
-      @foreach ($products as $product)
-        <option data-id="{{ $product->id }}" value="{{ $product->name }}"></option>
-      @endforeach
-    </datalist>
-    <input type="hidden" name="product_id[]" class="product-id">
-  </div>
-  
-  <div class="col-md-4">
-    <label for="dealer" class="form-label">Select Dealer</label>
-    <input type="text" list="dealerSuggestions" name="dealer[]" class="form-control" placeholder="Select Dealer" oninput="updateDealerId(this)">
-    <datalist id="dealerSuggestions">
-      @foreach ($dealers as $dealer)
-        <option data-id="{{ $dealer->id }}" value="{{ $dealer->name }}"></option>
-      @endforeach
-    </datalist>
-    <input type="hidden" name="dealer_id[]" class="dealer-id">
-  </div>
+            <div class="row mb-4">
+            <div class="col-md-4">
+                <label for="product" class="form-label">Select Product</label>
+                <input type="text" list="productSuggestions" name="product[]" class="form-control" placeholder="Select Product" oninput="updateProductId(this)">
+                <datalist id="productSuggestions">
+                @foreach ($products as $product)
+                    <option data-id="{{ $product->id }}" value="{{ $product->name }}"></option>
+                @endforeach
+                </datalist>
+                <input type="hidden" name="product_id[]" class="product-id">
+            </div>
+            
+            <div class="col-md-4">
+                <label for="dealer" class="form-label">Select Dealer</label>
+                <input type="text" list="dealerSuggestions" name="dealer[]" class="form-control" placeholder="Select Dealer" oninput="updateDealerId(this)">
+                <datalist id="dealerSuggestions">
+                @foreach ($dealers as $dealer)
+                    <option data-id="{{ $dealer->id }}" value="{{ $dealer->name }}"></option>
+                @endforeach
+                </datalist>
+                <input type="hidden" name="dealer_id[]" class="dealer-id">
+            </div>
 
-  <div class="col-md-3">
-    <label for="amount" class="form-label">Amount</label>
-    <div class="input-group input-group-merge">
-      <span class="input-group-text"><i class="mdi mdi-currency-inr"></i></span>
-      <input type="text" class="form-control order-amount" name="amount[]" placeholder="Order Amount" oninput="calculateTotalAmount()" />
-    </div>
-  </div>
-  
-  <div class="col-md-1 d-flex align-items-end">
-    <button type="button" class="btn btn-outline-primary" onclick="addProductRow()">+</button>
-  </div>
-</div>
+            <div class="col-md-3">
+                <label for="amount" class="form-label">Amount</label>
+                <div class="input-group input-group-merge">
+                <span class="input-group-text"><i class="mdi mdi-currency-inr"></i></span>
+                <input type="text" class="form-control order-amount" name="amount[]" placeholder="Order Amount" oninput="calculateTotalAmount()" />
+                </div>
+            </div>
+            
+            <div class="col-md-1 d-flex align-items-end">
+                <button type="button" class="btn btn-outline-primary" onclick="addProductRow()">+</button>
+            </div>
+            </div>
 
-<div id="product-rows"></div>
-
-<div class="row mb-4">
-  <div class="col-md-6">
-    <label for="total_amount" class="form-label">Total Amount</label>
-    <div class="input-group input-group-merge">
-      <span class="input-group-text"><i class="mdi mdi-currency-inr"></i></span>
-      <input type="text" class="form-control" id="total_amount" name="total_amount" placeholder="Total Amount" readonly />
-    </div>
-  </div>
-  
-  <div class="col-md-6">
-    <label for="advance_amount" class="form-label">Advance Amount</label>
-    <div class="input-group input-group-merge">
-      <span class="input-group-text"><i class="mdi mdi-currency-inr"></i></span>
-      <input type="text" class="form-control" id="advance_amount" name="advance_amount" placeholder="Advance Amount" />
-    </div>
-  </div>
-</div>
+            <div id="product-rows"></div>
 
             <div class="row mb-4">
-              <div class="col-md-6">
-              <button type="button" id="toggle-order-details" class="btn btn-primary w-100">Order</button>
-              </div>
-
-              <div class="col-md-6">
-              <button type="button" id="toggle-client-details" class="btn btn-primary w-100">Add Client Details</button>
-              </div>
+            <div class="col-md-6">
+                <label for="total_amount" class="form-label">Total Amount</label>
+                <div class="input-group input-group-merge">
+                <span class="input-group-text"><i class="mdi mdi-currency-inr"></i></span>
+                <input type="text" class="form-control" id="total_amount" name="total_amount" placeholder="Total Amount" readonly />
+                </div>
             </div>
-          </div>
-
-          <!-- Bank Details Section (Initially hidden) -->
-          <div id="client-details-section" style="display:none;">
-              <h6>Client Details</h6>
-
-              <!-- First Row -->
-              <div class="row mb-4">
-                <div class="col-md-6">
-                  <div class="input-group input-group-merge">
-                    <span class="input-group-text"><i class="mdi mdi-email"></i></span>
-                    <input type="text" class="form-control" id="email" name="email" placeholder="Email" aria-label="Email" />
-                  </div>
+            
+            <div class="col-md-6">
+                <label for="advance_amount" class="form-label">Advance Amount</label>
+                <div class="input-group input-group-merge">
+                <span class="input-group-text"><i class="mdi mdi-currency-inr"></i></span>
+                <input type="text" class="form-control" id="advance_amount" name="advance_amount" placeholder="Advance Amount" />
                 </div>
-                <div class="col-md-6">
-                  <div class="input-group input-group-merge">
-                    <span class="input-group-text"><i class="mdi mdi-pin"></i></span>
-                    <input type="text" class="form-control" id="zipcode" name="zipcode" placeholder="Zip Code" aria-label="Zip Code" />
-                  </div>
-                </div>
-              </div>
-
-              <!-- Second Row -->
-              <div class="row mb-4">
-                <div class="col-md-6">
-                  <div class="input-group input-group-merge">
-                    <span class="input-group-text"><i class="mdi mdi-bank"></i></span>
-                    <input type="text" class="form-control" id="bank_name" name="bank_name" placeholder="Bank Name" aria-label="Bank Name" />
-                  </div>
-                </div>
-                <div class="col-md-6">
-                  <div class="input-group input-group-merge">
-                    <span class="input-group-text"><i class="mdi mdi-bank"></i></span>
-                    <input type="text" class="form-control" id="ac_no" name="ac_no" placeholder="Account Number" aria-label="Account Number" />
-                  </div>
-                </div>
-              </div>
-
-              <!-- Third Row -->
-              <div class="row mb-4">
-                <div class="col-md-6">
-                  <div class="input-group input-group-merge">
-                    <span class="input-group-text"><i class="mdi mdi-bank-transfer"></i></span>
-                    <input type="text" class="form-control" id="ifsc" name="ifsc" placeholder="IFSC Code" aria-label="IFSC Code" />
-                  </div>
-                </div>
-                <div class="col-md-6">
-                  <div class="input-group input-group-merge">
-                    <span class="input-group-text"><i class="mdi mdi-bank-transfer"></i></span>
-                    <input type="text" class="form-control" id="branch" name="branch" placeholder="Branch" aria-label="Branch" />
-                  </div>
-                </div>
-              </div>
-
-              <!-- Fourth Row -->
-              <div class="row mb-4">
-                <div class="col-md-6">
-                  <div class="mb-4">
-                    <label for="address" class="form-label">Address</label>
-                    <textarea id="address" name="address" class="form-control" rows="3" placeholder="Enter Address"></textarea>
-                  </div>
-                </div>
-                <div class="col-md-6">
-                  <div class="mb-4">
-                    <label for="bank_address" class="form-label">Bank Address</label>
-                    <textarea id="bank_address" name="bank_address" class="form-control" rows="3" placeholder="Enter Bank Address"></textarea>
-                  </div>
-                </div>
-              </div>
-
-              <!-- Back Button -->
-              <button type="button" id="toggle-job-details" class="btn btn-secondary w-100">Back to Job</button>
             </div>
-            <div id="order-details-section" style="display:none;">
-  <h6>Order Details</h6>
-
-  <div class="row mb-4">
-    <div class="col-md-4">
-      <label for="product" class="form-label">Select Product</label>
-      <input type="text" list="productSuggestions" name="product[]" class="form-control" placeholder="Select Product" oninput="updateProductId(this)">
-      <datalist id="productSuggestions">
-        @foreach ($products as $product)
-          <option data-id="{{ $product->id }}" value="{{ $product->name }}"></option>
-        @endforeach
-      </datalist>
-      <input type="hidden" name="product_id[]" class="product-id">
-    </div>
-    
-    <div class="col-md-4">
-      <label for="dealer" class="form-label">Select Dealer</label>
-      <input type="text" list="dealerSuggestions" name="dealer[]" class="form-control" placeholder="Select Dealer" oninput="updateDealerId(this)">
-      <datalist id="dealerSuggestions">
-        @foreach ($dealers as $dealer)
-          <option data-id="{{ $dealer->id }}" value="{{ $dealer->name }}"></option>
-        @endforeach
-      </datalist>
-      <input type="hidden" name="dealer_id[]" class="dealer-id">
-    </div>
-
-    <div class="col-md-3">
-      <label for="amount" class="form-label">Amount</label>
-      <div class="input-group input-group-merge">
-        <span class="input-group-text"><i class="mdi mdi-currency-inr"></i></span>
-        <input type="text" class="form-control order-amount" name="amount[]" placeholder="Order Amount" oninput="calculateTotalAmount()" />
-      </div>
-    </div>
-    
-    <div class="col-md-1 d-flex align-items-end">
-      <button type="button" class="btn btn-outline-primary" onclick="addProductRow()">+</button>
-    </div>
-  </div>
-
-  <div id="product-rows"></div>
-
-  <div class="row mb-4">
-    <div class="col-md-6">
-      <label for="total_amount" class="form-label">Total Amount</label>
-      <div class="input-group input-group-merge">
-        <span class="input-group-text"><i class="mdi mdi-currency-inr"></i></span>
-        <input type="text" class="form-control" id="total_amount" name="total_amount" placeholder="Total Amount" readonly />
-      </div>
-    </div>
-    
-    <div class="col-md-6">
-      <label for="advance_amount" class="form-label">Advance Amount</label>
-      <div class="input-group input-group-merge">
-        <span class="input-group-text"><i class="mdi mdi-currency-inr"></i></span>
-        <input type="text" class="form-control" id="advance_amount" name="advance_amount" placeholder="Advance Amount" />
-      </div>
-    </div>
-  </div>
-
-  <!-- Back Button -->
-  <button type="button" id="toggle-job1-details" class="btn btn-secondary w-100">Back to Job</button>
-</div>
-
-
-
+            </div>
+            </div>
         </form>
       </div>
 
@@ -724,8 +577,8 @@
 <script>
     function resetFilters() {
         // Reset select fields
-        document.getElementById('jobService').value = "0";
-        document.getElementById('jobBrand').value = "0";
+        document.getElementById('orderDealer').value = "0";
+        document.getElementById('orderProduct').value = "0";
         document.getElementById('FilterTransaction').value = "0";
 
         // Reset input fields (Date Range and Search)
