@@ -20,7 +20,6 @@ class OrderSr extends Model
         'paid_date',
         'sold_date',
         'remark',
-        'remarks',
         'created_by',
         'update_by',
         'status'
@@ -38,5 +37,17 @@ class OrderSr extends Model
 
     public function statusInfo(){
         return $this->belongsTo(Status::class, 'status', 'id');
+    }
+
+    public function jobInfo(){
+        return $this->belongsTo(JobListSr::class, 'job_id', 'id');
+    }
+
+    public function updatedByInfo(){
+        return $this->belongsTo(User::class, 'updated_by', 'id');
+    }
+
+    public function createdByInfo(){
+            return $this->belongsTo(User::class, 'created_by', 'id');
     }
 }
