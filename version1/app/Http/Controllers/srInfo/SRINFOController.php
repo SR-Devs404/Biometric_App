@@ -438,4 +438,12 @@ public function jobUpdation(Request $request){
             }
         
     }
+
+    public function orderList(Request $request){
+
+        $orderList = OrderSr::paginate(10);
+
+        return view('content.srinfo.order', compact('orderList'));
+
+    }
 }
