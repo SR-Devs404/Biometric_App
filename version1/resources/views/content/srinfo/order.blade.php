@@ -134,7 +134,7 @@
                     <option value="0">Select Product</option>
                     @foreach($products as $product)
                             <option value="{{ $product->id }}" {{ request('order_product') == $product->id ? 'selected' : '' }}>
-                                {{ $product->name }}
+                                {{ $product->productInfo->name }}
                             </option>
                     @endforeach
                 </select>
@@ -159,8 +159,8 @@
     <div class="card-header d-flex justify-content-between align-items-center">
     <div>
     <a href="{{ route('export-job-sr', [
-                'job_service' => request('job_service'),
-                'job_brand' => request('job_brand'),
+                'order_dealer' => request('order_dealer'),
+                'order_product' => request('order_product'),
                 'status_id' => request('status_id'),
                 'filter_date_range' => request('filter_date_range'),
                 'search' => request('search')
@@ -180,7 +180,7 @@
             </div>
 
             <button type="button" class="btn btn-primary ms-2" data-bs-toggle="modal" data-bs-target="#tenantRegistrationModal">
-             Add Job
+             New Order
            </button>
         </div>
     </div>
@@ -318,86 +318,64 @@
           
           <!-- Client Details Section -->
           <div id="job-details-section">
-            <h6>Job Details</h6>
-            <input type="hidden" class="form-control" id="client_id" name="client_id" value="0" />
-            <input type="hidden" class="form-control" id="model_id" name="model_id" value="0" />
-            <div class="row mb-4">
-              <div class="col-md-6">
-              <datalist id="mobileSuggestions">
-                    @foreach($clientList as $client)
-                        <option value="{{ $client->mobile_no }}">{{ $client->name }}</option>
-                    @endforeach
-                </datalist>
-                <div class="input-group input-group-merge">
-                  <span class="input-group-text"><i class="mdi mdi-phone"></i></span>
-                  <input type="text" list="mobileSuggestions" class="form-control" id="mobile" name="mobile" placeholder="Mobile No" aria-label="Mobile No" required />
-                  
-                </div>
-              </div>
-              <div class="col-md-6">
-                <div class="input-group input-group-merge">
-                  <span class="input-group-text"><i class="mdi mdi-account"></i></span>
-                  <input type="text" class="form-control" id="client" name="client" placeholder="Client Name" aria-label="Client Name" required />
-                </div>
-              </div>
-            </div>
+          <h6>Order Details</h6>
 
-            <div class="row mb-4">
-              <div class="col-md-4">
-                <label for="service" class="form-label">Select Service Type</label>
-                <select id="service" name="service" class="form-select text-capitalize">
-                  <option value="" disabled selected>Select Service Type</option>
-                  @foreach ($selectList as $selectService)
-                    @if ($selectService->type == 3)
-                      <option value="{{ $selectService->id }}">{{ $selectService->name }}</option>
-                    @endif
-                  @endforeach
-                </select>
-              </div>
-              <div class="col-md-4">
-                <label for="brand" class="form-label">Select Brand</label>
-                <select id="brand" name="brand" class="form-select text-capitalize">
-                  <option value="" disabled selected>Select Brand</option>
-                </select>
-              </div>
-              <div class="col-md-4">
-                <label for="model" class="form-label">Select Model</label>
-                <input type="text" list="modelSuggestions" class="form-control" id="model" name="model" placeholder="Model No" aria-label="Model No" required />
-                <datalist id="modelSuggestions">
-                  <!-- Options will be populated here dynamically -->
-                </datalist>
-              </div>
+<div class="row mb-4">
+  <div class="col-md-4">
+    <label for="product" class="form-label">Select Product</label>
+    <input type="text" list="productSuggestions" name="product[]" class="form-control" placeholder="Select Product" oninput="updateProductId(this)">
+    <datalist id="productSuggestions">
+      @foreach ($products as $product)
+        <option data-id="{{ $product->id }}" value="{{ $product->name }}"></option>
+      @endforeach
+    </datalist>
+    <input type="hidden" name="product_id[]" class="product-id">
+  </div>
+  
+  <div class="col-md-4">
+    <label for="dealer" class="form-label">Select Dealer</label>
+    <input type="text" list="dealerSuggestions" name="dealer[]" class="form-control" placeholder="Select Dealer" oninput="updateDealerId(this)">
+    <datalist id="dealerSuggestions">
+      @foreach ($dealers as $dealer)
+        <option data-id="{{ $dealer->id }}" value="{{ $dealer->name }}"></option>
+      @endforeach
+    </datalist>
+    <input type="hidden" name="dealer_id[]" class="dealer-id">
+  </div>
 
-            </div>
+  <div class="col-md-3">
+    <label for="amount" class="form-label">Amount</label>
+    <div class="input-group input-group-merge">
+      <span class="input-group-text"><i class="mdi mdi-currency-inr"></i></span>
+      <input type="text" class="form-control order-amount" name="amount[]" placeholder="Order Amount" oninput="calculateTotalAmount()" />
+    </div>
+  </div>
+  
+  <div class="col-md-1 d-flex align-items-end">
+    <button type="button" class="btn btn-outline-primary" onclick="addProductRow()">+</button>
+  </div>
+</div>
 
-            <div class="row mb-4">
-              <div class="col-md-6">
-                <label for="complaint" class="form-label">Complaint</label>
-                <textarea id="complaint" name="complaint" class="form-control" rows="3" placeholder="Enter Complaint"></textarea>
-              </div>
+<div id="product-rows"></div>
 
-              <div class="col-md-6">
-                <label for="remark" class="form-label">Remark</label>
-                <textarea id="remark" name="remark" class="form-control" rows="3" placeholder="Enter Remark"></textarea>
-              </div>
-            </div>
-            <div class="row mb-4">
-              <div class="col-md-12">
-                <label class="form-label">Accessories Included</label>
-                <div class="form-check form-check-inline">
-                  <input class="form-check-input" type="checkbox" id="bag" name="bag" value="1">
-                  <label class="form-check-label" for="bag">Bag</label>
-                </div>
-                <div class="form-check form-check-inline">
-                  <input class="form-check-input" type="checkbox" id="adapter" name="adapter" value="1">
-                  <label class="form-check-label" for="adapter">Adapter</label>
-                </div>
-                <div class="form-check form-check-inline">
-                  <input class="form-check-input" type="checkbox" id="powerCable" name="power_cable" value="1">
-                  <label class="form-check-label" for="powerCable">Power Cable</label>
-                </div>
-              </div>
-            </div>
+<div class="row mb-4">
+  <div class="col-md-6">
+    <label for="total_amount" class="form-label">Total Amount</label>
+    <div class="input-group input-group-merge">
+      <span class="input-group-text"><i class="mdi mdi-currency-inr"></i></span>
+      <input type="text" class="form-control" id="total_amount" name="total_amount" placeholder="Total Amount" readonly />
+    </div>
+  </div>
+  
+  <div class="col-md-6">
+    <label for="advance_amount" class="form-label">Advance Amount</label>
+    <div class="input-group input-group-merge">
+      <span class="input-group-text"><i class="mdi mdi-currency-inr"></i></span>
+      <input type="text" class="form-control" id="advance_amount" name="advance_amount" placeholder="Advance Amount" />
+    </div>
+  </div>
+</div>
+
             <div class="row mb-4">
               <div class="col-md-6">
               <button type="button" id="toggle-order-details" class="btn btn-primary w-100">Order</button>
@@ -843,8 +821,8 @@ function addProductRow() {
 
     // Create a mapping of mobile numbers to client details (name and id)
     const clientList = {
-        @foreach($clientList as $client)
-            "{{ $client->mobile_no }}": { name: "{{ $client->name }}", id: "{{ $client->id }}" },
+        @foreach($dealers as $dealer)
+            "{{ $dealer->name }}": { name: "{{ $dealer->name }}", id: "{{ $dealer->id }}" },
         @endforeach
     };
 
@@ -872,8 +850,8 @@ function addProductRow() {
 
     // Create a mapping of mobile numbers to client details (name and id)
     const modelList = {
-        @foreach($selectList as $select)
-            "{{ $select->name }}": { id: "{{ $select->id }}" },
+        @foreach($products as $product)
+            "{{ $product->product }}": { id: "{{ $product->id }}" },
         @endforeach
     };
 
@@ -893,7 +871,7 @@ function addProductRow() {
   });
 </script>
 <script>
-  const templates = @json($selectList); // Convert Laravel data to JavaScript object
+  const templates = @json($statusList); // Convert Laravel data to JavaScript object
 
   document.addEventListener('DOMContentLoaded', function () {
     const typeSelect = document.getElementById('service');
