@@ -256,6 +256,7 @@ class SRINFOController extends Controller
         
                     // Create an order record
                     OrderSr::create([
+                        'client_id' => $clientId,
                         'job_id' => $job->id,
                         'product' => $productID,
                         'dealer' => $dealerID,

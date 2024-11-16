@@ -10,6 +10,7 @@ class OrderSr extends Model
     use HasFactory;
 
     protected $fillable = [
+        'client_id',
         'dealer',
         'job_id',
         'product',
