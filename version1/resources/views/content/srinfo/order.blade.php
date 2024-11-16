@@ -163,7 +163,7 @@
     </button>
     <ul class="dropdown-menu" aria-labelledby="exportDropdown">
         <li>
-            <a class="dropdown-item" href="{{ route('export-job-sr', [
+            <a class="dropdown-item" href="{{ route('export-order-sr', [
                     'order_dealer' => request('order_dealer'),
                     'order_product' => request('order_product'),
                     'status_id' => request('status_id'),

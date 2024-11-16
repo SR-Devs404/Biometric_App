@@ -78,8 +78,8 @@ class OrderExportSr implements FromCollection, WithHeadings, WithColumnWidths
                             return $query->get()->map(function ($order) {
                                 return [
                                     'Status' => optional($order->statusInfo)->name,
-                                    'Product' => $order->job_id,
-                                    'Serial No' => optional($order->productInfo)->name,
+                                    'Product' => optional($order->productInfo)->name,
+                                    'Serial No' => $order->s_no,
                                     'Quantity' => $order->qty,
                                     'Dealer' => optional($order->dealerInfo)->name,
                                     'Client' => optional($order->clientInfo)->name,
@@ -88,7 +88,7 @@ class OrderExportSr implements FromCollection, WithHeadings, WithColumnWidths
                                     'Paid Amount' => $order->paid_amount,
                                     'Paid Date' => $order->paid_date,
                                     'Sold Date' => $order->sold_date,
-                                    'Job ID' => optional($order->jobInfo)->job_di,
+                                    'Job ID' => optional($order->jobInfo)->job_id,
                                     'Remark' => $order->remark,
                                     'Created By' => optional($order->createdByInfo)->name,
                                     'Updated By' => optional($order->updatedByInfo)->name,
@@ -101,8 +101,8 @@ class OrderExportSr implements FromCollection, WithHeadings, WithColumnWidths
                             return $query->get()->map(function ($order) {
                                 return [
                                     'Status' => optional($order->statusInfo)->name,
-                                    'Product' => $order->job_id,
-                                    'Serial No' => optional($order->productInfo)->name,
+                                    'Product' => optional($order->productInfo)->name,
+                                    'Serial No' => $order->s_no,
                                     'Quantity' => $order->qty,
                                     'Dealer' => optional($order->dealerInfo)->name,
                                     'Purchase Amount' => $order->purchase_amount,
