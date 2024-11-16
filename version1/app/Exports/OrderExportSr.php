@@ -74,7 +74,7 @@ class OrderExportSr implements FromCollection, WithHeadings, WithColumnWidths
                 });
             }
 
-                        if($this->filters['search'] == 0){
+                        if($this->filters['type'] == 0){
                             return $query->get()->map(function ($order) {
                                 return [
                                     'Status' => optional($order->statusInfo)->name,
@@ -113,4 +113,79 @@ class OrderExportSr implements FromCollection, WithHeadings, WithColumnWidths
                             });
                         }            
     }
+
+    public function headings(): array
+{
+    if ($this->filters['type'] == 0) { // Dealer Export
+        return [
+            'Status',
+            'Product',
+            'Serial No',
+            'Quantity',
+            'Dealer',
+            'Client',
+            'Sale Amount',
+            'Purchase Amount',
+            'Paid Amount',
+            'Paid Date',
+            'Sold Date',
+            'Job ID',
+            'Remark',
+            'Created By',
+            'Updated By',
+            'Created At',
+            'Updated At',
+        ];
+    } else { // Self Export
+        return [
+            'Status',
+            'Product',
+            'Serial No',
+            'Quantity',
+            'Dealer',
+            'Purchase Amount',
+            'Paid Amount',
+            'Paid Date',
+            'Remark',
+        ];
+    }
+}
+
+
+public function columnWidths(): array
+{
+    if ($this->filters['type'] == 0) { // Dealer Export
+        return [
+            'A' => 20, 
+            'B' => 30, 
+            'C' => 50, 
+            'D' => 10, 
+            'E' => 30, 
+            'F' => 25, 
+            'G' => 25, 
+            'H' => 30, 
+            'I' => 20,
+            'J' => 20,
+            'K' => 20,
+            'L' => 20,
+            'M' => 20,
+            'N' => 15,
+            'O' => 15,
+            'P' => 15,
+            'Q' => 15,
+        ];
+    } else { // Self Export
+        return [
+            'A' => 20, 
+            'B' => 30, 
+            'C' => 50, 
+            'D' => 10, 
+            'E' => 30, 
+            'F' => 30, 
+            'G' => 20,
+            'H' => 20,
+            'I' => 50,
+        ];
+    }
+}
 }
