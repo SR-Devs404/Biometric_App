@@ -156,19 +156,19 @@ public function columnWidths(): array
 {
     if ($this->filters['type'] == 0) { // Dealer Export
         return [
-            'A' => 20, 
-            'B' => 30, 
+            'A' => 25, 
+            'B' => 25, 
             'C' => 50, 
             'D' => 10, 
-            'E' => 30, 
-            'F' => 25, 
-            'G' => 25, 
-            'H' => 30, 
+            'E' => 25, 
+            'F' => 20, 
+            'G' => 20, 
+            'H' => 20, 
             'I' => 20,
             'J' => 20,
             'K' => 20,
             'L' => 20,
-            'M' => 20,
+            'M' => 50,
             'N' => 15,
             'O' => 15,
             'P' => 15,
@@ -176,14 +176,14 @@ public function columnWidths(): array
         ];
     } else { // Self Export
         return [
-            'A' => 20, 
-            'B' => 30, 
+            'A' => 25, 
+            'B' => 25, 
             'C' => 50, 
             'D' => 10, 
-            'E' => 30, 
-            'F' => 30, 
+            'E' => 25, 
+            'F' => 20, 
             'G' => 20,
-            'H' => 20,
+            'H' => 15,
             'I' => 50,
         ];
     }
