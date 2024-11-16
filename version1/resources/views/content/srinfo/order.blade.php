@@ -361,7 +361,7 @@
               </div>
             </div>
           <div class="row mb-2 align-items-end">
-            <div class="col-md-2">
+            <div class="col-md-3">
                 <label for="product" class="form-label">Select Product</label>
                 <input type="text" list="productSuggestions" name="product[]" class="form-control" placeholder="Select Product" oninput="updateProductId(this)">
                 <datalist id="productSuggestions">
@@ -372,7 +372,7 @@
                 <input type="hidden" name="product_id[]" class="product-id">
             </div>
             
-            <div class="col-md-3">
+            <div class="col-md-2">
                 <label for="dealer" class="form-label">Select Dealer</label>
                 <input type="text" list="dealerSuggestions" name="dealer[]" class="form-control" placeholder="Select Dealer" oninput="updateDealerId(this)">
                 <datalist id="dealerSuggestions">
@@ -675,24 +675,40 @@ function addProductRow() {
     const newRow = document.createElement('div');
     newRow.classList.add('row', 'mb-4');
     newRow.innerHTML = `
-      <div class="col-md-4">
-        <input type="text" list="productSuggestions" name="product[]" class="form-control" placeholder="Select Product" oninput="updateProductId(this)">
-        <input type="hidden" name="product_id[]" class="product-id">
-      </div>
-      <div class="col-md-4">
-        <input type="text" list="dealerSuggestions" name="dealer[]" class="form-control" placeholder="Select Dealer" oninput="updateDealerId(this)">
-        <input type="hidden" name="dealer_id[]" class="dealer-id">
-      </div>
-      <div class="col-md-3">
-        <div class="input-group input-group-merge">
-          <span class="input-group-text"><i class="mdi mdi-currency-inr"></i></span>
-          <input type="text" class="form-control order-amount" name="amount[]" placeholder="Order Amount" oninput="calculateTotalAmount()">
-        </div>
-      </div>
-      <div class="col-md-1 d-flex align-items-end">
-        <button type="button" class="btn btn-outline-danger" onclick="removeProductRow(this)">-</button>
-      </div>
-    `;
+            <div class="col-md-3">
+                <input type="text" list="productSuggestions" name="product[]" class="form-control" placeholder="Select Product" oninput="updateProductId(this)">
+                <input type="hidden" name="product_id[]" class="product-id">
+            </div>
+            
+            <div class="col-md-2">
+                <input type="text" list="dealerSuggestions" name="dealer[]" class="form-control" placeholder="Select Dealer" oninput="updateDealerId(this)">
+                <input type="hidden" name="dealer_id[]" class="dealer-id">
+            </div>
+            
+            <div class="col-md-2">
+                <div class="input-group">
+                    <span class="input-group-text"><i class="mdi mdi-cube-outline"></i></span> <!-- Replaced icon for Quantity -->
+                    <input type="number" class="form-control order-qty" name="qty[]" placeholder="Qty"/>
+                </div>
+            </div>
+            
+            <div class="col-md-2">
+                <div class="input-group">
+                    <span class="input-group-text"><i class="mdi mdi-currency-inr"></i></span>
+                    <input type="number" class="form-control order-sale-amount" name="sale_amount[]" placeholder="Sale" oninput="calculateTotalAmount()" />
+                </div>
+            </div>
+            <div class="col-md-2">
+                <div class="input-group">
+                    <span class="input-group-text"><i class="mdi mdi-currency-inr"></i></span>
+                    <input type="number" class="form-control order-purchase-amount" name="purchase_amount[]" placeholder="Purchase" oninput="calculateTotalAmount()" />
+                </div>
+            </div>
+            
+            <div class="col-md-1 d-flex align-items-end">
+              <button type="button" class="btn btn-outline-danger" onclick="removeProductRow(this)">-</button>
+            </div>
+          `;
     document.getElementById('product-rows').appendChild(newRow);
   }
 
