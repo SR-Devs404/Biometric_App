@@ -5,7 +5,7 @@
 
 <style>/* Custom width for modal */
 .modal-lg-custom {
-  max-width: 1000px; /* Adjust this value as needed */
+  max-width: 1100px; /* Adjust this value as needed */
 }
 </style>
 <style>
@@ -361,7 +361,7 @@
               </div>
             </div>
           <div class="row mb-2 align-items-end">
-            <div class="col-md-3">
+            <div class="col-md-2">
                 <label for="product" class="form-label">Select Product</label>
                 <input type="text" list="productSuggestions" name="product[]" class="form-control" placeholder="Select Product" oninput="updateProductId(this)">
                 <datalist id="productSuggestions">
@@ -387,19 +387,26 @@
                 <label for="qty" class="form-label">Quantity</label>
                 <div class="input-group">
                     <span class="input-group-text"><i class="mdi mdi-cube-outline"></i></span> <!-- Replaced icon for Quantity -->
-                    <input type="number" class="form-control order-qty" name="qty[]" placeholder="Qty" maxlength="3" style="max-width: 80px;" oninput="this.value = this.value.slice(0, 3);" />
+                    <input type="number" class="form-control order-qty" name="qty[]" placeholder="Qty"/>
                 </div>
             </div>
             
-            <div class="col-md-3">
-                <label for="amount" class="form-label">Amount</label>
+            <div class="col-md-2">
+                <label for="amount" class="form-label">Sale Amount</label>
                 <div class="input-group">
                     <span class="input-group-text"><i class="mdi mdi-currency-inr"></i></span>
-                    <input type="number" class="form-control order-amount" name="amount[]" placeholder="Amount" oninput="calculateTotalAmount()" />
+                    <input type="number" class="form-control order-sale-amount" name="sale_amount[]" placeholder="Sale" oninput="calculateTotalAmount()" />
+                </div>
+            </div>
+            <div class="col-md-2">
+                <label for="amount" class="form-label">Purchase Amount</label>
+                <div class="input-group">
+                    <span class="input-group-text"><i class="mdi mdi-currency-inr"></i></span>
+                    <input type="number" class="form-control order-purchase-amount" name="purchase_amount[]" placeholder="Purchase" oninput="calculateTotalAmount()" />
                 </div>
             </div>
             
-            <div class="col-md-1 d-flex justify-content-end">
+            <div class="col-md-1">
                 <button type="button" class="btn btn-outline-primary" onclick="addProductRow()">+</button>
             </div>
           </div>
