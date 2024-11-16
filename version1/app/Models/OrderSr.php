@@ -51,4 +51,9 @@ class OrderSr extends Model
     public function createdByInfo(){
             return $this->belongsTo(User::class, 'created_by', 'id');
     }
+
+    public function clientInfo(){
+        return $this->belongsTo(User::class, 'client_id', 'id');
+
+    }
 }

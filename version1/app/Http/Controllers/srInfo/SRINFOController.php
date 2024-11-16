@@ -480,9 +480,12 @@ public function jobUpdation(Request $request){
                 ->orWhereHas('productInfo', function ($q) use ($search) {
                           $q->where('name', 'LIKE', "%{$search}%");  
                       })
-                    //   ->orWhereHas('clientInfo', function ($q) use ($search) {
-                    //     $q->where('mobile_no', 'LIKE', "%{$search}%");  
-                    //   })
+                      ->orWhereHas('clientInfo', function ($q) use ($search) {
+                        $q->where('mobile_no', 'LIKE', "%{$search}%");  
+                      })
+                      ->orWhereHas('clientInfo', function ($q) use ($search) {
+                        $q->where('name', 'LIKE', "%{$search}%");  
+                      })
                       ->orWhereHas('dealerInfo', function ($q) use ($search) {
                         $q->where('name', 'LIKE', "%{$search}%");  
                       })
