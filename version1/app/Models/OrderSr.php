@@ -23,7 +23,8 @@ class OrderSr extends Model
         'remark',
         'created_by',
         'update_by',
-        'status'
+        'status',
+        'qty'
     ];
 
     public function productInfo(){

@@ -74,27 +74,43 @@ class OrderExportSr implements FromCollection, WithHeadings, WithColumnWidths
                 });
             }
 
+                        if($this->filters['search'] == 0){
+                            return $query->get()->map(function ($order) {
+                                return [
+                                    'Job ID' => $order->job_id,
+                                    'Client' => optional($order->clientInfo)->name,
+                                    'Mobile No' => optional($order->clientInfo)->mobile_no,
+                                    'Complaint' => $order->complaints,
+                                    'Service Type' => optional($order->serviceTypeInfo)->name,
+                                    'Barnd' => optional($order->brandInfo)->name,
+                                    'Model' => optional($order->modelInfo)->name,
+                                    'Serial No'=> $order->serial_no,
+                                    'Service Amount' => $order->service_amount,
+                                    'Order Amount' => $order->order_amount,
+                                    'Advance Amount' => $order->advance_amount,
+                                    'Status' => optional($order->statusInfo)->name,
+                                    'Created By' => optional($order->createdByInfo)->name,
+                                    'Updated By' => optional($order->updatedByInfo)->name,
+                                    'Created At' => $order->created_at->format('d-m-Y'),
+                                    'Updated At' => $order->updated_at->format('d-m-Y'),
+                                ];
+                            });
+                        }
+                        else{
+                            return $query->get()->map(function ($order) {
+                                return [
+                                    'Status' => optional($order->statusInfo)->name,
+                                    'Product' => $order->job_id,
+                                    'Serial No' => optional($order->productInfo)->name,
+                                    'Quantity' => $order->qty,
+                                    'Dealer' => optional($order->dealerInfo)->name,
+                                    'Purchase Amount' => $order->purchase_amount,
+                                    'Paid Amount' => $order->paid_amount,
+                                    'Paid Date' => $order->paid_date,
+                                    ];
+                            });
+                        }
 
-
-            return $query->get()->map(function ($order) {
-                return [
-                    'Job ID' => $order->job_id,
-                    'Client' => optional($order->clientInfo)->name,
-                    'Mobile No' => optional($order->clientInfo)->mobile_no,
-                    'Complaint' => $order->complaints,
-                    'Service Type' => optional($order->serviceTypeInfo)->name,
-                    'Barnd' => optional($order->brandInfo)->name,
-                    'Model' => optional($order->modelInfo)->name,
-                    'Serial No'=> $order->serial_no,
-                    'Service Amount' => $order->service_amount,
-                    'Order Amount' => $order->order_amount,
-                    'Advance Amount' => $order->advance_amount,
-                    'Status' => optional($order->statusInfo)->name,
-                    'Created By' => optional($order->createdByInfo)->name,
-                    'Updated By' => optional($order->updatedByInfo)->name,
-                    'Created At' => $order->created_at->format('d-m-Y'),
-                    'Updated At' => $order->updated_at->format('d-m-Y'),
-                ];
-            });
+            
     }
 }
