@@ -76,24 +76,24 @@ class OrderExportSr implements FromCollection, WithHeadings, WithColumnWidths
 
 
 
-            return $query->get()->map(function ($job) {
+            return $query->get()->map(function ($order) {
                 return [
-                    'Job ID' => $job->job_id,
-                    'Client' => optional($job->clientInfo)->name,
-                    'Mobile No' => optional($job->clientInfo)->mobile_no,
-                    'Complaint' => $job->complaints,
-                    'Service Type' => optional($job->serviceTypeInfo)->name,
-                    'Barnd' => optional($job->brandInfo)->name,
-                    'Model' => optional($job->modelInfo)->name,
-                    'Serial No'=> $job->serial_no,
-                    'Service Amount' => $job->service_amount,
-                    'Order Amount' => $job->order_amount,
-                    'Advance Amount' => $job->advance_amount,
-                    'Status' => optional($job->statusInfo)->name,
-                    'Created By' => optional($job->createdByInfo)->name,
-                    'Updated By' => optional($job->updatedByInfo)->name,
-                    'Created At' => $job->created_at->format('d-m-Y'),
-                    'Updated At' => $job->updated_at->format('d-m-Y'),
+                    'Job ID' => $order->job_id,
+                    'Client' => optional($order->clientInfo)->name,
+                    'Mobile No' => optional($order->clientInfo)->mobile_no,
+                    'Complaint' => $order->complaints,
+                    'Service Type' => optional($order->serviceTypeInfo)->name,
+                    'Barnd' => optional($order->brandInfo)->name,
+                    'Model' => optional($order->modelInfo)->name,
+                    'Serial No'=> $order->serial_no,
+                    'Service Amount' => $order->service_amount,
+                    'Order Amount' => $order->order_amount,
+                    'Advance Amount' => $order->advance_amount,
+                    'Status' => optional($order->statusInfo)->name,
+                    'Created By' => optional($order->createdByInfo)->name,
+                    'Updated By' => optional($order->updatedByInfo)->name,
+                    'Created At' => $order->created_at->format('d-m-Y'),
+                    'Updated At' => $order->updated_at->format('d-m-Y'),
                 ];
             });
     }
