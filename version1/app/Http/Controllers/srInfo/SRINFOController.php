@@ -511,4 +511,8 @@ public function jobUpdation(Request $request){
         return view('content.srinfo.order', compact('orderList','dealers','statusList','products','clientList'));
 
     }
+
+    public function orderCreations(Request $request){
+
+    }
 }
