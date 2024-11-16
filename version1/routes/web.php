@@ -152,6 +152,10 @@ Route::get('/export-job-sr', function () {
     $filters = request()->only(['job_service', 'job_brand', 'status_id','filter_date_range','search']); // Get the filters from the request
     return Excel::download(new JobExportSr($filters), 'Sr_Job_List.xlsx');
 })->name('export-job-sr');
+Route::get('/export-order-sr', function () {
+    $filters = request()->only(['order_dealer', 'order_product', 'status_id','filter_date_range','search','type']); // Get the filters from the request
+    return Excel::download(new JobExportSr($filters), 'Sr_Order_List.xlsx');
+})->name('export-order-sr');
 //deletion
 Route::post('/delete', [UserManagementController::class, 'dataDeletion'])->name('data-delete');
 
