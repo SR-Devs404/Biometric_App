@@ -747,12 +747,12 @@ function addProductRow() {
 
   window.updateProductId = function (input) {
     const selectedOption = Array.from(document.getElementById('productSuggestions').options).find(option => option.value === input.value);
-    input.closest('.col-md-4').querySelector('.product-id').value = selectedOption ? selectedOption.getAttribute('data-id') : '';
+    input.closest('.col-md-3').querySelector('.product-id').value = selectedOption ? selectedOption.getAttribute('data-id') : '';
   };
 
   window.updateDealerId = function (input) {
     const selectedOption = Array.from(document.getElementById('dealerSuggestions').options).find(option => option.value === input.value);
-    input.closest('.col-md-4').querySelector('.dealer-id').value = selectedOption ? selectedOption.getAttribute('data-id') : '';
+    input.closest('.col-md-2').querySelector('.dealer-id').value = selectedOption ? selectedOption.getAttribute('data-id') : '';
   };
 </script>
 <script>

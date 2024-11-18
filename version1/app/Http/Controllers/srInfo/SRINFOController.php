@@ -514,7 +514,7 @@ public function jobUpdation(Request $request){
 
     }
 
-    public function orderCreations(Request $request){
+    public function orderCreation(Request $request){
         $request->validate([
             'client' => 'required|string|max:255', // Ensures client name is a string and within reasonable length.
             'client_id' => 'required|integer|exists:clients,id', // Checks if client_id exists in the clients table.
