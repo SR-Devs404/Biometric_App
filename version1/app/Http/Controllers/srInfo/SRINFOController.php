@@ -518,9 +518,8 @@ public function jobUpdation(Request $request){
         $request->validate([
             'client' => 'required|string|max:255', // Ensures client name is a string and within reasonable length.
             'client_id' => 'required|integer', // Checks if client_id exists in the clients table.
-            'product_id' => 'required|array', // Ensures it's an array.
-            'product_id.*' => 'integer|exists:products,id', // Ensures each item in the array is an integer and exists in the products table.
-            'dealer_id' => 'required|array',
+            'product_id' => 'nullable|array', // Ensures it's an array.
+            'dealer_id' => 'nullable|array',
             'product' => 'required|array',
             'dealer' => 'required|array',
             'sale_amount' => 'required|array',
@@ -593,6 +592,7 @@ public function jobUpdation(Request $request){
             
                         // Create an order record
                         OrderSr::create([
+                            'job_id' => $job->id,
                             'client_id' => $clientId,
                             'product' => $productID,
                             'dealer' => $dealerID,
@@ -600,6 +600,8 @@ public function jobUpdation(Request $request){
                             'sale_amount' => $request->sale_amount[$index] ?? 0,
                             'purchase_amount' => $request->purchase_amount[$index] ?? 0,
                             'created_by' => $user->id,
+                            'status' => 5,
+
                         ]);
                     }
                 }

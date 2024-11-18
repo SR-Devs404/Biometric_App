@@ -222,9 +222,9 @@
             data-client="{{ $job->clientInfo->name }}"
             data-complaint="{{$job->complaints}}"
             data-remark="{{$job->remarks}}"
-            data-serviceType="{{$job->serviceTypeInfo->name}}"
-            data-brand="{{$job->brandInfo->name }}"
-            data-model="{{$job->modelInfo->name }}"
+            data-serviceType="{{$job->serviceTypeInfo->name ?? ''}}"
+            data-brand="{{$job->brandInfo->name ?? '' }}"
+            data-model="{{$job->modelInfo->name ?? '' }}"
             data-serviceAmount="{{$job->service_amount}}"
             data-advanceAmount="{{$job->advance_amount}}"
             data-orderAmount="{{$job->order_amount}}"
@@ -266,8 +266,8 @@
                  <td style="min-width: 150px; max-width: 100%;">{{ $job->clientInfo->name }}</td>
                 <td style="min-width: 150px; max-width: 100%;">{{ $job->clientInfo->mobile_no }}</td>
                 <td style="min-width: 150px; max-width: 100%;">{{ $job->complaints }}</td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $job->brandInfo->name }} {{$job->modelInfo->name ?? ''}}</td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $job->serviceTypeInfo->name }}</td>
+                <td style="min-width: 150px; max-width: 100%;">{{ $job->brandInfo->name ?? '' }} {{$job->modelInfo->name ?? ''}}</td>
+                <td style="min-width: 150px; max-width: 100%;">{{ $job->serviceTypeInfo->name ?? '' }}</td>
                 <td style="min-width: 150px; max-width: 100%;">{{ $job->service_amount }}</td>
                 <td style="min-width: 150px; max-width: 100%;">{{ $job->order_amount }}</td>   
                 <td style="min-width: 150px; max-width: 100%;">{{ $job->advance_amount }}</td>             

@@ -279,7 +279,7 @@
                 <td style="min-width: 150px; max-width: 100%;">{{ $order->paid_amount }}</td>
                 <td style="min-width: 150px; max-width: 100%;">{{ $order->paid_date }}</td>
                 <td style="min-width: 150px; max-width: 100%;">{{ $order->sold_date }}</td>   
-                <td style="min-width: 150px; max-width: 100%;">{{ $order->jobInfo->job_id }}</td>             
+                <td style="min-width: 150px; max-width: 100%;">{{ $order->jobInfo->job_id ?? ''}}</td>             
                 <td style="min-width: 150px; max-width: 100%;">{{ $order->remarks }}</td>
                 <td style="min-width: 150px; max-width: 100%;">{{ $order->createdByInfo->name }}</td>
                 <td style="min-width: 150px; max-width: 100%;">{{ $order->updatedByInfo->name ?? '' }}</td>
