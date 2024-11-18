@@ -633,13 +633,13 @@ public function jobUpdation(Request $request){
             // Start the transaction
             DB::beginTransaction();
     
-                $select = SelectSr::find($id);
+                $order = OrderSr::find($id);
             
-            if($select){
-                $select->name = $request->name;
-                $select->type = $request->type;
-                $select->parent_id = $request->parent_id;
-                $select->save();
+            if($order){
+                $order->name = $request->name;
+                $order->type = $request->type;
+                $order->parent_id = $request->parent_id;
+                $order->save();
             }    
                 
         DB::commit();
