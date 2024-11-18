@@ -553,6 +553,7 @@ public function jobUpdation(Request $request){
                 'job_id' => $jobID,
                 'user_id' => $clientId,
                 'status' => 5,
+                'complaints' => "Order",
                 'created_by' => $user->id,
                 'order_amount' => $request->total_amount ?? 0,
                 'advance_amount' => $request->advance_amount ?? 0,
