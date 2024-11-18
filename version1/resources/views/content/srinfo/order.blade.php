@@ -1003,7 +1003,7 @@ $(document).ready(function () {
                 const formData = $(this).serialize();
 
                 $.ajax({
-                    url: "{{ route('job-create-sr') }}",
+                    url: "{{ route('order-create-sr') }}",
                     type: 'POST',
                     data: formData,
                     success: function (response) {
