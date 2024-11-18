@@ -530,7 +530,6 @@ public function jobUpdation(Request $request){
             DB::beginTransaction();
             $user = Auth::user();
             $clientId = $request->client_id;
-            $modelId = $request->model_id;
     
             // Handle client creation
             if ($clientId == 0) {
@@ -542,79 +541,6 @@ public function jobUpdation(Request $request){
                 ]);
                 $clientId = $client->id;
             }
-    
-            // Handle model creation
-            if ($modelId == 0) {
-                $model = SelectSr::create([
-                    'name' => $request->model,
-                    'type' => 5,
-                    'parent_id' => $request->brand,
-                ]);
-                $modelId = $model->id;
-            }
-    
-            // Update client information if provided
-            $clientUpdate = User::find($clientId);
-    
-            $clientUpdate->update(array_filter([
-                'email' => $request->email,
-                'zip_code' => $request->zipcode,
-                'address' => $request->address,
-                'updated_by' => $user->id,
-            ]));
-    
-            // Handle bank details update or creation
-            $bankUpdate = BankDetails::where('user_id', $clientId)->first();
-            if (!empty($bankUpdate)) {
-                $bankUpdate->update(array_filter([
-                    'name' => $request->bank_name,
-                    'ac_no' => $request->ac_no,
-                    'ifsc' => $request->ifsc,
-                    'address' => $request->bank_address,
-                    'branch' => $request->branch,
-                    'updated_by' => $user->id,
-                ]));
-            } elseif (!empty($request->bank_name) && !empty($request->ac_no) && !empty($request->ifsc)) {
-                BankDetails::create([
-                    'user_id' => $clientId,
-                    'name' => $request->bank_name,
-                    'ac_no' => $request->ac_no,
-                    'ifsc' => $request->ifsc,
-                    'address' => $request->bank_address,
-                    'branch' => $request->branch,
-                    'status' => 1,
-                    'created_by' => $user->id,
-                ]);
-            }
-    
-            // Generate unique job ID
-            $jobCount = JobListSr::withTrashed()->count();
-            $jobID = "SR-" . ($jobCount + 1);
-    
-            $orderAmount = $request->total_amount ?? 0;
-            $advanceAmount = $request->advance_amount ?? 0;
-            $balanceAmount = $advanceAmount - $orderAmount;
-            $totalAmount = $advanceAmount + $orderAmount;
-            // Create job
-            $job = JobListSr::create([
-                'job_id' => $jobID,
-                'user_id' => $clientId,
-                'service_type' => $request->service,
-                'brand' => $request->brand,
-                'model' => $modelId,
-                'status' => 5,
-                'complaints' => $request->complaint,
-                'remarks' => $request->remark,
-                'created_by' => $user->id,
-                'order_amount' => $request->total_amount ?? 0,
-                'advance_amount' => $request->advance_amount ?? 0,
-                'bag' => $request->bag ?? 0,
-                'adapter' => $request->adapter ?? 0,
-                'power_cabel' => $request->power_cable ?? 0,
-                'balance_amount' => $balanceAmount,
-                'total_amount' => $totalAmount,
-            ]);
-            
     
             // Create orders if products are provided
             if ($request->has('product') && is_array($request->product)) {
@@ -644,7 +570,6 @@ public function jobUpdation(Request $request){
                         // Create an order record
                         OrderSr::create([
                             'client_id' => $clientId,
-                            'job_id' => $job->id,
                             'product' => $productID,
                             'dealer' => $dealerID,
                             'sale_amount' => $request->amount[$index] ?? 0,
