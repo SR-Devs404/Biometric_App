@@ -402,7 +402,7 @@
                 <label for="amount" class="form-label">Purchase Amount</label>
                 <div class="input-group">
                     <span class="input-group-text"><i class="mdi mdi-currency-inr"></i></span>
-                    <input type="number" class="form-control order-purchase-amount" name="purchase_amount[]" placeholder="Purchase" oninput="calculateTotalAmount()" />
+                    <input type="number" class="form-control order-purchase-amount" name="purchase_amount[]" placeholder="Purchase" oninput="calculateTotalAmountPurchase()" />
                 </div>
             </div>
             
@@ -414,15 +414,21 @@
           <div id="product-rows"></div>
 
           <div class="row mb-4">
-            <div class="col-md-6">
-                <label for="total_amount" class="form-label">Total Amount</label>
+            <div class="col-md-4">
+                <label for="total_amount_sale" class="form-label">Total Sale Amount</label>
                 <div class="input-group input-group-merge">
                     <span class="input-group-text"><i class="mdi mdi-currency-inr"></i></span>
-                    <input type="text" class="form-control" id="total_amount" name="total_amount" placeholder="Total Amount" readonly />
+                    <input type="text" class="form-control" id="total_amount_sale" name="total_amount_sale" placeholder="Total Amount" readonly />
                 </div>
             </div>
-            
-            <div class="col-md-6">
+            <div class="col-md-4">
+                <label for="total_amount_purchase" class="form-label">Total Purchase Amount</label>
+                <div class="input-group input-group-merge">
+                    <span class="input-group-text"><i class="mdi mdi-currency-inr"></i></span>
+                    <input type="text" class="form-control" id="total_amount_purchase" name="total_amount_purchase" placeholder="Total Amount" readonly />
+                </div>
+            </div>
+            <div class="col-md-4">
                 <label for="advance_amount" class="form-label">Advance Amount</label>
                 <div class="input-group input-group-merge">
                     <span class="input-group-text"><i class="mdi mdi-currency-inr"></i></span>
@@ -701,7 +707,7 @@ function addProductRow() {
             <div class="col-md-2">
                 <div class="input-group">
                     <span class="input-group-text"><i class="mdi mdi-currency-inr"></i></span>
-                    <input type="number" class="form-control order-purchase-amount" name="purchase_amount[]" placeholder="Purchase" oninput="calculateTotalAmount()" />
+                    <input type="number" class="form-control order-purchase-amount" name="purchase_amount[]" placeholder="Purchase" oninput="calculateTotalAmountPurchase()" />
                 </div>
             </div>
             
@@ -715,17 +721,28 @@ function addProductRow() {
   function removeProductRow(button) {
     button.closest('.row').remove();
     calculateTotalAmount(); // Recalculate total when a row is removed
+    calculateTotalAmountPurchase()
   }
 
   function calculateTotalAmount() {
     let total = 0;
-    document.querySelectorAll('.order-amount').forEach(input => {
+    document.querySelectorAll('.order-sale-amount').forEach(input => {
       const value = parseFloat(input.value);
       if (!isNaN(value)) {
         total += value;
       }
     });
-    document.getElementById('total_amount').value = total.toFixed(2);
+    document.getElementById('total_amount_sale').value = total.toFixed(2);
+  }
+  function calculateTotalAmountPurchase() {
+    let total = 0;
+    document.querySelectorAll('.order-purchase-amount').forEach(input => {
+      const value = parseFloat(input.value);
+      if (!isNaN(value)) {
+        total += value;
+      }
+    });
+    document.getElementById('total_amount_purchase').value = total.toFixed(2);
   }
 
   window.updateProductId = function (input) {
