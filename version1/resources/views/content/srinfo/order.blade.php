@@ -246,6 +246,7 @@
             data-mobile="{{$order->clientInfo->mobile_no}}"
             data-product="{{$order->productInfo->name}}"
             data-dealer="{{$order->dealerInfo->name}}"
+            data-sno="{{$order->s_no}}"
 
           >
             
@@ -703,80 +704,6 @@ function addProductRow() {
     });
   });
 </script>
-<script>
-  document.addEventListener('DOMContentLoaded', function () {
-    const modelInput = document.getElementById('model');
-    const modelIdInput = document.getElementById('model_id');
-
-    // Create a mapping of mobile numbers to client details (name and id)
-    const modelList = {
-        @foreach($products as $product)
-            "{{ $product->product }}": { id: "{{ $product->id }}" },
-        @endforeach
-    };
-
-    // Listen for changes in the mobile input
-    modelInput.addEventListener('input', function () {
-        const selectedModel = modelInput.value;
-
-        // Check if the mobile number exists in the client list
-        if (modelList[selectedModel]) {
-          
-          modelIdInput.value = modelList[selectedModel].id;
-        } else {
-            // Clear the client name and ID if no match is found
-            modelIdInput.value = 0;
-        }
-    });
-  });
-</script>
-<script>
-  const templates = @json($statusList); // Convert Laravel data to JavaScript object
-
-  document.addEventListener('DOMContentLoaded', function () {
-    const typeSelect = document.getElementById('service');
-    const brandSelect = document.getElementById('brand');
-    const modelDatalist = document.getElementById('modelSuggestions');
-
-    // Listen for changes in the "Service Type" dropdown
-    typeSelect.addEventListener('change', function () {
-      const selectedType = this.value;
-
-      // Clear previous brand options
-      brandSelect.innerHTML = '<option value="" disabled selected>Select Brand</option>';
-
-      // Filter templates by selected type and append them to the brand dropdown
-      templates.forEach(template => {
-        if (template.parent_id == selectedType) {
-          const option = document.createElement('option');
-          option.value = template.id;
-          option.textContent = template.name;
-          brandSelect.appendChild(option);
-        }
-      });
-
-      // Clear previous model suggestions
-      modelDatalist.innerHTML = '';
-    });
-
-    // Listen for changes in the "Brand" dropdown
-    brandSelect.addEventListener('change', function () {
-      const selectedBrand = this.value;
-
-      // Clear previous model suggestions
-      modelDatalist.innerHTML = '';
-
-      // Filter templates by selected brand and append them to the datalist
-      templates.forEach(template => {
-        if (template.parent_id == selectedBrand) {
-          const option = document.createElement('option');
-          option.value = template.name; // Set the option's value to the template name
-          modelDatalist.appendChild(option);
-        }
-      });
-    });
-  });
-</script>
 
 <script> 
   $('#editModal').draggable({
@@ -786,40 +713,7 @@ $('#editModal2').draggable({
   handle: '.modal-header'
 });
 </script>
-<script>
-  document.getElementById('toggle-client-details').addEventListener('click', function() {
-    document.getElementById('job-details-section').style.display = 'none';
-    document.getElementById('client-details-section').style.display = 'block';
-  });
-  document.getElementById('toggle-order-details').addEventListener('click', function() {
-    document.getElementById('job-details-section').style.display = 'none';
-    document.getElementById('order-details-section').style.display = 'block';
-  });
-  document.getElementById('toggle-job-details').addEventListener('click', function() {
-    document.getElementById('client-details-section').style.display = 'none';
-    document.getElementById('job-details-section').style.display = 'block';
-  });
-  document.getElementById('toggle-job1-details').addEventListener('click', function() {
-    document.getElementById('order-details-section').style.display = 'none';
-    document.getElementById('job-details-section').style.display = 'block';
-  });
-  document.getElementById('toggle-job-amount-details').addEventListener('click', function() {
-    document.getElementById('job-details').style.display = 'none';
-    document.getElementById('amount-details-section').style.display = 'block';
-  });
-  document.getElementById('toggle-job-order-details').addEventListener('click', function() {
-    document.getElementById('job-details').style.display = 'none';
-    document.getElementById('job-order-details-section').style.display = 'block';
-  });
-  document.getElementById('toggle-job-details-back').addEventListener('click', function() {
-    document.getElementById('amount-details-section').style.display = 'none';
-    document.getElementById('job-details').style.display = 'block';
-  });
-  document.getElementById('toggle-job-details-back1').addEventListener('click', function() {
-    document.getElementById('job-order-details-section').style.display = 'none';
-    document.getElementById('job-details').style.display = 'block';
-  });
-</script>
+
 <script>
     document.addEventListener('DOMContentLoaded', function () {
     document.querySelectorAll('.view-details').forEach(item => {
@@ -828,67 +722,15 @@ $('#editModal2').draggable({
 
             // Get data from row attributes
             let id = row.getAttribute('data-id');
+            let jobID = row.getAttribute('data-jobID');
+            let product = row.getAttribute('data-product'); 
+            let dealer = row.getAttribute('data-dealer');
+            let saleAmount = row.getAttribute('data-saleAmount');
+            let purchaseAmount = row.getAttribute('data-purchaseAmount');
+            let sno = row.getAttribute('data-sno');
+            let remark = row.getAttribute('data-remark');
             let client = row.getAttribute('data-client');
             let mobile = row.getAttribute('data-mobile');
-            let jobID = row.getAttribute('data-jobID');
-            let serviceName = row.getAttribute('data-serviceType');
-            let brandName = row.getAttribute('data-brand');
-            let model = row.getAttribute('data-model');
-            let complaint = row.getAttribute('data-complaint');
-            let remark = row.getAttribute('data-remark');
-            let bag = row.getAttribute('data-bag');
-            let adapter = row.getAttribute('data-adapter');
-            let power_cabel = row.getAttribute('data-power_cabel');
-            let serviceAmount = row.getAttribute('data-serviceAmount');
-            let advanceAmount = row.getAttribute('data-advanceAmount');
-            let orderAmount = row.getAttribute('data-orderAmount');
-
-            let orderInfos = row.getAttribute('data-orderInfo');
-let orders = JSON.parse(orderInfos);
-let orderDetailsContainer = document.getElementById('order-details-container');
-
-orders.forEach(order => {
-    // Create a container for each order
-    let orderRow = document.createElement('div');
-    orderRow.classList.add('row', 'mb-4');
-
-    // Product field
-    let productField = `
-        <div class="col-md-4">
-            <label for="product" class="form-label">Select Product</label>
-            <input type="text" list="productSuggestions" name="product[]" class="form-control" placeholder="Select Product" value="${order.product_info ? order.product_info.name : ''}" oninput="updateProductId(this)" readonly>
-            <input type="hidden" name="product_id[]" class="product-id" value="${order.product_info ? order.product_info.id : ''}">
-        </div>
-    `;
-
-    // Dealer field
-    let dealerField = `
-        <div class="col-md-4">
-            <label for="dealer" class="form-label">Select Dealer</label>
-            <input type="text" list="dealerSuggestions" name="dealer[]" class="form-control" placeholder="Select Dealer" value="${order.dealer_info ? order.dealer_info.name : ''}" oninput="updateDealerId(this)" readonly>
-            <input type="hidden" name="dealer_id[]" class="dealer-id" value="${order.dealer_info ? order.dealer_info.id : ''}">
-        </div>
-    `;
-
-    // Amount field
-    let amountField = `
-        <div class="col-md-3">
-            <label for="amount" class="form-label">Amount</label>
-            <div class="input-group input-group-merge">
-                <span class="input-group-text"><i class="mdi mdi-currency-inr"></i></span>
-                <input type="text" class="form-control order-amount" name="amount[]" placeholder="Order Amount" value="${order.sale_amount || ''}" oninput="calculateTotalAmount()" readonly>
-            </div>
-        </div>
-    `;
-
-    // Append fields to the orderRow div
-    orderRow.innerHTML = productField + dealerField + amountField;
-    
-    // Append the orderRow to the orderDetailsContainer
-    orderDetailsContainer.appendChild(orderRow);
-});
-
-
 
             // Populate modal fields
             document.getElementById('jobModalLabel').innerText = `Job ID: ${jobID}`;
