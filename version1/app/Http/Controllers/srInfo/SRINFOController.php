@@ -628,7 +628,7 @@ public function jobUpdation(Request $request){
         ]);
     
         $id = $request->id;
-    
+        $user = Auth::user();
         try {
             // Start the transaction
             DB::beginTransaction();
@@ -636,9 +636,9 @@ public function jobUpdation(Request $request){
                 $order = OrderSr::find($id);
             
             if($order){
-                $order->name = $request->name;
-                $order->type = $request->type;
-                $order->parent_id = $request->parent_id;
+                $order->s_no = $request->sno;
+                $order->remark = $request->order_remark;
+                $order->update_by = $user->id;
                 $order->save();
             }    
                 
