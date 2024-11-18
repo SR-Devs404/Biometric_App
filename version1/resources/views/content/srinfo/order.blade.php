@@ -485,38 +485,44 @@
                   <input type="text" class="form-control" id="order_client" name="client" value="" readonly />
                 </div>
               </div>
+              <div class="col-md-6">
+                <div class="input-group input-group-merge">
+                  <span class="input-group-text"><i class="mdi mdi-account"></i></span>
+                  <input type="text" class="form-control" id="order_job_id" name="job_id" value="" readonly />
+                </div>
+              </div>
             </div>
           <div class="row mb-2 align-items-end">
             <div class="col-md-3">
                 <label for="product" class="form-label">Product</label>
-                <input type="text"  name="product" class="form-control" value="">
+                <input type="text" id="order_product" name="product" class="form-control" value="">
             </div>
             
             <div class="col-md-3">
                 <label for="dealer" class="form-label">Dealer</label>
-                <input type="text"  name="dealer" class="form-control" value="" >
+                <input type="text" id="order_dealer" name="dealer" class="form-control" value="" >
             </div>
             
             <div class="col-md-2">
                 <label for="qty" class="form-label">Quantity</label>
                 <div class="input-group">
                     <span class="input-group-text"><i class="mdi mdi-cube-outline"></i></span> <!-- Replaced icon for Quantity -->
-                    <input type="number" class="form-control order-qty" name="qty" value="">
+                    <input type="number" class="form-control order-qty" id="order_qty" name="qty" value="">
                 </div>
             </div>
             
             <div class="col-md-2">
-                <label for="amount" class="form-label">Sale Amount</label>
+                <label for="order_sale_amount" class="form-label">Sale Amount</label>
                 <div class="input-group">
                     <span class="input-group-text"><i class="mdi mdi-currency-inr"></i></span>
-                    <input type="number" class="form-control order-sale-amount" name="sale_amount" value=""/>
+                    <input type="number" class="form-control order-sale-amount" id="order_sale_amount" name="sale_amount" value=""/>
                 </div>
             </div>
             <div class="col-md-2">
-                <label for="amount" class="form-label">Purchase Amount</label>
+                <label for="order_purchase_amount" class="form-label">Purchase Amount</label>
                 <div class="input-group">
                     <span class="input-group-text"><i class="mdi mdi-currency-inr"></i></span>
-                    <input type="number" class="form-control order-purchase-amount" name="purchase_amount" value=""/>
+                    <input type="number" class="form-control order-purchase-amount" id="order_purchase_amount" name="purchase_amount" value=""/>
                 </div>
             </div>
           </div>
@@ -533,8 +539,8 @@
 
           <div class="row mb-4">
               <div class="col-md-6">
-                <label for="job-complaint" class="form-label">Remark</label>
-                <textarea id="job-complaint" name="order_remark" class="form-control" rows="3"></textarea>
+                <label for="order_remark" class="form-label">Remark</label>
+                <textarea id="order_remark" name="order_remark" class="form-control" rows="3"></textarea>
               </div>
 
           </div>
@@ -732,23 +738,10 @@ $('#editModal2').draggable({
             let client = row.getAttribute('data-client');
             let mobile = row.getAttribute('data-mobile');
 
-            // Populate modal fields
-            document.getElementById('jobModalLabel').innerText = `Job ID: ${jobID}`;
+
             document.getElementById('id').value = id;
             document.getElementById('job-client').value = client;
             document.getElementById('job-mobile').value = mobile;
-            document.getElementById('job-serviceName').value = serviceName;
-            document.getElementById('job-brandName').value = brandName;
-            document.getElementById('job-modelName').value = model;
-            document.getElementById('job-complaint').value = complaint;
-            document.getElementById('job-remark').value = remark;
-            document.getElementById('job-serviceAmount').value = serviceAmount;
-            document.getElementById('job-advanceAmount').value = advanceAmount;
-            document.getElementById('job-orderAmount').value = orderAmount;
-            // Set checkboxes based on data attributes (convert to boolean)
-            document.getElementById('job-bag').checked = bag === '1';
-            document.getElementById('job-adapter').checked = adapter === '1';
-            document.getElementById('job-powerCable').checked = power_cabel === '1';
 
             // Show the modal
             var modal = new bootstrap.Modal(document.getElementById('jobDeatilsModel'), {});
