@@ -620,9 +620,10 @@ public function jobUpdation(Request $request){
 
     public function orderUpdation(Request $request){
         $request->validate([
-            'type' => 'required|integer',
-            'name' => 'required|string',
-            'parent_id' => 'required|integer',
+            'sale_amount' => 'required|numeric',
+            'purchase_amount' => 'required|numeric',
+            'sno' => 'nullable|string',
+            'remark' => 'nullable|string',
             'id' => 'required|integer',
         ]);
     
