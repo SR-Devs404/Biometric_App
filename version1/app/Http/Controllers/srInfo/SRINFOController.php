@@ -541,7 +541,25 @@ public function jobUpdation(Request $request){
                 ]);
                 $clientId = $client->id;
             }
+            $jobCount = JobListSr::withTrashed()->count();
+            $jobID = "SR-" . ($jobCount + 1);
     
+            $orderAmount = $request->total_amount ?? 0;
+            $advanceAmount = $request->advance_amount ?? 0;
+            $balanceAmount = $advanceAmount - $orderAmount;
+            $totalAmount = $advanceAmount + $orderAmount;
+            // Create job
+            $job = JobListSr::create([
+                'job_id' => $jobID,
+                'user_id' => $clientId,
+                'status' => 5,
+                'created_by' => $user->id,
+                'order_amount' => $request->total_amount ?? 0,
+                'advance_amount' => $request->advance_amount ?? 0,
+                'balance_amount' => $balanceAmount,
+                'total_amount' => $totalAmount,
+            ]);
+            
             // Create orders if products are provided
             if ($request->has('product') && is_array($request->product)) {
     
