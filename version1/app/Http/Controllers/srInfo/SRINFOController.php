@@ -619,6 +619,41 @@ public function jobUpdation(Request $request){
     }
 
     public function orderUpdation(Request $request){
-
+        $request->validate([
+            'type' => 'required|integer',
+            'name' => 'required|string',
+            'parent_id' => 'required|integer',
+            'id' => 'required|integer',
+        ]);
+    
+        $id = $request->id;
+    
+        try {
+            // Start the transaction
+            DB::beginTransaction();
+    
+                $select = SelectSr::find($id);
+            
+            if($select){
+                $select->name = $request->name;
+                $select->type = $request->type;
+                $select->parent_id = $request->parent_id;
+                $select->save();
+            }    
+                
+        DB::commit();
+        
+                return response()->json(['success' => true, 'message' => 'Updated successfully!'], 200);
+        
+            } catch (\Exception $e) {
+                // Rollback the transaction on error uiuoirewruwoerwe
+                if (DB::transactionLevel() > 0) {
+                    DB::rollBack();
+                }
+        
+                return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 400);
+            }
+        
+        
     }
 }
