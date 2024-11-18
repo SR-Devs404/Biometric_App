@@ -132,7 +132,7 @@
                 <div class="col-md-4 user_plan">
                 <select id="orderProduct" name="order_product" class="form-select text-capitalize" onchange="this.form.submit()">
                     <option value="0">Select Product</option>
-                    @foreach($products as $product)
+                    @foreach($productList as $product)
                             <option value="{{ $product->id }}" {{ request('order_product') == $product->id ? 'selected' : '' }}>
                                 {{ $product->productInfo->name }}
                             </option>
