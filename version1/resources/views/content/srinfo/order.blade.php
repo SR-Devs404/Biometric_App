@@ -529,6 +529,13 @@
                 </div>
             </div>
           </div>
+          
+          <div class="row mb-4">
+              <div class="col-md-6">
+                <label for="job-complaint" class="form-label">Complaint</label>
+                <textarea id="job-complaint" name="job-complaint" class="form-control" rows="3" readonly></textarea>
+              </div>
+
           </div>
         </form>
       </div>
