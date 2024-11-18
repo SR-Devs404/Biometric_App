@@ -24,6 +24,7 @@ class JobListSr extends Model
         'created_by',
         'update_by',
         'order_amount',
+        'purchase_amount',
         'advance_amount',
         'bag',
         'adapter',
