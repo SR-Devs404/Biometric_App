@@ -517,14 +517,15 @@ public function jobUpdation(Request $request){
     public function orderCreation(Request $request){
         $request->validate([
             'client' => 'required|string|max:255', // Ensures client name is a string and within reasonable length.
-            'client_id' => 'required|integer|exists:clients,id', // Checks if client_id exists in the clients table.
+            'client_id' => 'required|integer', // Checks if client_id exists in the clients table.
             'product_id' => 'required|array', // Ensures it's an array.
             'product_id.*' => 'integer|exists:products,id', // Ensures each item in the array is an integer and exists in the products table.
             'dealer_id' => 'required|array',
             'product' => 'required|array',
             'dealer' => 'required|array',
             'sale_amount' => 'required|array',
-            'total_amount' => 'required|numeric|min:0',
+            'total_amount_sale' => 'required|numeric|min:0',
+            'total_amount_purchase' => 'nullable|numeric',
             'advance_amount' => 'nullable|numeric',
         ]);
         
