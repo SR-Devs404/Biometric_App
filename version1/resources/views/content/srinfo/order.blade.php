@@ -241,12 +241,13 @@
             data-saleAmount="{{$order->sale_amount}}"
             data-purchaseAmount="{{$order->purchase_amount}}"
             data-paidAmount="{{$order->paid_amount}}"
-            data-jobID="{{$order->job_id}}"
-            data-client="{{$order->clientInfo->name}}"
-            data-mobile="{{$order->clientInfo->mobile_no}}"
+            data-jobID="{{$order->jobinfo->job_id ?? ''}}"
+            data-client="{{$order->clientInfo->name ?? ''}}"
+            data-mobile="{{$order->clientInfo->mobile_no ?? ''}}"
             data-product="{{$order->productInfo->name}}"
             data-dealer="{{$order->dealerInfo->name}}"
             data-sno="{{$order->s_no}}"
+            data-qty="{{$order->qty}}"
 
           >
             
@@ -471,7 +472,7 @@
           <h6>Order Details</h6>
           <input type="hidden" class="form-control" id="id" name="id" value="" />
             <div class="row mb-4">
-              <div class="col-md-6">
+              <div class="col-md-4">
 
                 <div class="input-group input-group-merge">
                   <span class="input-group-text"><i class="mdi mdi-phone"></i></span>
@@ -479,15 +480,15 @@
                   
                 </div>
               </div>
-              <div class="col-md-6">
+              <div class="col-md-4">
                 <div class="input-group input-group-merge">
                   <span class="input-group-text"><i class="mdi mdi-account"></i></span>
                   <input type="text" class="form-control" id="order_client" name="client" value="" readonly />
                 </div>
               </div>
-              <div class="col-md-6">
+              <div class="col-md-4">
                 <div class="input-group input-group-merge">
-                  <span class="input-group-text"><i class="mdi mdi-account"></i></span>
+                  <span class="input-group-text"><i class="mdi mdi-tools"></i></span>
                   <input type="text" class="form-control" id="order_job_id" name="job_id" value="" readonly />
                 </div>
               </div>
@@ -528,7 +529,7 @@
           </div>
 
           <div class="row mb-4">
-            <div class="col-md-6">
+            <div class="col-md-12">
                 <label for="sno" class="form-label">Serial No</label>
                 <div class="input-group input-group-merge">
                     <span class="input-group-text"><i class="mdi mdi-currency-inr"></i></span>
@@ -538,7 +539,7 @@
           </div>
 
           <div class="row mb-4">
-              <div class="col-md-6">
+              <div class="col-md-12">
                 <label for="order_remark" class="form-label">Remark</label>
                 <textarea id="order_remark" name="order_remark" class="form-control" rows="3"></textarea>
               </div>
@@ -549,7 +550,7 @@
 
       <div class="modal-footer">
         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-        <button type="submit" class="btn btn-primary" form="order-form">Submit</button>
+        <button type="submit" class="btn btn-primary" form="order-form">Update</button>
       </div>
     </div>
   </div>
@@ -737,14 +738,21 @@ $('#editModal2').draggable({
             let remark = row.getAttribute('data-remark');
             let client = row.getAttribute('data-client');
             let mobile = row.getAttribute('data-mobile');
-
+            let qty = row.getAttribute('data-qty');
 
             document.getElementById('id').value = id;
-            document.getElementById('job-client').value = client;
-            document.getElementById('job-mobile').value = mobile;
-
+            document.getElementById('order_client').value = client;
+            document.getElementById('order_mobile').value = mobile;
+            document.getElementById('order_job_id').value = jobID;
+            document.getElementById('order_product').value = product;
+            document.getElementById('order_dealer').value = dealer;
+            document.getElementById('order_sale_amount').value = saleAmount;
+            document.getElementById('order_purchase_amount').value = purchaseAmount;
+            document.getElementById('sno').value = sno;
+            document.getElementById('order_remark').value = remark;
+            document.getElementById('order_qty').value = qty;
             // Show the modal
-            var modal = new bootstrap.Modal(document.getElementById('jobDeatilsModel'), {});
+            var modal = new bootstrap.Modal(document.getElementById('orderModal'), {});
             modal.show();
         });
     });
