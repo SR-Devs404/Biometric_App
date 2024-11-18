@@ -529,11 +529,11 @@
                 </div>
             </div>
           </div>
-          
+
           <div class="row mb-4">
               <div class="col-md-6">
-                <label for="job-complaint" class="form-label">Complaint</label>
-                <textarea id="job-complaint" name="job-complaint" class="form-control" rows="3" readonly></textarea>
+                <label for="job-complaint" class="form-label">Remark</label>
+                <textarea id="job-complaint" name="order_remark" class="form-control" rows="3"></textarea>
               </div>
 
           </div>
@@ -542,7 +542,7 @@
 
       <div class="modal-footer">
         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-        <button type="submit" class="btn btn-primary" form="tenant-form">Submit</button>
+        <button type="submit" class="btn btn-primary" form="order-form">Submit</button>
       </div>
     </div>
   </div>
