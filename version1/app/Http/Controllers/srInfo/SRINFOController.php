@@ -572,7 +572,8 @@ public function jobUpdation(Request $request){
                             'client_id' => $clientId,
                             'product' => $productID,
                             'dealer' => $dealerID,
-                            'sale_amount' => $request->amount[$index] ?? 0,
+                            'sale_amount' => $request->sale_amount[$index] ?? 0,
+                            'purchase_amount' => $request->purchase_amount[$index] ?? 0,
                             'created_by' => $user->id,
                         ]);
                     }
