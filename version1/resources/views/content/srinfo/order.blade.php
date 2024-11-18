@@ -242,6 +242,10 @@
             data-purchaseAmount="{{$order->purchase_amount}}"
             data-paidAmount="{{$order->paid_amount}}"
             data-jobID="{{$order->job_id}}"
+            data-client="{{$order->clientInfo->name}}"
+            data-mobile="{{$order->clientInfo->mobile_no}}"
+            data-product="{{$order->productInfo->name}}"
+            data-dealer="{{$order->dealerInfo->name}}"
 
           >
             

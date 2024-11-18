@@ -516,9 +516,9 @@ public function jobUpdation(Request $request){
 
     public function orderCreation(Request $request){
         $request->validate([
-            'client' => 'required|string|max:255', // Ensures client name is a string and within reasonable length.
-            'client_id' => 'required|integer', // Checks if client_id exists in the clients table.
-            'product_id' => 'nullable|array', // Ensures it's an array.
+            'client' => 'required|string|max:255',
+            'client_id' => 'required|integer', 
+            'product_id' => 'nullable|array', 
             'dealer_id' => 'nullable|array',
             'product' => 'required|array',
             'dealer' => 'required|array',
@@ -549,7 +549,7 @@ public function jobUpdation(Request $request){
             $orderAmount = $request->total_amount_sale ?? 0;
             $advanceAmount = $request->advance_amount ?? 0;
             $balanceAmount = $advanceAmount - $orderAmount;
-            $totalAmount = $advanceAmount + $orderAmount;
+            $totalAmount = $orderAmount;
             $purchaseAmount = $request->total_amount_purchase ?? 0;
             // Create job
             $job = JobListSr::create([
