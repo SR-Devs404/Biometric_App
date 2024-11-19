@@ -204,11 +204,11 @@ class SRINFOController extends Controller
         $jobCount = JobListSr::withTrashed()->count();
         $jobID = "SR-" . ($jobCount + 1);
 
-        $orderAmount = $request->total_amount ?? 0;
+        $orderAmount = $request->total_amount_sale ?? 0;
         $advanceAmount = $request->advance_amount ?? 0;
         $balanceAmount = $advanceAmount - $orderAmount;
         $totalAmount = $orderAmount;
-        $purchaseAmount = $request->purchase_amount;
+        $purchaseAmount = $request->total_amount_purchase;
         // Create job
         $job = JobListSr::create([
             'job_id' => $jobID,
@@ -220,7 +220,7 @@ class SRINFOController extends Controller
             'complaints' => $request->complaint,
             'remarks' => $request->remark,
             'created_by' => $user->id,
-            'order_amount' => $request->total_amount ?? 0,
+            'order_amount' => $orderAmount,
             'advance_amount' => $request->advance_amount ?? 0,
             'bag' => $request->bag ?? 0,
             'adapter' => $request->adapter ?? 0,
