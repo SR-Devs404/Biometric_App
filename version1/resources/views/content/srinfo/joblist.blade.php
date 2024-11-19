@@ -525,6 +525,14 @@
         <input type="text" class="form-control order-amount" name="amount[]" placeholder="Order Amount" oninput="calculateTotalAmount()" />
       </div>
     </div>
+
+    <div class="col-md-3">
+      <label for="amount" class="form-label">Amount</label>
+      <div class="input-group input-group-merge">
+        <span class="input-group-text"><i class="mdi mdi-currency-inr"></i></span>
+        <input type="text" class="form-control order-amount" name="amount[]" placeholder="Order Amount" oninput="calculateTotalAmount()" />
+      </div>
+    </div>
     
     <div class="col-md-1 d-flex align-items-end">
       <button type="button" class="btn btn-outline-primary" onclick="addProductRow()">+</button>
