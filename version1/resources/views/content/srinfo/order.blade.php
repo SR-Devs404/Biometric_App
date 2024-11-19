@@ -237,7 +237,7 @@
           
             <tr class="clickable-row" 
             data-id="{{ $order->id }}"
-            data-remark="{{$order->remarks}}"
+            data-remark="{{$order->remark}}"
             data-saleAmount="{{$order->sale_amount}}"
             data-purchaseAmount="{{$order->purchase_amount}}"
             data-paidAmount="{{$order->paid_amount}}"
@@ -831,11 +831,11 @@ $(document).ready(function () {
 </script>  
 <script>
 $(document).ready(function () {
-    $('#job-form').on('submit', function (e) {
+    $('#order-form').on('submit', function (e) {
         e.preventDefault();
 
         // Show SweetAlert confirmation
-        $('#jobDeatilsModel').modal('hide');
+        $('#orderModal').modal('hide');
         Swal.fire({
             title: 'Are you sure?',
             text: "You won't be able to revert this!",
@@ -850,18 +850,18 @@ $(document).ready(function () {
                 const formData = $(this).serialize();
 
                 $.ajax({
-                    url: "{{ route('job-update-sr') }}",
+                    url: "{{ route('order-update-sr') }}",
                     type: 'POST',
                     data: formData,
                     success: function (response) {
                         if (response.success) {
-                            $('#jobDeatilsModel').modal('hide');
+                            $('#orderModal').modal('hide');
                             showAlert(response.message, 'alert-success', 'mdi mdi-check-circle-outline');
                             setTimeout(() => {
                                 location.reload();
                             }, 3000);
                         } else {
-                            $('#jobDeatilsModel').modal('hide');
+                            $('#orderModal').modal('hide');
                             showAlert(response.message, 'alert-danger', 'mdi mdi-alert-outline');
                             setTimeout(() => {
                                 // location.reload();
@@ -869,7 +869,7 @@ $(document).ready(function () {
                         }
                     },
                     error: function (xhr, status, error) {
-                        $('#jobDeatilsModel').modal('hide');
+                        $('#orderModal').modal('hide');
                         const message = xhr.responseJSON?.message || 'An unexpected error occurred.';
                         showAlert(message, 'alert-danger', 'mdi mdi-alert-outline');
                         setTimeout(() => {

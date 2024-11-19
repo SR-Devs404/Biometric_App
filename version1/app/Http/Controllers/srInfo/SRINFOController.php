@@ -619,11 +619,12 @@ public function jobUpdation(Request $request){
     }
 
     public function orderUpdation(Request $request){
+        
         $request->validate([
             'sale_amount' => 'required|numeric',
             'purchase_amount' => 'required|numeric',
             'sno' => 'nullable|string',
-            'remark' => 'nullable|string',
+            'order_remark' => 'nullable|string',
             'id' => 'required|integer',
         ]);
     
@@ -638,7 +639,7 @@ public function jobUpdation(Request $request){
             if($order){
                 $order->s_no = $request->sno;
                 $order->remark = $request->order_remark;
-                $order->update_by = $user->id;
+                $order->updated_by = $user->id;
                 $order->save();
             }    
                 
