@@ -266,8 +266,14 @@
             {{ ($orderList->currentPage() - 1) * $orderList->perPage() + $index + 1 }} <!-- Pagination S.NO -->
         </td>
         <td style="min-width: 150px; max-width: 100%;">
-            <span class="badge" style="background-color: {{ $order->statusInfo->color }};">{{ $order->statusInfo->name }}</span>
+            <span 
+                class="badge" 
+                style="background-color: {{ $order->statusInfo->color }};" 
+                ondblclick="openStatusModal('{{ $order->id }}')">
+                {{ $order->statusInfo->name }}
+            </span>
         </td>
+
         <td style="min-width: 150px; max-width: 100%;">
             <a href="#" 
               onclick="handleClick(event, '{{ route('account-settings', ['id' => $order->id]) }}')" 
@@ -563,35 +569,22 @@
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
       <div class="modal-body">
-        <form id="tenant-form">
+        <form id="status-form">
           @csrf
-          <!-- Form fields here -->
-          <div class="input-group input-group-merge mb-4">
-            <span id="input-group-text" class="input-group-text"><i class="mdi mdi-cloud-outline"></i></span>
-            <input type="text" class="form-control" id="name" name="name" placeholder="Status Name" aria-label="Status Name" required />
-          </div>
-          <!-- Other fields -->
-          <div class="input-group input-group-merge mb-4">
-                <span id="input-group-text" class="input-group-text"><i class="mdi mdi-brush-outline"></i></span>
-                <input type="color" class="form-control form-control-color" id="status_color" name="status_color" aria-label="Status Color">
-          </div>
           <div class="mb-4">
-              <select id="type" name="type" class="form-select text-capitalize w-100">
-                <option value="" disabled selected>Select Type</option>
-                  <option value="1">Common Status</option>
-                  <option value="2">Estimate Status</option>
-                  <option value="3">Invoice Status</option>
+              <label for="role" class="form-label">Status</label>
+              <select id="brand-parent_id" name="parent_id" class="form-select text-capitalize w-100">
+                <option value="" disabled selected>Select Status</option>
+                @foreach($statusList as $status)
+                  <option value="{{ $status->id }}">{{ $status->name }}</option>
+                @endforeach
               </select>
             </div>
-          <div class="input-group input-group-merge mb-4">
-            <span id="input-group-text" class="input-group-text"><i class="mdi mdi-cloud-outline"></i></span>
-            <input type="text" class="form-control" id="description" name="description" placeholder="Description" aria-label="Description" required />
-          </div>
         </form>
       </div>
       <div class="modal-footer">
         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-        <button type="submit" class="btn btn-primary" form="tenant-form">Submit</button>
+        <button type="submit" class="btn btn-primary" form="status-form">Submit</button>
       </div>
     </div>
   </div>
@@ -966,6 +959,18 @@ $(document).ready(function () {
             }, 300); // Time duration to distinguish between single and double click
         }
     }
+</script>
+<script>
+  function openStatusModal(orderId) {
+    // Set the order ID in the form or for any other logic
+    // const form = document.getElementById('status-form');
+    // form.setAttribute('data-order-id', orderId);
+
+    // Open the modal
+    var modal = new bootstrap.Modal(document.getElementById('statusModal'), {});
+    modal.show();
+}
+
 </script>
 @endsection
 
