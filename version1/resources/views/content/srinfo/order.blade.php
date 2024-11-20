@@ -555,6 +555,48 @@
   </div>
 </div>
 
+<div class="modal fade" id="statusModal" tabindex="-1" aria-labelledby="statusModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="statusModalLabel">Staus Updations</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <form id="tenant-form">
+          @csrf
+          <!-- Form fields here -->
+          <div class="input-group input-group-merge mb-4">
+            <span id="input-group-text" class="input-group-text"><i class="mdi mdi-cloud-outline"></i></span>
+            <input type="text" class="form-control" id="name" name="name" placeholder="Status Name" aria-label="Status Name" required />
+          </div>
+          <!-- Other fields -->
+          <div class="input-group input-group-merge mb-4">
+                <span id="input-group-text" class="input-group-text"><i class="mdi mdi-brush-outline"></i></span>
+                <input type="color" class="form-control form-control-color" id="status_color" name="status_color" aria-label="Status Color">
+          </div>
+          <div class="mb-4">
+              <select id="type" name="type" class="form-select text-capitalize w-100">
+                <option value="" disabled selected>Select Type</option>
+                  <option value="1">Common Status</option>
+                  <option value="2">Estimate Status</option>
+                  <option value="3">Invoice Status</option>
+              </select>
+            </div>
+          <div class="input-group input-group-merge mb-4">
+            <span id="input-group-text" class="input-group-text"><i class="mdi mdi-cloud-outline"></i></span>
+            <input type="text" class="form-control" id="description" name="description" placeholder="Description" aria-label="Description" required />
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+        <button type="submit" class="btn btn-primary" form="tenant-form">Submit</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 @include('content.alert.alert')
 
 @endsection
