@@ -236,7 +236,7 @@
     <!-- Main row -->
     <tr class="clickable-row 
         @if(empty($order->purchase_amount) || $order->purchase_amount == 0 || empty($order->s_no) || $order->s_no == 0)
-            bg-warning
+            bg-light
         @endif"
         data-id="{{ $order->id }}"
         data-remark="{{$order->remark}}"
