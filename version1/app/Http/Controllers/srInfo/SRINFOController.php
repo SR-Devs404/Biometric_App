@@ -555,18 +555,18 @@ public function jobUpdation(Request $request){
             $totalAmount = $orderAmount;
             $purchaseAmount = $request->total_amount_purchase ?? 0;
             // Create job
-            $job = JobListSr::create([
-                'job_id' => $jobID,
-                'user_id' => $clientId,
-                'status' => 5,
-                'complaints' => "Order",
-                'created_by' => $user->id,
-                'order_amount' => $request->total_amount ?? 0,
-                'advance_amount' => $request->advance_amount ?? 0,
-                'balance_amount' => $balanceAmount,
-                'total_amount' => $totalAmount,
-                'purchase_amount' => $purchaseAmount,
-            ]);
+            // $job = JobListSr::create([
+            //     'job_id' => $jobID,
+            //     'user_id' => $clientId,
+            //     'status' => 5,
+            //     'complaints' => "Order",
+            //     'created_by' => $user->id,
+            //     'order_amount' => $request->total_amount ?? 0,
+            //     'advance_amount' => $request->advance_amount ?? 0,
+            //     'balance_amount' => $balanceAmount,
+            //     'total_amount' => $totalAmount,
+            //     'purchase_amount' => $purchaseAmount,
+            // ]);
             
             // Create orders if products are provided
             if ($request->has('product') && is_array($request->product)) {
@@ -595,7 +595,7 @@ public function jobUpdation(Request $request){
             
                         // Create an order record
                         OrderSr::create([
-                            'job_id' => $job->id,
+                            // 'job_id' => $job->id,
                             'client_id' => $clientId,
                             'product' => $productID,
                             'dealer' => $dealerID,
