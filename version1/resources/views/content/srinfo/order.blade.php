@@ -532,7 +532,7 @@
             <div class="col-md-12">
                 <label for="sno" class="form-label">Serial No</label>
                 <div class="input-group input-group-merge">
-                    <span class="input-group-text"><i class="mdi mdi-currency-inr"></i></span>
+                    <span class="input-group-text"><i class="mdi mdi-pound-box"></i></span>
                     <input type="text" class="form-control" id="sno" name="sno" placeholder="#A123" value=""/>
                 </div>
             </div>
