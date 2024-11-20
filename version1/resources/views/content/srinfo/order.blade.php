@@ -232,68 +232,67 @@
             </tr>
         </thead>
         <tbody>
-            @foreach($orderList as $index => $order)
-            <!-- Main row -->
-          
-            <tr class="clickable-row" 
-            data-id="{{ $order->id }}"
-            data-remark="{{$order->remark}}"
-            data-saleAmount="{{$order->sale_amount}}"
-            data-purchaseAmount="{{$order->purchase_amount}}"
-            data-paidAmount="{{$order->paid_amount}}"
-            data-jobID="{{$order->jobinfo->job_id ?? ''}}"
-            data-client="{{$order->clientInfo->name ?? ''}}"
-            data-mobile="{{$order->clientInfo->mobile_no ?? ''}}"
-            data-product="{{$order->productInfo->name}}"
-            data-dealer="{{$order->dealerInfo->name}}"
-            data-sno="{{$order->s_no}}"
-            data-qty="{{$order->qty}}"
-
-          >
-            
-            <td>
+    @foreach($orderList as $index => $order)
+    <!-- Main row -->
+    <tr class="clickable-row 
+        @if(empty($order->purchase_amount) || $order->purchase_amount == 0 || empty($order->s_no) || $order->s_no == 0)
+            bg-warning
+        @endif"
+        data-id="{{ $order->id }}"
+        data-remark="{{$order->remark}}"
+        data-saleAmount="{{$order->sale_amount}}"
+        data-purchaseAmount="{{$order->purchase_amount}}"
+        data-paidAmount="{{$order->paid_amount}}"
+        data-jobID="{{$order->jobinfo->job_id ?? ''}}"
+        data-client="{{$order->clientInfo->name ?? ''}}"
+        data-mobile="{{$order->clientInfo->mobile_no ?? ''}}"
+        data-product="{{$order->productInfo->name}}"
+        data-dealer="{{$order->dealerInfo->name}}"
+        data-sno="{{$order->s_no}}"
+        data-qty="{{$order->qty}}"
+    >
+        <td>
             <div class="circle-btn">
-                  <!-- Icon to view details -->
-                  <i class="hover-link mdi mdi-eye view-details " style="cursor:pointer;" title="View"></i>
-
-                  <a href="{{ route('account-settings', ['id' => $order->id]) }}" title="Edit" class="hover-link">
+                <!-- Icon to view details -->
+                <i class="hover-link mdi mdi-eye view-details " style="cursor:pointer;" title="View"></i>
+                <a href="{{ route('account-settings', ['id' => $order->id]) }}" title="Edit" class="hover-link">
                     <i class="mdi mdi-pencil" style="cursor:pointer;"></i>
-                  </a>
-                  <!-- Delete icon -->
-                  <i class="hover-link mdi mdi-delete delete-icon" style="cursor:pointer;" title="Delete" data-id="{{ $order->id }}" data-type="job"></i>
-              </div>
+                </a>
+                <!-- Delete icon -->
+                <i class="hover-link mdi mdi-delete delete-icon" style="cursor:pointer;" title="Delete" data-id="{{ $order->id }}" data-type="job"></i>
+            </div>
+        </td>
+        <td style="text-align: center;">
+            {{ ($orderList->currentPage() - 1) * $orderList->perPage() + $index + 1 }} <!-- Pagination S.NO -->
+        </td>
+        <td style="min-width: 150px; max-width: 100%;">
+            <span class="badge" style="background-color: {{ $order->statusInfo->color }};">{{ $order->statusInfo->name }}</span>
+        </td>
+        <td style="min-width: 150px; max-width: 100%;">
+            <a href="#" 
+              onclick="handleClick(event, '{{ route('account-settings', ['id' => $order->id]) }}')" 
+              title="Edit" 
+              class="hover-link">
+                {{ $order->productInfo->name }}
+            </a>
+        </td>
+        <td style="min-width: 150px; max-width: 100%;">{{ $order->s_no }}</td>
+        <td style="min-width: 150px; max-width: 100%;">{{ $order->dealerInfo->name }}</td>
+        <td style="min-width: 150px; max-width: 100%;">{{ $order->sale_amount }}</td>
+        <td style="min-width: 150px; max-width: 100%;">{{ $order->purchase_amount }}</td>
+        <td style="min-width: 150px; max-width: 100%;">{{ $order->paid_amount }}</td>
+        <td style="min-width: 150px; max-width: 100%;">{{ $order->paid_date }}</td>
+        <td style="min-width: 150px; max-width: 100%;">{{ $order->sold_date }}</td>   
+        <td style="min-width: 150px; max-width: 100%;">{{ $order->jobInfo->job_id ?? ''}}</td>             
+        <td style="min-width: 150px; max-width: 100%;">{{ $order->remarks }}</td>
+        <td style="min-width: 150px; max-width: 100%;">{{ $order->createdByInfo->name }}</td>
+        <td style="min-width: 150px; max-width: 100%;">{{ $order->updatedByInfo->name ?? '' }}</td>
+        <td style="min-width: 150px; max-width: 100%;">{{ $order->created_at }}</td>
+        <td style="min-width: 150px; max-width: 100%;">{{ $order->updated_at }}</td>
+    </tr>
+    @endforeach
+</tbody>
 
-                </td> 
-                <td style="text-align: center;">
-                    {{ ($orderList->currentPage() - 1) * $orderList->perPage() + $index + 1 }} <!-- Pagination S.NO -->
-                </td>
-                <td style=" min-width: 150px; max-width: 100%;">
-                    <span class="badge" style="background-color: {{ $order->statusInfo->color }};">{{ $order->statusInfo->name }}</span>
-                </td>
-                <td style="min-width: 150px; max-width: 100%;">
-                    <a href="#" 
-                      onclick="handleClick(event, '{{ route('account-settings', ['id' => $order->id]) }}')" 
-                      title="Edit" 
-                      class="hover-link">
-                        {{ $order->productInfo->name }}
-                    </a>
-                </td>               
-                 <td style="min-width: 150px; max-width: 100%;">{{ $order->s_no }}</td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $order->dealerInfo->name }}</td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $order->sale_amount }}</td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $order->purchase_amount }}</td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $order->paid_amount }}</td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $order->paid_date }}</td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $order->sold_date }}</td>   
-                <td style="min-width: 150px; max-width: 100%;">{{ $order->jobInfo->job_id ?? ''}}</td>             
-                <td style="min-width: 150px; max-width: 100%;">{{ $order->remarks }}</td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $order->createdByInfo->name }}</td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $order->updatedByInfo->name ?? '' }}</td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $order->created_at }}</td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $order->updated_at }}</td>
-            </tr>
-            @endforeach
-        </tbody>
     </table>
 </div>
 

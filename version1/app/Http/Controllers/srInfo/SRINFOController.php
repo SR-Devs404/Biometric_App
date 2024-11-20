@@ -661,4 +661,8 @@ public function jobUpdation(Request $request){
         
         
     }
+
+    public function orderStatusUpdate(Request $request){
+
+    }
 }

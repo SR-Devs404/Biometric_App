@@ -170,6 +170,7 @@ Route::post('/job-update', [SRINFOController::class, 'jobUpdation'])->name('job-
 Route::get('/order-list', [SRINFOController::class, 'orderList'])->name('order-list-sr');
 Route::post('/order-create', [SRINFOController::class, 'orderCreation'])->name('order-create-sr');
 Route::post('/order-update', [SRINFOController::class, 'orderUpdation'])->name('order-update-sr');
+Route::post('/order-status-update', [SRINFOController::class, 'orderStatusUpdate'])->name('order-status-update-sr');
 //Leger
 Route::get('/expense-list', [LegerController::class, 'expenseList'])->name('expense-list');
 Route::post('/expense-creation', [LegerController::class, 'expenseCreation'])->name('expense-create');
