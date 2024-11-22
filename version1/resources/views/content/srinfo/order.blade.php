@@ -7,6 +7,10 @@
 .modal-lg-custom {
   max-width: 1100px; /* Adjust this value as needed */
 }
+.status-badge {
+    cursor: pointer;
+}
+
 </style>
 <style>
 /* Ensure SweetAlert modal appears on top */
@@ -266,13 +270,14 @@
             {{ ($orderList->currentPage() - 1) * $orderList->perPage() + $index + 1 }} <!-- Pagination S.NO -->
         </td>
         <td style="min-width: 150px; max-width: 100%;">
-            <span 
-                class="badge" 
-                style="background-color: {{ $order->statusInfo->color }};" 
-                ondblclick="openStatusModal('{{ $order->id }}')">
-                {{ $order->statusInfo->name }}
-            </span>
-        </td>
+              <span 
+                  class="badge status-badge" 
+                  style="background-color: {{ $order->statusInfo->color }};" 
+                  ondblclick="openStatusModal('{{ $order->id }}')">
+                  {{ $order->statusInfo->name }}
+              </span>
+          </td>
+
 
         <td style="min-width: 150px; max-width: 100%;">
             <a href="#" 
@@ -302,6 +307,34 @@
     </table>
 </div>
 
+</div>
+<div class="modal fade" id="statusModal" tabindex="-1" aria-labelledby="statusModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="statusModalLabel">Staus Updations</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <form id="status-form">
+          @csrf
+          <div class="mb-4">
+              <label for="role" class="form-label">Status</label>
+              <select id="brand-parent_id" name="parent_id" class="form-select text-capitalize w-100">
+                <option value="" disabled selected>Select Status</option>
+                @foreach($statusList as $status)
+                  <option value="{{ $status->id }}">{{ $status->name }}</option>
+                @endforeach
+              </select>
+            </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+        <button type="submit" class="btn btn-primary" form="status-form">Submit</button>
+      </div>
+    </div>
+  </div>
 </div>
 
 <!-- Pagination -->
@@ -561,34 +594,6 @@
   </div>
 </div>
 
-<div class="modal fade" id="statusModal" tabindex="-1" aria-labelledby="statusModalLabel" aria-hidden="true">
-  <div class="modal-dialog">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h5 class="modal-title" id="statusModalLabel">Staus Updations</h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-      </div>
-      <div class="modal-body">
-        <form id="status-form">
-          @csrf
-          <div class="mb-4">
-              <label for="role" class="form-label">Status</label>
-              <select id="brand-parent_id" name="parent_id" class="form-select text-capitalize w-100">
-                <option value="" disabled selected>Select Status</option>
-                @foreach($statusList as $status)
-                  <option value="{{ $status->id }}">{{ $status->name }}</option>
-                @endforeach
-              </select>
-            </div>
-        </form>
-      </div>
-      <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-        <button type="submit" class="btn btn-primary" form="status-form">Submit</button>
-      </div>
-    </div>
-  </div>
-</div>
 
 @include('content.alert.alert')
 
