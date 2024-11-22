@@ -663,6 +663,37 @@ public function jobUpdation(Request $request){
     }
 
     public function orderStatusUpdate(Request $request){
+        $request->validate([
+            'status' => 'required|numeric',
+            'id' => 'required|integer',
+        ]);
+    
+        $id = $request->id;
+        $user = Auth::user();
+        try {
+            // Start the transaction
+            DB::beginTransaction();
+    
+                $order = OrderSr::find($id);
+            
+            if($order){
+                $order->status = $request->status;
+                $order->updated_by = $user->id;
+                $order->save();
+            }    
+                
+        DB::commit();
+        
+            return response()->json(['success' => true, 'message' => 'Updated successfully!'], 200);
+        
+            } catch (\Exception $e) {
+                // Rollback the transaction on error uiuoirewruwoerwe
+                if (DB::transactionLevel() > 0) {
+                    DB::rollBack();
+                }
+        
+                return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 400);
+            }
 
     }
 }
