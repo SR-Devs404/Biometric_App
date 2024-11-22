@@ -662,6 +662,41 @@ public function jobUpdation(Request $request){
         
     }
 
+    public function jobStatusUpdate(Request $request){
+        $request->validate([
+            'status' => 'required|numeric',
+            'job_id' => 'required|integer',
+        ]);
+    
+        $id = $request->job_id;
+        $user = Auth::user();
+        try {
+            // Start the transaction
+            DB::beginTransaction();
+    
+                $order = JobListSr::find($id);
+            
+            if($order){
+                $order->status = $request->status;
+                $order->updated_by = $user->id;
+                $order->save();
+            }    
+                
+        DB::commit();
+        
+            return response()->json(['success' => true, 'message' => 'Updated successfully!'], 200);
+        
+            } catch (\Exception $e) {
+                // Rollback the transaction on error uiuoirewruwoerwe
+                if (DB::transactionLevel() > 0) {
+                    DB::rollBack();
+                }
+        
+                return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 400);
+            }
+
+    }
+
     public function orderStatusUpdate(Request $request){
         $request->validate([
             'status' => 'required|numeric',

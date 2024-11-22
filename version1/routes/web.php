@@ -167,6 +167,7 @@ Route::post('/select-create', [SRINFOController::class, 'selectCreation'])->name
 Route::post('/select-update', [SRINFOController::class, 'selectUpdations'])->name('select-update-sr');
 Route::post('/job-create', [SRINFOController::class, 'jobCreation'])->name('job-create-sr');
 Route::post('/job-update', [SRINFOController::class, 'jobUpdation'])->name('job-update-sr');
+Route::post('/job-status-update', [SRINFOController::class, 'jobStatusUpdate'])->name('job-status-update-sr');
 Route::get('/order-list', [SRINFOController::class, 'orderList'])->name('order-list-sr');
 Route::post('/order-create', [SRINFOController::class, 'orderCreation'])->name('order-create-sr');
 Route::post('/order-update', [SRINFOController::class, 'orderUpdation'])->name('order-update-sr');
