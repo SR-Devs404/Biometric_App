@@ -825,13 +825,13 @@ $(document).ready(function () {
                     data: formData,
                     success: function (response) {
                         if (response.success) {
-                            $('#tenantRegistrationModal').modal('hide');
+                            
                             showAlert(response.message, 'alert-success', 'mdi mdi-check-circle-outline');
                             setTimeout(() => {
                                 location.reload();
                             }, 3000);
                         } else {
-                            $('#tenantRegistrationModal').modal('hide');
+                            
                             showAlert(response.message, 'alert-danger', 'mdi mdi-alert-outline');
                             setTimeout(() => {
                                 // location.reload();
@@ -839,7 +839,7 @@ $(document).ready(function () {
                         }
                     },
                     error: function (xhr, status, error) {
-                        $('#tenantRegistrationModal').modal('hide');
+                        
                         const message = xhr.responseJSON?.message || 'An unexpected error occurred.';
                         showAlert(message, 'alert-danger', 'mdi mdi-alert-outline');
                         setTimeout(() => {
@@ -901,13 +901,13 @@ $(document).ready(function () {
                     data: formData,
                     success: function (response) {
                         if (response.success) {
-                            $('#orderModal').modal('hide');
+                          
                             showAlert(response.message, 'alert-success', 'mdi mdi-check-circle-outline');
                             setTimeout(() => {
                                 location.reload();
                             }, 3000);
                         } else {
-                            $('#orderModal').modal('hide');
+                        
                             showAlert(response.message, 'alert-danger', 'mdi mdi-alert-outline');
                             setTimeout(() => {
                                 // location.reload();
@@ -915,7 +915,7 @@ $(document).ready(function () {
                         }
                     },
                     error: function (xhr, status, error) {
-                        $('#orderModal').modal('hide');
+                      
                         const message = xhr.responseJSON?.message || 'An unexpected error occurred.';
                         showAlert(message, 'alert-danger', 'mdi mdi-alert-outline');
                         setTimeout(() => {
