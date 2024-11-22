@@ -272,7 +272,7 @@
               <span 
                   class="badge status-badge" 
                   style="background-color: {{ $order->statusInfo->color }};" 
-                  ondblclick="openStatusModal('{{ $order->id }}')">
+                  ondblclick="openStatusModal('{{ $order->id }}','{{$order->status}}')">
                   {{ $order->statusInfo->name }}
               </span>
           </td>
@@ -317,6 +317,7 @@
       <div class="modal-body">
         <form id="status-form">
           @csrf
+          <input type="hidden" class="form-label" name="order_id" id="order-id" value="0"> 
           <div class="mb-4">
               <label for="role" class="form-label">Status</label>
               <select id="brand-parent_id" name="parent_id" class="form-select text-capitalize w-100">
@@ -972,7 +973,7 @@ $(document).ready(function () {
     }
 </script>
 <script>
-  function openStatusModal(orderId) {
+  function openStatusModal(orderId,status) {
     // Set the order ID in the form or for any other logic
     // const form = document.getElementById('status-form');
     // form.setAttribute('data-order-id', orderId);
