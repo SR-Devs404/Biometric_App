@@ -1342,7 +1342,7 @@ $(document).ready(function () {
 </script>
 <script>
   function openStatusModal(jobId,status) {
-    document.getElementById('job-id').value = orderId;
+    document.getElementById('job-id').value = jobId;
     $('#job-status').val(status);
     var modal = new bootstrap.Modal(document.getElementById('statusModal'), {});
     modal.show();
@@ -1370,7 +1370,7 @@ $(document).ready(function () {
                 const formData = $(this).serialize();
 
                 $.ajax({
-                    url: "{{ route('order-status-update-sr') }}",
+                    url: "{{ route('job-status-update-sr') }}",
                     type: 'POST',
                     data: formData,
                     success: function (response) {

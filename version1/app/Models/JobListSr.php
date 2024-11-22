@@ -22,7 +22,7 @@ class JobListSr extends Model
         'complaints',
         'remarks',
         'created_by',
-        'update_by',
+        'updated_by',
         'order_amount',
         'purchase_amount',
         'advance_amount',
