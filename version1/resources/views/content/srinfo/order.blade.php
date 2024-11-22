@@ -870,6 +870,13 @@ $(document).ready(function () {
 </script>  
 <script>
 $(document).ready(function () {
+    // Prevent form submission on Enter key press
+    $('#order-form').on('keydown', function (e) {
+        if (e.key === "Enter") {
+            e.preventDefault(); // Stop form submission
+        }
+    });
+
     $('#order-form').on('submit', function (e) {
         e.preventDefault();
 
