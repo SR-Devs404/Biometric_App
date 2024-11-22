@@ -193,7 +193,7 @@
             <label class="col-sm-2 col-form-label" for="basic-icon-default-fullname">Gst %</label>
             <div class="col-sm-4">
               <div class="input-group input-group-merge">
-                <span id="basic-icon-default-fullname2" class="input-group-text"><i class="mdi mdi-account-outline"></i></span>
+                <span id="basic-icon-default-fullname2" class="input-group-text"><i class="mdi mdi-percent"></i></span>
                 <input type="text" class="form-control" id="basic-icon-default-fullname" name="gst_percentage" value="{{ $settings->gst_percentage ?? '' }}" placeholder="5"  />
               </div>
             </div>
