@@ -8,12 +8,7 @@
   max-width: 1100px; /* Adjust this value as needed */
 }
 </style>
-<style>
-/* Ensure SweetAlert modal appears on top */
-.swal2-popup {
-    z-index: 9999999 !important; /* High z-index to make it appear on top */
-}
-</style>
+
 <div class="row g-4 mb-6">
   <div class="col-sm-6 col-xl-3 mb-4">
     <div class="card">
