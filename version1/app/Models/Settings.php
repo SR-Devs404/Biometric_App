@@ -28,7 +28,9 @@ class Settings extends Model
         'company',
         'website',
         'purchase_prefix',
-        'order_prefix'
+        'order_prefix',
+        'job_prefix',
+        'gst_percentage'
     ];
     
     public function userInfo()
