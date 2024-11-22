@@ -26,7 +26,9 @@ class Settings extends Model
         'mobile',
         'email',
         'company',
-        'website'
+        'website',
+        'purchase_prefix',
+        'order_prefix'
     ];
     
     public function userInfo()
