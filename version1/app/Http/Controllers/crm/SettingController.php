@@ -155,7 +155,7 @@ public function prefixSuffix(Request $request){
             'invoice_prefix' => $request->inv_prefix,
             'invoice_sufix' => $request->inv_suffix,
             'preinvoice_prefix' => $request->pre_inv_prefix,
-            'purchase_prefix' => $request->purchase_suffix,
+            'purchase_prefix' => $request->purchase_prefix,
             'order_prefix' => $request->order_prefix,
             'job_prefix' => $request->job_prefix,
             'gst_percentage' => $request->gst_percentage,
