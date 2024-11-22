@@ -320,7 +320,7 @@
           <input type="hidden" class="form-label" name="order_id" id="order-id" value="0"> 
           <div class="mb-4">
               <label for="role" class="form-label">Status</label>
-              <select id="brand-parent_id" name="parent_id" class="form-select text-capitalize w-100">
+              <select id="order-status" name="status" class="form-select text-capitalize w-100">
                 <option value="" disabled selected>Select Status</option>
                 @foreach($statusList as $status)
                   <option value="{{ $status->id }}">{{ $status->name }}</option>
@@ -974,11 +974,8 @@ $(document).ready(function () {
 </script>
 <script>
   function openStatusModal(orderId,status) {
-    // Set the order ID in the form or for any other logic
-    // const form = document.getElementById('status-form');
-    // form.setAttribute('data-order-id', orderId);
-
-    // Open the modal
+    document.getElementById('order-id').value = orderId;
+    $('#order-status').val(status);
     var modal = new bootstrap.Modal(document.getElementById('statusModal'), {});
     modal.show();
 }
