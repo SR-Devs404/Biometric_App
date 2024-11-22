@@ -665,10 +665,10 @@ public function jobUpdation(Request $request){
     public function orderStatusUpdate(Request $request){
         $request->validate([
             'status' => 'required|numeric',
-            'id' => 'required|integer',
+            'order_id' => 'required|integer',
         ]);
     
-        $id = $request->id;
+        $id = $request->order_id;
         $user = Auth::user();
         try {
             // Start the transaction
