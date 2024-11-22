@@ -164,7 +164,40 @@
               </div>
             </div>
           </div>
-          
+          <div class="row mb-4">
+            <label class="col-sm-2 col-form-label" for="basic-icon-default-fullname">Job Prefix</label>
+            
+            <div class="col-sm-4">
+              <div class="input-group input-group-merge">
+                <span id="basic-icon-default-fullname2" class="input-group-text"><i class="mdi mdi-account-outline"></i></span>
+                <input type="text" class="form-control" id="basic-icon-default-fullname" name="job_prefix" value="{{ $settings->job_prefix ?? '' }}" placeholder="JB"  />
+              </div>
+            </div>
+            <label class="col-sm-2 col-form-label" for="basic-icon-default-fullname">Purchase Prefix</label>
+            <div class="col-sm-4">
+              <div class="input-group input-group-merge">
+                <span id="basic-icon-default-fullname2" class="input-group-text"><i class="mdi mdi-account-outline"></i></span>
+                <input type="text" class="form-control" id="basic-icon-default-fullname" name="purchase_suffix" value="{{ $settings->purchase_prefix ?? '' }}" placeholder="PR"  />
+              </div>
+            </div>
+          </div>
+          <div class="row mb-4">
+            <label class="col-sm-2 col-form-label" for="basic-icon-default-fullname">Order Prefix</label>
+            
+            <div class="col-sm-4">
+              <div class="input-group input-group-merge">
+                <span id="basic-icon-default-fullname2" class="input-group-text"><i class="mdi mdi-account-outline"></i></span>
+                <input type="text" class="form-control" id="basic-icon-default-fullname" name="order_prefix" value="{{ $settings->order_prefix ?? '' }}" placeholder="OR"  />
+              </div>
+            </div>
+            <label class="col-sm-2 col-form-label" for="basic-icon-default-fullname">Gst %</label>
+            <div class="col-sm-4">
+              <div class="input-group input-group-merge">
+                <span id="basic-icon-default-fullname2" class="input-group-text"><i class="mdi mdi-account-outline"></i></span>
+                <input type="text" class="form-control" id="basic-icon-default-fullname" name="gst_percentage" value="{{ $settings->gst_percentage ?? '' }}" placeholder="5"  />
+              </div>
+            </div>
+          </div>
           <div class="row justify-content-end">
             <div class="col-sm-10">
               <button type="submit" class="btn btn-primary" form="prefix-suffix">Send</button>
