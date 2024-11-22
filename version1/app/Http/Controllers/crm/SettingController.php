@@ -135,6 +135,10 @@ public function prefixSuffix(Request $request){
         'pre_inv_suffix' => 'required|string',
         'inv_prefix' => 'required|string',
         'inv_suffix' => 'required|string',
+        'purchase_prefix' => 'required|string',
+        'order_prefix' => 'required|string',
+        'job_prefix' => 'required|string',
+        'gst_percentage' => 'required|integer',
         'id' => 'required|integer',
     ]);
 
@@ -151,7 +155,10 @@ public function prefixSuffix(Request $request){
             'invoice_prefix' => $request->inv_prefix,
             'invoice_sufix' => $request->inv_suffix,
             'preinvoice_prefix' => $request->pre_inv_prefix,
-            'preinvoice_sufix' => $request->pre_inv_suffix,
+            'purchase_prefix' => $request->purchase_suffix,
+            'order_prefix' => $request->order_prefix,
+            'job_prefix' => $request->job_prefix,
+            'gst_percentage' => $request->gst_percentage,
 
         ];
 
