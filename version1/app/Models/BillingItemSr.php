@@ -8,4 +8,23 @@ use Illuminate\Database\Eloquent\Model;
 class BillingItemSr extends Model
 {
     use HasFactory;
+
+    protected $fillable = [
+        'invoice_id',
+        'pdt_description',
+        'hsncode',
+        'serial_no',
+        'size',
+        'qty',
+        'unit',
+        'rate',
+        'taxable',
+        'sgst_amt',
+        'cgst_amt',
+        'tax_amt',
+        'crated_by',
+        'updated_by',
+        'status',
+        'note'
+    ];
 }
