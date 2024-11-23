@@ -144,7 +144,7 @@ class SRINFOController extends Controller
         $user = Auth::user();
         $clientId = $request->client_id;
         $modelId = $request->model_id;
-
+        $settings = $this->settings;
         // Handle client creation
         if ($clientId == 0) {
             $client = User::create([
@@ -202,7 +202,7 @@ class SRINFOController extends Controller
 
         // Generate unique job ID
         $jobCount = JobListSr::withTrashed()->count();
-        $jobID = "SR-" . ($jobCount + 1);
+        $jobID = $settings->job_prefix . ($jobCount + 1);
 
         $orderAmount = $request->total_amount_sale ?? 0;
         $advanceAmount = $request->advance_amount ?? 0;
