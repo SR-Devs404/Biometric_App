@@ -608,7 +608,7 @@ public function jobUpdation(Request $request){
 
                         // Create an order record
                         OrderSr::create([
-                            // 'job_id' => $job->id,
+                            'job_id' => $job->id,
                             'order_id' => $orderID,
                             'client_id' => $clientId,
                             'product' => $productID,
