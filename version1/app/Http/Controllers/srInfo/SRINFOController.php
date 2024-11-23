@@ -268,6 +268,7 @@ class SRINFOController extends Controller
                         'sale_amount' => $request->sale_amount[$index] ?? 0,
                         'purchase_amount' => $request->purchase_amount[$index] ?? 0,
                         'created_by' => $user->id,
+                        'status' => 15,
                     ]);
                 }
             }
