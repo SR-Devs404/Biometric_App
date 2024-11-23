@@ -256,9 +256,11 @@ class SRINFOController extends Controller
                         ]);
                         $dealerID = $dealer->id;
                     }
-        
+                    $orderCount = OrderSr::withTrashed()->count();
+                    $orderID = $settings->order_prefix ."-". ($orderCount + 1);
                     // Create an order record
                     OrderSr::create([
+                        'order_id' => $orderID,
                         'client_id' => $clientId,
                         'job_id' => $job->id,
                         'product' => $productID,
