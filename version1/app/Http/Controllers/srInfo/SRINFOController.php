@@ -151,7 +151,7 @@ class SRINFOController extends Controller
                 'name' => $request->client,
                 'mobile_no' => $request->mobile,
                 'created_by' => $user->id,
-                'password' => Hash::make($request->mobile),
+                'password' => Hash::make("Welcome@123"),
             ]);
             $clientId = $client->id;
         }
@@ -251,7 +251,7 @@ class SRINFOController extends Controller
                     if ($dealerID == 0 && !empty($request->dealer[$index])) {
                         $dealer = User::create([
                             'name' => $request->dealer[$index],
-                            'password' => Hash::make($request->dealer[$index]),
+                            'password' => Hash::make("Welcome@123"),
                             'created_by' => $user->id,
                         ]);
                         $dealerID = $dealer->id;
