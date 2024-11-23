@@ -593,11 +593,13 @@ public function jobUpdation(Request $request){
                             ]);
                             $dealerID = $dealer->id;
                         }
-            
+                        $orderCount = OrderSr::withTrashed()->count();
+                        $orderID = $settings->order_prefix ."-". ($orderCount + 1);
+
                         // Create an order record
                         OrderSr::create([
                             // 'job_id' => $job->id,
-                            'order_id' => $settings->order_prefix,
+                            'order_id' => $orderID,
                             'client_id' => $clientId,
                             'product' => $productID,
                             'dealer' => $dealerID,
