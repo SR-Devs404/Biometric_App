@@ -534,6 +534,7 @@ public function jobUpdation(Request $request){
         try {
             DB::beginTransaction();
             $user = Auth::user();
+            $settings = $this->settings;
             $clientId = $request->client_id;
     
             // Handle client creation
