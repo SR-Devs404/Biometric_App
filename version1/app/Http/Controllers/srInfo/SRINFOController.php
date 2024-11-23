@@ -251,6 +251,7 @@ class SRINFOController extends Controller
                     if ($dealerID == 0 && !empty($request->dealer[$index])) {
                         $dealer = User::create([
                             'name' => $request->dealer[$index],
+                            'password' => Hash::make($request->dealer[$index]),
                             'created_by' => $user->id,
                         ]);
                         $dealerID = $dealer->id;
