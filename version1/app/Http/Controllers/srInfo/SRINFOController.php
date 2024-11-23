@@ -598,6 +598,7 @@ public function jobUpdation(Request $request){
                         if ($dealerID == 0 && !empty($request->dealer[$index])) {
                             $dealer = User::create([
                                 'name' => $request->dealer[$index],
+                                'password' => Hash::make("Welcome@123"),
                                 'created_by' => $user->id,
                             ]);
                             $dealerID = $dealer->id;
