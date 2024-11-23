@@ -8,4 +8,23 @@ use Illuminate\Database\Eloquent\Model;
 class PurchaseItemSr extends Model
 {
     use HasFactory;
+
+    protected $fillable = [
+        'purchase_id',
+        'pdt_description',
+        'hsncode',
+        'serial_no',
+        'size',
+        'qty',
+        'unit',
+        'rate',
+        'disc%',
+        'disc',
+        'tax_amt',
+        'total_amt',
+        'created_by',
+        'update_by',
+        'status',
+        'note'
+    ];
 }
