@@ -548,7 +548,7 @@ public function jobUpdation(Request $request){
                 $clientId = $client->id;
             }
             $jobCount = JobListSr::withTrashed()->count();
-            $jobID = "SR-" . ($jobCount + 1);
+            $jobID = $settings->job_prefix . ($jobCount + 1);
     
             $orderAmount = $request->total_amount_sale ?? 0;
             $advanceAmount = $request->advance_amount ?? 0;
@@ -597,6 +597,7 @@ public function jobUpdation(Request $request){
                         // Create an order record
                         OrderSr::create([
                             // 'job_id' => $job->id,
+                            'order_id' => $settings->order_prefix,
                             'client_id' => $clientId,
                             'product' => $productID,
                             'dealer' => $dealerID,
