@@ -8,4 +8,22 @@ use Illuminate\Database\Eloquent\Model;
 class EstimationItemSr extends Model
 {
     use HasFactory;
+
+    protected $fillable = [
+        'estimation_id',
+        'pdt_description',
+        'size',
+        'qty',
+        'unit',
+        'rate',
+        'sgst_amt',
+        'cgst_amt',
+        'igst',
+        'tax_amt',
+        'total_amt',
+        'created_by',
+        'update_by',
+        'status',
+        'note'
+    ];
 }
