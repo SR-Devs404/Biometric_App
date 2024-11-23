@@ -505,7 +505,7 @@ public function jobUpdation(Request $request){
 
         $statusList = Status::all();
 
-        $clientList = User::where('type',1)->get();
+        $clientList = User::all();
 
         $dealers = User::whereIn('role_id',[5,6])->where('is_active',1)->get();
 
