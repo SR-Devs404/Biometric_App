@@ -202,7 +202,7 @@ class SRINFOController extends Controller
 
         // Generate unique job ID
         $jobCount = JobListSr::withTrashed()->count();
-        $jobID = $settings->job_prefix . ($jobCount + 1);
+        $jobID = $settings->job_prefix ."-". ($jobCount + 1);
 
         $orderAmount = $request->total_amount_sale ?? 0;
         $advanceAmount = $request->advance_amount ?? 0;
@@ -548,7 +548,7 @@ public function jobUpdation(Request $request){
                 $clientId = $client->id;
             }
             $jobCount = JobListSr::withTrashed()->count();
-            $jobID = $settings->job_prefix . ($jobCount + 1);
+            $jobID = $settings->job_prefix ."-". ($jobCount + 1);
     
             $orderAmount = $request->total_amount_sale ?? 0;
             $advanceAmount = $request->advance_amount ?? 0;
