@@ -458,6 +458,7 @@ public function jobUpdation(Request $request){
         $paidAmountQuery = OrderSr::query();
         $purchaseAmountQuery = OrderSr::query();
         $saleAmountQuery = OrderSr::query();
+        $soldAmountQuery = OrderSr::query();
 
         $query = OrderSr::with(['statusInfo','productInfo:id,name', 'dealerInfo:id,name','jobInfo:id,job_id','updatedByInfo:id,name','createdByInfo:id,name','clientInfo:id,name,mobile_no'])->orderBy('id', 'desc');
 
@@ -467,6 +468,7 @@ public function jobUpdation(Request $request){
             $paidAmountQuery->where('dealer', $dealer);
             $purchaseAmountQuery->where('dealer', $dealer);
             $saleAmountQuery->where('dealer', $dealer);
+            $soldAmountQuery->where('dealer', $dealer);
             
         }
      
@@ -476,6 +478,7 @@ public function jobUpdation(Request $request){
             $paidAmountQuery->where('product', $product);
             $purchaseAmountQuery->where('product', $product);
             $saleAmountQuery->where('product', $product);
+            $soldAmountQuery->where('product', $product);
         }
     
         if ($statusId != 0) {
@@ -494,7 +497,9 @@ public function jobUpdation(Request $request){
 
                 $paidAmountQuery->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
                 $purchaseAmountQuery->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
-                $saleAmountQuery->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);            }
+                $saleAmountQuery->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]); 
+                $soldAmountQuery->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
+            }
         }
 
         if (!empty($search)) {
@@ -525,6 +530,9 @@ public function jobUpdation(Request $request){
         $paidAmount = $paidAmountQuery->sum('paid_amount');
         $purchaseAmount = $purchaseAmountQuery->sum('purchase_amount');
         $saleAmount = $saleAmountQuery->sum('sale_amount');
+        $soldAmount = $soldAmountQuery->sum('sale_amount');
+
+        $pendingAmount = $purchaseAmount - $paidAmount;
 
         $orderList = $query->paginate(10);
 
