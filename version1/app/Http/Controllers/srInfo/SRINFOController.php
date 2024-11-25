@@ -500,6 +500,14 @@ public function jobUpdation(Request $request){
                 $returnQuery->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);            
             }
         }
+        else{
+            $today = Carbon::today()->toDateString(); // Get today's date in 'YYYY-MM-DD' format
+
+            $totalOrderQuery->whereDate('created_at', $today);
+            $recivedQuery->whereDate('created_at', $today);
+            $returnQuery->whereDate('created_at', $today); 
+            $notRecivedQuery->whereDate('created_at', '<', $today);       
+        }
 
         if (!empty($search)) {
             $query->where(function ($query) use ($search) {
@@ -526,11 +534,10 @@ public function jobUpdation(Request $request){
         }
 
         // Calculate sums for paidAmount, purchaseAmount, and saleAmount
-        $paidAmount = $paidAmountQuery->sum('paid_amount');
-        $purchaseAmount = $purchaseAmountQuery->sum('purchase_amount');
-        $saleAmount = $saleAmountQuery->sum('sale_amount');
+        $totalOrder = $totalOrderQuery->where('status',15)->count();
+        $recived = $recivedQuery->where('status',16)->count();
+        $notRecived = $returnQuery->where('status',11)->count();
 
-        $pendingAmount = $purchaseAmount - $paidAmount;
 
         $orderList = $query->paginate(10);
 
