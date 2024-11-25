@@ -455,27 +455,29 @@ public function jobUpdation(Request $request){
         $filterDateRange = $request->input('filter_date_range'); 
         $search = $request->input('search');         
 
-        $paidAmountQuery = OrderSr::query();
-        $purchaseAmountQuery = OrderSr::query();
-        $saleAmountQuery = OrderSr::query();
+        $totalOrderQuery = OrderSr::query();
+        $recivedQuery = OrderSr::query();
+        $notRecivedQuery = OrderSr::query();
+        $returnQuery = OrderSr::query();
 
         $query = OrderSr::with(['statusInfo','productInfo:id,name', 'dealerInfo:id,name','jobInfo:id,job_id','updatedByInfo:id,name','createdByInfo:id,name','clientInfo:id,name,mobile_no'])->orderBy('id', 'desc');
 
         if ($dealer != 0) {
             $query->where('dealer', $dealer);
 
-            $paidAmountQuery->where('dealer', $dealer);
-            $purchaseAmountQuery->where('dealer', $dealer);
-            $saleAmountQuery->where('dealer', $dealer);
-            
+            $totalOrderQuery->where('dealer', $dealer);
+            $recivedQuery->where('dealer', $dealer);
+            $notRecivedQuery->where('dealer', $dealer);
+            $returnQuery->where('dealer', $dealer);
         }
      
         if ($product != 0) {
             $query->where('product', $product);
 
-            $paidAmountQuery->where('product', $product);
-            $purchaseAmountQuery->where('product', $product);
-            $saleAmountQuery->where('product', $product);
+            $totalOrderQuery->where('product', $product);
+            $recivedQuery->where('product', $product);
+            $notRecivedQuery->where('product', $product);
+            $returnQuery->where('product', $product);
         }
     
         if ($statusId != 0) {
@@ -492,9 +494,10 @@ public function jobUpdation(Request $request){
                 // Filter the query based on the date range
                 $query->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
 
-                $paidAmountQuery->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
-                $purchaseAmountQuery->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
-                $saleAmountQuery->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]); 
+                $totalOrderQuery->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
+                $recivedQuery->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
+                $notRecivedQuery->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
+                $returnQuery->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);            
             }
         }
 
