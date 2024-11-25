@@ -455,6 +455,12 @@ public function jobUpdation(Request $request){
         $filterDateRange = $request->input('filter_date_range'); 
         $search = $request->input('search');         
 
+        $paidAmount = OrderSr::sum('paid_amount');
+
+        $purchaseAmount = OrderSr::sum('purchase_amount');
+
+        $pendingAmount = $purchaseAmount - $paidAmount;
+        
         $query = OrderSr::with(['statusInfo','productInfo:id,name', 'dealerInfo:id,name','jobInfo:id,job_id','updatedByInfo:id,name','createdByInfo:id,name','clientInfo:id,name,mobile_no'])->orderBy('id', 'desc');
 
         if ($dealer != 0) {
