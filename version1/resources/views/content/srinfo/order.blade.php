@@ -27,11 +27,10 @@
             <div class="d-flex align-items-center">
               <h4 class="mb-1 me-2">{{$saleAmount}}</h4>
             </div>
-            <small class="mb-0">Total Sale Amount</small>
           </div>
           <div class="avatar">
             <div class="avatar-initial bg-label-primary rounded">
-              <div class="ri-group-line ri-26px"></div>
+              <div class="mdi mdi-sale mdi-36px"></div>
             </div>
           </div>
         </div>
@@ -48,11 +47,10 @@
             <div class="d-flex align-items-center">
               <h4 class="mb-1 me-2">{{$purchaseAmount}}</h4>
             </div>
-            <small class="mb-0">Toat Purchase Amount</small>
           </div>
           <div class="avatar">
             <div class="avatar-initial bg-label-danger rounded">
-              <div class="ri-user-add-line ri-26px scaleX-n1"></div>
+              <div class="mdi mdi-hand-coin mdi-36px scaleX-n1"></div>
             </div>
           </div>
         </div>
@@ -69,11 +67,10 @@
             <div class="d-flex align-items-center">
               <h4 class="mb-1 me-2">{{$paidAmount}}</h4>
             </div>
-            <small class="mb-0">Total Paid Amount</small>
           </div>
           <div class="avatar">
             <div class="avatar-initial bg-label-success rounded">
-              <div class="ri-user-follow-line ri-26px"></div>
+              <div class="mdi mdi-check-decagram mdi-36px"></div>
             </div>
           </div>
         </div>
@@ -90,11 +87,10 @@
             <div class="d-flex align-items-center">
               <h4 class="mb-1 me-2">{{$pendingAmount}}</h4>
             </div>
-            <small class="mb-0">Total Pending Amount</small>
           </div>
           <div class="avatar">
             <div class="avatar-initial bg-label-warning rounded">
-              <div class="ri-user-search-line ri-26px"></div>
+              <div class="mdi mdi-alert-decagram mdi-36px"></div>
             </div>
           </div>
         </div>
