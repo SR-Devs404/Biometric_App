@@ -26,9 +26,8 @@
             <p class="text-heading mb-1">Sale Amount</p>
             <div class="d-flex align-items-center">
               <h4 class="mb-1 me-2">{{$saleAmount}}</h4>
-              <p class="text-success mb-1">(+29%)</p>
             </div>
-            <small class="mb-0">Total Users</small>
+            <small class="mb-0">Total Sale Amount</small>
           </div>
           <div class="avatar">
             <div class="avatar-initial bg-label-primary rounded">
@@ -48,9 +47,8 @@
             <p class="text-heading mb-1">Purchase Amount</p>
             <div class="d-flex align-items-center">
               <h4 class="mb-1 me-2">{{$purchaseAmount}}</h4>
-              <p class="text-success mb-1">(+18%)</p>
             </div>
-            <small class="mb-0">Last week analytics</small>
+            <small class="mb-0">Toat Purchase Amount</small>
           </div>
           <div class="avatar">
             <div class="avatar-initial bg-label-danger rounded">
@@ -70,9 +68,8 @@
             <p class="text-heading mb-1">Paid Amount</p>
             <div class="d-flex align-items-center">
               <h4 class="mb-1 me-2">{{$paidAmount}}</h4>
-              <p class="text-danger mb-1">(-14%)</p>
             </div>
-            <small class="mb-0">Last week analytics</small>
+            <small class="mb-0">Total Paid Amount</small>
           </div>
           <div class="avatar">
             <div class="avatar-initial bg-label-success rounded">
@@ -92,9 +89,8 @@
             <p class="text-heading mb-1">Pending Amount</p>
             <div class="d-flex align-items-center">
               <h4 class="mb-1 me-2">{{$pendingAmount}}</h4>
-              <p class="text-success mb-1">(+42%)</p>
             </div>
-            <small class="mb-0">Last week analytics</small>
+            <small class="mb-0">Total Pending Amount</small>
           </div>
           <div class="avatar">
             <div class="avatar-initial bg-label-warning rounded">
