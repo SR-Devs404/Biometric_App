@@ -455,20 +455,27 @@ public function jobUpdation(Request $request){
         $filterDateRange = $request->input('filter_date_range'); 
         $search = $request->input('search');         
 
-        $paidAmount = OrderSr::sum('paid_amount');
+        $paidAmountQuery = OrderSr::query();
+        $purchaseAmountQuery = OrderSr::query();
+        $saleAmountQuery = OrderSr::query();
 
-        $purchaseAmount = OrderSr::sum('purchase_amount');
-
-        $pendingAmount = $purchaseAmount - $paidAmount;
-        
         $query = OrderSr::with(['statusInfo','productInfo:id,name', 'dealerInfo:id,name','jobInfo:id,job_id','updatedByInfo:id,name','createdByInfo:id,name','clientInfo:id,name,mobile_no'])->orderBy('id', 'desc');
 
         if ($dealer != 0) {
             $query->where('dealer', $dealer);
+
+            $paidAmountQuery->where('dealer', $dealer);
+            $purchaseAmountQuery->where('dealer', $dealer);
+            $saleAmountQuery->where('dealer', $dealer);
+            
         }
-    
+     
         if ($product != 0) {
             $query->where('product', $product);
+
+            $paidAmountQuery->where('product', $product);
+            $purchaseAmountQuery->where('product', $product);
+            $saleAmountQuery->where('product', $product);
         }
     
         if ($statusId != 0) {
@@ -484,7 +491,10 @@ public function jobUpdation(Request $request){
     
                 // Filter the query based on the date range
                 $query->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
-            }
+
+                $paidAmountQuery->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
+                $purchaseAmountQuery->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
+                $saleAmountQuery->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);            }
         }
 
         if (!empty($search)) {
@@ -510,6 +520,11 @@ public function jobUpdation(Request $request){
                     });
             });
         }
+
+        // Calculate sums for paidAmount, purchaseAmount, and saleAmount
+        $paidAmount = $paidAmountQuery->sum('paid_amount');
+        $purchaseAmount = $purchaseAmountQuery->sum('purchase_amount');
+        $saleAmount = $saleAmountQuery->sum('sale_amount');
 
         $orderList = $query->paginate(10);
 
