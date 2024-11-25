@@ -536,7 +536,8 @@ public function jobUpdation(Request $request){
         // Calculate sums for paidAmount, purchaseAmount, and saleAmount
         $totalOrder = $totalOrderQuery->where('status',15)->count();
         $recived = $recivedQuery->where('status',16)->count();
-        $notRecived = $returnQuery->where('status',11)->count();
+        $return = $returnQuery->where('status',11)->count();
+        $notRecived = $notRecivedQuery->where('status',15)->count();
 
 
         $orderList = $query->paginate(10);
@@ -551,7 +552,7 @@ public function jobUpdation(Request $request){
 
         $productList = OrderSr::with('productInfo:id,name')->where('dealer',$dealer)->get();
 
-        return view('content.srinfo.order', compact('orderList','dealers','statusList','products','clientList','productList','paidAmount','purchaseAmount','saleAmount','pendingAmount'));
+        return view('content.srinfo.order', compact('orderList','dealers','statusList','products','clientList','productList','totalOrder','recived','return','notRecived'));
 
     }
 

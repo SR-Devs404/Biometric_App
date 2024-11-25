@@ -23,14 +23,14 @@
       <div class="card-body">
         <div class="d-flex justify-content-between">
           <div class="me-1">
-            <p class="text-heading mb-1">Sale Amount</p>
+            <p class="text-heading mb-1">Total Order</p>
             <div class="d-flex align-items-center">
-              <h4 class="mb-1 me-2">{{$saleAmount}}</h4>
+              <h4 class="mb-1 me-2">{{$totalOrder}}</h4>
             </div>
           </div>
           <div class="avatar">
             <div class="avatar-initial bg-label-primary rounded">
-              <div class="mdi mdi-sale mdi-36px"></div>
+              <div class="mdi mdi-cart-arrow-up mdi-36px"></div>
             </div>
           </div>
         </div>
@@ -43,34 +43,14 @@
       <div class="card-body">
         <div class="d-flex justify-content-between">
           <div class="me-1">
-            <p class="text-heading mb-1">Purchase Amount</p>
+            <p class="text-heading mb-1">Recived</p>
             <div class="d-flex align-items-center">
-              <h4 class="mb-1 me-2">{{$purchaseAmount}}</h4>
-            </div>
-          </div>
-          <div class="avatar">
-            <div class="avatar-initial bg-label-danger rounded">
-              <div class="mdi mdi-hand-coin mdi-36px scaleX-n1"></div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <div class="col-sm-6 col-xl-3 mb-4">
-    <div class="card">
-      <div class="card-body">
-        <div class="d-flex justify-content-between">
-          <div class="me-1">
-            <p class="text-heading mb-1">Paid Amount</p>
-            <div class="d-flex align-items-center">
-              <h4 class="mb-1 me-2">{{$paidAmount}}</h4>
+              <h4 class="mb-1 me-2">{{$recived}}</h4>
             </div>
           </div>
           <div class="avatar">
             <div class="avatar-initial bg-label-success rounded">
-              <div class="mdi mdi-check-decagram mdi-36px"></div>
+              <div class="mdi mdi-cart-arrow-down mdi-36px scaleX-n1"></div>
             </div>
           </div>
         </div>
@@ -83,14 +63,34 @@
       <div class="card-body">
         <div class="d-flex justify-content-between">
           <div class="me-1">
-            <p class="text-heading mb-1">Pending Amount</p>
+            <p class="text-heading mb-1">Not Recived</p>
             <div class="d-flex align-items-center">
-              <h4 class="mb-1 me-2">{{$pendingAmount}}</h4>
+              <h4 class="mb-1 me-2">{{$notRecived}}</h4>
             </div>
           </div>
           <div class="avatar">
             <div class="avatar-initial bg-label-warning rounded">
-              <div class="mdi mdi-alert-decagram mdi-36px"></div>
+              <div class="mdi mdi-cart-remove mdi-36px"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-sm-6 col-xl-3 mb-4">
+    <div class="card">
+      <div class="card-body">
+        <div class="d-flex justify-content-between">
+          <div class="me-1">
+            <p class="text-heading mb-1">Return</p>
+            <div class="d-flex align-items-center">
+              <h4 class="mb-1 me-2">{{$return}}</h4>
+            </div>
+          </div>
+          <div class="avatar">
+            <div class="avatar-initial bg-label-danger rounded">
+              <div class="mdi mdi-cart-off mdi-36px"></div>
             </div>
           </div>
         </div>
