@@ -668,7 +668,11 @@ public function jobUpdation(Request $request){
                     }
             
                     // Create purchase entry with the total purchase amount
+
+                    $purchaseCount = PurchaseSr::withTrashed()->count();
+                    $purchaseID = $settings->purchase_prefix . "-" . ($purchaseCount + 1);
                     $purchase = PurchaseSr::create([
+                        'purchase_no' => $purchaseID,
                         'supplier_id' => $dealerID,
                         'created_by' => $user->id,
                         'total_amt' => $totalAmt, // Total purchase amount for all products of the dealer
