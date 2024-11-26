@@ -648,6 +648,7 @@ public function jobUpdation(Request $request){
                             'qty' => $request->qty[$index] ?? 0,
                             'sale_amount' => $request->sale_amount[$index] ?? 0,
                             'purchase_amount' => $request->purchase_amount[$index] ?? 0,
+                            'status' => 15,
                         ];
                     }
                 }
