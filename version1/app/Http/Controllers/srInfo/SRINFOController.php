@@ -37,6 +37,7 @@ use Illuminate\Support\Facades\App;
 use App\Helpers\IndianNumberTransformer;
 use App\Helpers\NumberFormatter;
 use App\Models\Productmaster;
+use App\Models\PurchaseSr;
 
 class SRINFOController extends Controller
 {
@@ -594,11 +595,9 @@ public function jobUpdation(Request $request){
             $balanceAmount = $advanceAmount - $orderAmount;
             $totalAmount = $orderAmount;
             $purchaseAmount = $request->total_amount_purchase ?? 0;
-            // Create job
-            if($clientId == 1){
-
-            }
-            else{
+            
+            $jobId = 0;
+            if($clientId != 1){
                 $job = JobListSr::create([
                     'job_id' => $jobID,
                     'user_id' => $clientId,
@@ -611,12 +610,15 @@ public function jobUpdation(Request $request){
                     'total_amount' => $totalAmount,
                     'purchase_amount' => $purchaseAmount,
                 ]);
+                $jobId = $job->id;
             }
+            
             
             
             // Create orders if products are provided
             if ($request->has('product') && is_array($request->product)) {
-    
+                $dealerProducts = []; // Group products by dealer
+            
                 foreach ($request->product as $index => $productName) {
                     if (!empty($productName)) {
                         // Handle product creation if product_id is 0 or missing
@@ -639,26 +641,55 @@ public function jobUpdation(Request $request){
                             ]);
                             $dealerID = $dealer->id;
                         }
-                        $orderCount = OrderSr::withTrashed()->count();
-                        $orderID = $settings->order_prefix ."-". ($orderCount + 1);
-
-                        // Create an order record
-                        OrderSr::create([
-                            'job_id' => $job->id,
-                            'order_id' => $orderID,
-                            'client_id' => $clientId,
-                            'product' => $productID,
-                            'dealer' => $dealerID,
+            
+                        // Group products by dealer
+                        $dealerProducts[$dealerID][] = [
+                            'product_id' => $productID,
                             'qty' => $request->qty[$index] ?? 0,
                             'sale_amount' => $request->sale_amount[$index] ?? 0,
                             'purchase_amount' => $request->purchase_amount[$index] ?? 0,
-                            'created_by' => $user->id,
-                            'status' => 15,
-
-                        ]);
+                        ];
+                    }
+                }
+            
+                // Create purchase entries and update OrderSr
+                foreach ($dealerProducts as $dealerID => $products) {
+                    $purchase = PurchaseSr::create([
+                        'dealer_id' => $dealerID,
+                        'created_by' => $user->id,
+                    ]);
+            
+                    foreach ($products as $product) {
+                        $qty = $product['qty'];
+                        $saleAmount = $product['sale_amount'];
+                        $purchaseAmount = $product['purchase_amount'];
+            
+                        // Calculate per-unit sale and purchase amounts
+                        $unitSaleAmount = $qty > 0 ? $saleAmount / $qty : $saleAmount;
+                        $unitPurchaseAmount = ($purchaseAmount && $qty > 0) ? $purchaseAmount / $qty : $purchaseAmount;
+            
+                        for ($i = 0; $i < $qty; $i++) { // Loop based on quantity
+                            $orderCount = OrderSr::withTrashed()->count();
+                            $orderID = $settings->order_prefix . "-" . ($orderCount + 1);
+            
+                            OrderSr::create([
+                                'job_id' => $jobId,
+                                'order_id' => $orderID,
+                                'client_id' => $clientId,
+                                'product' => $product['product_id'],
+                                'dealer' => $dealerID,
+                                'qty' => 1, // Each entry represents a single unit
+                                'sale_amount' => $unitSaleAmount, // Use per-unit sale amount
+                                'purchase_amount' => $unitPurchaseAmount ?? 0, // Use per-unit purchase amount if not null
+                                'created_by' => $user->id,
+                                'status' => 15,
+                                'purchase_id' => $purchase->id, // Link the purchase ID
+                            ]);
+                        }
                     }
                 }
             }
+            
             
             DB::commit();
             return response()->json(['success' => true, 'message' => 'Job created successfully!'], 200);
