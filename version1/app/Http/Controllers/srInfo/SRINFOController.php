@@ -536,7 +536,7 @@ public function jobUpdation(Request $request){
 
         // Calculate sums for paidAmount, purchaseAmount, and saleAmount
         $totalOrder = $totalOrderQuery->where('status',15)->count();
-        $recived = $recivedQuery->where('status',16)->count();
+        $recived = $recivedQuery->whereNotIn('status',[15,11,6])->count();
         $return = $returnQuery->where('status',11)->count();
         $notRecived = $notRecivedQuery->where('status',15)->count();
 
