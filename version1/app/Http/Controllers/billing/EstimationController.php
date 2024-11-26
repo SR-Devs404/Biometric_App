@@ -88,7 +88,7 @@ class EstimationController extends Controller
     }
 
     // Paginate results
-    $estimateList = $query->paginate(10);
+    $estimateList = $query->paginate(10)->appends($request->query());
 
     // Fetch data for the filters
     $clientList = User::select(['id', 'user_id', 'name'])->where('type', 1)->get();

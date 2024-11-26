@@ -85,7 +85,7 @@ class InvoiceController extends Controller
             });
         }
 
-        $invoiceList = $query->paginate(10);
+        $invoiceList = $query->paginate(10)->appends($request->query());
 
 
         $clientList = User::select(['id', 'user_id', 'name'])->where('type', 1)->get();
