@@ -103,7 +103,7 @@ class SRINFOController extends Controller
             });
         }
 
-        $jobList = $query->paginate(10);
+        $jobList = $query->paginate(10)->appends($request->query());
         $statusList = Status::all();
 
         $clientList = User::where('type',1)->get();
@@ -340,7 +340,7 @@ public function jobUpdation(Request $request){
             });
         }
 
-        $slectList = $query->paginate(10);
+        $slectList = $query->paginate(10)->appends($request->query());
 
         $serviceTypes = SelectSr::where('type',3)->get();
 
