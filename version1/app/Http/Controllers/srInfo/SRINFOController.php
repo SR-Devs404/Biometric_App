@@ -807,17 +807,33 @@ public function jobUpdation(Request $request){
     
         $id = $request->order_id;
         $user = Auth::user();
+        $status = $request->status;
         try {
             // Start the transaction
             DB::beginTransaction();
     
                 $order = OrderSr::find($id);
             
-            if($order){
-                $order->status = $request->status;
-                $order->updated_by = $user->id;
-                $order->save();
-            }    
+                if ($order) {
+                    $order->status = $status;
+                    $order->updated_by = $user->id;
+                
+                    // Set specific dates based on status
+                    switch ($status) {
+                        case 16:
+                            $order->received_date = Carbon::now();
+                            break;
+                        case 11:
+                            $order->return_date = Carbon::now();
+                            break;
+                        case 3:
+                            $order->paid_date = Carbon::now();
+                            break;
+                    }
+                
+                    $order->save();
+                }
+                    
                 
         DB::commit();
         

@@ -27,7 +27,9 @@ class OrderSr extends Model
         'update_by',
         'status',
         'qty',
-        'purchase_id'
+        'purchase_id',
+        'received_date',
+        'return_date'
     ];
 
     public function productInfo(){
