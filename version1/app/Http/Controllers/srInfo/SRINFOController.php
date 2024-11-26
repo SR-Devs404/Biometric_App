@@ -654,11 +654,27 @@ public function jobUpdation(Request $request){
             
                 // Create purchase entries and update OrderSr
                 foreach ($dealerProducts as $dealerID => $products) {
+                    $totalAmt = 0; // Initialize total purchase amount
+            
+                    foreach ($products as $product) {
+                        $qty = $product['qty'];
+                        $purchaseAmount = $product['purchase_amount'];
+            
+                        // Calculate per-unit purchase amount
+                        $unitPurchaseAmount = ($purchaseAmount && $qty > 0) ? $purchaseAmount / $qty : $purchaseAmount;
+            
+                        // Add total purchase amount for this product to the dealer's total
+                        $totalAmt += $purchaseAmount;
+                    }
+            
+                    // Create purchase entry with the total purchase amount
                     $purchase = PurchaseSr::create([
                         'supplier_id' => $dealerID,
                         'created_by' => $user->id,
+                        'total_amt' => $totalAmt, // Total purchase amount for all products of the dealer
                     ]);
             
+                    // Create OrderSr entries
                     foreach ($products as $product) {
                         $qty = $product['qty'];
                         $saleAmount = $product['sale_amount'];
