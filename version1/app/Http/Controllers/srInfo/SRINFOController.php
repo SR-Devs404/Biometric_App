@@ -655,7 +655,7 @@ public function jobUpdation(Request $request){
                 // Create purchase entries and update OrderSr
                 foreach ($dealerProducts as $dealerID => $products) {
                     $purchase = PurchaseSr::create([
-                        'dealer_id' => $dealerID,
+                        'supplier_id' => $dealerID,
                         'created_by' => $user->id,
                     ]);
             
