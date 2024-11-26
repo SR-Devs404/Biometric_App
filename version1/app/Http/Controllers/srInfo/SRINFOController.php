@@ -541,7 +541,7 @@ public function jobUpdation(Request $request){
         $notRecived = $notRecivedQuery->where('status',15)->count();
 
 
-        $orderList = $query->paginate(10);
+        $orderList = $query->paginate(10)->appends($request->query());
 
         $statusList = Status::all();
 
