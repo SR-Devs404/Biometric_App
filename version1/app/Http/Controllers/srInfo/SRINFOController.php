@@ -862,4 +862,91 @@ public function jobUpdation(Request $request){
             }
 
     }
+
+    public function purchaseList(Request $request){
+
+        $dealer = $request->input('order_dealer', 0);  
+        $product = $request->input('order_product', 0);  
+        $statusId = $request->input('status_id', 0);  
+        $filterDateRange = $request->input('filter_date_range'); 
+        $search = $request->input('search');    
+
+        $paidAmountQuery = OrderSr::query();
+        $purchaseAmountQuery = OrderSr::query();
+        $saleAmountQuery = OrderSr::query();
+
+        $query = PurchaseSr::with(['statusInfo','productInfo:id,name', 'dealerInfo:id,name','jobInfo:id,job_id','updatedByInfo:id,name','createdByInfo:id,name','clientInfo:id,name,mobile_no'])->orderBy('id', 'desc');
+
+        if ($dealer != 0) {
+            $query->where('dealer', $dealer);
+
+            
+        }
+     
+        if ($product != 0) {
+            $query->where('product', $product);
+
+        }
+    
+        if ($statusId != 0) {
+            $query->where('status', $statusId);
+        }
+
+        if (!empty($filterDateRange)) {
+            // Split the date range into start and end date
+            $dates = explode(' to ', $filterDateRange);
+            if (count($dates) == 2) {
+                $startDate = $dates[0];
+                $endDate = $dates[1];
+    
+                // Filter the query based on the date range
+                $query->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
+
+            }
+        }
+        else{
+            $today = Carbon::today()->toDateString(); // Get today's date in 'YYYY-MM-DD' format
+
+        }
+
+        if (!empty($search)) {
+            $query->where(function ($query) use ($search) {
+                $query->where('s_no', 'LIKE', "%{$search}%")
+                ->orWhereHas('productInfo', function ($q) use ($search) {
+                          $q->where('name', 'LIKE', "%{$search}%");  
+                      })
+                      ->orWhereHas('clientInfo', function ($q) use ($search) {
+                        $q->where('mobile_no', 'LIKE', "%{$search}%");  
+                      })
+                      ->orWhereHas('clientInfo', function ($q) use ($search) {
+                        $q->where('name', 'LIKE', "%{$search}%");  
+                      })
+                      ->orWhereHas('dealerInfo', function ($q) use ($search) {
+                        $q->where('name', 'LIKE', "%{$search}%");  
+                      })
+                      ->orWhereHas('jobInfo', function ($q) use ($search) {
+                        $q->where('job_id', 'LIKE', "%{$search}%");  
+                      })
+                      ->orWhereHas('statusInfo', function ($q) use ($search) {
+                        $q->where('name', 'LIKE', "%{$search}%");  
+                    });
+            });
+        }
+
+    
+        $orderList = $query->paginate(10)->appends($request->query());
+
+        $statusList = Status::all();
+
+        $clientList = User::all();
+
+        $dealers = User::whereIn('role_id',[5,6])->where('is_active',1)->get();
+
+        $products = Productmaster::all();
+
+        $productList = OrderSr::with('productInfo:id,name')->where('dealer',$dealer)->get();
+
+        return view('content.srinfo.order', compact('orderList','dealers','statusList','products','clientList'));
+
+    }
 }
