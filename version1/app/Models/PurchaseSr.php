@@ -42,4 +42,14 @@ class PurchaseSr extends Model
             return $this->belongsTo(User::class, 'created_by', 'id');
     }
 
+    public function dealerInfo(){
+        return $this->belongsTo(User::class, 'supplier_id', 'id');
+
+    }
+
+    public function clientInfo(){
+        return $this->belongsTo(User::class, 'client_id', 'id');
+
+    }
+
 }

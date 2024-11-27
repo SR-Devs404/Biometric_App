@@ -278,7 +278,7 @@
               onclick="handleClick(event, '{{ route('account-settings', ['id' => $purchase->id]) }}')" 
               title="Edit" 
               class="hover-link">
-                {{ $purchase->productInfo->name }}
+                {{ $purchase->purchase_no }}
             </a>
         </td>
         <td style="min-width: 150px; max-width: 100%;">{{ $purchase->s_no }}</td>
