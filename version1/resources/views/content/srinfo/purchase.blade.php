@@ -283,13 +283,18 @@
         </td>
         <td style="min-width: 150px; max-width: 100%;">{{ $purchase->s_no }}</td>
         <td style="min-width: 150px; max-width: 100%;">{{ $purchase->dealerInfo->name }}</td>
-        <td style="min-width: 150px; max-width: 100%;">{{ $purchase->sale_amount }}</td>
-        <td style="min-width: 150px; max-width: 100%;">{{ $purchase->purchase_amount }}</td>
-        <td style="min-width: 150px; max-width: 100%;">{{ $purchase->paid_amount }}</td>
-        <td style="min-width: 150px; max-width: 100%;">{{ $purchase->paid_date }}</td>
-        <td style="min-width: 150px; max-width: 100%;">{{ $purchase->sold_date }}</td>   
-        <td style="min-width: 150px; max-width: 100%;">{{ $purchase->jobInfo->job_id ?? ''}}</td>             
-        <td style="min-width: 150px; max-width: 100%;">{{ $purchase->remarks }}</td>
+        <td style="min-width: 150px; max-width: 100%;">{{ $purchase->clientInfo->name }}</td>
+        <td style="min-width: 150px; max-width: 100%;">{{ $purchase->invoice_no }}</td>
+        <td style="min-width: 150px; max-width: 100%;">{{ $purchase->invoice_date }}</td>
+        <td style="min-width: 150px; max-width: 100%;">{{ $purchase->mft }}</td>
+        <td style="min-width: 150px; max-width: 100%;">{{ $purchase->total_amt }}</td>   
+        <td style="min-width: 150px; max-width: 100%;">{{ $purchase->discount}}</td>             
+        <td style="min-width: 150px; max-width: 100%;">{{ $purchase->sgst_amt }}</td>
+        <td style="min-width: 150px; max-width: 100%;">{{ $purchase->cgst_amt }}</td>
+        <td style="min-width: 150px; max-width: 100%;">{{ $purchase->igst }}</td>
+        <td style="min-width: 150px; max-width: 100%;">{{ $purchase->toatal_tax }}</td>
+        <td style="min-width: 150px; max-width: 100%;">{{ $purchase->net_amt }}</td>
+        <td style="min-width: 150px; max-width: 100%;">{{ $purchase->note }}</td>
         <td style="min-width: 150px; max-width: 100%;">{{ $purchase->createdByInfo->name }}</td>
         <td style="min-width: 150px; max-width: 100%;">{{ $purchase->updatedByInfo->name ?? '' }}</td>
         <td style="min-width: 150px; max-width: 100%;">{{ $purchase->created_at }}</td>
