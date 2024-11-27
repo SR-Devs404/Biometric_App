@@ -282,8 +282,8 @@
             </a>
         </td>
         <td style="min-width: 150px; max-width: 100%;">{{ $purchase->s_no }}</td>
-        <td style="min-width: 150px; max-width: 100%;">{{ $purchase->dealerInfo->name }}</td>
-        <td style="min-width: 150px; max-width: 100%;">{{ $purchase->clientInfo->name }}</td>
+        <td style="min-width: 150px; max-width: 100%;">{{ $purchase->dealerInfo->name ?? ''}}</td>
+        <td style="min-width: 150px; max-width: 100%;">{{ $purchase->clientInfo->name ?? '' }}</td>
         <td style="min-width: 150px; max-width: 100%;">{{ $purchase->invoice_no }}</td>
         <td style="min-width: 150px; max-width: 100%;">{{ $purchase->invoice_date }}</td>
         <td style="min-width: 150px; max-width: 100%;">{{ $purchase->mft }}</td>
