@@ -11,6 +11,7 @@ class PurchaseItemSr extends Model
 
     protected $fillable = [
         'purchase_id',
+        'order_id',
         'pdt_description',
         'hsncode',
         'serial_no',

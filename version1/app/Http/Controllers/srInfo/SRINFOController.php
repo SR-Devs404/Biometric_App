@@ -37,6 +37,7 @@ use Illuminate\Support\Facades\App;
 use App\Helpers\IndianNumberTransformer;
 use App\Helpers\NumberFormatter;
 use App\Models\Productmaster;
+use App\Models\PurchaseItemSr;
 use App\Models\PurchaseSr;
 
 class SRINFOController extends Controller
@@ -693,7 +694,7 @@ public function jobUpdation(Request $request){
                             $orderCount = OrderSr::withTrashed()->count();
                             $orderID = $settings->order_prefix . "-" . ($orderCount + 1);
             
-                            OrderSr::create([
+                           $order = OrderSr::create([
                                 'job_id' => $jobId,
                                 'order_id' => $orderID,
                                 'client_id' => $clientId,
@@ -706,6 +707,14 @@ public function jobUpdation(Request $request){
                                 'status' => 15,
                                 'purchase_id' => $purchase->id, // Link the purchase ID
                             ]);
+
+                            if($clientId == 1){
+                                $purchaseItem = PurchaseItemSr::create([
+                                    'purchase_id' => $purchase->id,
+                                    'order_id' => $order->id,
+                                    'created_by' => $user->id,
+                                ]);
+                            }
                         }
                     }
                 }
