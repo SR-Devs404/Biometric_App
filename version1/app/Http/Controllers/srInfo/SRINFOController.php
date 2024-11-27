@@ -649,7 +649,8 @@ public function jobUpdation(Request $request){
                             'qty' => $request->qty[$index] ?? 0,
                             'sale_amount' => $request->sale_amount[$index] ?? 0,
                             'purchase_amount' => $request->purchase_amount[$index] ?? 0,
-                            'status' => 15,
+                            'product_name' => $request->product[$index] ?? '',
+                            
                         ];
                     }
                 }
@@ -678,6 +679,7 @@ public function jobUpdation(Request $request){
                         'supplier_id' => $dealerID,
                         'created_by' => $user->id,
                         'total_amt' => $totalAmt, // Total purchase amount for all products of the dealer
+                        'status' => 15,
                     ]);
             
                     // Create OrderSr entries
@@ -713,6 +715,7 @@ public function jobUpdation(Request $request){
                                     'purchase_id' => $purchase->id,
                                     'order_id' => $order->id,
                                     'created_by' => $user->id,
+                                    'pdt_description' => $product['product_name'],
                                 ]);
                             }
                         }
