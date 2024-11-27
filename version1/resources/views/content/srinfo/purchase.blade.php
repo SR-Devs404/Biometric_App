@@ -210,16 +210,19 @@
                 <th style="width: 4px"></th>                
                 <th style="width: 18px; text-align: center;">S.NO</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Status</th>
-                <th style="min-width: 150px; max-width: 100%; text-align: center;">Product</th>
-                <th style="min-width: 150px; max-width: 100%; text-align: center;">Serial No</th>
+                <th style="min-width: 150px; max-width: 100%; text-align: center;">Purchase No</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Dealer</th>
-                <th style="min-width: 150px; max-width: 100%; text-align: center;">Sale Amount</th>
-                <th style="min-width: 150px; max-width: 100%; text-align: center;">Purchase Amount</th>
-                <th style="min-width: 150px; max-width: 100%; text-align: center;">Paid Amount</th>
-                <th style="min-width: 150px; max-width: 100%; text-align: center;">Paid Date</th>
-                <th style="min-width: 150px; max-width: 100%; text-align: center;">Sold Date</th>
-                <th style="min-width: 150px; max-width: 100%; text-align: center;">Job ID</th>
-                <th style="min-width: 150px; max-width: 100%; text-align: center;">Remarks</th>
+                <th style="min-width: 150px; max-width: 100%; text-align: center;">Client ID</th>
+                <th style="min-width: 150px; max-width: 100%; text-align: center;">Invoice No</th>
+                <th style="min-width: 150px; max-width: 100%; text-align: center;">Invoice Date</th>
+                <th style="min-width: 150px; max-width: 100%; text-align: center;">Mode of Transport</th>
+                <th style="min-width: 150px; max-width: 100%; text-align: center;">Total Amount</th>
+                <th style="min-width: 150px; max-width: 100%; text-align: center;">Discount</th>
+                <th style="min-width: 150px; max-width: 100%; text-align: center;">Sgst</th>
+                <th style="min-width: 150px; max-width: 100%; text-align: center;">Cgst</th>
+                <th style="min-width: 150px; max-width: 100%; text-align: center;">Igst</th>
+                <th style="min-width: 150px; max-width: 100%; text-align: center;">Tax</th>
+                <th style="min-width: 150px; max-width: 100%; text-align: center;">Net Amount</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Created By</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Updated By</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Created At</th>
@@ -227,70 +230,70 @@
             </tr>
         </thead>
         <tbody>
-    @foreach($orderList as $index => $order)
+    @foreach($purchaseList as $index => $purchase)
     <!-- Main row -->
     <tr class="clickable-row 
-        @if(empty($order->purchase_amount) || $order->purchase_amount == 0 || empty($order->s_no) || $order->s_no == 0)
+        @if(empty($purchase->purchase_amount) || $purchase->purchase_amount == 0 || empty($purchase->s_no) || $purchase->s_no == 0)
             bg-light 
         @endif"
-        data-id="{{ $order->id }}"
-        data-remark="{{$order->remark}}"
-        data-saleAmount="{{$order->sale_amount}}"
-        data-purchaseAmount="{{$order->purchase_amount}}"
-        data-paidAmount="{{$order->paid_amount}}"
-        data-jobID="{{$order->jobinfo->job_id ?? ''}}"
-        data-client="{{$order->clientInfo->name ?? ''}}"
-        data-mobile="{{$order->clientInfo->mobile_no ?? ''}}"
-        data-product="{{$order->productInfo->name}}"
-        data-dealer="{{$order->dealerInfo->name}}"
-        data-sno="{{$order->s_no}}"
-        data-qty="{{$order->qty}}"
+        data-id="{{ $purchase->id }}"
+        data-remark="{{$purchase->remark}}"
+        data-saleAmount="{{$purchase->sale_amount}}"
+        data-purchaseAmount="{{$purchase->purchase_amount}}"
+        data-paidAmount="{{$purchase->paid_amount}}"
+        data-jobID="{{$purchase->jobinfo->job_id ?? ''}}"
+        data-client="{{$purchase->clientInfo->name ?? ''}}"
+        data-mobile="{{$purchase->clientInfo->mobile_no ?? ''}}"
+        data-product="{{$purchase->productInfo->name}}"
+        data-dealer="{{$purchase->dealerInfo->name}}"
+        data-sno="{{$purchase->s_no}}"
+        data-qty="{{$purchase->qty}}"
     >
         <td>
             <div class="circle-btn">
                 <!-- Icon to view details -->
                 <i class="hover-link mdi mdi-eye view-details " style="cursor:pointer;" title="View"></i>
-                <a href="{{ route('account-settings', ['id' => $order->id]) }}" title="Edit" class="hover-link">
+                <a href="{{ route('account-settings', ['id' => $purchase->id]) }}" title="Edit" class="hover-link">
                     <i class="mdi mdi-pencil" style="cursor:pointer;"></i>
                 </a>
                 <!-- Delete icon -->
-                <i class="hover-link mdi mdi-delete delete-icon" style="cursor:pointer;" title="Delete" data-id="{{ $order->id }}" data-type="job"></i>
+                <i class="hover-link mdi mdi-delete delete-icon" style="cursor:pointer;" title="Delete" data-id="{{ $purchase->id }}" data-type="job"></i>
             </div>
         </td>
         <td style="text-align: center;">
-            {{ ($orderList->currentPage() - 1) * $orderList->perPage() + $index + 1 }} <!-- Pagination S.NO -->
+            {{ ($purchaseList->currentPage() - 1) * $purchaseList->perPage() + $index + 1 }} <!-- Pagination S.NO -->
         </td>
         <td style="min-width: 150px; max-width: 100%;">
               <span 
                   class="badge status-badge" 
-                  style="background-color: {{ $order->statusInfo->color }};" 
-                  ondblclick="openStatusModal('{{ $order->id }}','{{$order->status}}')">
-                  {{ $order->statusInfo->name }}
+                  style="background-color: {{ $purchase->statusInfo->color }};" 
+                  ondblclick="openStatusModal('{{ $purchase->id }}','{{$purchase->status}}')">
+                  {{ $purchase->statusInfo->name }}
               </span>
           </td>
 
 
         <td style="min-width: 150px; max-width: 100%;">
             <a href="#" 
-              onclick="handleClick(event, '{{ route('account-settings', ['id' => $order->id]) }}')" 
+              onclick="handleClick(event, '{{ route('account-settings', ['id' => $purchase->id]) }}')" 
               title="Edit" 
               class="hover-link">
-                {{ $order->productInfo->name }}
+                {{ $purchase->productInfo->name }}
             </a>
         </td>
-        <td style="min-width: 150px; max-width: 100%;">{{ $order->s_no }}</td>
-        <td style="min-width: 150px; max-width: 100%;">{{ $order->dealerInfo->name }}</td>
-        <td style="min-width: 150px; max-width: 100%;">{{ $order->sale_amount }}</td>
-        <td style="min-width: 150px; max-width: 100%;">{{ $order->purchase_amount }}</td>
-        <td style="min-width: 150px; max-width: 100%;">{{ $order->paid_amount }}</td>
-        <td style="min-width: 150px; max-width: 100%;">{{ $order->paid_date }}</td>
-        <td style="min-width: 150px; max-width: 100%;">{{ $order->sold_date }}</td>   
-        <td style="min-width: 150px; max-width: 100%;">{{ $order->jobInfo->job_id ?? ''}}</td>             
-        <td style="min-width: 150px; max-width: 100%;">{{ $order->remarks }}</td>
-        <td style="min-width: 150px; max-width: 100%;">{{ $order->createdByInfo->name }}</td>
-        <td style="min-width: 150px; max-width: 100%;">{{ $order->updatedByInfo->name ?? '' }}</td>
-        <td style="min-width: 150px; max-width: 100%;">{{ $order->created_at }}</td>
-        <td style="min-width: 150px; max-width: 100%;">{{ $order->updated_at }}</td>
+        <td style="min-width: 150px; max-width: 100%;">{{ $purchase->s_no }}</td>
+        <td style="min-width: 150px; max-width: 100%;">{{ $purchase->dealerInfo->name }}</td>
+        <td style="min-width: 150px; max-width: 100%;">{{ $purchase->sale_amount }}</td>
+        <td style="min-width: 150px; max-width: 100%;">{{ $purchase->purchase_amount }}</td>
+        <td style="min-width: 150px; max-width: 100%;">{{ $purchase->paid_amount }}</td>
+        <td style="min-width: 150px; max-width: 100%;">{{ $purchase->paid_date }}</td>
+        <td style="min-width: 150px; max-width: 100%;">{{ $purchase->sold_date }}</td>   
+        <td style="min-width: 150px; max-width: 100%;">{{ $purchase->jobInfo->job_id ?? ''}}</td>             
+        <td style="min-width: 150px; max-width: 100%;">{{ $purchase->remarks }}</td>
+        <td style="min-width: 150px; max-width: 100%;">{{ $purchase->createdByInfo->name }}</td>
+        <td style="min-width: 150px; max-width: 100%;">{{ $purchase->updatedByInfo->name ?? '' }}</td>
+        <td style="min-width: 150px; max-width: 100%;">{{ $purchase->created_at }}</td>
+        <td style="min-width: 150px; max-width: 100%;">{{ $purchase->updated_at }}</td>
     </tr>
     @endforeach
 </tbody>
@@ -309,10 +312,10 @@
       <div class="modal-body">
         <form id="status-form">
           @csrf
-          <input type="hidden" class="form-label" name="order_id" id="order-id" value="0"> 
+          <input type="hidden" class="form-label" name="purchase_id" id="purchase-id" value="0"> 
           <div class="mb-4">
               <label for="role" class="form-label">Status</label>
-              <select id="order-status" name="status" class="form-select text-capitalize w-100">
+              <select id="purchase-status" name="status" class="form-select text-capitalize w-100">
                 <option value="" disabled selected>Select Status</option>
                 @foreach($statusList as $status)
                   <option value="{{ $status->id }}">{{ $status->name }}</option>
@@ -332,27 +335,27 @@
 <!-- Pagination -->
 <div class="card-footer d-flex justify-content-between align-items-center p-3 bg-light border-top">
     <div>
-        Showing <strong>{{ $orderList->firstItem() }}</strong> to <strong>{{ $orderList->lastItem() }}</strong> of <strong>{{ $orderList->total() }}</strong> entries
+        Showing <strong>{{ $purchaseList->firstItem() }}</strong> to <strong>{{ $purchaseList->lastItem() }}</strong> of <strong>{{ $purchaseList->total() }}</strong> entries
     </div>
     <nav aria-label="Page navigation">
         <ul class="pagination mb-0">
             <!-- Previous Page Link -->
-            <li class="page-item {{ $orderList->onFirstPage() ? 'disabled' : '' }}">
-                <a class="page-link" href="{{ $orderList->previousPageUrl() }}" aria-label="Previous">
+            <li class="page-item {{ $purchaseList->onFirstPage() ? 'disabled' : '' }}">
+                <a class="page-link" href="{{ $purchaseList->previousPageUrl() }}" aria-label="Previous">
                     <span aria-hidden="true">&laquo;</span>
                 </a>
             </li>
 
             <!-- Pagination Links -->
-            @foreach ($orderList->getUrlRange(1, $orderList->lastPage()) as $page => $url)
-                <li class="page-item {{ $page == $orderList->currentPage() ? 'active' : '' }}">
+            @foreach ($purchaseList->getUrlRange(1, $purchaseList->lastPage()) as $page => $url)
+                <li class="page-item {{ $page == $purchaseList->currentPage() ? 'active' : '' }}">
                     <a class="page-link" href="{{ $url }}">{{ $page }}</a>
                 </li>
             @endforeach
 
             <!-- Next Page Link -->
-            <li class="page-item {{ $orderList->hasMorePages() ? '' : 'disabled' }}">
-                <a class="page-link" href="{{ $orderList->nextPageUrl() }}" aria-label="Next">
+            <li class="page-item {{ $purchaseList->hasMorePages() ? '' : 'disabled' }}">
+                <a class="page-link" href="{{ $purchaseList->nextPageUrl() }}" aria-label="Next">
                     <span aria-hidden="true">&raquo;</span>
                 </a>
             </li>

@@ -944,7 +944,7 @@ public function jobUpdation(Request $request){
         }
 
     
-        $orderList = $query->paginate(10)->appends($request->query());
+        $purchaseList = $query->paginate(10)->appends($request->query());
 
         $statusList = Status::all();
 
@@ -956,7 +956,7 @@ public function jobUpdation(Request $request){
 
         $productList = OrderSr::with('productInfo:id,name')->where('dealer',$dealer)->get();
 
-        return view('content.srinfo.order', compact('orderList','dealers','statusList','products','clientList'));
+        return view('content.srinfo.order', compact('purchaseList','dealers','statusList','products','clientList'));
 
     }
 }
