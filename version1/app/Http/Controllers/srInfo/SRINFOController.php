@@ -759,7 +759,17 @@ public function jobUpdation(Request $request){
                 $order->remark = $request->order_remark;
                 $order->updated_by = $user->id;
                 $order->save();
+
+                $purchaseItem = PurchaseItemSr::where('order_id',$id)->first();
+
+                if($purchaseItem){
+                    $purchaseItem->serial_no = $request->sno;
+                    $purchaseItem->updated_by = $user->id;
+                    $purchaseItem->save();
+                }
             }    
+
+
                 
         DB::commit();
         
