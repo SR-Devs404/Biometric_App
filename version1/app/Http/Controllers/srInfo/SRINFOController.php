@@ -716,6 +716,7 @@ public function jobUpdation(Request $request){
                                     'order_id' => $order->id,
                                     'created_by' => $user->id,
                                     'pdt_description' => $product['product_name'],
+                                    'status' => 15,
                                 ]);
                             }
                         }
