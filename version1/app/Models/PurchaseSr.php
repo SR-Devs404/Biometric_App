@@ -13,6 +13,7 @@ class PurchaseSr extends Model
     protected $fillable = [
         'purchase_no',
         'supplier_id',
+        'client_id',
         'invoice_no',
         'invoice_date',
         'mft',
@@ -28,4 +29,17 @@ class PurchaseSr extends Model
         'status',
         'note'
     ];
+
+    public function statusInfo(){
+        return $this->belongsTo(Status::class, 'status', 'id');
+    }
+
+    public function updatedByInfo(){
+        return $this->belongsTo(User::class, 'updated_by', 'id');
+    }
+
+    public function createdByInfo(){
+            return $this->belongsTo(User::class, 'created_by', 'id');
+    }
+
 }
