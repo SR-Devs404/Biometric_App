@@ -997,7 +997,7 @@ public function jobUpdation(Request $request){
             $advanceAmount = $request->advance_amount ?? 0;
             $balanceAmount = $advanceAmount - $orderAmount;
             $totalAmount = $orderAmount;
-            $purchaseAmount = $request->total_amount_purchase ?? 0;
+            $totalPurchaseAmount = $request->total_amount_purchase ?? 0;
             
             $jobId = 0;
             if($clientId != 1){
@@ -1011,7 +1011,7 @@ public function jobUpdation(Request $request){
                     'advance_amount' => $request->advance_amount ?? 0,
                     'balance_amount' => $balanceAmount,
                     'total_amount' => $totalAmount,
-                    'purchase_amount' => $purchaseAmount,
+                    'purchase_amount' => $totalPurchaseAmount,
                 ]);
                 $jobId = $job->id;
             }
@@ -1060,16 +1060,17 @@ public function jobUpdation(Request $request){
                 // Create purchase entries and update OrderSr
                 foreach ($dealerProducts as $dealerID => $products) {
                     $totalAmt = 0; // Initialize total purchase amount
-            
+                    $totalSaleAmt = 0;
                     foreach ($products as $product) {
                         $qty = $product['qty'];
                         $purchaseAmount = $product['purchase_amount'];
-            
+                        $saleAmount = $product['sale_amount'];
                         // Calculate per-unit purchase amount
                         $unitPurchaseAmount = ($purchaseAmount && $qty > 0) ? $purchaseAmount / $qty : $purchaseAmount;
-            
                         // Add total purchase amount for this product to the dealer's total
                         $totalAmt += $purchaseAmount;
+
+                        $totalSaleAmt += $saleAmount;
                     }
             
                     // Create purchase entry with the total purchase amount
@@ -1078,10 +1079,12 @@ public function jobUpdation(Request $request){
                     $purchaseID = $settings->purchase_prefix . "-" . ($purchaseCount + 1);
                     $purchase = PurchaseSr::create([
                         'purchase_no' => $purchaseID,
+                        'client_id' => $clientId,
                         'supplier_id' => $dealerID,
                         'created_by' => $user->id,
                         'total_amt' => $totalAmt, // Total purchase amount for all products of the dealer
                         'status' => 15,
+                        'sale_amount' => $totalSaleAmt,
                     ]);
             
                     // Create OrderSr entries
@@ -1136,5 +1139,5 @@ public function jobUpdation(Request $request){
             }
             return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 400);
         }
-    }
+    }    
 }
