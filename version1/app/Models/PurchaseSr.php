@@ -53,4 +53,9 @@ class PurchaseSr extends Model
 
     }
 
+    public function orderInfo()
+{
+        return $this->hasMany(OrderSr::class, 'purchase_id', 'id');
+}
+
 }

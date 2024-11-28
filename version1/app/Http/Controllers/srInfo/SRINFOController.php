@@ -888,8 +888,11 @@ public function jobUpdation(Request $request){
         $purchaseAmountQuery = OrderSr::query();
         $saleAmountQuery = OrderSr::query();
 
-        $query = PurchaseSr::with(['statusInfo', 'dealerInfo:id,name','updatedByInfo:id,name','createdByInfo:id,name','clientInfo:id,name,mobile_no'])->orderBy('id', 'desc');
-
+        $query = PurchaseSr::with(['statusInfo', 'dealerInfo:id,name','updatedByInfo:id,name','createdByInfo:id,name','clientInfo:id,name,mobile_no','orderInfo' => function($query) {
+            $query->with(['productInfo:id,name', 'dealerInfo:id,name']);
+            }
+            ])->orderBy('id', 'desc');
+            
         if ($dealer != 0) {
             $query->where('dealer', $dealer); 
         }
@@ -1131,7 +1134,7 @@ public function jobUpdation(Request $request){
             
             
             DB::commit();
-            return response()->json(['success' => true, 'message' => 'Job created successfully!'], 200);
+            return response()->json(['success' => true, 'message' => 'Purchase created successfully!'], 200);
     
         } catch (\Exception $e) {
             if (DB::transactionLevel() > 0) {
