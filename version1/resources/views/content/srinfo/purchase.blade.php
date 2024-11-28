@@ -196,7 +196,7 @@
             </div>
 
             <button type="button" class="btn btn-primary ms-2" data-bs-toggle="modal" data-bs-target="#tenantRegistrationModal">
-             New Order
+             New Purchase
            </button>
         </div>
     </div>
@@ -215,8 +215,8 @@
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Client ID</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Invoice No</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Invoice Date</th>
-                <th style="min-width: 150px; max-width: 100%; text-align: center;">Mode of Transport</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Total Amount</th>
+                <th style="min-width: 150px; max-width: 100%; text-align: center;">Mode of Transport</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Discount</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Sgst</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Cgst</th>
@@ -284,8 +284,8 @@
         <td style="min-width: 150px; max-width: 100%;">{{ $purchase->clientInfo->name ?? '' }}</td>
         <td style="min-width: 150px; max-width: 100%;">{{ $purchase->invoice_no }}</td>
         <td style="min-width: 150px; max-width: 100%;">{{ $purchase->invoice_date }}</td>
-        <td style="min-width: 150px; max-width: 100%;">{{ $purchase->mft }}</td>
         <td style="min-width: 150px; max-width: 100%;">{{ $purchase->total_amt }}</td>   
+        <td style="min-width: 150px; max-width: 100%;">{{ $purchase->mft }}</td>
         <td style="min-width: 150px; max-width: 100%;">{{ $purchase->discount}}</td>             
         <td style="min-width: 150px; max-width: 100%;">{{ $purchase->sgst_amt }}</td>
         <td style="min-width: 150px; max-width: 100%;">{{ $purchase->cgst_amt }}</td>
