@@ -658,16 +658,17 @@ public function jobUpdation(Request $request){
                 // Create purchase entries and update OrderSr
                 foreach ($dealerProducts as $dealerID => $products) {
                     $totalAmt = 0; // Initialize total purchase amount
-            
+                    $totalSaleAmt = 0;
                     foreach ($products as $product) {
                         $qty = $product['qty'];
                         $purchaseAmount = $product['purchase_amount'];
-            
+                        $saleAmount = $product['sale_amount'];
                         // Calculate per-unit purchase amount
                         $unitPurchaseAmount = ($purchaseAmount && $qty > 0) ? $purchaseAmount / $qty : $purchaseAmount;
-            
                         // Add total purchase amount for this product to the dealer's total
                         $totalAmt += $purchaseAmount;
+
+                        $totalSaleAmt += $saleAmount;
                     }
             
                     // Create purchase entry with the total purchase amount
@@ -679,9 +680,9 @@ public function jobUpdation(Request $request){
                         'client_id' => $clientId,
                         'supplier_id' => $dealerID,
                         'created_by' => $user->id,
-                        'total_amt' => $totalPurchaseAmount, // Total purchase amount for all products of the dealer
+                        'total_amt' => $totalAmt, // Total purchase amount for all products of the dealer
                         'status' => 15,
-                        'sale_amount' => $totalAmount,
+                        'sale_amount' => $totalSaleAmt,
                     ]);
             
                     // Create OrderSr entries
