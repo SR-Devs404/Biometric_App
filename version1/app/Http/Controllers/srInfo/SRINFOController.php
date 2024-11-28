@@ -930,10 +930,7 @@ public function jobUpdation(Request $request){
 
         if (!empty($search)) {
             $query->where(function ($query) use ($search) {
-                $query->where('s_no', 'LIKE', "%{$search}%")
-                ->orWhereHas('productInfo', function ($q) use ($search) {
-                          $q->where('name', 'LIKE', "%{$search}%");  
-                      })
+                $query->where('purchase_no', 'LIKE', "%{$search}%")
                       ->orWhereHas('clientInfo', function ($q) use ($search) {
                         $q->where('mobile_no', 'LIKE', "%{$search}%");  
                       })
@@ -943,9 +940,7 @@ public function jobUpdation(Request $request){
                       ->orWhereHas('dealerInfo', function ($q) use ($search) {
                         $q->where('name', 'LIKE', "%{$search}%");  
                       })
-                      ->orWhereHas('jobInfo', function ($q) use ($search) {
-                        $q->where('job_id', 'LIKE', "%{$search}%");  
-                      })
+                      
                       ->orWhereHas('statusInfo', function ($q) use ($search) {
                         $q->where('name', 'LIKE', "%{$search}%");  
                     });
