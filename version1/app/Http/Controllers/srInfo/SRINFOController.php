@@ -595,7 +595,7 @@ public function jobUpdation(Request $request){
             $advanceAmount = $request->advance_amount ?? 0;
             $balanceAmount = $advanceAmount - $orderAmount;
             $totalAmount = $orderAmount;
-            $purchaseAmount = $request->total_amount_purchase ?? 0;
+            $totalPurchaseAmount = $request->total_amount_purchase ?? 0;
             
             $jobId = 0;
             if($clientId != 1){
@@ -609,7 +609,7 @@ public function jobUpdation(Request $request){
                     'advance_amount' => $request->advance_amount ?? 0,
                     'balance_amount' => $balanceAmount,
                     'total_amount' => $totalAmount,
-                    'purchase_amount' => $purchaseAmount,
+                    'purchase_amount' => $totalPurchaseAmount,
                 ]);
                 $jobId = $job->id;
             }
@@ -676,10 +676,12 @@ public function jobUpdation(Request $request){
                     $purchaseID = $settings->purchase_prefix . "-" . ($purchaseCount + 1);
                     $purchase = PurchaseSr::create([
                         'purchase_no' => $purchaseID,
+                        'client_id' => $clientId,
                         'supplier_id' => $dealerID,
                         'created_by' => $user->id,
-                        'total_amt' => $totalAmt, // Total purchase amount for all products of the dealer
+                        'total_amt' => $totalPurchaseAmount, // Total purchase amount for all products of the dealer
                         'status' => 15,
+                        'sale_amount' => $totalAmount,
                     ]);
             
                     // Create OrderSr entries
