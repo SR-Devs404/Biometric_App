@@ -820,7 +820,7 @@ $(document).ready(function () {
                 const formData = $(this).serialize();
 
                 $.ajax({
-                    url: "{{ route('order-create-sr') }}",
+                    url: "{{ route('purchase-create-sr') }}",
                     type: 'POST',
                     data: formData,
                     success: function (response) {
@@ -896,7 +896,7 @@ $(document).ready(function () {
                 const formData = $(this).serialize();
 
                 $.ajax({
-                    url: "{{ route('order-update-sr') }}",
+                    url: "{{ route('purchase-update-sr') }}",
                     type: 'POST',
                     data: formData,
                     success: function (response) {
