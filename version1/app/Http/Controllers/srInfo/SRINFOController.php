@@ -931,6 +931,7 @@ public function jobUpdation(Request $request){
         if (!empty($search)) {
             $query->where(function ($query) use ($search) {
                 $query->where('purchase_no', 'LIKE', "%{$search}%")
+                      ->orWhereHas('invoice_no', 'LIKE', "%{$search}%")
                       ->orWhereHas('clientInfo', function ($q) use ($search) {
                         $q->where('mobile_no', 'LIKE', "%{$search}%");  
                       })
