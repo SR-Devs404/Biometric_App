@@ -223,6 +223,7 @@
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Igst</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Tax</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Net Amount</th>
+                <th style="min-width: 150px; max-width: 100%; text-align: center;">Note</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Created By</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Updated By</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Created At</th>
@@ -279,7 +280,6 @@
                 {{ $purchase->purchase_no }}
             </a>
         </td>
-        <td style="min-width: 150px; max-width: 100%;">{{ $purchase->s_no }}</td>
         <td style="min-width: 150px; max-width: 100%;">{{ $purchase->dealerInfo->name ?? ''}}</td>
         <td style="min-width: 150px; max-width: 100%;">{{ $purchase->clientInfo->name ?? '' }}</td>
         <td style="min-width: 150px; max-width: 100%;">{{ $purchase->invoice_no }}</td>
