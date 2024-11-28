@@ -958,6 +958,180 @@ public function jobUpdation(Request $request){
     }
 
     public function purchaseCreation(Request $request){
+        $request->validate([
+            'client' => 'required|string|max:255',
+            'client_id' => 'required|integer', 
+            'product_id' => 'nullable|array', 
+            'dealer_id' => 'nullable|array',
+            'product' => 'required|array',
+            'dealer' => 'required|array',
+            'sale_amount' => 'required|array',
+            'total_amount_sale' => 'required|numeric|min:0',
+            'total_amount_purchase' => 'nullable|numeric',
+            'advance_amount' => 'nullable|numeric',
+        ]);
+        
+        try {
+            DB::beginTransaction();
+            $user = Auth::user();
+            $settings = $this->settings;
+            $clientId = $request->client_id;
+    
+            // Handle client creation
+            if ($clientId == 0) {
+                $client = User::create([
+                    'name' => $request->client,
+                    'mobile_no' => $request->mobile,
+                    'created_by' => $user->id,
+                    'password' => Hash::make($request->mobile),
+                ]);
+                $clientId = $client->id;
+            }
+            $jobCount = JobListSr::withTrashed()->count();
+            $jobID = $settings->job_prefix ."-". ($jobCount + 1);
+    
+            $orderAmount = $request->total_amount_sale ?? 0;
+            $advanceAmount = $request->advance_amount ?? 0;
+            $balanceAmount = $advanceAmount - $orderAmount;
+            $totalAmount = $orderAmount;
+            $purchaseAmount = $request->total_amount_purchase ?? 0;
+            
+            $jobId = 0;
+            if($clientId != 1){
+                $job = JobListSr::create([
+                    'job_id' => $jobID,
+                    'user_id' => $clientId,
+                    'status' => 5,
+                    'complaints' => "Order",
+                    'created_by' => $user->id,
+                    'order_amount' => $request->total_amount ?? 0,
+                    'advance_amount' => $request->advance_amount ?? 0,
+                    'balance_amount' => $balanceAmount,
+                    'total_amount' => $totalAmount,
+                    'purchase_amount' => $purchaseAmount,
+                ]);
+                $jobId = $job->id;
+            }
+            
+            
+            
+            // Create orders if products are provided
+            if ($request->has('product') && is_array($request->product)) {
+                $dealerProducts = []; // Group products by dealer
+            
+                foreach ($request->product as $index => $productName) {
+                    if (!empty($productName)) {
+                        // Handle product creation if product_id is 0 or missing
+                        $productID = $request->product_id[$index] ?? 0;
+                        if ($productID == 0) {
+                            $product = Productmaster::create([
+                                'name' => $productName,
+                                'created_by' => $user->id,
+                            ]);
+                            $productID = $product->id;
+                        }
+            
+                        // Handle dealer creation if dealer_id is 0 or missing
+                        $dealerID = $request->dealer_id[$index] ?? 0;
+                        if ($dealerID == 0 && !empty($request->dealer[$index])) {
+                            $dealer = User::create([
+                                'name' => $request->dealer[$index],
+                                'password' => Hash::make("Welcome@123"),
+                                'created_by' => $user->id,
+                            ]);
+                            $dealerID = $dealer->id;
+                        }
+            
+                        // Group products by dealer
+                        $dealerProducts[$dealerID][] = [
+                            'product_id' => $productID,
+                            'qty' => $request->qty[$index] ?? 0,
+                            'sale_amount' => $request->sale_amount[$index] ?? 0,
+                            'purchase_amount' => $request->purchase_amount[$index] ?? 0,
+                            'product_name' => $request->product[$index] ?? '',
+                            
+                        ];
+                    }
+                }
+            
+                // Create purchase entries and update OrderSr
+                foreach ($dealerProducts as $dealerID => $products) {
+                    $totalAmt = 0; // Initialize total purchase amount
+            
+                    foreach ($products as $product) {
+                        $qty = $product['qty'];
+                        $purchaseAmount = $product['purchase_amount'];
+            
+                        // Calculate per-unit purchase amount
+                        $unitPurchaseAmount = ($purchaseAmount && $qty > 0) ? $purchaseAmount / $qty : $purchaseAmount;
+            
+                        // Add total purchase amount for this product to the dealer's total
+                        $totalAmt += $purchaseAmount;
+                    }
+            
+                    // Create purchase entry with the total purchase amount
 
+                    $purchaseCount = PurchaseSr::withTrashed()->count();
+                    $purchaseID = $settings->purchase_prefix . "-" . ($purchaseCount + 1);
+                    $purchase = PurchaseSr::create([
+                        'purchase_no' => $purchaseID,
+                        'supplier_id' => $dealerID,
+                        'created_by' => $user->id,
+                        'total_amt' => $totalAmt, // Total purchase amount for all products of the dealer
+                        'status' => 15,
+                    ]);
+            
+                    // Create OrderSr entries
+                    foreach ($products as $product) {
+                        $qty = $product['qty'];
+                        $saleAmount = $product['sale_amount'];
+                        $purchaseAmount = $product['purchase_amount'];
+            
+                        // Calculate per-unit sale and purchase amounts
+                        $unitSaleAmount = $qty > 0 ? $saleAmount / $qty : $saleAmount;
+                        $unitPurchaseAmount = ($purchaseAmount && $qty > 0) ? $purchaseAmount / $qty : $purchaseAmount;
+            
+                        for ($i = 0; $i < $qty; $i++) { // Loop based on quantity
+                            $orderCount = OrderSr::withTrashed()->count();
+                            $orderID = $settings->order_prefix . "-" . ($orderCount + 1);
+            
+                           $order = OrderSr::create([
+                                'job_id' => $jobId,
+                                'order_id' => $orderID,
+                                'client_id' => $clientId,
+                                'product' => $product['product_id'],
+                                'dealer' => $dealerID,
+                                'qty' => 1, // Each entry represents a single unit
+                                'sale_amount' => $unitSaleAmount, // Use per-unit sale amount
+                                'purchase_amount' => $unitPurchaseAmount ?? 0, // Use per-unit purchase amount if not null
+                                'created_by' => $user->id,
+                                'status' => 15,
+                                'purchase_id' => $purchase->id, // Link the purchase ID
+                            ]);
+
+                            if($clientId == 1){
+                                $purchaseItem = PurchaseItemSr::create([
+                                    'purchase_id' => $purchase->id,
+                                    'order_id' => $order->id,
+                                    'created_by' => $user->id,
+                                    'pdt_description' => $product['product_name'],
+                                    'status' => 15,
+                                ]);
+                            }
+                        }
+                    }
+                }
+            }
+            
+            
+            DB::commit();
+            return response()->json(['success' => true, 'message' => 'Job created successfully!'], 200);
+    
+        } catch (\Exception $e) {
+            if (DB::transactionLevel() > 0) {
+                DB::rollBack();
+            }
+            return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 400);
+        }
     }
 }
