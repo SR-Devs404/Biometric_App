@@ -894,21 +894,17 @@ public function jobUpdation(Request $request){
             ])->orderBy('id', 'desc');
 
         if ($dealer != 0) {
-            $query->where('dealer', $dealer); 
+            $query->where('supplier_id', $dealer); 
 
-            $paidAmountQuery->where('dealer', $dealer);
-            $purchaseAmountQuery->where('dealer', $dealer);
-            $saleAmountQuery->where('dealer', $dealer);
+            $paidAmountQuery->where('supplier_id', $dealer);
+            $purchaseAmountQuery->where('supplier_id', $dealer);
+            $saleAmountQuery->where('supplier_id', $dealer);
             
         }
      
-        if ($product != 0) {
-            $query->where('product', $product);
-
-            $paidAmountQuery->where('product', $product);
-            $purchaseAmountQuery->where('product', $product);
-            $saleAmountQuery->where('product', $product);
-        }
+        // if ($product != 0) {
+        //     $query->where('product', $product);
+        // }
     
         if ($statusId != 0) {
             $query->where('status', $statusId);
