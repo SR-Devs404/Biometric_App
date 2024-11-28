@@ -972,8 +972,8 @@ $(document).ready(function () {
 </script>
 <script>
   function openStatusModal(orderId,status) {
-    document.getElementById('order-id').value = orderId;
-    $('#order-status').val(status);
+    document.getElementById('purchase-id').value = orderId;
+    $('#prchase-status').val(status);
     var modal = new bootstrap.Modal(document.getElementById('statusModal'), {});
     modal.show();
 }

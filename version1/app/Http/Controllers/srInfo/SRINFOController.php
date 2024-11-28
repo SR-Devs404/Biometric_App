@@ -956,4 +956,8 @@ public function jobUpdation(Request $request){
         return view('content.srinfo.purchase', compact('purchaseList','dealers','statusList','productList','products','clientList','saleAmount','purchaseAmount','paidAmount','dueAmount'));
 
     }
+
+    public function purchaseCreation(Request $request){
+
+    }
 }
