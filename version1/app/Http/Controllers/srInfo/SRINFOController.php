@@ -885,17 +885,14 @@ public function jobUpdation(Request $request){
         $purchaseAmountQuery = OrderSr::query();
         $saleAmountQuery = OrderSr::query();
 
-        $query = PurchaseSr::with(['statusInfo','productInfo:id,name', 'dealerInfo:id,name','jobInfo:id,job_id','updatedByInfo:id,name','createdByInfo:id,name','clientInfo:id,name,mobile_no'])->orderBy('id', 'desc');
+        $query = PurchaseSr::with(['statusInfo', 'dealerInfo:id,name','updatedByInfo:id,name','createdByInfo:id,name','clientInfo:id,name,mobile_no'])->orderBy('id', 'desc');
 
         if ($dealer != 0) {
-            $query->where('dealer', $dealer);
-
-            
+            $query->where('dealer', $dealer); 
         }
      
         if ($product != 0) {
             $query->where('product', $product);
-
         }
     
         if ($statusId != 0) {
@@ -914,10 +911,7 @@ public function jobUpdation(Request $request){
 
             }
         }
-        else{
-            $today = Carbon::today()->toDateString(); // Get today's date in 'YYYY-MM-DD' format
-
-        }
+       
 
         if (!empty($search)) {
             $query->where(function ($query) use ($search) {
@@ -943,7 +937,10 @@ public function jobUpdation(Request $request){
             });
         }
 
-    
+    $saleAmount = 0;
+    $purchaseAmount = 0;
+    $paidAmount = 0;
+    $dueAmount = 0;
         $purchaseList = $query->paginate(10)->appends($request->query());
 
         $statusList = Status::all();
@@ -956,7 +953,7 @@ public function jobUpdation(Request $request){
 
         $productList = OrderSr::with('productInfo:id,name')->where('dealer',$dealer)->get();
 
-        return view('content.srinfo.order', compact('purchaseList','dealers','statusList','products','clientList'));
+        return view('content.srinfo.purchase', compact('purchaseList','dealers','statusList','productList','products','clientList','saleAmount','purchaseAmount','paidAmount','dueAmount'));
 
     }
 }
