@@ -956,10 +956,11 @@ public function jobUpdation(Request $request){
             });
         }
 
-    $saleAmount = 0;
-    $purchaseAmount = 0;
-    $paidAmount = 0;
-    $dueAmount = 0;
+        $paidAmount = $paidAmountQuery->sum('paid_amount');
+        $purchaseAmount = $purchaseAmountQuery->sum('total_amt');
+        $saleAmount = $saleAmountQuery->sum('sale_amount');
+        $dueAmount = $purchaseAmount - $paidAmount;
+
         $purchaseList = $query->paginate(10)->appends($request->query());
 
         $statusList = Status::all();
