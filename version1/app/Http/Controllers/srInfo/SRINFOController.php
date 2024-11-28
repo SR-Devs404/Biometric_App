@@ -884,21 +884,30 @@ public function jobUpdation(Request $request){
         $filterDateRange = $request->input('filter_date_range'); 
         $search = $request->input('search');    
 
-        $paidAmountQuery = OrderSr::query();
-        $purchaseAmountQuery = OrderSr::query();
-        $saleAmountQuery = OrderSr::query();
+        $paidAmountQuery = PurchaseSr::query();
+        $purchaseAmountQuery = PurchaseSr::query();
+        $saleAmountQuery = PurchaseSr::query();
 
         $query = PurchaseSr::with(['statusInfo', 'dealerInfo:id,name','updatedByInfo:id,name','createdByInfo:id,name','clientInfo:id,name,mobile_no','orderInfo' => function($query) {
             $query->with(['productInfo:id,name', 'dealerInfo:id,name']);
             }
             ])->orderBy('id', 'desc');
-            
+
         if ($dealer != 0) {
             $query->where('dealer', $dealer); 
+
+            $paidAmountQuery->where('dealer', $dealer);
+            $purchaseAmountQuery->where('dealer', $dealer);
+            $saleAmountQuery->where('dealer', $dealer);
+            
         }
      
         if ($product != 0) {
             $query->where('product', $product);
+
+            $paidAmountQuery->where('product', $product);
+            $purchaseAmountQuery->where('product', $product);
+            $saleAmountQuery->where('product', $product);
         }
     
         if ($statusId != 0) {
@@ -914,6 +923,10 @@ public function jobUpdation(Request $request){
     
                 // Filter the query based on the date range
                 $query->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
+
+                $paidAmountQuery->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
+                $purchaseAmountQuery->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
+                $saleAmountQuery->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
 
             }
         }

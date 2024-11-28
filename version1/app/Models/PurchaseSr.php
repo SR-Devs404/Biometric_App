@@ -28,7 +28,9 @@ class PurchaseSr extends Model
         'update_by',
         'status',
         'note',
-        'sale_amount'
+        'sale_amount',
+        'paid_amount',
+        'paid_date',
     ];
 
     public function statusInfo(){
