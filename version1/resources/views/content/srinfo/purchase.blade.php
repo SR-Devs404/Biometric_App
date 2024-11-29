@@ -5,7 +5,7 @@
 
 <style>/* Custom width for modal */
 .modal-lg-custom {
-  max-width: 1250px; /* Adjust this value as needed */
+  max-width: 1100px; /* Adjust this value as needed */
 }
 .status-badge {
     cursor: pointer;
@@ -380,107 +380,117 @@
       <div class="modal-body">
         <form id="tenant-form">
           @csrf
-          
+
           <div id="order-details-section">
-          <h6>Order Details</h6>
-          <input type="hidden" class="form-control" id="client_id" name="client_id" value="0" />
+            <h6>Order Details</h6>
+            <input type="hidden" class="form-control" id="client_id" name="client_id" value="0" />
+            
+            <!-- First Row -->
             <div class="row mb-4">
-              <div class="col-md-6">
-              <datalist id="mobileSuggestions">
-                    @foreach($clientList as $client)
-                        <option value="{{ $client->mobile_no }}">{{ $client->name }}</option>
-                    @endforeach
-                </datalist>
-                <div class="input-group input-group-merge">
-                  <span class="input-group-text"><i class="mdi mdi-phone"></i></span>
-                  <input type="text" list="mobileSuggestions" class="form-control" id="mobile" name="mobile" placeholder="Mobile No" aria-label="Mobile No" required />
-                  
-                </div>
+              <div class="col-md-4">
+                <label for="invoice_no" class="form-label">Invoice No</label>
+                <input type="text" class="form-control" id="invoice_no" name="invoice_no" placeholder="Invoice No" />
               </div>
-              <div class="col-md-6">
-                <div class="input-group input-group-merge">
-                  <span class="input-group-text"><i class="mdi mdi-account"></i></span>
-                  <input type="text" class="form-control" id="client" name="client" placeholder="Client Name" aria-label="Client Name" required />
-                </div>
+              <div class="col-md-4">
+                <label for="invoice_date" class="form-label">Invoice Date</label>
+                <input type="date" class="form-control" id="invoice_date" name="invoice_date" 
+                  max="{{ \Carbon\Carbon::now()->subMonth()->endOfMonth()->format('Y-m-d') }}" 
+                  placeholder="Invoice Date" />
+              </div>
+              <div class="col-md-4">
+                <label for="payment_type" class="form-label">Payment Type</label>
+                <select id="payment_type" name="payment_type" class="form-select">
+                  <option value="cash">Cash</option>
+                  <option value="credit">Credit</option>
+                </select>
               </div>
             </div>
-          <div class="row mb-2 align-items-end">
-            <div class="col-md-3">
-                <label for="product" class="form-label">Select Product</label>
-                <input type="text" list="productSuggestions" name="product[]" class="form-control" placeholder="Select Product" oninput="updateProductId(this)">
-                <datalist id="productSuggestions">
-                    @foreach ($products as $product)
-                        <option data-id="{{ $product->id }}" value="{{ $product->name }}"></option>
-                    @endforeach
+
+            <!-- Second Row -->
+            <div class="row mb-4">
+              <div class="col-md-4">
+                <datalist id="mobileSuggestions">
+                  @foreach($clientList as $client)
+                    <option value="{{ $client->mobile_no }}">{{ $client->name }}</option>
+                  @endforeach
                 </datalist>
-                <input type="hidden" name="product_id[]" class="product-id">
-            </div>
-            
-            <div class="col-md-2">
+                <label for="mobile" class="form-label">Mobile No</label>
+                <input type="text" list="mobileSuggestions" class="form-control" id="mobile" name="mobile" placeholder="Mobile No" required />
+              </div>
+              <div class="col-md-4">
+                <label for="client" class="form-label">Client Name</label>
+                <input type="text" class="form-control" id="client" name="client" placeholder="Client Name" required />
+              </div>
+              <div class="col-md-4">
                 <label for="dealer" class="form-label">Select Dealer</label>
-                <input type="text" list="dealerSuggestions" name="dealer[]" class="form-control" placeholder="Select Dealer" oninput="updateDealerId(this)">
+                <input type="text" list="dealerSuggestions" name="dealer" class="form-control" placeholder="Select Dealer" required>
                 <datalist id="dealerSuggestions">
-                    @foreach ($dealers as $dealer)
-                        <option data-id="{{ $dealer->id }}" value="{{ $dealer->name }}"></option>
-                    @endforeach
+                  @foreach($dealers as $dealer)
+                    <option value="{{ $dealer->name }}"></option>
+                  @endforeach
                 </datalist>
-                <input type="hidden" name="dealer_id[]" class="dealer-id">
+              </div>
             </div>
-            
-            <div class="col-md-2">
-                <label for="qty" class="form-label">Quantity</label>
-                <div class="input-group">
-                    <span class="input-group-text"><i class="mdi mdi-cube-outline"></i></span> <!-- Replaced icon for Quantity -->
-                    <input type="number" class="form-control order-qty" name="qty[]" placeholder="Qty"/>
-                </div>
-            </div>
-            
-            <div class="col-md-2">
-                <label for="amount" class="form-label">Sale Amount</label>
-                <div class="input-group">
-                    <span class="input-group-text"><i class="mdi mdi-currency-inr"></i></span>
-                    <input type="number" class="form-control order-sale-amount" name="sale_amount[]" placeholder="Sale" oninput="calculateTotalAmount()" />
-                </div>
-            </div>
-            <div class="col-md-2">
-                <label for="amount" class="form-label">Purchase Amount</label>
-                <div class="input-group">
-                    <span class="input-group-text"><i class="mdi mdi-currency-inr"></i></span>
-                    <input type="number" class="form-control order-purchase-amount" name="purchase_amount[]" placeholder="Purchase" oninput="calculateTotalAmountPurchase()" />
-                </div>
-            </div>
-            
-            <div class="col-md-1">
-                <button type="button" class="btn btn-outline-primary" onclick="addProductRow()">+</button>
-            </div>
-          </div>
 
-          <div id="product-rows"></div>
+            <!-- Third Row -->
+            <div class="row mb-4 align-items-end">
+              <div class="col-md-3">
+                <label for="product" class="form-label">Product</label>
+                <input type="text" list="productSuggestions" name="product[]" class="form-control" placeholder="Select Product" required>
+                <datalist id="productSuggestions">
+                  @foreach($products as $product)
+                    <option value="{{ $product->name }}"></option>
+                  @endforeach
+                </datalist>
+              </div>
+              <div class="col-md-2">
+                <label for="hsn_code" class="form-label">HSN Code</label>
+                <input type="text" class="form-control" name="hsn_code[]" placeholder="HSN Code" required />
+              </div>
+              <div class="col-md-2">
+                <label for="quantity" class="form-label">Quantity</label>
+                <input type="number" class="form-control" name="qty[]" placeholder="Quantity" required />
+              </div>
+              <div class="col-md-3">
+                <label for="purchase_amount" class="form-label">Purchase Amount</label>
+                <input type="number" class="form-control" name="purchase_amount[]" placeholder="Purchase Amount" required />
+              </div>
+              <div class="col-md-2 text-end">
+                <button type="button" class="btn btn-outline-primary mt-4" onclick="addProductRow()">+</button>
+              </div>
+            </div>
 
-          <div class="row mb-4">
-            <div class="col-md-4">
-                <label for="total_amount_sale" class="form-label">Total Sale Amount</label>
-                <div class="input-group input-group-merge">
-                    <span class="input-group-text"><i class="mdi mdi-currency-inr"></i></span>
-                    <input type="text" class="form-control" id="total_amount_sale" name="total_amount_sale" placeholder="Total Amount" readonly />
-                </div>
+            <!-- Fourth Row -->
+            <div class="row mb-4">
+              <div class="col-md-2">
+                <label for="rate" class="form-label">Rate</label>
+                <input type="number" class="form-control" name="rate[]" placeholder="Rate" required />
+              </div>
+              <div class="col-md-2">
+                <label for="net_amount" class="form-label">Net Amount</label>
+                <input type="number" class="form-control" name="net_amount[]" placeholder="Net Amount" required />
+              </div>
+              <div class="col-md-1">
+                <label for="cgst" class="form-label">CGST</label>
+                <input type="number" class="form-control" name="cgst[]" placeholder="%" />
+              </div>
+              <div class="col-md-1">
+                <label for="sgst" class="form-label">SGST</label>
+                <input type="number" class="form-control" name="sgst[]" placeholder="%" />
+              </div>
+              <div class="col-md-2">
+                <label for="tax_percentage" class="form-label">Tax Percentage</label>
+                <input type="number" class="form-control" name="tax_percentage[]" placeholder="Tax %" />
+              </div>
+              <div class="col-md-2">
+                <label for="tax_amount" class="form-label">Tax Amount</label>
+                <input type="number" class="form-control" name="tax_amount[]" placeholder="Tax Amount" />
+              </div>
+              <div class="col-md-2">
+                <label for="total_amount" class="form-label">Total Amount</label>
+                <input type="number" class="form-control" name="total_amount[]" placeholder="Total" readonly />
+              </div>
             </div>
-            <div class="col-md-4">
-                <label for="total_amount_purchase" class="form-label">Total Purchase Amount</label>
-                <div class="input-group input-group-merge">
-                    <span class="input-group-text"><i class="mdi mdi-currency-inr"></i></span>
-                    <input type="text" class="form-control" id="total_amount_purchase" name="total_amount_purchase" placeholder="Total Amount" readonly />
-                </div>
-            </div>
-            <div class="col-md-4">
-                <label for="advance_amount" class="form-label">Advance Amount</label>
-                <div class="input-group input-group-merge">
-                    <span class="input-group-text"><i class="mdi mdi-currency-inr"></i></span>
-                    <input type="text" class="form-control" id="advance_amount" name="advance_amount" placeholder="Advance Amount" />
-                </div>
-            </div>
-            
-          </div>
           </div>
         </form>
       </div>
@@ -492,6 +502,7 @@
     </div>
   </div>
 </div>
+
 
 <!-- Order Details -->
 
