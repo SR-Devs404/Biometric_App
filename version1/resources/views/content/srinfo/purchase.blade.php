@@ -5,7 +5,7 @@
 
 <style>/* Custom width for modal */
 .modal-lg-custom {
-  max-width: 1100px; /* Adjust this value as needed */
+  max-width: 1250px; /* Adjust this value as needed */
 }
 .status-badge {
     cursor: pointer;

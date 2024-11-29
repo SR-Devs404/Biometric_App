@@ -506,8 +506,8 @@ public function jobUpdation(Request $request){
             $today = Carbon::today()->toDateString(); // Get today's date in 'YYYY-MM-DD' format
 
             $totalOrderQuery->whereDate('created_at', $today);
-            $recivedQuery->whereDate('created_at', $today);
-            $returnQuery->whereDate('created_at', $today); 
+            $recivedQuery->whereDate('updated_at', $today);
+            $returnQuery->whereDate('updated_at', $today); 
             $notRecivedQuery->whereDate('created_at', '<', $today);       
         }
 
