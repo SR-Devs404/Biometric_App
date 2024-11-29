@@ -125,11 +125,11 @@
                 </div>
                 <!-- Bill Type Filter -->
                 <div class="col-md-4 user_plan">
-                <select id="orderProduct" name="order_product" class="form-select text-capitalize" onchange="this.form.submit()">
-                    <option value="0">Select Product</option>
-                    @foreach($productList as $product)
-                            <option value="{{ $product->id }}" {{ request('order_product') == $product->id ? 'selected' : '' }}>
-                                {{ $product->productInfo->name }}
+                <select id="purchase_invoice" name="purchase_invoice" class="form-select text-capitalize" onchange="this.form.submit()">
+                    <option value="0">Select Invoice</option>
+                    @foreach($invoiceNo as $invoice)
+                            <option value="{{ $invoice->invoice_no }}" {{ request('purchase_invoice') == $invoice->invoice_no ? 'selected' : '' }}>
+                                {{ $invoice->invoice_no }}
                             </option>
                     @endforeach
                 </select>
@@ -605,7 +605,7 @@
     function resetFilters() {
         // Reset select fields
         document.getElementById('orderDealer').value = "0";
-        document.getElementById('orderProduct').value = "0";
+        document.getElementById('purchase_invoice').value = "0";
         document.getElementById('FilterTransaction').value = "0";
 
         // Reset input fields (Date Range and Search)

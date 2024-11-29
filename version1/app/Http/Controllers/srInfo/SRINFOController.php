@@ -879,7 +879,7 @@ public function jobUpdation(Request $request){
     public function purchaseList(Request $request){
 
         $dealer = $request->input('order_dealer', 0);  
-        $product = $request->input('order_product', 0);  
+        $inovice = $request->input('purchase_invoice', 0);  
         $statusId = $request->input('status_id', 0);  
         $filterDateRange = $request->input('filter_date_range'); 
         $search = $request->input('search');    
@@ -902,9 +902,9 @@ public function jobUpdation(Request $request){
             
         }
      
-        // if ($product != 0) {
-        //     $query->where('product', $product);
-        // }
+        if ($inovice != 0) {
+            $query->where('inovice_no', $inovice);
+        }
     
         if ($statusId != 0) {
             $query->where('status', $statusId);
@@ -963,9 +963,11 @@ public function jobUpdation(Request $request){
 
         $products = Productmaster::all();
 
+        $invoiceNo = PurchaseSr::select('invoice_no')->whereNotNull('invoice_no')->get();
+
         $productList = OrderSr::with('productInfo:id,name')->where('dealer',$dealer)->get();
 
-        return view('content.srinfo.purchase', compact('purchaseList','dealers','statusList','productList','products','clientList','saleAmount','purchaseAmount','paidAmount','dueAmount'));
+        return view('content.srinfo.purchase', compact('purchaseList','dealers','statusList','productList','products','invoiceNo','clientList','saleAmount','purchaseAmount','paidAmount','dueAmount'));
 
     }
 
