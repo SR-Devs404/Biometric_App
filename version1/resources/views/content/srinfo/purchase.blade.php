@@ -472,20 +472,23 @@
             @endforeach
           </datalist>
             <!-- Fourth Row -->
-            <div class="row mb-4">
-              <div class="col-md-4">
-                <label for="net_amount" class="form-label">Net Amount</label>
-                <input type="number" class="form-control" name="net_amount[]" placeholder="Net Amount" required />
+            <div id="summary">
+                <div class="row mb-4">
+                  <div class="col-md-4">
+                    <label for="net_amount" class="form-label">Net Amount</label>
+                    <input type="number" class="form-control" name="net_amount[]" placeholder="Net Amount" readonly />
+                  </div>
+                  <div class="col-md-4">
+                    <label for="tax_amount" class="form-label">Tax Amount</label>
+                    <input type="number" class="form-control" name="tax_amount[]" placeholder="Tax Amount" readonly />
+                  </div>
+                  <div class="col-md-4">
+                    <label for="total_amount" class="form-label">Total Amount</label>
+                    <input type="number" class="form-control" name="total_amount[]" placeholder="Total" readonly />
+                  </div>
+                </div>
               </div>
-              <div class="col-md-4">
-                <label for="tax_amount" class="form-label">Tax Amount</label>
-                <input type="number" class="form-control" name="tax_amount[]" placeholder="Tax Amount" />
-              </div>
-              <div class="col-md-4">
-                <label for="total_amount" class="form-label">Total Amount</label>
-                <input type="number" class="form-control" name="total_amount[]" placeholder="Total" readonly />
-              </div>
-            </div>
+
           </div>
         </form>
       </div>
@@ -724,6 +727,48 @@ function calculatePurchaseAmount(input) {
   const purchaseAmount = quantity * (rate + (rate * tax / 100));
   row.querySelector('.purchase-amount').value = purchaseAmount.toFixed(2);
 }
+
+</script>
+<script>
+  function calculateSummary() {
+  let netAmount = 0;
+  let taxAmount = 0;
+  let totalAmount = 0;
+
+  // Loop through each product row to calculate sums
+  document.querySelectorAll('#product-rows .row').forEach(row => {
+    const purchaseAmount = parseFloat(row.querySelector('.purchase-amount')?.value || 0);
+    const tax = parseFloat(row.querySelector('.tax')?.value || 0);
+    const rate = parseFloat(row.querySelector('.rate')?.value || 0);
+    const quantity = parseFloat(row.querySelector('.qty')?.value || 0);
+
+    // Add up rate * quantity for Net Amount
+    netAmount += rate * quantity;
+
+    // Add up tax * quantity for Tax Amount
+    taxAmount += (rate * quantity * tax) / 100;
+
+    // Add up total purchase amounts
+    totalAmount += purchaseAmount;
+  });
+
+  // Update summary fields
+  document.querySelector('input[name="net_amount[]"]').value = netAmount.toFixed(2);
+  document.querySelector('input[name="tax_amount[]"]').value = taxAmount.toFixed(2);
+  document.querySelector('input[name="total_amount[]"]').value = totalAmount.toFixed(2);
+}
+
+// Attach `calculateSummary` to relevant events
+document.addEventListener('input', (event) => {
+  if (
+    event.target.matches('.rate') || 
+    event.target.matches('.qty') || 
+    event.target.matches('.tax') || 
+    event.target.matches('.purchase-amount')
+  ) {
+    calculateSummary();
+  }
+});
 
 </script>
 <script>
