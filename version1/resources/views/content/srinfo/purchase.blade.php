@@ -5,7 +5,7 @@
 
 <style>/* Custom width for modal */
 .modal-lg-custom {
-  max-width: 1100px; /* Adjust this value as needed */
+  max-width: 1150px; /* Adjust this value as needed */
 }
 .status-badge {
     cursor: pointer;
@@ -374,7 +374,7 @@
   <div class="modal-dialog modal-lg-custom">
     <div class="modal-content">
       <div class="modal-header">
-        <h5 class="modal-title" id="tenantRegistrationModalLabel">New Order</h5>
+        <h5 class="modal-title" id="tenantRegistrationModalLabel">New Purchase</h5>
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
       <div class="modal-body">
@@ -447,46 +447,38 @@
                 <label for="hsn_code" class="form-label">HSN Code</label>
                 <input type="text" class="form-control" name="hsn_code[]" placeholder="HSN Code" required />
               </div>
-              <div class="col-md-2">
+              <div class="col-md-1">
                 <label for="quantity" class="form-label">Quantity</label>
-                <input type="number" class="form-control" name="qty[]" placeholder="Quantity" required />
+                <input type="number" class="form-control" name="qty[]" placeholder="Nos" required />
               </div>
-              <div class="col-md-3">
+              <div class="col-md-1">
+                <label for="quantity" class="form-label">Tax %</label>
+                <input type="number" class="form-control" name="tax[]" placeholder="%" required />
+              </div>
+              <div class="col-md-2">
+                <label for="purchase_amount" class="form-label">Rate</label>
+                <input type="number" class="form-control" name="rate[]" placeholder="Rate Amount" required />
+              </div>
+              <div class="col-md-2">
                 <label for="purchase_amount" class="form-label">Purchase Amount</label>
                 <input type="number" class="form-control" name="purchase_amount[]" placeholder="Purchase Amount" required />
               </div>
-              <div class="col-md-2 text-end">
+              <div class="col-md-1 text-end">
                 <button type="button" class="btn btn-outline-primary mt-4" onclick="addProductRow()">+</button>
               </div>
             </div>
 
             <!-- Fourth Row -->
             <div class="row mb-4">
-              <div class="col-md-2">
-                <label for="rate" class="form-label">Rate</label>
-                <input type="number" class="form-control" name="rate[]" placeholder="Rate" required />
-              </div>
-              <div class="col-md-2">
+              <div class="col-md-4">
                 <label for="net_amount" class="form-label">Net Amount</label>
                 <input type="number" class="form-control" name="net_amount[]" placeholder="Net Amount" required />
               </div>
-              <div class="col-md-1">
-                <label for="cgst" class="form-label">CGST</label>
-                <input type="number" class="form-control" name="cgst[]" placeholder="%" />
-              </div>
-              <div class="col-md-1">
-                <label for="sgst" class="form-label">SGST</label>
-                <input type="number" class="form-control" name="sgst[]" placeholder="%" />
-              </div>
-              <div class="col-md-2">
-                <label for="tax_percentage" class="form-label">Tax Percentage</label>
-                <input type="number" class="form-control" name="tax_percentage[]" placeholder="Tax %" />
-              </div>
-              <div class="col-md-2">
+              <div class="col-md-4">
                 <label for="tax_amount" class="form-label">Tax Amount</label>
                 <input type="number" class="form-control" name="tax_amount[]" placeholder="Tax Amount" />
               </div>
-              <div class="col-md-2">
+              <div class="col-md-4">
                 <label for="total_amount" class="form-label">Total Amount</label>
                 <input type="number" class="form-control" name="total_amount[]" placeholder="Total" readonly />
               </div>
