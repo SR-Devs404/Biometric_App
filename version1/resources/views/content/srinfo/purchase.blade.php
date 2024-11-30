@@ -381,8 +381,7 @@
         <form id="tenant-form">
           @csrf
 
-          <div id="order-details-section">
-            <h6>Order Details</h6>
+          <div id="product-details-section">
             <input type="hidden" class="form-control" id="client_id" name="client_id" value="0" />
             
             <!-- First Row -->
@@ -456,12 +455,12 @@
                 <input type="number" class="form-control" name="tax[]" placeholder="%" required />
               </div>
               <div class="col-md-2">
-                <label for="purchase_amount" class="form-label">Rate</label>
-                <input type="number" class="form-control" name="rate[]" placeholder="Rate Amount" required />
+                <label for="rate" class="form-label">Rate</label>
+                <input type="number" class="form-control" name="rate[]" placeholder="Rate Amount" step="0.01" min="0" required/>
               </div>
               <div class="col-md-2">
                 <label for="purchase_amount" class="form-label">Purchase Amount</label>
-                <input type="number" class="form-control" name="purchase_amount[]" placeholder="Purchase Amount" required />
+                <input type="number" class="form-control" name="purchase_amount[]" placeholder="Purchase Amount" step="0.01" min="0" required/>
               </div>
               <div class="col-md-1 text-end">
                 <button type="button" class="btn btn-outline-primary mt-4" onclick="addProductRow()">+</button>
@@ -604,6 +603,14 @@
 @section('page-script')
 <script src="https://code.jquery.com/ui/1.13.0/jquery-ui.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+<script>
+  function limitDecimalPlaces(input, places) {
+    const regex = new RegExp(`^-?\\d+(\\.\\d{0,${places}})?`);
+    const match = input.value.match(regex);
+    input.value = match ? match[0] : '';
+  }
+</script>
+
 <script>
     function resetFilters() {
         // Reset select fields
