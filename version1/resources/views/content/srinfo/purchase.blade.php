@@ -611,14 +611,6 @@
 <script src="https://code.jquery.com/ui/1.13.0/jquery-ui.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
 <script>
-  function limitDecimalPlaces(input, places) {
-    const regex = new RegExp(`^-?\\d+(\\.\\d{0,${places}})?`);
-    const match = input.value.match(regex);
-    input.value = match ? match[0] : '';
-  }
-</script>
-
-<script>
     function resetFilters() {
         // Reset select fields
         document.getElementById('orderDealer').value = "0";
@@ -724,8 +716,12 @@ function calculatePurchaseAmount(input) {
   const tax = parseFloat(row.querySelector('.tax').value) || 0;
 
   // Calculate purchase amount: quantity * (rate + (rate * tax / 100))
-  const purchaseAmount = quantity * (rate + (rate * tax / 100));
-  row.querySelector('.purchase-amount').value = purchaseAmount.toFixed(2);
+  let purchaseAmount = quantity * (rate + (rate * tax / 100));
+
+  // Round purchase amount to the nearest integer if above .50
+  purchaseAmount = Math.round(purchaseAmount);
+
+  row.querySelector('.purchase-amount').value = purchaseAmount;
 }
 
 </script>
@@ -750,6 +746,8 @@ function calculatePurchaseAmount(input) {
 
     // Add up total purchase amounts
     totalAmount += purchaseAmount;
+    
+    totalAmount = Math.round(totalAmount);
   });
 
   // Update summary fields
