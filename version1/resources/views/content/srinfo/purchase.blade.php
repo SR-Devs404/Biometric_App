@@ -693,12 +693,14 @@ function updateProductDetails(input) {
   const row = input.closest('.row');
   if (selectedProduct) {
     row.querySelector('.product-id').value = selectedProduct.id;
-    row.querySelector('.hsn-code').value = selectedProduct.hsn_code;
-    row.querySelector('.tax').value = selectedProduct.gst;
+    row.querySelector('.hsn-code').value = selectedProduct.hsncode;
+    row.querySelector('.tax').value = selectedProduct.gstid;
     row.querySelector('.rate').value = selectedProduct.rate;
+    row.querySelector('.qty').value = 1;
 
     // Recalculate purchase amount if quantity is already entered
     calculatePurchaseAmount(row.querySelector('.qty'));
+    calculateSummary()
   } else {
     // Clear fields if no valid product is selected
     row.querySelector('.product-id').value = '';
@@ -706,6 +708,7 @@ function updateProductDetails(input) {
     row.querySelector('.tax').value = '';
     row.querySelector('.rate').value = '';
     row.querySelector('.purchase-amount').value = '';
+    row.querySelector('.qty').value = 1;
   }
 }
 
