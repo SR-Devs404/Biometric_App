@@ -721,12 +721,19 @@ function calculatePurchaseAmount(input) {
   const rate = parseFloat(row.querySelector('.rate').value) || 0;
   const tax = parseFloat(row.querySelector('.tax').value) || 0;
 
+  const tax_gst =  tax / 2;
   // Calculate purchase amount: quantity * (rate + (rate * tax / 100))
   let purchaseAmount = quantity * (rate + (rate * tax / 100));
+  let sgst = quantity * (rate + (rate * tax_gst / 100));
+  let cgst = quantity * (rate + (rate * tax_gst / 100));
+  let totalRate =quantity * rate;
   // Round purchase amount to the nearest integer if above .50
   purchaseAmount = Math.round(purchaseAmount);
 
   row.querySelector('.purchase-amount').value = purchaseAmount;
+  row.querySelector('.sgst').value = sgst;
+  row.querySelector('.cgst').value = cgst;
+  row.querySelector('.total_rate').value = totalRate;
 }
 
 </script>
