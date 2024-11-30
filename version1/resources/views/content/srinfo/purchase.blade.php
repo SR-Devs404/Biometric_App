@@ -460,12 +460,12 @@
               <label for="purchase_amount" class="form-label">Purchase Amount</label>
                 <input type="number" class="form-control purchase-amount" id="purchase_amount" name="purchase_amount[]" placeholder="Purchase Amount" readonly required />
               </div>
-              <div class="col-md-1">
-                <button type="button" class="btn btn-outline-primary" onclick="addProductRow()">+</button>
-              </div>
               <input type="hidden" name="sgst_amount[]" class="sgst"  value="0">
               <input type="hidden" name="cgst_amount[]" class="cgst"  value="0">
               <input type="hidden" name="total_rate[]" class="total_rate"  value="0">
+              <div class="col-md-1">
+                <button type="button" class="btn btn-outline-primary" onclick="addProductRow()">+</button>
+              </div> 
             </div>
           </div>
 
