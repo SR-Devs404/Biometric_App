@@ -463,6 +463,9 @@
               <div class="col-md-1">
                 <button type="button" class="btn btn-outline-primary" onclick="addProductRow()">+</button>
               </div>
+              <input type="hidden" name="sgst_amount[]" class="sgst"  value="0">
+              <input type="hidden" name="cgst_amount[]" class="cgst"  value="0">
+              <input type="hidden" name="total_rate[]" class="total_rate"  value="0">
             </div>
           </div>
 
@@ -476,15 +479,15 @@
                 <div class="row mb-4">
                   <div class="col-md-4">
                     <label for="net_amount" class="form-label">Net Amount</label>
-                    <input type="number" class="form-control" name="net_amount[]" placeholder="Net Amount" readonly />
+                    <input type="number" class="form-control" name="net_amount" placeholder="Net Amount" readonly />
                   </div>
                   <div class="col-md-4">
                     <label for="tax_amount" class="form-label">Tax Amount</label>
-                    <input type="number" class="form-control" name="tax_amount[]" placeholder="Tax Amount" readonly />
+                    <input type="number" class="form-control" name="tax_amount" placeholder="Tax Amount" readonly />
                   </div>
                   <div class="col-md-4">
                     <label for="total_amount" class="form-label">Total Amount</label>
-                    <input type="number" class="form-control" name="total_amount[]" placeholder="Total" readonly />
+                    <input type="number" class="form-control" name="total_amount" placeholder="Total" readonly />
                   </div>
                 </div>
               </div>
