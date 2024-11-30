@@ -720,7 +720,6 @@ function calculatePurchaseAmount(input) {
 
   // Calculate purchase amount: quantity * (rate + (rate * tax / 100))
   let purchaseAmount = quantity * (rate + (rate * tax / 100));
-
   // Round purchase amount to the nearest integer if above .50
   purchaseAmount = Math.round(purchaseAmount);
 
