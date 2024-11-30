@@ -433,42 +433,44 @@
             </div>
 
             <!-- Third Row -->
+            <div id="product-rows">
             <div class="row mb-4 align-items-end">
               <div class="col-md-3">
-                <label for="product" class="form-label">Product</label>
-                <input type="text" list="productSuggestions" name="product[]" class="form-control" placeholder="Select Product" required>
-                <datalist id="productSuggestions">
-                  @foreach($products as $product)
-                    <option data-id="{{ $product->id }}" value="{{ $product->name }}"></option>
-                  @endforeach
-                </datalist>
-                <input type="hidden" class="form-control" id="product_id" name="product_id[]" value="0" />
+              <label for="product" class="form-label">Select Product</label>
+                <input type="text" list="productSuggestions" id="product" name="product[]" class="form-control" placeholder="Select Product" oninput="updateProductDetails(this)" required>
+                <input type="hidden" name="product_id[]" class="product-id">
               </div>
               <div class="col-md-2">
-                <label for="hsn_code" class="form-label">HSN Code</label>
-                <input type="text" class="form-control" name="hsn_code[]" placeholder="HSN Code" required />
+              <label for="hsn_code" class="form-label">HSN Code</label>
+                <input type="text" class="form-control hsn-code" id="hsn_code" name="hsn_code[]" placeholder="HSN Code" readonly required />
               </div>
               <div class="col-md-1">
-                <label for="quantity" class="form-label">Quantity</label>
-                <input type="number" class="form-control" name="qty[]" placeholder="Nos" required />
+              <label for="qty" class="form-label">Quantity</label>
+                <input type="number" class="form-control qty" id="qty" name="qty[]" placeholder="Nos" oninput="calculatePurchaseAmount(this)" required />
               </div>
               <div class="col-md-1">
-                <label for="quantity" class="form-label">Tax %</label>
-                <input type="number" class="form-control" name="tax[]" placeholder="%" required />
+              <label for="tax" class="form-label">Tax %</label>
+                <input type="number" class="form-control tax" id="tax" name="tax[]" placeholder="%"  oninput="calculatePurchaseAmount(this)" required />
               </div>
               <div class="col-md-2">
-                <label for="rate" class="form-label">Rate</label>
-                <input type="number" class="form-control" name="rate[]" placeholder="Rate Amount" step="0.01" min="0" required/>
+              <label for="rate" class="form-label">Rate</label>
+                <input type="number" class="form-control rate" id="rate" name="rate[]" placeholder="Rate Amount" oninput="calculatePurchaseAmount(this)" required />
               </div>
               <div class="col-md-2">
-                <label for="purchase_amount" class="form-label">Purchase Amount</label>
-                <input type="number" class="form-control" name="purchase_amount[]" placeholder="Purchase Amount" step="0.01" min="0" required/>
+              <label for="purchase_amount" class="form-label">Purchase Amount</label>
+                <input type="number" class="form-control purchase-amount" id="purchase_amount" name="purchase_amount[]" placeholder="Purchase Amount" readonly required />
               </div>
-              <div class="col-md-1 text-end">
-                <button type="button" class="btn btn-outline-primary mt-4" onclick="addProductRow()">+</button>
+              <div class="col-md-1">
+                <button type="button" class="btn btn-outline-primary" onclick="addProductRow()">+</button>
               </div>
             </div>
+          </div>
 
+          <datalist id="productSuggestions">
+            @foreach($products as $product)
+              <option data-id="{{ $product->id }}" value="{{ $product->name }}"></option>
+            @endforeach
+          </datalist>
             <!-- Fourth Row -->
             <div class="row mb-4">
               <div class="col-md-4">
@@ -654,83 +656,75 @@
     document.getElementById('searchInput').addEventListener('input', debounceSearch);
 </script>
 <script>
+let products = @json($products); // Pass the products data to JavaScript
+
 function addProductRow() {
-    const newRow = document.createElement('div');
-    newRow.classList.add('row', 'mb-4');
-    newRow.innerHTML = `
-            <div class="col-md-3">
-                <input type="text" list="productSuggestions" name="product[]" class="form-control" placeholder="Select Product" oninput="updateProductId(this)">
-                <input type="hidden" name="product_id[]" class="product-id">
-            </div>
-            
-            <div class="col-md-2">
-                <input type="text" list="dealerSuggestions" name="dealer[]" class="form-control" placeholder="Select Dealer" oninput="updateDealerId(this)">
-                <input type="hidden" name="dealer_id[]" class="dealer-id">
-            </div>
-            
-            <div class="col-md-2">
-                <div class="input-group">
-                    <span class="input-group-text"><i class="mdi mdi-cube-outline"></i></span> <!-- Replaced icon for Quantity -->
-                    <input type="number" class="form-control order-qty" name="qty[]" placeholder="Qty"/>
-                </div>
-            </div>
-            
-            <div class="col-md-2">
-                <div class="input-group">
-                    <span class="input-group-text"><i class="mdi mdi-currency-inr"></i></span>
-                    <input type="number" class="form-control order-sale-amount" name="sale_amount[]" placeholder="Sale" oninput="calculateTotalAmount()" />
-                </div>
-            </div>
-            <div class="col-md-2">
-                <div class="input-group">
-                    <span class="input-group-text"><i class="mdi mdi-currency-inr"></i></span>
-                    <input type="number" class="form-control order-purchase-amount" name="purchase_amount[]" placeholder="Purchase" oninput="calculateTotalAmountPurchase()" />
-                </div>
-            </div>
-            
-            <div class="col-md-1 d-flex align-items-end">
-              <button type="button" class="btn btn-outline-danger" onclick="removeProductRow(this)">-</button>
-            </div>
-          `;
-    document.getElementById('product-rows').appendChild(newRow);
-  }
+  const newRow = document.createElement('div');
+  newRow.classList.add('row', 'mb-4', 'align-items-end');
+  newRow.innerHTML = `
+      <div class="col-md-3">
+          <input type="text" list="productSuggestions" name="product[]" class="form-control" placeholder="Select Product" oninput="updateProductDetails(this)" required>
+          <input type="hidden" name="product_id[]" class="product-id">
+      </div>
+      <div class="col-md-2">
+          <input type="text" class="form-control hsn-code" name="hsn_code[]" placeholder="HSN Code" readonly required />
+      </div>
+      <div class="col-md-1">
+          <input type="number" class="form-control qty" name="qty[]" placeholder="Nos" oninput="calculatePurchaseAmount(this)" required />
+      </div>
+      <div class="col-md-1">
+          <input type="number" class="form-control tax" name="tax[]" placeholder="%" oninput="calculatePurchaseAmount(this)" required />
+      </div>
+      <div class="col-md-2">
+          <input type="number" class="form-control rate" name="rate[]" placeholder="Rate Amount" oninput="calculatePurchaseAmount(this)" required />
+      </div>
+      <div class="col-md-2">
+          <input type="number" class="form-control purchase-amount" name="purchase_amount[]" placeholder="Purchase Amount" readonly required />
+      </div>
+      <div class="col-md-1">
+          <button type="button" class="btn btn-outline-danger" onclick="removeProductRow(this)">-</button>
+      </div>
+  `;
+  document.getElementById('product-rows').appendChild(newRow);
+}
 
-  function removeProductRow(button) {
-    button.closest('.row').remove();
-    calculateTotalAmount(); // Recalculate total when a row is removed
-    calculateTotalAmountPurchase()
-  }
+function removeProductRow(button) {
+  button.closest('.row').remove();
+}
 
-  function calculateTotalAmount() {
-    let total = 0;
-    document.querySelectorAll('.order-sale-amount').forEach(input => {
-      const value = parseFloat(input.value);
-      if (!isNaN(value)) {
-        total += value;
-      }
-    });
-    document.getElementById('total_amount_sale').value = total.toFixed(2);
-  }
-  function calculateTotalAmountPurchase() {
-    let total = 0;
-    document.querySelectorAll('.order-purchase-amount').forEach(input => {
-      const value = parseFloat(input.value);
-      if (!isNaN(value)) {
-        total += value;
-      }
-    });
-    document.getElementById('total_amount_purchase').value = total.toFixed(2);
-  }
+function updateProductDetails(input) {
+  const selectedProduct = products.find(product => product.name === input.value);
 
-  window.updateProductId = function (input) {
-    const selectedOption = Array.from(document.getElementById('productSuggestions').options).find(option => option.value === input.value);
-    input.closest('.col-md-3').querySelector('.product-id').value = selectedOption ? selectedOption.getAttribute('data-id') : '';
-  };
+  const row = input.closest('.row');
+  if (selectedProduct) {
+    row.querySelector('.product-id').value = selectedProduct.id;
+    row.querySelector('.hsn-code').value = selectedProduct.hsn_code;
+    row.querySelector('.tax').value = selectedProduct.gst;
+    row.querySelector('.rate').value = selectedProduct.rate;
 
-  window.updateDealerId = function (input) {
-    const selectedOption = Array.from(document.getElementById('dealerSuggestions').options).find(option => option.value === input.value);
-    input.closest('.col-md-2').querySelector('.dealer-id').value = selectedOption ? selectedOption.getAttribute('data-id') : '';
-  };
+    // Recalculate purchase amount if quantity is already entered
+    calculatePurchaseAmount(row.querySelector('.qty'));
+  } else {
+    // Clear fields if no valid product is selected
+    row.querySelector('.product-id').value = '';
+    row.querySelector('.hsn-code').value = '';
+    row.querySelector('.tax').value = '';
+    row.querySelector('.rate').value = '';
+    row.querySelector('.purchase-amount').value = '';
+  }
+}
+
+function calculatePurchaseAmount(input) {
+  const row = input.closest('.row');
+  const quantity = parseFloat(row.querySelector('.qty').value) || 0;
+  const rate = parseFloat(row.querySelector('.rate').value) || 0;
+  const tax = parseFloat(row.querySelector('.tax').value) || 0;
+
+  // Calculate purchase amount: quantity * (rate + (rate * tax / 100))
+  const purchaseAmount = quantity * (rate + (rate * tax / 100));
+  row.querySelector('.purchase-amount').value = purchaseAmount.toFixed(2);
+}
+
 </script>
 <script>
   document.addEventListener('DOMContentLoaded', function () {
