@@ -425,9 +425,10 @@
                 <input type="text" list="dealerSuggestions" name="dealer" class="form-control" placeholder="Select Dealer" required>
                 <datalist id="dealerSuggestions">
                   @foreach($dealers as $dealer)
-                    <option value="{{ $dealer->name }}"></option>
+                    <option data-id="{{ $dealer->id }}" value="{{ $dealer->name }}"></option>
                   @endforeach
                 </datalist>
+                <input type="hidden" class="form-control" id="dealer_id" name="dealer_id" value="0" />
               </div>
             </div>
 
@@ -438,9 +439,10 @@
                 <input type="text" list="productSuggestions" name="product[]" class="form-control" placeholder="Select Product" required>
                 <datalist id="productSuggestions">
                   @foreach($products as $product)
-                    <option value="{{ $product->name }}"></option>
+                    <option data-id="{{ $product->id }}" value="{{ $product->name }}"></option>
                   @endforeach
                 </datalist>
+                <input type="hidden" class="form-control" id="product_id" name="product_id[]" value="0" />
               </div>
               <div class="col-md-2">
                 <label for="hsn_code" class="form-label">HSN Code</label>
