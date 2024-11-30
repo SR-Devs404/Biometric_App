@@ -66,10 +66,10 @@
             data-brand="{{$productlt->brand}}" 
             data-unit="{{$productlt->unit}}" 
             data-price="{{$productlt->price}}" 
-            data-categoryid="{{$productlt->categoryInfo->name}}" 
-            data-cid="{{$productlt->categoryInfo->id}}" 
-            data-gstid="{{$productlt->gstInfo->name}}" 
-            data-gid="{{$productlt->gstInfo->id}}" 
+            data-categoryid="{{$productlt->categoryInfo->name ?? ''}}" 
+            data-cid="{{$productlt->categoryInfo->id ?? ''}}" 
+            data-gstid="{{$productlt->gstInfo->name ?? ''}}" 
+            data-gid="{{$productlt->gstInfo->id ?? ''}}" 
             data-description="{{$productlt->description}}"
             data-created="{{ $productlt->created_at }}" 
             data-updated="{{ $productlt->updated_at }}" 
@@ -86,9 +86,9 @@
                 <td style="min-width: 150px; max-width: 100%;">{{ $productlt->description }}</td>
                 
                 <td style=" min-width: 150px; max-width: 100%;">
-                    <span class="badge" style="background-color: {{ $productlt->statusInfo->color }};">{{ $productlt->statusInfo->name }}</span>
+                    <span class="badge" style="background-color: {{ $productlt->statusInfo->color ?? '' }};">{{ $productlt->statusInfo->name ?? '' }}</span>
                 </td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $productlt->userInfo->name }}</td>
+                <td style="min-width: 150px; max-width: 100%;">{{ $productlt->userInfo->name ?? '' }}</td>
                 
             </tr>
             @endforeach

@@ -208,8 +208,8 @@
         <thead>
             <tr>
                 <th style="width: 4px"></th>                
-                <th style="width: 18px; text-align: center;">S.NO</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Status</th>
+                <th style="width: 18px; text-align: center;">S.NO</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Purchase No</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Dealer</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Client ID</th>
@@ -260,19 +260,19 @@
                 <i class="hover-link mdi mdi-delete delete-icon" style="cursor:pointer;" title="Delete" data-id="{{ $purchase->id }}" data-type="job"></i>
             </div>
         </td>
-        <td style="text-align: center;">
-            {{ ($purchaseList->currentPage() - 1) * $purchaseList->perPage() + $index + 1 }} <!-- Pagination S.NO -->
-        </td>
         <td style="min-width: 150px; max-width: 100%;">
               <span 
                   class="badge status-badge" 
                   style="background-color: {{ $purchase->statusInfo->color }};" 
-                  ondblclick="openStatusModal('{{ $purchase->id }}','{{$purchase->status}}')">
+                  onclick="openStatusModal('{{ $purchase->id }}','{{$purchase->status}}')">
                   {{ $purchase->statusInfo->name }}
               </span>
           </td>
 
-
+        <td style="text-align: center;">
+            {{ ($purchaseList->currentPage() - 1) * $purchaseList->perPage() + $index + 1 }} <!-- Pagination S.NO -->
+        </td>
+        
         <td style="min-width: 150px; max-width: 100%;">
             <a href="#" 
               onclick="handleClick(event, '{{ route('account-settings', ['id' => $purchase->id]) }}')" 
