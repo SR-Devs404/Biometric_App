@@ -972,6 +972,7 @@ public function jobUpdation(Request $request){
     }
 
     public function purchaseCreation(Request $request){
+        dd($request);
         $request->validate([
             'client' => 'required|string|max:255',
             'client_id' => 'required|integer', 
@@ -984,7 +985,7 @@ public function jobUpdation(Request $request){
             'total_amount_purchase' => 'nullable|numeric',
             'advance_amount' => 'nullable|numeric',
         ]);
-        
+
         try {
             DB::beginTransaction();
             $user = Auth::user();

@@ -16,7 +16,7 @@ class PurchaseSr extends Model
         'client_id',
         'invoice_no',
         'invoice_date',
-        'type',
+        'purchase_type',
         'mft',
         'total_amt',
         'discount',

@@ -397,8 +397,8 @@
                   placeholder="Invoice Date" />
               </div>
               <div class="col-md-4">
-                <label for="payment_type" class="form-label">Payment Type</label>
-                <select id="payment_type" name="payment_type" class="form-select">
+                <label for="purchase_type" class="form-label">Payment Type</label>
+                <select id="purchase_type" name="purchase_type" class="form-select">
                   <option value="cash">Cash</option>
                   <option value="credit">Credit</option>
                 </select>
