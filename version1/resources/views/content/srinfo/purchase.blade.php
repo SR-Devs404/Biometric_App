@@ -725,18 +725,20 @@ function calculatePurchaseAmount(input) {
   const rate = parseFloat(row.querySelector('.rate').value) || 0;
   const tax = parseFloat(row.querySelector('.tax').value) || 0;
 
-  const tax_gst =  tax / 2;
   // Calculate purchase amount: quantity * (rate + (rate * tax / 100))
   let purchaseAmount = quantity * (rate + (rate * tax / 100));
-  let sgst = quantity * (rate + (rate * tax_gst / 100));
-  let cgst = quantity * (rate + (rate * tax_gst / 100));
   let totalRate =quantity * rate;
   // Round purchase amount to the nearest integer if above .50
   purchaseAmount = Math.round(purchaseAmount);
 
+ let perTaxAmount = purchaseAmount - totalRate;
+ let gstValue = perTaxAmount / 2;
+
+ let perGst = Math.round(gstValue);
+
   row.querySelector('.purchase-amount').value = purchaseAmount;
-  row.querySelector('.sgst').value = sgst;
-  row.querySelector('.cgst').value = cgst;
+  row.querySelector('.sgst').value = perGst;
+  row.querySelector('.cgst').value = perGst;
   row.querySelector('.total_rate').value = totalRate;
 }
 
@@ -767,9 +769,9 @@ function calculatePurchaseAmount(input) {
   });
 
   // Update summary fields
-  document.querySelector('input[name="net_amount[]"]').value = netAmount.toFixed(2);
-  document.querySelector('input[name="tax_amount[]"]').value = taxAmount.toFixed(2);
-  document.querySelector('input[name="total_amount[]"]').value = totalAmount.toFixed(2);
+  document.querySelector('input[name="net_amount"]').value = netAmount.toFixed(2);
+  document.querySelector('input[name="tax_amount"]').value = taxAmount.toFixed(2);
+  document.querySelector('input[name="total_amount"]').value = totalAmount.toFixed(2);
 }
 
 // Attach `calculateSummary` to relevant events
