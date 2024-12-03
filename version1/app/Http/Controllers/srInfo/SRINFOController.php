@@ -972,18 +972,13 @@ public function jobUpdation(Request $request){
     }
 
     public function purchaseCreation(Request $request){
-        dd($request);
+    
         $request->validate([
             'client' => 'required|string|max:255',
             'client_id' => 'required|integer', 
             'product_id' => 'nullable|array', 
-            'dealer_id' => 'nullable|array',
-            'product' => 'required|array',
-            'dealer' => 'required|array',
-            'sale_amount' => 'required|array',
-            'total_amount_sale' => 'required|numeric|min:0',
-            'total_amount_purchase' => 'nullable|numeric',
-            'advance_amount' => 'nullable|numeric',
+            'client_id' => 'required|integer',
+
         ]);
 
         try {

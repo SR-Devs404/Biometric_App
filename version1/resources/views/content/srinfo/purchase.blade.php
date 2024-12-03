@@ -383,7 +383,7 @@
 
           <div id="product-details-section">
             <input type="hidden" class="form-control" id="client_id" name="client_id" value="0" />
-            
+            <input type="hidden" class="form-control" id="suplier_id" name="suplier_id" value="0" />
             <!-- First Row -->
             <div class="row mb-4">
               <div class="col-md-4">
@@ -422,7 +422,7 @@
               </div>
               <div class="col-md-4">
                 <label for="dealer" class="form-label">Select Dealer</label>
-                <input type="text" list="dealerSuggestions" name="dealer" class="form-control" placeholder="Select Dealer" required>
+                <input type="text" list="dealerSuggestions" id="dealer" name="dealer" class="form-control" placeholder="Select Dealer" required>
                 <datalist id="dealerSuggestions">
                   @foreach($dealers as $dealer)
                     <option data-id="{{ $dealer->id }}" value="{{ $dealer->name }}"></option>
@@ -507,105 +507,6 @@
 
 <!-- Order Details -->
 
-<div class="modal fade" id="orderModal" tabindex="-1" aria-labelledby="orderModalLabel" aria-hidden="true">
-  <div class="modal-dialog modal-lg-custom">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h5 class="modal-title" id="orderModalLabel">Order</h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-      </div>
-      <div class="modal-body">
-        <form id="order-form">
-          @csrf
-          
-          <div id="order-details-section">
-          <h6>Order Details</h6>
-          <input type="hidden" class="form-control" id="id" name="id" value="" />
-            <div class="row mb-4">
-              <div class="col-md-4">
-
-                <div class="input-group input-group-merge">
-                  <span class="input-group-text"><i class="mdi mdi-phone"></i></span>
-                  <input type="text" class="form-control" id="order_mobile" name="mobile" value="" readonly />
-                  
-                </div>
-              </div>
-              <div class="col-md-4">
-                <div class="input-group input-group-merge">
-                  <span class="input-group-text"><i class="mdi mdi-account"></i></span>
-                  <input type="text" class="form-control" id="order_client" name="client" value="" readonly />
-                </div>
-              </div>
-              <div class="col-md-4">
-                <div class="input-group input-group-merge">
-                  <span class="input-group-text"><i class="mdi mdi-tools"></i></span>
-                  <input type="text" class="form-control" id="order_job_id" name="job_id" value="" readonly />
-                </div>
-              </div>
-            </div>
-          <div class="row mb-2 align-items-end">
-            <div class="col-md-3">
-                <label for="product" class="form-label">Product</label>
-                <input type="text" id="order_product" name="product" class="form-control" value="">
-            </div>
-            
-            <div class="col-md-3">
-                <label for="dealer" class="form-label">Dealer</label>
-                <input type="text" id="order_dealer" name="dealer" class="form-control" value="" >
-            </div>
-            
-            <div class="col-md-2">
-                <label for="qty" class="form-label">Quantity</label>
-                <div class="input-group">
-                    <span class="input-group-text"><i class="mdi mdi-cube-outline"></i></span> <!-- Replaced icon for Quantity -->
-                    <input type="number" class="form-control order-qty" id="order_qty" name="qty" value="">
-                </div>
-            </div>
-            
-            <div class="col-md-2">
-                <label for="order_sale_amount" class="form-label">Sale Amount</label>
-                <div class="input-group">
-                    <span class="input-group-text"><i class="mdi mdi-currency-inr"></i></span>
-                    <input type="number" class="form-control order-sale-amount" id="order_sale_amount" name="sale_amount" value=""/>
-                </div>
-            </div>
-            <div class="col-md-2">
-                <label for="order_purchase_amount" class="form-label">Purchase Amount</label>
-                <div class="input-group">
-                    <span class="input-group-text"><i class="mdi mdi-currency-inr"></i></span>
-                    <input type="number" class="form-control order-purchase-amount" id="order_purchase_amount" name="purchase_amount" value=""/>
-                </div>
-            </div>
-          </div>
-
-          <div class="row mb-4">
-            <div class="col-md-12">
-                <label for="sno" class="form-label">Serial No</label>
-                <div class="input-group input-group-merge">
-                    <span class="input-group-text"><i class="mdi mdi-pound-box"></i></span>
-                    <input type="text" class="form-control" id="sno" name="sno" placeholder="#A123" value=""/>
-                </div>
-            </div>
-          </div>
-
-          <div class="row mb-4">
-              <div class="col-md-12">
-                <label for="order_remark" class="form-label">Remark</label>
-                <textarea id="order_remark" name="order_remark" class="form-control" rows="3"></textarea>
-              </div>
-
-          </div>
-        </form>
-      </div>
-
-      <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-        <button type="submit" class="btn btn-primary" form="order-form">Update</button>
-      </div>
-    </div>
-  </div>
-</div>
-</div>
 
 @include('content.alert.alert')
 
@@ -741,7 +642,10 @@ function calculatePurchaseAmount(input) {
   row.querySelector('.cgst').value = perGst;
   row.querySelector('.total_rate').value = totalRate;
 }
-
+window.updateProductId = function (input) {
+    const selectedOption = Array.from(document.getElementById('productSuggestions').options).find(option => option.value === input.value);
+    input.closest('.col-md-3').querySelector('.product-id').value = selectedOption ? selectedOption.getAttribute('data-id') : '';
+  };
 </script>
 <script>
   function calculateSummary() {
@@ -817,7 +721,31 @@ document.addEventListener('input', (event) => {
     });
   });
 </script>
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    const dealer = document.getElementById('dealer');
+    
+    const suplierIdInput = document.getElementById('suplier_id');
 
+    // Create a mapping of mobile numbers to client details (name and id)
+    const dealerList = {
+        @foreach($dealers as $dealer)
+            "{{ $dealer->name }}": { name: "{{ $dealer->name }}", id: "{{ $dealer->id }}" },
+        @endforeach
+    };
+
+    // Listen for changes in the mobile input
+    mobileInput.addEventListener('input', function () {
+        const selectedDealer = dealer.value;
+
+        if (dealerList[selectedDealer]) {
+          suplierIdInput.value = dealerList[selectedDealer].id;
+        } else { 
+          suplierIdInput.value = 0;
+        }
+    });
+  });
+</script>
 <script> 
   $('#editModal').draggable({
   handle: '.modal-header'
