@@ -428,7 +428,6 @@
                     <option data-id="{{ $dealer->id }}" value="{{ $dealer->name }}"></option>
                   @endforeach
                 </datalist>
-                <input type="hidden" class="form-control" id="dealer_id" name="dealer_id" value="0" />
               </div>
             </div>
 
@@ -655,7 +654,8 @@ window.updateProductId = function (input) {
   let netAmount = 0;
   let taxAmount = 0;
   let totalAmount = 0;
-
+  let totalsgst = 0;
+  let totalcgst = 0;
   // Loop through each product row to calculate sums
   document.querySelectorAll('#product-rows .row').forEach(row => {
     const purchaseAmount = parseFloat(row.querySelector('.purchase-amount')?.value || 0);
@@ -745,7 +745,7 @@ document.addEventListener('input', (event) => {
     };
 
     // Listen for changes in the mobile input
-    mobileInput.addEventListener('input', function () {
+    dealer.addEventListener('input', function () {
         const selectedDealer = dealer.value;
 
         if (dealerList[selectedDealer]) {
