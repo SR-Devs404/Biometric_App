@@ -976,6 +976,7 @@ public function jobUpdation(Request $request){
         $request->validate([
             'client' => 'required|string|max:300',
             'dealer' => 'required|string|max:300',
+            'purchase_type' => 'required|string|max:300',
             'client_id' => 'required|integer', 
             'product_id' => 'nullable|array', 
             'suplier_id' => 'required|integer',
@@ -1034,6 +1035,7 @@ public function jobUpdation(Request $request){
                         'net_amt' => $request->net_amount,
                         'sgst_amt' => $request->total_sgst,
                         'cgst_amt' => $request->total_cgst,
+                        'purchase_type' => $request->purchase_type,
                         'status' => 15,
             ]);
             // Create orders if products are provided
