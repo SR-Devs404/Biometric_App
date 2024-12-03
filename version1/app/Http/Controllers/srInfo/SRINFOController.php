@@ -1026,6 +1026,8 @@ public function jobUpdation(Request $request){
             $purchaseCount = PurchaseSr::withTrashed()->count();
             $purchaseID = $settings->purchase_prefix . "-" . ($purchaseCount + 1);
             $purchase = PurchaseSr::create([
+                        'invoice_no' => $request->invoice_no,
+                        'invoice_date' => $request->invoice_date,
                         'purchase_no' => $purchaseID,
                         'client_id' => $clientId,
                         'supplier_id' => $suplierId,
