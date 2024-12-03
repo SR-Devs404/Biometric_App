@@ -1067,6 +1067,24 @@ public function jobUpdation(Request $request){
                         'total_rate' => $request->total_rate[$index] ?? 0,
                         'created_by' => $user->id,
                        ]);
+
+                       for ($i = 0; $i < $qty; $i++) { // Loop based on quantity
+                        $orderCount = OrderSr::withTrashed()->count();
+                        $orderID = $settings->order_prefix . "-" . ($orderCount + 1);
+        
+                       $order = OrderSr::create([
+                            'job_id' => $jobId,
+                            'order_id' => $orderID,
+                            'client_id' => $clientId,
+                            'product' => $product['product_id'],
+                            'dealer' => $dealerID,
+                            'qty' => 1, // Each entry represents a single unit
+                            'sale_amount' => $unitSaleAmount, // Use per-unit sale amount
+                            'purchase_amount' => $unitPurchaseAmount ?? 0, // Use per-unit purchase amount if not null
+                            'created_by' => $user->id,
+                            'status' => 15,
+                            'purchase_id' => $purchase->id, // Link the purchase ID
+                        ]);
                     }
                 }
             }
