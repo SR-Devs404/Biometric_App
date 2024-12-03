@@ -1037,6 +1037,7 @@ public function jobUpdation(Request $request){
             ]);
             // Create orders if products are provided
             if ($request->has('product') && is_array($request->product)) {
+
                 foreach ($request->product as $index => $productName) {
                     if (!empty($productName)) {
                         // Handle product creation if product_id is 0 or missing
@@ -1048,10 +1049,10 @@ public function jobUpdation(Request $request){
                             ]);
                             $productID = $product->id;
                         }
+            
+                       
                     }
                 }
-            
-                
             }
             
             
