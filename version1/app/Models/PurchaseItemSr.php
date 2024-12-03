@@ -26,6 +26,9 @@ class PurchaseItemSr extends Model
         'created_by',
         'update_by',
         'status',
-        'note'
+        'note',
+        'sgst',
+        'cgst',
+        'total_rate',
     ];
 }
