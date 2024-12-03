@@ -1059,6 +1059,7 @@ public function jobUpdation(Request $request){
             
                        PurchaseItemSr::create([
                         'purchase_id' => $purchase->id,
+                        'product_id' => $productID,
                         'hsncode' => $request->hsn_code[$index] ?? '',
                         'qty' => $request->qty[$index] ?? 0,
                         'rate' => $request->rate[$index] ?? 0,
