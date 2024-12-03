@@ -992,6 +992,7 @@ public function jobUpdation(Request $request){
             'total_amount' => 'required|numeric',
             'total_sgst' => 'required|numeric',
             'total_cgst' => 'required|numeric',
+            'hsn_code' => 'nullable|array',
         ]);
 
         try {
@@ -1045,6 +1046,8 @@ public function jobUpdation(Request $request){
                         if ($productID == 0) {
                             $product = Productmaster::create([
                                 'name' => $productName,
+                                'hsncode' => $request->hsn_code[$index] ?? '',
+                                'rate' => $request->rate[$index] ?? 0,
                                 'created_by' => $user->id,
                             ]);
                             $productID = $product->id;
