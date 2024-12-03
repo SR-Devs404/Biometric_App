@@ -1058,7 +1058,7 @@ public function jobUpdation(Request $request){
                        PurchaseItemSr::create([
                         'purchase_id' => $purchase->id,
                         'hsncode' => $request->hsn_code[$index] ?? '',
-                        'qty' => $request->qty[$index] ?? '',
+                        'qty' => $request->qty[$index] ?? 0,
                         'rate' => $request->rate[$index] ?? 0,
                         'tax_amt' => $request->sgst_amount[$index] ?? 0 + $request->cgst_amount[$index] ?? 0,
                         'total_amt' => $request->purchase_amount[$index] ?? 0,
@@ -1068,25 +1068,25 @@ public function jobUpdation(Request $request){
                         'created_by' => $user->id,
                        ]);
 
-                       for ($i = 0; $i < $qty; $i++) { // Loop based on quantity
+                       for ($i = 0; $i < $request->qty[$index]; $i++) { // Loop based on quantity
                         $orderCount = OrderSr::withTrashed()->count();
                         $orderID = $settings->order_prefix . "-" . ($orderCount + 1);
         
                        $order = OrderSr::create([
                             'order_id' => $orderID,
                             'client_id' => $clientId,
-                            'product' => $product['product_id'],
-                            'dealer' => $dealerID,
-                            'qty' => 1, // Each entry represents a single unit
-                            'sale_amount' => $unitSaleAmount, // Use per-unit sale amount
-                            'purchase_amount' => $unitPurchaseAmount ?? 0, // Use per-unit purchase amount if not null
+                            'product' => $productID,
+                            'dealer' => $suplierId,
+                            'qty' => 1,
+                            'purchase_amount' => $request->purchase_amount[$index] ?? 0,
                             'created_by' => $user->id,
                             'status' => 15,
-                            'purchase_id' => $purchase->id, // Link the purchase ID
+                            'purchase_id' => $purchase->id,
                         ]);
                     }
                 }
             }
+        }
             
             
             DB::commit();
