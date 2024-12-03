@@ -1062,7 +1062,7 @@ public function jobUpdation(Request $request){
                         'hsncode' => $request->hsn_code[$index] ?? '',
                         'qty' => $request->qty[$index] ?? 0,
                         'rate' => $request->rate[$index] ?? 0,
-                        'tax_amt' => $request->sgst_amount[$index] ?? 0 + $request->cgst_amount[$index] ?? 0,
+                        'tax_amt' => ($request->sgst_amount[$index] ?? 0) + ($request->cgst_amount[$index] ?? 0),
                         'total_amt' => $request->purchase_amount[$index] ?? 0,
                         'sgst' => $request->sgst_amount[$index] ?? 0,
                         'cgst' => $request->cgst_amount[$index] ?? 0,
