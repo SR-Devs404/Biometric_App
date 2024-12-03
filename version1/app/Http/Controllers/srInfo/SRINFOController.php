@@ -1065,6 +1065,7 @@ public function jobUpdation(Request $request){
                         'sgst' => $request->sgst_amount[$index] ?? 0,
                         'cgst' => $request->cgst_amount[$index] ?? 0,
                         'total_rate' => $request->total_rate[$index] ?? 0,
+                        'created_by' => $user->id,
                        ]);
                     }
                 }
