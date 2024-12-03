@@ -990,6 +990,8 @@ public function jobUpdation(Request $request){
             'net_amount' => 'required|numeric',
             'tax_amount' => 'required|numeric',
             'total_amount' => 'required|numeric',
+            'total_sgst' => 'required|numeric',
+            'total_cgst' => 'required|numeric',
         ]);
 
         try {
@@ -1029,6 +1031,8 @@ public function jobUpdation(Request $request){
                         'total_amt' => $request->total_amount, 
                         'toatal_tax' => $request->tax_amount,
                         'net_amt' => $request->net_amount,
+                        'sgst_amt' => $request->total_sgst,
+                        'cgst_amt' => $request->total_cgst,
                         'status' => 15,
             ]);
             // Create orders if products are provided
