@@ -1051,17 +1051,6 @@ public function jobUpdation(Request $request){
                             $productID = $product->id;
                         }
             
-                        // Handle dealer creation if dealer_id is 0 or missing
-                        $dealerID = $request->dealer_id[$index] ?? 0;
-                        if ($dealerID == 0 && !empty($request->dealer[$index])) {
-                            $dealer = User::create([
-                                'name' => $request->dealer[$index],
-                                'password' => Hash::make("Welcome@123"),
-                                'created_by' => $user->id,
-                            ]);
-                            $dealerID = $dealer->id;
-                        }
-            
                         // Group products by dealer
                         $dealerProducts[$dealerID][] = [
                             'product_id' => $productID,
