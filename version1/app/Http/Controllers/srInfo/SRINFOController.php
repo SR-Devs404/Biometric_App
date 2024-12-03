@@ -974,11 +974,18 @@ public function jobUpdation(Request $request){
     public function purchaseCreation(Request $request){
     
         $request->validate([
-            'client' => 'required|string|max:255',
+            'client' => 'required|string|max:300',
             'client_id' => 'required|integer', 
             'product_id' => 'nullable|array', 
-            'client_id' => 'required|integer',
-
+            'suplier_id' => 'required|integer',
+            'product' => 'nullable|array',
+            'qty' => 'nullable|array',
+            'tax' => 'nullable|array',
+            'rate' => 'nullable|array',
+            'purchase_amount' => 'nullable|array',
+            'sgst_amount' => 'nullable|array',
+            'cgst_amount' => 'nullable|array',
+            'total_rate' => 'nullable|array',
         ]);
 
         try {
