@@ -986,6 +986,9 @@ public function jobUpdation(Request $request){
             'sgst_amount' => 'nullable|array',
             'cgst_amount' => 'nullable|array',
             'total_rate' => 'nullable|array',
+            'net_amount' => 'required|numeric',
+            'tax_amount' => 'required|numeric',
+            'total_amount' => 'required|numeric',
         ]);
 
         try {
