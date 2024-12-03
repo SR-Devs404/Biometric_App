@@ -459,9 +459,9 @@
               <div class="col-md-2">
               <label for="purchase_amount" class="form-label">Purchase Amount</label>
                 <input type="number" class="form-control purchase-amount" id="purchase_amount" name="purchase_amount[]" placeholder="Purchase Amount" readonly required />
-                <input type="hidden" name="sgst_amount[]" class="sgst"  value="0">
-                <input type="hidden" name="cgst_amount[]" class="cgst"  value="0">
-                <input type="hidden" name="total_rate[]" class="total_rate"  value="0">
+                <input type="hidden" name="sgst_amount[]" class="form-control sgst"  value="0">
+                <input type="hidden" name="cgst_amount[]" class="form-control cgst"  value="0">
+                <input type="hidden" name="total_rate[]" class="form-control total_rate"  value="0">
               </div>
               <div class="col-md-1">
                 <button type="button" class="btn btn-outline-primary" onclick="addProductRow()">+</button>
@@ -488,6 +488,9 @@
                   <div class="col-md-4">
                     <label for="total_amount" class="form-label">Total Amount</label>
                     <input type="number" class="form-control" name="total_amount" placeholder="Total" readonly />
+                    <input type="hidden" name="total_sgst" class="form-control total_sgst"  value="0">
+                    <input type="hidden" name="total_cgst" class="form-control total_cgst"  value="0">
+
                   </div>
                 </div>
               </div>
@@ -659,6 +662,8 @@ window.updateProductId = function (input) {
     const tax = parseFloat(row.querySelector('.tax')?.value || 0);
     const rate = parseFloat(row.querySelector('.rate')?.value || 0);
     const quantity = parseFloat(row.querySelector('.qty')?.value || 0);
+    const sgst = parseFloat(row.querySelector('.sgst')?.value || 0);
+    const cgst = parseFloat(row.querySelector('.cgst')?.value || 0);
 
     // Add up rate * quantity for Net Amount
     netAmount += rate * quantity;
@@ -670,12 +675,17 @@ window.updateProductId = function (input) {
     totalAmount += purchaseAmount;
     
     totalAmount = Math.round(totalAmount);
+
+    totalsgst += sgst;
+    totalcgst += cgst;
   });
 
   // Update summary fields
   document.querySelector('input[name="net_amount"]').value = netAmount.toFixed(2);
   document.querySelector('input[name="tax_amount"]').value = taxAmount.toFixed(2);
   document.querySelector('input[name="total_amount"]').value = totalAmount.toFixed(2);
+  document.querySelector('input[name="total_sgst"]').value = totalsgst.toFixed(2);
+  document.querySelector('input[name="total_cgst"]').value = totalcgst.toFixed(2);
 }
 
 // Attach `calculateSummary` to relevant events

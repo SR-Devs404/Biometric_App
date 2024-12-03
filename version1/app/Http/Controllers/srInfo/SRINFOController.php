@@ -1027,6 +1027,8 @@ public function jobUpdation(Request $request){
                         'supplier_id' => $suplierId,
                         'created_by' => $user->id,
                         'total_amt' => $request->total_amount, 
+                        'toatal_tax' => $request->tax_amount,
+                        'net_amt' => $request->net_amount,
                         'status' => 15,
             ]);
             // Create orders if products are provided
