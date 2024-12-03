@@ -1073,7 +1073,6 @@ public function jobUpdation(Request $request){
                         $orderID = $settings->order_prefix . "-" . ($orderCount + 1);
         
                        $order = OrderSr::create([
-                            'job_id' => $jobId,
                             'order_id' => $orderID,
                             'client_id' => $clientId,
                             'product' => $product['product_id'],
