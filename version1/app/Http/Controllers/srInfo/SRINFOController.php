@@ -1004,7 +1004,8 @@ public function jobUpdation(Request $request){
                     'name' => $request->client,
                     'mobile_no' => $request->mobile,
                     'created_by' => $user->id,
-                    'password' => Hash::make($request->mobile),
+                    'role_id' => 4,
+                    'password' => Hash::make("Welcome@123"),
                 ]);
                 $clientId = $client->id;
             }
@@ -1013,11 +1014,21 @@ public function jobUpdation(Request $request){
                 $suplier = User::create([
                     'name' => $request->dealer,
                     'created_by' => $user->id,
+                    'role_id' => 5,
                     'password' => Hash::make("Welcome@123"),
                 ]);
                 $suplierId = $suplier->id;
             }
-            
+            $purchaseCount = PurchaseSr::withTrashed()->count();
+            $purchaseID = $settings->purchase_prefix . "-" . ($purchaseCount + 1);
+            $purchase = PurchaseSr::create([
+                        'purchase_no' => $purchaseID,
+                        'client_id' => $clientId,
+                        'supplier_id' => $suplierId,
+                        'created_by' => $user->id,
+                        'total_amt' => $request->total_amount, 
+                        'status' => 15,
+            ]);
             // Create orders if products are provided
             if ($request->has('product') && is_array($request->product)) {
                 $dealerProducts = []; // Group products by dealer
