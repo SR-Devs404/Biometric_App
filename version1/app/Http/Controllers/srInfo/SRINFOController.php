@@ -975,6 +975,7 @@ public function jobUpdation(Request $request){
     
         $request->validate([
             'client' => 'required|string|max:300',
+            'dealer' => 'required|string|max:300',
             'client_id' => 'required|integer', 
             'product_id' => 'nullable|array', 
             'suplier_id' => 'required|integer',
@@ -996,7 +997,7 @@ public function jobUpdation(Request $request){
             $user = Auth::user();
             $settings = $this->settings;
             $clientId = $request->client_id;
-    
+            $suplierId = $request->suplier_id;
             // Handle client creation
             if ($clientId == 0) {
                 $client = User::create([
@@ -1007,33 +1008,15 @@ public function jobUpdation(Request $request){
                 ]);
                 $clientId = $client->id;
             }
-            $jobCount = JobListSr::withTrashed()->count();
-            $jobID = $settings->job_prefix ."-". ($jobCount + 1);
-    
-            $orderAmount = $request->total_amount_sale ?? 0;
-            $advanceAmount = $request->advance_amount ?? 0;
-            $balanceAmount = $advanceAmount - $orderAmount;
-            $totalAmount = $orderAmount;
-            $totalPurchaseAmount = $request->total_amount_purchase ?? 0;
             
-            $jobId = 0;
-            if($clientId != 1){
-                $job = JobListSr::create([
-                    'job_id' => $jobID,
-                    'user_id' => $clientId,
-                    'status' => 5,
-                    'complaints' => "Order",
+            if($suplierId == 0){
+                $suplier = User::create([
+                    'name' => $request->dealer,
                     'created_by' => $user->id,
-                    'order_amount' => $request->total_amount ?? 0,
-                    'advance_amount' => $request->advance_amount ?? 0,
-                    'balance_amount' => $balanceAmount,
-                    'total_amount' => $totalAmount,
-                    'purchase_amount' => $totalPurchaseAmount,
+                    'password' => Hash::make("Welcome@123"),
                 ]);
-                $jobId = $job->id;
+                $suplierId = $suplier->id;
             }
-            
-            
             
             // Create orders if products are provided
             if ($request->has('product') && is_array($request->product)) {
