@@ -761,7 +761,16 @@ public function jobUpdation(Request $request){
                 $order->s_no = $request->sno;
                 $order->remark = $request->order_remark;
                 $order->updated_by = $user->id;
+                $order->sale_amount = $request->sale_amount;
+                $order->purchase_amount = $request->purchase_amount;
                 $order->save();
+
+                OrderSr::where('product', $order->product)
+                       ->where('purchase_id', $order->purchase_id)
+                       ->update([
+                            'sale_amount' => $request->sale_amount,
+                            'purchase_amount' => $request->purchase_amount,
+                        ]);
 
                 $purchaseItem = PurchaseItemSr::where('order_id',$id)->first();
 
