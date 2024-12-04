@@ -516,27 +516,25 @@
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
       <div class="modal-body">
-        <form id="tenant-form">
+        <form id="purchase-form">
           @csrf
 
           <div id="product-details-section">
-            <input type="hidden" class="form-control" id="client_id" name="client_id" value="0" />
-            <input type="hidden" class="form-control" id="suplier_id" name="suplier_id" value="0" />
             <!-- First Row -->
             <div class="row mb-4">
               <div class="col-md-4">
-                <label for="invoice_no" class="form-label">Invoice No</label>
-                <input type="text" class="form-control" id="invoice_no" name="invoice_no" placeholder="Invoice No" />
+                <label for="purchase_invoice_no" class="form-label">Invoice No</label>
+                <input type="text" class="form-control" id="purchase_invoice_no" name="invoice_no" placeholder="Invoice No" value=""/>
               </div>
               <div class="col-md-4">
-                <label for="invoice_date" class="form-label">Invoice Date</label>
-                <input type="date" class="form-control" id="invoice_date" name="invoice_date" 
+                <label for="purchase_invoice_date" class="form-label">Invoice Date</label>
+                <input type="date" class="form-control" id="purchase_invoice_date" name="invoice_date" 
                   max="{{ \Carbon\Carbon::now()->subMonth()->endOfMonth()->format('Y-m-d') }}" 
-                  placeholder="Invoice Date" />
+                  placeholder="Invoice Date" value=""/>
               </div>
               <div class="col-md-4">
-                <label for="purchase_type" class="form-label">Payment Type</label>
-                <select id="purchase_type" name="purchase_type" class="form-select">
+                <label for="purchase_type_edit" class="form-label">Payment Type</label>
+                <select id="purchase_type_edit" name="purchase_type" class="form-select">
                   <option value="cash">Cash</option>
                   <option value="credit">Credit</option>
                 </select>
@@ -546,85 +544,38 @@
             <!-- Second Row -->
             <div class="row mb-4">
               <div class="col-md-4">
-                <datalist id="mobileSuggestions">
-                  @foreach($clientList as $client)
-                    <option value="{{ $client->mobile_no }}">{{ $client->name }}</option>
-                  @endforeach
-                </datalist>
                 <label for="mobile" class="form-label">Mobile No</label>
-                <input type="text" list="mobileSuggestions" class="form-control" id="mobile" name="mobile" placeholder="Mobile No" required />
+                <input type="text"  class="form-control" id="purchase_mobile" name="mobile" placeholder="Mobile No" value="" readonly />
               </div>
               <div class="col-md-4">
-                <label for="client" class="form-label">Client Name</label>
-                <input type="text" class="form-control" id="client" name="client" placeholder="Client Name" required />
+                <label for="purchase_client" class="form-label">Client Name</label>
+                <input type="text" class="form-control" id="purchase_client" name="client" placeholder="Client Name" readonly />
               </div>
               <div class="col-md-4">
-                <label for="dealer" class="form-label">Select Dealer</label>
-                <input type="text" list="dealerSuggestions" id="dealer" name="dealer" class="form-control" placeholder="Select Dealer" required>
-                <datalist id="dealerSuggestions">
-                  @foreach($dealers as $dealer)
-                    <option data-id="{{ $dealer->id }}" value="{{ $dealer->name }}"></option>
-                  @endforeach
-                </datalist>
+                <label for="purchase_dealer" class="form-label">Select Dealer</label>
+                <input type="text" list="dealerSuggestions" id="purchase_dealer" name="dealer" class="form-control" placeholder="Select Dealer" readonly>
               </div>
             </div>
 
             <!-- Third Row -->
-            <div id="product-rows">
-            <div class="row mb-4 align-items-end">
-              <div class="col-md-3">
-              <label for="product" class="form-label">Select Product</label>
-                <input type="text" list="productSuggestions" id="product" name="product[]" class="form-control" placeholder="Select Product" oninput="updateProductDetails(this)" required>
-                <input type="hidden" name="product_id[]" class="product-id">
-              </div>
-              <div class="col-md-2">
-              <label for="hsn_code" class="form-label">HSN Code</label>
-                <input type="text" class="form-control hsn-code" id="hsn_code" name="hsn_code[]" placeholder="HSN Code" readonly required />
-              </div>
-              <div class="col-md-1">
-              <label for="qty" class="form-label">Quantity</label>
-                <input type="number" class="form-control qty" id="qty" name="qty[]" placeholder="Nos" oninput="calculatePurchaseAmount(this)" required />
-              </div>
-              <div class="col-md-1">
-              <label for="tax" class="form-label">Tax %</label>
-                <input type="number" class="form-control tax" id="tax" name="tax[]" placeholder="%"  oninput="calculatePurchaseAmount(this)" required />
-              </div>
-              <div class="col-md-2">
-              <label for="rate" class="form-label">Rate</label>
-                <input type="number" class="form-control rate" id="rate" name="rate[]" placeholder="Rate Amount" oninput="calculatePurchaseAmount(this)" required />
-              </div>
-              <div class="col-md-2">
-              <label for="purchase_amount" class="form-label">Purchase Amount</label>
-                <input type="number" class="form-control purchase-amount" id="purchase_amount" name="purchase_amount[]" placeholder="Purchase Amount" readonly required />
-                <input type="hidden" name="sgst_amount[]" class="form-control sgst"  value="0">
-                <input type="hidden" name="cgst_amount[]" class="form-control cgst"  value="0">
-                <input type="hidden" name="total_rate[]" class="form-control total_rate"  value="0">
-              </div>
-              <div class="col-md-1">
-                <button type="button" class="btn btn-outline-primary" onclick="addProductRow()">+</button>
-              </div> 
-            </div>
+            <div id="purchase-product-rows">
+                <!-- Purchase Item -->
           </div>
 
-          <datalist id="productSuggestions">
-            @foreach($products as $product)
-              <option data-id="{{ $product->id }}" value="{{ $product->name }}"></option>
-            @endforeach
-          </datalist>
             <!-- Fourth Row -->
             <div id="summary">
                 <div class="row mb-4">
                   <div class="col-md-4">
                     <label for="net_amount" class="form-label">Net Amount</label>
-                    <input type="number" class="form-control" name="net_amount" placeholder="Net Amount" readonly />
+                    <input type="number" class="form-control" name="net_amount" placeholder="Net Amount" value="" readonly />
                   </div>
                   <div class="col-md-4">
                     <label for="tax_amount" class="form-label">Tax Amount</label>
-                    <input type="number" class="form-control" name="tax_amount" placeholder="Tax Amount" readonly />
+                    <input type="number" class="form-control" name="tax_amount" placeholder="Tax Amount" value="" readonly />
                   </div>
                   <div class="col-md-4">
                     <label for="total_amount" class="form-label">Total Amount</label>
-                    <input type="number" class="form-control" name="total_amount" placeholder="Total" readonly />
+                    <input type="number" class="form-control" name="total_amount" placeholder="Total" value="" readonly />
                     <input type="hidden" name="total_sgst" class="form-control total_sgst"  value="0">
                     <input type="hidden" name="total_cgst" class="form-control total_cgst"  value="0">
 
@@ -638,7 +589,7 @@
 
       <div class="modal-footer">
         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-        <button type="submit" class="btn btn-primary" form="tenant-form">Submit</button>
+        <button type="submit" class="btn btn-primary" form="purchase-form">Submit</button>
       </div>
     </div>
   </div>
