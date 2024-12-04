@@ -247,8 +247,6 @@
         data-client="{{$purchase->clientInfo->name ?? ''}}"
         data-mobile="{{$purchase->clientInfo->mobile_no ?? ''}}"
         data-dealer="{{$purchase->dealerInfo->name}}"
-        data-sno="{{$purchase->s_no}}"
-        data-qty="{{$purchase->qty}}"
         data-purchaseItemInfo="{{ json_encode($purchase->purchaseItemInfo) }}"
     >
         <td>
