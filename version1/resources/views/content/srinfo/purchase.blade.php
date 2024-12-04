@@ -566,16 +566,16 @@
             <div id="summary">
                 <div class="row mb-4">
                   <div class="col-md-4">
-                    <label for="net_amount" class="form-label">Net Amount</label>
-                    <input type="number" class="form-control" name="net_amount" placeholder="Net Amount" value="" readonly />
+                    <label for="purchase_net_amount" class="form-label">Net Amount</label>
+                    <input type="number" class="form-control" name="purchase_net_amount" placeholder="Net Amount" value="" readonly />
                   </div>
                   <div class="col-md-4">
-                    <label for="tax_amount" class="form-label">Tax Amount</label>
-                    <input type="number" class="form-control" name="tax_amount" placeholder="Tax Amount" value="" readonly />
+                    <label for="purchase_tax_amount" class="form-label">Tax Amount</label>
+                    <input type="number" class="form-control" name="purchase_tax_amount" placeholder="Tax Amount" value="" readonly />
                   </div>
                   <div class="col-md-4">
-                    <label for="total_amount" class="form-label">Total Amount</label>
-                    <input type="number" class="form-control" name="total_amount" placeholder="Total" value="" readonly />
+                    <label for="purchase_total_amount" class="form-label">Total Amount</label>
+                    <input type="number" class="form-control" name="purchase_total_amount" placeholder="Total" value="" readonly />
                     <input type="hidden" name="total_sgst" class="form-control total_sgst"  value="0">
                     <input type="hidden" name="total_cgst" class="form-control total_cgst"  value="0">
 
