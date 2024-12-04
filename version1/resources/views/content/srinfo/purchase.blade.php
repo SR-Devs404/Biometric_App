@@ -883,6 +883,51 @@ $('#editModal2').draggable({
             let client = row.getAttribute('data-client');
             let dealer = row.getAttribute('data-dealer');
             let mobile = row.getAttribute('data-mobile');
+            let purchaseType = row.getAttribute('data-purchaseType');
+            let purchaseItemInfos = row.getAttribute('data-purchaseItemInfo');
+let purchaseItems = JSON.parse(purchaseItemInfos);
+let purchaseItemDetailsContainer = document.getElementById('purchase-product-rows');
+
+purchaseItems.forEach(purchaseItem => {
+    // Create a container for each order
+    let purchaseItemRow = document.createElement('div');
+    purchaseItemRow.classList.add('row', 'mb-4');
+
+    // Product field
+    let productField = `
+        <div class="col-md-4">
+            <label for="product" class="form-label">Select Product</label>
+            <input type="text"  name="purchase_product[]" class="form-control" placeholder="Select Product" value="${purchaseItemInfo.product_info ? purchaseItemInfo.product_info.name : ''}" oninput="updateProductId(this)" readonly>
+            <input type="hidden" name="purchaseItem_id[]" class="product-id" value="${purchaseItemInfo.id}">
+        </div>
+    `;
+
+    // Dealer field
+    let hncField = `
+        <div class="col-md-4">
+            <label for="dealer" class="form-label">HNC Code</label>
+            <input type="text" list="dealerSuggestions" name="purchase_hnc[]" class="form-control" placeholder="Select Dealer" value="${purchaseItemInfo.dealer_info ? purchaseItemInfo.dealer_info.name : ''}" oninput="updateDealerId(this)" readonly>
+            <input type="hidden" name="dealer_id[]" class="dealer-id" value="${purchaseItemInfo.dealer_info ? purchaseItemInfo.dealer_info.id : ''}">
+        </div>
+    `;
+
+    // Amount field
+    let amountField = `
+        <div class="col-md-3">
+            <label for="amount" class="form-label">Amount</label>
+            <div class="input-group input-group-merge">
+                <span class="input-group-text"><i class="mdi mdi-currency-inr"></i></span>
+                <input type="text" class="form-control order-amount" name="amount[]" placeholder="Order Amount" value="${purchaseItemInfo.sale_amount || ''}" oninput="calculateTotalAmount()" readonly>
+            </div>
+        </div>
+    `;
+
+    // Append fields to the orderRow div
+    orderRow.innerHTML = productField + dealerField + amountField;
+    
+    // Append the orderRow to the orderDetailsContainer
+    orderDetailsContainer.appendChild(orderRow);
+});
 
 
             document.getElementById('id').value = id;
