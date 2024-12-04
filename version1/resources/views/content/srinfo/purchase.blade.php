@@ -880,6 +880,9 @@ $('#editModal2').draggable({
             let sgst = row.getAttribute('data-sgst');
             let cgst = row.getAttribute('data-cgst');
             let netAmount = row.getAttribute('data-netAmount');
+            let client = row.getAttribute('data-client');
+            let dealer = row.getAttribute('data-dealer');
+            let mobile = row.getAttribute('data-mobile');
 
 
             document.getElementById('id').value = id;
