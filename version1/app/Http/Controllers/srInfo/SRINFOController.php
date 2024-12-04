@@ -899,7 +899,10 @@ public function jobUpdation(Request $request){
 
         $query = PurchaseSr::with(['statusInfo', 'dealerInfo:id,name','updatedByInfo:id,name','createdByInfo:id,name','clientInfo:id,name,mobile_no','orderInfo' => function($query) {
             $query->with(['productInfo:id,name', 'dealerInfo:id,name']);
-            }
+            },
+            'purchaseItemSr'=> function($query) {
+                $query->with(['productInfo:id,name']);
+                },
             ])->orderBy('id', 'desc');
 
         if ($dealer != 0) {
