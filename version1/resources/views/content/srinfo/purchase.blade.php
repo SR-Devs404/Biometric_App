@@ -912,7 +912,7 @@ purchaseItems.forEach(purchaseItem => {
     `;
 
     // Amount field
-    let amountField = `
+    let taxField = `
         <div class="col-md-3">
             <label for="amount" class="form-label">Amount</label>
             <div class="input-group input-group-merge">
