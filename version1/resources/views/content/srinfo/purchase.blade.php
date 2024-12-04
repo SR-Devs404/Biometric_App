@@ -245,7 +245,7 @@
         data-status="{{$purchase->statusInfo->name ?? ''}}"
         data-statusId="{{$purchase->statusInfo->id}}"
         data-purchaseType="{{$purchase->purchase_type}}"
-        data-remark="{{$purchase->note}}"
+        data-note="{{$purchase->note}}"
         data-totalTax="{{$purchase->toatal_tax}}"
         data-netAmount="{{$purchase->net_amt}}"
         data-totalAmount="{{$purchase->total_amt}}"
@@ -869,6 +869,18 @@ $('#editModal2').draggable({
 
           
             let id = row.getAttribute('data-id');
+            let purchaseNo = row.getAttribute('data-purchaseId');
+            let invoiceNo = row.getAttribute('data-invoiceNo');
+            let invoiceDate = row.getAttribute('data-invoiceDate');
+            let paidAmount = row.getAttribute('data-paidAmount');
+            let purchaseAmount = row.getAttribute('data-purchaseAmount');
+            let saleAmout = row.getAttribute('data-saleAmout');
+            let totalAmount = row.getAttribute('data-totalAmount');
+            let totalTax = row.getAttribute('data-totalTax');
+            let sgst = row.getAttribute('data-sgst');
+            let cgst = row.getAttribute('data-cgst');
+            let netAmount = row.getAttribute('data-netAmount');
+
 
             document.getElementById('id').value = id;
           
