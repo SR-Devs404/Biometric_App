@@ -239,6 +239,8 @@
             bg-light 
         @endif"
         data-id="{{ $purchase->id }}"
+        data-invoiceNo="{{$purchase->invoice_no}}"
+        data-invoiceDate="{{$purchase->invoice_date}}"
         data-purchaseId="{{ $purchase->purchase_no }}"
         data-remark="{{$purchase->remark}}"
         data-saleAmount="{{$purchase->sale_amount}}"
@@ -857,31 +859,11 @@ $('#editModal2').draggable({
         item.addEventListener('click', function () {
             let row = this.closest('tr');
 
-            // Get data from row attributes
+          
             let id = row.getAttribute('data-id');
-            let jobID = row.getAttribute('data-jobID');
-            let product = row.getAttribute('data-product'); 
-            let dealer = row.getAttribute('data-dealer');
-            let saleAmount = row.getAttribute('data-saleAmount');
-            let purchaseAmount = row.getAttribute('data-purchaseAmount');
-            let sno = row.getAttribute('data-sno');
-            let remark = row.getAttribute('data-remark');
-            let client = row.getAttribute('data-client');
-            let mobile = row.getAttribute('data-mobile');
-            let qty = row.getAttribute('data-qty');
 
             document.getElementById('id').value = id;
-            document.getElementById('order_client').value = client;
-            document.getElementById('order_mobile').value = mobile;
-            document.getElementById('order_job_id').value = jobID;
-            document.getElementById('order_product').value = product;
-            document.getElementById('order_dealer').value = dealer;
-            document.getElementById('order_sale_amount').value = saleAmount;
-            document.getElementById('order_purchase_amount').value = purchaseAmount;
-            document.getElementById('sno').value = sno;
-            document.getElementById('order_remark').value = remark;
-            document.getElementById('order_qty').value = qty;
-            // Show the modal
+          
             var modal = new bootstrap.Modal(document.getElementById('orderModal'), {});
             modal.show();
         });
