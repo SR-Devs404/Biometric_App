@@ -31,4 +31,9 @@ class PurchaseItemSr extends Model
         'cgst',
         'total_rate',
     ];
+
+    public function productInfo(){
+        return $this->belongsTo(Productmaster::class, 'product', 'id');
+
+    }
 }

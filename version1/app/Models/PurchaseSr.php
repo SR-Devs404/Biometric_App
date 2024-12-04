@@ -66,4 +66,5 @@ class PurchaseSr extends Model
             return $this->hasMany(PurchaseItemSr::class, 'purchase_id', 'id');
     }
 
+    
 }
