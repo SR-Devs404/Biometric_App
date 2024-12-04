@@ -239,6 +239,7 @@
             bg-light 
         @endif"
         data-id="{{ $purchase->id }}"
+        data-purchaseId="{{ $purchase->purchase_no }}"
         data-remark="{{$purchase->remark}}"
         data-saleAmount="{{$purchase->sale_amount}}"
         data-purchaseAmount="{{$purchase->purchase_amount}}"
