@@ -248,6 +248,7 @@
         data-dealer="{{$purchase->dealerInfo->name}}"
         data-sno="{{$purchase->s_no}}"
         data-qty="{{$purchase->qty}}"
+        data-purchaseItemInfo="{{ json_encode($purchase->purchaseItemInfo) }}"
     >
         <td>
             <div class="circle-btn">
