@@ -1117,16 +1117,10 @@ public function jobUpdation(Request $request){
     }
     
     public function purchaserUpdation(Request $request){
-        dd($request);
+    
         $request->validate([
             'id' => 'required|integer',
-            'client' => 'required|string|max:300',
-            'dealer' => 'required|string|max:300',
-            'purchase_type' => 'required|string|max:300',
-            'client_id' => 'required|integer', 
-            'product_id' => 'nullable|array', 
-            'suplier_id' => 'required|integer',
-            'product' => 'nullable|array',
+            'purchase_type' => 'required|string|max:300',  
             'qty' => 'nullable|array',
             'tax' => 'nullable|array',
             'rate' => 'nullable|array',
