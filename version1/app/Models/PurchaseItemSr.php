@@ -34,7 +34,7 @@ class PurchaseItemSr extends Model
     ];
 
     public function productInfo(){
-        return $this->belongsTo(Productmaster::class, 'product', 'id');
+        return $this->belongsTo(Productmaster::class, 'product_id', 'id');
 
     }
 }

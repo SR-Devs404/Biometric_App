@@ -910,7 +910,7 @@ purchaseItems.forEach(purchaseItem => {
     let productField = `
         <div class="col-md-3">
               <label for="purchase_product" class="form-label">Product</label>
-                <input type="text"  id="purchase_product" name="product[]" class="form-control" placeholder="Product" value="${purchaseItem.productInfo ? purchaseItem.productInfo.name : ''}" oninput="updateProductDetails(this)">
+                <input type="text"  id="purchase_product" name="product[]" class="form-control" placeholder="Product" value="${purchaseItem.product_info ? purchaseItem.product_info.name : ''}" oninput="updateProductDetails(this)">
                 <input type="hidden" name="purchaseItem_id[]" class="purchaseItem-id" value="${purchaseItem.id ? purchaseItem.id : 0}">
         </div>
     `;
@@ -926,6 +926,7 @@ purchaseItems.forEach(purchaseItem => {
     // Amount field
     let qtyField = `
         <div class="col-md-1">
+        <label for="purchase-qty" class="form-label">Quantity</label>
           <input type="number" class="form-control purchase-qty" name="qty[]" placeholder="Nos" value="${purchaseItem.qty ? purchaseItem.qty : 0}" oninput="calculatePurchaseAmount(this)"/>
       </div>
     `;
