@@ -1142,21 +1142,9 @@ public function jobUpdation(Request $request){
             $settings = $this->settings;
             $id = $request->id;
             
-            $purchaseCount = PurchaseSr::withTrashed()->count();
-            $purchaseID = $settings->purchase_prefix . "-" . ($purchaseCount + 1);
-            $purchase = PurchaseSr::create([
-                        'invoice_no' => $request->invoice_no,
-                        'invoice_date' => $request->invoice_date,
-                        'purchase_no' => $purchaseID,
-                        'created_by' => $user->id,
-                        'total_amt' => $request->total_amount, 
-                        'toatal_tax' => $request->tax_amount,
-                        'net_amt' => $request->net_amount,
-                        'sgst_amt' => $request->total_sgst,
-                        'cgst_amt' => $request->total_cgst,
-                        'purchase_type' => $request->purchase_type,
-                        'status' => 15,
-            ]);
+            
+            $purchase = PurchaseSr::find($id);
+            
             // Create orders if products are provided
             if ($request->has('product') && is_array($request->product)) {
 
