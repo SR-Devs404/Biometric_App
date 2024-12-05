@@ -409,8 +409,8 @@
               <div class="col-md-4">
                 <label for="purchase_type" class="form-label">Payment Type</label>
                 <select id="purchase_type" name="purchase_type" class="form-select">
-                  <option value="cash">Cash</option>
                   <option value="credit">Credit</option>
+                  <option value="cash">Cash</option>
                 </select>
               </div>
             </div>
@@ -546,8 +546,8 @@
               <div class="col-md-4">
                 <label for="purchase_type_edit" class="form-label">Payment Type</label>
                 <select id="purchase_type_edit" name="purchase_type" class="form-select">
+                  <option value="credit">Credit</option>  
                   <option value="cash">Cash</option>
-                  <option value="credit">Credit</option>
                 </select>
               </div>
             </div>
