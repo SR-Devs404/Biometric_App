@@ -563,7 +563,7 @@
                 <input type="text" class="form-control" id="purchase_client" name="client" placeholder="Client Name" readonly />
               </div>
               <div class="col-md-4">
-                <label for="purchase_dealer" class="form-label">Select Dealer</label>
+                <label for="purchase_dealer" class="form-label">Dealer</label>
                 <input type="text" list="dealerSuggestions" id="purchase_dealer" name="dealer" class="form-control" placeholder="Select Dealer" readonly>
               </div>
             </div>
