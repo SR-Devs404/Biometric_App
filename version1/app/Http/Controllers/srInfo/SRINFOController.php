@@ -1154,6 +1154,8 @@ public function jobUpdation(Request $request){
                 $purchase->net_amt = $request->net_amount;
                 $purchase->toatal_tax = $request->tax_amount;
                 $purchase->total_amt = $request->total_amount;
+                $purchase->sgst_amt = $request->total_sgst;
+                $purchase->cgst_amt = $request->total_cgst;
             }
             // Create orders if products are provided
             if ($request->has('product') && is_array($request->product)) {
