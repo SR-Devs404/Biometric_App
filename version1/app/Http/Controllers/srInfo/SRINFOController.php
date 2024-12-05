@@ -1116,7 +1116,112 @@ public function jobUpdation(Request $request){
         }
     }
     
-    public function purchaseUpdation(Request $request){
+    public function purchaserUpdation(Request $request){
+        dd($request);
+        $request->validate([
+            'id' => 'required|integer',
+            'client' => 'required|string|max:300',
+            'dealer' => 'required|string|max:300',
+            'purchase_type' => 'required|string|max:300',
+            'client_id' => 'required|integer', 
+            'product_id' => 'nullable|array', 
+            'suplier_id' => 'required|integer',
+            'product' => 'nullable|array',
+            'qty' => 'nullable|array',
+            'tax' => 'nullable|array',
+            'rate' => 'nullable|array',
+            'purchase_amount' => 'nullable|array',
+            'sgst_amount' => 'nullable|array',
+            'cgst_amount' => 'nullable|array',
+            'total_rate' => 'nullable|array',
+            'net_amount' => 'required|numeric',
+            'tax_amount' => 'required|numeric',
+            'total_amount' => 'required|numeric',
+            'total_sgst' => 'required|numeric',
+            'total_cgst' => 'required|numeric',
+            'hsn_code' => 'nullable|array',
+        ]);
 
+        try {
+            DB::beginTransaction();
+            $user = Auth::user();
+            $settings = $this->settings;
+            $id = $request->id;
+            
+            $purchaseCount = PurchaseSr::withTrashed()->count();
+            $purchaseID = $settings->purchase_prefix . "-" . ($purchaseCount + 1);
+            $purchase = PurchaseSr::create([
+                        'invoice_no' => $request->invoice_no,
+                        'invoice_date' => $request->invoice_date,
+                        'purchase_no' => $purchaseID,
+                        'created_by' => $user->id,
+                        'total_amt' => $request->total_amount, 
+                        'toatal_tax' => $request->tax_amount,
+                        'net_amt' => $request->net_amount,
+                        'sgst_amt' => $request->total_sgst,
+                        'cgst_amt' => $request->total_cgst,
+                        'purchase_type' => $request->purchase_type,
+                        'status' => 15,
+            ]);
+            // Create orders if products are provided
+            if ($request->has('product') && is_array($request->product)) {
+
+                foreach ($request->product as $index => $productName) {
+                    if (!empty($productName)) {
+                        // Handle product creation if product_id is 0 or missing
+                        $productID = $request->product_id[$index] ?? 0;
+                        if ($productID == 0) {
+                            $product = Productmaster::create([
+                                'name' => $productName,
+                                'hsncode' => $request->hsn_code[$index] ?? '',
+                                'rate' => $request->rate[$index] ?? 0,
+                                'created_by' => $user->id,
+                            ]);
+                            $productID = $product->id;
+                        }
+            
+                       PurchaseItemSr::create([
+                        'purchase_id' => $purchase->id,
+                        'product_id' => $productID,
+                        'hsncode' => $request->hsn_code[$index] ?? '',
+                        'qty' => $request->qty[$index] ?? 0,
+                        'tax' => $request->tax[$index] ?? 0,
+                        'rate' => $request->rate[$index] ?? 0,
+                        'tax_amt' => ($request->sgst_amount[$index] ?? 0) + ($request->cgst_amount[$index] ?? 0),
+                        'total_amt' => $request->purchase_amount[$index] ?? 0,
+                        'sgst' => $request->sgst_amount[$index] ?? 0,
+                        'cgst' => $request->cgst_amount[$index] ?? 0,
+                        'total_rate' => $request->total_rate[$index] ?? 0,
+                        'created_by' => $user->id,
+                       ]);
+
+                       for ($i = 0; $i < $request->qty[$index]; $i++) { // Loop based on quantity
+                        $orderCount = OrderSr::withTrashed()->count();
+                        $orderID = $settings->order_prefix . "-" . ($orderCount + 1);
+        
+                       $order = OrderSr::create([
+                            'order_id' => $orderID,
+                            'product' => $productID,
+                            'qty' => 1,
+                            'purchase_amount' => $request->purchase_amount[$index] ?? 0,
+                            'created_by' => $user->id,
+                            'status' => 15,
+                            'purchase_id' => $purchase->id,
+                        ]);
+                    }
+                }
+            }
+        }
+            
+            
+            DB::commit();
+            return response()->json(['success' => true, 'message' => 'Purchase created successfully!'], 200);
+    
+        } catch (\Exception $e) {
+            if (DB::transactionLevel() > 0) {
+                DB::rollBack();
+            }
+            return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 400);
+        }
     }
 }

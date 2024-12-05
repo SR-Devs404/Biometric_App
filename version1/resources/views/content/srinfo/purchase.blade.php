@@ -1044,17 +1044,17 @@ $(document).ready(function () {
 <script>
 $(document).ready(function () {
     // Prevent form submission on Enter key press
-    $('#order-form').on('keydown', function (e) {
+    $('#purchase-form').on('keydown', function (e) {
         if (e.key === "Enter") {
             e.preventDefault(); // Stop form submission
         }
     });
 
-    $('#order-form').on('submit', function (e) {
+    $('#purchase-form').on('submit', function (e) {
         e.preventDefault();
 
         // Show SweetAlert confirmation
-        $('#orderModal').modal('hide');
+        $('#PurchaseModal').modal('hide');
         Swal.fire({
             title: 'Are you sure?',
             text: "You won't be able to revert this!",
@@ -1223,6 +1223,16 @@ $(document).ready(function () {
     }
 });
 </script>  
+<script>
+$(document).ready(function () {
+    // Cache the original HTML of the modal
+    var originalModal = $('#PurchaseModal').html();
 
+    // Reset the modal when it is closed
+    $('#PurchaseModal').on('hidden.bs.modal', function () {
+        $(this).html(originalModal);
+    });
+});
+</script>
 @endsection
 
