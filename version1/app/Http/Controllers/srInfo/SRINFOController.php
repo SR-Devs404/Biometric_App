@@ -1177,6 +1177,15 @@ public function jobUpdation(Request $request){
                                 $purchaseItem->total_rate = $request->total_rate[$index] ?? 0;
                                 $purchaseItem->updated_by = $user->id;
                                 $purchaseItem->save();
+
+                                $product = Productmaster::find($purchaseItem->product_id);
+
+                                if($product){
+                                    $product->hsncode = $request->hsn_code[$index] ?? '';
+                                    $product->rate = $request->rate[$index] ?? 0;
+                                    $product->updated_by = $user->id;
+                                    $product->save();
+                                }
                             }
                             // Handle product creation if product_id is 0 or missing
                             $productID = $request->product_id[$index] ?? 0;
