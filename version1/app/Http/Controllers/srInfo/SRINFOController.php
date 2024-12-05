@@ -1156,60 +1156,61 @@ public function jobUpdation(Request $request){
                 $purchase->total_amt = $request->total_amount;
                 $purchase->sgst_amt = $request->total_sgst;
                 $purchase->cgst_amt = $request->total_cgst;
+                $purchase->save();
             }
             // Create orders if products are provided
-            if ($request->has('product') && is_array($request->product)) {
+        //     if ($request->has('product') && is_array($request->product)) {
 
-                foreach ($request->product as $index => $productName) {
-                    if (!empty($productName)) {
-                        // Handle product creation if product_id is 0 or missing
-                        $productID = $request->product_id[$index] ?? 0;
-                        if ($productID == 0) {
-                            $product = Productmaster::create([
-                                'name' => $productName,
-                                'hsncode' => $request->hsn_code[$index] ?? '',
-                                'rate' => $request->rate[$index] ?? 0,
-                                'created_by' => $user->id,
-                            ]);
-                            $productID = $product->id;
-                        }
+        //         foreach ($request->product as $index => $productName) {
+        //             if (!empty($productName)) {
+        //                 // Handle product creation if product_id is 0 or missing
+        //                 $productID = $request->product_id[$index] ?? 0;
+        //                 if ($productID == 0) {
+        //                     $product = Productmaster::create([
+        //                         'name' => $productName,
+        //                         'hsncode' => $request->hsn_code[$index] ?? '',
+        //                         'rate' => $request->rate[$index] ?? 0,
+        //                         'created_by' => $user->id,
+        //                     ]);
+        //                     $productID = $product->id;
+        //                 }
             
-                       PurchaseItemSr::create([
-                        'purchase_id' => $purchase->id,
-                        'product_id' => $productID,
-                        'hsncode' => $request->hsn_code[$index] ?? '',
-                        'qty' => $request->qty[$index] ?? 0,
-                        'tax' => $request->tax[$index] ?? 0,
-                        'rate' => $request->rate[$index] ?? 0,
-                        'tax_amt' => ($request->sgst_amount[$index] ?? 0) + ($request->cgst_amount[$index] ?? 0),
-                        'total_amt' => $request->purchase_amount[$index] ?? 0,
-                        'sgst' => $request->sgst_amount[$index] ?? 0,
-                        'cgst' => $request->cgst_amount[$index] ?? 0,
-                        'total_rate' => $request->total_rate[$index] ?? 0,
-                        'created_by' => $user->id,
-                       ]);
+        //                PurchaseItemSr::create([
+        //                 'purchase_id' => $purchase->id,
+        //                 'product_id' => $productID,
+        //                 'hsncode' => $request->hsn_code[$index] ?? '',
+        //                 'qty' => $request->qty[$index] ?? 0,
+        //                 'tax' => $request->tax[$index] ?? 0,
+        //                 'rate' => $request->rate[$index] ?? 0,
+        //                 'tax_amt' => ($request->sgst_amount[$index] ?? 0) + ($request->cgst_amount[$index] ?? 0),
+        //                 'total_amt' => $request->purchase_amount[$index] ?? 0,
+        //                 'sgst' => $request->sgst_amount[$index] ?? 0,
+        //                 'cgst' => $request->cgst_amount[$index] ?? 0,
+        //                 'total_rate' => $request->total_rate[$index] ?? 0,
+        //                 'created_by' => $user->id,
+        //                ]);
 
-                       for ($i = 0; $i < $request->qty[$index]; $i++) { // Loop based on quantity
-                        $orderCount = OrderSr::withTrashed()->count();
-                        $orderID = $settings->order_prefix . "-" . ($orderCount + 1);
+        //                for ($i = 0; $i < $request->qty[$index]; $i++) { // Loop based on quantity
+        //                 $orderCount = OrderSr::withTrashed()->count();
+        //                 $orderID = $settings->order_prefix . "-" . ($orderCount + 1);
         
-                       $order = OrderSr::create([
-                            'order_id' => $orderID,
-                            'product' => $productID,
-                            'qty' => 1,
-                            'purchase_amount' => $request->purchase_amount[$index] ?? 0,
-                            'created_by' => $user->id,
-                            'status' => 15,
-                            'purchase_id' => $purchase->id,
-                        ]);
-                    }
-                }
-            }
-        }
+        //                $order = OrderSr::create([
+        //                     'order_id' => $orderID,
+        //                     'product' => $productID,
+        //                     'qty' => 1,
+        //                     'purchase_amount' => $request->purchase_amount[$index] ?? 0,
+        //                     'created_by' => $user->id,
+        //                     'status' => 15,
+        //                     'purchase_id' => $purchase->id,
+        //                 ]);
+        //             }
+        //         }
+        //     }
+        // }
             
             
             DB::commit();
-            return response()->json(['success' => true, 'message' => 'Purchase created successfully!'], 200);
+            return response()->json(['success' => true, 'message' => 'Purchase updated successfully!'], 200);
     
         } catch (\Exception $e) {
             if (DB::transactionLevel() > 0) {

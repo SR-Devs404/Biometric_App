@@ -578,15 +578,15 @@
                 <div class="row mb-4">
                   <div class="col-md-4">
                     <label for="purchase_net_amount" class="form-label">Net Amount</label>
-                    <input type="number" class="form-control" id="purchase_net_amount" name="purchase_net_amount" placeholder="Net Amount" value="" readonly />
+                    <input type="number" class="form-control" id="purchase_net_amount" name="net_amount" placeholder="Net Amount" value="" readonly />
                   </div>
                   <div class="col-md-4">
                     <label for="purchase_tax_amount" class="form-label">Tax Amount</label>
-                    <input type="number" class="form-control" id="purchase_tax_amount" name="purchase_tax_amount" placeholder="Tax Amount" value="" readonly />
+                    <input type="number" class="form-control" id="purchase_tax_amount" name="tax_amount" placeholder="Tax Amount" value="" readonly />
                   </div>
                   <div class="col-md-4">
                     <label for="purchase_total_amount" class="form-label">Total Amount</label>
-                    <input type="number" class="form-control" id="purchase_total_amount" name="purchase_total_amount" placeholder="Total" value="" readonly />
+                    <input type="number" class="form-control" id="purchase_total_amount" name="total_amount" placeholder="Total" value="" readonly />
                     <input type="hidden" id="total_sgst" name="total_sgst" class="form-control total_sgst"  value="0">
                     <input type="hidden" id="total_cgst" name="total_cgst" class="form-control total_cgst"  value="0">
 
@@ -600,7 +600,7 @@
 
       <div class="modal-footer">
         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-        <button type="submit" class="btn btn-primary" form="purchase-form">Submit</button>
+        <button type="submit" class="btn btn-primary" form="purchase-form">Update</button>
       </div>
     </div>
   </div>
