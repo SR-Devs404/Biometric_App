@@ -587,8 +587,8 @@
                   <div class="col-md-4">
                     <label for="purchase_total_amount" class="form-label">Total Amount</label>
                     <input type="number" class="form-control" id="purchase_total_amount" name="purchase_total_amount" placeholder="Total" value="" readonly />
-                    <input type="hidden" name="total_sgst" class="form-control total_sgst"  value="0">
-                    <input type="hidden" name="total_cgst" class="form-control total_cgst"  value="0">
+                    <input type="hidden" id="total_sgst" name="total_sgst" class="form-control total_sgst"  value="0">
+                    <input type="hidden" id="total_cgst" name="total_cgst" class="form-control total_cgst"  value="0">
 
                   </div>
                 </div>
@@ -897,6 +897,8 @@ $('#editModal2').draggable({
             document.getElementById('purchase_net_amount').value = netAmount;
             document.getElementById('purchase_tax_amount').value = totalTax;
             document.getElementById('purchase_total_amount').value = totalAmount;
+            document.getElementById('total_sgst').value = sgst;
+            document.getElementById('total_cgst').value = cgst;
           
 let purchaseItems = JSON.parse(purchaseItemInfos);
 let purchaseItemDetailsContainer = document.getElementById('purchase-product-rows');
