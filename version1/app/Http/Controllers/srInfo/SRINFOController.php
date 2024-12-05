@@ -1120,6 +1120,8 @@ public function jobUpdation(Request $request){
     
         $request->validate([
             'id' => 'required|integer',
+            'invoice_no' => 'nullable ',
+            'invoice_date' => 'nullable',
             'purchase_type' => 'required|string|max:300',  
             'qty' => 'nullable|array',
             'tax' => 'nullable|array',
@@ -1145,6 +1147,11 @@ public function jobUpdation(Request $request){
             
             $purchase = PurchaseSr::find($id);
             
+            if($purchase){
+                $purchase->invoice_no = $request->invoice_no;
+                $purchase->invoice_date = $request->invoice_date;
+                $purchase->purchase_type = $request->purchase_type;
+            }
             // Create orders if products are provided
             if ($request->has('product') && is_array($request->product)) {
 
