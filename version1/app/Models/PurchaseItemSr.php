@@ -17,6 +17,7 @@ class PurchaseItemSr extends Model
         'serial_no',
         'size',
         'qty',
+        'tax',
         'unit',
         'rate',
         'disc%',

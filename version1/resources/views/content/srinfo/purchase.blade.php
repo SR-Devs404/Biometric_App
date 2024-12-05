@@ -895,38 +895,57 @@ purchaseItems.forEach(purchaseItem => {
 
     // Product field
     let productField = `
-        <div class="col-md-4">
-            <label for="product" class="form-label">Select Product</label>
-            <input type="text"  name="purchase_product[]" class="form-control" placeholder="Select Product" value="${purchaseItemInfo.product_info ? purchaseItemInfo.product_info.name : ''}" oninput="updateProductId(this)" readonly>
-            <input type="hidden" name="purchaseItem_id[]" class="product-id" value="${purchaseItemInfo.id}">
+        <div class="col-md-3">
+              <label for="purchase_product" class="form-label">Product</label>
+                <input type="text"  id="purchase_product" name="product[]" class="form-control" placeholder="Product" value="${purchaseItemInfo.productInfo ? purchaseItemInfo.productInfo.name : ''}" oninput="updateProductDetails(this)">
+                <input type="hidden" name="purchaseItem_id[]" class="purchaseItem-id" value="${purchaseItemInfo.id ? purchaseItemInfo.id : 0}">
         </div>
     `;
 
     // Dealer field
-    let hncField = `
-        <div class="col-md-4">
-            <label for="dealer" class="form-label">HNC Code</label>
-            <input type="text" list="dealerSuggestions" name="purchase_hnc[]" class="form-control" placeholder="Select Dealer" value="${purchaseItemInfo.dealer_info ? purchaseItemInfo.dealer_info.name : ''}" oninput="updateDealerId(this)" readonly>
-            <input type="hidden" name="dealer_id[]" class="dealer-id" value="${purchaseItemInfo.dealer_info ? purchaseItemInfo.dealer_info.id : ''}">
+    let hsnField = `
+        <div class="col-md-2">
+              <label for="purchase_hsn_code" class="form-label">HSN Code</label>
+                <input type="text" class="form-control purchase-hsn-code" id="purchase_hsn_code" name="hsn_code[]" placeholder="HSN Code" value="${purchaseItemInfo.hsncode ? purchaseItemInfo.hsncode : ''}"/>
         </div>
     `;
 
     // Amount field
+    let qtyField = `
+        <div class="col-md-1">
+          <input type="number" class="form-control purchase-qty" name="qty[]" placeholder="Nos" value="${purchaseItemInfo.qty ? purchaseItemInfo.qty : 0}" oninput="calculatePurchaseAmount(this)"/>
+      </div>
+    `;
+
     let taxField = `
-        <div class="col-md-3">
-            <label for="amount" class="form-label">Amount</label>
-            <div class="input-group input-group-merge">
-                <span class="input-group-text"><i class="mdi mdi-currency-inr"></i></span>
-                <input type="text" class="form-control order-amount" name="amount[]" placeholder="Order Amount" value="${purchaseItemInfo.sale_amount || ''}" oninput="calculateTotalAmount()" readonly>
+          <div class="col-md-1">
+              <label for="purchase_tax" class="form-label">Tax %</label>
+                <input type="number" class="form-control purchase-tax" id="purchase_tax" name="tax[]" placeholder="%" value="${purchaseItemInfo.tax ? purchaseItemInfo.tax : 0}" oninput="calculatePurchaseAmount(this)"/>
+          </div>
+    `;
+
+    let rateField = `
+            <div class="col-md-2">
+              <label for="rate" class="form-label">Rate</label>
+                <input type="number" class="form-control purchase-rate" id="purchase_rate" name="rate[]" placeholder="Rate Amount" value="${purchaseItemInfo.rate ? purchaseItemInfo.rate : 0}" oninput="calculatePurchaseAmount(this)"/>
             </div>
-        </div>
+    `;
+
+    let purchaseAmountField = `
+            <div class="col-md-2">
+              <label for="purchase_amount" class="form-label">Purchase Amount</label>
+                <input type="number" class="form-control purchaseitem-amount" id="purchaseitem_amount" name="purchase_amount[]" placeholder="Purchase Amount" value="${purchaseItemInfo.total_amt ? purchaseItemInfo.total_amt : 0}" readonly required />
+                <input type="hidden" name="sgst_amount[]" class="form-control purchase-sgst"  value="${purchaseItemInfo.sgst ? purchaseItemInfo.sgst : 0}">
+                <input type="hidden" name="cgst_amount[]" class="form-control purchase-cgst"  value="${purchaseItemInfo.cgst ? purchaseItemInfo.cgst : 0}">
+                <input type="hidden" name="total_rate[]" class="form-control purchase-total_rate"  value="${purchaseItemInfo.total_rate ? purchaseItemInfo.total_rate : 0}">
+              </div>
     `;
 
     // Append fields to the orderRow div
-    orderRow.innerHTML = productField + dealerField + amountField;
+    purchaseItemRow.innerHTML = productField + hsnField + qtyField + taxField + purchaseAmountField;
     
     // Append the orderRow to the orderDetailsContainer
-    orderDetailsContainer.appendChild(orderRow);
+    purchaseItemDetailsContainer.appendChild(purchaseItemRow);
 });
 
 
