@@ -1151,6 +1151,9 @@ public function jobUpdation(Request $request){
                 $purchase->invoice_no = $request->invoice_no;
                 $purchase->invoice_date = $request->invoice_date;
                 $purchase->purchase_type = $request->purchase_type;
+                $purchase->net_amt = $request->net_amount;
+                $purchase->toatal_tax = $request->tax_amount;
+                $purchase->total_amt = $request->total_amount;
             }
             // Create orders if products are provided
             if ($request->has('product') && is_array($request->product)) {
