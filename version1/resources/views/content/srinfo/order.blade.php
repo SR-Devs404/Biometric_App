@@ -401,9 +401,9 @@
                     
                 </datalist>
                 <div class="input-group input-group-merge">
-                  <span class="input-group-text"><i class="mdi mdi-job"></i></span>
+                  <span class="input-group-text"><i class="mdi mdi-tools"></i></span>
                   <input type="text" list="jobSuggestions" class="form-control" id="job" name="job" placeholder="Job ID" aria-label="Job ID" />
-                  
+                  <input type="hidden" class="form-control" id="job_id" name="job_id" value="0" />
                 </div>
               </div>
             </div>
@@ -735,27 +735,70 @@ function addProductRow() {
     const mobileInput = document.getElementById('mobile');
     const clientInput = document.getElementById('client');
     const clientIdInput = document.getElementById('client_id');
+    const jobInput = document.getElementById('job');
+    const jobIdInput = document.getElementById('job_id');
+    const jobSuggestions = document.getElementById('jobSuggestions');
 
-    // Create a mapping of mobile numbers to client details (name and id)
+    // Client List Mapping (mobile number to client details)
     const clientList = {
         @foreach($clientList as $client)
             "{{ $client->mobile_no }}": { name: "{{ $client->name }}", id: "{{ $client->id }}" },
         @endforeach
     };
 
-    // Listen for changes in the mobile input
+    // Job List Mapping (filtered by client_id)
+    const jobList = {
+        @foreach($jobList as $job)
+            "{{ $job->job_id }}": { id: "{{ $job->id }}", user_id: "{{ $job->user_id }}" },
+        @endforeach
+    };
+
+    // Function to filter and populate the jobSuggestions datalist based on client_id
+    function loadJobSuggestions(clientId) {
+        // Clear the current job suggestions
+        jobSuggestions.innerHTML = '';
+
+        // Filter job list by matching clientId with user_id in jobList
+        Object.keys(jobList).forEach(jobId => {
+            if (jobList[jobId].user_id === clientId) {
+                const option = document.createElement('option');
+                option.value = jobId; // Set job_id as the option value
+                jobSuggestions.appendChild(option);
+            }
+        });
+    }
+
+    // Listen for changes in the mobile input to fetch the corresponding client_id
     mobileInput.addEventListener('input', function () {
         const selectedMobile = mobileInput.value;
 
         // Check if the mobile number exists in the client list
         if (clientList[selectedMobile]) {
-            // Set the client name and ID based on the selected mobile number
+            // Set client details
             clientInput.value = clientList[selectedMobile].name;
             clientIdInput.value = clientList[selectedMobile].id;
+
+            // Load job suggestions based on the selected client_id
+            loadJobSuggestions(clientList[selectedMobile].id);
         } else {
-            // Clear the client name and ID if no match is found
+            // Clear the client details if no match is found
             clientInput.value = '';
             clientIdInput.value = 0;
+
+            // Clear job suggestions
+            jobSuggestions.innerHTML = '';
+        }
+    });
+
+    // Listen for changes in the job input to set the job_id
+    jobInput.addEventListener('input', function () {
+        const selectedJobId = jobInput.value;
+
+        // If the job_id exists in the jobList, set the hidden input job_id
+        if (jobList[selectedJobId]) {
+            jobIdInput.value = jobList[selectedJobId].id;
+        } else {
+            jobIdInput.value = 0; // Clear if no match
         }
     });
   });

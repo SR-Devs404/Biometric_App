@@ -552,9 +552,11 @@ public function jobUpdation(Request $request){
 
         $products = Productmaster::all();
 
+        $jobList = JobListSr::select('id', 'user_id', 'job_id')->get();
+        
         $productList = OrderSr::with('productInfo:id,name')->where('dealer',$dealer)->get();
 
-        return view('content.srinfo.order', compact('orderList','dealers','statusList','products','clientList','productList','totalOrder','recived','return','notRecived'));
+        return view('content.srinfo.order', compact('orderList','dealers','statusList','products','clientList','productList','totalOrder','recived','return','notRecived','jobList'));
 
     }
 
