@@ -1168,7 +1168,7 @@ public function jobUpdation(Request $request){
                             if($purchaseItem){
                                 $purchaseItem->hsncode = $request->hsn_code[$index] ?? '';
                                 $purchaseItem->qty = $request->qty[$index] ?? 0;
-                                $purchaseItem->tax = $request->rate[$index] ?? 0;
+                                $purchaseItem->tax = $request->tax[$index] ?? 0;
                                 $purchaseItem->rate = $request->rate[$index] ?? 0;
                                 $purchaseItem->tax_amt = ($request->sgst_amount[$index] ?? 0) + ($request->cgst_amount[$index] ?? 0);
                                 $purchaseItem->total_amt = $request->purchase_amount[$index] ?? 0;
