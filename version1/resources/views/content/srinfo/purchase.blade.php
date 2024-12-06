@@ -264,9 +264,7 @@
             <div class="circle-btn">
                 <!-- Icon to view details -->
                 <i class="hover-link mdi mdi-eye view-details " style="cursor:pointer;" title="View"></i>
-                <a href="{{ route('account-settings', ['id' => $purchase->id]) }}" title="Edit" class="hover-link">
-                    <i class="mdi mdi-pencil" style="cursor:pointer;"></i>
-                </a>
+                
                 <!-- Delete icon -->
                 <i class="hover-link mdi mdi-delete delete-icon" style="cursor:pointer;" title="Delete" data-id="{{ $purchase->id }}" data-type="job"></i>
             </div>
@@ -285,12 +283,12 @@
         </td>
         
         <td style="min-width: 150px; max-width: 100%;">
-            <a href="#" 
-              onclick="handleClick(event, '{{ route('account-settings', ['id' => $purchase->id]) }}')" 
-              title="Edit" 
-              class="hover-link">
-                {{ $purchase->purchase_no }}
-            </a>
+        <i class="hover-link view-details" 
+          style="cursor: pointer;" 
+          title="View" 
+          >
+          {{ $purchase->purchase_no }}
+        </i>
         </td>
         <td style="min-width: 150px; max-width: 100%;">{{ $purchase->dealerInfo->name ?? ''}}</td>
         <td style="min-width: 150px; max-width: 100%;">{{ $purchase->clientInfo->name ?? '' }}</td>
