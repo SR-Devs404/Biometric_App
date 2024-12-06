@@ -745,6 +745,7 @@ public function jobUpdation(Request $request){
             'sale_amount' => 'required|numeric',
             'purchase_amount' => 'required|numeric',
             'sno' => 'nullable|string',
+            'hsn' => 'nullable|string',
             'order_remark' => 'nullable|string',
             'id' => 'required|integer',
         ]);
@@ -763,6 +764,7 @@ public function jobUpdation(Request $request){
                 $order->updated_by = $user->id;
                 $order->sale_amount = $request->sale_amount;
                 $order->purchase_amount = $request->purchase_amount;
+                $order->hsncode = $request->hsn;
                 $order->save();
 
                 OrderSr::where('product', $order->product)
@@ -771,14 +773,6 @@ public function jobUpdation(Request $request){
                             'sale_amount' => $request->sale_amount,
                             'purchase_amount' => $request->purchase_amount,
                         ]);
-
-                $purchaseItem = PurchaseItemSr::where('order_id',$id)->first();
-
-                if($purchaseItem){
-                    $purchaseItem->serial_no = $request->sno;
-                    $purchaseItem->updated_by = $user->id;
-                    $purchaseItem->save();
-                }
             }    
 
 

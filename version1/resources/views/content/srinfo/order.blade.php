@@ -559,11 +559,18 @@
           </div>
 
           <div class="row mb-4">
-            <div class="col-md-12">
+            <div class="col-md-6">
+                <label for="sno" class="form-label">HSN Code</label>
+                <div class="input-group input-group-merge">
+                    <span class="input-group-text"><i class="mdi mdi-pound-box"></i></span>
+                    <input type="text" class="form-control" id="hsn" name="hsn" placeholder="#123" value=""/>
+                </div>
+            </div>
+            <div class="col-md-6">
                 <label for="sno" class="form-label">Serial No</label>
                 <div class="input-group input-group-merge">
                     <span class="input-group-text"><i class="mdi mdi-pound-box"></i></span>
-                    <input type="text" class="form-control" id="sno" name="sno" placeholder="#A123" value=""/>
+                    <input type="text" class="form-control" id="sno" name="sno" placeholder="#ABC123" value=""/>
                 </div>
             </div>
           </div>
