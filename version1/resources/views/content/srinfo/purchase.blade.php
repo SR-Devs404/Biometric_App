@@ -234,10 +234,7 @@
         <tbody>
     @foreach($purchaseList as $index => $purchase)
     <!-- Main row -->
-    <tr class="clickable-row 
-        @if(empty($purchase->purchase_amount) || $purchase->purchase_amount == 0 || empty($purchase->s_no) || $purchase->s_no == 0)
-            bg-light 
-        @endif"
+    <tr class="clickable-row"
         data-id="{{ $purchase->id }}"
         data-invoiceNo="{{$purchase->invoice_no}}"
         data-invoiceDate="{{$purchase->invoice_date}}"
@@ -942,7 +939,7 @@ purchaseItems.forEach(purchaseItem => {
 
     let rateField = `
             <div class="col-md-2">
-              <label for="rate" class="form-label">Rate</label>
+              <label for="purchase_rate" class="form-label">Rate</label>
                 <input type="number" class="form-control purchase-rate" id="purchase_rate" name="rate[]" placeholder="Rate Amount" value="${purchaseItem.rate ? purchaseItem.rate : 0}" oninput="calculatePurchaseAmount(this)"/>
             </div>
     `;
@@ -958,7 +955,7 @@ purchaseItems.forEach(purchaseItem => {
     `;
 
     // Append fields to the orderRow div
-    purchaseItemRow.innerHTML = productField + hsnField + qtyField + taxField + purchaseAmountField;
+    purchaseItemRow.innerHTML = productField + hsnField + qtyField + taxField + rateField + purchaseAmountField;
     
     // Append the orderRow to the orderDetailsContainer
     purchaseItemDetailsContainer.appendChild(purchaseItemRow);
