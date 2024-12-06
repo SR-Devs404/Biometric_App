@@ -245,7 +245,7 @@
         data-dealer="{{$order->dealerInfo->name}}"
         data-sno="{{$order->s_no}}"
         data-qty="{{$order->qty}}"
-        data-hsn="{{$order->hsn_code}}"
+        data-hsn="{{$order->hsncode}}"
     >
         <td>
             <div class="circle-btn">
