@@ -245,6 +245,7 @@
         data-dealer="{{$order->dealerInfo->name}}"
         data-sno="{{$order->s_no}}"
         data-qty="{{$order->qty}}"
+        data-hsn="{{$order->hsn_code}}"
     >
         <td>
             <div class="circle-btn">
@@ -777,6 +778,7 @@ $('#editModal2').draggable({
             let client = row.getAttribute('data-client');
             let mobile = row.getAttribute('data-mobile');
             let qty = row.getAttribute('data-qty');
+            let hsn = row.getAttribute('data-hsn');
 
             document.getElementById('id').value = id;
             document.getElementById('order_client').value = client;
@@ -787,6 +789,7 @@ $('#editModal2').draggable({
             document.getElementById('order_sale_amount').value = saleAmount;
             document.getElementById('order_purchase_amount').value = purchaseAmount;
             document.getElementById('sno').value = sno;
+            document.getElementById('hsn').value = hsn;
             document.getElementById('order_remark').value = remark;
             document.getElementById('order_qty').value = qty;
             // Show the modal
