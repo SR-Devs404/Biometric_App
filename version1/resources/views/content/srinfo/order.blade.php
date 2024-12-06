@@ -5,7 +5,7 @@
 
 <style>/* Custom width for modal */
 .modal-lg-custom {
-  max-width: 1100px; /* Adjust this value as needed */
+  max-width: 1150px; /* Adjust this value as needed */
 }
 .status-badge {
     cursor: pointer;
@@ -378,7 +378,7 @@
           <h6>Order Details</h6>
           <input type="hidden" class="form-control" id="client_id" name="client_id" value="0" />
             <div class="row mb-4">
-              <div class="col-md-6">
+              <div class="col-md-4">
               <datalist id="mobileSuggestions">
                     @foreach($clientList as $client)
                         <option value="{{ $client->mobile_no }}">{{ $client->name }}</option>
@@ -390,10 +390,20 @@
                   
                 </div>
               </div>
-              <div class="col-md-6">
+              <div class="col-md-4">
                 <div class="input-group input-group-merge">
                   <span class="input-group-text"><i class="mdi mdi-account"></i></span>
                   <input type="text" class="form-control" id="client" name="client" placeholder="Client Name" aria-label="Client Name" required />
+                </div>
+              </div>
+              <div class="col-md-4">
+              <datalist id="jobSuggestions">
+                    
+                </datalist>
+                <div class="input-group input-group-merge">
+                  <span class="input-group-text"><i class="mdi mdi-job"></i></span>
+                  <input type="text" list="jobSuggestions" class="form-control" id="job" name="job" placeholder="Job ID" aria-label="Job ID" />
+                  
                 </div>
               </div>
             </div>
