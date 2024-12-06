@@ -915,7 +915,7 @@ public function jobUpdation(Request $request){
         }
      
         if ($inovice != 0) {
-            $query->where('inovice_no', $inovice);
+            $query->where('invoice_no', $inovice);
         }
     
         if ($statusId != 0) {
