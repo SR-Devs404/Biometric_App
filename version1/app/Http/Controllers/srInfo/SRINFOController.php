@@ -1191,6 +1191,7 @@ public function jobUpdation(Request $request){
                                         ->where('purchase_id', $id)
                                         ->update([
                                                 'purchase_amount' => $request->rate[$index] ?? 0,
+                                                'hsncode' => $request->hsn_code[$index] ?? '',
                                             ]);
 
                             }

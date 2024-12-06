@@ -29,7 +29,8 @@ class OrderSr extends Model
         'qty',
         'purchase_id',
         'received_date',
-        'return_date'
+        'return_date',
+        'hsncode',
     ];
 
     public function productInfo(){
