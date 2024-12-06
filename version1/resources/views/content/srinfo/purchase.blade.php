@@ -235,7 +235,7 @@
     @foreach($purchaseList as $index => $purchase)
     <!-- Main row -->
     <tr class="clickable-row
-       @if(empty($purchase->invoice_no) || $order->total_amt == 0 || empty($purchase->invoice_date))
+       @if(empty($purchase->invoice_no) || $purchase->total_amt == 0 || empty($purchase->invoice_date))
             bg-light 
         @endif
         "
@@ -404,7 +404,6 @@
               <div class="col-md-4">
                 <label for="invoice_date" class="form-label">Invoice Date</label>
                 <input type="date" class="form-control" id="invoice_date" name="invoice_date" 
-                  max="{{ \Carbon\Carbon::now()->subMonth()->endOfMonth()->format('Y-m-d') }}" 
                   placeholder="Invoice Date" />
               </div>
               <div class="col-md-4">
@@ -541,7 +540,6 @@
               <div class="col-md-4">
                 <label for="purchase_invoice_date" class="form-label">Invoice Date</label>
                 <input type="date" class="form-control" id="purchase_invoice_date" name="invoice_date" 
-                  max="{{ \Carbon\Carbon::now()->subMonth()->endOfMonth()->format('Y-m-d') }}" 
                   placeholder="Invoice Date" value=""/>
               </div>
               <div class="col-md-4">
