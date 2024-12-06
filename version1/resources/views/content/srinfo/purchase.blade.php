@@ -586,8 +586,8 @@
                   <div class="col-md-4">
                     <label for="purchase_total_amount" class="form-label">Total Amount</label>
                     <input type="number" class="form-control" id="purchase_total_amount" name="total_amount" placeholder="Total" value="" readonly />
-                    <input type="hidden" id="total_sgst" name="total_sgst" class="form-control total_sgst"  value="0">
-                    <input type="hidden" id="total_cgst" name="total_cgst" class="form-control total_cgst"  value="0">
+                    <input type="hidden" id="purchase_total_sgst" name="total_sgst" class="form-control purchase_total_sgst"  value="0">
+                    <input type="hidden" id="purchase_total_cgst" name="total_cgst" class="form-control purchase_total_cgst"  value="0">
 
                   </div>
                 </div>
@@ -832,13 +832,13 @@ document.addEventListener('input', (event) => {
   let totalsgst = 0;
   let totalcgst = 0;
   // Loop through each product row to calculate sums
-  document.querySelectorAll('#product-rows .row').forEach(row => {
-    const purchaseAmount = parseFloat(row.querySelector('.purchase-amount')?.value || 0);
-    const tax = parseFloat(row.querySelector('.tax')?.value || 0);
-    const rate = parseFloat(row.querySelector('.rate')?.value || 0);
-    const quantity = parseFloat(row.querySelector('.qty')?.value || 0);
-    const sgst = parseFloat(row.querySelector('.sgst')?.value || 0);
-    const cgst = parseFloat(row.querySelector('.cgst')?.value || 0);
+  document.querySelectorAll('#purchase-product-rows .row').forEach(row => {
+    const purchaseAmount = parseFloat(row.querySelector('.purchaseitem-amount')?.value || 0);
+    const tax = parseFloat(row.querySelector('.purchase-tax')?.value || 0);
+    const rate = parseFloat(row.querySelector('.purchase-rate')?.value || 0);
+    const quantity = parseFloat(row.querySelector('.purchase-qty')?.value || 0);
+    const sgst = parseFloat(row.querySelector('.purchase-sgst')?.value || 0);
+    const cgst = parseFloat(row.querySelector('.purchase-cgst')?.value || 0);
 
     // Add up rate * quantity for Net Amount
     netAmount += rate * quantity;
@@ -856,20 +856,20 @@ document.addEventListener('input', (event) => {
   });
 
   // Update summary fields
-  document.querySelector('input[name="net_amount"]').value = netAmount.toFixed(2);
-  document.querySelector('input[name="tax_amount"]').value = taxAmount.toFixed(2);
-  document.querySelector('input[name="total_amount"]').value = totalAmount.toFixed(2);
-  document.querySelector('input[name="total_sgst"]').value = totalsgst.toFixed(2);
-  document.querySelector('input[name="total_cgst"]').value = totalcgst.toFixed(2);
+  document.querySelector('input[id="purchase_net_amount"]').value = netAmount.toFixed(2);
+  document.querySelector('input[id="purchase_tax_amount"]').value = taxAmount.toFixed(2);
+  document.querySelector('input[id="purchase_total_amount"]').value = totalAmount.toFixed(2);
+  document.querySelector('input[id="purchase_total_sgst"]').value = totalsgst.toFixed(2);
+  document.querySelector('input[id="purchase_total_cgst"]').value = totalcgst.toFixed(2);
 }
 
 // Attach `calculateSummary` to relevant events
 document.addEventListener('input', (event) => {
   if (
-    event.target.matches('.rate') || 
-    event.target.matches('.qty') || 
-    event.target.matches('.tax') || 
-    event.target.matches('.purchase-amount')
+    event.target.matches('.purchase-rate') || 
+    event.target.matches('.purchase-qty') || 
+    event.target.matches('.purchase-tax') || 
+    event.target.matches('.purchaseitem-amount')
   ) {
     calculateSummary1();
   }
@@ -975,8 +975,8 @@ $('#editModal2').draggable({
             document.getElementById('purchase_net_amount').value = netAmount;
             document.getElementById('purchase_tax_amount').value = totalTax;
             document.getElementById('purchase_total_amount').value = totalAmount;
-            document.getElementById('total_sgst').value = sgst;
-            document.getElementById('total_cgst').value = cgst;
+            document.getElementById('purchase_total_sgst').value = sgst;
+            document.getElementById('purchase_total_cgst').value = cgst;
           
 let purchaseItems = JSON.parse(purchaseItemInfos);
 let purchaseItemDetailsContainer = document.getElementById('purchase-product-rows');
