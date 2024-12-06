@@ -234,7 +234,11 @@
         <tbody>
     @foreach($purchaseList as $index => $purchase)
     <!-- Main row -->
-    <tr class="clickable-row"
+    <tr class="clickable-row
+       @if(empty($purchase->invoice_no) || $order->total_amt == 0 || empty($purchase->invoice_date))
+            bg-light 
+        @endif
+        "
         data-id="{{ $purchase->id }}"
         data-invoiceNo="{{$purchase->invoice_no}}"
         data-invoiceDate="{{$purchase->invoice_date}}"
