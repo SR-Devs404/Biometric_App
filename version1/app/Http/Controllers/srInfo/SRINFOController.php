@@ -561,6 +561,7 @@ public function jobUpdation(Request $request){
     }
 
     public function orderCreation(Request $request){
+    
         $request->validate([
             'client' => 'required|string|max:255',
             'client_id' => 'required|integer',
@@ -719,7 +720,6 @@ public function jobUpdation(Request $request){
                             if($clientId == 1){
                                 $purchaseItem = PurchaseItemSr::create([
                                     'purchase_id' => $purchase->id,
-                                    'order_id' => $order->id,
                                     'created_by' => $user->id,
                                     'pdt_description' => $product['product_name'],
                                     'status' => 15,
