@@ -663,6 +663,7 @@ public function jobUpdation(Request $request){
                 foreach ($dealerProducts as $dealerID => $products) {
                     $totalAmt = 0; // Initialize total purchase amount
                     $totalSaleAmt = 0;
+                    
                     foreach ($products as $product) {
                         $qty = $product['qty'];
                         $purchaseAmount = $product['purchase_amount'];
@@ -681,14 +682,21 @@ public function jobUpdation(Request $request){
                     $purchaseID = $settings->purchase_prefix . "-" . ($purchaseCount + 1);
                     $purchase = PurchaseSr::create([
                         'purchase_no' => $purchaseID,
+                        'product_id' => $productID,
                         'client_id' => $clientId,
                         'supplier_id' => $dealerID,
                         'created_by' => $user->id,
-                        'total_amt' => $totalAmt, // Total purchase amount for all products of the dealer
+                        'total_amt' => $request->total_amount_purchase[$index], // Total purchase amount for all products of the dealer
                         'status' => 15,
                         'sale_amount' => $totalSaleAmt,
                     ]);
             
+                    $purchaseItem = PurchaseItemSr::create([
+                        'purchase_id' => $purchase->id,
+                        'created_by' => $user->id,
+                        'pdt_description' => $product['product_name'],
+                        'status' => 15,
+                    ]);
                     // Create OrderSr entries
                     foreach ($products as $product) {
                         $qty = $product['qty'];
@@ -716,15 +724,7 @@ public function jobUpdation(Request $request){
                                 'status' => 15,
                                 'purchase_id' => $purchase->id, // Link the purchase ID
                             ]);
-
-                            if($clientId == 1){
-                                $purchaseItem = PurchaseItemSr::create([
-                                    'purchase_id' => $purchase->id,
-                                    'created_by' => $user->id,
-                                    'pdt_description' => $product['product_name'],
-                                    'status' => 15,
-                                ]);
-                            }
+                        
                         }
                     }
                 }
