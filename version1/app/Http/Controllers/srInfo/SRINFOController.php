@@ -563,7 +563,8 @@ public function jobUpdation(Request $request){
     public function orderCreation(Request $request){
         $request->validate([
             'client' => 'required|string|max:255',
-            'client_id' => 'required|integer', 
+            'client_id' => 'required|integer',
+            'job_id' => 'required|integer', 
             'product_id' => 'nullable|array', 
             'dealer_id' => 'nullable|array',
             'product' => 'required|array',
@@ -579,7 +580,7 @@ public function jobUpdation(Request $request){
             $user = Auth::user();
             $settings = $this->settings;
             $clientId = $request->client_id;
-    
+            $jobId = $request->job_id;
             // Handle client creation
             if ($clientId == 0) {
                 $client = User::create([
@@ -599,8 +600,8 @@ public function jobUpdation(Request $request){
             $totalAmount = $orderAmount;
             $totalPurchaseAmount = $request->total_amount_purchase ?? 0;
             
-            $jobId = 0;
-            if($clientId != 1){
+            
+            if($jobId == 0){
                 $job = JobListSr::create([
                     'job_id' => $jobID,
                     'user_id' => $clientId,
