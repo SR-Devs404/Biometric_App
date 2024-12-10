@@ -212,7 +212,6 @@
                 <th style="width: 18px; text-align: center;">S.NO</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Estimation No</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Client</th>
-                <th style="min-width: 150px; max-width: 100%; text-align: center;">Invoice Date</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Net Amount</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Total Tax Amount</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Total Amount</th>
@@ -872,31 +871,7 @@ document.addEventListener('input', (event) => {
     });
   });
 </script>
-<script>
-  document.addEventListener('DOMContentLoaded', function () {
-    const dealer = document.getElementById('dealer');
-    
-    const suplierIdInput = document.getElementById('suplier_id');
 
-    // Create a mapping of mobile numbers to client details (name and id)
-    const dealerList = {
-        @foreach($dealers as $dealer)
-            "{{ $dealer->name }}": { name: "{{ $dealer->name }}", id: "{{ $dealer->id }}" },
-        @endforeach
-    };
-
-    // Listen for changes in the mobile input
-    dealer.addEventListener('input', function () {
-        const selectedDealer = dealer.value;
-
-        if (dealerList[selectedDealer]) {
-          suplierIdInput.value = dealerList[selectedDealer].id;
-        } else { 
-          suplierIdInput.value = 0;
-        }
-    });
-  });
-</script>
 <script> 
   $('#editModal').draggable({
   handle: '.modal-header'
