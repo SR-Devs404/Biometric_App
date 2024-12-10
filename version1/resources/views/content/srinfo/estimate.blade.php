@@ -210,20 +210,15 @@
                 <th style="width: 4px"></th>                
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Status</th>
                 <th style="width: 18px; text-align: center;">S.NO</th>
-                <th style="min-width: 150px; max-width: 100%; text-align: center;">Purchase No</th>
-                <th style="min-width: 150px; max-width: 100%; text-align: center;">Dealer</th>
+                <th style="min-width: 150px; max-width: 100%; text-align: center;">Estimation No</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Client ID</th>
-                <th style="min-width: 150px; max-width: 100%; text-align: center;">Invoice No</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Invoice Date</th>
-                <th style="min-width: 150px; max-width: 100%; text-align: center;">Total Purchase Amount</th>
-                <th style="min-width: 150px; max-width: 100%; text-align: center;">Total Sale Amount</th>
-                <th style="min-width: 150px; max-width: 100%; text-align: center;">Mode of Transport</th>
-                <th style="min-width: 150px; max-width: 100%; text-align: center;">Discount</th>
+                <th style="min-width: 150px; max-width: 100%; text-align: center;">Net Amount</th>
+                <th style="min-width: 150px; max-width: 100%; text-align: center;">Total Tax Amount</th>
+                <th style="min-width: 150px; max-width: 100%; text-align: center;">Total Amount</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Sgst</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Cgst</th>
-                <th style="min-width: 150px; max-width: 100%; text-align: center;">Igst</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Tax</th>
-                <th style="min-width: 150px; max-width: 100%; text-align: center;">Net Amount</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Note</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Created By</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Updated By</th>
@@ -283,10 +278,9 @@
           style="cursor: pointer;" 
           title="View" 
           >
-          {{ $estimation->purchase_no }}
+          {{ $estimation->estimation_no }}
         </i>
         </td>
-        <td style="min-width: 150px; max-width: 100%;">{{ $estimation->dealerInfo->name ?? ''}}</td>
         <td style="min-width: 150px; max-width: 100%;">{{ $estimation->clientInfo->name ?? '' }}</td>
         <td style="min-width: 150px; max-width: 100%;">{{ $estimation->invoice_no }}</td>
         <td style="min-width: 150px; max-width: 100%;">{{ $estimation->invoice_date }}</td>
