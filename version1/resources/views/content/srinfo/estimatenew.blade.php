@@ -222,7 +222,7 @@
         <!-- Right Side: Date and Estimate No. -->
         <div class="card-right">
             <p class="estimate-detail"><strong>Date:</strong> {{ date('Y-m-d') }}</p>
-            <p class="estimate-detail"><strong>Estimate No:</strong> {{$estNo}}</p>
+            <p class="estimate-detail"><strong>Estimate No:</strong> {{$estimateNo}}</p>
         </div>
     </div>
 
@@ -230,7 +230,7 @@
     <form id="estimationForm">
     @csrf
     <input type="hidden" class="form-control" id="id" name="id" value="{{$client->id}}"/>
-    <input type="hidden" class="form-control" id="est_no" name="est_no" value="{{$estNo}}"/>
+    <input type="hidden" class="form-control" id="est_no" name="est_no" value="{{$estimateNo}}"/>
     <input type="hidden" class="form-control" id="tempType" name="tempType" value="1"/>
 
     <table class="table table-borderless floating-table" id="estimationTable">
