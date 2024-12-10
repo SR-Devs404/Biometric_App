@@ -196,7 +196,7 @@
             </div>
 
             <button type="button" class="btn btn-primary ms-2" data-bs-toggle="modal" data-bs-target="#tenantRegistrationModal">
-             New Purchase
+             New Estimation
            </button>
         </div>
     </div>
@@ -356,7 +356,7 @@
 </div>
 <!-- Tenant Registration Modal -->
 <div class="modal fade" id="tenantRegistrationModal" tabindex="-1" aria-labelledby="tenantRegistrationModalLabel" aria-hidden="true">
-  <div class="modal-dialog modal-lg-custom">
+  <div class="modal-dialog">
     <div class="modal-content">
       <div class="modal-header">
         <h5 class="modal-title" id="tenantRegistrationModalLabel">New Estimation</h5>
@@ -370,7 +370,6 @@
             <input type="hidden" class="form-control" id="client_id" name="client_id" value="0" />
             <!-- First Row -->
             <div class="row mb-4">
-              <div class="col-md-4">
                 <datalist id="mobileSuggestions">
                   @foreach($clientList as $client)
                     <option value="{{ $client->mobile_no }}">{{ $client->name }}</option>
@@ -378,75 +377,20 @@
                 </datalist>
                 <label for="mobile" class="form-label">Mobile No</label>
                 <input type="text" list="mobileSuggestions" class="form-control" id="mobile" name="mobile" placeholder="Mobile No" required />
-              </div>
-              <div class="col-md-4">
+            </div>
+            
+            <div class="row mb-4">
                 <label for="client" class="form-label">Client Name</label>
                 <input type="text" class="form-control" id="client" name="client" placeholder="Client Name" required />
-              </div>
             </div>
 
-            <!-- Third Row -->
-            <div id="product-rows">
-            <div class="row mb-4 align-items-end">
-              <div class="col-md-3">
-              <label for="product" class="form-label">Select Product</label>
-                <input type="text" list="productSuggestions" id="product" name="product[]" class="form-control" placeholder="Select Product" oninput="updateProductDetails(this)" required>
-                <input type="hidden" name="product_id[]" class="product-id">
-              </div>
-              <div class="col-md-2">
-              <label for="hsn_code" class="form-label">HSN Code</label>
-                <input type="text" class="form-control hsn-code" id="hsn_code" name="hsn_code[]" placeholder="HSN Code" readonly required />
-              </div>
-              <div class="col-md-1">
-              <label for="qty" class="form-label">Quantity</label>
-                <input type="number" class="form-control qty" id="qty" name="qty[]" placeholder="Nos" oninput="calculatePurchaseAmount(this)" required />
-              </div>
-              <div class="col-md-1">
-              <label for="tax" class="form-label">Tax %</label>
-                <input type="number" class="form-control tax" id="tax" name="tax[]" placeholder="%"  oninput="calculatePurchaseAmount(this)" required />
-              </div>
-              <div class="col-md-2">
-              <label for="rate" class="form-label">Rate</label>
-                <input type="number" class="form-control rate" id="rate" name="rate[]" placeholder="Rate Amount" oninput="calculatePurchaseAmount(this)" required />
-              </div>
-              <div class="col-md-2">
-              <label for="purchase_amount" class="form-label">Purchase Amount</label>
-                <input type="number" class="form-control purchase-amount" id="purchase_amount" name="purchase_amount[]" placeholder="Purchase Amount" readonly required />
-                <input type="hidden" name="sgst_amount[]" class="form-control sgst"  value="0">
-                <input type="hidden" name="cgst_amount[]" class="form-control cgst"  value="0">
-                <input type="hidden" name="total_rate[]" class="form-control total_rate"  value="0">
-              </div>
-              <div class="col-md-1">
-                <button type="button" class="btn btn-outline-primary" onclick="addProductRow()">+</button>
-              </div> 
+            <div class="row mb-4">
+            <label for="temp" class="form-label">Select Template</label>
+                <select id="temp" name="temp" class="form-select">
+                  <option value="credit">Credit</option>
+                  <option value="cash">Cash</option>
+                </select>            
             </div>
-          </div>
-
-          <datalist id="productSuggestions">
-            @foreach($products as $product)
-              <option data-id="{{ $product->id }}" value="{{ $product->name }}"></option>
-            @endforeach
-          </datalist>
-            <!-- Fourth Row -->
-            <div id="summary">
-                <div class="row mb-4">
-                  <div class="col-md-4">
-                    <label for="net_amount" class="form-label">Net Amount</label>
-                    <input type="number" class="form-control" name="net_amount" placeholder="Net Amount" readonly />
-                  </div>
-                  <div class="col-md-4">
-                    <label for="tax_amount" class="form-label">Tax Amount</label>
-                    <input type="number" class="form-control" name="tax_amount" placeholder="Tax Amount" readonly />
-                  </div>
-                  <div class="col-md-4">
-                    <label for="total_amount" class="form-label">Total Amount</label>
-                    <input type="number" class="form-control" name="total_amount" placeholder="Total" readonly />
-                    <input type="hidden" name="total_sgst" class="form-control total_sgst"  value="0">
-                    <input type="hidden" name="total_cgst" class="form-control total_cgst"  value="0">
-
-                  </div>
-                </div>
-              </div>
 
           </div>
         </form>
@@ -461,93 +405,6 @@
 </div>
 
 
-<!-- Purchase Details -->
-<div class="modal fade" id="PurchaseModal" tabindex="-1" aria-labelledby="PurchaseModalLabel" aria-hidden="true">
-  <div class="modal-dialog modal-lg-custom">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h5 class="modal-title" id="PurchaseModalLabel">New Purchase</h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-      </div>
-      <div class="modal-body">
-        <form id="purchase-form">
-          @csrf
-
-          <div id="product-details-section">
-            <!-- First Row -->
-            <div class="row mb-4">
-              <div class="col-md-4">
-              <input type="hidden" id="id" name="id" class="form-control id"  value="0">
-                <label for="purchase_invoice_no" class="form-label">Invoice No</label>
-                <input type="text" class="form-control" id="purchase_invoice_no" name="invoice_no" placeholder="Invoice No" value=""/>
-              </div>
-              <div class="col-md-4">
-                <label for="purchase_invoice_date" class="form-label">Invoice Date</label>
-                <input type="date" class="form-control" id="purchase_invoice_date" name="invoice_date" 
-                  placeholder="Invoice Date" value=""/>
-              </div>
-              <div class="col-md-4">
-                <label for="purchase_type_edit" class="form-label">Payment Type</label>
-                <select id="purchase_type_edit" name="purchase_type" class="form-select">
-                  <option value="credit">Credit</option>  
-                  <option value="cash">Cash</option>
-                </select>
-              </div>
-            </div>
-
-            <!-- Second Row -->
-            <div class="row mb-4">
-              <div class="col-md-4">
-                <label for="purchase_mobile" class="form-label">Mobile No</label>
-                <input type="text"  class="form-control" id="purchase_mobile" name="mobile" placeholder="Mobile No" value="" readonly />
-              </div>
-              <div class="col-md-4">
-                <label for="purchase_client" class="form-label">Client Name</label>
-                <input type="text" class="form-control" id="purchase_client" name="client" placeholder="Client Name" readonly />
-              </div>
-              <div class="col-md-4">
-                <label for="purchase_dealer" class="form-label">Dealer</label>
-                <input type="text" list="dealerSuggestions" id="purchase_dealer" name="dealer" class="form-control" placeholder="Select Dealer" readonly>
-              </div>
-            </div>
-
-            <!-- Third Row -->
-            <div id="purchase-product-rows">
-                <!-- Purchase Item -->
-          </div>
-
-            <!-- Fourth Row -->
-            <div id="summary">
-                <div class="row mb-4">
-                  <div class="col-md-4">
-                    <label for="purchase_net_amount" class="form-label">Net Amount</label>
-                    <input type="number" class="form-control" id="purchase_net_amount" name="net_amount" placeholder="Net Amount" value="" readonly />
-                  </div>
-                  <div class="col-md-4">
-                    <label for="purchase_tax_amount" class="form-label">Tax Amount</label>
-                    <input type="number" class="form-control" id="purchase_tax_amount" name="tax_amount" placeholder="Tax Amount" value="" readonly />
-                  </div>
-                  <div class="col-md-4">
-                    <label for="purchase_total_amount" class="form-label">Total Amount</label>
-                    <input type="number" class="form-control" id="purchase_total_amount" name="total_amount" placeholder="Total" value="" readonly />
-                    <input type="hidden" id="purchase_total_sgst" name="total_sgst" class="form-control purchase_total_sgst"  value="0">
-                    <input type="hidden" id="purchase_total_cgst" name="total_cgst" class="form-control purchase_total_cgst"  value="0">
-
-                  </div>
-                </div>
-              </div>
-
-          </div>
-        </form>
-      </div>
-
-      <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-        <button type="submit" class="btn btn-primary" form="purchase-form">Update</button>
-      </div>
-    </div>
-  </div>
-</div>
 
 
 @include('content.alert.alert')
