@@ -1313,4 +1313,47 @@ public function jobUpdation(Request $request){
         return view('content.srinfo.estimate', compact('estimationList','statusList','products','estimationNo','clientList','saleAmount','purchaseAmount','paidAmount','dueAmount'));
 
     }
+
+    public function newEstimate(Request $request){
+        $request->validate([
+            'client_id' => 'required|integer',
+            'mobile' => 'required|string',
+            'client' => 'required|string',
+            'temp' => 'required|string',
+        ]);
+    
+        $user = Auth::user();
+
+        $clientId = $request->client_id;
+    
+        try {
+            // Start the transaction
+            DB::beginTransaction();
+    
+            if ($clientId == 0) {
+                $client = User::create([
+                    'name' => $request->client,
+                    'mobile_no' => $request->mobile,
+                    'created_by' => $user->id,
+                    'role_id' => 4,
+                    'password' => Hash::make("Welcome@123"),
+                ]);
+                $clientId = $client->id;
+            }    
+                
+        DB::commit();
+        
+            return response()->json(['success' => true, 'message' => 'Updated successfully!'], 200);
+        
+            } catch (\Exception $e) {
+                // Rollback the transaction on error uiuoirewruwoerwe
+                if (DB::transactionLevel() > 0) {
+                    DB::rollBack();
+                }
+        
+                return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 400);
+            }
+
+
+    }
 }
