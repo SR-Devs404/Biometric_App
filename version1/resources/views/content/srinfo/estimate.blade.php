@@ -359,7 +359,7 @@
   <div class="modal-dialog modal-lg-custom">
     <div class="modal-content">
       <div class="modal-header">
-        <h5 class="modal-title" id="tenantRegistrationModalLabel">New Purchase</h5>
+        <h5 class="modal-title" id="tenantRegistrationModalLabel">New Estimation</h5>
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
       <div class="modal-body">
@@ -368,28 +368,7 @@
 
           <div id="product-details-section">
             <input type="hidden" class="form-control" id="client_id" name="client_id" value="0" />
-            <input type="hidden" class="form-control" id="suplier_id" name="suplier_id" value="0" />
             <!-- First Row -->
-            <div class="row mb-4">
-              <div class="col-md-4">
-                <label for="invoice_no" class="form-label">Invoice No</label>
-                <input type="text" class="form-control" id="invoice_no" name="invoice_no" placeholder="Invoice No" />
-              </div>
-              <div class="col-md-4">
-                <label for="invoice_date" class="form-label">Invoice Date</label>
-                <input type="date" class="form-control" id="invoice_date" name="invoice_date" 
-                  placeholder="Invoice Date" />
-              </div>
-              <div class="col-md-4">
-                <label for="purchase_type" class="form-label">Payment Type</label>
-                <select id="purchase_type" name="purchase_type" class="form-select">
-                  <option value="credit">Credit</option>
-                  <option value="cash">Cash</option>
-                </select>
-              </div>
-            </div>
-
-            <!-- Second Row -->
             <div class="row mb-4">
               <div class="col-md-4">
                 <datalist id="mobileSuggestions">
