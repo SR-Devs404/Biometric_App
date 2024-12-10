@@ -230,25 +230,18 @@
     <!-- Main row -->
     <tr class="clickable-row"
         data-id="{{ $estimation->id }}"
-        data-invoiceNo="{{$estimation->invoice_no}}"
-        data-invoiceDate="{{$estimation->invoice_date}}"
-        data-purchaseId="{{ $estimation->purchase_no }}"
+        data-estimateId="{{ $estimation->estimation_no }}"
         data-status="{{$estimation->statusInfo->name ?? ''}}"
         data-statusId="{{$estimation->statusInfo->id}}"
-        data-purchaseType="{{$estimation->purchase_type}}"
         data-note="{{$estimation->note}}"
         data-totalTax="{{$estimation->toatal_tax}}"
         data-netAmount="{{$estimation->net_amt}}"
         data-totalAmount="{{$estimation->total_amt}}"
         data-sgst="{{$estimation->sgst_amt}}"
         data-cgst="{{$estimation->cgst_amt}}"
-        data-saleAmount="{{$estimation->sale_amount}}"
-        data-purchaseAmount="{{$estimation->purchase_amount}}"
-        data-paidAmount="{{$estimation->paid_amount}}"
         data-client="{{$estimation->clientInfo->name ?? ''}}"
         data-mobile="{{$estimation->clientInfo->mobile_no ?? ''}}"
-        data-dealer="{{$estimation->dealerInfo->name}}"
-        data-purchaseItemInfo="{{ json_encode($estimation->purchaseItemInfo) }}"
+        data-estimateItemInfo="{{ json_encode($estimation->estimateItemInfo) }}"
     >
         <td>
             <div class="circle-btn">
