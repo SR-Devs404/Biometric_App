@@ -211,14 +211,13 @@
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Status</th>
                 <th style="width: 18px; text-align: center;">S.NO</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Estimation No</th>
-                <th style="min-width: 150px; max-width: 100%; text-align: center;">Client ID</th>
+                <th style="min-width: 150px; max-width: 100%; text-align: center;">Client</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Invoice Date</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Net Amount</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Total Tax Amount</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Total Amount</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Sgst</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Cgst</th>
-                <th style="min-width: 150px; max-width: 100%; text-align: center;">Tax</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Note</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Created By</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Updated By</th>
@@ -282,17 +281,12 @@
         </i>
         </td>
         <td style="min-width: 150px; max-width: 100%;">{{ $estimation->clientInfo->name ?? '' }}</td>
-        <td style="min-width: 150px; max-width: 100%;">{{ $estimation->invoice_no }}</td>
-        <td style="min-width: 150px; max-width: 100%;">{{ $estimation->invoice_date }}</td>
+        <td style="min-width: 150px; max-width: 100%;">{{ $estimation->net_amt }}</td>
+        <td style="min-width: 150px; max-width: 100%;">{{ $estimation->toatal_tax }}</td>
         <td style="min-width: 150px; max-width: 100%;">{{ $estimation->total_amt }}</td>   
-        <td style="min-width: 150px; max-width: 100%;">{{ $estimation->sale_amount }}</td>
-        <td style="min-width: 150px; max-width: 100%;">{{ $estimation->mft }}</td>
         <td style="min-width: 150px; max-width: 100%;">{{ $estimation->discount}}</td>             
         <td style="min-width: 150px; max-width: 100%;">{{ $estimation->sgst_amt }}</td>
         <td style="min-width: 150px; max-width: 100%;">{{ $estimation->cgst_amt }}</td>
-        <td style="min-width: 150px; max-width: 100%;">{{ $estimation->igst }}</td>
-        <td style="min-width: 150px; max-width: 100%;">{{ $estimation->toatal_tax }}</td>
-        <td style="min-width: 150px; max-width: 100%;">{{ $estimation->net_amt }}</td>
         <td style="min-width: 150px; max-width: 100%;">{{ $estimation->note }}</td>
         <td style="min-width: 150px; max-width: 100%;">{{ $estimation->createdByInfo->name }}</td>
         <td style="min-width: 150px; max-width: 100%;">{{ $estimation->updatedByInfo->name ?? '' }}</td>
