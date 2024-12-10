@@ -232,33 +232,29 @@
             </tr>
         </thead>
         <tbody>
-    @foreach($purchaseList as $index => $purchase)
+    @foreach($estimationList as $index => $estimation)
     <!-- Main row -->
-    <tr class="clickable-row
-       @if(empty($purchase->invoice_no) || $purchase->total_amt == 0 || empty($purchase->invoice_date))
-            bg-light 
-        @endif
-        "
-        data-id="{{ $purchase->id }}"
-        data-invoiceNo="{{$purchase->invoice_no}}"
-        data-invoiceDate="{{$purchase->invoice_date}}"
-        data-purchaseId="{{ $purchase->purchase_no }}"
-        data-status="{{$purchase->statusInfo->name ?? ''}}"
-        data-statusId="{{$purchase->statusInfo->id}}"
-        data-purchaseType="{{$purchase->purchase_type}}"
-        data-note="{{$purchase->note}}"
-        data-totalTax="{{$purchase->toatal_tax}}"
-        data-netAmount="{{$purchase->net_amt}}"
-        data-totalAmount="{{$purchase->total_amt}}"
-        data-sgst="{{$purchase->sgst_amt}}"
-        data-cgst="{{$purchase->cgst_amt}}"
-        data-saleAmount="{{$purchase->sale_amount}}"
-        data-purchaseAmount="{{$purchase->purchase_amount}}"
-        data-paidAmount="{{$purchase->paid_amount}}"
-        data-client="{{$purchase->clientInfo->name ?? ''}}"
-        data-mobile="{{$purchase->clientInfo->mobile_no ?? ''}}"
-        data-dealer="{{$purchase->dealerInfo->name}}"
-        data-purchaseItemInfo="{{ json_encode($purchase->purchaseItemInfo) }}"
+    <tr class="clickable-row"
+        data-id="{{ $estimation->id }}"
+        data-invoiceNo="{{$estimation->invoice_no}}"
+        data-invoiceDate="{{$estimation->invoice_date}}"
+        data-purchaseId="{{ $estimation->purchase_no }}"
+        data-status="{{$estimation->statusInfo->name ?? ''}}"
+        data-statusId="{{$estimation->statusInfo->id}}"
+        data-purchaseType="{{$estimation->purchase_type}}"
+        data-note="{{$estimation->note}}"
+        data-totalTax="{{$estimation->toatal_tax}}"
+        data-netAmount="{{$estimation->net_amt}}"
+        data-totalAmount="{{$estimation->total_amt}}"
+        data-sgst="{{$estimation->sgst_amt}}"
+        data-cgst="{{$estimation->cgst_amt}}"
+        data-saleAmount="{{$estimation->sale_amount}}"
+        data-purchaseAmount="{{$estimation->purchase_amount}}"
+        data-paidAmount="{{$estimation->paid_amount}}"
+        data-client="{{$estimation->clientInfo->name ?? ''}}"
+        data-mobile="{{$estimation->clientInfo->mobile_no ?? ''}}"
+        data-dealer="{{$estimation->dealerInfo->name}}"
+        data-purchaseItemInfo="{{ json_encode($estimation->purchaseItemInfo) }}"
     >
         <td>
             <div class="circle-btn">
@@ -266,20 +262,20 @@
                 <i class="hover-link mdi mdi-eye view-details " style="cursor:pointer;" title="View"></i>
                 
                 <!-- Delete icon -->
-                <i class="hover-link mdi mdi-delete delete-icon" style="cursor:pointer;" title="Delete" data-id="{{ $purchase->id }}" data-type="job"></i>
+                <i class="hover-link mdi mdi-delete delete-icon" style="cursor:pointer;" title="Delete" data-id="{{ $estimation->id }}" data-type="job"></i>
             </div>
         </td>
         <td style="min-width: 150px; max-width: 100%;">
               <span 
                   class="badge status-badge" 
-                  style="background-color: {{ $purchase->statusInfo->color }};" 
-                  onclick="openStatusModal('{{ $purchase->id }}','{{$purchase->status}}')">
-                  {{ $purchase->statusInfo->name }}
+                  style="background-color: {{ $estimation->statusInfo->color }};" 
+                  onclick="openStatusModal('{{ $estimation->id }}','{{$estimation->status}}')">
+                  {{ $estimation->statusInfo->name }}
               </span>
           </td>
 
         <td style="text-align: center;">
-            {{ ($purchaseList->currentPage() - 1) * $purchaseList->perPage() + $index + 1 }} <!-- Pagination S.NO -->
+            {{ ($estimationList->currentPage() - 1) * $estimationList->perPage() + $index + 1 }} <!-- Pagination S.NO -->
         </td>
         
         <td style="min-width: 150px; max-width: 100%;">
@@ -287,27 +283,27 @@
           style="cursor: pointer;" 
           title="View" 
           >
-          {{ $purchase->purchase_no }}
+          {{ $estimation->purchase_no }}
         </i>
         </td>
-        <td style="min-width: 150px; max-width: 100%;">{{ $purchase->dealerInfo->name ?? ''}}</td>
-        <td style="min-width: 150px; max-width: 100%;">{{ $purchase->clientInfo->name ?? '' }}</td>
-        <td style="min-width: 150px; max-width: 100%;">{{ $purchase->invoice_no }}</td>
-        <td style="min-width: 150px; max-width: 100%;">{{ $purchase->invoice_date }}</td>
-        <td style="min-width: 150px; max-width: 100%;">{{ $purchase->total_amt }}</td>   
-        <td style="min-width: 150px; max-width: 100%;">{{ $purchase->sale_amount }}</td>
-        <td style="min-width: 150px; max-width: 100%;">{{ $purchase->mft }}</td>
-        <td style="min-width: 150px; max-width: 100%;">{{ $purchase->discount}}</td>             
-        <td style="min-width: 150px; max-width: 100%;">{{ $purchase->sgst_amt }}</td>
-        <td style="min-width: 150px; max-width: 100%;">{{ $purchase->cgst_amt }}</td>
-        <td style="min-width: 150px; max-width: 100%;">{{ $purchase->igst }}</td>
-        <td style="min-width: 150px; max-width: 100%;">{{ $purchase->toatal_tax }}</td>
-        <td style="min-width: 150px; max-width: 100%;">{{ $purchase->net_amt }}</td>
-        <td style="min-width: 150px; max-width: 100%;">{{ $purchase->note }}</td>
-        <td style="min-width: 150px; max-width: 100%;">{{ $purchase->createdByInfo->name }}</td>
-        <td style="min-width: 150px; max-width: 100%;">{{ $purchase->updatedByInfo->name ?? '' }}</td>
-        <td style="min-width: 150px; max-width: 100%;">{{ $purchase->created_at }}</td>
-        <td style="min-width: 150px; max-width: 100%;">{{ $purchase->updated_at }}</td>
+        <td style="min-width: 150px; max-width: 100%;">{{ $estimation->dealerInfo->name ?? ''}}</td>
+        <td style="min-width: 150px; max-width: 100%;">{{ $estimation->clientInfo->name ?? '' }}</td>
+        <td style="min-width: 150px; max-width: 100%;">{{ $estimation->invoice_no }}</td>
+        <td style="min-width: 150px; max-width: 100%;">{{ $estimation->invoice_date }}</td>
+        <td style="min-width: 150px; max-width: 100%;">{{ $estimation->total_amt }}</td>   
+        <td style="min-width: 150px; max-width: 100%;">{{ $estimation->sale_amount }}</td>
+        <td style="min-width: 150px; max-width: 100%;">{{ $estimation->mft }}</td>
+        <td style="min-width: 150px; max-width: 100%;">{{ $estimation->discount}}</td>             
+        <td style="min-width: 150px; max-width: 100%;">{{ $estimation->sgst_amt }}</td>
+        <td style="min-width: 150px; max-width: 100%;">{{ $estimation->cgst_amt }}</td>
+        <td style="min-width: 150px; max-width: 100%;">{{ $estimation->igst }}</td>
+        <td style="min-width: 150px; max-width: 100%;">{{ $estimation->toatal_tax }}</td>
+        <td style="min-width: 150px; max-width: 100%;">{{ $estimation->net_amt }}</td>
+        <td style="min-width: 150px; max-width: 100%;">{{ $estimation->note }}</td>
+        <td style="min-width: 150px; max-width: 100%;">{{ $estimation->createdByInfo->name }}</td>
+        <td style="min-width: 150px; max-width: 100%;">{{ $estimation->updatedByInfo->name ?? '' }}</td>
+        <td style="min-width: 150px; max-width: 100%;">{{ $estimation->created_at }}</td>
+        <td style="min-width: 150px; max-width: 100%;">{{ $estimation->updated_at }}</td>
     </tr>
     @endforeach
 </tbody>
@@ -349,27 +345,27 @@
 <!-- Pagination -->
 <div class="card-footer d-flex justify-content-between align-items-center p-3 bg-light border-top">
     <div>
-        Showing <strong>{{ $purchaseList->firstItem() }}</strong> to <strong>{{ $purchaseList->lastItem() }}</strong> of <strong>{{ $purchaseList->total() }}</strong> entries
+        Showing <strong>{{ $estimationList->firstItem() }}</strong> to <strong>{{ $estimationList->lastItem() }}</strong> of <strong>{{ $estimationList->total() }}</strong> entries
     </div>
     <nav aria-label="Page navigation">
         <ul class="pagination mb-0">
             <!-- Previous Page Link -->
-            <li class="page-item {{ $purchaseList->onFirstPage() ? 'disabled' : '' }}">
-                <a class="page-link" href="{{ $purchaseList->previousPageUrl() }}" aria-label="Previous">
+            <li class="page-item {{ $estimationList->onFirstPage() ? 'disabled' : '' }}">
+                <a class="page-link" href="{{ $estimationList->previousPageUrl() }}" aria-label="Previous">
                     <span aria-hidden="true">&laquo;</span>
                 </a>
             </li>
 
             <!-- Pagination Links -->
-            @foreach ($purchaseList->getUrlRange(1, $purchaseList->lastPage()) as $page => $url)
-                <li class="page-item {{ $page == $purchaseList->currentPage() ? 'active' : '' }}">
+            @foreach ($estimationList->getUrlRange(1, $estimationList->lastPage()) as $page => $url)
+                <li class="page-item {{ $page == $estimationList->currentPage() ? 'active' : '' }}">
                     <a class="page-link" href="{{ $url }}">{{ $page }}</a>
                 </li>
             @endforeach
 
             <!-- Next Page Link -->
-            <li class="page-item {{ $purchaseList->hasMorePages() ? '' : 'disabled' }}">
-                <a class="page-link" href="{{ $purchaseList->nextPageUrl() }}" aria-label="Next">
+            <li class="page-item {{ $estimationList->hasMorePages() ? '' : 'disabled' }}">
+                <a class="page-link" href="{{ $estimationList->nextPageUrl() }}" aria-label="Next">
                     <span aria-hidden="true">&raquo;</span>
                 </a>
             </li>
