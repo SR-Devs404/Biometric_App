@@ -1322,9 +1322,12 @@ public function jobUpdation(Request $request){
             'temp' => 'required|string',
         ]);
     
+        $settings = $this->settings;
         $user = Auth::user();
 
         $clientId = $request->client_id;
+        $client = $request->client;
+        $mobile = $request->mobile;
     
         try {
             // Start the transaction
@@ -1332,18 +1335,21 @@ public function jobUpdation(Request $request){
     
             if ($clientId == 0) {
                 $client = User::create([
-                    'name' => $request->client,
-                    'mobile_no' => $request->mobile,
+                    'name' => $client,
+                    'mobile_no' => $mobile,
                     'created_by' => $user->id,
                     'role_id' => 4,
                     'password' => Hash::make("Welcome@123"),
                 ]);
                 $clientId = $client->id;
-            }    
+            }  
+            
+            $estimationCount = EstimationSr::count();
+            $estimateNo = $settings->order_prefix . "-" . ($estimationCount + 1);
                 
         DB::commit();
         
-            return response()->json(['success' => true, 'message' => 'Updated successfully!'], 200);
+        return view('content.srinfo.estimatenew', compact('estimateNo','client','mobile','clientId'));
         
             } catch (\Exception $e) {
                 // Rollback the transaction on error uiuoirewruwoerwe
