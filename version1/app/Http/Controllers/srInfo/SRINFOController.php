@@ -1228,7 +1228,7 @@ public function jobUpdation(Request $request){
         $purchaseAmountQuery = EstimationSr::query();
         $saleAmountQuery = EstimationSr::query();
 
-        $query = EstimationSr::with(['statusInfo', 'dealerInfo:id,name','updatedByInfo:id,name','createdByInfo:id,name','clientInfo:id,name,mobile_no','orderInfo' => function($query) {
+        $query = EstimationSr::with(['statusInfo','updatedByInfo:id,name','createdByInfo:id,name','clientInfo:id,name,mobile_no','estimateItemInfo' => function($query) {
             $query->with(['productInfo:id,name', 'dealerInfo:id,name']);
             },
             'purchaseItemInfo'=> function($query) {

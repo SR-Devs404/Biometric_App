@@ -45,4 +45,9 @@ class EstimationSr extends Model
 
     }
 
+    public function estimateItemInfo()
+    {
+            return $this->hasMany(EstimationItemSr::class, 'estimation_id', 'id');
+    }
+
 }
