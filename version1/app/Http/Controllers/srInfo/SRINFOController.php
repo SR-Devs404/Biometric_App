@@ -1218,11 +1218,11 @@ public function jobUpdation(Request $request){
 
     public function estimateList(Request $request){
 
-        // $dealer = $request->input('order_dealer', 0);  
-        // $inovice = $request->input('purchase_invoice', 0);  
-        // $statusId = $request->input('status_id', 0);  
-        // $filterDateRange = $request->input('filter_date_range'); 
-        // $search = $request->input('search');    
+        $client = $request->input('estimate_client', 0);  
+        $estimateNo = $request->input('estimate_no', 0);  
+        $statusId = $request->input('status_id', 0);  
+        $filterDateRange = $request->input('filter_date_range'); 
+        $search = $request->input('search');    
 
         // $paidAmountQuery = EstimationSr::query();
         // $purchaseAmountQuery = EstimationSr::query();
