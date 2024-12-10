@@ -114,22 +114,22 @@
             <div class="d-flex justify-content-between align-items-center row pt-4 pb-2 gap-4 gap-md-0 gx-5">
                 <!-- Client Filter -->
                 <div class="col-md-4 user_role">
-                <select id="orderDealer" name="order_dealer" class="form-select text-capitalize" onchange="this.form.submit()">
+                <select id="orderDealer" name="estimate_client" class="form-select text-capitalize" onchange="this.form.submit()">
                     <option value="0">Select Dealer</option>
-                    @foreach($dealers as $dealer)
-                            <option value="{{ $dealer->id }}" {{ request('order_dealer') == $dealer->id ? 'selected' : '' }}>
-                                {{ $dealer->name }}
+                    @foreach($clientList as $client)
+                            <option value="{{ $client->id }}" {{ request('estimate_client') == $client->id ? 'selected' : '' }}>
+                                {{ $client->name }}
                             </option>
                     @endforeach
                 </select>
                 </div>
                 <!-- Bill Type Filter -->
                 <div class="col-md-4 user_plan">
-                <select id="purchase_invoice" name="purchase_invoice" class="form-select text-capitalize" onchange="this.form.submit()">
+                <select id="estimate_no" name="estimate_no" class="form-select text-capitalize" onchange="this.form.submit()">
                     <option value="0">Select Invoice</option>
-                    @foreach($invoiceNo as $invoice)
-                            <option value="{{ $invoice->invoice_no }}" {{ request('purchase_invoice') == $invoice->invoice_no ? 'selected' : '' }}>
-                                {{ $invoice->invoice_no }}
+                    @foreach($estimationNo as $estimateNo)
+                            <option value="{{ $estimateNo->estimation_no }}" {{ request('estimate_no') == $estimateNo->estimation_no ? 'selected' : '' }}>
+                                {{ $estimateNo->estimation_no }}
                             </option>
                     @endforeach
                 </select>
