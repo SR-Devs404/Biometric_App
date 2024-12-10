@@ -405,15 +405,6 @@
                 <label for="client" class="form-label">Client Name</label>
                 <input type="text" class="form-control" id="client" name="client" placeholder="Client Name" required />
               </div>
-              <div class="col-md-4">
-                <label for="dealer" class="form-label">Select Dealer</label>
-                <input type="text" list="dealerSuggestions" id="dealer" name="dealer" class="form-control" placeholder="Select Dealer" required>
-                <datalist id="dealerSuggestions">
-                  @foreach($dealers as $dealer)
-                    <option data-id="{{ $dealer->id }}" value="{{ $dealer->name }}"></option>
-                  @endforeach
-                </datalist>
-              </div>
             </div>
 
             <!-- Third Row -->
