@@ -254,12 +254,13 @@
                 <input type="text" class="form-control serial-number" name="s_no[]" value="1"/>
             </td>
             <td>
-                <input type="text" list="categorySuggestions" class="form-control category-input" name="categories[]" placeholder="Category" required />
-                <datalist id="categorySuggestions">
-                    @foreach($categories as $category)
-                        <option value="{{ $category->name }}">{{ $category->name }}</option>
+            <input type="text" list="productSuggestions" id="product" name="product[]" class="form-control product-input" placeholder="Select Product" oninput="updateProductDetails(this)" required>
+            <input type="hidden" name="product_id[]" class="product-id">
+             <datalist id="productSuggestions">
+                    @foreach($products as $product)
+                    <option data-id="{{ $product->id }}" value="{{ $product->name }}"></option>
                     @endforeach
-                </datalist>
+             </datalist>
             </td>
             <td style="position: relative;">
                 <!-- Textarea for Description -->

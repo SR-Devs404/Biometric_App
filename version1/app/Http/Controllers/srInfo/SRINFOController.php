@@ -1346,10 +1346,11 @@ public function jobUpdation(Request $request){
             
             $estimationCount = EstimationSr::count();
             $estimateNo = $settings->order_prefix . "-" . ($estimationCount + 1);
+            $products = Productmaster::all();
                 
         DB::commit();
         
-        return view('content.srinfo.estimatenew', compact('estimateNo','client','mobile','clientId'));
+        return view('content.srinfo.estimatenew', compact('estimateNo','client','mobile','clientId','products'));
         
             } catch (\Exception $e) {
                 // Rollback the transaction on error uiuoirewruwoerwe
