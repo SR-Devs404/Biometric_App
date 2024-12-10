@@ -27,4 +27,22 @@ class EstimationSr extends Model
         'status',
         'note'
     ];
+
+    public function statusInfo(){
+        return $this->belongsTo(Status::class, 'status', 'id');
+    }
+
+    public function updatedByInfo(){
+        return $this->belongsTo(User::class, 'updated_by', 'id');
+    }
+
+    public function createdByInfo(){
+            return $this->belongsTo(User::class, 'created_by', 'id');
+    }
+
+    public function clientInfo(){
+        return $this->belongsTo(User::class, 'client_id', 'id');
+
+    }
+
 }

@@ -36,6 +36,7 @@ use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Support\Facades\App;
 use App\Helpers\IndianNumberTransformer;
 use App\Helpers\NumberFormatter;
+use App\Models\EstimationSr;
 use App\Models\Productmaster;
 use App\Models\PurchaseItemSr;
 use App\Models\PurchaseSr;
@@ -1212,6 +1213,102 @@ public function jobUpdation(Request $request){
 
 
     public function salesList(Request $request){
+
+    }
+
+    public function estimateList(Request $request){
+
+        $dealer = $request->input('order_dealer', 0);  
+        $inovice = $request->input('purchase_invoice', 0);  
+        $statusId = $request->input('status_id', 0);  
+        $filterDateRange = $request->input('filter_date_range'); 
+        $search = $request->input('search');    
+
+        $paidAmountQuery = EstimationSr::query();
+        $purchaseAmountQuery = EstimationSr::query();
+        $saleAmountQuery = EstimationSr::query();
+
+        $query = EstimationSr::with(['statusInfo', 'dealerInfo:id,name','updatedByInfo:id,name','createdByInfo:id,name','clientInfo:id,name,mobile_no','orderInfo' => function($query) {
+            $query->with(['productInfo:id,name', 'dealerInfo:id,name']);
+            },
+            'purchaseItemInfo'=> function($query) {
+                $query->with(['productInfo:id,name']);
+                },
+            ])->orderBy('id', 'desc');
+
+        if ($dealer != 0) {
+            $query->where('supplier_id', $dealer); 
+
+            $paidAmountQuery->where('supplier_id', $dealer);
+            $purchaseAmountQuery->where('supplier_id', $dealer);
+            $saleAmountQuery->where('supplier_id', $dealer);
+            
+        }
+     
+        if ($inovice != 0) {
+            $query->where('invoice_no', $inovice);
+        }
+    
+        if ($statusId != 0) {
+            $query->where('status', $statusId);
+        }
+
+        if (!empty($filterDateRange)) {
+            // Split the date range into start and end date
+            $dates = explode(' to ', $filterDateRange);
+            if (count($dates) == 2) {
+                $startDate = $dates[0];
+                $endDate = $dates[1];
+    
+                // Filter the query based on the date range
+                $query->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
+
+                $paidAmountQuery->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
+                $purchaseAmountQuery->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
+                $saleAmountQuery->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
+
+            }
+        }
+       
+
+        if (!empty($search)) {
+            $query->where(function ($query) use ($search) {
+                $query->where('purchase_no', 'LIKE', "%{$search}%")
+                      ->orWhere('invoice_no', 'LIKE', "%{$search}%") // Changed to 'orWhere'
+                      ->orWhereHas('clientInfo', function ($q) use ($search) {
+                          $q->where('mobile_no', 'LIKE', "%{$search}%")
+                            ->orWhere('name', 'LIKE', "%{$search}%"); // Combined these into one 'orWhere'
+                      })
+                      ->orWhereHas('dealerInfo', function ($q) use ($search) {
+                          $q->where('name', 'LIKE', "%{$search}%");
+                      })
+                      ->orWhereHas('statusInfo', function ($q) use ($search) {
+                          $q->where('name', 'LIKE', "%{$search}%");
+                      });
+            });
+        }
+        
+
+        $paidAmount = $paidAmountQuery->sum('paid_amount');
+        $purchaseAmount = $purchaseAmountQuery->sum('total_amt');
+        $saleAmount = $saleAmountQuery->sum('sale_amount');
+        $dueAmount = $purchaseAmount - $paidAmount;
+
+        $purchaseList = $query->paginate(10)->appends($request->query());
+
+        $statusList = Status::all();
+
+        $clientList = User::all();
+
+        $dealers = User::whereIn('role_id',[5,6])->where('is_active',1)->get();
+
+        $products = Productmaster::all();
+
+        $invoiceNo = EstimationSr::select('invoice_no')->whereNotNull('invoice_no')->get();
+
+        $productList = OrderSr::with('productInfo:id,name')->where('dealer',$dealer)->get();
+
+        return view('content.srinfo.purchase', compact('purchaseList','dealers','statusList','productList','products','invoiceNo','clientList','saleAmount','purchaseAmount','paidAmount','dueAmount'));
 
     }
 }
