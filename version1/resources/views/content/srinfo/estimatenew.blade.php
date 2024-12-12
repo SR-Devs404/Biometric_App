@@ -366,7 +366,7 @@
 
             row.querySelector('.sgst-input').value = sgstValue.toFixed(2);
             row.querySelector('.cgst-input').value = cgstValue.toFixed(2);
-            row.querySelector('.total-tax-input').value = taxValue.toFixed(2);
+            row.querySelector('.tax-input').value = taxValue.toFixed(2);
 
             updateGrandTotal();  // Update the grand total based on the new values
         }
