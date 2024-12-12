@@ -287,17 +287,17 @@
                 </div>
                 <!-- SGST -->
                 <div style="flex: 1; text-align: center;">
-                    <label for="sgst" style="font-weight: bold; color: #e01e10;">SGST:</label>
+                    <label for="sgst" style="font-weight: bold; color: #e01e10;">SGST Value:</label>
                     <input type="text" class="form-control" id="sgst" name="sgst" readonly>
                 </div>
                 <!-- CGST -->
                 <div style="flex: 1; text-align: center;">
-                    <label for="cgst" style="font-weight: bold; color: #e01e10;">CGST:</label>
+                    <label for="cgst" style="font-weight: bold; color: #e01e10;">CGST Value:</label>
                     <input type="text" class="form-control" id="cgst" name="cgst" readonly>
                 </div>
                 <!-- Total Tax -->
                 <div style="flex: 1; text-align: center;">
-                    <label for="totalTax" style="font-weight: bold; color: #e01e10;">Total Tax:</label>
+                    <label for="totalTax" style="font-weight: bold; color: #e01e10;">Total Tax Value:</label>
                     <input type="text" class="form-control" id="totalTax" name="total_tax" readonly>
                 </div>
                 <!-- Total Estimate -->
