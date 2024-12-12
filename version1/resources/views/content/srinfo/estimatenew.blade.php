@@ -392,7 +392,6 @@
             newRow.querySelector('.tax-input').value = '';
 
             row.after(newRow);
-            attachSuggestionHandler(newRow.querySelector('.product-input'));
             updateSerialNumbers();
         }
 
