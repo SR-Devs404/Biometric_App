@@ -356,11 +356,13 @@
             // Recalculate amount based on rate and quantity
             const qty = parseFloat(row.querySelector('.qty-input').value) || 1;
             const rate = parseFloat(row.querySelector('.rate-input').value) || 0;
-            const amount = rate * qty;
+            const gstPercentage = parseFloat(row.querySelector('.gst-input').value) || 0;
+            const amount = qty * (rate + (rate * gstPercentage / 100));
+            
             row.querySelector('.amount-input').value = amount.toFixed(2);
 
             // Calculate SGST, CGST, and Total Tax
-            const gstPercentage = parseFloat(row.querySelector('.gst-input').value) || 0;
+            
             const taxValue = (amount * gstPercentage) / 100;
             const sgstValue = taxValue / 2;
             const cgstValue = taxValue / 2;
