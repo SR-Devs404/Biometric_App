@@ -1335,7 +1335,7 @@ public function jobUpdation(Request $request){
             }  
             
             $estimationCount = EstimationSr::count();
-            $estimateNo = $settings->order_prefix . "-" . ($estimationCount + 1);
+            $estimateNo = $settings->estimation_prefix. $settings->estimation_sufix . "/" . ($estimationCount + 1);
             $products = Productmaster::all();
                 
         DB::commit();
