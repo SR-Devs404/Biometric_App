@@ -292,12 +292,12 @@
                 <!-- SGST -->
                 <div style="flex: 1; text-align: center;">
                     <label for="sgst" style="font-weight: bold; color: {{ $theme->textColor}};">SGST Value:</label>
-                    <input type="text" class="form-control" id="sgst" name="sgst" readonly>
+                    <input type="text" class="form-control" id="total_sgst" name="total_sgst" readonly>
                 </div>
                 <!-- CGST -->
                 <div style="flex: 1; text-align: center;">
                     <label for="cgst" style="font-weight: bold; color: {{ $theme->textColor}};">CGST Value:</label>
-                    <input type="text" class="form-control" id="cgst" name="cgst" readonly>
+                    <input type="text" class="form-control" id="total_cgst" name="total_cgst" readonly>
                 </div>
                 <!-- Total Tax -->
                 <div style="flex: 1; text-align: center;">
