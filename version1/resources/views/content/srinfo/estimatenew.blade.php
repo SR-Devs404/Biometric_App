@@ -238,7 +238,7 @@
         <tr>
             <th style="width: 8%">#</th> <!-- Editable Serial Number Column -->
             <th style="width: 15%">Item Description</th> <!-- Category Column -->
-            <th style="width: 30%">HSN/SAC</th>
+            <th style="width: 15%">HSN/SAC</th>
             <th style="width: 12%">GST%</th>
             <th style="width: 12%">Qty</th>
             <th style="width: 12%">Rate</th>
@@ -262,19 +262,14 @@
                     @endforeach
              </datalist>
             </td>
-            <td style="position: relative;">
-                <!-- Textarea for Description -->
-                <textarea class="form-control description-textarea" rows="3" name="descriptions[]" placeholder="Click to enter description"></textarea>
-                <!-- Zoom icon for modal -->
-                <span class="zoom-icon" data-bs-toggle="modal" data-bs-target="#descriptionModal">&#x1F50D;</span>
-                <!-- Custom suggestions dropdown -->
-                <div class="suggestions-container" style="position: relative; display: flex; flex-direction: column; background-color: black; -webkit-text-fill-color: whitesmoke; border: 1px solid #ccc; max-height: 110px; border-radius: 10px; overflow-y: auto; display: none; width: 100%; z-index: 1100;"></div>
-
+            <td>
+            <input type="text" id="hsn" name="hsn[]" class="form-control hsn-input" placeholder="HSN Code" required>
+  
             </td>
-            <td><input type="number" class="form-control area-input" name="areas[]" placeholder="Area"></td>
-            <td><input type="number" class="form-control rate-input" name="rates[]" placeholder="Rate"></td>
-            <td><input type="text" class="form-control total-amount" name="totals[]" placeholder="Total" readonly></td>
-            <td><input type="text" class="form-control remarks-input" name="remarks[]" placeholder="Remarks"></td>
+            <td><input type="number" class="form-control gst-input" name="gst[]" placeholder="%"></td>
+            <td><input type="number" class="form-control qty-input" name="qty[]" placeholder="NOS"></td>
+            <td><input type="number" class="form-control rate-input" name="rate[]" placeholder="Rate" readonly></td>
+            <td><input type="number" class="form-control amount-input" name="amount[]" placeholder="Amount"></td>
             <td>
                 <button class="btn btn-glow add-row">+</button>
                 <button class="btn btn-glow remove-row">-</button>
