@@ -23,6 +23,6 @@ class Controller extends BaseController
         $this->theme = ThemeColorPage::first();
         // Share it globally for all views (optional if needed for Blade views)
         view()->share('settings', $this->settings);
-        view()->share('settings', $this->theme);
+        view()->share('theme', $this->theme);
     }
 }

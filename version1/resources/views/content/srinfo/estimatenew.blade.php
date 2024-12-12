@@ -9,7 +9,7 @@
     .back-arrow {
         background-color: transparent;
         border: none;
-        color: {{ $theme->primaryColor ?? '#611e19' }}; /* Maroon color */
+        color: {{ $theme->primaryColor}}; /* Maroon color */
         font-size: 2rem; /* Increased font size */
         cursor: pointer;
         margin: 1px; /* Add some spacing around */
@@ -55,7 +55,7 @@
     .estimation-title {
         font-size: 2rem; /* Large font */
         font-weight: bold;
-        color: {{ $theme->primaryColor ?? '#611e19' }}; /* Maroon color */
+        color: {{ $theme->primaryColor}}; /* Maroon color */
         letter-spacing: 1.5px; /* Wide letter-spacing */
         margin: 0;
     }
@@ -74,7 +74,7 @@
     /* Table Header */
     thead th {
         font-weight: 700 !important;
-        background-color: {{ $theme->primaryColor ?? '#611e19' }} !important; /* Dark grey for a modern look */
+        background-color: {{ $theme->primaryColor}} !important; /* Dark grey for a modern look */
         color: white !important;
         border-bottom: 2px solid #495057; /* Subtle separation for the header */
     }
@@ -97,8 +97,8 @@
 
     /* Neon Buttons */
     .btn-neon {
-        background-color: {{ $theme->primaryColor ?? '#611e19' }}; /* Maroon button */
-        border: 2px solid {{ $theme->primaryColor ?? '#611e19' }}; /* Matching border */
+        background-color: {{ $theme->primaryColor}}; /* Maroon button */
+        border: 2px solid {{ $theme->primaryColor}}; /* Matching border */
         color: #ffffff; /* White text */
         transition: all 0.3s ease;
         padding: 6px 28px;
@@ -110,7 +110,7 @@
 
     .btn-neon:hover {
         background-color: #ffffff; /* White on hover */
-        color: {{ $theme->primaryColor ?? '#611e19' }}; /* Maroon text on hover */
+        color: {{ $theme->primaryColor}}; /* Maroon text on hover */
         box-shadow: 0px 0px 30px rgba(97, 30, 25, 0.8); /* Glow effect */
     }
 
@@ -138,7 +138,7 @@
     }
 
     .form-control:focus {
-        border-color: {{ $theme->primaryColor ?? '#611e19' }} !important; /* Maroon border on focus */
+        border-color: {{ $theme->primaryColor}} !important; /* Maroon border on focus */
         box-shadow: 0 0 12px rgba(97, 30, 25, 0.75); /* Maroon glow on focus */
     }
 
@@ -151,7 +151,7 @@
     #grandTotal {
         font-weight: bold; /* Bold text */
         color: #333333; /* Dark text */
-        border-color: {{ $theme->primaryColor ?? '#611e19' }}; /* Maroon border */
+        border-color: {{ $theme->primaryColor}}; /* Maroon border */
     }
 
     .description-textarea {
@@ -195,8 +195,8 @@
 <style>
     #saveDescription:hover {
         background-color: #ffffff;
-        color: {{ $theme->primaryColor ?? '#611e19' }};
-        border: 2px solid {{ $theme->primaryColor ?? '#611e19' }};
+        color: {{ $theme->primaryColor}};
+        border: 2px solid {{ $theme->primaryColor}};
     }
 </style>
 <div class="container-fluid p-4">
@@ -210,8 +210,8 @@
         <!-- Left Side: Client Info -->
         <div class="card-left">
             <h4 class="client-title">Client Information</h4>
-            <p class="client-detail"><strong>Name:</strong> {{ $client->name }}</p>
-            <p class="client-detail"><strong>Project:</strong> {{ $client->project }}</p>
+            <p class="client-detail"><strong>Name:</strong> {{ $client }}</p>
+            <p class="client-detail"><strong>Mobile:</strong> {{ $mobile }}</p>
         </div>
         
         <!-- Center: Estimation Title -->
@@ -229,12 +229,12 @@
     <!-- Editable Table for Estimation -->
     <form id="estimationForm">
     @csrf
-    <input type="hidden" class="form-control" id="id" name="id" value="{{$client->id}}"/>
+    <input type="hidden" class="form-control" id="id" name="id" value="{{$clientId}}"/>
     <input type="hidden" class="form-control" id="est_no" name="est_no" value="{{$estimateNo}}"/>
     <input type="hidden" class="form-control" id="tempType" name="tempType" value="1"/>
 
     <table class="table table-borderless floating-table" id="estimationTable">
-    <thead style="background-color: #1a1a1a; color: #800000; font-weight: 600; text-transform: uppercase;">
+    <thead style="background-color: #1a1a1a; color: {{ $theme->primaryColor}}; font-weight: 600; text-transform: uppercase;">
         <tr>
             <th style="width: 8%">#</th> <!-- Editable Serial Number Column -->
             <th style="width: 15%">Item Description</th> <!-- Category Column -->
@@ -330,7 +330,7 @@
 <script>
 document.addEventListener('DOMContentLoaded', function() {
     let currentRow = null; // Track the currently opened row
-    const descriptions = @json($descriptions);
+    const descriptions = @json($products);
 
     // Function to open the modal and pre-fill with the row's description
     function openModalWithDescription(row) {
