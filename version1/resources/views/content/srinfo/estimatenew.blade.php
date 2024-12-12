@@ -255,7 +255,7 @@
             </td>
             <td>
             <input type="text" list="productSuggestions" id="product" name="product[]" class="form-control product-input" placeholder="Select Product" oninput="updateProductDetails(this)" required>
-            <input type="hidden" name="product_id[]" class="product-id">
+            <input type="hidden" name="product_id[]" class="product-id" value="0">
              <datalist id="productSuggestions">
                     @foreach($products as $product)
                     <option data-id="{{ $product->id }}" value="{{ $product->name }}"></option>
@@ -351,6 +351,7 @@
             row.querySelector('.gst-input').value = selectedProduct.gstid || '';
             row.querySelector('.qty-input').value = 1;  // Set default quantity to 1
             row.querySelector('.rate-input').value = selectedProduct.rate || 0;
+            row.querySelector('.product-id').value = selectedProduct.id || 0;
             
             // Recalculate amount based on rate and quantity
             const qty = parseFloat(row.querySelector('.qty-input').value) || 1;
