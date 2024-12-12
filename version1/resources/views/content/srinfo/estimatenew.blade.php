@@ -278,18 +278,39 @@
     </tbody>
     <tfoot>
     <tr>
-        <td colspan="5" style="font-weight: bold; color: #e01e10; text-align: right;">Total Estimate:</td>
-        <td colspan="2"><input type="text" class="form-control total-input" id="totalEstimate" name="total_amount" readonly></td>
-    </tr>
-    <tr>
-        <td colspan="5" style="font-weight: bold; color: #e01e10; text-align: right;">Discount:</td>
-        <td colspan="2"><input type="text" class="form-control discount-input" id="discount" name="discount"></td>
-    </tr>
-    <tr>
-        <td colspan="5" style="font-weight: bold; color: #e01e10; text-align: right;">Grand Total:</td>
-        <td colspan="2"><input type="text" class="form-control grand-total-input" id="grandTotal" name="grand_total"></td>
+        <td colspan="10">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 10px;">
+                <!-- Total Rate -->
+                <div style="flex: 1; text-align: center;">
+                    <label for="totalRate" style="font-weight: bold; color: #e01e10;">Total Rate:</label>
+                    <input type="text" class="form-control" id="totalRate" name="total_rate" readonly>
+                </div>
+                <!-- SGST -->
+                <div style="flex: 1; text-align: center;">
+                    <label for="sgst" style="font-weight: bold; color: #e01e10;">SGST:</label>
+                    <input type="text" class="form-control" id="sgst" name="sgst" readonly>
+                </div>
+                <!-- CGST -->
+                <div style="flex: 1; text-align: center;">
+                    <label for="cgst" style="font-weight: bold; color: #e01e10;">CGST:</label>
+                    <input type="text" class="form-control" id="cgst" name="cgst" readonly>
+                </div>
+                <!-- Total Tax -->
+                <div style="flex: 1; text-align: center;">
+                    <label for="totalTax" style="font-weight: bold; color: #e01e10;">Total Tax:</label>
+                    <input type="text" class="form-control" id="totalTax" name="total_tax" readonly>
+                </div>
+                <!-- Total Estimate -->
+                <div style="flex: 1; text-align: center;">
+                    <label for="totalEstimate" style="font-weight: bold; color: #e01e10;">Total Estimate:</label>
+                    <input type="text" class="form-control" id="totalEstimate" name="total_estimate" readonly>
+                </div>
+            </div>
+        </td>
     </tr>
 </tfoot>
+
+
 </table>
 <button type="submit" class="btn-neon">Submit Estimation</button>
 </form>
