@@ -865,7 +865,7 @@ document.getElementById('submit-link').addEventListener('click', function(e) {
     }
 
     // Construct the URL with the client ID as a parameter and redirect
-    var url = "{{ url('estimate-new-sr') }}/" + clientId + "/" + tempId + "/" + mobile + "/" + client;
+    var url = "{{ url('estimate-new-sr') }}/" + clientID + "/" + temp + "/" + mobile + "/" + client;
     window.location.href = url;
 
     function showAlert(message, alertType, iconClass) {
