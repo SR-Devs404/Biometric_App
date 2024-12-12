@@ -1314,20 +1314,10 @@ public function jobUpdation(Request $request){
 
     }
 
-    public function newEstimate(Request $request){
-        $request->validate([
-            'client_id' => 'required|integer',
-            'mobile' => 'required|string',
-            'client' => 'required|string',
-            'temp' => 'required|string',
-        ]);
-    
+    public function newEstimate(Request $request, $clientId,$temp,$mobile,$client){
+        
         $settings = $this->settings;
         $user = Auth::user();
-
-        $clientId = $request->client_id;
-        $client = $request->client;
-        $mobile = $request->mobile;
     
         try {
             // Start the transaction
