@@ -116,16 +116,16 @@
 
     /* Glowing Remove Button */
     .btn-glow {
-        background-color: #ff4d4d; /* Red background */
+        background-color: {{ $theme->hoverColor}}; /* Red background */
         color: #ffffff; /* White text */
         border: none;
-        text-shadow: 0px 0px 12px #ff4d4d; /* Glowing effect */
+        text-shadow: 0px 0px 12px {{ $theme->hoverColor}}; /* Glowing effect */
         transition: background-color 0.3s ease;
     }
 
     .btn-glow:hover {
-        background-color: #d90429; /* Darker red on hover */
-        text-shadow: 0px 0px 18px #d90429; /* Stronger glow on hover */
+        background-color: {{ $theme->focusColor}}; /* Darker red on hover */
+        text-shadow: 0px 0px 18px {{ $theme->focusColor}}; /* Stronger glow on hover */
     }
 
     /* Inputs */
