@@ -270,9 +270,10 @@
             <td><input type="number" class="form-control rate-input" name="rate[]" placeholder="Rate"></td>
             <td>
                 <input type="number" class="form-control amount-input" name="amount[]" placeholder="Amount">
-                <input type="hidden" class="form-control sgst-input" name="sgst[]">
-                <input type="hidden" class="form-control cgst-input" name="cgst[]">
-                <input type="hidden" class="form-control tax-input" name="tax[]">
+                <input type="hidden" class="form-control sgst-input" name="sgst[]" value="0">
+                <input type="hidden" class="form-control cgst-input" name="cgst[]" value="0">
+                <input type="hidden" class="form-control tax-input" name="tax[]" value="0">
+                <input type="hidden" class="form-control total-rate-input" name="totalRate[]" value="0">
             </td>
             <td>
                 <button class="btn btn-glow add-row">+</button>
@@ -357,21 +358,31 @@
             const qty = parseFloat(row.querySelector('.qty-input').value) || 1;
             const rate = parseFloat(row.querySelector('.rate-input').value) || 0;
             const gstPercentage = parseFloat(row.querySelector('.gst-input').value) || 0;
-            const amount = qty * (rate + (rate * gstPercentage / 100));
-            
-            row.querySelector('.amount-input').value = amount.toFixed(2);
+            let amount = qty * (rate + (rate * gstPercentage / 100));
+
+            amount = Math.round(amount);
+
+            let totalRate = qty * rate;
+
+            let perTaxAmount = amount - totalRate;
+            let gstValue = perTaxAmount / 2;
+
+            let perGst = Math.round(gstValue);
+
+            row.querySelector('.amount-input').value = amount;
 
             // Calculate SGST, CGST, and Total Tax
             
-            const taxValue = (amount * gstPercentage) / 100;
-            const sgstValue = taxValue / 2;
-            const cgstValue = taxValue / 2;
+            const taxValue = perTaxAmount;
+            const sgstValue = perGst;
+            const cgstValue = perGst;
 
             row.querySelector('.sgst-input').value = sgstValue.toFixed(2);
             row.querySelector('.cgst-input').value = cgstValue.toFixed(2);
             row.querySelector('.tax-input').value = taxValue.toFixed(2);
+            row.querySelector('.total-rate-input').value = totalRate.toFixed(2);
 
-            updateGrandTotal();  // Update the grand total based on the new values
+            //#000updateGrandTotal();  // Update the grand total based on the new values
         }
     }
 
