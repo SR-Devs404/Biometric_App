@@ -282,27 +282,27 @@
             <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 10px;">
                 <!-- Total Rate -->
                 <div style="flex: 1; text-align: center;">
-                    <label for="totalRate" style="font-weight: bold; color: #e01e10;">Total Rate:</label>
+                    <label for="totalRate" style="font-weight: bold; color: {{ $theme->textColor}};">Total Rate:</label>
                     <input type="text" class="form-control" id="totalRate" name="total_rate" readonly>
                 </div>
                 <!-- SGST -->
                 <div style="flex: 1; text-align: center;">
-                    <label for="sgst" style="font-weight: bold; color: #e01e10;">SGST Value:</label>
+                    <label for="sgst" style="font-weight: bold; color: {{ $theme->textColor}};">SGST Value:</label>
                     <input type="text" class="form-control" id="sgst" name="sgst" readonly>
                 </div>
                 <!-- CGST -->
                 <div style="flex: 1; text-align: center;">
-                    <label for="cgst" style="font-weight: bold; color: #e01e10;">CGST Value:</label>
+                    <label for="cgst" style="font-weight: bold; color: {{ $theme->textColor}};">CGST Value:</label>
                     <input type="text" class="form-control" id="cgst" name="cgst" readonly>
                 </div>
                 <!-- Total Tax -->
                 <div style="flex: 1; text-align: center;">
-                    <label for="totalTax" style="font-weight: bold; color: #e01e10;">Total Tax Value:</label>
+                    <label for="totalTax" style="font-weight: bold; color: {{ $theme->textColor}};">Total Tax Value:</label>
                     <input type="text" class="form-control" id="totalTax" name="total_tax" readonly>
                 </div>
                 <!-- Total Estimate -->
                 <div style="flex: 1; text-align: center;">
-                    <label for="totalEstimate" style="font-weight: bold; color: #e01e10;">Total Estimate:</label>
+                    <label for="totalEstimate" style="font-weight: bold; color: {{ $theme->textColor}};">Total Estimate:</label>
                     <input type="text" class="form-control" id="totalEstimate" name="total_estimate" readonly>
                 </div>
             </div>
@@ -315,26 +315,6 @@
 <button type="submit" class="btn-neon">Submit Estimation</button>
 </form>
 
-<!-- Modal for Description -->
-<div class="modal fade" id="descriptionModal" tabindex="-1" aria-labelledby="descriptionModalLabel" aria-hidden="true">
-    <div class="modal-dialog">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title" id="descriptionModalLabel">Enter Description</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-            </div>
-            <div class="modal-body">
-                <textarea id="modalDescription" class="form-control" rows="5" placeholder="Type your description here..."></textarea>
-                <!-- Custom suggestion dropdown for the modal -->
-                <div class="suggestions-container" style="position: absolute; background-color: black; -webkit-text-fill-color: whitesmoke; border: 1px solid #ccc; max-height: 150px; border-radius: 10px; overflow-y: auto; display: none; width: 90%; z-index: 1000;"></div>
-            </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-                <button type="button" class="btn btn-primary" style="background-color: {{ $theme->primaryColor ?? '#611e19' }}; border: 2px solid {{ $theme->primaryColor ?? '#611e19' }}; color: #ffffff; transition: all 0.3s ease; box-shadow: 0px 0px 30px rgba(97, 30, 25, 0.8);" id="saveDescription">Save </button>            </div>
-        </div>
-    </div>
-</div>
-
 @include('content.alert.alert')
 
 @endsection
@@ -344,268 +324,43 @@
 <script src="https://code.jquery.com/ui/1.13.0/jquery-ui.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 <script>
-document.addEventListener('DOMContentLoaded', function() {
-    let currentRow = null; // Track the currently opened row
-    const descriptions = @json($products);
-
-    // Function to open the modal and pre-fill with the row's description
-    function openModalWithDescription(row) {
-        currentRow = row;
-        const descriptionTextarea = currentRow.querySelector('.description-textarea');
-        const description = descriptionTextarea.value;
-
-        // Set the modal textarea to the description of the current row
-        document.getElementById('modalDescription').value = description;
-
-        // Clear any previous suggestions
-        const modalSuggestionContainer = document.querySelector('#descriptionModal .suggestions-container');
-        modalSuggestionContainer.innerHTML = '';
-        modalSuggestionContainer.style.display = 'none';
-
-        // Attach suggestion handler for the modal textarea
-    }
-
-    // Save description from modal to the correct row
-    document.getElementById('saveDescription').addEventListener('click', function() {
-        const description = document.getElementById('modalDescription').value;
-        if (currentRow) {
-            currentRow.querySelector('.description-textarea').value = description;
-        }
-        const modal = bootstrap.Modal.getInstance(document.getElementById('descriptionModal'));
-        modal.hide();
-    });
-
-    function attachSuggestionHandler(textarea) {
-    const suggestionContainer = textarea.parentElement.querySelector('.suggestions-container');
-    let highlightedIndex = -1; // Track the currently highlighted suggestion index
-
-    textarea.addEventListener('input', function () {
-        const value = this.value;
-        const words = value.split(' ');
-        const lastWord = words[words.length - 1];
-
-        // Return if the last character is a space
-        if (lastWord.trim() === '') {
-            suggestionContainer.style.display = 'none';
-            return; // Early return to avoid processing suggestions
-        }
-
-        const filteredSuggestions = descriptions.filter(description =>
-            description.toLowerCase().includes(lastWord.toLowerCase())
-        );
-
-        suggestionContainer.innerHTML = '';
-        highlightedIndex = -1; // Reset highlighted index
-        if (filteredSuggestions.length > 0) {
-            filteredSuggestions.forEach((suggestion, index) => {
-                const suggestionDiv = document.createElement('div');
-                suggestionDiv.textContent = suggestion;
-                suggestionDiv.classList.add('suggestion-item');
-                suggestionDiv.style.color = '#6c757d';
-
-                suggestionDiv.addEventListener('click', function () {
-                    words[words.length - 1] = suggestion;
-                    textarea.value = words.join(' ') + ' '; // Add a space after the suggestion
-                    suggestionContainer.style.display = 'none';
-                });
-
-                suggestionContainer.appendChild(suggestionDiv);
-            });
-            suggestionContainer.style.display = 'block';
-        } else {
-            suggestionContainer.style.display = 'none';
-        }
-    });
-
-    textarea.addEventListener('keydown', function (event) {
-        const suggestionItems = suggestionContainer.children;
-
-        if (event.key === 'ArrowDown') {
-            event.preventDefault();
-            highlightedIndex = (highlightedIndex + 1) % suggestionItems.length; // Move down
-            updateSuggestionHighlight();
-        } else if (event.key === 'ArrowUp') {
-            event.preventDefault();
-            highlightedIndex = (highlightedIndex - 1 + suggestionItems.length) % suggestionItems.length; // Move up
-            updateSuggestionHighlight();
-        } else if (event.key === 'Enter' || event.key === 'ArrowRight') {
-            event.preventDefault();
-            if (highlightedIndex >= 0 && highlightedIndex < suggestionItems.length) {
-                const suggestion = suggestionItems[highlightedIndex].textContent;
-                const words = this.value.split(' ');
-                words[words.length - 1] = suggestion; // Replace last word with suggestion
-                textarea.value = words.join(' ') + ' '; // Add a space after the suggestion
-                suggestionContainer.style.display = 'none';
-            } else if (suggestionItems.length > 0) {
-                // If no suggestion is highlighted, select the first suggestion by default
-                const suggestion = suggestionItems[0].textContent;
-                const words = this.value.split(' ');
-                words[words.length - 1] = suggestion; // Replace last word with suggestion
-                textarea.value = words.join(' ') + ' '; // Add a space after the suggestion
-                suggestionContainer.style.display = 'none';
-            }
-        } else if (event.key === ' ') { // If space is pressed
-            suggestionContainer.style.display = 'none'; // Hide suggestions
-        }
-    });
-
-    function updateSuggestionHighlight() {
-        const suggestionItems = suggestionContainer.children;
-        Array.from(suggestionItems).forEach((item, index) => {
-            item.style.backgroundColor = (index === highlightedIndex) ? '#1a1a1a' : 'transparent'; // Highlight the selected suggestion
-        });
-    }
-
-    document.addEventListener('click', function (event) {
-        if (!textarea.contains(event.target) && !suggestionContainer.contains(event.target)) {
-            suggestionContainer.style.display = 'none';
-        }
-    });
-}
-
-// Attach suggestion handler for modal textarea
-function attachModalSuggestionHandler() {
-    const modalTextarea = document.getElementById('modalDescription');
-    const modalSuggestionContainer = document.querySelector('#descriptionModal .suggestions-container');
-    let highlightedIndex = -1; // Track the highlighted suggestion index
-
-    modalTextarea.addEventListener('input', function () {
-        const value = this.value;
-        const words = value.split(' ');
-        const lastWord = words[words.length - 1];
-
-        // Return if the last character is a space
-        if (lastWord.trim() === '') {
-            modalSuggestionContainer.style.display = 'none';
-            return; // Early return to avoid processing suggestions
-        }
-
-        const filteredSuggestions = descriptions.filter(description =>
-            description.toLowerCase().includes(lastWord.toLowerCase())
-        );
-
-        modalSuggestionContainer.innerHTML = '';
-        highlightedIndex = -1; // Reset highlighted index
-        if (filteredSuggestions.length > 0) {
-            filteredSuggestions.forEach((suggestion, index) => {
-                const suggestionDiv = document.createElement('div');
-                suggestionDiv.textContent = suggestion;
-                suggestionDiv.classList.add('suggestion-item');
-                suggestionDiv.style.color = '#6c757d';
-
-                suggestionDiv.addEventListener('click', function () {
-                    words[words.length - 1] = suggestion;
-                    modalTextarea.value = words.join(' ') + ' '; // Add a space after the suggestion
-                    modalSuggestionContainer.style.display = 'none';
-                });
-
-                modalSuggestionContainer.appendChild(suggestionDiv);
-            });
-            modalSuggestionContainer.style.display = 'block';
-        } else {
-            modalSuggestionContainer.style.display = 'none';
-        }
-    });
-
-    modalTextarea.addEventListener('keydown', function (event) {
-        const suggestionItems = modalSuggestionContainer.children;
-
-        if (event.key === 'ArrowDown') {
-            event.preventDefault();
-            highlightedIndex = (highlightedIndex + 1) % suggestionItems.length; // Move down
-            updateSuggestionHighlight();
-        } else if (event.key === 'ArrowUp') {
-            event.preventDefault();
-            highlightedIndex = (highlightedIndex - 1 + suggestionItems.length) % suggestionItems.length; // Move up
-            updateSuggestionHighlight();
-        } else if (event.key === 'Enter' || event.key === 'ArrowRight') {
-            event.preventDefault();
-            if (highlightedIndex >= 0 && highlightedIndex < suggestionItems.length) {
-                const suggestion = suggestionItems[highlightedIndex].textContent;
-                const words = this.value.split(' ');
-                words[words.length - 1] = suggestion; // Replace last word with suggestion
-                modalTextarea.value = words.join(' ') + ' '; // Add a space after the suggestion
-                modalSuggestionContainer.style.display = 'none';
-            } else if (suggestionItems.length > 0) {
-                // If no suggestion is highlighted, select the first suggestion by default
-                const suggestion = suggestionItems[0].textContent;
-                const words = this.value.split(' ');
-                words[words.length - 1] = suggestion; // Replace last word with suggestion
-                modalTextarea.value = words.join(' ') + ' '; // Add a space after the suggestion
-                modalSuggestionContainer.style.display = 'none';
-            }
-        } else if (event.key === ' ') { // If space is pressed
-            modalSuggestionContainer.style.display = 'none'; // Hide suggestions
-        }
-    });
-
-    function updateSuggestionHighlight() {
-        const suggestionItems = modalSuggestionContainer.children;
-        Array.from(suggestionItems).forEach((item, index) => {
-            item.style.backgroundColor = (index === highlightedIndex) ? '#1a1a1a' : 'transparent'; // Highlight the selected suggestion
-        });
-    }
-
-    document.addEventListener('click', function (event) {
-        if (!modalTextarea.contains(event.target) && !modalSuggestionContainer.contains(event.target)) {
-            modalSuggestionContainer.style.display = 'none';
-        }
-    });
-}
-
-
-
-    // Function to update the serial number in all rows
     function updateSerialNumbers() {
         const rows = document.querySelectorAll('#estimationTable tbody tr');
         rows.forEach((row, index) => {
             const serialInput = row.querySelector('.serial-number');
-            serialInput.value = `${index + 1}`; // Automatically update based on the row index
+            serialInput.value = `${index + 1}`;
         });
     }
 
-    // Add row functionality
     document.querySelector('#estimationTable tbody').addEventListener('click', function(event) {
         if (event.target.classList.contains('add-row')) {
             const row = event.target.closest('tr');
             const newRow = row.cloneNode(true);
 
-            // Reset values for the new row
             newRow.querySelector('.serial-number').value = ''; 
-            newRow.querySelector('.category-input').value = '';
-            newRow.querySelector('.description-textarea').value = '';
-            newRow.querySelector('.area-input').value = '';
-            newRow.querySelector('.rate-input').value = '';
-            newRow.querySelector('.total-amount').value = '';
-            newRow.querySelector('.remarks-input').value = '';
-            newRow.querySelector('.unit-input').value = 0;
+            newRow.querySelector('.product-input').value = '';
+            newRow.querySelector('.product-id').value = '';
+            newRow.querySelector('.hsn-input').value = '';
+            newRow.querySelector('.gst-input').value = '';
+            newRow.querySelector('.qty-input').value = '';
+            newRow.querySelector('.rate-amount').value = '';
+            newRow.querySelector('.amount-input').value = '';
 
             row.after(newRow);
 
-            // Attach suggestion handler to the new row's textarea
             attachSuggestionHandler(newRow.querySelector('.description-textarea'));
-            updateSerialNumbers(); // Update serial numbers when a new row is added
+            updateSerialNumbers();
         }
 
         if (event.target.classList.contains('remove-row')) {
             const row = event.target.closest('tr');
             if (document.querySelectorAll('#estimationTable tbody tr').length > 1) {
                 row.remove();
-                updateSerialNumbers(); // Update serial numbers after removing a row
+                updateSerialNumbers()
             }
-        }
-
-        if (event.target.classList.contains('zoom-icon')) {
-            const row = event.target.closest('tr');
-            openModalWithDescription(row); // Open the modal with the clicked row's description
         }
     });
 
-    // Attach suggestion handlers to the initial textarea
-    document.querySelectorAll('.description-textarea').forEach(attachSuggestionHandler);
-    attachModalSuggestionHandler();
-
-    // Calculate total amount
     document.querySelector('#estimationTable tbody').addEventListener('input', function(e) {
         if (e.target.classList.contains('area-input') || e.target.classList.contains('rate-input')) {
             const row = e.target.closest('tr');
@@ -613,39 +368,30 @@ function attachModalSuggestionHandler() {
             const rate = parseFloat(row.querySelector('.rate-input').value) || 0;
             const total = area * rate;
             row.querySelector('.total-amount').value = total.toFixed(2);
-            updateGrandTotal(); // Recalculate grand total every time a row is updated
+            updateGrandTotal(); 
         }
     });
 
-    // Listen for changes in the discount input to recalculate the grand total
     document.getElementById('discount').addEventListener('input', function() {
-        updateGrandTotal(); // Recalculate grand total whenever the discount is changed
+        updateGrandTotal(); 
     });
 
-    // Function to update grand total
     function updateGrandTotal() {
         let totalEstimate = 0;
 
-        // Calculate total estimate by summing all row totals
         document.querySelectorAll('.total-amount').forEach(input => {
             totalEstimate += parseFloat(input.value) || 0;
         });
 
-        // Display total estimate in the Total Estimate field
         document.getElementById('totalEstimate').value = totalEstimate.toFixed(2);
 
-        // Get the discount value
         const discount = parseFloat(document.getElementById('discount').value) || 0;
 
-        // Calculate grand total by subtracting the discount from the total estimate
         const grandTotal = totalEstimate - discount;
 
-        // Display grand total in the Grand Total field
         document.getElementById('grandTotal').value = grandTotal.toFixed(2);
     }
 
-    // Attach suggestion handlers to the initial textarea
-});
 </script>
 
 
