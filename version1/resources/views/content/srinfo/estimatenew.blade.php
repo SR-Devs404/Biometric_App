@@ -237,12 +237,12 @@
     <thead style="background-color: #1a1a1a; color: {{ $theme->primaryColor}}; font-weight: 600; text-transform: uppercase;">
         <tr>
             <th style="width: 8%">#</th> <!-- Editable Serial Number Column -->
-            <th style="width: 15%">Item Description</th> <!-- Category Column -->
+            <th style="width: 20%">Item Description</th> <!-- Category Column -->
             <th style="width: 15%">HSN/SAC</th>
-            <th style="width: 12%">GST%</th>
-            <th style="width: 12%">Qty</th>
-            <th style="width: 12%">Rate</th>
-            <th style="width: 25%">Amount</th>
+            <th style="width: 10%">GST%</th>
+            <th style="width: 11%">Qty</th>
+            <th style="width: 15%">Rate</th>
+            <th style="width: 20%">Amount</th>
             <th style="width: 2%">Actions</th>
         </tr>
     </thead>
@@ -268,7 +268,7 @@
             </td>
             <td><input type="number" class="form-control gst-input" name="gst[]" placeholder="%"></td>
             <td><input type="number" class="form-control qty-input" name="qty[]" placeholder="NOS"></td>
-            <td><input type="number" class="form-control rate-input" name="rate[]" placeholder="Rate" readonly></td>
+            <td><input type="number" class="form-control rate-input" name="rate[]" placeholder="Rate"></td>
             <td><input type="number" class="form-control amount-input" name="amount[]" placeholder="Amount"></td>
             <td>
                 <button class="btn btn-glow add-row">+</button>
