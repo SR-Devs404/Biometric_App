@@ -398,7 +398,7 @@
 
       <div class="modal-footer">
         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-        <button type="submit" class="btn btn-primary" form="tenant-form">Submit</button>
+        <a href="#" id="submit-link" class="btn btn-primary">Submit</a>
       </div>
     </div>
   </div>
@@ -830,28 +830,59 @@ purchaseItems.forEach(purchaseItem => {
 </script>
 
 <script>
-$(document).ready(function () {
-    $('#tenant-form').on('submit', function (e) {
-        e.preventDefault();
+document.getElementById('submit-link').addEventListener('click', function(e) {
+    e.preventDefault();
 
-        var url = "{{ url('estimate') }}/" + clientId + "/" + tempId + "/" + type;
+    // Get the selected client ID
+    var clientSelect = document.getElementById('client');
+    var tempSelect = document.getElementById('temp');
+    var mobileSelect = document.getElementById('mobile');
+    var clientIdSelect = document.getElementById('client_id');
+
+    var client = clientSelect.value;
+
+    var temp = tempSelect.value;
+
+    var mobile = mobileSelect.value;
+
+    var clientID = clientIdSelect.value;
+
+    // Check if a client is selected
+    if (!client) {
+      const message = 'Please Enter Client';
+        showAlert(message, 'alert-danger', 'mdi mdi-alert-outline');
+        setTimeout(() => {
+        }, 3000);
+        return;
+    }
+
+    if (!mobile) {
+      const message = 'Please Enter Mobile Number';
+        showAlert(message, 'alert-danger', 'mdi mdi-alert-outline');
+        setTimeout(() => {
+        }, 3000);
+        return;
+    }
+
+    // Construct the URL with the client ID as a parameter and redirect
+    var url = "{{ url('estimate-new-sr') }}/" + clientId + "/" + tempId + "/" + mobile + "/" + client;
     window.location.href = url;
 
     function showAlert(message, alertType, iconClass) {
-        $('#alertMessage').text(message);
-        $('#alertContainer').removeClass('alert-success alert-danger').addClass(alertType);
-        $('#alertContainer').show();
-        $('#alertContainer .icon-left i').attr('class', iconClass);
+    $('#alertMessage').text(message);
+    $('#alertContainer').removeClass('alert-success alert-danger').addClass(alertType);
+    $('#alertContainer').show();
+    $('#alertContainer .icon-left i').attr('class', iconClass);
 
-        $('.progress-bar').css('width', '100%');
-        setTimeout(() => {
-            $('.progress-bar').css('width', '0%');
-        }, 50);
+    $('.progress-bar').css('width', '100%');
+    setTimeout(() => {
+      $('.progress-bar').css('width', '0%');
+    }, 50);
 
-        setTimeout(() => {
-            $('#alertContainer').fadeOut();
-        }, 3000);
-    }
+    setTimeout(() => {
+      $('#alertContainer').fadeOut();
+    }, 3000);
+  }
 });
 </script>  
 <script>

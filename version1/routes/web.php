@@ -177,7 +177,7 @@ Route::post('/purchase-create', [SRINFOController::class, 'purchaseCreation'])->
 Route::post('/purchase-update', [SRINFOController::class, 'purchaserUpdation'])->name('purchase-update-sr');
 Route::get('/sales-list', [SRINFOController::class, 'salesList'])->name('sales-list-sr');
 Route::get('/estimate-list-sr', [SRINFOController::class, 'estimateList'])->name('estimate-list-sr');
-Route::get('/estimate-new-sr', [SRINFOController::class, 'newEstimate'])->name('estimate-new-sr');
+Route::get('/estimate-new-sr/{clientId}/{temp}/{mobile}/{client}', [SRINFOController::class, 'newEstimate'])->name('estimate-new-sr');
 //Leger
 Route::get('/expense-list', [LegerController::class, 'expenseList'])->name('expense-list');
 Route::post('/expense-creation', [LegerController::class, 'expenseCreation'])->name('expense-create');
