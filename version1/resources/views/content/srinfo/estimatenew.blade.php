@@ -420,6 +420,7 @@
             // Clear values for the new row
             newRow.querySelectorAll('input').forEach(input => input.value = '');
             newRow.querySelector('.qty-input').value = 1; // Default quantity
+            newRow.querySelector('.gst-input').value = 18;
 
             // Reset the add-row button style
             const addRowButton = newRow.querySelector('.add-row');
