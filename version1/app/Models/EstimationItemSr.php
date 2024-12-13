@@ -24,7 +24,10 @@ class EstimationItemSr extends Model
         'created_by',
         'update_by',
         'status',
-        'note'
+        'note',
+        'total_rate',
+        'hsn',
+        'temp_id'
     ];
 
     public function productInfo(){

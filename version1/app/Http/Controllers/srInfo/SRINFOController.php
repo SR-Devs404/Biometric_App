@@ -1363,6 +1363,10 @@ public function jobUpdation(Request $request){
             'qty.*' => 'nullable|numeric',
             'rate.*' => 'nullable|numeric',
             'amount.*' => 'nullable|string',
+            'sgst.*' => 'nullable|string',
+            'cgst.*' => 'nullable|string',
+            'tax.*' => 'nullable|string',
+            'totalRate.*' => 'nullable|string',
         ]);
     
         $user = Auth::user();
