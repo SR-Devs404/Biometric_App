@@ -309,6 +309,7 @@
                 <div style="flex: 1; text-align: center;">
                     <label for="totalEstimate" style="font-weight: bold; color: {{ $theme->textColor}};">Total Estimate:</label>
                     <input type="text" class="form-control" id="totalEstimate" name="total_estimate" readonly>
+                    <input type="hidden" class="form-control" id="roundOff" name="roundOff" readonly>
                 </div>
             </div>
         </td>
@@ -359,7 +360,7 @@
         row.querySelector('.amount-input').value = totalAmount.toFixed(2);
     }
 
-    // Function to update the grand total
+    // Function to update the grand total and roundOff value
     function updateGrandTotal() {
         let totalRate = 0;
         let totalTax = 0;
@@ -375,11 +376,16 @@
             totalCGST += parseFloat(row.querySelector('.cgst-input').value) || 0;
         });
 
+        // Calculate roundOff value
+        const roundedTotal = Math.round(totalAmount);
+        const roundOff = (roundedTotal - totalAmount).toFixed(2);
+
         document.getElementById('totalRate').value = totalRate.toFixed(2);
         document.getElementById('totalTax').value = totalTax.toFixed(2);
-        document.getElementById('totalEstimate').value = totalAmount.toFixed(2);
-        document.getElementById('total_sgst').value = totalSGST.toFixed(2);
-        document.getElementById('total_cgst').value = totalCGST.toFixed(2);
+        document.getElementById('totalEstimate').value = roundedTotal.toFixed(2);
+        document.getElementById('sgst').value = totalSGST.toFixed(2);
+        document.getElementById('cgst').value = totalCGST.toFixed(2);
+        document.getElementById('roundOff').value = roundOff;
     }
 
     // Function to handle product selection
