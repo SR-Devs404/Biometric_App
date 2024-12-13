@@ -36,6 +36,7 @@ use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Support\Facades\App;
 use App\Helpers\IndianNumberTransformer;
 use App\Helpers\NumberFormatter;
+use App\Models\EstimationItemSr;
 use App\Models\EstimationSr;
 use App\Models\Productmaster;
 use App\Models\PurchaseItemSr;
@@ -1401,7 +1402,7 @@ public function jobUpdation(Request $request){
             ]);
     
         foreach ($request->product as $key => $product) {
-            EstimateServiceAkc::create([
+            EstimationItemSr::create([
                 's_no' => $request->s_no[$key] ?? null,
                 'estimation_id'=> $estimate->id,
                 'product' => $product,
