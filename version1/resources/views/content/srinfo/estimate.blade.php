@@ -275,8 +275,7 @@
         <td style="min-width: 150px; max-width: 100%;">{{ $estimation->clientInfo->name ?? '' }}</td>
         <td style="min-width: 150px; max-width: 100%;">{{ $estimation->net_amt }}</td>
         <td style="min-width: 150px; max-width: 100%;">{{ $estimation->toatal_tax }}</td>
-        <td style="min-width: 150px; max-width: 100%;">{{ $estimation->total_amt }}</td>   
-        <td style="min-width: 150px; max-width: 100%;">{{ $estimation->discount}}</td>             
+        <td style="min-width: 150px; max-width: 100%;">{{ $estimation->total_amt }}</td>               
         <td style="min-width: 150px; max-width: 100%;">{{ $estimation->sgst_amt }}</td>
         <td style="min-width: 150px; max-width: 100%;">{{ $estimation->cgst_amt }}</td>
         <td style="min-width: 150px; max-width: 100%;">{{ $estimation->note }}</td>

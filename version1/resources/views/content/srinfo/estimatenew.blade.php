@@ -313,7 +313,6 @@
                 <div style="flex: 1; text-align: center;">
                     <label for="totalEstimate" style="font-weight: bold; color: {{ $theme->textColor}};">Total Estimate:</label>
                     <input type="text" class="form-control" id="totalEstimate" name="total_estimate" readonly>
-                    <input type="hidden" class="form-control" id="roundOff" name="roundOff" readonly>
                 </div>
             </div>
         </td>

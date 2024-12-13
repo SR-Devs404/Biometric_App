@@ -1232,9 +1232,6 @@ public function jobUpdation(Request $request){
         $query = EstimationSr::with(['statusInfo','updatedByInfo:id,name','createdByInfo:id,name','clientInfo:id,name,mobile_no','estimateItemInfo' => function($query) {
             $query->with(['productInfo:id,name']);
             },
-            'purchaseItemInfo'=> function($query) {
-                $query->with(['productInfo:id,name']);
-                },
             ])->orderBy('id', 'desc');
 
         // if ($dealer != 0) {
@@ -1363,7 +1360,7 @@ public function jobUpdation(Request $request){
             'gst.*' => 'nullable|numeric',
             'qty.*' => 'nullable|numeric',
             'rate.*' => 'nullable|numeric',
-            'amount.*' => 'nullable|string',
+            'amount.*' => 'nullable|numeric',
             'sgst.*' => 'nullable|string',
             'cgst.*' => 'nullable|string',
             'tax.*' => 'nullable|string',
@@ -1392,11 +1389,11 @@ public function jobUpdation(Request $request){
             $estimate = EstimationSr::create([
                 'client_id' => $request->id,
                 'estimation_no'=> $request->est_no,
-                'total_amt'=> $request->est_no,
-                'sgst_amt'=> $request->est_no,
-                'cgst_amt'=> $request->est_no,
-                'toatal_tax'=> $request->est_no,
-                'net_amt'=> $request->est_no,
+                'total_amt'=> $request->total_estimate,
+                'sgst_amt'=> $request->total_sgst,
+                'cgst_amt'=> $request->total_cgst,
+                'toatal_tax'=> $request->total_tax,
+                'net_amt'=> $request->total_rate,
                 'created_by' => $user->id,
                 'status' => 12,
             ]);
@@ -1415,7 +1412,6 @@ public function jobUpdation(Request $request){
                 'tax_amt' => $request->tax[$key] ?? 0,
                 'total_amt' => $request->amount[$key] ?? 0,
                 'total_rate' => $request->totalRate[$key] ?? 0,
-                'created_by' => $user->id,
                 'temp_id' => $tempID
             ]);
         }
