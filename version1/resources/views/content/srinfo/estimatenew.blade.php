@@ -338,73 +338,78 @@
         });
     }
 
-    // Function to handle the selection of a product
+    // Function to calculate row totals
+    function calculateRowTotals(row) {
+        const qty = parseFloat(row.querySelector('.qty-input').value) || 0;
+        const rate = parseFloat(row.querySelector('.rate-input').value) || 0;
+        const gstPercentage = parseFloat(row.querySelector('.gst-input').value) || 0;
+
+        // Calculate total rate and tax values
+        const totalRate = qty * rate;
+        const gstAmount = (totalRate * gstPercentage) / 100;
+        const sgstValue = gstAmount / 2;
+        const cgstValue = gstAmount / 2;
+        const totalAmount = totalRate + gstAmount;
+
+        // Update row values
+        row.querySelector('.total-rate-input').value = totalRate.toFixed(2);
+        row.querySelector('.tax-input').value = gstAmount.toFixed(2);
+        row.querySelector('.sgst-input').value = sgstValue.toFixed(2);
+        row.querySelector('.cgst-input').value = cgstValue.toFixed(2);
+        row.querySelector('.amount-input').value = totalAmount.toFixed(2);
+    }
+
+    // Function to update the grand total
+    function updateGrandTotal() {
+        let totalRate = 0;
+        let totalTax = 0;
+        let totalAmount = 0;
+        let totalSGST = 0;
+        let totalCGST = 0;
+
+        document.querySelectorAll('#estimationTable tbody tr').forEach(row => {
+            totalRate += parseFloat(row.querySelector('.total-rate-input').value) || 0;
+            totalTax += parseFloat(row.querySelector('.tax-input').value) || 0;
+            totalAmount += parseFloat(row.querySelector('.amount-input').value) || 0;
+            totalSGST += parseFloat(row.querySelector('.sgst-input').value) || 0;
+            totalCGST += parseFloat(row.querySelector('.cgst-input').value) || 0;
+        });
+
+        document.getElementById('totalRate').value = totalRate.toFixed(2);
+        document.getElementById('totalTax').value = totalTax.toFixed(2);
+        document.getElementById('totalEstimate').value = totalAmount.toFixed(2);
+        document.getElementById('total_sgst').value = totalSGST.toFixed(2);
+        document.getElementById('total_cgst').value = totalCGST.toFixed(2);
+    }
+
+    // Function to handle product selection
     function updateProductDetails(inputElement) {
         const row = inputElement.closest('tr');
         const productId = inputElement.value;
 
-        // Find the corresponding product based on the selected name
         const selectedProduct = @json($products).find(product => product.name === productId);
 
         if (selectedProduct) {
-            // Update HSN, GST, and other details dynamically based on the selected product
             row.querySelector('.hsn-input').value = selectedProduct.hsncode || '';
             row.querySelector('.gst-input').value = selectedProduct.gstid || '';
-            row.querySelector('.qty-input').value = 1;  // Set default quantity to 1
+            row.querySelector('.qty-input').value = 1;
             row.querySelector('.rate-input').value = selectedProduct.rate || 0;
             row.querySelector('.product-id').value = selectedProduct.id || 0;
-            
-            // Recalculate amount based on rate and quantity
-            const qty = parseFloat(row.querySelector('.qty-input').value) || 1;
-            const rate = parseFloat(row.querySelector('.rate-input').value) || 0;
-            const gstPercentage = parseFloat(row.querySelector('.gst-input').value) || 0;
-            let amount = qty * (rate + (rate * gstPercentage / 100));
 
-            amount = Math.round(amount);
-
-            let totalRate = qty * rate;
-
-            let perTaxAmount = amount - totalRate;
-            let gstValue = perTaxAmount / 2;
-
-            let perGst = Math.round(gstValue);
-
-            row.querySelector('.amount-input').value = amount;
-
-            // Calculate SGST, CGST, and Total Tax
-            
-            const taxValue = perTaxAmount;
-            const sgstValue = perGst;
-            const cgstValue = perGst;
-
-            row.querySelector('.sgst-input').value = sgstValue.toFixed(2);
-            row.querySelector('.cgst-input').value = cgstValue.toFixed(2);
-            row.querySelector('.tax-input').value = taxValue.toFixed(2);
-            row.querySelector('.total-rate-input').value = totalRate.toFixed(2);
-
-            //#000updateGrandTotal();  // Update the grand total based on the new values
+            calculateRowTotals(row);
+            updateGrandTotal();
         }
     }
 
-    // Add event listener for row addition/removal
+    // Event listener for adding and removing rows
     document.querySelector('#estimationTable tbody').addEventListener('click', function(event) {
         if (event.target.classList.contains('add-row')) {
             const row = event.target.closest('tr');
             const newRow = row.cloneNode(true);
 
             // Clear values for the new row
-            newRow.querySelector('.serial-number').value = '';
-            newRow.querySelector('.product-input').value = '';
-            newRow.querySelector('.product-id').value = '';
-            newRow.querySelector('.hsn-input').value = '';
-            newRow.querySelector('.gst-input').value = '';
-            newRow.querySelector('.qty-input').value = 1;  // Default to 1
-            newRow.querySelector('.rate-input').value = '';
-            newRow.querySelector('.amount-input').value = '';
-            newRow.querySelector('.sgst-input').value = '';
-            newRow.querySelector('.cgst-input').value = '';
-            newRow.querySelector('.tax-input').value = '';
-
+            newRow.querySelectorAll('input').forEach(input => input.value = '');
+            newRow.querySelector('.qty-input').value = 1; // Default quantity
             row.after(newRow);
             updateSerialNumbers();
         }
@@ -414,63 +419,19 @@
             if (document.querySelectorAll('#estimationTable tbody tr').length > 1) {
                 row.remove();
                 updateSerialNumbers();
+                updateGrandTotal();
             }
         }
     });
 
-    // Handle input changes for rate and quantity
-    document.querySelector('#estimationTable tbody').addEventListener('input', function(e) {
-        if (e.target.classList.contains('rate-input') || e.target.classList.contains('qty-input')) {
-            const row = e.target.closest('tr');
-            const rate = parseFloat(row.querySelector('.rate-input').value) || 0;
-            const qty = parseFloat(row.querySelector('.qty-input').value) || 1;
-            const amount = rate * qty;
-            row.querySelector('.amount-input').value = amount.toFixed(2);
-
-            // Calculate GST tax
-            const gstPercentage = parseFloat(row.querySelector('.gst-input').value) || 0;
-            const taxValue = (amount * gstPercentage) / 100;
-            const sgstValue = taxValue / 2;
-            const cgstValue = taxValue / 2;
-
-            row.querySelector('.sgst-input').value = sgstValue.toFixed(2);
-            row.querySelector('.cgst-input').value = cgstValue.toFixed(2);
-            row.querySelector('.total-tax-input').value = taxValue.toFixed(2);
-
+    // Event listener for input changes in qty, rate, or gst
+    document.querySelector('#estimationTable tbody').addEventListener('input', function(event) {
+        if (event.target.matches('.qty-input, .rate-input, .gst-input')) {
+            const row = event.target.closest('tr');
+            calculateRowTotals(row);
             updateGrandTotal();
         }
     });
-
-    // Function to update the grand total (total estimate, total tax, etc.)
-    function updateGrandTotal() {
-        let totalRate = 0;
-        let totalTax = 0;
-        let totalAmount = 0;
-
-        document.querySelectorAll('.amount-input').forEach(input => {
-            totalAmount += parseFloat(input.value) || 0;
-        });
-
-        document.querySelectorAll('.total-tax-input').forEach(input => {
-            totalTax += parseFloat(input.value) || 0;
-        });
-
-        document.querySelectorAll('.rate-input').forEach(input => {
-            totalRate += parseFloat(input.value) || 0;
-        });
-
-        // Update total rate, total tax, and total estimate
-        document.getElementById('totalRate').value = totalRate.toFixed(2);
-        document.getElementById('totalTax').value = totalTax.toFixed(2);
-        document.getElementById('totalEstimate').value = totalAmount.toFixed(2);
-
-        // Calculate SGST and CGST (each is half of the total tax)
-        const sgst = totalTax / 2;
-        const cgst = totalTax / 2;
-        
-        document.getElementById('sgst').value = sgst.toFixed(2);
-        document.getElementById('cgst').value = cgst.toFixed(2);
-    }
 </script>
 
 
