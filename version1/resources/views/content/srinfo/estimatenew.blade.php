@@ -120,7 +120,7 @@
         color: #ffffff; /* White text */
         border: none;
         text-shadow: 0px 0px 12px {{ $theme->hoverColor}}; /* Glowing effect */
-        /* transition: background-color 0.3s ease; */
+        transition: background-color 0.3s ease;
     }
 
     .btn-glow:hover {
@@ -266,9 +266,10 @@
             </td>
             <td><input type="number" class="form-control gst-input" name="gst[]" placeholder="%"></td>
             <td><input type="number" class="form-control qty-input" name="qty[]" placeholder="NOS"></td>
-            <td><input type="number" class="form-control rate-input" name="rate[]" placeholder="Rate"></td>
+            <td><input type="number" class="form-control rate-input" name="rate[]" placeholder="Rate" step="0.01"></td>
+
             <td>
-                <input type="number" class="form-control amount-input" name="amount[]" placeholder="Amount">
+                <input type="text" class="form-control amount-input" name="amount[]" placeholder="Amount">
                 <input type="hidden" class="form-control sgst-input" name="sgst[]" value="0">
                 <input type="hidden" class="form-control cgst-input" name="cgst[]" value="0">
                 <input type="hidden" class="form-control tax-input" name="tax[]" value="0">
@@ -419,9 +420,16 @@
             // Clear values for the new row
             newRow.querySelectorAll('input').forEach(input => input.value = '');
             newRow.querySelector('.qty-input').value = 1; // Default quantity
+
+            // Reset the add-row button style
+            const addRowButton = newRow.querySelector('.add-row');
+            addRowButton.style = ''; // Clear inline styles
+            addRowButton.className = 'btn btn-glow add-row'; // Reset classes
+
             row.after(newRow);
             updateSerialNumbers();
         }
+
 
         if (event.target.classList.contains('remove-row')) {
             const row = event.target.closest('tr');
