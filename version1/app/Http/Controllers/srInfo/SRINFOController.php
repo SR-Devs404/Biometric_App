@@ -1384,24 +1384,24 @@ public function jobUpdation(Request $request){
             else{
                 $tempID = 0;
             }
-            $estimate = EstimateAkc::create([
-                'user_id' => $request->id,
-                'project_id' => 1,
-                'est_no'=> $request->est_no,
-                'total_amount' => $request->total_amount,
-                'grand_total' => $request->grand_total,
-                'type' => $request->tempType,
+            $estimate = EstimationSr::create([
+                'client_id' => $request->id,
+                'estimation_no'=> $request->est_no,
+                'total_amt'=> $request->est_no,
+                'sgst_amt'=> $request->est_no,
+                'cgst_amt'=> $request->est_no,
+                'toatal_tax'=> $request->est_no,
+                'net_amt'=> $request->est_no,
                 'created_by' => $user->id,
                 'status' => 12,
-                'discount' => $request->discount ?? 0,
             ]);
     
-        foreach ($request->categories as $key => $category) {
+        foreach ($request->product as $key => $product) {
             EstimateServiceAkc::create([
                 'user_id' => $request->id,
                 's_no' => $request->s_no[$key] ?? null,
                 'est_id'=> $estimate->id,
-                'category' => $category,
+                'category' => $product,
                 'description' => $request->descriptions[$key] ?? null,
                 'area' => $request->areas[$key] ?? null,
                 'rate' => $request->rates[$key] ?? null,

@@ -22,7 +22,6 @@ class EstimationSr extends Model
         'igst',
         'toatal_tax',
         'net_amt',
-        'total_amt',
         'created_by',
         'update_by',
         'status',
