@@ -1402,21 +1402,18 @@ public function jobUpdation(Request $request){
     
         foreach ($request->product as $key => $product) {
             EstimateServiceAkc::create([
-                'user_id' => $request->id,
                 's_no' => $request->s_no[$key] ?? null,
-                'est_id'=> $estimate->id,
-                'category' => $product,
-                'description' => $request->descriptions[$key] ?? null,
-                'area' => $request->areas[$key] ?? null,
-                'rate' => $request->rates[$key] ?? null,
-                'unit' => $request->unit[$key] ?? null,
-                'amount' => $request->totals[$key] ?? null,
-                'remarks' => $request->remarks[$key] ?? null,
-                'type' => $request->tempType,
-                'project_id' => 1,
-                'total_amount' => $request->total_amount,
-                'grand_total' => $request->grand_total,
-                'discount' => $request->discount ?? 0,
+                'estimation_id'=> $estimate->id,
+                'product' => $product,
+                'hsn' => $request->hsn[$key] ?? null,
+                'qty' => $request->qty[$key] ?? 0,
+                'tax' => $request->gst[$key] ?? 0,
+                'rate' => $request->rate[$key] ?? 0,
+                'sgst_amt' => $request->sgst[$key] ?? 0,
+                'cgst_amt' => $request->cgst[$key] ?? 0,
+                'tax_amt' => $request->tax[$key] ?? 0,
+                'total_amt' => $request->amount[$key] ?? 0,
+                'total_rate' => $request->totalRate[$key] ?? 0,
                 'created_by' => $user->id,
                 'temp_id' => $tempID
             ]);

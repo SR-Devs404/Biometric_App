@@ -11,7 +11,7 @@ class EstimationItemSr extends Model
 
     protected $fillable = [
         'estimation_id',
-        'pdt_description',
+        'product',
         'size',
         'qty',
         'unit',
@@ -27,7 +27,8 @@ class EstimationItemSr extends Model
         'note',
         'total_rate',
         'hsn',
-        'temp_id'
+        'temp_id',
+        'tax'
     ];
 
     public function productInfo(){
