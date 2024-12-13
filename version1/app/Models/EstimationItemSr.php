@@ -28,7 +28,8 @@ class EstimationItemSr extends Model
         'total_rate',
         'hsn',
         'temp_id',
-        'tax'
+        'tax',
+        's_no'
     ];
 
     public function productInfo(){
