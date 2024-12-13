@@ -1355,6 +1355,82 @@ public function jobUpdation(Request $request){
     }
 
     public function estimateCreation(Request $request){
-        dd($request);
+        $request->validate([
+            'id' => 'required|integer',
+            'product.*' => 'required|string',
+            'hsn.*' => 'nullable|string',
+            'gst.*' => 'nullable|numeric',
+            'qty.*' => 'nullable|numeric',
+            'rate.*' => 'nullable|numeric',
+            'amount.*' => 'nullable|string',
+        ]);
+    
+        $user = Auth::user();
+    
+        try {
+            // Start the transaction
+            DB::beginTransaction();
+    
+    
+            if($request->temp == 1){
+                $template = Template::create([
+                    'name' => $request->tempName,
+                    'type' => $request->tempType,
+                    'created_by' => $user->id
+                ]);
+    
+                $tempID = $template->id;
+            }
+            else{
+                $tempID = 0;
+            }
+            $estimate = EstimateAkc::create([
+                'user_id' => $request->id,
+                'project_id' => 1,
+                'est_no'=> $request->est_no,
+                'total_amount' => $request->total_amount,
+                'grand_total' => $request->grand_total,
+                'type' => $request->tempType,
+                'created_by' => $user->id,
+                'status' => 12,
+                'discount' => $request->discount ?? 0,
+            ]);
+    
+        foreach ($request->categories as $key => $category) {
+            EstimateServiceAkc::create([
+                'user_id' => $request->id,
+                's_no' => $request->s_no[$key] ?? null,
+                'est_id'=> $estimate->id,
+                'category' => $category,
+                'description' => $request->descriptions[$key] ?? null,
+                'area' => $request->areas[$key] ?? null,
+                'rate' => $request->rates[$key] ?? null,
+                'unit' => $request->unit[$key] ?? null,
+                'amount' => $request->totals[$key] ?? null,
+                'remarks' => $request->remarks[$key] ?? null,
+                'type' => $request->tempType,
+                'project_id' => 1,
+                'total_amount' => $request->total_amount,
+                'grand_total' => $request->grand_total,
+                'discount' => $request->discount ?? 0,
+                'created_by' => $user->id,
+                'temp_id' => $tempID
+            ]);
+        }
+    
+        DB::commit();
+        
+                return response()->json(['success' => true, 'message' => 'Estimation created successfully!'], 200);
+        
+            } catch (\Exception $e) {
+                // Rollback the transaction on error uiuoirewruwoerwe
+                if (DB::transactionLevel() > 0) {
+                    DB::rollBack();
+                }
+        
+                return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 400);
+            }
+        
+    
     }
 }
