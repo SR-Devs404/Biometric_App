@@ -120,7 +120,7 @@
         color: #ffffff; /* White text */
         border: none;
         text-shadow: 0px 0px 12px {{ $theme->hoverColor}}; /* Glowing effect */
-        transition: background-color 0.3s ease;
+        /* transition: background-color 0.3s ease; */
     }
 
     .btn-glow:hover {
@@ -237,20 +237,19 @@
     <thead style="background-color: #1a1a1a; color: {{ $theme->primaryColor}}; font-weight: 600; text-transform: uppercase;">
         <tr>
             <th style="width: 8%">#</th> <!-- Editable Serial Number Column -->
-            <th style="width: 20%">Item Description</th> <!-- Category Column -->
+            <th style="width: 28%">Item Description</th> <!-- Category Column -->
             <th style="width: 15%">HSN/SAC</th>
-            <th style="width: 10%">GST%</th>
+            <th style="width: 9%">GST%</th>
             <th style="width: 11%">Qty</th>
             <th style="width: 15%">Rate</th>
-            <th style="width: 20%">Amount</th>
-            <th style="width: 2%">Actions</th>
+            <th style="width: 16%">Amount</th>
+            <th style="width: 1%">Actions</th>
         </tr>
     </thead>
     <tbody>
         <!-- Example Row -->
         <tr style="background-color: rgba(255, 255, 255, 0.05);">
             <td>
-                <input type="hidden" class="form-control unit-input" name="unit[]" value="0" />
                 <input type="text" class="form-control serial-number" name="s_no[]" value="1"/>
             </td>
             <td>
@@ -304,6 +303,10 @@
                 <div style="flex: 1; text-align: center;">
                     <label for="totalTax" style="font-weight: bold; color: {{ $theme->textColor}};">Total Tax Value:</label>
                     <input type="text" class="form-control" id="totalTax" name="total_tax" readonly>
+                </div>
+                <div style="flex: 1; text-align: center;">
+                    <label for="totalEstimate" style="font-weight: bold; color: {{ $theme->textColor}};">Round OFF:</label>
+                    <input type="text" class="form-control" id="roundOff" name="roundOff" readonly>
                 </div>
                 <!-- Total Estimate -->
                 <div style="flex: 1; text-align: center;">
@@ -383,8 +386,8 @@
         document.getElementById('totalRate').value = totalRate.toFixed(2);
         document.getElementById('totalTax').value = totalTax.toFixed(2);
         document.getElementById('totalEstimate').value = roundedTotal.toFixed(2);
-        document.getElementById('sgst').value = totalSGST.toFixed(2);
-        document.getElementById('cgst').value = totalCGST.toFixed(2);
+        document.getElementById('total_sgst').value = totalSGST.toFixed(2);
+        document.getElementById('total_cgst').value = totalCGST.toFixed(2);
         document.getElementById('roundOff').value = roundOff;
     }
 
@@ -488,7 +491,7 @@ $(document).ready(function () {
 
                 // Make the AJAX request
                 $.ajax({
-                    url: "{{ route('esitmate-create-akc') }}",
+                    url: "{{ route('estimate-create-sr') }}",
                     type: 'POST',
                     data: formData,
                     success: function (response) {
