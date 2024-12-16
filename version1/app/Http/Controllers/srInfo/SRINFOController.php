@@ -1453,4 +1453,104 @@ public function jobUpdation(Request $request){
         return view('content.srinfo.estimateEdit', compact('estimate','products'));
 
     }
+
+    public function estimateUpdate(Request $request){
+        $request->validate([
+            'id' => 'required|integer',
+            'service_id' => 'required|array',
+            's_no.*' => 'nullable|integer',
+            'categories.*' => 'nullable|string',
+            'descriptions.*' => 'nullable|string',
+            'areas.*' => 'nullable|numeric',
+            'rates.*' => 'nullable|numeric',
+            'totals.*' => 'nullable|numeric',
+            'remarks.*' => 'nullable|string',
+            'total_amount' => 'required|numeric',
+            'grand_total' => 'required|numeric',
+            'discount' => 'nullable|numeric',
+            'unit.*' => 'nullable'
+        ]);
+    
+        try {
+            // Start the transaction
+            DB::beginTransaction();
+    
+            $user = Auth::user();
+            $id = $request->id;
+    
+            // Find the estimate record
+            $estimate = EstimationSr::find($id);
+    
+            // Fetch existing service IDs related to the estimate
+            $itemIDs = $request->item_id;
+            $existingItemIds = $estimate->estimateItemInfo()->pluck('id')->toArray();
+    
+            // Identify and force delete the services that are no longer needed
+            $deleteIDs = array_diff($existingItemIds, $itemIDs);
+            if (!empty($deleteIDs)) {
+                $estimate->estimateItemInfo()->whereIn('id', $deleteIDs)->forceDelete();
+            }
+    
+            // Update existing services or create new ones
+            foreach ($request->item_id as $key => $itemID) {
+                if ($itemID != 0) {
+                    EstimationItemSr::where('id', $itemID)->update([
+                        's_no' => $request->s_no[$key] ?? null,
+                        'category' => $request->categories[$key] ?? null,
+                        'description' => $request->descriptions[$key] ?? null,
+                        'area' => $request->areas[$key] ?? null,
+                        'rate' => $request->rates[$key] ?? null,
+                        'amount' => $request->totals[$key] ?? null,
+                        'remarks' => $request->remarks[$key] ?? null,
+                        'unit' => $request->unit[$key] ?? null,
+                        'type' => $request->tempType,
+                        'project_id' => 1,
+                        'total_amount' => $request->total_amount,
+                        'grand_total' => $request->grand_total,
+                        'discount' => $request->discount,
+                        'updated_by' => $user->id
+                    ]);
+                } else {
+                    EstimationItemSr::create([
+                        'user_id' => $estimate->user_id,
+                        's_no' => $request->s_no[$key] ?? null,
+                        'est_id' => $estimate->id,
+                        'category' => $request->categories[$key] ?? null,
+                        'description' => $request->descriptions[$key] ?? null,
+                        'area' => $request->areas[$key] ?? null,
+                        'rate' => $request->rates[$key] ?? null,
+                        'amount' => $request->totals[$key] ?? null,
+                        'remarks' => $request->remarks[$key] ?? null,
+                        'unit' => $request->unit[$key] ?? null,
+                        'type' => $request->tempType,
+                        'project_id' => 1,
+                        'total_amount' => $request->total_amount,
+                        'grand_total' => $request->grand_total,
+                        'discount' => $request->discount,
+                        'created_by' => $user->id,
+                    ]);
+                }
+            }
+    
+            // Update estimate with new totals
+            $estimate->total_amount = $request->total_amount;
+            $estimate->grand_total = $request->grand_total;
+            $estimate->discount = $request->discount;
+            $estimate->updated_by = $user->id;
+            $estimate->save();
+    
+            // Commit transaction
+            DB::commit();
+    
+            return response()->json(['success' => true, 'message' => 'Estimation Updated successfully!'], 200);
+    
+        } catch (\Exception $e) {
+            // Rollback the transaction on error
+            if (DB::transactionLevel() > 0) {
+                DB::rollBack();
+            }
+    
+            return response()->json(['success' => false, 'message' => 'An error occurred while updating the estimation.'], 400);
+        }
+    }
 }

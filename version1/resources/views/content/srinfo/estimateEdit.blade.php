@@ -254,7 +254,7 @@
             </td>
             <td>
             <input type="text" list="productSuggestions" id="product" name="product[]" class="form-control product-input" placeholder="Select Product" value="{{$item->product}}" oninput="updateProductDetails(this)" required>
-            <input type="hidden" name="product_id[]" class="product-id" value="{{$item->id}}">
+            <input type="hidden" name="item_id[]" class="item-id" value="{{$item->id}}">
              <datalist id="productSuggestions">
                     @foreach($products as $product)
                     <option data-id="{{ $product->id }}" value="{{ $product->name }}"></option>
@@ -308,7 +308,7 @@
                 </div>
                 <div style="flex: 1; text-align: center;">
                     <label for="totalEstimate" style="font-weight: bold; color: {{ $theme->textColor}};">Round OFF:</label>
-                    <input type="text" class="form-control" id="roundOff" name="roundOff" value="{{$estimate->net_amt}}" readonly>
+                    <input type="text" class="form-control" id="roundOff" name="roundOff" value="{{$estimate->round_off}}" readonly>
                 </div>
                 <!-- Total Estimate -->
                 <div style="flex: 1; text-align: center;">
@@ -420,7 +420,7 @@
             newRow.querySelectorAll('input').forEach(input => input.value = '');
             newRow.querySelector('.qty-input').value = 1; // Default quantity
             newRow.querySelector('.gst-input').value = 18;
-            newRow.querySelector('.product-id').value = 0;
+            newRow.querySelector('.item-id').value = 0;
 
             // Reset the add-row button style
             const addRowButton = newRow.querySelector('.add-row');
