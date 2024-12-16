@@ -247,7 +247,7 @@
             <a href="{{ route('estimate-view-sr', ['id' => $estimation->id]) }}" title="View" class="hover-link">
                 <i class="mdi mdi-eye" style="cursor:pointer;"></i>
             </a>
-            <a href="{{ route('estimate-view-sr', ['id' => $estimation->id]) }}" title="Edit" class="hover-link">
+            <a href="{{ route('estimate-edit-sr', ['id' => $estimation->id]) }}" title="Edit" class="hover-link">
                 <i class="mdi mdi-pencil" style="cursor:pointer;"></i>
             </a>
                 <!-- Delete icon -->

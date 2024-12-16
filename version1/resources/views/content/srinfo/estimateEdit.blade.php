@@ -210,8 +210,8 @@
         <!-- Left Side: Client Info -->
         <div class="card-left">
             <h4 class="client-title">Client Information</h4>
-            <p class="client-detail"><strong>Name:</strong> {{ $client }}</p>
-            <p class="client-detail"><strong>Mobile:</strong> {{ $mobile }}</p>
+            <p class="client-detail"><strong>Name:</strong> {{ $estimate->clientInfo->name }}</p>
+            <p class="client-detail"><strong>Mobile:</strong> {{ $estimate->clientInfo->mobile_no }}</p>
         </div>
         
         <!-- Center: Estimation Title -->
@@ -222,15 +222,13 @@
         <!-- Right Side: Date and Estimate No. -->
         <div class="card-right">
             <p class="estimate-detail"><strong>Date:</strong> {{ date('Y-m-d') }}</p>
-            <p class="estimate-detail"><strong>Estimate No:</strong> {{$estimateNo}}</p>
+            <p class="estimate-detail"><strong>Estimate No:</strong> {{$estimate->estimation_no}}</p>
         </div>
     </div>
 
     <!-- Editable Table for Estimation -->
     <form id="estimationForm">
     @csrf
-    <input type="hidden" class="form-control" id="id" name="id" value="{{$clientId}}"/>
-    <input type="hidden" class="form-control" id="est_no" name="est_no" value="{{$estimateNo}}"/>
     <input type="hidden" class="form-control" id="tempType" name="tempType" value="1"/>
 
     <table class="table table-borderless floating-table" id="estimationTable">

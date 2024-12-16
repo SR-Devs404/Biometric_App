@@ -1445,11 +1445,11 @@ public function jobUpdation(Request $request){
     public function estimateEdit(Request $request, $id){
             
             $estimate = EstimationSr::with(['statusInfo','updatedByInfo:id,name','createdByInfo:id,name','clientInfo','estimateItemInfo'])->find($id);
-            
+
             $products = Productmaster::all();
                 
         
-        return view('content.srinfo.estimatenew', compact('estimate','products'));
+        return view('content.srinfo.estimateEdit', compact('estimate','products'));
 
     }
 }
