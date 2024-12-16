@@ -1456,7 +1456,7 @@ public function jobUpdation(Request $request){
 
     public function estimateUpdate(Request $request){
         
-        // try {
+        try {
             // Start the transaction
             DB::beginTransaction();
     
@@ -1524,13 +1524,13 @@ public function jobUpdation(Request $request){
     
             return response()->json(['success' => true, 'message' => 'Estimation Updated successfully!'], 200);
     
-        // } catch (\Exception $e) {
-        //     // Rollback the transaction on error
-        //     if (DB::transactionLevel() > 0) {
-        //         DB::rollBack();
-        //     }
+        } catch (\Exception $e) {
+            // Rollback the transaction on error
+            if (DB::transactionLevel() > 0) {
+                DB::rollBack();
+            }
     
-        //     return response()->json(['success' => false, 'message' => 'An error occurred while updating the estimation.'], 400);
-        // }
+            return response()->json(['success' => false, 'message' => 'An error occurred while updating the estimation.'], 400);
+        }
     }
 }
