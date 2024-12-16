@@ -1481,6 +1481,14 @@ public function jobUpdation(Request $request){
             // Find the estimate record
             $estimate = EstimationSr::find($id);
     
+            if($estimate){
+                    $estimate->sgst_amt = $request->sgst_amt;
+                    $estimate->cgst_amt = $request->cgst_amt;
+                    $estimate->net_amt = $request->net_amt;
+                    $estimate->toatal_tax = $request->toatal_tax;
+                    $estimate->total_amt = $request->total_amt;
+                    $estimate->save();
+            }
             // Fetch existing service IDs related to the estimate
             $itemIDs = $request->item_id;
             $existingItemIds = $estimate->estimateItemInfo()->pluck('id')->toArray();
