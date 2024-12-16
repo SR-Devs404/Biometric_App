@@ -1436,5 +1436,8 @@ public function jobUpdation(Request $request){
 
         $estimation = EstimationSr::with(['statusInfo','updatedByInfo:id,name','createdByInfo:id,name','clientInfo','estimateItemInfo'])->find($id);
 
+
+        return view('content.srinfo.estimateView', compact('estimation'));
+
     }    
 }
