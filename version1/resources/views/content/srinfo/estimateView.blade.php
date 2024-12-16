@@ -264,27 +264,8 @@ $isNavbar = false;
         </tr>
     </thead>
     <tbody>
-        @foreach($groupedServices as $category => $services)
-            @php
-                $rowCount = count($services); // Total number of services in this category
-            @endphp
-
-            @foreach ($services as $index => $service)
-                <tr style="background-color:#f8f9fa;">
-                    <td>{{ $service->s_no }}</td>
-
-                    <!-- Display category only on the first row -->
-                    @if ($index === 0)
-                        <td rowspan="{{ $rowCount }}">{{ $category }}</td>
-                    @endif
-
-                    <td>{{ $service->description }}</td>
-                    <td>{{ $service->area }}</td>
-                    <td>{{ \App\Helpers\NumberFormatter::formatIndian($service->rate) }}</td>
-                    <td>{{ \App\Helpers\NumberFormatter::formatIndian($service->amount) }}</td>
-                    <td>{{ $service->remarks }}</td>
-                </tr>
-            @endforeach
+        @foreach($estimate->estimateItemInfo as $item)
+            
         @endforeach
     </tbody>
     <tfoot>
