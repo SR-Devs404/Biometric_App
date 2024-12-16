@@ -25,7 +25,8 @@ class EstimationSr extends Model
         'created_by',
         'update_by',
         'status',
-        'note'
+        'note',
+        'round_off'
     ];
 
     public function statusInfo(){

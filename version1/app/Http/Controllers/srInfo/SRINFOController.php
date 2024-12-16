@@ -1396,6 +1396,7 @@ public function jobUpdation(Request $request){
                 'net_amt'=> $request->total_rate,
                 'created_by' => $user->id,
                 'status' => 12,
+                'round_off' => $request->roundOff,
             ]);
     
         foreach ($request->product as $key => $product) {
