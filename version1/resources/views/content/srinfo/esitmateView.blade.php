@@ -224,10 +224,10 @@ $isNavbar = false;
 
              <!-- Action Buttons -->
              <div class="text-end">
-                <a href="{{ route('estimate-edit-akc', ['id' => $estimate->id , 'type' => $estimate->type]) }}" title="Edit" class="btn-neon">
+                <a href="{{ route('estimate-edit-akc', ['id' => $estimate->id , 'type' => $estimate->id]) }}" title="Edit" class="btn-neon">
                     <i class="mdi mdi-pencil"></i> Edit
                 </a>
-                <a href="{{ route('est-pdf-akc', ['id' => $estimate->id,'type' => $estimate->type]) }}" title="Download" class="btn-neon">
+                <a href="{{ route('est-pdf-akc', ['id' => $estimate->id,'type' => $estimate->id]) }}" title="Download" class="btn-neon">
                     <i class="mdi mdi-download"></i> Download
                 </a>
              </div>
@@ -245,7 +245,7 @@ $isNavbar = false;
 </div>     
      <!-- Client Details -->
      <div class="row mb-1 text-center accent-bg">
-         <p class="centered-text"><strong>Proposed Residence for Mr/Mrs.{{$estimate->userInfo->name}} - Civil Work Quotation-reg</strong></p>
+         <p class="centered-text"><strong>Proposed Residence for Mr/Mrs.{{$estimate->clientInfo->name}} - Civil Work Quotation-reg</strong></p>
      </div>
 
      <!-- Editable Table for Estimation -->

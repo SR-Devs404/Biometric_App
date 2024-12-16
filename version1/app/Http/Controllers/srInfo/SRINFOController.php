@@ -1434,10 +1434,10 @@ public function jobUpdation(Request $request){
 
     public function estimationView(Request $request,$id){
 
-        $estimation = EstimationSr::with(['statusInfo','updatedByInfo:id,name','createdByInfo:id,name','clientInfo','estimateItemInfo'])->find($id);
+        $estimate = EstimationSr::with(['statusInfo','updatedByInfo:id,name','createdByInfo:id,name','clientInfo','estimateItemInfo'])->find($id);
 
 
-        return view('content.srinfo.estimateView', compact('estimation'));
+        return view('content.srinfo.estimateView', compact('estimate'));
 
     }    
 }

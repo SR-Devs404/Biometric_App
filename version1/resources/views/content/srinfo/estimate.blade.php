@@ -247,7 +247,7 @@
             <a href="{{ route('estimate-view-sr', ['id' => $estimation->id]) }}" title="View" class="hover-link">
                 <i class="mdi mdi-eye" style="cursor:pointer;"></i>
             </a>
-            <a href="{{ route('estimate-edit-akc', ['id' => $estimation->id]) }}" title="Edit" class="hover-link">
+            <a href="{{ route('estimate-view-sr', ['id' => $estimation->id]) }}" title="Edit" class="hover-link">
                 <i class="mdi mdi-pencil" style="cursor:pointer;"></i>
             </a>
                 <!-- Delete icon -->
@@ -269,7 +269,7 @@
         
         <td style="min-width: 150px; max-width: 100%;">
             <a href="#" onclick="handleClick(event, '{{ route('estimate-view-sr', ['id' => $estimation->id]) }}')" title="View" class="hover-link">
-                {{ $estimate->estimation_no }}
+                {{ $estimation->estimation_no }}
             </a>
         </td>
         <td style="min-width: 150px; max-width: 100%;">{{ $estimation->clientInfo->name ?? '' }}</td>
