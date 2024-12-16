@@ -255,12 +255,12 @@ $isNavbar = false;
     <thead>
         <tr>
             <th>#</th>
-            <th>Category</th>
-            <th>Description of Work</th>
-            <th>Area (sq.ft)</th>
-            <th>Rate (Rs/sq.ft)</th>
-            <th>Total Amount (Rs)</th>
-            <th>Remarks</th>
+            <th>Item Description</th>
+            <th>HSN/SAC</th>
+            <th>GST %</th>
+            <th>Qty</th>
+            <th>Rate</th>
+            <th>Amount</th>
         </tr>
     </thead>
     <tbody>
