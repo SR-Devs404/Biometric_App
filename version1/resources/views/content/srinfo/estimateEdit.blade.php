@@ -403,7 +403,6 @@
             row.querySelector('.gst-input').value = selectedProduct.gstid || '';
             row.querySelector('.qty-input').value = 1;
             row.querySelector('.rate-input').value = selectedProduct.rate || 0;
-            row.querySelector('.product-id').value = selectedProduct.id || 0;
 
             calculateRowTotals(row);
             updateGrandTotal();
@@ -420,6 +419,7 @@
             newRow.querySelectorAll('input').forEach(input => input.value = '');
             newRow.querySelector('.qty-input').value = 1; // Default quantity
             newRow.querySelector('.gst-input').value = 18;
+            newRow.querySelector('.product-id').value = 0;
 
             // Reset the add-row button style
             const addRowButton = newRow.querySelector('.add-row');
