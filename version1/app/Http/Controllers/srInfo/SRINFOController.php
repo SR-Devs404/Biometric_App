@@ -1432,7 +1432,7 @@ public function jobUpdation(Request $request){
     
     }
 
-    public function estimationView(Request $request){
+    public function estimationView(Request $request,$id){
 
     }
 }
