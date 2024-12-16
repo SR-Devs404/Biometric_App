@@ -244,9 +244,12 @@
     >
         <td>
             <div class="circle-btn">
-                <!-- Icon to view details -->
-                <i class="hover-link mdi mdi-eye view-details " style="cursor:pointer;" title="View"></i>
-                
+            <a href="{{ route('estimate-view-sr', ['id' => $estimation->id]) }}" title="View" class="hover-link">
+                <i class="mdi mdi-eye" style="cursor:pointer;"></i>
+            </a>
+            <a href="{{ route('estimate-edit-akc', ['id' => $estimation->id]) }}" title="Edit" class="hover-link">
+                <i class="mdi mdi-pencil" style="cursor:pointer;"></i>
+            </a>
                 <!-- Delete icon -->
                 <i class="hover-link mdi mdi-delete delete-icon" style="cursor:pointer;" title="Delete" data-id="{{ $estimation->id }}" data-type="job"></i>
             </div>
@@ -265,12 +268,9 @@
         </td>
         
         <td style="min-width: 150px; max-width: 100%;">
-        <i class="hover-link view-details" 
-          style="cursor: pointer;" 
-          title="View" 
-          >
-          {{ $estimation->estimation_no }}
-        </i>
+            <a href="#" onclick="handleClick(event, '{{ route('estimate-view-sr', ['id' => $estimation->id]) }}')" title="View" class="hover-link">
+                {{ $estimate->estimation_no }}
+            </a>
         </td>
         <td style="min-width: 150px; max-width: 100%;">{{ $estimation->clientInfo->name ?? '' }}</td>
         <td style="min-width: 150px; max-width: 100%;">{{ $estimation->net_amt }}</td>
