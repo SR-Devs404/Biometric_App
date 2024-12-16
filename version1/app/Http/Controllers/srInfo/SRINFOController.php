@@ -1487,6 +1487,7 @@ public function jobUpdation(Request $request){
                     $estimate->net_amt = $request->net_amt;
                     $estimate->toatal_tax = $request->toatal_tax;
                     $estimate->total_amt = $request->total_amt;
+                    $estimate->round_off = $request->round_off;
                     $estimate->save();
             }
             // Fetch existing service IDs related to the estimate
