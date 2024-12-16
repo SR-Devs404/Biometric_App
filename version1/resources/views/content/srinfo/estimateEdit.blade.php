@@ -229,6 +229,7 @@
     <!-- Editable Table for Estimation -->
     <form id="estimationForm">
     @csrf
+    <input type="hidden" class="form-control" id="id" name="id" value="{{$estimate->id}}"/>
     <input type="hidden" class="form-control" id="tempType" name="tempType" value="1"/>
 
     <table class="table table-borderless floating-table" id="estimationTable">
@@ -321,7 +322,7 @@
 
 
 </table>
-<button type="submit" class="btn-neon" form="estimationForm">Submit Estimation</button>
+<button type="submit" class="btn-neon" form="estimationForm">Update Estimation</button>
 </form>
 
 @include('content.alert.alert')
