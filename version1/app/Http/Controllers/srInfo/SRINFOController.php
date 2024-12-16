@@ -1440,5 +1440,9 @@ public function jobUpdation(Request $request){
 
         return view('content.srinfo.estimateView', compact('estimate','grandTotalInWords'));
 
-    }    
+    }
+    
+    public function estimateEdit(Request $request, $id){
+
+    }
 }
