@@ -1456,7 +1456,7 @@ public function jobUpdation(Request $request){
 
     public function estimateUpdate(Request $request){
         
-        try {
+        // try {
             // Start the transaction
             DB::beginTransaction();
     
@@ -1467,12 +1467,12 @@ public function jobUpdation(Request $request){
             $estimate = EstimationSr::find($id);
     
             if($estimate){
-                    $estimate->sgst_amt = $request->sgst_amt;
-                    $estimate->cgst_amt = $request->cgst_amt;
-                    $estimate->net_amt = $request->net_amt;
-                    $estimate->toatal_tax = $request->toatal_tax;
-                    $estimate->total_amt = $request->total_amt;
-                    $estimate->round_off = $request->round_off;
+                    $estimate->sgst_amt = $request->total_sgst;
+                    $estimate->cgst_amt = $request->total_cgst;
+                    $estimate->net_amt = $request->total_rate;
+                    $estimate->toatal_tax = $request->total_tax;
+                    $estimate->total_amt = $request->total_estimate;
+                    $estimate->round_off = $request->roundOff;
                     $estimate->save();
             }
             // Fetch existing service IDs related to the estimate
@@ -1500,7 +1500,6 @@ public function jobUpdation(Request $request){
                         'tax_amt' => $request->tax[$key] ?? 0,
                         'total_amt' => $request->amount[$key] ?? 0,
                         'total_rate' => $request->totalRate[$key] ?? 0,
-                        'updated_by' => $user->id
                     ]);
                 } else {
                     EstimationItemSr::create([
@@ -1516,30 +1515,22 @@ public function jobUpdation(Request $request){
                         'tax_amt' => $request->tax[$key] ?? 0,
                         'total_amt' => $request->amount[$key] ?? 0,
                         'total_rate' => $request->totalRate[$key] ?? 0,
-                        'created_by' => $user->id,
                     ]);
                 }
             }
-    
-            // Update estimate with new totals
-            $estimate->total_amount = $request->total_amount;
-            $estimate->grand_total = $request->grand_total;
-            $estimate->discount = $request->discount;
-            $estimate->updated_by = $user->id;
-            $estimate->save();
     
             // Commit transaction
             DB::commit();
     
             return response()->json(['success' => true, 'message' => 'Estimation Updated successfully!'], 200);
     
-        } catch (\Exception $e) {
-            // Rollback the transaction on error
-            if (DB::transactionLevel() > 0) {
-                DB::rollBack();
-            }
+        // } catch (\Exception $e) {
+        //     // Rollback the transaction on error
+        //     if (DB::transactionLevel() > 0) {
+        //         DB::rollBack();
+        //     }
     
-            return response()->json(['success' => false, 'message' => 'An error occurred while updating the estimation.'], 400);
-        }
+        //     return response()->json(['success' => false, 'message' => 'An error occurred while updating the estimation.'], 400);
+        // }
     }
 }

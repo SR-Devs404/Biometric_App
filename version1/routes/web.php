@@ -181,6 +181,7 @@ Route::get('/estimate-new-sr/{clientId}/{temp}/{mobile}/{client}', [SRINFOContro
 Route::post('/estimate-create', [SRINFOController::class, 'estimateCreation'])->name('estimate-create-sr');
 Route::get('/estimate-view/{id}', [SRINFOController::class, 'estimationView'])->name('estimate-view-sr');
 Route::get('/estimate-edit/{id}', [SRINFOController::class, 'estimateEdit'])->name('estimate-edit-sr');
+Route::post('/estimate-update', [SRINFOController::class, 'estimateUpdate'])->name('estimate-update-sr');
 //Leger
 Route::get('/expense-list', [LegerController::class, 'expenseList'])->name('expense-list');
 Route::post('/expense-creation', [LegerController::class, 'expenseCreation'])->name('expense-create');
