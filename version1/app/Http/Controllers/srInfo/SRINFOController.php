@@ -1455,22 +1455,7 @@ public function jobUpdation(Request $request){
     }
 
     public function estimateUpdate(Request $request){
-        $request->validate([
-            'id' => 'required|integer',
-            'service_id' => 'required|array',
-            's_no.*' => 'nullable|integer',
-            'categories.*' => 'nullable|string',
-            'descriptions.*' => 'nullable|string',
-            'areas.*' => 'nullable|numeric',
-            'rates.*' => 'nullable|numeric',
-            'totals.*' => 'nullable|numeric',
-            'remarks.*' => 'nullable|string',
-            'total_amount' => 'required|numeric',
-            'grand_total' => 'required|numeric',
-            'discount' => 'nullable|numeric',
-            'unit.*' => 'nullable'
-        ]);
-    
+        
         try {
             // Start the transaction
             DB::beginTransaction();
@@ -1505,37 +1490,32 @@ public function jobUpdation(Request $request){
                 if ($itemID != 0) {
                     EstimationItemSr::where('id', $itemID)->update([
                         's_no' => $request->s_no[$key] ?? null,
-                        'category' => $request->categories[$key] ?? null,
-                        'description' => $request->descriptions[$key] ?? null,
-                        'area' => $request->areas[$key] ?? null,
-                        'rate' => $request->rates[$key] ?? null,
-                        'amount' => $request->totals[$key] ?? null,
-                        'remarks' => $request->remarks[$key] ?? null,
-                        'unit' => $request->unit[$key] ?? null,
-                        'type' => $request->tempType,
-                        'project_id' => 1,
-                        'total_amount' => $request->total_amount,
-                        'grand_total' => $request->grand_total,
-                        'discount' => $request->discount,
+                        'product' => $request->product[$key] ?? null,
+                        'hsn' => $request->hsn[$key] ?? null,
+                        'qty' => $request->qty[$key] ?? 0,
+                        'tax' => $request->gst[$key] ?? 0,
+                        'rate' => $request->rate[$key] ?? 0,
+                        'sgst_amt' => $request->sgst[$key] ?? 0,
+                        'cgst_amt' => $request->cgst[$key] ?? 0,
+                        'tax_amt' => $request->tax[$key] ?? 0,
+                        'total_amt' => $request->amount[$key] ?? 0,
+                        'total_rate' => $request->totalRate[$key] ?? 0,
                         'updated_by' => $user->id
                     ]);
                 } else {
                     EstimationItemSr::create([
-                        'user_id' => $estimate->user_id,
                         's_no' => $request->s_no[$key] ?? null,
-                        'est_id' => $estimate->id,
-                        'category' => $request->categories[$key] ?? null,
-                        'description' => $request->descriptions[$key] ?? null,
-                        'area' => $request->areas[$key] ?? null,
-                        'rate' => $request->rates[$key] ?? null,
-                        'amount' => $request->totals[$key] ?? null,
-                        'remarks' => $request->remarks[$key] ?? null,
-                        'unit' => $request->unit[$key] ?? null,
-                        'type' => $request->tempType,
-                        'project_id' => 1,
-                        'total_amount' => $request->total_amount,
-                        'grand_total' => $request->grand_total,
-                        'discount' => $request->discount,
+                        'estimation_id'=> $estimate->id,
+                        'product' => $request->product[$key] ?? null,
+                        'hsn' => $request->hsn[$key] ?? null,
+                        'qty' => $request->qty[$key] ?? 0,
+                        'tax' => $request->gst[$key] ?? 0,
+                        'rate' => $request->rate[$key] ?? 0,
+                        'sgst_amt' => $request->sgst[$key] ?? 0,
+                        'cgst_amt' => $request->cgst[$key] ?? 0,
+                        'tax_amt' => $request->tax[$key] ?? 0,
+                        'total_amt' => $request->amount[$key] ?? 0,
+                        'total_rate' => $request->totalRate[$key] ?? 0,
                         'created_by' => $user->id,
                     ]);
                 }
