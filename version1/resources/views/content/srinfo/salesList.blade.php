@@ -110,14 +110,14 @@
             <!-- Reset Filters Button -->
             <button type="button" class="btn btn-danger ms-2" onclick="resetFilters()">Reset Filters</button>
         </div>
-        <form method="GET" action="{{ route('purchase-list-sr') }}" id="filterForm">
+        <form method="GET" action="{{ route('sales-list-sr') }}" id="filterForm">
             <div class="d-flex justify-content-between align-items-center row pt-4 pb-2 gap-4 gap-md-0 gx-5">
                 <!-- Client Filter -->
                 <div class="col-md-4 user_role">
-                <select id="orderDealer" name="estimate_client" class="form-select text-capitalize" onchange="this.form.submit()">
+                <select id="invoice_client" name="invoice_client" class="form-select text-capitalize" onchange="this.form.submit()">
                     <option value="0">Select Dealer</option>
                     @foreach($clientList as $client)
-                            <option value="{{ $client->id }}" {{ request('estimate_client') == $client->id ? 'selected' : '' }}>
+                            <option value="{{ $client->id }}" {{ request('invoice_client') == $client->id ? 'selected' : '' }}>
                                 {{ $client->name }}
                             </option>
                     @endforeach
@@ -125,11 +125,11 @@
                 </div>
                 <!-- Bill Type Filter -->
                 <div class="col-md-4 user_plan">
-                <select id="estimate_no" name="estimate_no" class="form-select text-capitalize" onchange="this.form.submit()">
+                <select id="invoice_no" name="invoice_no" class="form-select text-capitalize" onchange="this.form.submit()">
                     <option value="0">Select Invoice</option>
-                    @foreach($estimationNo as $estimateNo)
-                            <option value="{{ $estimateNo->estimation_no }}" {{ request('estimate_no') == $estimateNo->estimation_no ? 'selected' : '' }}>
-                                {{ $estimateNo->estimation_no }}
+                    @foreach($invoiceNo as $invNo)
+                            <option value="{{ $invNo->invoice_no }}" {{ request('invoice_no') == $invNo->invoice_no ? 'selected' : '' }}>
+                                {{ $invNo->invoice_no }}
                             </option>
                     @endforeach
                 </select>
@@ -210,7 +210,7 @@
                 <th style="width: 4px"></th>                
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Status</th>
                 <th style="width: 18px; text-align: center;">S.NO</th>
-                <th style="min-width: 150px; max-width: 100%; text-align: center;">Estimation No</th>
+                <th style="min-width: 150px; max-width: 100%; text-align: center;">Invoice No</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Client</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Net Amount</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Total Tax Amount</th>
@@ -225,64 +225,64 @@
             </tr>
         </thead>
         <tbody>
-    @foreach($estimationList as $index => $estimation)
+    @foreach($invoiceList as $index => $invoice)
     <!-- Main row -->
     <tr class="clickable-row"
-        data-id="{{ $estimation->id }}"
-        data-estimateId="{{ $estimation->estimation_no }}"
-        data-status="{{$estimation->statusInfo->name ?? ''}}"
-        data-statusId="{{$estimation->statusInfo->id}}"
-        data-note="{{$estimation->note}}"
-        data-totalTax="{{$estimation->toatal_tax}}"
-        data-netAmount="{{$estimation->net_amt}}"
-        data-totalAmount="{{$estimation->total_amt}}"
-        data-sgst="{{$estimation->sgst_amt}}"
-        data-cgst="{{$estimation->cgst_amt}}"
-        data-client="{{$estimation->clientInfo->name ?? ''}}"
-        data-mobile="{{$estimation->clientInfo->mobile_no ?? ''}}"
-        data-estimateItemInfo="{{ json_encode($estimation->estimateItemInfo) }}"
+        data-id="{{ $invoice->id }}"
+        data-estimateId="{{ $invoice->invoice_no }}"
+        data-status="{{$invoice->statusInfo->name ?? ''}}"
+        data-statusId="{{$invoice->statusInfo->id}}"
+        data-note="{{$invoice->note}}"
+        data-totalTax="{{$invoice->toatal_tax}}"
+        data-netAmount="{{$invoice->net_amt}}"
+        data-totalAmount="{{$invoice->total_amt}}"
+        data-sgst="{{$invoice->sgst_amt}}"
+        data-cgst="{{$invoice->cgst_amt}}"
+        data-client="{{$invoice->clientInfo->name ?? ''}}"
+        data-mobile="{{$invoice->clientInfo->mobile_no ?? ''}}"
+        data-estimateItemInfo="{{ json_encode($invoice->estimateItemInfo) }}"
     >
         <td>
             <div class="circle-btn">
-            <a href="{{ route('estimate-view-sr', ['id' => $estimation->id]) }}" title="View" class="hover-link">
+            <a href="{{ route('estimate-view-sr', ['id' => $invoice->id]) }}" title="View" class="hover-link">
                 <i class="mdi mdi-eye" style="cursor:pointer;"></i>
             </a>
-            <a href="{{ route('estimate-edit-sr', ['id' => $estimation->id]) }}" title="Edit" class="hover-link">
+            <a href="{{ route('estimate-edit-sr', ['id' => $invoice->id]) }}" title="Edit" class="hover-link">
                 <i class="mdi mdi-pencil" style="cursor:pointer;"></i>
             </a>
                 <!-- Delete icon -->
-                <i class="hover-link mdi mdi-delete delete-icon" style="cursor:pointer;" title="Delete" data-id="{{ $estimation->id }}" data-type="job"></i>
+                <i class="hover-link mdi mdi-delete delete-icon" style="cursor:pointer;" title="Delete" data-id="{{ $invoice->id }}" data-type="job"></i>
             </div>
         </td>
         <td style="min-width: 150px; max-width: 100%;">
               <span 
                   class="badge status-badge" 
-                  style="background-color: {{ $estimation->statusInfo->color }};" 
-                  onclick="openStatusModal('{{ $estimation->id }}','{{$estimation->status}}')">
-                  {{ $estimation->statusInfo->name }}
+                  style="background-color: {{ $invoice->statusInfo->color }};" 
+                  onclick="openStatusModal('{{ $invoice->id }}','{{$invoice->status}}')">
+                  {{ $invoice->statusInfo->name }}
               </span>
           </td>
 
         <td style="text-align: center;">
-            {{ ($estimationList->currentPage() - 1) * $estimationList->perPage() + $index + 1 }} <!-- Pagination S.NO -->
+            {{ ($invoiceList->currentPage() - 1) * $invoiceList->perPage() + $index + 1 }} <!-- Pagination S.NO -->
         </td>
         
         <td style="min-width: 150px; max-width: 100%;">
-            <a href="#" onclick="handleClick(event, '{{ route('estimate-view-sr', ['id' => $estimation->id]) }}')" title="View" class="hover-link">
-                {{ $estimation->estimation_no }}
+            <a href="#" onclick="handleClick(event, '{{ route('estimate-view-sr', ['id' => $invoice->id]) }}')" title="View" class="hover-link">
+                {{ $invoice->estimation_no }}
             </a>
         </td>
-        <td style="min-width: 150px; max-width: 100%;">{{ $estimation->clientInfo->name ?? '' }}</td>
-        <td style="min-width: 150px; max-width: 100%;">{{ $estimation->net_amt }}</td>
-        <td style="min-width: 150px; max-width: 100%;">{{ $estimation->toatal_tax }}</td>
-        <td style="min-width: 150px; max-width: 100%;">{{ $estimation->total_amt }}</td>               
-        <td style="min-width: 150px; max-width: 100%;">{{ $estimation->sgst_amt }}</td>
-        <td style="min-width: 150px; max-width: 100%;">{{ $estimation->cgst_amt }}</td>
-        <td style="min-width: 150px; max-width: 100%;">{{ $estimation->note }}</td>
-        <td style="min-width: 150px; max-width: 100%;">{{ $estimation->createdByInfo->name }}</td>
-        <td style="min-width: 150px; max-width: 100%;">{{ $estimation->updatedByInfo->name ?? '' }}</td>
-        <td style="min-width: 150px; max-width: 100%;">{{ $estimation->created_at }}</td>
-        <td style="min-width: 150px; max-width: 100%;">{{ $estimation->updated_at }}</td>
+        <td style="min-width: 150px; max-width: 100%;">{{ $invoice->clientInfo->name ?? '' }}</td>
+        <td style="min-width: 150px; max-width: 100%;">{{ $invoice->net_amt }}</td>
+        <td style="min-width: 150px; max-width: 100%;">{{ $invoice->toatal_tax }}</td>
+        <td style="min-width: 150px; max-width: 100%;">{{ $invoice->total_amt }}</td>               
+        <td style="min-width: 150px; max-width: 100%;">{{ $invoice->sgst_amt }}</td>
+        <td style="min-width: 150px; max-width: 100%;">{{ $invoice->cgst_amt }}</td>
+        <td style="min-width: 150px; max-width: 100%;">{{ $invoice->note }}</td>
+        <td style="min-width: 150px; max-width: 100%;">{{ $invoice->createdByInfo->name }}</td>
+        <td style="min-width: 150px; max-width: 100%;">{{ $invoice->updatedByInfo->name ?? '' }}</td>
+        <td style="min-width: 150px; max-width: 100%;">{{ $invoice->created_at }}</td>
+        <td style="min-width: 150px; max-width: 100%;">{{ $invoice->updated_at }}</td>
     </tr>
     @endforeach
 </tbody>
@@ -324,27 +324,27 @@
 <!-- Pagination -->
 <div class="card-footer d-flex justify-content-between align-items-center p-3 bg-light border-top">
     <div>
-        Showing <strong>{{ $estimationList->firstItem() }}</strong> to <strong>{{ $estimationList->lastItem() }}</strong> of <strong>{{ $estimationList->total() }}</strong> entries
+        Showing <strong>{{ $invoiceList->firstItem() }}</strong> to <strong>{{ $invoiceList->lastItem() }}</strong> of <strong>{{ $invoiceList->total() }}</strong> entries
     </div>
     <nav aria-label="Page navigation">
         <ul class="pagination mb-0">
             <!-- Previous Page Link -->
-            <li class="page-item {{ $estimationList->onFirstPage() ? 'disabled' : '' }}">
-                <a class="page-link" href="{{ $estimationList->previousPageUrl() }}" aria-label="Previous">
+            <li class="page-item {{ $invoiceList->onFirstPage() ? 'disabled' : '' }}">
+                <a class="page-link" href="{{ $invoiceList->previousPageUrl() }}" aria-label="Previous">
                     <span aria-hidden="true">&laquo;</span>
                 </a>
             </li>
 
             <!-- Pagination Links -->
-            @foreach ($estimationList->getUrlRange(1, $estimationList->lastPage()) as $page => $url)
-                <li class="page-item {{ $page == $estimationList->currentPage() ? 'active' : '' }}">
+            @foreach ($invoiceList->getUrlRange(1, $invoiceList->lastPage()) as $page => $url)
+                <li class="page-item {{ $page == $invoiceList->currentPage() ? 'active' : '' }}">
                     <a class="page-link" href="{{ $url }}">{{ $page }}</a>
                 </li>
             @endforeach
 
             <!-- Next Page Link -->
-            <li class="page-item {{ $estimationList->hasMorePages() ? '' : 'disabled' }}">
-                <a class="page-link" href="{{ $estimationList->nextPageUrl() }}" aria-label="Next">
+            <li class="page-item {{ $invoiceList->hasMorePages() ? '' : 'disabled' }}">
+                <a class="page-link" href="{{ $invoiceList->nextPageUrl() }}" aria-label="Next">
                     <span aria-hidden="true">&raquo;</span>
                 </a>
             </li>
@@ -415,8 +415,8 @@
 <script>
     function resetFilters() {
         // Reset select fields
-        document.getElementById('orderDealer').value = "0";
-        document.getElementById('purchase_invoice').value = "0";
+        document.getElementById('invoice_client').value = "0";
+        document.getElementById('invoice_no').value = "0";
         document.getElementById('FilterTransaction').value = "0";
 
         // Reset input fields (Date Range and Search)

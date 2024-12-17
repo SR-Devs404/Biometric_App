@@ -1533,7 +1533,7 @@ public function jobUpdation(Request $request){
     public function salesList(Request $request){
 
         $client = $request->input('inovice_client', 0);  
-        $estimateNo = $request->input('estimate_no', 0);  
+        $estimateNo = $request->input('invoice_no', 0);  
         $statusId = $request->input('status_id', 0);  
         $filterDateRange = $request->input('filter_date_range'); 
         $search = $request->input('search');    
@@ -1616,9 +1616,9 @@ public function jobUpdation(Request $request){
 
         $products = Productmaster::all();
 
-        $estimationNo = BillingSr::select('invoice_no')->whereNotNull('invoice_no')->get();
+        $invoiceNo = BillingSr::select('invoice_no')->whereNotNull('invoice_no')->get();
 
-        return view('content.srinfo.salesList', compact('billingList','statusList','products','estimationNo','clientList','saleAmount','purchaseAmount','paidAmount','dueAmount'));
+        return view('content.srinfo.salesList', compact('billingList','statusList','products','invoiceNo','clientList','saleAmount','purchaseAmount','paidAmount','dueAmount'));
 
     }
 }
