@@ -680,6 +680,7 @@ document.addEventListener('input', (event) => {
     const mobileInput = document.getElementById('mobile');
     const clientInput = document.getElementById('client');
     const tempSelect = document.getElementById('temp');
+    const clientIdInput = document.getElementById('client_id');
 
     const clientList = {
         @foreach($clientList as $client)
@@ -714,12 +715,14 @@ document.addEventListener('input', (event) => {
         if (clientList[selectedMobile]) {
             const clientDetails = clientList[selectedMobile];
             clientInput.value = clientDetails.name;
+            clientIdInput.value = clientList[selectedMobile].id;
 
             // Populate the estimation numbers for the selected client
             populateEstimationOptions(clientDetails.id);
         } else {
             // Clear the client name and template options if no match is found
             clientInput.value = '';
+            clientIdInput.value = 0;
             populateEstimationOptions(null);
         }
     });
@@ -882,7 +885,7 @@ document.getElementById('submit-link').addEventListener('click', function(e) {
     }
 
     // Construct the URL with the client ID as a parameter and redirect
-    var url = "{{ url('estimate-new-sr') }}/" + clientID + "/" + temp + "/" + mobile + "/" + client;
+    var url = "{{ url('sales-new-sr') }}/" + clientID + "/" + temp + "/" + mobile + "/" + client;
     window.location.href = url;
 
     function showAlert(message, alertType, iconClass) {

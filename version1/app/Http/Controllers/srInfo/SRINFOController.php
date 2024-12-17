@@ -1623,4 +1623,51 @@ public function jobUpdation(Request $request){
         return view('content.srinfo.salesList', compact('invoiceList','statusList','products','invoiceNo','clientList','saleAmount','purchaseAmount','paidAmount','dueAmount','estimationNo'));
 
     }
+
+    public function newSales(Request $request, $clientId,$temp,$mobile,$client){
+        
+        $settings = $this->settings;
+        $user = Auth::user();
+    
+        try {
+            // Start the transaction
+            DB::beginTransaction();
+    
+            if ($clientId == 0) {
+                $newClient = User::create([
+                    'name' => $client,
+                    'mobile_no' => $mobile,
+                    'created_by' => $user->id,
+                    'role_id' => 4,
+                    'password' => Hash::make("Welcome@123"),
+                ]);
+                $clientId = $client->id;
+            }  
+
+            $client = User::find($clientId);
+            
+            $invoiceCount = BillingSr::count();
+            $invoiceNo = $settings->invoice_prefix. $settings->invoice_sufix . "/" . ($invoiceCount + 1);
+            $products = Productmaster::all();
+                
+        DB::commit();
+
+        if($temp != 0){
+                $estimateItem = EstimationItemSr::where('estimation_id',$temp)->get();
+        }
+        else{
+            return view('content.srinfo.salesNew', compact('invoiceNo','client','products'));
+        }
+                
+            } catch (\Exception $e) {
+                // Rollback the transaction on error uiuoirewruwoerwe
+                if (DB::transactionLevel() > 0) {
+                    DB::rollBack();
+                }
+        
+                return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 400);
+            }
+
+
+    }
 }
