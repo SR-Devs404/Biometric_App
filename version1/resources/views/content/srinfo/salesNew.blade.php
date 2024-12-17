@@ -216,7 +216,7 @@
         
         <!-- Center: Estimation Title -->
         <div class="card-center">
-            <h1 class="estimation-title">ESTIMATION</h1>
+            <h1 class="estimation-title">SALES</h1>
         </div>
         
         <!-- Right Side: Date and Estimate No. -->
