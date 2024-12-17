@@ -306,17 +306,17 @@
                     <input type="text" class="form-control" id="totalTax" name="total_tax" readonly>
                 </div>
                 <div style="flex: 1; text-align: center;">
-                    <label for="totalEstimate" style="font-weight: bold; color: {{ $theme->textColor}};">Round OFF:</label>
+                    <label for="roundOff" style="font-weight: bold; color: {{ $theme->textColor}};">Round OFF:</label>
                     <input type="text" class="form-control" id="roundOff" name="roundOff" readonly>
                 </div>
                 <!-- Total Estimate -->
                 <div style="flex: 1; text-align: center;">
                     <label for="discount" style="font-weight: bold; color: {{ $theme->textColor}};">Discount:</label>
-                    <input type="text" class="form-control" id="discount" name="dicount" readonly>
+                    <input type="text" class="form-control" id="discount" name="dicount" value="0">
                 </div>
                 <div style="flex: 1; text-align: center;">
-                    <label for="totalEstimate" style="font-weight: bold; color: {{ $theme->textColor}};">Total Amount:</label>
-                    <input type="text" class="form-control" id="totalEstimate" name="total_estimate" readonly>
+                    <label for="totalAmount" style="font-weight: bold; color: {{ $theme->textColor}};">Total Amount:</label>
+                    <input type="text" class="form-control" id="totalAmount" name="total_amount" readonly>
                 </div>
             </div>
         </td>
@@ -369,31 +369,40 @@
 
     // Function to update the grand total and roundOff value
     function updateGrandTotal() {
-        let totalRate = 0;
-        let totalTax = 0;
-        let totalAmount = 0;
-        let totalSGST = 0;
-        let totalCGST = 0;
+    let totalRate = 0;
+    let totalTax = 0;
+    let totalAmount = 0;
+    let totalSGST = 0;
+    let totalCGST = 0;
 
-        document.querySelectorAll('#estimationTable tbody tr').forEach(row => {
-            totalRate += parseFloat(row.querySelector('.total-rate-input').value) || 0;
-            totalTax += parseFloat(row.querySelector('.tax-input').value) || 0;
-            totalAmount += parseFloat(row.querySelector('.amount-input').value) || 0;
-            totalSGST += parseFloat(row.querySelector('.sgst-input').value) || 0;
-            totalCGST += parseFloat(row.querySelector('.cgst-input').value) || 0;
-        });
+    // Loop through table rows to calculate totals
+    document.querySelectorAll('#estimationTable tbody tr').forEach(row => {
+        totalRate += parseFloat(row.querySelector('.total-rate-input').value) || 0;
+        totalTax += parseFloat(row.querySelector('.tax-input').value) || 0;
+        totalAmount += parseFloat(row.querySelector('.amount-input').value) || 0;
+        totalSGST += parseFloat(row.querySelector('.sgst-input').value) || 0;
+        totalCGST += parseFloat(row.querySelector('.cgst-input').value) || 0;
+    });
 
-        // Calculate roundOff value
-        const roundedTotal = Math.round(totalAmount);
-        const roundOff = (roundedTotal - totalAmount).toFixed(2);
+    // Get the discount value
+    const discount = parseFloat(document.getElementById('discount').value) || 0;
 
-        document.getElementById('totalRate').value = totalRate.toFixed(2);
-        document.getElementById('totalTax').value = totalTax.toFixed(2);
-        document.getElementById('totalEstimate').value = roundedTotal.toFixed(2);
-        document.getElementById('total_sgst').value = totalSGST.toFixed(2);
-        document.getElementById('total_cgst').value = totalCGST.toFixed(2);
-        document.getElementById('roundOff').value = roundOff;
-    }
+    // Subtract discount from total amount
+    const discountedTotal = totalAmount - discount;
+
+    // Calculate roundOff value
+    const roundedTotal = Math.round(discountedTotal);
+    const roundOff = (roundedTotal - discountedTotal).toFixed(2);
+
+    // Update values in the respective input fields
+    document.getElementById('totalRate').value = totalRate.toFixed(2);
+    document.getElementById('totalTax').value = totalTax.toFixed(2);
+    document.getElementById('totalAmount').value = roundedTotal.toFixed(2);
+    document.getElementById('total_sgst').value = totalSGST.toFixed(2);
+    document.getElementById('total_cgst').value = totalCGST.toFixed(2);
+    document.getElementById('roundOff').value = roundOff;
+}
+
 
     // Function to handle product selection
     function updateProductDetails(inputElement) {
