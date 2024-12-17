@@ -386,8 +386,7 @@
             <div class="row mb-4">
             <label for="temp" class="form-label">Select Template</label>
                 <select id="temp" name="temp" class="form-select">
-                  <option value="credit">Credit</option>
-                  <option value="cash">Cash</option>
+                <option value="0">New Temp</option>
                 </select>            
             </div>
 
@@ -680,14 +679,32 @@ document.addEventListener('input', (event) => {
   document.addEventListener('DOMContentLoaded', function () {
     const mobileInput = document.getElementById('mobile');
     const clientInput = document.getElementById('client');
-    const clientIdInput = document.getElementById('client_id');
+    const tempSelect = document.getElementById('temp');
 
-    // Create a mapping of mobile numbers to client details (name and id)
     const clientList = {
         @foreach($clientList as $client)
             "{{ $client->mobile_no }}": { name: "{{ $client->name }}", id: "{{ $client->id }}" },
         @endforeach
     };
+
+    const estimationData = @json($estimationNo);
+
+    // Function to populate the template select options based on the client ID
+    function populateEstimationOptions(clientId) {
+        // Clear existing options except for the default
+        tempSelect.innerHTML = '<option value="0">New Temp</option>';
+
+        // Filter the estimations for the selected client
+        const clientEstimations = estimationData.filter(estimation => estimation.client_id == clientId);
+
+        // Add the filtered estimations as options
+        clientEstimations.forEach(estimation => {
+            const option = document.createElement('option');
+            option.value = estimation.id;
+            option.textContent = estimation.estimation_no;
+            tempSelect.appendChild(option);
+        });
+    }
 
     // Listen for changes in the mobile input
     mobileInput.addEventListener('input', function () {
@@ -695,18 +712,19 @@ document.addEventListener('input', (event) => {
 
         // Check if the mobile number exists in the client list
         if (clientList[selectedMobile]) {
-            // Set the client name and ID based on the selected mobile number
-            clientInput.value = clientList[selectedMobile].name;
-            clientIdInput.value = clientList[selectedMobile].id;
+            const clientDetails = clientList[selectedMobile];
+            clientInput.value = clientDetails.name;
+
+            // Populate the estimation numbers for the selected client
+            populateEstimationOptions(clientDetails.id);
         } else {
-            // Clear the client name and ID if no match is found
+            // Clear the client name and template options if no match is found
             clientInput.value = '';
-            clientIdInput.value = 0;
+            populateEstimationOptions(null);
         }
     });
   });
 </script>
-
 <script> 
   $('#editModal').draggable({
   handle: '.modal-header'
