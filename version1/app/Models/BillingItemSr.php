@@ -27,4 +27,9 @@ class BillingItemSr extends Model
         'status',
         'note'
     ];
+
+    public function productInfo(){
+        return $this->belongsTo(Productmaster::class, 'product_id', 'id');
+
+    }
 }

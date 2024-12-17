@@ -30,4 +30,27 @@ class BillingSr extends Model
         'status',
         'note'
     ];
+
+    public function statusInfo(){
+        return $this->belongsTo(Status::class, 'status', 'id');
+    }
+
+    public function updatedByInfo(){
+        return $this->belongsTo(User::class, 'updated_by', 'id');
+    }
+
+    public function createdByInfo(){
+            return $this->belongsTo(User::class, 'created_by', 'id');
+    }
+
+    public function clientInfo(){
+        return $this->belongsTo(User::class, 'client_id', 'id');
+
+    }
+
+    public function billingItemInfo()
+    {
+            return $this->hasMany(EstimationItemSr::class, 'invoice_id', 'id');
+    }
+
 }
