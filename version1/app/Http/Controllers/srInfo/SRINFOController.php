@@ -1608,7 +1608,7 @@ public function jobUpdation(Request $request){
         $dueAmount = 0;
 
 
-        $billingList = $query->paginate(10)->appends($request->query());
+        $invoiceList = $query->paginate(10)->appends($request->query());
 
         $statusList = Status::all();
 
@@ -1618,7 +1618,7 @@ public function jobUpdation(Request $request){
 
         $invoiceNo = BillingSr::select('invoice_no')->whereNotNull('invoice_no')->get();
 
-        return view('content.srinfo.salesList', compact('billingList','statusList','products','invoiceNo','clientList','saleAmount','purchaseAmount','paidAmount','dueAmount'));
+        return view('content.srinfo.salesList', compact('invoiceList','statusList','products','invoiceNo','clientList','saleAmount','purchaseAmount','paidAmount','dueAmount'));
 
     }
 }
