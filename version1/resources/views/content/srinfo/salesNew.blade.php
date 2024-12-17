@@ -312,7 +312,7 @@
                 <!-- Total Estimate -->
                 <div style="flex: 1; text-align: center;">
                     <label for="discount" style="font-weight: bold; color: {{ $theme->textColor}};">Discount:</label>
-                    <input type="text" class="form-control" id="discount" name="dicount" value="0">
+                    <input type="text" class="form-control" id="discount" name="dicount" value="0" oninput="updateGrandTotal()">
                 </div>
                 <div style="flex: 1; text-align: center;">
                     <label for="totalAmount" style="font-weight: bold; color: {{ $theme->textColor}};">Total Amount:</label>
@@ -393,7 +393,6 @@
     // Calculate roundOff value
     const roundedTotal = Math.round(discountedTotal);
     const roundOff = (roundedTotal - discountedTotal).toFixed(2);
-
     // Update values in the respective input fields
     document.getElementById('totalRate').value = totalRate.toFixed(2);
     document.getElementById('totalTax').value = totalTax.toFixed(2);
