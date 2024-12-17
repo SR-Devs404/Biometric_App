@@ -1532,7 +1532,7 @@ public function jobUpdation(Request $request){
 
     public function salesList(Request $request){
 
-        $client = $request->input('estimate_client', 0);  
+        $client = $request->input('inovice_client', 0);  
         $estimateNo = $request->input('estimate_no', 0);  
         $statusId = $request->input('status_id', 0);  
         $filterDateRange = $request->input('filter_date_range'); 
@@ -1542,10 +1542,7 @@ public function jobUpdation(Request $request){
         // $purchaseAmountQuery = EstimationSr::query();
         // $saleAmountQuery = EstimationSr::query();
 
-        $query = BillingSr::with(['statusInfo','updatedByInfo:id,name','createdByInfo:id,name','clientInfo:id,name,mobile_no','estimateItemInfo' => function($query) {
-            $query->with(['productInfo:id,name']);
-            },
-            ])->orderBy('id', 'desc');
+        $query = BillingSr::with(['statusInfo','updatedByInfo:id,name','createdByInfo:id,name','clientInfo:id,name,mobile_no','billingItemInfo'])->orderBy('id', 'desc');
 
         // if ($dealer != 0) {
         //     $query->where('supplier_id', $dealer); 
@@ -1611,7 +1608,7 @@ public function jobUpdation(Request $request){
         $dueAmount = 0;
 
 
-        $estimationList = $query->paginate(10)->appends($request->query());
+        $billingList = $query->paginate(10)->appends($request->query());
 
         $statusList = Status::all();
 
@@ -1619,9 +1616,9 @@ public function jobUpdation(Request $request){
 
         $products = Productmaster::all();
 
-        $estimationNo = BillingSr::select('estimation_no')->whereNotNull('estimation_no')->get();
+        $estimationNo = BillingSr::select('invoice_no')->whereNotNull('invoice_no')->get();
 
-        return view('content.srinfo.estimate', compact('estimationList','statusList','products','estimationNo','clientList','saleAmount','purchaseAmount','paidAmount','dueAmount'));
+        return view('content.srinfo.salesList', compact('billingList','statusList','products','estimationNo','clientList','saleAmount','purchaseAmount','paidAmount','dueAmount'));
 
     }
 }
