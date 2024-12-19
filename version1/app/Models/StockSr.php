@@ -1,0 +1,34 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
+
+class StockSr extends Model
+{
+    use HasFactory, SoftDeletes;
+
+    protected $fillable = [
+        'product_id',
+        'sno',
+        'sold_at',
+        'sold_to',
+        'status'
+    ];
+
+    public function productInfo(){
+        return $this->belongsTo(Productmaster::class, 'product_id', 'id');
+
+    }
+
+    public function statusInfo(){
+        return $this->belongsTo(Status::class, 'status', 'id');
+    }
+
+    public function soldInfo(){
+        return $this->belongsTo(User::class, 'client_id', 'id');
+
+    }
+}
