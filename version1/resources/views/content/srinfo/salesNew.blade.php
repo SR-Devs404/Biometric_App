@@ -199,6 +199,7 @@
         border: 2px solid {{ $theme->primaryColor}};
     }
 </style>
+
 <div class="container-fluid p-4">
     <!-- Back Arrow Above the Card -->
     <button class="back-arrow" onclick="window.history.back();">
@@ -230,17 +231,17 @@
     <form id="estimationForm">
     @csrf
     <input type="hidden" class="form-control" id="id" name="id" value="{{$client->id}}"/>
-    <input type="hidden" class="form-control" id="est_no" name="est_no" value="{{$invoiceNo}}"/>
+    <input type="hidden" class="form-control" id="inv_no" name="inv_no" value="{{$invoiceNo}}"/>
     <input type="hidden" class="form-control" id="tempType" name="tempType" value="1"/>
 
     <table class="table table-borderless floating-table" id="estimationTable">
     <thead style="background-color: #1a1a1a; color: {{ $theme->primaryColor}}; font-weight: 600; text-transform: uppercase;">
         <tr>
             <th style="width: 8%">#</th> <!-- Editable Serial Number Column -->
-            <th style="width: 28%">Item Description</th> <!-- Category Column -->
-            <th style="width: 15%">HSN/SAC</th>
-            <th style="width: 9%">GST%</th>
-            <th style="width: 11%">Qty</th>
+            <th style="width: 20%">Item Description</th> <!-- Category Column -->
+            <th style="width: 30%">SNO</th>
+            <th style="width: 6%">GST%</th>
+            <th style="width: 9%">Qty</th>
             <th style="width: 15%">Rate</th>
             <th style="width: 16%">Amount</th>
             <th style="width: 1%">Actions</th>
@@ -252,7 +253,7 @@
             <td>
                 <input type="text" class="form-control serial-number" name="s_no[]" value="1"/>
             </td>
-            <td>
+            <td style="padding-left: 1px;">
             <input type="text" list="productSuggestions" id="product" name="product[]" class="form-control product-input" placeholder="Select Product" oninput="updateProductDetails(this)" required>
             <input type="hidden" name="product_id[]" class="product-id" value="0">
              <datalist id="productSuggestions">
@@ -261,14 +262,15 @@
                     @endforeach
              </datalist>
             </td>
-            <td>
-            <input type="text" id="hsn" name="hsn[]" class="form-control hsn-input" placeholder="HSN Code" required>
+            <td style="padding-left: 1px;">
+            <textarea id="sno" name="sno[]" class="form-control sno-input" placeholder="SNO" required></textarea>
+            <input type="hidden" id="hsn" name="hsn[]" class="form-control hsn-input" placeholder="HSN Code" required>
             </td>
-            <td><input type="number" class="form-control gst-input" name="gst[]" placeholder="%"></td>
-            <td><input type="number" class="form-control qty-input" name="qty[]" placeholder="NOS"></td>
-            <td><input type="number" class="form-control rate-input" name="rate[]" placeholder="Rate" step="0.01"></td>
+            <td style="padding-left: 1px;"><input type="number" class="form-control gst-input" name="gst[]" placeholder="%"></td>
+            <td style="padding-left: 1px;"><input type="number" class="form-control qty-input" name="qty[]" placeholder="NOS"></td>
+            <td style="padding-left: 1px;"><input type="number" class="form-control rate-input" name="rate[]" placeholder="Rate" step="0.01"></td>
 
-            <td>
+            <td style="padding-left: 1px; padding-right: 1px">
                 <input type="text" class="form-control amount-input" name="amount[]" placeholder="Amount">
                 <input type="hidden" class="form-control sgst-input" name="sgst[]" value="0">
                 <input type="hidden" class="form-control cgst-input" name="cgst[]" value="0">
@@ -468,6 +470,11 @@
 <script>
 $(document).ready(function () {
     // Listen for form submission
+    $('#estimationForm').on('keydown', function (e) {
+        if (e.key === "Enter") {
+            e.preventDefault(); // Stop form submission
+        }
+    });
     $('#estimationForm').on('submit', function (e) {
         e.preventDefault();
 
