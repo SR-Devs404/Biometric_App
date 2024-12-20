@@ -125,11 +125,11 @@
                 </div>
                 <!-- Bill Type Filter -->
                 <div class="col-md-4 user_plan">
-                <select id="invoice_no" name="invoice_no" class="form-select text-capitalize" onchange="this.form.submit()">
-                    <option value="0">Select Invoice</option>
-                    @foreach($invoiceNo as $invNo)
-                            <option value="{{ $invNo->invoice_no }}" {{ request('invoice_no') == $invNo->invoice_no ? 'selected' : '' }}>
-                                {{ $invNo->invoice_no }}
+                <select id="orderID" name="orderID" class="form-select text-capitalize" onchange="this.form.submit()">
+                    <option value="0">Select Order ID</option>
+                    @foreach($orders as $order)
+                            <option value="{{ $order->id }}" {{ request('orderID') == $order->id ? 'selected' : '' }}>
+                                {{ $order->order_id }}
                             </option>
                     @endforeach
                 </select>
