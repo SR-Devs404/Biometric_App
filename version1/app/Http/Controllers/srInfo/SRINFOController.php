@@ -1779,4 +1779,8 @@ public function jobUpdation(Request $request){
         return view('content.srinfo.stock', compact('stockList','statusList','products','clientList','saleAmount','purchaseAmount','paidAmount','dueAmount','orders'));
 
     }
+
+    public function stockUpdation(Request $request){
+
+    }
 }
