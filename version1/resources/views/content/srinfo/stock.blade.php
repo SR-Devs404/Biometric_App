@@ -296,7 +296,7 @@
       </div>
       <div class="modal-footer">
         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-        <button type="submit" class="btn btn-primary" form="status-form">Update</button>
+        <button type="submit" class="btn btn-primary" form="stoct-update-form">Update</button>
       </div>
     </div>
   </div>
