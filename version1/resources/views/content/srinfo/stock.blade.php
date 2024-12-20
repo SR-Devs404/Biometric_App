@@ -284,13 +284,9 @@
           @csrf
           <input type="hidden" class="form-label" name="id" id="id" value="0"> 
           <div class="mb-4">
-              <label for="role" class="form-label">Status</label>
-              <select id="purchase-status" name="status" class="form-select text-capitalize w-100">
-                <option value="" disabled selected>Select Status</option>
-                @foreach($statusList as $status)
-                  <option value="{{ $status->id }}">{{ $status->name }}</option>
-                @endforeach
-              </select>
+              <label for="sno" class="form-label">Serial No</label>
+              <input type="text" class="form-control" id="sno" name="sno" placeholder="#123" required />
+
             </div>
         </form>
       </div>
