@@ -42,6 +42,7 @@ use App\Models\EstimationSr;
 use App\Models\Productmaster;
 use App\Models\PurchaseItemSr;
 use App\Models\PurchaseSr;
+use App\Models\StockSr;
 
 class SRINFOController extends Controller
 {
@@ -780,10 +781,13 @@ public function jobUpdation(Request $request){
                             'purchase_amount' => $request->purchase_amount,
                         ]);
 
-                        Productmaster::where('id', $order->product)
+                Productmaster::where('id', $order->product)
                         ->whereNull('hsncode')
                         ->update(['hsncode' => $request->hsn]);
-                                
+                
+                StockSr::where('order_id',$id)->where('product',$order->product)
+                        ->whereNull('sno')->update(['sno'=> $request->sno]);        
+                        
             }    
 
 
