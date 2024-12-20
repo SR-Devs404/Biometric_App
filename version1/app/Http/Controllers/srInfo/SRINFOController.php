@@ -871,8 +871,9 @@ public function jobUpdation(Request $request){
                                 'product_id' => $order->id,
                                 'order_id' => $order->product,
                                 'sno' => $request->sno,
+                                'created_by' => $user->id,
                             ]);
-                            
+
                             break;
                         case 11:
                             $order->return_date = Carbon::now();
