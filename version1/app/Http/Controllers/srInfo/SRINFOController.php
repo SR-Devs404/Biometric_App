@@ -1687,4 +1687,8 @@ public function jobUpdation(Request $request){
 
 
     }
+
+    public function stockList(Request $request){
+
+    }
 }
