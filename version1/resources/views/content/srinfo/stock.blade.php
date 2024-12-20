@@ -210,14 +210,12 @@
                 <th style="width: 4px"></th>                
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Status</th>
                 <th style="width: 18px; text-align: center;">S.NO</th>
-                <th style="min-width: 150px; max-width: 100%; text-align: center;">Invoice No</th>
-                <th style="min-width: 150px; max-width: 100%; text-align: center;">Client</th>
-                <th style="min-width: 150px; max-width: 100%; text-align: center;">Net Amount</th>
-                <th style="min-width: 150px; max-width: 100%; text-align: center;">Total Tax Amount</th>
-                <th style="min-width: 150px; max-width: 100%; text-align: center;">Total Amount</th>
-                <th style="min-width: 150px; max-width: 100%; text-align: center;">Sgst</th>
-                <th style="min-width: 150px; max-width: 100%; text-align: center;">Cgst</th>
-                <th style="min-width: 150px; max-width: 100%; text-align: center;">Note</th>
+                <th style="min-width: 150px; max-width: 100%; text-align: center;">Product</th>
+                <th style="min-width: 150px; max-width: 100%; text-align: center;">SNO</th>
+                <th style="min-width: 150px; max-width: 100%; text-align: center;">HSN Code</th>
+                <th style="min-width: 150px; max-width: 100%; text-align: center;">Sold To</th>
+                <th style="min-width: 150px; max-width: 100%; text-align: center;">Sold Date</th>
+                <th style="min-width: 150px; max-width: 100%; text-align: center;">Order No</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Created By</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Updated By</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Created At</th>
@@ -225,64 +223,51 @@
             </tr>
         </thead>
         <tbody>
-    @foreach($invoiceList as $index => $invoice)
+    @foreach($stockList as $index => $stock)
     <!-- Main row -->
     <tr class="clickable-row"
-        data-id="{{ $invoice->id }}"
-        data-estimateId="{{ $invoice->invoice_no }}"
-        data-status="{{$invoice->statusInfo->name ?? ''}}"
-        data-statusId="{{$invoice->statusInfo->id}}"
-        data-note="{{$invoice->note}}"
-        data-totalTax="{{$invoice->toatal_tax}}"
-        data-netAmount="{{$invoice->net_amt}}"
-        data-totalAmount="{{$invoice->total_amt}}"
-        data-sgst="{{$invoice->sgst_amt}}"
-        data-cgst="{{$invoice->cgst_amt}}"
-        data-client="{{$invoice->clientInfo->name ?? ''}}"
-        data-mobile="{{$invoice->clientInfo->mobile_no ?? ''}}"
-        data-estimateItemInfo="{{ json_encode($invoice->estimateItemInfo) }}"
+        data-id="{{ $stock->id }}"
+        data-estimateItemInfo="{{ json_encode($stock->product_info) }}"
     >
         <td>
             <div class="circle-btn">
-            <a href="{{ route('estimate-view-sr', ['id' => $invoice->id]) }}" title="View" class="hover-link">
+            <a href="{{ route('estimate-view-sr', ['id' => $stock->id]) }}" title="View" class="hover-link">
                 <i class="mdi mdi-eye" style="cursor:pointer;"></i>
             </a>
-            <a href="{{ route('estimate-edit-sr', ['id' => $invoice->id]) }}" title="Edit" class="hover-link">
+            <a href="{{ route('estimate-edit-sr', ['id' => $stock->id]) }}" title="Edit" class="hover-link">
                 <i class="mdi mdi-pencil" style="cursor:pointer;"></i>
             </a>
                 <!-- Delete icon -->
-                <i class="hover-link mdi mdi-delete delete-icon" style="cursor:pointer;" title="Delete" data-id="{{ $invoice->id }}" data-type="job"></i>
+                <i class="hover-link mdi mdi-delete delete-icon" style="cursor:pointer;" title="Delete" data-id="{{ $stock->id }}" data-type="job"></i>
             </div>
         </td>
         <td style="min-width: 150px; max-width: 100%;">
               <span 
                   class="badge status-badge" 
-                  style="background-color: {{ $invoice->statusInfo->color }};" 
-                  onclick="openStatusModal('{{ $invoice->id }}','{{$invoice->status}}')">
-                  {{ $invoice->statusInfo->name }}
+                  style="background-color: {{ $stock->statusInfo->color }};" 
+                  onclick="openStatusModal('{{ $stock->id }}','{{$stock->status}}')">
+                  {{ $stock->statusInfo->name }}
               </span>
           </td>
 
         <td style="text-align: center;">
-            {{ ($invoiceList->currentPage() - 1) * $invoiceList->perPage() + $index + 1 }} <!-- Pagination S.NO -->
+            {{ ($stockList->currentPage() - 1) * $stockList->perPage() + $index + 1 }} <!-- Pagination S.NO -->
         </td>
         
         <td style="min-width: 150px; max-width: 100%;">
-            <a href="#" onclick="handleClick(event, '{{ route('estimate-view-sr', ['id' => $invoice->id]) }}')" title="View" class="hover-link">
-                {{ $invoice->estimation_no }}
+            <a href="#" onclick="handleClick(event, '{{ route('estimate-view-sr', ['id' => $stock->id]) }}')" title="View" class="hover-link">
+                {{ $stock->productInfo->name }}
             </a>
         </td>
-        <td style="min-width: 150px; max-width: 100%;">{{ $invoice->clientInfo->name ?? '' }}</td>
-        <td style="min-width: 150px; max-width: 100%;">{{ $invoice->net_amt }}</td>
-        <td style="min-width: 150px; max-width: 100%;">{{ $invoice->toatal_tax }}</td>
-        <td style="min-width: 150px; max-width: 100%;">{{ $invoice->total_amt }}</td>               
-        <td style="min-width: 150px; max-width: 100%;">{{ $invoice->sgst_amt }}</td>
-        <td style="min-width: 150px; max-width: 100%;">{{ $invoice->cgst_amt }}</td>
-        <td style="min-width: 150px; max-width: 100%;">{{ $invoice->note }}</td>
-        <td style="min-width: 150px; max-width: 100%;">{{ $invoice->createdByInfo->name }}</td>
-        <td style="min-width: 150px; max-width: 100%;">{{ $invoice->updatedByInfo->name ?? '' }}</td>
-        <td style="min-width: 150px; max-width: 100%;">{{ $invoice->created_at }}</td>
-        <td style="min-width: 150px; max-width: 100%;">{{ $invoice->updated_at }}</td>
+        <td style="min-width: 150px; max-width: 100%;">{{ $stock->sno ?? '' }}</td>
+        <td style="min-width: 150px; max-width: 100%;">{{ $stock->productInfo->hsncode }}</td>
+        <td style="min-width: 150px; max-width: 100%;">{{ $stock->soldInfo->name }}</td>
+        <td style="min-width: 150px; max-width: 100%;">{{ $stock->sold_date }}</td>               
+        <td style="min-width: 150px; max-width: 100%;">{{ $stock->orderInfo->order_no }}</td>
+        <td style="min-width: 150px; max-width: 100%;">{{ $stock->createdByInfo->name }}</td>
+        <td style="min-width: 150px; max-width: 100%;">{{ $stock->updatedByInfo->name ?? '' }}</td>
+        <td style="min-width: 150px; max-width: 100%;">{{ $stock->created_at }}</td>
+        <td style="min-width: 150px; max-width: 100%;">{{ $stock->updated_at }}</td>
     </tr>
     @endforeach
 </tbody>
@@ -324,27 +309,27 @@
 <!-- Pagination -->
 <div class="card-footer d-flex justify-content-between align-items-center p-3 bg-light border-top">
     <div>
-        Showing <strong>{{ $invoiceList->firstItem() }}</strong> to <strong>{{ $invoiceList->lastItem() }}</strong> of <strong>{{ $invoiceList->total() }}</strong> entries
+        Showing <strong>{{ $stockList->firstItem() }}</strong> to <strong>{{ $stockList->lastItem() }}</strong> of <strong>{{ $stockList->total() }}</strong> entries
     </div>
     <nav aria-label="Page navigation">
         <ul class="pagination mb-0">
             <!-- Previous Page Link -->
-            <li class="page-item {{ $invoiceList->onFirstPage() ? 'disabled' : '' }}">
-                <a class="page-link" href="{{ $invoiceList->previousPageUrl() }}" aria-label="Previous">
+            <li class="page-item {{ $stockList->onFirstPage() ? 'disabled' : '' }}">
+                <a class="page-link" href="{{ $stockList->previousPageUrl() }}" aria-label="Previous">
                     <span aria-hidden="true">&laquo;</span>
                 </a>
             </li>
 
             <!-- Pagination Links -->
-            @foreach ($invoiceList->getUrlRange(1, $invoiceList->lastPage()) as $page => $url)
-                <li class="page-item {{ $page == $invoiceList->currentPage() ? 'active' : '' }}">
+            @foreach ($stockList->getUrlRange(1, $stockList->lastPage()) as $page => $url)
+                <li class="page-item {{ $page == $stockList->currentPage() ? 'active' : '' }}">
                     <a class="page-link" href="{{ $url }}">{{ $page }}</a>
                 </li>
             @endforeach
 
             <!-- Next Page Link -->
-            <li class="page-item {{ $invoiceList->hasMorePages() ? '' : 'disabled' }}">
-                <a class="page-link" href="{{ $invoiceList->nextPageUrl() }}" aria-label="Next">
+            <li class="page-item {{ $stockList->hasMorePages() ? '' : 'disabled' }}">
+                <a class="page-link" href="{{ $stockList->nextPageUrl() }}" aria-label="Next">
                     <span aria-hidden="true">&raquo;</span>
                 </a>
             </li>
