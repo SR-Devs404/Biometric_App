@@ -779,6 +779,11 @@ public function jobUpdation(Request $request){
                             'sale_amount' => $request->sale_amount,
                             'purchase_amount' => $request->purchase_amount,
                         ]);
+
+                        Productmaster::where('id', $order->product)
+                        ->whereNull('hsncode')
+                        ->update(['hsncode' => $request->hsn]);
+                                
             }    
 
 
