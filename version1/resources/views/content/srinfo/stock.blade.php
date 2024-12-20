@@ -110,15 +110,15 @@
             <!-- Reset Filters Button -->
             <button type="button" class="btn btn-danger ms-2" onclick="resetFilters()">Reset Filters</button>
         </div>
-        <form method="GET" action="{{ route('sales-list-sr') }}" id="filterForm">
+        <form method="GET" action="{{ route('stock-list-sr') }}" id="filterForm">
             <div class="d-flex justify-content-between align-items-center row pt-4 pb-2 gap-4 gap-md-0 gx-5">
                 <!-- Client Filter -->
                 <div class="col-md-4 user_role">
-                <select id="invoice_client" name="invoice_client" class="form-select text-capitalize" onchange="this.form.submit()">
-                    <option value="0">Select Dealer</option>
-                    @foreach($clientList as $client)
-                            <option value="{{ $client->id }}" {{ request('invoice_client') == $client->id ? 'selected' : '' }}>
-                                {{ $client->name }}
+                <select id="stock_product" name="stock_product" class="form-select text-capitalize" onchange="this.form.submit()">
+                    <option value="0">Select Product</option>
+                    @foreach($products as $product)
+                            <option value="{{ $product->id }}" {{ request('stock_product') == $product->id ? 'selected' : '' }}>
+                                {{ $product->name }}
                             </option>
                     @endforeach
                 </select>

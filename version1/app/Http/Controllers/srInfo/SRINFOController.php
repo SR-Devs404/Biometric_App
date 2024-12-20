@@ -1774,7 +1774,9 @@ public function jobUpdation(Request $request){
 
         $products = Productmaster::all();
 
-        return view('content.srinfo.stock', compact('stockList','statusList','products','clientList','saleAmount','purchaseAmount','paidAmount','dueAmount'));
+        $orders = OrderSr::select('id','order_id')->get();
+
+        return view('content.srinfo.stock', compact('stockList','statusList','products','clientList','saleAmount','purchaseAmount','paidAmount','dueAmount','orders'));
 
     }
 }
