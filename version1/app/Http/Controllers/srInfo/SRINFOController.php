@@ -1700,7 +1700,7 @@ public function jobUpdation(Request $request){
         // $purchaseAmountQuery = EstimationSr::query();
         // $saleAmountQuery = EstimationSr::query();
 
-        $query = StockSr::with(['statusInfo','updatedByInfo:id,name','createdByInfo:id,name','clientInfo:id,name,mobile_no','billingItemInfo'])->orderBy('id', 'desc');
+        $query = StockSr::with(['statusInfo','updatedByInfo:id,name','createdByInfo:id,name','soldInfo:id,name,mobile_no','orderInfo','productInfo'])->orderBy('id', 'desc');
 
         // if ($dealer != 0) {
         //     $query->where('supplier_id', $dealer); 
@@ -1766,7 +1766,7 @@ public function jobUpdation(Request $request){
         $dueAmount = 0;
 
 
-        $invoiceList = $query->paginate(10)->appends($request->query());
+        $stockList = $query->paginate(10)->appends($request->query());
 
         $statusList = Status::all();
 
@@ -1774,11 +1774,7 @@ public function jobUpdation(Request $request){
 
         $products = Productmaster::all();
 
-        $invoiceNo = BillingSr::select('invoice_no')->whereNotNull('invoice_no')->get();
-
-        $estimationNo = EstimationSr::select('id','estimation_no','client_id')->whereNotNull('estimation_no')->get();
-
-        return view('content.srinfo.salesList', compact('invoiceList','statusList','products','invoiceNo','clientList','saleAmount','purchaseAmount','paidAmount','dueAmount','estimationNo'));
+        return view('content.srinfo.stock', compact('stockList','statusList','products','clientList','saleAmount','purchaseAmount','paidAmount','dueAmount'));
 
     }
 }
