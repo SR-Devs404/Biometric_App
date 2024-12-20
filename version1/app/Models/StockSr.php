@@ -28,8 +28,21 @@ class StockSr extends Model
         return $this->belongsTo(Status::class, 'status', 'id');
     }
 
+    public function orderInfo(){
+        return $this->belongsTo(OrderSr::class, 'order_id', 'id');
+
+    }
+
+    public function updatedByInfo(){
+        return $this->belongsTo(User::class, 'updated_by', 'id');
+    }
+
+    public function createdByInfo(){
+            return $this->belongsTo(User::class, 'created_by', 'id');
+    }
+
     public function soldInfo(){
-        return $this->belongsTo(User::class, 'client_id', 'id');
+        return $this->belongsTo(User::class, 'sold_to', 'id');
 
     }
 }
