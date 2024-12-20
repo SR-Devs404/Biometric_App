@@ -785,7 +785,7 @@ public function jobUpdation(Request $request){
                         ->whereNull('hsncode')
                         ->update(['hsncode' => $request->hsn]);
                 
-                StockSr::where('order_id',$id)->where('product',$order->product)
+                StockSr::where('order_id',$id)->where('product_id',$order->product)
                         ->whereNull('sno')->update(['sno'=> $request->sno]);        
                         
             }    
@@ -868,10 +868,10 @@ public function jobUpdation(Request $request){
                             $order->received_date = Carbon::now();
 
                             $stock = StockSr::create([
-                                'product_id' => $order->id,
-                                'order_id' => $order->product,
+                                'product_id' => $order->product,
+                                'order_id' => $order->id,
                                 'sno' => $request->sno,
-                                'created_by' => $user->id,
+                                'status' => 17,
                             ]);
 
                             break;

@@ -216,8 +216,6 @@
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Sold To</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Sold Date</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Order No</th>
-                <th style="min-width: 150px; max-width: 100%; text-align: center;">Created By</th>
-                <th style="min-width: 150px; max-width: 100%; text-align: center;">Updated By</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Created At</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Updated At</th>
             </tr>
@@ -261,11 +259,9 @@
         </td>
         <td style="min-width: 150px; max-width: 100%;">{{ $stock->sno ?? '' }}</td>
         <td style="min-width: 150px; max-width: 100%;">{{ $stock->productInfo->hsncode }}</td>
-        <td style="min-width: 150px; max-width: 100%;">{{ $stock->soldInfo->name }}</td>
-        <td style="min-width: 150px; max-width: 100%;">{{ $stock->sold_date }}</td>               
+        <td style="min-width: 150px; max-width: 100%;">{{ $stock->soldInfo->name ?? '' }}</td>
+        <td style="min-width: 150px; max-width: 100%;">{{ $stock->sold_at }}</td>               
         <td style="min-width: 150px; max-width: 100%;">{{ $stock->orderInfo->order_no }}</td>
-        <td style="min-width: 150px; max-width: 100%;">{{ $stock->createdByInfo->name }}</td>
-        <td style="min-width: 150px; max-width: 100%;">{{ $stock->updatedByInfo->name ?? '' }}</td>
         <td style="min-width: 150px; max-width: 100%;">{{ $stock->created_at }}</td>
         <td style="min-width: 150px; max-width: 100%;">{{ $stock->updated_at }}</td>
     </tr>
