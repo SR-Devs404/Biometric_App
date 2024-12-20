@@ -272,6 +272,36 @@
 </div>
 
 </div>
+<div class="modal fade" id="stockUpdateModal" tabindex="-1" aria-labelledby="stockUpdateModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="stockUpdateModalLabel">Staus Updations</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <form id="stoct-update-form">
+          @csrf
+          <input type="hidden" class="form-label" name="id" id="id" value="0"> 
+          <div class="mb-4">
+              <label for="role" class="form-label">Status</label>
+              <select id="purchase-status" name="status" class="form-select text-capitalize w-100">
+                <option value="" disabled selected>Select Status</option>
+                @foreach($statusList as $status)
+                  <option value="{{ $status->id }}">{{ $status->name }}</option>
+                @endforeach
+              </select>
+            </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+        <button type="submit" class="btn btn-primary" form="status-form">Update</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <div class="modal fade" id="statusModal" tabindex="-1" aria-labelledby="statusModalLabel" aria-hidden="true">
   <div class="modal-dialog">
     <div class="modal-content">
