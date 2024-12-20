@@ -866,6 +866,13 @@ public function jobUpdation(Request $request){
                     switch ($status) {
                         case 16:
                             $order->received_date = Carbon::now();
+
+                            $stock = StockSr::create([
+                                'product_id' => $order->id,
+                                'order_id' => $order->product,
+                                'sno' => $request->sno,
+                            ]);
+                            
                             break;
                         case 11:
                             $order->return_date = Carbon::now();
