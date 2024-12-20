@@ -1781,6 +1781,62 @@ public function jobUpdation(Request $request){
     }
 
     public function stockUpdation(Request $request){
+        $request->validate([
+            'sale_amount' => 'required|numeric',
+            'purchase_amount' => 'required|numeric',
+            'sno' => 'nullable|string',
+            'hsn' => 'nullable|string',
+            'order_remark' => 'nullable|string',
+            'id' => 'required|integer',
+        ]);
+    
+        $id = $request->id;
+        $user = Auth::user();
+        try {
+            // Start the transaction
+            DB::beginTransaction();
+    
+                $order = OrderSr::find($id);
+            
+            if($order){
+                $order->s_no = $request->sno;
+                $order->remark = $request->order_remark;
+                $order->updated_by = $user->id;
+                $order->sale_amount = $request->sale_amount;
+                $order->purchase_amount = $request->purchase_amount;
+                $order->hsncode = $request->hsn;
+                $order->save();
 
+                OrderSr::where('product', $order->product)
+                       ->where('purchase_id', $order->purchase_id)
+                       ->update([
+                            'sale_amount' => $request->sale_amount,
+                            'purchase_amount' => $request->purchase_amount,
+                        ]);
+
+                Productmaster::where('id', $order->product)
+                        ->whereNull('hsncode')
+                        ->update(['hsncode' => $request->hsn]);
+                
+                StockSr::where('order_id',$id)->where('product_id',$order->product)
+                        ->whereNull('sno')->update(['sno'=> $request->sno]);        
+                        
+            }    
+
+
+                
+        DB::commit();
+        
+            return response()->json(['success' => true, 'message' => 'Updated successfully!'], 200);
+        
+            } catch (\Exception $e) {
+                // Rollback the transaction on error uiuoirewruwoerwe
+                if (DB::transactionLevel() > 0) {
+                    DB::rollBack();
+                }
+        
+                return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 400);
+            }
+        
     }
 }
