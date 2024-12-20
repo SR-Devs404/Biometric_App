@@ -196,7 +196,7 @@
             </div>
 
             <button type="button" class="btn btn-primary ms-2" data-bs-toggle="modal" data-bs-target="#tenantRegistrationModal">
-             New Invoice
+             New Stock
            </button>
         </div>
     </div>
@@ -673,24 +673,23 @@ document.addEventListener('input', (event) => {
         @endforeach
     };
 
-    const estimationData = @json($estimationNo);
 
-    // Function to populate the template select options based on the client ID
-    function populateEstimationOptions(clientId) {
-        // Clear existing options except for the default
-        tempSelect.innerHTML = '<option value="0">New Temp</option>';
+    // // Function to populate the template select options based on the client ID
+    // function populateEstimationOptions(clientId) {
+    //     // Clear existing options except for the default
+    //     tempSelect.innerHTML = '<option value="0">New Temp</option>';
 
-        // Filter the estimations for the selected client
-        const clientEstimations = estimationData.filter(estimation => estimation.client_id == clientId);
+    //     // Filter the estimations for the selected client
+    //     const clientEstimations = estimationData.filter(estimation => estimation.client_id == clientId);
 
-        // Add the filtered estimations as options
-        clientEstimations.forEach(estimation => {
-            const option = document.createElement('option');
-            option.value = estimation.id;
-            option.textContent = estimation.estimation_no;
-            tempSelect.appendChild(option);
-        });
-    }
+    //     // Add the filtered estimations as options
+    //     clientEstimations.forEach(estimation => {
+    //         const option = document.createElement('option');
+    //         option.value = estimation.id;
+    //         option.textContent = estimation.estimation_no;
+    //         tempSelect.appendChild(option);
+    //     });
+    // }
 
     // Listen for changes in the mobile input
     mobileInput.addEventListener('input', function () {
