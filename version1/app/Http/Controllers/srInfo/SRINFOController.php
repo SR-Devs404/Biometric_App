@@ -1782,11 +1782,7 @@ public function jobUpdation(Request $request){
 
     public function stockUpdation(Request $request){
         $request->validate([
-            'sale_amount' => 'required|numeric',
-            'purchase_amount' => 'required|numeric',
             'sno' => 'nullable|string',
-            'hsn' => 'nullable|string',
-            'order_remark' => 'nullable|string',
             'id' => 'required|integer',
         ]);
     
@@ -1796,30 +1792,14 @@ public function jobUpdation(Request $request){
             // Start the transaction
             DB::beginTransaction();
     
-                $order = OrderSr::find($id);
+                $stock = StockSr::find($id);
             
-            if($order){
-                $order->s_no = $request->sno;
-                $order->remark = $request->order_remark;
-                $order->updated_by = $user->id;
-                $order->sale_amount = $request->sale_amount;
-                $order->purchase_amount = $request->purchase_amount;
-                $order->hsncode = $request->hsn;
-                $order->save();
-
-                OrderSr::where('product', $order->product)
-                       ->where('purchase_id', $order->purchase_id)
-                       ->update([
-                            'sale_amount' => $request->sale_amount,
-                            'purchase_amount' => $request->purchase_amount,
-                        ]);
-
-                Productmaster::where('id', $order->product)
-                        ->whereNull('hsncode')
-                        ->update(['hsncode' => $request->hsn]);
+            if($stock){
+                $stock->sno = $request->sno;
+                $stock->save();
                 
-                StockSr::where('order_id',$id)->where('product_id',$order->product)
-                        ->whereNull('sno')->update(['sno'=> $request->sno]);        
+                OrderSr::where('id',$stock->order_id)->where('product',$stock->product_id)
+                        ->update(['s_no'=> $request->sno]);        
                         
             }    
 
