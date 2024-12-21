@@ -1750,7 +1750,7 @@ public function jobUpdation(Request $request){
                 foreach ($serialNumbers as $sno) {
                     $stock = StockSr::where('sno', $sno)->first();
                     if ($stock) {
-                        $stock->update(['status' => 18,'sold_to' => $request->id ]); // Update status to "sold"
+                        $stock->update(['status' => 18,'sold_to' => $request->id,'sold_at' => Carbon::now() ]); // Update status to "sold"
                     }
                 }
             }
