@@ -1731,7 +1731,7 @@ public function jobUpdation(Request $request){
                 's_no' => $request->s_no[$key] ?? null,
                 'invoice_id'=> $sales->id,
                 'product' => $product,
-                'sno' => $request->sno,
+                'sno' => $request->sno[$key] ?? null,
                 'hsn' => $request->hsn[$key] ?? null,
                 'qty' => $request->qty[$key] ?? 0,
                 'tax' => $request->gst[$key] ?? 0,
