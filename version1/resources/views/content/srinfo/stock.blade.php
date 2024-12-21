@@ -1104,16 +1104,17 @@ $(document).ready(function () {
 </script>  
 <script>
 $(document).ready(function () {
-    $('#stoct-update-form').on('submit', function (e) {
-      $('#stoct-update-form').on('keydown', function (e) {
+  $('#stoct-update-form').on('keydown', function (e) {
         if (e.key === "Enter") {
             e.preventDefault(); // Stop form submission
         }
     });
+      
+    $('#stoct-update-form').on('submit', function (e) {
         e.preventDefault();
 
         // Show SweetAlert confirmation
-        $('#statusModal').modal('hide');
+        $('#stockUpdateModal').modal('hide');
         Swal.fire({
             title: 'Are you sure?',
             text: "You won't be able to revert this!",
