@@ -1726,23 +1726,35 @@ public function jobUpdation(Request $request){
                 'round_off' => $request->roundOff,
             ]);
     
-        foreach ($request->product as $key => $product) {
-            BillingItemSr::create([
-                's_no' => $request->s_no[$key] ?? null,
-                'invoice_id'=> $sales->id,
-                'product' => $product,
-                'sno' => $request->sno[$key] ?? null,
-                'hsn' => $request->hsn[$key] ?? null,
-                'qty' => $request->qty[$key] ?? 0,
-                'tax' => $request->gst[$key] ?? 0,
-                'rate' => $request->rate[$key] ?? 0,
-                'sgst_amt' => $request->sgst[$key] ?? 0,
-                'cgst_amt' => $request->cgst[$key] ?? 0,
-                'tax_amt' => $request->tax[$key] ?? 0,
-                'total_amt' => $request->amount[$key] ?? 0,
-                'total_rate' => $request->totalRate[$key] ?? 0,
-            ]);
-        }
+            foreach ($request->product as $key => $product) {
+                // Create the billing item
+                BillingItemSr::create([
+                    's_no' => $request->s_no[$key] ?? null,
+                    'invoice_id'=> $sales->id,
+                    'product' => $product,
+                    'sno' => $request->sno[$key] ?? null,
+                    'hsn' => $request->hsn[$key] ?? null,
+                    'qty' => $request->qty[$key] ?? 0,
+                    'tax' => $request->gst[$key] ?? 0,
+                    'rate' => $request->rate[$key] ?? 0,
+                    'sgst_amt' => $request->sgst[$key] ?? 0,
+                    'cgst_amt' => $request->cgst[$key] ?? 0,
+                    'tax_amt' => $request->tax[$key] ?? 0,
+                    'total_amt' => $request->amount[$key] ?? 0,
+                    'total_rate' => $request->totalRate[$key] ?? 0,
+                ]);
+            
+                // Process serial numbers (SNO)
+                $serialNumbers = explode(',', $request->sno[$key] ?? '');
+            
+                foreach ($serialNumbers as $sno) {
+                    $stock = StockSr::where('sno', $sno)->first();
+                    if ($stock) {
+                        $stock->update(['status' => 18]); // Update status to "sold"
+                    }
+                }
+            }
+            
     
         DB::commit();
         
