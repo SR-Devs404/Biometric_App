@@ -184,7 +184,7 @@ Route::post('/estimate-update', [SRINFOController::class, 'estimateUpdate'])->na
 Route::get('/sales-list-sr', [SRINFOController::class, 'salesList'])->name('sales-list-sr');
 Route::get('/sales-new-sr/{clientId}/{temp}/{mobile}/{client}', [SRINFOController::class, 'newSales'])->name('sales-new-sr');
 Route::get('/stock-list-sr', [SRINFOController::class, 'stockList'])->name('stock-list-sr');
-Route::post('/stock-update', [SRINFOController::class, 'stockUpdation'])->name('stock-update-sr');
+Route::post('/stock-sno-update', [SRINFOController::class, 'stockSnoUpdation'])->name('stock-sno-update-sr');
 
 //Leger
 Route::get('/expense-list', [LegerController::class, 'expenseList'])->name('expense-list');

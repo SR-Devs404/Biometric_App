@@ -1780,9 +1780,9 @@ public function jobUpdation(Request $request){
 
     }
 
-    public function stockUpdation(Request $request){
+    public function stockSnoUpdation(Request $request){
         $request->validate([
-            'sno' => 'nullable|string',
+            'sno' => 'required|string',
             'id' => 'required|integer',
         ]);
     
@@ -1803,11 +1803,9 @@ public function jobUpdation(Request $request){
                         
             }    
 
-
-                
         DB::commit();
         
-            return response()->json(['success' => true, 'message' => 'Updated successfully!'], 200);
+            return response()->json(['success' => true, 'message' => 'Sno Updated successfully!'], 200);
         
             } catch (\Exception $e) {
                 // Rollback the transaction on error uiuoirewruwoerwe
