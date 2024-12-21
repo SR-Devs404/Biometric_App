@@ -263,7 +263,7 @@
              </datalist>
             </td>
             <td style="padding-left: 1px;">
-            <textarea id="sno" name="sno[]" class="form-control sno-input" placeholder="SNO" required></textarea>
+            <textarea id="sno" name="sno[]" class="form-control sno-input" placeholder="SNO" required oninput="updateSnoDetails(this)"></textarea>
             <input type="hidden" id="hsn" name="hsn[]" class="form-control hsn-input" placeholder="HSN Code" required>
             </td>
             <td style="padding-left: 1px;"><input type="number" class="form-control gst-input" name="gst[]" placeholder="%"></td>
@@ -424,6 +424,35 @@
         }
     }
 
+    function updateSnoDetails(textareaElement) {
+    const row = textareaElement.closest('tr');
+    const snoInput = textareaElement.value.trim(); // Get the serial numbers entered
+    const serialNumbers = snoInput.split(',').map(sno => sno.trim()); // Split by commas and trim spaces
+
+    const stocks = @json($stocks); // Load stocks from the server
+    const products = @json($products); // Load products from the server
+
+    const matchingStocks = serialNumbers.map(sno => stocks.find(stock => stock.sno === sno)).filter(Boolean);
+
+
+        const productId = matchingStocks[0].product_id; // Assuming all SNOs belong to the same product
+        const selectedProduct = products.find(product => product.id === productId);
+
+        if (selectedProduct) {
+            row.querySelector('.product-input').value = selectedProduct.name || '';
+            row.querySelector('.hsn-input').value = selectedProduct.hsncode || '';
+            row.querySelector('.gst-input').value = selectedProduct.gstid || '';
+            row.querySelector('.qty-input').value = serialNumbers.length; // Quantity based on SNO count
+            row.querySelector('.rate-input').value = selectedProduct.rate || 0;
+            row.querySelector('.product-id').value = selectedProduct.id || 0;
+
+            calculateRowTotals(row);
+            updateGrandTotal();
+        }
+    
+}
+
+
     // Event listener for adding and removing rows
     document.querySelector('#estimationTable tbody').addEventListener('click', function(event) {
         if (event.target.classList.contains('add-row')) {
@@ -434,6 +463,7 @@
             newRow.querySelectorAll('input').forEach(input => input.value = '');
             newRow.querySelector('.qty-input').value = 1; // Default quantity
             newRow.querySelector('.gst-input').value = 18;
+            newRow.querySelector('.sno-input').value = '';
 
             // Reset the add-row button style
             const addRowButton = newRow.querySelector('.add-row');

@@ -1665,6 +1665,7 @@ public function jobUpdation(Request $request){
             
             $invoiceCount = BillingSr::count();
             $invoiceNo = $settings->invoice_prefix. $settings->invoice_sufix . "/" . ($invoiceCount + 1);
+            $stocks = StockSr::all();
             $products = Productmaster::all();
                 
         DB::commit();
@@ -1673,7 +1674,7 @@ public function jobUpdation(Request $request){
                 $estimateItem = EstimationItemSr::where('estimation_id',$temp)->get();
         }
         else{
-            return view('content.srinfo.salesNew', compact('invoiceNo','client','products'));
+            return view('content.srinfo.salesNew', compact('invoiceNo','client','products','stocks'));
         }
                 
             } catch (\Exception $e) {
