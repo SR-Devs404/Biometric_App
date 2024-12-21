@@ -236,7 +236,7 @@ $isNavbar = false;
 
      <!-- Logo -->
      <div class="image-container" style="position: relative; display: inline-block;">
-    <img src="{{ asset('assets/img/icons/brands/akc_pdf.png') }}" alt="logo" class="logo-image" style="max-height:600px;width:900px;margin:auto;display:block;">
+    <img src="{{ asset('assets/img/icons/brands/SR_PDF_HEADER.png') }}" alt="logo" class="logo-image" style="max-height:600px;width:900px;margin:auto;display:block;">
     
     <!-- Date Display -->
     <div class="date-display">
