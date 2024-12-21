@@ -14,7 +14,7 @@ class BillingItemSr extends Model
         'invoice_id',
         'pdt_description',
         'hsncode',
-        'serial_no',
+        'sno',
         'size',
         'qty',
         'unit',
