@@ -548,7 +548,7 @@ $(document).ready(function () {
 
                 // Make the AJAX request
                 $.ajax({
-                    url: "{{ route('estimate-create-sr') }}",
+                    url: "{{ route('sales-create-sr') }}",
                     type: 'POST',
                     data: formData,
                     success: function (response) {

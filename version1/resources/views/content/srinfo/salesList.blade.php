@@ -279,7 +279,7 @@
         <td style="min-width: 150px; max-width: 100%;">{{ $invoice->sgst_amt }}</td>
         <td style="min-width: 150px; max-width: 100%;">{{ $invoice->cgst_amt }}</td>
         <td style="min-width: 150px; max-width: 100%;">{{ $invoice->note }}</td>
-        <td style="min-width: 150px; max-width: 100%;">{{ $invoice->createdByInfo->name }}</td>
+        <td style="min-width: 150px; max-width: 100%;">{{ $invoice->createdByInfo->name ?? '' }}</td>
         <td style="min-width: 150px; max-width: 100%;">{{ $invoice->updatedByInfo->name ?? '' }}</td>
         <td style="min-width: 150px; max-width: 100%;">{{ $invoice->created_at }}</td>
         <td style="min-width: 150px; max-width: 100%;">{{ $invoice->updated_at }}</td>

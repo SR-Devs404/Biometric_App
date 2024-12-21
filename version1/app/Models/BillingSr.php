@@ -50,7 +50,7 @@ class BillingSr extends Model
 
     public function billingItemInfo()
     {
-            return $this->hasMany(EstimationItemSr::class, 'invoice_id', 'id');
+            return $this->hasMany(BillingItemSr::class, 'invoice_id', 'id');
     }
 
 }
