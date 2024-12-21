@@ -1689,6 +1689,86 @@ public function jobUpdation(Request $request){
 
     }
 
+    public function salesCreation(Request $request){
+        $request->validate([
+            'id' => 'required|integer',
+            'product.*' => 'required|string',
+            'hsn.*' => 'nullable|string',
+            'gst.*' => 'nullable|numeric',
+            'qty.*' => 'nullable|numeric',
+            'rate.*' => 'nullable|numeric',
+            'amount.*' => 'nullable|numeric',
+            'sgst.*' => 'nullable|string',
+            'cgst.*' => 'nullable|string',
+            'tax.*' => 'nullable|string',
+            'totalRate.*' => 'nullable|string',
+        ]);
+    
+        $user = Auth::user();
+    
+        try {
+            // Start the transaction
+            DB::beginTransaction();
+    
+    
+            if($request->temp == 1){
+                $template = Template::create([
+                    'name' => $request->tempName,
+                    'type' => $request->tempType,
+                    'created_by' => $user->id
+                ]);
+    
+                $tempID = $template->id;
+            }
+            else{
+                $tempID = 0;
+            }
+            $estimate = EstimationSr::create([
+                'client_id' => $request->id,
+                'estimation_no'=> $request->est_no,
+                'total_amt'=> $request->total_estimate,
+                'sgst_amt'=> $request->total_sgst,
+                'cgst_amt'=> $request->total_cgst,
+                'toatal_tax'=> $request->total_tax,
+                'net_amt'=> $request->total_rate,
+                'created_by' => $user->id,
+                'status' => 12,
+                'round_off' => $request->roundOff,
+            ]);
+    
+        foreach ($request->product as $key => $product) {
+            EstimationItemSr::create([
+                's_no' => $request->s_no[$key] ?? null,
+                'estimation_id'=> $estimate->id,
+                'product' => $product,
+                'hsn' => $request->hsn[$key] ?? null,
+                'qty' => $request->qty[$key] ?? 0,
+                'tax' => $request->gst[$key] ?? 0,
+                'rate' => $request->rate[$key] ?? 0,
+                'sgst_amt' => $request->sgst[$key] ?? 0,
+                'cgst_amt' => $request->cgst[$key] ?? 0,
+                'tax_amt' => $request->tax[$key] ?? 0,
+                'total_amt' => $request->amount[$key] ?? 0,
+                'total_rate' => $request->totalRate[$key] ?? 0,
+                'temp_id' => $tempID
+            ]);
+        }
+    
+        DB::commit();
+        
+                return response()->json(['success' => true, 'message' => 'Estimation created successfully!'], 200);
+        
+            } catch (\Exception $e) {
+                // Rollback the transaction on error uiuoirewruwoerwe
+                if (DB::transactionLevel() > 0) {
+                    DB::rollBack();
+                }
+        
+                return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 400);
+            }
+        
+    }
+
     public function stockList(Request $request){
 
         $client = $request->input('inovice_client', 0);  
