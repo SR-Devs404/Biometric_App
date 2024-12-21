@@ -36,6 +36,7 @@ use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Support\Facades\App;
 use App\Helpers\IndianNumberTransformer;
 use App\Helpers\NumberFormatter;
+use App\Models\BillingItemSr;
 use App\Models\BillingSr;
 use App\Models\EstimationItemSr;
 use App\Models\EstimationSr;
@@ -1693,6 +1694,7 @@ public function jobUpdation(Request $request){
         $request->validate([
             'id' => 'required|integer',
             'product.*' => 'required|string',
+            'sno.*' => 'nullable|string',
             'hsn.*' => 'nullable|string',
             'gst.*' => 'nullable|numeric',
             'qty.*' => 'nullable|numeric',
@@ -1711,19 +1713,7 @@ public function jobUpdation(Request $request){
             DB::beginTransaction();
     
     
-            if($request->temp == 1){
-                $template = Template::create([
-                    'name' => $request->tempName,
-                    'type' => $request->tempType,
-                    'created_by' => $user->id
-                ]);
-    
-                $tempID = $template->id;
-            }
-            else{
-                $tempID = 0;
-            }
-            $estimate = EstimationSr::create([
+            $sales = BillingSr::create([
                 'client_id' => $request->id,
                 'estimation_no'=> $request->est_no,
                 'total_amt'=> $request->total_estimate,
@@ -1737,10 +1727,11 @@ public function jobUpdation(Request $request){
             ]);
     
         foreach ($request->product as $key => $product) {
-            EstimationItemSr::create([
+            BillingItemSr::create([
                 's_no' => $request->s_no[$key] ?? null,
-                'estimation_id'=> $estimate->id,
+                'invoice_id'=> $sales->id,
                 'product' => $product,
+                'serial_no' => $request->sno,
                 'hsn' => $request->hsn[$key] ?? null,
                 'qty' => $request->qty[$key] ?? 0,
                 'tax' => $request->gst[$key] ?? 0,
@@ -1750,13 +1741,12 @@ public function jobUpdation(Request $request){
                 'tax_amt' => $request->tax[$key] ?? 0,
                 'total_amt' => $request->amount[$key] ?? 0,
                 'total_rate' => $request->totalRate[$key] ?? 0,
-                'temp_id' => $tempID
             ]);
         }
     
         DB::commit();
         
-                return response()->json(['success' => true, 'message' => 'Estimation created successfully!'], 200);
+                return response()->json(['success' => true, 'message' => 'Sales created successfully!'], 200);
         
             } catch (\Exception $e) {
                 // Rollback the transaction on error uiuoirewruwoerwe

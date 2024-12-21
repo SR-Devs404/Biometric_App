@@ -10,6 +10,7 @@ class BillingItemSr extends Model
     use HasFactory;
 
     protected $fillable = [
+        's_no',
         'invoice_id',
         'pdt_description',
         'hsncode',
