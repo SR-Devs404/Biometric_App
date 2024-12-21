@@ -232,7 +232,7 @@
             <a href="{{ route('estimate-view-sr', ['id' => $stock->id]) }}" title="View" class="hover-link">
                 <i class="mdi mdi-eye" style="cursor:pointer;"></i>
             </a>
-            <a href="{{ route('estimate-edit-sr', ['id' => $stock->id]) }}" title="Edit" class="hover-link">
+            <a href="#"  onclick="openStockUpdateModal('{{ $stock->id }}','{{$stock->sno}}')" title="Edit" class="hover-link">
                 <i class="mdi mdi-pencil" style="cursor:pointer;"></i>
             </a>
                 <!-- Delete icon -->
@@ -276,16 +276,16 @@
   <div class="modal-dialog">
     <div class="modal-content">
       <div class="modal-header">
-        <h5 class="modal-title" id="stockUpdateModalLabel">Staus Updations</h5>
+        <h5 class="modal-title" id="stockUpdateModalLabel">Serial No Updation</h5>
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
       <div class="modal-body">
         <form id="stoct-update-form">
           @csrf
-          <input type="hidden" class="form-label" name="id" id="id" value="0"> 
+          <input type="hidden" class="form-label" name="id" id="stock-update-id" value="0"> 
           <div class="mb-4">
               <label for="sno" class="form-label">Serial No</label>
-              <input type="text" class="form-control" id="sno" name="sno" placeholder="#123" required />
+              <input type="text" class="form-control" id="stock-update-sno" name="sno" placeholder="#123" required />
 
             </div>
         </form>
@@ -1025,6 +1025,15 @@ $(document).ready(function () {
 
 </script>
 <script>
+  function openStockUpdateModal(id,sno) {
+    document.getElementById('stock-update-id').value = id;
+    $('#stock-update-sno').val(sno);
+    var modal = new bootstrap.Modal(document.getElementById('stockUpdateModal'), {});
+    modal.show();
+}
+
+</script>
+<script>
 $(document).ready(function () {
     $('#status-form').on('submit', function (e) {
         e.preventDefault();
@@ -1093,6 +1102,80 @@ $(document).ready(function () {
     }
 });
 </script>  
+<script>
+$(document).ready(function () {
+    $('#stoct-update-form').on('submit', function (e) {
+      $('#stoct-update-form').on('keydown', function (e) {
+        if (e.key === "Enter") {
+            e.preventDefault(); // Stop form submission
+        }
+    });
+        e.preventDefault();
+
+        // Show SweetAlert confirmation
+        $('#statusModal').modal('hide');
+        Swal.fire({
+            title: 'Are you sure?',
+            text: "You won't be able to revert this!",
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#3085d6',
+            cancelButtonColor: '#d33',
+            confirmButtonText: 'Yes, submit it!',
+            reverseButtons: true,
+        }).then((result) => {
+            if (result.isConfirmed) {
+                const formData = $(this).serialize();
+
+                $.ajax({
+                    url: "{{ route('order-status-update-sr') }}",
+                    type: 'POST',
+                    data: formData,
+                    success: function (response) {
+                        if (response.success) {
+                            
+                            showAlert(response.message, 'alert-success', 'mdi mdi-check-circle-outline');
+                            setTimeout(() => {
+                                location.reload();
+                            }, 3000);
+                        } else {
+                            
+                            showAlert(response.message, 'alert-danger', 'mdi mdi-alert-outline');
+                            setTimeout(() => {
+                                // location.reload();
+                            }, 3000);
+                        }
+                    },
+                    error: function (xhr, status, error) {
+                        
+                        const message = xhr.responseJSON?.message || 'An unexpected error occurred.';
+                        showAlert(message, 'alert-danger', 'mdi mdi-alert-outline');
+                        setTimeout(() => {
+                            // location.reload();
+                        }, 3000);
+                    }
+                });
+            }
+        });
+    });
+
+    function showAlert(message, alertType, iconClass) {
+        $('#alertMessage').text(message);
+        $('#alertContainer').removeClass('alert-success alert-danger').addClass(alertType);
+        $('#alertContainer').show();
+        $('#alertContainer .icon-left i').attr('class', iconClass);
+
+        $('.progress-bar').css('width', '100%');
+        setTimeout(() => {
+            $('.progress-bar').css('width', '0%');
+        }, 50);
+
+        setTimeout(() => {
+            $('#alertContainer').fadeOut();
+        }, 3000);
+    }
+});
+</script>
 <script>
 $(document).ready(function () {
     // Cache the original HTML of the modal
