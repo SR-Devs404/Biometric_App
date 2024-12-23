@@ -271,24 +271,57 @@ $isNavbar = false;
         @endforeach
     </tbody>
     <tfoot>
-        <tr>
-            <td colspan="5" class="text-end">Total Estimate:</td>
-            <td colspan="2">{{ \App\Helpers\NumberFormatter::formatIndian($estimate->total_amount) }}</td>
-        </tr>
-        <tr>
-            <td colspan="5" class="text-end">Discount:</td>
-            <td colspan="2">{{ \App\Helpers\NumberFormatter::formatIndian($estimate->discount) }}</td>
-        </tr>
-        <tr>
-            <td colspan="5" class="text-end">Grand Total:</td>
-            <td colspan="2">{{ \App\Helpers\NumberFormatter::formatIndian($estimate->grand_total) }}</td>
-        </tr>
-    </tfoot>
+    <tr>
+        <td colspan="7" class="text-end">
+            <div style="display: flex; justify-content: space-between; align-items: center; font-size: 14px;">
+                <span style="color: red;">Total Amount  :  <span style="color: black;">{{ \App\Helpers\NumberFormatter::formatIndian($estimate->total_amt) }}</span></span>
+                <span style="color: red;">Total Taxable  : <span style="color: black;">{{ \App\Helpers\NumberFormatter::formatIndian($estimate->toatal_tax) }}</span></span>
+                <span style="color: red;">CGST Value  : <span style="color: black;">{{ \App\Helpers\NumberFormatter::formatIndian($estimate->cgst_amt) }}</span></span>    
+                <span style="color: red;">SGST Value  : <span style="color: black;">{{ \App\Helpers\NumberFormatter::formatIndian($estimate->sgst_amt) }}</span></span>
+                <span style="color: red;">Round Off  : <span style="color: black;">{{ \App\Helpers\NumberFormatter::formatIndian($estimate->round_off) }}</span></span>
+            </div>
+        </td>
+    </tr>
+    <tr>
+        <td colspan="7" class="text-center" style="font-size: 16px; font-weight: bold;">
+            Net Quotation Value: 
+            <span style="color: black;">{{ \App\Helpers\NumberFormatter::formatIndian($estimate->total_amt) }}</span>
+            <p class="centered-text" style="font-weight: bold;">
+            <span style="color: red;"> Amount in Words: <span style="color: black;">{{ $grandTotalInWords }}</span></span>
+            </p>
+        </td>
+    </tr>
+    
+</tfoot>
 </table>
-
-         <!-- Amount in Words -->
-         <p class="centered-text" style="font-weight:bold;">Amount in Words: {{$grandTotalInWords}}</p>
-
+<table class="table table-borderlessd" >
+    <thead>
+        <tr>
+            <th rowspan="2">HSN Code</th>
+            <th rowspan="2">Taxable</th>
+            <th colspan="2">Central GST</th>
+            <th colspan="2">State GST</th>
+        </tr>
+        <tr>
+            <th>%</th>
+            <th>Amount</th>
+            <th>%</th>
+            <th>Amount</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach($estimate->estimateItemInfo as $gst)
+        <tr>
+            <td>{{ $gst->hsn }}</td>
+            <td>{{ \App\Helpers\NumberFormatter::formatIndian($gst->total_rate) }}</td>
+            <td>9</td>
+            <td>{{ \App\Helpers\NumberFormatter::formatIndian($gst->cgst_amt) }}</td>
+            <td>9</td>
+            <td>{{ \App\Helpers\NumberFormatter::formatIndian($gst->sgst_amt) }}</td>
+        </tr>
+        @endforeach
+    </tbody>
+</table>
          <!-- Divider -->
          <div class="divider"></div>
 
