@@ -35,13 +35,13 @@ $isNavbar = false;
     .client-title {
         font-weight: bold;
         font-size: 1.5rem; 
-        color: #611e19; 
+        color: {{ $theme->primaryColor}}; 
         text-align: center; 
     }
 
     /* Button Styling */
     .btn-neon {
-        background-color: #611e19; /* Maroon color for buttons */
+        background-color: {{ $theme->primaryColor}}; /* Maroon color for buttons */
         border: none;
         color: #ffffff;
         padding: 10px 20px; 
@@ -54,7 +54,7 @@ $isNavbar = false;
 
     .btn-neon:hover {
         background-color: #ffffff; 
-        color: #611e19; 
+        color: {{ $theme->primaryColor}}; 
         box-shadow: 0px 0px 30px rgba(97, 30, 25, 0.8);
     }
 
@@ -66,7 +66,7 @@ $isNavbar = false;
     }
 
     thead th {
-        background-color: #611e19 !important;
+        background-color: {{ $theme->primaryColor}} !important;
         color: white !important;
         padding: 12px; 
         font-weight: bold !important;
@@ -81,19 +81,19 @@ $isNavbar = false;
 
     tfoot td {
         font-weight: bolder !important; 
-        color: #611e19 !important; /* Keep footer label color maroon */
-        border: 1.5px solid #611e19 !important;
+        color: {{ $theme->primaryColor}} !important; /* Keep footer label color maroon */
+        border: 1.5px solid {{ $theme->hoverColor}} !important;
     }
 
     /* Change only the values in the footer to black */
     tfoot td:not(:first-child) {
         color: black !important; /* Black color for footer values */
-        border: 1.5px solid #611e19 !important;
+        border: 1.5px solid {{ $theme->hoverColor}} !important;
     }
 
     /* Add borders to all cells */
     table, td {
-        border: 1.5px solid #611e19; /* Maroon border for rows and columns */
+        border: 1.5px solid {{ $theme->hoverColor}}; /* Maroon border for rows and columns */
     }
 
     table, th {
@@ -109,7 +109,7 @@ $isNavbar = false;
     }
 
     .divider {
-        border-top: 1px solid #611e19;
+        border-top: 1px solid {{ $theme->hoverColor}};
         margin-top: 20px;
         margin-bottom: 20px;
     }
@@ -122,7 +122,7 @@ $isNavbar = false;
     }
 
     .contact-info i {
-        color: #611e19; /* Keep the icon color as you wanted */
+        color: {{ $theme->primaryColor}}; /* Keep the icon color as you wanted */
         margin-right: 8px; /* Add spacing between icon and text */
     }
 
@@ -160,7 +160,7 @@ $isNavbar = false;
        padding: 5px; /* Optional: padding for aesthetics */
        border-radius: 5px; /* Optional: rounded corners */
        font-weight: bold; /* Optional: bold text */
-       color: #611e19; /* Maroon color for text */
+       color: {{ $theme->primaryColor}}; /* Maroon color for text */
    }
 
    @media print {
@@ -237,15 +237,9 @@ $isNavbar = false;
      <!-- Logo -->
      <div class="image-container" style="position: relative; display: inline-block;">
     <img src="{{ asset('assets/img/icons/brands/SR_PDF_HEADER.png') }}" alt="logo" class="logo-image" style="max-height:600px;width:900px;margin:auto;display:block;">
-    
-    <!-- Date Display -->
-    <div class="date-display">
-        Date: {{ \Carbon\Carbon::parse($estimate->created_at)->format('d F Y') }}
-    </div>
 </div>     
      <!-- Client Details -->
      <div class="row mb-1 text-center accent-bg">
-         <p class="centered-text"><strong>Proposed Residence for Mr/Mrs.{{$estimate->clientInfo->name}} - Civil Work Quotation-reg</strong></p>
      </div>
 
      <!-- Editable Table for Estimation -->
@@ -265,7 +259,15 @@ $isNavbar = false;
     </thead>
     <tbody>
         @foreach($estimate->estimateItemInfo as $item)
-            
+        <tr>
+                    <td>{{ $item->s_no }}</td>
+                    <td>{{ $item->product }}</td>
+                    <td>{{ $item->hsn }}</td>
+                    <td>{{ $item->tax }}</td>
+                    <td>{{ $item->qty }}</td>
+                    <td>{{ \App\Helpers\NumberFormatter::formatIndian($item->rate) }}</td>
+                    <td>{{ \App\Helpers\NumberFormatter::formatIndian($item->total_amt) }}</td>
+        </tr>
         @endforeach
     </tbody>
     <tfoot>
@@ -292,18 +294,9 @@ $isNavbar = false;
 
          <!-- Footer with Contact Information -->
          <div class="footer">
-         <p class="contact-info">
-            <i class="mdi mdi-phone"></i> +91 80568 90077  
-
-            |
-              
-            <i class="mdi mdi-email"></i> akcsalem@gmail.com
-         </p>
-
-         <p class="contact-info">
-            <i class="mdi mdi-map-marker"></i> G-3, Palaniappa Complex, 3rd Main Road, Shivaya Nagar, Reddiyur, Salem - 636004.
-         </p>
+              <img src="{{ asset('assets/img/icons/brands/SR_PDF_FOOTER.png') }}" alt="Footer Details" class="footer-image">
          </div>
+
 
      </form>
 

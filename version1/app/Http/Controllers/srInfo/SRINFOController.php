@@ -1451,7 +1451,16 @@ public function jobUpdation(Request $request){
 
         $estimate = EstimationSr::with(['statusInfo','updatedByInfo:id,name','createdByInfo:id,name','clientInfo','estimateItemInfo'])->find($id);
 
-        $grandTotalInWords = "HI";
+        $indianNumberTransformer = new IndianNumberTransformer();
+
+        $grandTotalInWords = $indianNumberTransformer->toWords($estimate->total_amt);
+    
+        if (substr($estimate->total_amt, -1) == '0') {
+            $grandTotalInWords = rtrim($grandTotalInWords, ' zero');
+        }
+    
+        $grandTotalInWords = ucwords($grandTotalInWords);
+    
 
         return view('content.srinfo.estimateView', compact('estimate','grandTotalInWords'));
 
