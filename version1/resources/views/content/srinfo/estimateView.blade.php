@@ -227,7 +227,7 @@ $isNavbar = false;
                 <a href="{{ route('estimate-edit-akc', ['id' => $estimate->id , 'type' => $estimate->id]) }}" title="Edit" class="btn-neon">
                     <i class="mdi mdi-pencil"></i> Edit
                 </a>
-                <a href="{{ route('est-pdf-akc', ['id' => $estimate->id,'type' => $estimate->id]) }}" title="Download" class="btn-neon">
+                <a href="{{ route('estimate-pdf-sr', ['id' => $estimate->id]) }}" title="Download" class="btn-neon">
                     <i class="mdi mdi-download"></i> Download
                 </a>
              </div>
@@ -239,8 +239,33 @@ $isNavbar = false;
     <img src="{{ asset('assets/img/icons/brands/SR_PDF_HEADER.png') }}" alt="logo" class="logo-image" style="max-height:600px;width:900px;margin:auto;display:block;">
 </div>     
      <!-- Client Details -->
-     <div class="row mb-1 text-center accent-bg">
-     </div>
+     <div class="row mb-1 text-center accent-bg" style="padding: 15px; border: 1px solid #ccc;">
+    <!-- Left Side: Client Info -->
+    <div class="col-md-4 text-start">
+        <p style="margin: 0; font-size: 16px; font-weight: bold;">
+            <span>Name:</span> {{ $estimate->clientInfo->name }}<br>
+            <span>Mobile:</span> {{ $estimate->clientInfo->mobile_no }}<br>
+            @if (!empty($estimate->clientInfo->address))
+            <span>Address:</span> {{ $estimate->clientInfo->address }}
+            @endif
+        </p>
+    </div>
+
+    <!-- Center: Estimation Title -->
+    <div class="col-md-4 text-center">
+        <h4 style="margin: 0; font-size: 18px; font-weight: bold; color: #e41f26;">Estimation</h4>
+    </div>
+
+    <!-- Right Side: Estimation Info -->
+    <div class="col-md-4 text-end">
+        <p style="margin: 0; font-size: 16px; font-weight: bold; line-height: 1.5;">
+            <span>Estimation No:</span> {{ $estimate->estimation_no }}<br>
+            <span style="padding-left: 25px;">Estimation Date:</span>{{ \Carbon\Carbon::parse($estimate->date)->format('d-m-Y') }}<br>
+        </p>
+    </div>
+</div>
+
+
 
      <!-- Editable Table for Estimation -->
      <form id="estimationForm">
@@ -294,7 +319,7 @@ $isNavbar = false;
     
 </tfoot>
 </table>
-<table class="table table-borderlessd" >
+<!-- <table class="table table-borderlessd" >
     <thead>
         <tr>
             <th rowspan="2">HSN Code</th>
@@ -321,7 +346,7 @@ $isNavbar = false;
         </tr>
         @endforeach
     </tbody>
-</table>
+</table> -->
          <!-- Divider -->
          <div class="divider"></div>
 

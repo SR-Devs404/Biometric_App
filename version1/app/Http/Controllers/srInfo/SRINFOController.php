@@ -1909,4 +1909,319 @@ public function jobUpdation(Request $request){
             }
         
     }
+
+    public function pdfEstimate(Request $request, $id)
+{
+    try {
+        
+
+            $estimate = EstimationSr::findOrFail($id);
+        
+            $indianNumberTransformer = new IndianNumberTransformer();
+        
+            $grandTotalInWords = $indianNumberTransformer->toWords($estimate->total_amt);
+        
+            if (substr($estimate->total_amt, -1) == '0') {
+                $grandTotalInWords = rtrim($grandTotalInWords, ' zero');
+            }
+        
+            $grandTotalInWords = ucwords($grandTotalInWords);
+        
+            
+                $html = $this->estimatePdf($estimate,$grandTotalInWords);
+        
+            
+
+            $pdf = App::make('dompdf.wrapper');
+            $pdf->loadHTML($html);
+        
+            $cleanedName = $this->cleaneName($estimate->clientInfo->name);
+
+            $dateType = "d-F-Y";
+
+            $date = $this->dateFormat($estimate->created_at,$dateType);
+
+            return $pdf->stream('SR-'. $cleanedName . '-' . $date.  '.pdf'); // Stream the generated PDF to the browser
+    
+    } catch (\Exception $e) {
+        // Handle exceptions as needed
+        return response()->json(['error' => $e->getMessage()], 500);
+    }
+}
+
+
+
+    private function dateFormat($date,$dateType){
+
+        if ($dateType == "d-F-Y") {
+            $dateFormat = Carbon::parse($date)->format('d-F-Y');
+        } elseif ($dateType == "d F Y") {
+            $dateFormat = Carbon::parse($date)->format('d F Y');
+        } elseif ($dateType == "Y-m-d") {
+            $dateFormat = Carbon::parse($date)->format('Y-m-d');
+        } elseif ($dateType == "Y/m/d") {
+            $dateFormat = Carbon::parse($date)->format('Y/m/d');
+        } elseif ($dateType == "d/m/Y") {
+            $dateFormat = Carbon::parse($date)->format('d/m/Y');
+        } elseif ($dateType == "d-m-Y") {
+            $dateFormat = Carbon::parse($date)->format('d-m-Y');
+        } elseif ($dateType == "Y M d") {
+            $dateFormat = Carbon::parse($date)->format('Y M d');
+        } elseif ($dateType == "Y F d") {
+            $dateFormat = Carbon::parse($date)->format('Y F d');
+        } elseif ($dateType == "d M Y") {
+            $dateFormat = Carbon::parse($date)->format('d M Y');
+        } elseif ($dateType == "d.m.Y") {
+            $dateFormat = Carbon::parse($date)->format('d.m.Y');
+        } elseif ($dateType == "Y.m.d") {
+            $dateFormat = Carbon::parse($date)->format('Y.m.d');
+        } elseif ($dateType == "m/d/Y") {
+            $dateFormat = Carbon::parse($date)->format('m/d/Y');
+        } elseif ($dateType == "m-d-Y") {
+            $dateFormat = Carbon::parse($date)->format('m-d-Y');
+        } elseif ($dateType == "m F Y") {
+            $dateFormat = Carbon::parse($date)->format('m F Y');
+        } elseif ($dateType == "m M Y") {
+            $dateFormat = Carbon::parse($date)->format('m M Y');
+        } elseif ($dateType == "d/m/y") {
+            $dateFormat = Carbon::parse($date)->format('d/m/y');
+        } elseif ($dateType == "d-m-y") {
+            $dateFormat = Carbon::parse($date)->format('d-m-y');
+        } elseif ($dateType == "d.m.y") {
+            $dateFormat = Carbon::parse($date)->format('d.m.y');
+        } elseif ($dateType == "y/m/d") {
+            $dateFormat = Carbon::parse($date)->format('y/m/d');
+        } elseif ($dateType == "y-m-d") {
+            $dateFormat = Carbon::parse($date)->format('y-m-d');
+        } else {
+            // Default format if none of the cases match
+            $dateFormat = Carbon::parse($date)->format('Y-m-d');
+        }
+
+        return $dateFormat;
+    }
+    private function cleaneName($name){
+
+        $cleanedName = preg_replace('/[^a-zA-Z0-9_]/', '_', $name);
+
+        $cleanedName = preg_replace('/_+/', '_', $cleanedName);
+
+        $cleanedName = trim($cleanedName, '_');
+
+        return $cleanedName;
+
+    }
+
+    private function estimatePdf($estimate, $grandTotalInWords)
+{
+    $headerPath = public_path('assets/img/icons/brands/SR_PDF_HEADER.png');
+    $footerPath = public_path('assets/img/icons/brands/SR_PDF_FOOTER.png');
+
+    $theme = $this->theme;
+
+    $html = '
+    <!DOCTYPE html>
+    <html>
+    <head>
+        <title>Estimate PDF</title>
+        <style>
+            body {
+                font-family: Arial, sans-serif;
+                margin: 0;
+                padding: 0;
+                position: relative;
+                min-height: 100vh;
+            }
+            .header {
+                text-align: center;
+                margin-bottom: 20px;
+            }
+            .header img {
+                max-width: 100%;
+                height: auto;
+            }
+            .row {
+                display: flex;
+                margin: 15px 0;
+                padding: 15px;
+                border: 1px solid #ccc;
+            }
+            .row .col {
+                margin: 0 10px;
+            }
+            .client-title {
+                font-weight: bold;
+                font-size: 1.5rem;
+                color: ' . $theme->primaryColor . ';
+                text-align: center;
+                margin-bottom: 10px;
+            }
+            table {
+                width: 100%;
+                border-collapse: collapse;
+                margin-top: 20px;
+            }
+            th {
+                background-color: ' . $theme->primaryColor . ';
+                color: white;
+                padding: 12px;
+                text-align: left;
+                font-weight: bold;
+                border: 1px solid ' . $theme->hoverColor . ';
+            }
+            td {
+                padding: 10px;
+                border: 1px solid ' . $theme->hoverColor . ';
+            }
+            tfoot td {
+                font-weight: bold;
+                color: ' . $theme->primaryColor . ';
+                background-color: #f9f9f9;
+            }
+            .footer {
+                position: absolute;
+                bottom: 0;
+                width: 100%;
+                text-align: center;
+            }
+            .footer img {
+                max-width: 100%;
+                height: auto;
+            }
+            .amount-summary {
+                display: flex;
+                font-size: 14px;
+                margin: 10px 0;
+            }
+            .amount-summary span {
+                font-weight: bold;
+                color: red;
+            }
+            .net-value {
+                text-align: center;
+                font-size: 16px;
+                font-weight: bold;
+                margin-top: 10px;
+            }
+            .net-value span {
+                color: black;
+            }
+            .amount-in-words {
+                text-align: center;
+                font-weight: bold;
+                margin-top: 5px;
+                font-size: 14px;
+            }
+            .amount-in-words span {
+                color: black;
+            }
+        </style>
+    </head>
+    <body>
+        <div class="header">
+            <img src="' . $headerPath . '" alt="Header Image">
+        </div>
+<!-- Title -->
+<h3 style="text-align: center; color: ' . $theme->primaryColor . '; margin: 5px 0;">Estimation</h4>
+
+<!-- Table -->
+<table style="width: 100%; border-collapse: collapse; border: 1px solid #ddd;">
+    <tr>
+        <!-- Left Column (Client Details) -->
+        <td style="vertical-align: top; width: 50%; padding: 10px; border-right: 2px solid #ddd;">
+            <p style="margin: 0;">
+                <strong>Name:</strong> ' . $estimate->clientInfo->name . '</p>
+            <p style="margin: 0;"><strong>Mobile:</strong> ' . $estimate->clientInfo->mobile_no . '</p>';
+if (!empty($estimate->clientInfo->address)) {
+    $html .= '<p style="margin: 0;"><strong>Address:</strong> ' . $estimate->clientInfo->address;
+}
+$html .= '</p>
+        </td>
+
+        <!-- Right Column (Estimation Details) -->
+        <td style="vertical-align: top; width: 50%;  text-align: center;">
+            <p style="margin: 0;">
+                <strong>Estimation No:</strong> ' . $estimate->estimation_no . '</p><br>
+            <p style="margin: 0;"><strong>Estimation Date:</strong> ' . Carbon::parse($estimate->date)->format('d-m-Y') . '
+            </p>
+        </td>
+    </tr>
+</table>
+
+        <table>
+           <thead>
+    <tr>
+        <th>#</th>
+        <th style="width: 30%;">Item Description</th>
+        <th style="width: 18%;">HSN/SAC</th>
+        <th style="width: 7%;">GST %</th>
+        <th style="width: 7%;">Qty</th>
+        <th style="width: 15%;">Rate</th>
+        <th style="width: 18%;">Amount</th>
+    </tr>
+</thead>
+
+            <tbody>';
+    foreach ($estimate->estimateItemInfo as $item) {
+        $html .= '<tr>
+                    <td style="font-family: DejaVu Sans; font-size:13px;">' . $item->s_no . '</td>
+                    <td style="font-family: DejaVu Sans; font-size:13px;">' . $item->product . '</td>
+                    <td style="font-family: DejaVu Sans; font-size:13px;">' . $item->hsn . '</td>
+                    <td style="font-family: DejaVu Sans; font-size:13px;">' . $item->tax . '</td>
+                    <td style="font-family: DejaVu Sans; font-size:13px;">' . $item->qty . '</td>
+                    <td style="font-family: DejaVu Sans; font-size:13px;">' . NumberFormatter::formatIndian($item->rate) . '</td>
+                    <td style="font-family: DejaVu Sans; font-size:13px;">' . NumberFormatter::formatIndian($item->total_amt) . '</td>
+                </tr>';
+    }
+    $html .= '</tbody>
+            <tfoot>
+               <tr>
+    <td colspan="7">
+        <div class="amount-summary" style="text-align: center;">
+            <table style="width: 100%; border-collapse: collapse; border: none; margin: 0; padding: 0;">
+                <tr>
+                    <td style="text-align: center; border: none; padding:0;font-family: DejaVu Sans; font-size:13px;">
+                        <strong style="color: red;">Total Amount:</strong> 
+                        <span style="color: black;">' . NumberFormatter::formatIndian($estimate->total_amt) . '</span>
+                    </td>
+                    <td style="text-align: center; border: none; padding: 0;font-family: DejaVu Sans; font-size:13px;">
+                        <strong style="color: red;">Total Taxable:</strong> 
+                        <span style="color: black;">' . NumberFormatter::formatIndian($estimate->toatal_tax) . '</span>
+                    </td>
+                    <td style="text-align: center; border: none; padding: 0;font-family: DejaVu Sans; font-size:13px;">
+                        <strong style="color: red;">CGST:</strong> 
+                        <span style="color: black;">' . NumberFormatter::formatIndian($estimate->cgst_amt) . '</span>
+                    </td>
+                    <td style="text-align: center; border: none; padding: 0;font-family: DejaVu Sans; font-size:13px;">
+                        <strong style="color: red;">SGST:</strong> 
+                        <span style="color: black;">' . NumberFormatter::formatIndian($estimate->sgst_amt) . '</span>
+                    </td>
+                    <td style="text-align: center; border: none; padding: 0;font-family: DejaVu Sans; font-size:13px;">
+                        <strong style="color: red;">Round Off:</strong> 
+                        <span style="color: black;">' . NumberFormatter::formatIndian($estimate->round_off) . '</span>
+                    </td>
+                </tr>
+            </table>
+        </div>
+    </td>
+</tr>
+
+
+
+                <tr>
+                    <td colspan="7" class="net-value" style="padding: 0;font-family: DejaVu Sans; font-size:13px;">
+                        <p>Net Quotation Value: <span>' . NumberFormatter::formatIndian($estimate->total_amt) . '</span></p>
+                        <p>Amount in Words: <span>' . $grandTotalInWords . '</span></p>
+                    </td>
+                </tr>
+            </tfoot>
+        </table>
+        <div class="footer">
+            <img src="' . $footerPath . '" alt="Footer Image">
+        </div>
+    </body>
+    </html>';
+    return $html;
+}
+
 }
