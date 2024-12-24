@@ -11,19 +11,20 @@ class LaptopSr extends Model
     use HasFactory, SoftDeletes;
 
     protected $fillable = [
-        'brand',
-        'model',
-        'ram',
-        'storage',
-        'gen',
-        'sno',
-        'os',
-        'client_id',
-        'sold_at',
-        'status',
-        'created_by',
-        'updated_by',
-        'amount'
-
+        'name' ,
+  'order_date' ,
+  'recived_date' ,
+  'category' ,
+  'mft' ,
+  'Adv_amt' ,
+  'Adv_date' ,
+  'net_amt' ,
+  'final_pay' ,
+  'note' ,
+  'status' ,
+  'created_by',
+  'updated_by',
+  
+       
     ];
 }
