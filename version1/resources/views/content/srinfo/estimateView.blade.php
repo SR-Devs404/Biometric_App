@@ -219,7 +219,7 @@ $isNavbar = false;
              <!-- Estimate Amount -->
              <div class="text-center flex-grow-1">
                 <h5 class="client-title">Estimate Amount</h5>
-                <h4 style="color:#611e19; font-weight:bold;">₹ {{ \App\Helpers\NumberFormatter::formatIndian($estimate->grand_total) }}</h4>
+                <h4 style="color:#611e19; font-weight:bold;">{{ \App\Helpers\NumberFormatter::formatIndian($estimate->total_amt) }}</h4>
              </div>
 
              <!-- Action Buttons -->
