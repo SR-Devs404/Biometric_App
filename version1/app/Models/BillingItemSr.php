@@ -13,20 +13,22 @@ class BillingItemSr extends Model
         's_no',
         'invoice_id',
         'product',
-        'hsncode',
+        'hsn',
         'sno',
         'size',
         'qty',
         'unit',
         'rate',
-        'taxable',
+        'tax',
         'sgst_amt',
         'cgst_amt',
         'tax_amt',
         'crated_by',
         'updated_by',
         'status',
-        'note'
+        'note',
+        'total_amt',
+        'total_rate'
     ];
 
     public function productInfo(){
