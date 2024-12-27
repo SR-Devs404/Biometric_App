@@ -1732,8 +1732,8 @@ public function jobUpdation(Request $request){
     
             $sales = BillingSr::create([
                 'client_id' => $request->id,
-                'estimation_no'=> $request->est_no,
-                'total_amt'=> $request->total_estimate,
+                'invoice_no'=> $request->inv_no,
+                'total_amt'=> $request->totalAmount,
                 'sgst_amt'=> $request->total_sgst,
                 'cgst_amt'=> $request->total_cgst,
                 'toatal_tax'=> $request->total_tax,
@@ -2230,6 +2230,25 @@ $html .= '</p>
     </body>
     </html>';
     return $html;
+}
+
+public function salesView(Request $request,$id){
+
+    $invoice = BillingSr::with(['statusInfo','updatedByInfo:id,name','createdByInfo:id,name','clientInfo:id,name,mobile_no','billingItemInfo'])->find($id);
+
+    $indianNumberTransformer = new IndianNumberTransformer();
+
+    $grandTotalInWords = $indianNumberTransformer->toWords($invoice->total_amt);
+
+    if (substr($invoice->total_amt, -1) == '0') {
+        $grandTotalInWords = rtrim($grandTotalInWords, ' zero');
+    }
+
+    $grandTotalInWords = ucwords($grandTotalInWords);
+
+
+    return view('content.srinfo.salesView', compact('invoice','grandTotalInWords'));
+
 }
 
 }

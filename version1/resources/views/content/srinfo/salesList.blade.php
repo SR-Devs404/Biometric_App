@@ -268,7 +268,7 @@
         </td>
         
         <td style="min-width: 150px; max-width: 100%;">
-            <a href="#" onclick="handleClick(event, '{{ route('estimate-view-sr', ['id' => $invoice->id]) }}')" title="View" class="hover-link">
+            <a href="#" onclick="handleClick(event, '{{ route('sales-view-sr', ['id' => $invoice->id]) }}')" title="View" class="hover-link">
                 {{ $invoice->estimation_no }}
             </a>
         </td>
