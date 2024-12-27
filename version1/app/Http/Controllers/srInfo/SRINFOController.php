@@ -1353,8 +1353,14 @@ public function jobUpdation(Request $request){
             $products = Productmaster::all();
                 
         DB::commit();
-        
-        return view('content.srinfo.estimatenew', compact('estimateNo','client','mobile','clientId','products'));
+        if($temp == 0){
+            return view('content.srinfo.estimatenew', compact('estimateNo','client','mobile','clientId','products'));
+        }
+        else{
+            $estimateItemInfo = EstimationItemSr::where('temp_id',$temp)->get();
+            return view('content.srinfo.estimateTemp', compact('estimateNo','client','mobile','clientId','products','estimateItemInfo'));
+
+        }
         
             } catch (\Exception $e) {
                 // Rollback the transaction on error uiuoirewruwoerwe
