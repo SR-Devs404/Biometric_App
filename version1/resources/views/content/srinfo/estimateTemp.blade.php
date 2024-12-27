@@ -457,54 +457,90 @@
 
 <script>
 $(document).ready(function () {
+    // Listen for form submission
     $('#estimationForm').on('submit', function (e) {
         e.preventDefault();
 
+        // Show SweetAlert confirmation
         Swal.fire({
-            title: 'Are you sure?',
-            text: "You won't be able to revert this!",
+            title: 'Confirmation',
+            html: `
+                <div>
+                    <input type="checkbox" id="saveTemplate" />
+                    <label for="saveTemplate"> Note: Do you want to save it as a template?</label>
+                </div>
+                <div id="templateNameContainer" style="display:none; margin-top: 10px;">
+                    <label for="templateName">Template Name:</label>
+                    <input type="text" id="templateName" class="swal2-input" placeholder="Enter template name" />
+                </div>
+            `,
             icon: 'warning',
             showCancelButton: true,
-            confirmButtonColor: '#3085d6',
-            cancelButtonColor: '#d33',
+            cancelButtonText: 'No, cancel!',
             confirmButtonText: 'Yes, submit it!',
             reverseButtons: true,
+            preConfirm: () => {
+                // If checkbox is checked but no template name provided, show validation error
+                if ($('#saveTemplate').is(':checked') && !$('#templateName').val()) {
+                    Swal.showValidationMessage('Please enter the template name.');
+                }
+            }
         }).then((result) => {
             if (result.isConfirmed) {
-                const formData = $(this).serialize();
+                // Get checkbox value (1 if checked, 0 if not)
+                const temp = $('#saveTemplate').is(':checked') ? 1 : 0;
+                let templateName = '';
 
+                // If template is to be saved, get the name from the input field
+                if (temp) {
+                    templateName = $('#templateName').val();
+                }
+
+                // Serialize the form data and append the temp and templateName
+                const formData = $(this).serialize() + '&temp=' + temp + '&tempName=' + templateName ;
+
+                // Make the AJAX request
                 $.ajax({
-                    url: "{{ route('estimate-update-sr') }}",
+                    url: "{{ route('estimate-create-sr') }}",
                     type: 'POST',
                     data: formData,
                     success: function (response) {
                         if (response.success) {
-                            
                             showAlert(response.message, 'alert-success', 'mdi mdi-check-circle-outline');
                             setTimeout(() => {
                                 window.location.href = "{{ route('estimate-list-sr') }}";
                             }, 3000);
                         } else {
-                            
                             showAlert(response.message, 'alert-danger', 'mdi mdi-alert-outline');
                             setTimeout(() => {
-                                // location.reload();
+                                //location.reload();
                             }, 3000);
                         }
                     },
                     error: function (xhr, status, error) {
-                        
+                        $('#tenantRegistrationModal').modal('hide');
                         const message = xhr.responseJSON?.message || 'An unexpected error occurred.';
                         showAlert(message, 'alert-danger', 'mdi mdi-alert-outline');
                         setTimeout(() => {
-                            // location.reload();
+                            //location.reload();
                         }, 3000);
                     }
                 });
             }
         });
+
+        // Show/hide the template name input based on checkbox status
+        $(document).on('change', '#saveTemplate', function () {
+            if ($(this).is(':checked')) {
+                $('#templateNameContainer').show();
+            } else {
+                $('#templateNameContainer').hide();
+                $('#templateName').val(''); // Clear template name input if checkbox is unchecked
+            }
+        });
     });
 
+    // Function to display alerts
     function showAlert(message, alertType, iconClass) {
         $('#alertMessage').text(message);
         $('#alertContainer').removeClass('alert-success alert-danger').addClass(alertType);
@@ -521,5 +557,6 @@ $(document).ready(function () {
         }, 3000);
     }
 });
+
 </script>
 @endsection
