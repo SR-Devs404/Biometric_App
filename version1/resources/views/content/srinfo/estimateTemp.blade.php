@@ -323,7 +323,7 @@
 
 
 </table>
-<button type="submit" class="btn-neon" form="estimationForm">Update Estimation</button>
+<button type="submit" class="btn-neon" form="estimationForm">Submit Estimation</button>
 </form>
 
 @include('content.alert.alert')
