@@ -244,7 +244,7 @@
     >
         <td>
             <div class="circle-btn">
-            <a href="{{ route('estimate-view-sr', ['id' => $invoice->id]) }}" title="View" class="hover-link">
+            <a href="{{ route('sales-view-sr', ['id' => $invoice->id]) }}" title="View" class="hover-link">
                 <i class="mdi mdi-eye" style="cursor:pointer;"></i>
             </a>
             <a href="{{ route('estimate-edit-sr', ['id' => $invoice->id]) }}" title="Edit" class="hover-link">
@@ -269,7 +269,7 @@
         
         <td style="min-width: 150px; max-width: 100%;">
             <a href="#" onclick="handleClick(event, '{{ route('sales-view-sr', ['id' => $invoice->id]) }}')" title="View" class="hover-link">
-                {{ $invoice->estimation_no }}
+                {{ $invoice->invoice_no }}
             </a>
         </td>
         <td style="min-width: 150px; max-width: 100%;">{{ $invoice->clientInfo->name ?? '' }}</td>

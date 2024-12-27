@@ -1733,18 +1733,19 @@ public function jobUpdation(Request $request){
             $sales = BillingSr::create([
                 'client_id' => $request->id,
                 'invoice_no'=> $request->inv_no,
-                'total_amt'=> $request->totalAmount,
+                'total_amt'=> $request->total_amount,
                 'sgst_amt'=> $request->total_sgst,
                 'cgst_amt'=> $request->total_cgst,
                 'toatal_tax'=> $request->total_tax,
                 'net_amt'=> $request->total_rate,
                 'created_by' => $user->id,
-                'status' => 12,
+                'status' => 13,
                 'round_off' => $request->roundOff,
             ]);
     
             foreach ($request->product as $key => $product) {
                 // Create the billing item
+                dd($product);
                 BillingItemSr::create([
                     's_no' => $request->s_no[$key] ?? null,
                     'invoice_id'=> $sales->id,
@@ -2234,6 +2235,7 @@ $html .= '</p>
 
 public function salesView(Request $request,$id){
 
+    
     $invoice = BillingSr::with(['statusInfo','updatedByInfo:id,name','createdByInfo:id,name','clientInfo:id,name,mobile_no','billingItemInfo'])->find($id);
 
     $indianNumberTransformer = new IndianNumberTransformer();

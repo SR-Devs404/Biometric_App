@@ -3,7 +3,7 @@ $isNavbar = false;
 @endphp
 
 @extends('layouts/contentNavbarLayout')
-@section('title', 'Estimate')
+@section('title', 'Invoice')
 @section('content')
 <style>
     /* Global Styles */
@@ -196,7 +196,7 @@ $isNavbar = false;
 <nav aria-label="breadcrumb">
     <ol class="breadcrumb">
         <li class="breadcrumb-item">
-            <a href="javascript:void(0);">Estimate</a>
+            <a href="javascript:void(0);">Invoice</a>
         </li>
         <li class="breadcrumb-item active">
             <a href="javascript:void(0);">PDF View</a>
@@ -213,7 +213,7 @@ $isNavbar = false;
              
              <!-- Estimate Number -->
              <div class="text-start">
-                <h5 class="client-title">Invoice No.: Inv-{{ $estimate->id }}</h5>
+                <h5 class="client-title">Invoice No.: Inv-{{ $invoice->id }}</h5>
              </div>
 
              <!-- Estimate Amount -->
@@ -343,7 +343,7 @@ $isNavbar = false;
         </tr>
     </thead>
     <tbody>
-        @foreach($estimate->estimateItemInfo as $gst)
+        @foreach($invoice->billingItemInfo as $gst)
         <tr>
             <td>{{ $gst->hsn }}</td>
             <td>{{ \App\Helpers\NumberFormatter::formatIndian($gst->total_rate) }}</td>

@@ -12,7 +12,7 @@ class BillingItemSr extends Model
     protected $fillable = [
         's_no',
         'invoice_id',
-        'pdt_description',
+        'product',
         'hsncode',
         'sno',
         'size',
