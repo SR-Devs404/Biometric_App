@@ -28,7 +28,8 @@ class BillingSr extends Model
         'crated_by',
         'updated_by',
         'status',
-        'note'
+        'note',
+        'round_off'
     ];
 
     public function statusInfo(){

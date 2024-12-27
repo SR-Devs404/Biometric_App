@@ -1741,6 +1741,7 @@ public function jobUpdation(Request $request){
                 'created_by' => $user->id,
                 'status' => 13,
                 'round_off' => $request->roundOff,
+                'discount' => $request->dicount,
             ]);
     
             foreach ($request->product as $key => $product) {
@@ -2494,8 +2495,12 @@ $html .= '</p>
 
 
                 <tr>
-                    <td colspan="7" class="net-value" style="padding: 0;font-family: DejaVu Sans; font-size:13px;">
-                        <p>Total Bill Amount: <span>' . NumberFormatter::formatIndian($invoice->total_amt) . '</span></p>
+                    <td colspan="7" class="net-value" style="padding: 0;font-family: DejaVu Sans; font-size:13px;">';
+                        if($invoice->discount != 0){
+                           $html .= '<p>Discount: <span>' . NumberFormatter::formatIndian($invoice->discount) . '</span></p>';
+
+                        }
+                       $html .= '<p>Total Bill Amount: <span>' . NumberFormatter::formatIndian($invoice->total_amt) . '</span></p>
                         <p>Amount in Words: <span>' . $grandTotalInWords . '</span></p>
                     </td>
                 </tr>
