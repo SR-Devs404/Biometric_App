@@ -285,36 +285,36 @@
     </tbody>
     <tfoot>
     <tr>
-        <td colspan="10">
+    <td colspan="10">
             <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 10px;">
                 <!-- Total Rate -->
                 <div style="flex: 1; text-align: center;">
                     <label for="totalRate" style="font-weight: bold; color: {{ $theme->textColor}};">Total Rate:</label>
-                    <input type="text" class="form-control" id="totalRate" name="total_rate" value="{{$estimate->net_amt}}" readonly>
+                    <input type="text" class="form-control" id="totalRate" name="total_rate" readonly>
                 </div>
                 <!-- SGST -->
                 <div style="flex: 1; text-align: center;">
                     <label for="sgst" style="font-weight: bold; color: {{ $theme->textColor}};">SGST Value:</label>
-                    <input type="text" class="form-control" id="total_sgst" name="total_sgst" value="{{$estimate->sgst_amt}}" readonly>
+                    <input type="text" class="form-control" id="total_sgst" name="total_sgst" readonly>
                 </div>
                 <!-- CGST -->
                 <div style="flex: 1; text-align: center;">
                     <label for="cgst" style="font-weight: bold; color: {{ $theme->textColor}};">CGST Value:</label>
-                    <input type="text" class="form-control" id="total_cgst" name="total_cgst" value="{{$estimate->cgst_amt}}" readonly>
+                    <input type="text" class="form-control" id="total_cgst" name="total_cgst" readonly>
                 </div>
                 <!-- Total Tax -->
                 <div style="flex: 1; text-align: center;">
                     <label for="totalTax" style="font-weight: bold; color: {{ $theme->textColor}};">Total Tax Value:</label>
-                    <input type="text" class="form-control" id="totalTax" name="total_tax" value="{{$estimate->toatal_tax}}" readonly>
+                    <input type="text" class="form-control" id="totalTax" name="total_tax" readonly>
                 </div>
                 <div style="flex: 1; text-align: center;">
                     <label for="totalEstimate" style="font-weight: bold; color: {{ $theme->textColor}};">Round OFF:</label>
-                    <input type="text" class="form-control" id="roundOff" name="roundOff" value="{{$estimate->round_off}}" readonly>
+                    <input type="text" class="form-control" id="roundOff" name="roundOff" readonly>
                 </div>
                 <!-- Total Estimate -->
                 <div style="flex: 1; text-align: center;">
                     <label for="totalEstimate" style="font-weight: bold; color: {{ $theme->textColor}};">Total Estimate:</label>
-                    <input type="text" class="form-control" id="totalEstimate" name="total_estimate" value="{{$estimate->total_amt}}" readonly>
+                    <input type="text" class="form-control" id="totalEstimate" name="total_estimate" readonly>
                 </div>
             </div>
         </td>
@@ -559,4 +559,9 @@ $(document).ready(function () {
 });
 
 </script>
+<script>
+    window.onload = function() {
+        updateGrandTotal();
+    };
+</script>    
 @endsection
