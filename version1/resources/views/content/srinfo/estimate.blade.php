@@ -386,8 +386,10 @@
             <div class="row mb-4">
             <label for="temp" class="form-label">Select Template</label>
                 <select id="temp" name="temp" class="form-select">
-                  <option value="credit">Credit</option>
-                  <option value="cash">Cash</option>
+                  <option value="0">New Temp</option>
+                  @foreach($template as $temp)
+                    <option value="{{ $temp->id }}">{{ $temp->name }}</option>
+                  @endforeach
                 </select>            
             </div>
 

@@ -1322,7 +1322,9 @@ public function jobUpdation(Request $request){
 
         $estimationNo = EstimationSr::select('estimation_no')->whereNotNull('estimation_no')->get();
 
-        return view('content.srinfo.estimate', compact('estimationList','statusList','products','estimationNo','clientList','saleAmount','purchaseAmount','paidAmount','dueAmount'));
+        $template = Template::all();
+
+        return view('content.srinfo.estimate', compact('estimationList','statusList','products','estimationNo','clientList','saleAmount','purchaseAmount','paidAmount','dueAmount','template'));
 
     }
 
