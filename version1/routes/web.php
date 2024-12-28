@@ -50,7 +50,7 @@ use App\Http\Controllers\crm\SettingController;
 use App\Http\Controllers\user_management\UserManagementController;
 use App\Http\Controllers\billing\EstimationController;
 use App\Http\Controllers\billing\InvoiceController;
-use App\Http\Controllers\srinfo\SRINFOController;
+use App\Http\Controllers\srInfo\SRINFOController;
 use App\Exports\EstimatesExportAkc;
 use App\Exports\InvoiceExportAkc;
 use App\Exports\JobExportSr;

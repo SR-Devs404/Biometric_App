@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Controllers\srinfo;
+namespace App\Http\Controllers\srInfo;
 use App\Http\Controllers\Controller;
 use App\Models\JobListSr;
 use Illuminate\Http\Request;
