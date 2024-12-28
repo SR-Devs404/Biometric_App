@@ -80,6 +80,6 @@ private function setTenantConnection($tenant)
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return redirect('/auth/login-basic');
+        return redirect('/');
     }
 }

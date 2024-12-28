@@ -223,7 +223,7 @@ Route::get('/pages/misc-under-maintenance', [MiscUnderMaintenance::class, 'index
 
 // authentication
 Route::middleware(['guest'])->group(function () {
-Route::get('/auth/login-basic', [LoginBasic::class, 'index'])->name('auth-login-basic');
+Route::get('/', [LoginBasic::class, 'index'])->name('auth-login-basic');
 Route::post('/auth/login', [LoginBasic::class, 'login'])->name('login');
 Route::get('/auth/register-basic', [RegisterBasic::class, 'index'])->name('auth-register-basic');
 Route::post('/auth/register', [RegisterBasic::class, 'register'])->name('register');
