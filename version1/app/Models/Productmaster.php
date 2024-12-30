@@ -20,6 +20,9 @@ class Productmaster extends Model
         'created_by',
         'updated_by',
         'status',
+        'sgst',
+        'cgst',
+        'gst',
     ];
     public function statusInfo()
     {

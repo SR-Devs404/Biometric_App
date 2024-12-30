@@ -903,7 +903,7 @@ public function productList(){
 public function productCreation(Request $request){
        
     $request->validate([
-        'product_name' => 'required|string|unique:productmasters,name',
+        'product_name' => 'required|string',
         
        
     ]);

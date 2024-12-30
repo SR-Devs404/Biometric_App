@@ -54,6 +54,8 @@
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">CGST</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">GST</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Price</th>
+                <th style="min-width: 150px; max-width: 100%; text-align: center;">Category</th>
+                <th style="min-width: 150px; max-width: 100%; text-align: center;">Status</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Created By</th>
             </tr>
         </thead>
@@ -85,8 +87,12 @@
                     {{ ($productList->currentPage() - 1) * $productList->perPage() + $index + 1 }} <!-- Pagination S.NO -->
                 </td>
                 <td style="min-width: 150px; max-width: 100%;">{{ $productlt->name }}</td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $productlt->description }}</td>
-                
+                <td style="min-width: 150px; max-width: 100%;">{{ $productlt->hsncode }}</td>
+                <td style="min-width: 150px; max-width: 100%;">{{ $productlt->sgst }}</td>
+                <td style="min-width: 150px; max-width: 100%;">{{ $productlt->cgst }}</td>
+                <td style="min-width: 150px; max-width: 100%;">{{ $productlt->gst }}</td>
+                <td style="min-width: 150px; max-width: 100%;">{{ $productlt->price }}</td>
+                <td style="min-width: 150px; max-width: 100%;">{{ $productlt->$productlt->categoryInfo->name ?? '' }}</td>
                 <td style=" min-width: 150px; max-width: 100%;">
                     <span class="badge" style="background-color: {{ $productlt->statusInfo->color ?? '' }};">{{ $productlt->statusInfo->name ?? '' }}</span>
                 </td>
