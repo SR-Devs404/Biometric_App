@@ -67,7 +67,7 @@
              data-id="{{ $productlt->id }}" 
             data-name="{{$productlt->name}}" 
             data-hsncode="{{$productlt->hsncode}}" 
-            data-price="{{$productlt->price}}" 
+            data-price="{{$productlt->rate}}" 
             data-categoryid="{{$productlt->categoryInfo->name ?? ''}}" 
             data-cid="{{$productlt->categoryInfo->id ?? ''}}"
             data-sgst="{{$productlt->sgst}}"
@@ -79,7 +79,9 @@
             <td>
                     <div class="circle-btn">
                         <i class="mdi mdi-eye view-details" style="cursor:pointer;"></i>
+                        @if (auth()->user()->id == 1)
                         <i class="hover-link mdi mdi-delete delete-icon" style="cursor:pointer;" title="Delete" data-id="{{ $productlt->id }}" data-type="job"></i>
+                        @endif
                     </div>
                 </td> 
                 <td style="text-align: center;">
@@ -214,6 +216,8 @@
         <form id="product-form">
           @csrf
           <!-- Product Name -->
+          <input type="hidden" class="form-control" id="id" name="id" value="" required />
+
           <div class="input-group input-group-merge mb-4">
             <span id="input-group-text" class="input-group-text"><i class="mdi mdi-package-variant"></i></span>
             <input type="text" class="form-control" id="name_edit" name="product_name" placeholder="Product Name" aria-label="Product Name" value="" required />
@@ -261,7 +265,7 @@
       </div>
       <div class="modal-footer">
         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-        <button type="submit" class="btn btn-primary" form="product-form">Submit</button>
+        <button type="submit" class="btn btn-primary" form="product-form">Update</button>
       </div>
     </div>
   </div>
@@ -405,15 +409,13 @@ $('#detailModal').on('hidden.bs.modal', function() {
 
             // Get data from row attributes
             let productName = row.getAttribute('data-name');
-            let description = row.getAttribute('data-description');
             let hsncode = row.getAttribute('data-hsncode');
-            let brand = row.getAttribute('data-brand');
-            let unit = row.getAttribute('data-unit');
+            let cgst = row.getAttribute('data-cgst');
+            let sgst = row.getAttribute('data-sgst');
             let price = row.getAttribute('data-price');
             let categoryid = row.getAttribute('data-categoryid');
-            let gstid = row.getAttribute('data-gstid');
+            let gst = row.getAttribute('data-gst');
             let cid = row.getAttribute('data-cid');
-            let gid = row.getAttribute('data-gid');
           
             let createdAt = row.getAttribute('data-created');
             let updatedAt = row.getAttribute('data-updated');
@@ -424,34 +426,19 @@ $('#detailModal').on('hidden.bs.modal', function() {
 
 
             // Populate modal fields  Test
-            document.getElementById('modal-product_name').innerText = productName;
-            document.getElementById('modal-description').innerText = description;   
-            document.getElementById('modal-hsncode').innerText = hsncode; 
-            document.getElementById('modal-brand').innerText = brand;                     
-            document.getElementById('modal-unit').innerText = unit; 
-            document.getElementById('modal-price').innerText = price; 
-            document.getElementById('modal-categoryid').innerText = categoryid; 
-            document.getElementById('modal-gstid').innerText = gstid; 
            
-            document.getElementById('modal-created').innerText = createdAt;
-            document.getElementById('modal-updatedby').innerText = updatedBy;
-            document.getElementById('modal-updated').innerText = updatedAt;
-
-            document.getElementById('hidden-product_name').value = productName;
-            document.getElementById('hidden-product-id').value = id;
-            
-            document.getElementById('hidden-description').value = description;
-            document.getElementById('hidden-hsncode').value = hsncode; 
-            document.getElementById('hidden-brand').value = brand;                     
-            document.getElementById('hidden-unit').value = unit; 
-            document.getElementById('hidden-price').value = price; 
-            document.getElementById('hidden-categoryid').value = cid; 
-            document.getElementById('hidden-gstid').value = gid; 
+            document.getElementById('name_edit').value = productName;
+            document.getElementById('id').value = id;
+            document.getElementById('hsn_edit').value = hsncode; 
+            document.getElementById('sgst_edit').value = sgst;                     
+            document.getElementById('cgst_edit').value = cgst; 
+            document.getElementById('price_edit').value = price; 
+            document.getElementById('categoryid_edit').value = cid
             
 
 
             // Show the modal
-            var modal = new bootstrap.Modal(document.getElementById('detailModal'), {});
+            var modal = new bootstrap.Modal(document.getElementById('productModal'), {});
             modal.show();
         });
     });
