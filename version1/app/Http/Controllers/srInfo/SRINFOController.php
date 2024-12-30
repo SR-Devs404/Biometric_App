@@ -280,7 +280,16 @@ class SRINFOController extends Controller
                 }
             }
         }
-        
+        $mobile = $request->mobile;
+        $customerName = $request->client;
+        $caseNo = $job->job_id; // Assuming job ID is the case number
+
+        $whatsAppResponse = $this->whatsAppMessage($mobile, $customerName, $caseNo);
+
+        if ($whatsAppResponse['status'] === 'error') {
+            throw new \Exception($whatsAppResponse['message']);
+        }
+
         DB::commit();
         return response()->json(['success' => true, 'message' => 'Job created successfully!'], 200);
 
@@ -289,6 +298,87 @@ class SRINFOController extends Controller
             DB::rollBack();
         }
         return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 400);
+    }
+}
+
+public function whatsAppMessage($mobile, $customerName, $caseNo)
+{
+    try {
+        $url = 'https://api.dovesoft.io/REST/directApi/message';
+        $wabaNumber = '917904347400';  // WhatsApp Business Account number
+        $apiKey = '388b3515daXX';      // API Key
+        $toMobile = '91' . $mobile;
+        $templateName = 'service_add';
+
+        // Prepare the JSON data
+        $data = [
+            "to" => $toMobile,
+            "type" => "template",
+            "template" => [
+                "language" => [
+                    "policy" => "deterministic",
+                    "code" => "en"
+                ],
+                "name" => $templateName,
+                "components" => [
+                    [
+                        "type" => "body",
+                        "parameters" => [
+                            [
+                                "type" => "text",
+                                "text" => $customerName
+                            ],
+                            [
+                                "type" => "text",
+                                "text" => $caseNo
+                            ]
+                        ]
+                    ]
+                ]
+            ]
+        ];
+
+        $jsonData = json_encode($data);
+
+        // Initialize cURL session
+        $ch = curl_init($url);
+
+        // Set cURL options
+        curl_setopt($ch, CURLOPT_POST, true);
+        curl_setopt($ch, CURLOPT_POSTFIELDS, $jsonData);
+        curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+        curl_setopt($ch, CURLOPT_HTTPHEADER, [
+            'Content-Type: application/json',
+            'wabaNumber: ' . $wabaNumber,
+            'Key: ' . $apiKey
+        ]);
+
+        $apiResponse = curl_exec($ch);
+        $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+
+        // Check for cURL errors
+        if ($apiResponse === false) {
+            throw new \Exception('Request failed: ' . curl_error($ch));
+        }
+
+        if ($httpCode >= 200 && $httpCode < 300) {
+            return [
+                'status' => 'success',
+                'message' => 'Message sent successfully.',
+                'response' => json_decode($apiResponse, true)
+            ];
+        } else {
+            throw new \Exception('Failed to send message. API Response: ' . $apiResponse);
+        }
+    } catch (\Exception $e) {
+        return [
+            'status' => 'error',
+            'message' => $e->getMessage()
+        ];
+    } finally {
+        if (isset($ch)) {
+            curl_close($ch);
+        }
     }
 }
 
