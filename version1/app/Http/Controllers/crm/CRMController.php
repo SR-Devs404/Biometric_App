@@ -904,14 +904,18 @@ public function productCreation(Request $request){
        
     $request->validate([
         'product_name' => 'required|string',
-        
-       
+        'hsncode' => 'required|string',
+        'categoryid' => 'required|integer', 
+        'sgst' => 'required|numeric',
+        'cgst' => 'required|numeric',
+        'price' => 'required|numeric',  
     ]);
   $created_by = Auth::user()->id;
     try {
         // Start the transaction
         DB::beginTransaction();
 
+        $gst = $request->sgst + $request->cgst;
         // Create new tenant entry in the tenants table
         $productData = Productmaster::create([
             'name' => $request->product_name,
@@ -920,7 +924,7 @@ public function productCreation(Request $request){
             'price' => $request->price,
             'sgst' => $request->sgst,
             'cgst' => $request->cgst,
-            'gst' => $request->gst,
+            'gst' => $gst,
             'created_by' => $created_by,
             'status' =>1,
           
@@ -929,7 +933,7 @@ public function productCreation(Request $request){
         
         DB::commit();
 
-        return response()->json(['success' => true, 'message' => 'Product Info created successfully!'], 200);
+        return response()->json(['success' => true, 'message' => 'Product Added successfully!'], 200);
 
     } catch (\Exception $e) {
         // Rollback the transaction on error
