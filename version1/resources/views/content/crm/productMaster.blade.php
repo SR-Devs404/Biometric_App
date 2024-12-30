@@ -104,158 +104,6 @@
     </table>
 </div>
 
-<!-- Modern and Colorful Modal -->
-<div class="modal fade modern-modal" id="detailModal" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-lg modal-dialog-centered">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title"><i class="mdi mdi-information-outline"></i> Product Details</h5>
-                <button type="button" id="close1" class="btn-close" data-bs-dismiss="modal" aria-label="Close" onclick="location.reload();"></button>
-            </div>
-            <div class="modal-body">
-                <!--  Name -->
-                <div class="modal-row">
-                <input type="hidden" id="hidden-product-id" value="">
-                <input type="hidden" id="hidden-product_name" value="">                
-                <input type="hidden" id="hidden-description" value="">
-                <input type="hidden" id="hidden-hsncode" value="">
-                <input type="hidden" id="hidden-brand" value="">
-                <input type="hidden" id="hidden-price" value="">
-                <input type="hidden" id="hidden-unit" value="">
-                <input type="hidden" id="hidden-categoryid" value="">
-                <input type="hidden" id="hidden-gstid" value="">
-                
-                    <i class="mdi mdi-laptop modal-icon"></i>
-                    <div class="modal-label">Product Name</div>
-                    <div class="modal-value" id="modal-product_name"></div>
-                    <i class="mdi mdi-pencil edit-icon" id="edit-product_name" style="cursor:pointer;"></i>
-                </div>
-                <div class="modal-row">
-                    <i class="mdi mdi-account-tie modal-icon"></i>
-                    <div class="modal-label">HSN Code</div>
-                    <div class="modal-value" id="modal-hsncode" style="padding: 5px; border-radius: 4px;"></div>
-                    <i class="mdi mdi-pencil edit-icon" id="edit-hsncode" style="cursor:pointer;"></i>
-                </div>
-                <div class="modal-row">
-                    <i class="mdi mdi-account-tie modal-icon"></i>
-                    <div class="modal-label">Brand</div>
-                    <div class="modal-value" id="modal-brand" style="padding: 5px; border-radius: 4px;"></div>
-                    <i class="mdi mdi-pencil edit-icon" id="edit-brand" style="cursor:pointer;"></i>
-                </div>
-                <div class="modal-row">
-                    <i class="mdi mdi-account-tie modal-icon"></i>
-                    <div class="modal-label">Price</div>
-                    <div class="modal-value" id="modal-price" style="padding: 5px; border-radius: 4px;"></div>
-                    <i class="mdi mdi-pencil edit-icon" id="edit-price" style="cursor:pointer;"></i>
-                </div>
-             
-                <div class="modal-row">
-                    <i class="mdi mdi-account-tie modal-icon"></i>
-                    <div class="modal-label">Unit</div>
-                    <div class="modal-value" id="modal-unit" style="padding: 5px; border-radius: 4px;"></div>
-                    <i class="mdi mdi-pencil edit-icon" id="edit-unit" style="cursor:pointer;"></i>
-                </div>
-                <div class="modal-row">
-                    <i class="mdi mdi-account-tie modal-icon"></i>
-                    <div class="modal-label">Type</div>
-                    <div class="modal-value" id="modal-categoryid" style="padding: 5px; border-radius: 4px;"></div>
-                    <i class="mdi mdi-pencil edit-icon" id="edit-categoryid" style="cursor:pointer;"></i>
-                </div>
-                <div class="modal-row">
-                    <i class="mdi mdi-account-tie modal-icon"></i>
-                    <div class="modal-label">GST</div>
-                    <div class="modal-value" id="modal-gstid" style="padding: 5px; border-radius: 4px;"></div>
-                    <i class="mdi mdi-pencil edit-icon" id="edit-gstid" style="cursor:pointer;"></i>
-                </div>
-                <div class="modal-row">
-                    <i class="mdi mdi-account-tie modal-icon"></i>
-                    <div class="modal-label">Description</div>
-                    <div class="modal-value" id="modal-description" style="padding: 5px; border-radius: 4px;"></div>
-                    <i class="mdi mdi-pencil edit-icon" id="edit-description" style="cursor:pointer;"></i>
-                </div>
-
-                
-                <!-- Created At -->
-                <div class="modal-row">
-                    <i class="mdi mdi-calendar-check modal-icon"></i>
-                    <div class="modal-label">Created At</div>
-                    <div class="modal-value" id="modal-created"></div>
-                </div>
-                <!-- Updated At -->
-                <div class="modal-row">
-                    <i class="mdi mdi-laptop modal-icon"></i>
-                    <div class="modal-label">Updated By</div>
-                    <div class="modal-value" id="modal-updatedby"></div>
-                   
-                </div>
-                <div class="modal-row">
-                    <i class="mdi mdi-calendar-refresh modal-icon"></i>
-                    <div class="modal-label">Updated At</div>
-                    <div class="modal-value" id="modal-updated"></div>
-                </div>
-
-            </div>
-                        <div class="modal-footer">
-                        <button type="button" id="close1" class="btn btn-secondary" data-bs-dismiss="modal" onclick="location.reload();">Close</button>
-                        </div>
-            
-<!-- Secondary Modal for Editing (Initially Hidden) -->
-<div class="modal fade" id="editModal" tabindex="-1" aria-hidden="true">
-                    <div class="modal-dialog modal-sm">
-                        <div class="modal-content">
-                            <div class="modal-header">
-                                <h5 class="modal-title" id="editModalTitle"></h5>
-                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                            </div>
-                            <div class="modal-body">
-                            <form id="tenant-form-name">
-                            @csrf
-                            <input type="hidden" id="id" name="id" class="form-control"  value="" />
-                                <input type="text" id="product_name" name="product_name" class="form-control" value="" />
-                                <input type="text" id="description" name="description" class="form-control" value=""  />
-                                <input type="text" id="hsncode" name="hsncode" class="form-control" value=""  />
-                                <input type="text" id="brand" name="brand" class="form-control" value=""  />
-                                <input type="text" id="price" name="price" class="form-control" value=""  />
-                                <input type="text" id="unit" name="unit" class="form-control" value=""  />
-                                 <!-- Other fields -->
-          <div class="mb-4">
-          
-            <select id="categoryid" name="categoryid" class="form-select text-capitalize w-100">
-                <option value="" disabled selected>Select Type</option>
-                @foreach($productCategory as $pdtCategory)
-                    <option value="{{ $pdtCategory->id }}">{{ $pdtCategory->name }}</option>
-                @endforeach
-            </select>
-        </div>
-         <!-- Other fields -->
-         <div class="mb-4">
-            
-            <select id="gstid" name="gstid" class="form-select text-capitalize w-100">
-                <option value="" disabled selected>Select GST</option>
-                @foreach($productGst as $pdtGst)
-                    <option value="{{ $pdtGst->id }}">{{ $pdtGst->name }}</option>
-                @endforeach
-            </select>
-        </div>
-                                
-
-                               
-                            </form>  
-                            </div>
-                            <div class="modal-footer">
-                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-                                <button type="submit" class="btn btn-primary" form="tenant-form-name">Save</button>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            
-<!-- Secondary Modal for Editing (Initially Hidden) -->
-
-        </div>
-    </div>
-</div>
 
 <!-- Pagination -->
 <div class="card-footer d-flex justify-content-between align-items-center p-3 bg-light border-top">
@@ -353,6 +201,73 @@
     </div>
   </div>
 </div>
+
+
+
+<div class="modal fade" id="productModal" tabindex="-1" aria-labelledby="productModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="tenantRegistrationModalLabel">Product</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <form id="product-form">
+          @csrf
+          <!-- Product Name -->
+          <div class="input-group input-group-merge mb-4">
+            <span id="input-group-text" class="input-group-text"><i class="mdi mdi-package-variant"></i></span>
+            <input type="text" class="form-control" id="name_edit" name="product_name" placeholder="Product Name" aria-label="Product Name" value="" required />
+          </div>
+
+          <!-- HSN Code -->
+          <div class="input-group input-group-merge mb-4">
+            <span id="input-group-text" class="input-group-text"><i class="mdi mdi-barcode"></i></span>
+            <input type="text" class="form-control" id="hsn_edit" name="hsn" placeholder="HSN Code" aria-label="HSN Code" value="" required />
+          </div>
+
+          <!-- SGST and CGST -->
+          <div class="row mb-4">
+            <div class="col-md-6">
+              <div class="input-group input-group-merge">
+                <span class="input-group-text"><i class="mdi mdi-percent"></i></span>
+                <input type="number" class="form-control" id="sgst_edit" name="sgst" placeholder="SGST" aria-label="SGST" value="" min="0" required />
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="input-group input-group-merge">
+                <span class="input-group-text"><i class="mdi mdi-percent"></i></span>
+                <input type="number" class="form-control" id="cgst_edit" name="cgst" placeholder="CGST" aria-label="CGST" value="" min="0" required />
+              </div>
+            </div>
+          </div>
+
+          <!-- Category -->
+          <div class="input-group input-group-merge mb-4">
+            <span id="input-group-text" class="input-group-text"><i class="mdi mdi-format-list-bulleted"></i></span>
+            <select id="categoryid_edit" name="categoryid" class="form-select text-capitalize" required>
+              <option value="" disabled selected>Select Type</option>
+              @foreach($productCategory as $pdtCategory)
+                <option value="{{ $pdtCategory->id }}">{{ $pdtCategory->name }}</option>
+              @endforeach
+            </select>
+          </div>
+
+          <!-- Price -->
+          <div class="input-group input-group-merge mb-4">
+            <span id="input-group-text" class="input-group-text"><i class="mdi mdi-cash"></i></span>
+            <input type="number" class="form-control" id="price_edit" name="price" placeholder="Price" aria-label="Price" min="0" step="0.01" required />
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+        <button type="submit" class="btn btn-primary" form="product-form">Submit</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 
 
 <!-- Alert container -->
