@@ -67,20 +67,19 @@
              data-id="{{ $productlt->id }}" 
             data-name="{{$productlt->name}}" 
             data-hsncode="{{$productlt->hsncode}}" 
-            data-brand="{{$productlt->brand}}" 
-            data-unit="{{$productlt->unit}}" 
             data-price="{{$productlt->price}}" 
             data-categoryid="{{$productlt->categoryInfo->name ?? ''}}" 
-            data-cid="{{$productlt->categoryInfo->id ?? ''}}" 
-            data-gstid="{{$productlt->gstInfo->name ?? ''}}" 
-            data-gid="{{$productlt->gstInfo->id ?? ''}}" 
-            data-description="{{$productlt->description}}"
+            data-cid="{{$productlt->categoryInfo->id ?? ''}}"
+            data-sgst="{{$productlt->sgst}}"
+            data-cgst="{{$productlt->cgst}}"
+            data-gst="{{$productlt->gst}}"
             data-created="{{ $productlt->created_at }}" 
             data-updated="{{ $productlt->updated_at }}" 
             data-updatedby="{{ $productlt->updatedByInfo->name ?? "" }}">
             <td>
                     <div class="circle-btn">
                         <i class="mdi mdi-eye view-details" style="cursor:pointer;"></i>
+                        <i class="hover-link mdi mdi-delete delete-icon" style="cursor:pointer;" title="Delete" data-id="{{ $productlt->id }}" data-type="job"></i>
                     </div>
                 </td> 
                 <td style="text-align: center;">
