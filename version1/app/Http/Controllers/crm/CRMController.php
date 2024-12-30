@@ -915,13 +915,12 @@ public function productCreation(Request $request){
         // Create new tenant entry in the tenants table
         $productData = Productmaster::create([
             'name' => $request->product_name,
-            'description' => $request->description,
             'hsncode' => $request->hsncode,
             'categoryid' => $request->categoryid,
-            'gstid' => $request->gstid,
-            'brand' => $request->brand,
-            'unit' => $request->unit,
             'price' => $request->price,
+            'sgst' => $request->sgst,
+            'cgst' => $request->cgst,
+            'gst' => $request->gst,
             'created_by' => $created_by,
             'status' =>1,
           
