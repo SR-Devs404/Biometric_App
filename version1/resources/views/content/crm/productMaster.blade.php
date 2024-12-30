@@ -49,10 +49,12 @@
                 <th style="width: 4px"></th>                
                 <th style="width: 18px; text-align: center;">S.NO</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Name</th>
-                <th style="min-width: 150px; max-width: 100%; text-align: center;">Description</th>
-                <th style="min-width: 150px; max-width: 100%; text-align: center;">Status</th>
+                <th style="min-width: 150px; max-width: 100%; text-align: center;">HSN Code</th>
+                <th style="min-width: 150px; max-width: 100%; text-align: center;">SGST</th>
+                <th style="min-width: 150px; max-width: 100%; text-align: center;">CGST</th>
+                <th style="min-width: 150px; max-width: 100%; text-align: center;">GST</th>
+                <th style="min-width: 150px; max-width: 100%; text-align: center;">Price</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Created By</th>
-               
             </tr>
         </thead>
         <tbody>
