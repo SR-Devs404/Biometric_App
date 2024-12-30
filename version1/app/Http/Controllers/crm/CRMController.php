@@ -921,7 +921,7 @@ public function productCreation(Request $request){
             'name' => $request->product_name,
             'hsncode' => $request->hsncode,
             'categoryid' => $request->categoryid,
-            'price' => $request->price,
+            'rate' => $request->price,
             'sgst' => $request->sgst,
             'cgst' => $request->cgst,
             'gst' => $gst,
