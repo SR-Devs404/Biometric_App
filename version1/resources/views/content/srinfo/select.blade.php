@@ -176,7 +176,9 @@
             <i class="hover-link mdi mdi-pencil edit-select " style="cursor:pointer;" title="Edit"></i>
                   
                   <!-- Delete icon -->
-                  <i class="hover-link mdi mdi-delete delete-icon" style="cursor:pointer;" title="Delete" data-id="{{ $select->id }}" data-type="job"></i>
+                  @if (auth()->user()->id == 1)
+                  <i class="hover-link mdi mdi-delete delete-icon" style="cursor:pointer;" title="Delete" data-id="{{ $select->id }}" data-type="select"></i>
+                  @endif
               </div>
 
                 </td> 
@@ -277,11 +279,7 @@
           <input type="hidden" class="form-control" id="type" name="type" value="4" >
           <!-- Client Details Section -->
           <div id="client-details-section">
-            <div class="input-group input-group-merge mb-4">
-              <span class="input-group-text"><i class="mdi mdi-monitor-multiple"></i></span>
-              <input type="text" class="form-control" id="brand" name="name" placeholder="Brand Name" aria-label="Brand Name" />
-            </div> 
-            <div class="mb-4">
+          <div class="mb-4">
               <label for="role" class="form-label">Select Service Type</label>
               <select id="parent_id" name="parent_id" class="form-select text-capitalize w-100">
                 <option value="" disabled selected>Select Service Type</option>
@@ -289,7 +287,13 @@
                   <option value="{{ $serviceType->id }}">{{ $serviceType->name }}</option>
                 @endforeach
               </select>
-            </div>    
+            </div>
+
+            <div class="input-group input-group-merge mb-4">
+              <span class="input-group-text"><i class="mdi mdi-monitor-multiple"></i></span>
+              <input type="text" class="form-control" id="brand" name="name" placeholder="Brand Name" aria-label="Brand Name" />
+            </div> 
+               
           </div>
         </form>
       </div>
@@ -315,19 +319,29 @@
           <input type="hidden" class="form-control" id="type" name="type" value="5" >
           <!-- Client Details Section -->
           <div id="client-details-section">
+          <div class="mb-4">
+              <label for="service_parent_id" class="form-label">Select Service Type</label>
+              <select id="service_parent_id" name="service_parent_id" class="form-select text-capitalize w-100">
+                <option value="" disabled selected>Select Service Type</option>
+                @foreach($serviceTypes as $serviceType)
+                  <option value="{{ $serviceType->id }}">{{ $serviceType->name }}</option>
+                @endforeach
+              </select>
+            </div>
+
+            <div class="mb-4">
+              <label for="brand_parent_id" class="form-label">Select Brand</label>
+              <select id="brand_parent_id" name="parent_id" class="form-select text-capitalize w-100">
+                <option value="" disabled selected>Select Brand</option>
+                <!-- Brands will be dynamically loaded here -->
+              </select>
+            </div>
+
             <div class="input-group input-group-merge mb-4">
               <span class="input-group-text"><i class="mdi mdi-format-line-weight"></i></span>
               <input type="text" class="form-control" id="model" name="name" placeholder="Model No" aria-label="Model No" />
             </div> 
-            <div class="mb-4">
-              <label for="role" class="form-label">Select Brand</label>
-              <select id="parent_id" name="parent_id" class="form-select text-capitalize w-100">
-                <option value="" disabled selected>Select Brand</option>
-                @foreach($brands as $brand)
-                  <option value="{{ $brand->id }}">{{ $brand->name }}</option>
-                @endforeach
-              </select>
-            </div>    
+                
           </div>
         </form>
       </div>
@@ -462,6 +476,37 @@
 
         document.getElementById('filterForm').submit();
     }
+</script>
+<script>
+    document.getElementById('service_parent_id').addEventListener('change', function () {
+      const brands = @json($brands);
+
+    const serviceTypeId = this.value;
+    const brandSelect = document.getElementById('brand_parent_id');
+
+    // Clear the current options in the Brand dropdown
+    brandSelect.innerHTML = '<option value="" disabled selected>Select Brand</option>';
+
+    // Filter brands based on the selected service type
+    const filteredBrands = brands.filter(brand => brand.parent_id == serviceTypeId);
+
+    // Populate the Brand dropdown with filtered options
+    filteredBrands.forEach(brand => {
+        const option = document.createElement('option');
+        option.value = brand.id;
+        option.textContent = brand.name;
+        brandSelect.appendChild(option);
+    });
+
+    // If no brands are found, show a placeholder
+    if (filteredBrands.length === 0) {
+        const noOption = document.createElement('option');
+        noOption.value = "";
+        noOption.textContent = "No brands available";
+        noOption.disabled = true;
+        brandSelect.appendChild(noOption);
+    }
+});
 </script>
 <script>
     let debounceTimer;
