@@ -957,47 +957,22 @@ public function productUpdation(Request $request){
        
         $product = Productmaster::find($id);
         $updated_by = Auth::user()->id;
-
+        $gst = $request->sgst + $request->cgst;
         if ($product) {
-            $product->name = $request->product_name ?: $product->name;
-            $product->hsncode = $request->hsncode ?: $product->hsncode;
+            $product->name = $request->name ?: $product->name;
+            $product->hsncode = $request->hsn ?: $product->hsncode;
             $product->categoryid = $request->categoryid ?: $product->categoryid;
-            $product->gstid = $request->gstid ?: $product->gstid;
-            $product->brand = $request->brand ?: $product->brand;
-            $product->unit = $request->unit ?: $product->unit;
-            $product->price = $request->price ?: $product->price;
-           
-            $product->description = $request->description ?: $product->description;
+            $product->gst = $gst;
+            $product->sgst = $request->sgst ?: $product->sgst;
+            $product->cgst = $request->cgst ?: $product->cgst;
+            $product->rate = $request->price ?: $product->price;
+
             $product->updated_by = $updated_by;
             $product->save();
 
             DB::commit();
     
-           
-            $createdBy = User::find($product->created_by);
-            $updatedBy = User::find($product->updated_by);
-            $responseData = [
-                'success' => true,
-                'message' => 'Product updated successfully!',
-                'data' => [
-                    'productName' => $product->name,
-                   'description' => $product->description,
-                   'hsncode' => $product->hsncode,
-                   'brand' => $product->brand,
-                   'unit' => $product->unit,
-                   'price' => $product->price,
-                   'categoryid' => $product->categoryInfo->name,
-                   'gstid' => $product->gstInfo->name,
-                    'createdBy' => $createdBy->name,
-                    'updatedBy' => $updatedBy->name,
-                    'created_at' => $product->created_at,
-                    'updated_at' => $product->updated_at,
-                    'id' => $product->id,
-                    
-                ]
-            ];
-        
-            return response()->json($responseData, 200);        
+            return response()->json(['success' => true, 'message' => 'Product Updated successfully!'], 200);
         } else {
             return response()->json(['success' => false, 'message' => 'Status not found!'], 404);
         }
