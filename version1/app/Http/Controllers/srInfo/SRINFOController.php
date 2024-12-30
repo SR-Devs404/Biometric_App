@@ -911,12 +911,12 @@ public function jobUpdation(Request $request){
             // Start the transaction
             DB::beginTransaction();
     
-                $order = JobListSr::find($id);
+                $job = JobListSr::find($id);
             
-            if($order){
-                $order->status = $request->status;
-                $order->updated_by = $user->id;
-                $order->save();
+            if($job){
+                $job->status = $request->status;
+                $job->updated_by = $user->id;
+                $job->save();
             }    
                 
         DB::commit();
