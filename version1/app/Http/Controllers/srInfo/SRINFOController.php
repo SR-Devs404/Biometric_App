@@ -310,33 +310,7 @@ public function whatsAppMessage($mobile, $customerName, $caseNo)
         $toMobile = '91' . $mobile;
         $templateName = 'service_add';
 
-        // Prepare the JSON data
-        $data = [
-            "to" => $toMobile,
-            "type" => "template",
-            "template" => [
-                "language" => [
-                    "policy" => "deterministic",
-                    "code" => "en"
-                ],
-                "name" => $templateName,
-                "components" => [
-                    [
-                        "type" => "body",
-                        "parameters" => [
-                            [
-                                "type" => "text",
-                                "text" => $customerName
-                            ],
-                            [
-                                "type" => "text",
-                                "text" => $caseNo
-                            ]
-                        ]
-                    ]
-                ]
-            ]
-        ];
+       $data = $this->whatsAppData();
 
         $jsonData = json_encode($data);
 
@@ -2602,6 +2576,37 @@ $html .= '</p>
     </body>
     </html>';
     return $html;
+}
+
+public function whatsAppData(){
+ // Prepare the JSON data
+ $data = [
+    "to" => $toMobile,
+    "type" => "template",
+    "template" => [
+        "language" => [
+            "policy" => "deterministic",
+            "code" => "en"
+        ],
+        "name" => $templateName,
+        "components" => [
+            [
+                "type" => "body",
+                "parameters" => [
+                    [
+                        "type" => "text",
+                        "text" => $customerName
+                    ],
+                    [
+                        "type" => "text",
+                        "text" => $caseNo
+                    ]
+                ]
+            ]
+        ]
+    ]
+];
+
 }
 
 }
