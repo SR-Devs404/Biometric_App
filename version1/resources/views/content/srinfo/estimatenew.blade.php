@@ -400,7 +400,7 @@
 
         if (selectedProduct) {
             row.querySelector('.hsn-input').value = selectedProduct.hsncode || '';
-            row.querySelector('.gst-input').value = selectedProduct.gstid || '';
+            row.querySelector('.gst-input').value = selectedProduct.gst || '';
             row.querySelector('.qty-input').value = 1;
             row.querySelector('.rate-input').value = selectedProduct.rate || 0;
             row.querySelector('.product-id').value = selectedProduct.id || 0;
