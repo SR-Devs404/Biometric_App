@@ -92,7 +92,7 @@
                 <td style="min-width: 150px; max-width: 100%;">{{ $productlt->cgst }}</td>
                 <td style="min-width: 150px; max-width: 100%;">{{ $productlt->gst }}</td>
                 <td style="min-width: 150px; max-width: 100%;">{{ $productlt->rate }}</td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $productlt->$productlt->categoryInfo->name ?? '' }}</td>
+                <td style="min-width: 150px; max-width: 100%;">{{ $productlt->categoryInfo->name ?? '' }}</td>
                 <td style=" min-width: 150px; max-width: 100%;">
                     <span class="badge" style="background-color: {{ $productlt->statusInfo->color ?? '' }};">{{ $productlt->statusInfo->name ?? '' }}</span>
                 </td>
