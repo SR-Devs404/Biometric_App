@@ -35,7 +35,7 @@
         <input type="search" class="form-control" placeholder="Search User">
       </div>
       <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#tenantRegistrationModal">
-        Create New Product
+        Add Product
       </button>
     
     </div>
@@ -286,58 +286,56 @@
   <div class="modal-dialog">
     <div class="modal-content">
       <div class="modal-header">
-        <h5 class="modal-title" id="tenantRegistrationModalLabel">Product Creations</h5>
+        <h5 class="modal-title" id="tenantRegistrationModalLabel">New Product</h5>
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
       <div class="modal-body">
         <form id="tenant-form">
           @csrf
-          <!-- Form fields here -->
+          <!-- Product Name -->
           <div class="input-group input-group-merge mb-4">
-            <span id="input-group-text" class="input-group-text"><i class="mdi mdi-account-group"></i></span>
-            <input type="text" class="form-control" id="product_name" name="product_name" placeholder="product Name" aria-label="product Name" required />
+            <span id="input-group-text" class="input-group-text"><i class="mdi mdi-package-variant"></i></span>
+            <input type="text" class="form-control" id="product_name" name="product_name" placeholder="Product Name" aria-label="Product Name" required />
           </div>
-          <!-- Other fields -->
-          <div class="input-group input-group-merge mb-4">
-            <span id="input-group-text" class="input-group-text"><i class="mdi mdi-account-group"></i></span>
-            <input type="text" class="form-control" id="hsncode" name="hsncode" placeholder="Product HSN Code" aria-label="product HSN Code" required />
-          </div>
-          <div class="input-group input-group-merge mb-4">
-            <select id="categoryid" name="categoryid" class="form-select text-capitalize">
-                <option value="" disabled selected>Select  Type</option> <!-- Placeholder option -->
-                @foreach($productCategory as $pdtCategory)
-                    <option value="{{ $pdtCategory->id }}">{{ $pdtCategory->name }}</option>
-                @endforeach
-            </select>
-        </div>
-        <div class="input-group input-group-merge mb-4">
-            <select id="gstid" name="gstid" class="form-select text-capitalize">
-                <option value="" disabled selected>Select  GST</option> <!-- Placeholder option -->
-                @foreach($productGst as $pdtGst)
-                    <option value="{{ $pdtGst->id }}">{{ $pdtGst->name }}</option>
-                @endforeach
-            </select>
-        </div>
-        <div class="input-group input-group-merge mb-4">
-            <span id="input-group-text" class="input-group-text"><i class="mdi mdi-account-group"></i></span>
-            <input type="text" class="form-control" id="brand" name="brand" placeholder="Product Brand" aria-label="product price" required />
-          </div>
-          <div class="input-group input-group-merge mb-4">
-            <span id="input-group-text" class="input-group-text"><i class="mdi mdi-account-group"></i></span>
-            <input type="text" class="form-control" id="unit" name="unit" placeholder="Product Unit" aria-label="product price" required />
-          </div>
-          
-          <div class="input-group input-group-merge mb-4">
-            <span id="input-group-text" class="input-group-text"><i class="mdi mdi-account-group"></i></span>
-            <input type="text" class="form-control" id="price" name="price" placeholder="Product Price" aria-label="product price" required />
-          </div>
-          <div class="input-group input-group-merge mb-4">
-          <span id="input-group-text" class="input-group-text"><i class="mdi mdi-account-group"></i></span>   
-          <textarea id="description" name="description" class="form-control" rows="3" placeholder="Description"></textarea>
-                
-          </div>
-         
 
+          <!-- HSN Code -->
+          <div class="input-group input-group-merge mb-4">
+            <span id="input-group-text" class="input-group-text"><i class="mdi mdi-barcode"></i></span>
+            <input type="text" class="form-control" id="hsncode" name="hsncode" placeholder="HSN Code" aria-label="HSN Code" required />
+          </div>
+
+          <!-- SGST and CGST -->
+          <div class="row mb-4">
+            <div class="col-md-6">
+              <div class="input-group input-group-merge">
+                <span class="input-group-text"><i class="mdi mdi-percent"></i></span>
+                <input type="number" class="form-control" id="sgst" name="sgst" placeholder="SGST" aria-label="SGST" value="9" min="0" required />
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="input-group input-group-merge">
+                <span class="input-group-text"><i class="mdi mdi-percent"></i></span>
+                <input type="number" class="form-control" id="cgst" name="cgst" placeholder="CGST" aria-label="CGST" value="9" min="0" required />
+              </div>
+            </div>
+          </div>
+
+          <!-- Category -->
+          <div class="input-group input-group-merge mb-4">
+            <span id="input-group-text" class="input-group-text"><i class="mdi mdi-format-list-bulleted"></i></span>
+            <select id="categoryid" name="categoryid" class="form-select text-capitalize" required>
+              <option value="" disabled selected>Select Type</option>
+              @foreach($productCategory as $pdtCategory)
+                <option value="{{ $pdtCategory->id }}">{{ $pdtCategory->name }}</option>
+              @endforeach
+            </select>
+          </div>
+
+          <!-- Price -->
+          <div class="input-group input-group-merge mb-4">
+            <span id="input-group-text" class="input-group-text"><i class="mdi mdi-cash"></i></span>
+            <input type="number" class="form-control" id="price" name="price" placeholder="Price" aria-label="Price" min="0" step="0.01" required />
+          </div>
         </form>
       </div>
       <div class="modal-footer">
