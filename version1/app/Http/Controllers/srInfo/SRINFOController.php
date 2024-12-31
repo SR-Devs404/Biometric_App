@@ -310,7 +310,7 @@ public function whatsAppMessage($mobile, $customerName, $caseNo)
         $toMobile = '91' . $mobile;
         $templateName = 'service_add';
 
-       $data = $this->whatsAppData();
+       $data = $this->whatsAppData($customerName, $caseNo,$toMobile,$templateName);
 
         $jsonData = json_encode($data);
 
@@ -2578,7 +2578,7 @@ $html .= '</p>
     return $html;
 }
 
-public function whatsAppData(){
+public function whatsAppData($customerName, $caseNo,$toMobile,$templateName){
  // Prepare the JSON data
  $data = [
     "to" => $toMobile,
@@ -2606,6 +2606,8 @@ public function whatsAppData(){
         ]
     ]
 ];
+
+return $data;
 
 }
 
