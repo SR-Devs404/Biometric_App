@@ -893,7 +893,7 @@ public function jobUpdation(Request $request){
             
             if($status == 7){
 
-                $templateName = "service_deliver";
+                $templateName = "app_job_comp";
             }
                 
             $whatsAppResponse = $this->whatsAppMessage($id,$templateName);
@@ -2620,7 +2620,7 @@ public function whatsAppData($id,$templateName){
         ]
     ];
  }
- elseif($templateName == "service_deliver"){
+ elseif($templateName == "app_job_comp"){
     $data = [
         "to" => '91'.$job->clientInfo->mobile_no,
         "type" => "template",
