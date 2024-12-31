@@ -1889,6 +1889,35 @@ public function jobUpdation(Request $request){
         
     }
 
+    public function salesEdit(Request $request, $id){
+        $settings = $this->settings;
+        $user = Auth::user();
+    
+        try {
+            // Start the transaction
+            DB::beginTransaction();
+    
+            
+            $stocks = StockSr::all();
+            $products = Productmaster::all();
+                
+        DB::commit();
+
+                $invoice = BillingSr::find($id);    
+
+                return view('content.srinfo.salesNew', compact('invoice','products','stocks'));
+
+            } catch (\Exception $e) {
+                // Rollback the transaction on error uiuoirewruwoerwe
+                if (DB::transactionLevel() > 0) {
+                    DB::rollBack();
+                }
+        
+                return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 400);
+            }
+
+
+    }
     public function salesUpdation(Request $request){
 
     }
