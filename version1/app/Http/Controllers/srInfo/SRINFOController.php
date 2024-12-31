@@ -877,6 +877,7 @@ public function jobUpdation(Request $request){
         ]);
     
         $id = $request->job_id;
+        $status = $request->status;
         $user = Auth::user();
         try {
             // Start the transaction
@@ -885,11 +886,22 @@ public function jobUpdation(Request $request){
                 $job = JobListSr::find($id);
             
             if($job){
-                $job->status = $request->status;
+                $job->status = $status;
                 $job->updated_by = $user->id;
                 $job->save();
-            }    
+            }
+            
+            if($status == 7){
+
+                $templateName = "service_deliver";
+            }
                 
+            $whatsAppResponse = $this->whatsAppMessage($id,$templateName);
+
+        if ($whatsAppResponse['status'] === 'error') {
+            throw new \Exception($whatsAppResponse['message']);
+        }
+
         DB::commit();
         
             return response()->json(['success' => true, 'message' => 'Updated successfully!'], 200);
@@ -2601,6 +2613,38 @@ public function whatsAppData($id,$templateName){
                         [
                             "type" => "text",
                             "text" => $job->job_id
+                        ]
+                    ]
+                ]
+            ]
+        ]
+    ];
+ }
+ elseif($templateName == "service_deliver"){
+    $data = [
+        "to" => $job->clientInfo->mobile_no,
+        "type" => "template",
+        "template" => [
+            "language" => [
+                "policy" => "deterministic",
+                "code" => "en"
+            ],
+            "name" => $templateName,
+            "components" => [
+                [
+                    "type" => "body",
+                    "parameters" => [
+                        [
+                            "type" => "text",
+                            "text" => $job->clientInfo->name
+                        ],
+                        [
+                            "type" => "text",
+                            "text" => $job->job_id
+                        ],
+                        [
+                            "type" => "text",
+                            "text" => $job->service_amount
                         ]
                     ]
                 ]
