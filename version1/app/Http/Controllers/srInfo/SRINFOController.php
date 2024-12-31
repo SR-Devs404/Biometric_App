@@ -1905,7 +1905,7 @@ public function jobUpdation(Request $request){
 
                 $invoice = BillingSr::find($id);    
 
-                return view('content.srinfo.salesNew', compact('invoice','products','stocks'));
+                return view('content.srinfo.salesEdit', compact('invoice','products','stocks'));
 
             } catch (\Exception $e) {
                 // Rollback the transaction on error uiuoirewruwoerwe

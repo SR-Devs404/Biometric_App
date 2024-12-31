@@ -211,8 +211,8 @@
         <!-- Left Side: Client Info -->
         <div class="card-left">
             <h4 class="client-title">Client Information</h4>
-            <p class="client-detail"><strong>Name:</strong> {{ $client->name }}</p>
-            <p class="client-detail"><strong>Mobile:</strong> {{ $client->mobile_no }}</p>
+            <p class="client-detail"><strong>Name:</strong> {{ $invoice->clientInfo->name }}</p>
+            <p class="client-detail"><strong>Mobile:</strong> {{ $invoice->clientInfo->mobile_no }}</p>
         </div>
         
         <!-- Center: Estimation Title -->
@@ -223,15 +223,14 @@
         <!-- Right Side: Date and Estimate No. -->
         <div class="card-right">
             <p class="estimate-detail"><strong>Date:</strong> {{ date('Y-m-d') }}</p>
-            <p class="estimate-detail"><strong>Invoice No:</strong> {{$invoiceNo}}</p>
+            <p class="estimate-detail"><strong>Invoice No:</strong> {{$invoice->invoice_no}}</p>
         </div>
     </div>
 
     <!-- Editable Table for Estimation -->
     <form id="estimationForm">
     @csrf
-    <input type="hidden" class="form-control" id="id" name="id" value="{{$client->id}}"/>
-    <input type="hidden" class="form-control" id="inv_no" name="inv_no" value="{{$invoiceNo}}"/>
+    <input type="hidden" class="form-control" id="id" name="id" value="{{$invoice->id}}"/>
     <input type="hidden" class="form-control" id="tempType" name="tempType" value="1"/>
 
     <table class="table table-borderless floating-table" id="estimationTable">
@@ -249,7 +248,7 @@
     </thead>
     <tbody>
         <!-- Example Row -->
-        @foreach ( $estimateItemInfo as $item )
+        @foreach ( $invoice->billingItemInfo as $item )
         
         <tr style="background-color: rgba(255, 255, 255, 0.05);">
             <td>
@@ -265,7 +264,7 @@
              </datalist>
             </td>
             <td style="padding-left: 1px;">
-            <textarea id="sno" name="sno[]" class="form-control sno-input" placeholder="SNO" required oninput="updateSnoDetails(this)"></textarea>
+            <textarea id="sno" name="sno[]" class="form-control sno-input" placeholder="SNO" required oninput="updateSnoDetails(this)">{{$item->sno}}</textarea>
             <input type="hidden" id="hsn" name="hsn[]" class="form-control hsn-input" placeholder="HSN Code" value="{{$item->hsn}}" required>
             </td>
             <td style="padding-left: 1px;"><input type="number" class="form-control gst-input" name="gst[]" placeholder="%" value="{{$item->tax}}"></td>
@@ -317,7 +316,7 @@
                 <!-- Total Estimate -->
                 <div style="flex: 1; text-align: center;">
                     <label for="discount" style="font-weight: bold; color: {{ $theme->textColor}};">Discount:</label>
-                    <input type="text" class="form-control" id="discount" name="dicount" value="0" oninput="updateGrandTotal()">
+                    <input type="text" class="form-control" id="discount" name="dicount" value="{{$invoice->discount}}" oninput="updateGrandTotal()">
                 </div>
                 <div style="flex: 1; text-align: center;">
                     <label for="totalAmount" style="font-weight: bold; color: {{ $theme->textColor}};">Total Amount:</label>

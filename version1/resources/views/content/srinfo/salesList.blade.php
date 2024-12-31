@@ -247,9 +247,6 @@
             <a href="{{ route('sales-view-sr', ['id' => $invoice->id]) }}" title="View" class="hover-link">
                 <i class="mdi mdi-eye" style="cursor:pointer;"></i>
             </a>
-            <a href="{{ route('estimate-edit-sr', ['id' => $invoice->id]) }}" title="Edit" class="hover-link">
-                <i class="mdi mdi-pencil" style="cursor:pointer;"></i>
-            </a>
                 <!-- Delete icon -->
                 <i class="hover-link mdi mdi-delete delete-icon" style="cursor:pointer;" title="Delete" data-id="{{ $invoice->id }}" data-type="job"></i>
             </div>
