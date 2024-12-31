@@ -213,7 +213,7 @@ $isNavbar = false;
              
              <!-- Estimate Number -->
              <div class="text-start">
-                <h5 class="client-title">Invoice No.: Inv-{{ $invoice->id }}</h5>
+                <h5 class="client-title">Invoice No: {{ $invoice->invoice_no }}</h5>
              </div>
 
              <!-- Estimate Amount -->
