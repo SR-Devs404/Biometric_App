@@ -895,6 +895,9 @@ public function jobUpdation(Request $request){
 
                 $templateName = "app_job_comp";
             }
+            elseif($status == 8){
+                $templateName = "app_job_deliver";
+            }
                 
             $whatsAppResponse = $this->whatsAppMessage($id,$templateName);
 
@@ -2645,6 +2648,34 @@ public function whatsAppData($id,$templateName){
                         [
                             "type" => "text",
                             "text" => $job->service_amount
+                        ]
+                    ]
+                ]
+            ]
+        ]
+    ];
+ }
+ elseif($templateName == "app_job_deliver"){
+    $data = [
+        "to" => '91'.$job->clientInfo->mobile_no,
+        "type" => "template",
+        "template" => [
+            "language" => [
+                "policy" => "deterministic",
+                "code" => "en"
+            ],
+            "name" => $templateName,
+            "components" => [
+                [
+                    "type" => "body",
+                    "parameters" => [
+                        [
+                            "type" => "text",
+                            "text" => $job->clientInfo->name
+                        ],
+                        [
+                            "type" => "text",
+                            "text" => $job->job_id
                         ]
                     ]
                 ]
