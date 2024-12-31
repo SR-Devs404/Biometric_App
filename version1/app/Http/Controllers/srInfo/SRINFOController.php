@@ -894,19 +894,35 @@ public function jobUpdation(Request $request){
             if($status == 7){
 
                 $templateName = "app_job_comp";
+                $whatsAppResponse = $this->whatsAppMessage($id,$templateName);
+
+                if ($whatsAppResponse['status'] === 'error') {
+                    throw new \Exception($whatsAppResponse['message']);
+                }
             }
             elseif($status == 8){
                 $templateName = "app_job_deliver";
+                $whatsAppResponse = $this->whatsAppMessage($id,$templateName);
+                if ($whatsAppResponse['status'] === 'error') {
+                    throw new \Exception($whatsAppResponse['message']);
+                }
             }
             elseif($status == 11){
                 $templateName = "return";
+                $whatsAppResponse = $this->whatsAppMessage($id,$templateName);
+                if ($whatsAppResponse['status'] === 'error') {
+                    throw new \Exception($whatsAppResponse['message']);
+                }
+                    }
+            elseif($status == 19){
+                $templateName = "review3";
+                $whatsAppResponse = $this->whatsAppMessage($id,$templateName);
+                if ($whatsAppResponse['status'] === 'error') {
+                    throw new \Exception($whatsAppResponse['message']);
+                }
             }
                 
-            $whatsAppResponse = $this->whatsAppMessage($id,$templateName);
-
-        if ($whatsAppResponse['status'] === 'error') {
-            throw new \Exception($whatsAppResponse['message']);
-        }
+            
 
         DB::commit();
         
@@ -2714,8 +2730,31 @@ public function whatsAppData($id,$templateName){
         ]
     ];
  }
+ elseif($templateName == "review3"){
+    $data = [
+        "to" => '91'.$job->clientInfo->mobile_no,
+        "type" => "template",
+        "template" => [
+            "language" => [
+                "policy" => "deterministic",
+                "code" => "en"
+            ],
+            "name" => $templateName,
+            "components" => [
+                [
+                    "type" => "body",
+                    "parameters" => [
+                        [
+                            "type" => "text",
+                            "text" => $job->clientInfo->name
+                        ]
+                    ]
+                ]
+            ]
+        ]
+    ];
+ }
  
-
 return $data;
 
 }
