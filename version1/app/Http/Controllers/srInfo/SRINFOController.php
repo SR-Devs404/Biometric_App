@@ -282,7 +282,7 @@ class SRINFOController extends Controller
         }
         
         $id = $job->id; // Assuming job ID is the case number
-        $templateName = 'service_add';
+        $templateName = 'app_job_add';
         $whatsAppResponse = $this->whatsAppMessage($id,$templateName);
 
         if ($whatsAppResponse['status'] === 'error') {
@@ -2591,10 +2591,10 @@ public function whatsAppData($id,$templateName){
  // Prepare the JSON data
  $job = JobListSr::find($id);
 
- if($templateName == "service_add"){
+ if($templateName == "app_job_add"){
 
     $data = [
-        "to" => $job->clientInfo->mobile_no,
+        "to" => '91'.$job->clientInfo->mobile_no,
         "type" => "template",
         "template" => [
             "language" => [
@@ -2622,7 +2622,7 @@ public function whatsAppData($id,$templateName){
  }
  elseif($templateName == "service_deliver"){
     $data = [
-        "to" => $job->clientInfo->mobile_no,
+        "to" => '91'.$job->clientInfo->mobile_no,
         "type" => "template",
         "template" => [
             "language" => [
