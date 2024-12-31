@@ -1889,6 +1889,10 @@ public function jobUpdation(Request $request){
         
     }
 
+    public function salesUpdation(Request $request){
+
+    }
+
     public function stockList(Request $request){
 
         $client = $request->input('inovice_client', 0);  
