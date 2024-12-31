@@ -609,4 +609,9 @@ $(document).ready(function () {
 });
 
 </script>
+<script>
+    window.onload = function() {
+        updateGrandTotal();
+    };
+</script>
 @endsection
