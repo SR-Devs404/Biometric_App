@@ -1770,6 +1770,7 @@ public function jobUpdation(Request $request){
                     'created_by' => $user->id,
                     'role_id' => 4,
                     'password' => Hash::make("Welcome@123"),
+                    'type' => 1
                 ]);
                 $clientId = $client->id;
             }  
@@ -1784,9 +1785,13 @@ public function jobUpdation(Request $request){
         DB::commit();
 
         if($temp != 0){
-                $estimateItem = EstimationItemSr::where('estimation_id',$temp)->get();
+                $estimateItemInfo = EstimationItemSr::where('estimation_id',$temp)->get();
+
+                return view('content.srinfo.salesTemp', compact('invoiceNo','client','products','stocks','estimateItemInfo'));
+
         }
         else{
+
             return view('content.srinfo.salesNew', compact('invoiceNo','client','products','stocks'));
         }
                 

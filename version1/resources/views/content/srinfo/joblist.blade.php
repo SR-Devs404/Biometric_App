@@ -105,6 +105,7 @@
 
 <!-- Divider -->
 <hr class="my-4">
+<!-- Filters Starts -->
 <div class="card">
     <div class="card-header border-bottom">
         <div class="d-flex justify-content-between align-items-center">
@@ -187,6 +188,8 @@
     </div>
     </form>
     
+<!-- Filters Ends -->
+
   <!-- Scrollable table -->
   <div class="card-datatable table-responsive" style="max-height: 500px; overflow-y: hidden; overflow-x: auto;">
     <table class="table table-hover">
