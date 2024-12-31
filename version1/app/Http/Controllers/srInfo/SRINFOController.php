@@ -280,11 +280,10 @@ class SRINFOController extends Controller
                 }
             }
         }
-        $mobile = $request->mobile;
-        $customerName = $request->client;
-        $caseNo = $job->job_id; // Assuming job ID is the case number
-
-        $whatsAppResponse = $this->whatsAppMessage($mobile, $customerName, $caseNo);
+        
+        $id = $job->id; // Assuming job ID is the case number
+        $templateName = 'service_add';
+        $whatsAppResponse = $this->whatsAppMessage($id,$templateName);
 
         if ($whatsAppResponse['status'] === 'error') {
             throw new \Exception($whatsAppResponse['message']);
@@ -301,16 +300,14 @@ class SRINFOController extends Controller
     }
 }
 
-public function whatsAppMessage($mobile, $customerName, $caseNo)
+public function whatsAppMessage($id,$templateName)
 {
     try {
         $url = 'https://api.dovesoft.io/REST/directApi/message';
         $wabaNumber = '917904347400';  // WhatsApp Business Account number
         $apiKey = '388b3515daXX';      // API Key
-        $toMobile = '91' . $mobile;
-        $templateName = 'service_add';
 
-       $data = $this->whatsAppData($customerName, $caseNo,$toMobile,$templateName);
+       $data = $this->whatsAppData($id,$templateName);
 
         $jsonData = json_encode($data);
 
@@ -2578,34 +2575,40 @@ $html .= '</p>
     return $html;
 }
 
-public function whatsAppData($customerName, $caseNo,$toMobile,$templateName){
+public function whatsAppData($id,$templateName){
  // Prepare the JSON data
- $data = [
-    "to" => $toMobile,
-    "type" => "template",
-    "template" => [
-        "language" => [
-            "policy" => "deterministic",
-            "code" => "en"
-        ],
-        "name" => $templateName,
-        "components" => [
-            [
-                "type" => "body",
-                "parameters" => [
-                    [
-                        "type" => "text",
-                        "text" => $customerName
-                    ],
-                    [
-                        "type" => "text",
-                        "text" => $caseNo
+ $job = JobListSr::find($id);
+
+ if($templateName == "service_add"){
+
+    $data = [
+        "to" => $job->clientInfo->mobile_no,
+        "type" => "template",
+        "template" => [
+            "language" => [
+                "policy" => "deterministic",
+                "code" => "en"
+            ],
+            "name" => $templateName,
+            "components" => [
+                [
+                    "type" => "body",
+                    "parameters" => [
+                        [
+                            "type" => "text",
+                            "text" => $job->clientInfo->name
+                        ],
+                        [
+                            "type" => "text",
+                            "text" => $job->job_id
+                        ]
                     ]
                 ]
             ]
         ]
-    ]
-];
+    ];
+ }
+ 
 
 return $data;
 
