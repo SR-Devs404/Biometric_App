@@ -1748,7 +1748,7 @@ public function jobUpdation(Request $request){
 
         $invoiceNo = BillingSr::select('invoice_no')->whereNotNull('invoice_no')->get();
 
-        $estimationNo = EstimationSr::select('id','estimation_no','client_id')->whereNotNull('estimation_no')->get();
+        $estimationNo = EstimationSr::select('id','estimation_no','client_id')->whereNotNull('estimation_no')->orderBy('id', 'desc')->get();
 
         return view('content.srinfo.salesList', compact('invoiceList','statusList','products','invoiceNo','clientList','saleAmount','purchaseAmount','paidAmount','dueAmount','estimationNo'));
 
