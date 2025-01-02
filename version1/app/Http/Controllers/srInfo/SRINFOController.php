@@ -2911,7 +2911,6 @@ public function salesNGSTCreation(Request $request){
         // Start the transaction
         DB::beginTransaction();
 
-
         $sales = BillingSr::create([
             'client_id' => $request->id,
             'invoice_no'=> $request->inv_no,

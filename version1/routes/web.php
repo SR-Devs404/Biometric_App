@@ -192,6 +192,7 @@ Route::get('/sales-view/{id}', [SRINFOController::class, 'salesView'])->name('sa
 Route::get('/sales-edit/{id}', [SRINFOController::class, 'salesEdit'])->name('sales-edit-sr');
 Route::post('/sales-update', [SRINFOController::class, 'salesUpdation'])->name('sales-update-sr');
 Route::get('/sales-pdf-sr/{id}', [SRINFOController::class, 'pdfSales'])->name('sales-pdf-sr');
+Route::post('/sales-create-ngst', [SRINFOController::class, 'salesNGSTCreation'])->name('sales-create-ngst-sr');
 
 
 

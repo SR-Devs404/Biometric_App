@@ -396,6 +396,7 @@
             row.querySelector('.qty-input').value = 1;
             row.querySelector('.rate-input').value = selectedProduct.rate || 0;
             row.querySelector('.product-id').value = selectedProduct.id || 0;
+            row.querySelector('.product-rate-input').value = selectedProduct.rate || 0;
 
             calculateRowTotals(row);
             updateGrandTotal();
@@ -464,7 +465,7 @@
 
     // Event listener for input changes in qty, rate, or gst
     document.querySelector('#estimationTable tbody').addEventListener('input', function(event) {
-        if (event.target.matches('.qty-input, .rate-input, .gst-input')) {
+        if (event.target.matches('.qty-input, .rate-input, .product-rate-input')) {
             const row = event.target.closest('tr');
             calculateRowTotals(row);
             updateGrandTotal();
@@ -489,7 +490,7 @@ $(document).ready(function () {
 
         // Make the AJAX request
         $.ajax({
-            url: "{{ route('sales-create-sr') }}",
+            url: "{{ route('sales-create-ngst-sr') }}",
             type: 'POST',
             data: formData,
             success: function (response) {
