@@ -1754,7 +1754,7 @@ public function jobUpdation(Request $request){
 
     }
 
-    public function newSales(Request $request, $clientId,$temp,$mobile,$client){
+    public function newSales(Request $request, $clientId,$temp,$mobile,$client,$type){
         
         $settings = $this->settings;
         $user = Auth::user();
@@ -1784,7 +1784,20 @@ public function jobUpdation(Request $request){
                 
         DB::commit();
 
-        if($temp != 0){
+        if($type == 1){
+            if($temp != 0){
+                $estimateItemInfo = EstimationItemSr::where('estimation_id',$temp)->get();
+
+                return view('content.srinfo.salesTemp', compact('invoiceNo','client','products','stocks','estimateItemInfo'));
+
+            }
+            else{
+
+                return view('content.srinfo.salesNew', compact('invoiceNo','client','products','stocks'));
+            }
+        }
+        else{
+            if($temp != 0){
                 $estimateItemInfo = EstimationItemSr::where('estimation_id',$temp)->get();
 
                 return view('content.srinfo.salesTemp', compact('invoiceNo','client','products','stocks','estimateItemInfo'));
@@ -1792,8 +1805,11 @@ public function jobUpdation(Request $request){
         }
         else{
 
-            return view('content.srinfo.salesNew', compact('invoiceNo','client','products','stocks'));
+            return view('content.srinfo.salesNonGst', compact('invoiceNo','client','products','stocks'));
         }
+        }
+
+       
                 
             } catch (\Exception $e) {
                 // Rollback the transaction on error uiuoirewruwoerwe

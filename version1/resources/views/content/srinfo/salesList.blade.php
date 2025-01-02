@@ -866,6 +866,7 @@ document.getElementById('submit-link').addEventListener('click', function(e) {
     var tempSelect = document.getElementById('temp');
     var mobileSelect = document.getElementById('mobile');
     var clientIdSelect = document.getElementById('client_id');
+    var typeSelect = document.getElementById('type');
 
     var client = clientSelect.value;
 
@@ -874,6 +875,8 @@ document.getElementById('submit-link').addEventListener('click', function(e) {
     var mobile = mobileSelect.value;
 
     var clientID = clientIdSelect.value;
+
+    var type = typeSelect.value;
 
     // Check if a client is selected
     if (!client) {
@@ -893,7 +896,7 @@ document.getElementById('submit-link').addEventListener('click', function(e) {
     }
 
     // Construct the URL with the client ID as a parameter and redirect
-    var url = "{{ url('sales-new-sr') }}/" + clientID + "/" + temp + "/" + mobile + "/" + client;
+    var url = "{{ url('sales-new-sr') }}/" + clientID + "/" + temp + "/" + mobile + "/" + client + "/" + type;
     window.location.href = url;
 
     function showAlert(message, alertType, iconClass) {
