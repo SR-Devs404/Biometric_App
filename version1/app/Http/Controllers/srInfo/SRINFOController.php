@@ -1858,6 +1858,7 @@ public function jobUpdation(Request $request){
                 'status' => 13,
                 'round_off' => $request->roundOff ?? 0,
                 'discount' => $request->discount ?? 0,
+                'type' => 1,
             ]);
     
             foreach ($request->product as $key => $product) {
@@ -1876,6 +1877,7 @@ public function jobUpdation(Request $request){
                     'tax_amt' => $request->tax[$key] ?? 0,
                     'total_amt' => $request->amount[$key] ?? 0,
                     'total_rate' => $request->totalRate[$key] ?? 0,
+                    'type' => 1,
                 ]);
             
                 // Process serial numbers (SNO)
