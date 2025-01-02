@@ -1889,6 +1889,27 @@ public function jobUpdation(Request $request){
         
     }
 
+    public function salesView(Request $request,$id){
+
+    
+        $invoice = BillingSr::with(['statusInfo','updatedByInfo:id,name','createdByInfo:id,name','clientInfo:id,name,mobile_no','billingItemInfo'])->find($id);
+    
+        $indianNumberTransformer = new IndianNumberTransformer();
+    
+        $grandTotalInWords = $indianNumberTransformer->toWords($invoice->total_amt);
+    
+        if (substr($invoice->total_amt, -1) == '0') {
+            $grandTotalInWords = rtrim($grandTotalInWords, ' zero');
+        }
+    
+        $grandTotalInWords = ucwords($grandTotalInWords);
+    
+    
+        return view('content.srinfo.salesView', compact('invoice','grandTotalInWords'));
+    
+    }
+    
+
     public function salesEdit(Request $request, $id){
         $settings = $this->settings;
         $user = Auth::user();
@@ -2444,25 +2465,6 @@ $html .= '</p>
     return $html;
 }
 
-public function salesView(Request $request,$id){
-
-    
-    $invoice = BillingSr::with(['statusInfo','updatedByInfo:id,name','createdByInfo:id,name','clientInfo:id,name,mobile_no','billingItemInfo'])->find($id);
-
-    $indianNumberTransformer = new IndianNumberTransformer();
-
-    $grandTotalInWords = $indianNumberTransformer->toWords($invoice->total_amt);
-
-    if (substr($invoice->total_amt, -1) == '0') {
-        $grandTotalInWords = rtrim($grandTotalInWords, ' zero');
-    }
-
-    $grandTotalInWords = ucwords($grandTotalInWords);
-
-
-    return view('content.srinfo.salesView', compact('invoice','grandTotalInWords'));
-
-}
 
 public function pdfSales(Request $request, $id)
 {
