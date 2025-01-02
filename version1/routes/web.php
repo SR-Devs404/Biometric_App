@@ -190,6 +190,7 @@ Route::post('/stock-sno-update', [SRINFOController::class, 'stockSnoUpdation'])-
 Route::get('/estimate-pdf-sr/{id}', [SRINFOController::class, 'pdfEstimate'])->name('estimate-pdf-sr');
 Route::get('/sales-view/{id}', [SRINFOController::class, 'salesView'])->name('sales-view-sr');
 Route::get('/sales-edit/{id}', [SRINFOController::class, 'salesEdit'])->name('sales-edit-sr');
+Route::post('/sales-update', [SRINFOController::class, 'salesUpdation'])->name('sales-update-sr');
 Route::get('/sales-pdf-sr/{id}', [SRINFOController::class, 'pdfSales'])->name('sales-pdf-sr');
 
 

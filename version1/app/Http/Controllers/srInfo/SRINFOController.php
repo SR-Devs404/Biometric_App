@@ -1934,7 +1934,7 @@ public function jobUpdation(Request $request){
                     $invoice->cgst_amt = $request->total_cgst;
                     $invoice->net_amt = $request->total_rate;
                     $invoice->toatal_tax = $request->total_tax;
-                    $invoice->total_amt = $request->total_invoice;
+                    $invoice->total_amt = $request->total_amount;
                     $invoice->round_off = $request->roundOff ?? 0;
                     $invoice->discount = $request->discount ?? 0; 
                     $invoice->save();
