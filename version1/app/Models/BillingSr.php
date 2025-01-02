@@ -29,7 +29,9 @@ class BillingSr extends Model
         'updated_by',
         'status',
         'note',
-        'round_off'
+        'round_off',
+        'type',
+        'tax_amount',
     ];
 
     public function statusInfo(){
