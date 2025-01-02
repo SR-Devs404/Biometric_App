@@ -1988,7 +1988,7 @@ public function jobUpdation(Request $request){
             // Commit transaction
             DB::commit();
     
-            return response()->json(['success' => true, 'message' => 'Estimation Updated successfully!'], 200);
+            return response()->json(['success' => true, 'message' => 'Invoice Updated Successfully!'], 200);
     
         } catch (\Exception $e) {
             // Rollback the transaction on error
