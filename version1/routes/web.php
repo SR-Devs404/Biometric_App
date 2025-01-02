@@ -51,6 +51,7 @@ use App\Http\Controllers\user_management\UserManagementController;
 use App\Http\Controllers\billing\EstimationController;
 use App\Http\Controllers\billing\InvoiceController;
 use App\Http\Controllers\srInfo\SRINFOController;
+use App\Http\Controllers\srInfo\LaptopController;
 use App\Exports\EstimatesExportAkc;
 use App\Exports\InvoiceExportAkc;
 use App\Exports\JobExportSr;
@@ -229,6 +230,13 @@ Route::get('/auth/register-basic', [RegisterBasic::class, 'index'])->name('auth-
 Route::post('/auth/register', [RegisterBasic::class, 'register'])->name('register');
 Route::get('/auth/forgot-password-basic', [ForgotPasswordBasic::class, 'index'])->name('auth-reset-password-basic');
 });
+
+//Laptop List
+Route::get('/laptop-list', [LaptopController::class, 'laptopList'])->name('laptop-list');
+Route::post('/laptopList-creation', [LaptopController::class, 'laptopCreation'])->name('laptopList-create');
+
+
+
 // cards
 Route::get('/cards/basic', [CardBasic::class, 'index'])->name('cards-basic');
 
