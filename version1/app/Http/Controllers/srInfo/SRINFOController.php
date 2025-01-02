@@ -2893,4 +2893,75 @@ return $data;
 
 }
 
+public function salesNGSTCreation(Request $request){
+    $request->validate([
+        'id' => 'required|integer',
+        'product.*' => 'required|string',
+        'sno.*' => 'nullable|string',
+        'hsn.*' => 'nullable|string',
+        'qty.*' => 'nullable|numeric',
+        'rate.*' => 'nullable|numeric',
+        'amount.*' => 'nullable|numeric',
+        'totalRate.*' => 'nullable|string',
+    ]);
+
+    $user = Auth::user();
+
+    try {
+        // Start the transaction
+        DB::beginTransaction();
+
+
+        $sales = BillingSr::create([
+            'client_id' => $request->id,
+            'invoice_no'=> $request->inv_no,
+            'total_amt'=> $request->total_amount,
+            'net_amt'=> $request->total_rate,
+            'created_by' => $user->id,
+            'status' => 13,
+            'round_off' => $request->roundOff ?? 0,
+            'discount' => $request->discount ?? 0,
+        ]);
+
+        foreach ($request->product as $key => $product) {
+            // Create the billing item
+            BillingItemSr::create([
+                's_no' => $request->s_no[$key] ?? null,
+                'invoice_id'=> $sales->id,
+                'product' => $product,
+                'sno' => $request->sno[$key] ?? null,
+                'hsn' => $request->hsn[$key] ?? null,
+                'qty' => $request->qty[$key] ?? 0,
+                'rate' => $request->rate[$key] ?? 0,
+                'total_amt' => $request->amount[$key] ?? 0,
+                'total_rate' => $request->totalRate[$key] ?? 0,
+            ]);
+        
+            // Process serial numbers (SNO)
+            $serialNumbers = explode(',', $request->sno[$key] ?? '');
+        
+            foreach ($serialNumbers as $sno) {
+                $stock = StockSr::where('sno', $sno)->first();
+                if ($stock) {
+                    $stock->update(['status' => 18,'sold_to' => $request->id,'sold_at' => Carbon::now() ]); // Update status to "sold"
+                }
+            }
+        }
+        
+
+    DB::commit();
+    
+            return response()->json(['success' => true, 'message' => 'Sales created successfully!'], 200);
+    
+        } catch (\Exception $e) {
+            // Rollback the transaction on error uiuoirewruwoerwe
+            if (DB::transactionLevel() > 0) {
+                DB::rollBack();
+            }
+    
+            return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 400);
+        }
+    
+}
+
 }
