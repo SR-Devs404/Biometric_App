@@ -381,7 +381,7 @@
             </div>
 
             <div class="row mb-4">
-            <label for="temp" class="form-label">Bill Type</label>
+            <label for="type" class="form-label">Bill Type</label>
                 <select id="type" name="type" class="form-select">
                 <option value="1">GST</option>
                 <option value="2">Non GST</option>
