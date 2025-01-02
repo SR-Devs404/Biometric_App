@@ -317,6 +317,10 @@ $isNavbar = false;
     </tr>
     <tr>
         <td colspan="7" class="text-center" style="font-size: 16px; font-weight: bold;">
+            @if ($invoice->discount != 0)
+            Discount: 
+            <span style="color: black;">{{ \App\Helpers\NumberFormatter::formatIndian($invoice->discount) }}</span><br>
+            @endif
             Net Quotation Value: 
             <span style="color: black;">{{ \App\Helpers\NumberFormatter::formatIndian($invoice->total_amt) }}</span>
             <p class="centered-text" style="font-weight: bold;">

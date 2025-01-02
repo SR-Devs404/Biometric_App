@@ -1754,7 +1754,7 @@ public function jobUpdation(Request $request){
 
     }
 
-    public function newSales(Request $request, $clientId,$temp,$mobile,$client){
+    public function newSales(Request $request, $clientId,$temp,$mobile,$client,$type){
         
         $settings = $this->settings;
         $user = Auth::user();
@@ -1784,7 +1784,20 @@ public function jobUpdation(Request $request){
                 
         DB::commit();
 
-        if($temp != 0){
+        if($type == 1){
+            if($temp != 0){
+                $estimateItemInfo = EstimationItemSr::where('estimation_id',$temp)->get();
+
+                return view('content.srinfo.salesTemp', compact('invoiceNo','client','products','stocks','estimateItemInfo'));
+
+            }
+            else{
+
+                return view('content.srinfo.salesNew', compact('invoiceNo','client','products','stocks'));
+            }
+        }
+        else{
+            if($temp != 0){
                 $estimateItemInfo = EstimationItemSr::where('estimation_id',$temp)->get();
 
                 return view('content.srinfo.salesTemp', compact('invoiceNo','client','products','stocks','estimateItemInfo'));
@@ -1792,8 +1805,11 @@ public function jobUpdation(Request $request){
         }
         else{
 
-            return view('content.srinfo.salesNew', compact('invoiceNo','client','products','stocks'));
+            return view('content.srinfo.salesNonGst', compact('invoiceNo','client','products','stocks'));
         }
+        }
+
+       
                 
             } catch (\Exception $e) {
                 // Rollback the transaction on error uiuoirewruwoerwe
@@ -1889,6 +1905,27 @@ public function jobUpdation(Request $request){
         
     }
 
+    public function salesView(Request $request,$id){
+
+    
+        $invoice = BillingSr::with(['statusInfo','updatedByInfo:id,name','createdByInfo:id,name','clientInfo:id,name,mobile_no','billingItemInfo'])->find($id);
+    
+        $indianNumberTransformer = new IndianNumberTransformer();
+    
+        $grandTotalInWords = $indianNumberTransformer->toWords($invoice->total_amt);
+    
+        if (substr($invoice->total_amt, -1) == '0') {
+            $grandTotalInWords = rtrim($grandTotalInWords, ' zero');
+        }
+    
+        $grandTotalInWords = ucwords($grandTotalInWords);
+    
+    
+        return view('content.srinfo.salesView', compact('invoice','grandTotalInWords'));
+    
+    }
+    
+
     public function salesEdit(Request $request, $id){
         $settings = $this->settings;
         $user = Auth::user();
@@ -1934,7 +1971,7 @@ public function jobUpdation(Request $request){
                     $invoice->cgst_amt = $request->total_cgst;
                     $invoice->net_amt = $request->total_rate;
                     $invoice->toatal_tax = $request->total_tax;
-                    $invoice->total_amt = $request->total_invoice;
+                    $invoice->total_amt = $request->total_amount;
                     $invoice->round_off = $request->roundOff ?? 0;
                     $invoice->discount = $request->discount ?? 0; 
                     $invoice->save();
@@ -2444,25 +2481,6 @@ $html .= '</p>
     return $html;
 }
 
-public function salesView(Request $request,$id){
-
-    
-    $invoice = BillingSr::with(['statusInfo','updatedByInfo:id,name','createdByInfo:id,name','clientInfo:id,name,mobile_no','billingItemInfo'])->find($id);
-
-    $indianNumberTransformer = new IndianNumberTransformer();
-
-    $grandTotalInWords = $indianNumberTransformer->toWords($invoice->total_amt);
-
-    if (substr($invoice->total_amt, -1) == '0') {
-        $grandTotalInWords = rtrim($grandTotalInWords, ' zero');
-    }
-
-    $grandTotalInWords = ucwords($grandTotalInWords);
-
-
-    return view('content.srinfo.salesView', compact('invoice','grandTotalInWords'));
-
-}
 
 public function pdfSales(Request $request, $id)
 {
@@ -2873,6 +2891,77 @@ public function whatsAppData($id,$templateName){
  
 return $data;
 
+}
+
+public function salesNGSTCreation(Request $request){
+    $request->validate([
+        'id' => 'required|integer',
+        'product.*' => 'required|string',
+        'sno.*' => 'nullable|string',
+        'hsn.*' => 'nullable|string',
+        'qty.*' => 'nullable|numeric',
+        'rate.*' => 'nullable|numeric',
+        'amount.*' => 'nullable|numeric',
+        'totalRate.*' => 'nullable|string',
+    ]);
+
+    $user = Auth::user();
+
+    try {
+        // Start the transaction
+        DB::beginTransaction();
+
+
+        $sales = BillingSr::create([
+            'client_id' => $request->id,
+            'invoice_no'=> $request->inv_no,
+            'total_amt'=> $request->total_amount,
+            'net_amt'=> $request->total_rate,
+            'created_by' => $user->id,
+            'status' => 13,
+            'round_off' => $request->roundOff ?? 0,
+            'discount' => $request->discount ?? 0,
+        ]);
+
+        foreach ($request->product as $key => $product) {
+            // Create the billing item
+            BillingItemSr::create([
+                's_no' => $request->s_no[$key] ?? null,
+                'invoice_id'=> $sales->id,
+                'product' => $product,
+                'sno' => $request->sno[$key] ?? null,
+                'hsn' => $request->hsn[$key] ?? null,
+                'qty' => $request->qty[$key] ?? 0,
+                'rate' => $request->rate[$key] ?? 0,
+                'total_amt' => $request->amount[$key] ?? 0,
+                'total_rate' => $request->totalRate[$key] ?? 0,
+            ]);
+        
+            // Process serial numbers (SNO)
+            $serialNumbers = explode(',', $request->sno[$key] ?? '');
+        
+            foreach ($serialNumbers as $sno) {
+                $stock = StockSr::where('sno', $sno)->first();
+                if ($stock) {
+                    $stock->update(['status' => 18,'sold_to' => $request->id,'sold_at' => Carbon::now() ]); // Update status to "sold"
+                }
+            }
+        }
+        
+
+    DB::commit();
+    
+            return response()->json(['success' => true, 'message' => 'Sales created successfully!'], 200);
+    
+        } catch (\Exception $e) {
+            // Rollback the transaction on error uiuoirewruwoerwe
+            if (DB::transactionLevel() > 0) {
+                DB::rollBack();
+            }
+    
+            return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 400);
+        }
+    
 }
 
 }
