@@ -271,6 +271,8 @@
             <td style="padding-left: 1px; padding-right: 1px">
                 <input type="text" class="form-control amount-input" name="amount[]" placeholder="Amount">
                 <input type="hidden" class="form-control total-rate-input" name="totalRate[]" value="0">
+                <input type="hidden" class="form-control product-rate-input" name="productRate[]" value="0">
+                <input type="hidden" class="form-control tax-rate-input" name="taxRate[]" value="0">
             </td>
             <td>
                 <button class="btn btn-glow add-row">+</button>
@@ -299,6 +301,7 @@
                 <div style="flex: 1; text-align: center;">
                     <label for="totalAmount" style="font-weight: bold; color: {{ $theme->textColor}};">Total Amount:</label>
                     <input type="text" class="form-control" id="totalAmount" name="total_amount" readonly>
+                    <input type="hidden" class="form-control" id="tax_amount" name="tax_amount" readonly>
                 </div>
             </div>
         </td>
@@ -332,25 +335,34 @@
     function calculateRowTotals(row) {
         const qty = parseFloat(row.querySelector('.qty-input').value) || 0;
         const rate = parseFloat(row.querySelector('.rate-input').value) || 0;
+        const productRate = parseFloat(row.querySelector('.product-rate-input').value) || 0;
+        const taxPercentage = "{{$settings->gst_percentage}}";
 
         // Calculate total rate and tax values
         const totalRate = qty * rate;
+        const totalProductRate =  qty * productRate;
+        const tax = (totalProductRate * taxPercentage) / 100;
+        const taxRate = totalProductRate + tax;
         const totalAmount = totalRate;
 
         // Update row values
         row.querySelector('.total-rate-input').value = totalRate.toFixed(2);
         row.querySelector('.amount-input').value = totalAmount.toFixed(2);
+        row.querySelector('.tax-rate-input').value = taxRate.toFixed(2);
+        
     }
 
     // Function to update the grand total and roundOff value
     function updateGrandTotal() {
     let totalRate = 0;
     let totalAmount = 0;
+    let taxAmount = 0;
 
     // Loop through table rows to calculate totals
     document.querySelectorAll('#estimationTable tbody tr').forEach(row => {
         totalRate += parseFloat(row.querySelector('.total-rate-input').value) || 0;
         totalAmount += parseFloat(row.querySelector('.amount-input').value) || 0;
+        taxAmount += parseFloat(row.querySelector('.tax-rate-input').value) || 0;
     });
 
     // Get the discount value
@@ -359,13 +371,16 @@
     // Subtract discount from total amount
     const discountedTotal = totalAmount - discount;
 
+    const discountedTax = taxAmount - discount; 
     // Calculate roundOff value
     const roundedTotal = Math.round(discountedTotal);
+    const roundedTax = Math.round(discountedTax);
     const roundOff = (roundedTotal - discountedTotal).toFixed(2);
     // Update values in the respective input fields
     document.getElementById('totalRate').value = totalRate.toFixed(2);
     document.getElementById('totalAmount').value = roundedTotal.toFixed(2);
     document.getElementById('roundOff').value = roundOff;
+    document.getElementById('tax_amount').value = roundedTax.toFixed(2);
 }
 
 
@@ -407,6 +422,7 @@
             row.querySelector('.qty-input').value = serialNumbers.length; // Quantity based on SNO count
             row.querySelector('.rate-input').value = selectedProduct.rate || 0;
             row.querySelector('.product-id').value = selectedProduct.id || 0;
+            row.querySelector('.product-rate-input').value = selectedProduct.rate || 0;
 
             calculateRowTotals(row);
             updateGrandTotal();
