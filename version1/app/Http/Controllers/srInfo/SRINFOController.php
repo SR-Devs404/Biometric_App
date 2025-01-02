@@ -2921,6 +2921,8 @@ public function salesNGSTCreation(Request $request){
             'status' => 13,
             'round_off' => $request->roundOff ?? 0,
             'discount' => $request->discount ?? 0,
+            'type' => 2,
+            'tax_amount' => $request->tax_amount ?? 0,
         ]);
 
         foreach ($request->product as $key => $product) {
@@ -2935,6 +2937,9 @@ public function salesNGSTCreation(Request $request){
                 'rate' => $request->rate[$key] ?? 0,
                 'total_amt' => $request->amount[$key] ?? 0,
                 'total_rate' => $request->totalRate[$key] ?? 0,
+                'type' => 2,
+                'tax_rate' => $request->taxRate[$key] ?? 0,
+                'product_rate' => $request->productRate[$key] ?? 0,
             ]);
         
             // Process serial numbers (SNO)
