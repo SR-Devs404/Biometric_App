@@ -894,19 +894,35 @@ public function jobUpdation(Request $request){
             if($status == 7){
 
                 $templateName = "app_job_comp";
+                $whatsAppResponse = $this->whatsAppMessage($id,$templateName);
+
+                if ($whatsAppResponse['status'] === 'error') {
+                    throw new \Exception($whatsAppResponse['message']);
+                }
             }
             elseif($status == 8){
                 $templateName = "app_job_deliver";
+                $whatsAppResponse = $this->whatsAppMessage($id,$templateName);
+                if ($whatsAppResponse['status'] === 'error') {
+                    throw new \Exception($whatsAppResponse['message']);
+                }
             }
             elseif($status == 11){
                 $templateName = "return";
+                $whatsAppResponse = $this->whatsAppMessage($id,$templateName);
+                if ($whatsAppResponse['status'] === 'error') {
+                    throw new \Exception($whatsAppResponse['message']);
+                }
+                    }
+            elseif($status == 19){
+                $templateName = "review3";
+                $whatsAppResponse = $this->whatsAppMessage($id,$templateName);
+                if ($whatsAppResponse['status'] === 'error') {
+                    throw new \Exception($whatsAppResponse['message']);
+                }
             }
                 
-            $whatsAppResponse = $this->whatsAppMessage($id,$templateName);
-
-        if ($whatsAppResponse['status'] === 'error') {
-            throw new \Exception($whatsAppResponse['message']);
-        }
+            
 
         DB::commit();
         
@@ -1732,7 +1748,7 @@ public function jobUpdation(Request $request){
 
         $invoiceNo = BillingSr::select('invoice_no')->whereNotNull('invoice_no')->get();
 
-        $estimationNo = EstimationSr::select('id','estimation_no','client_id')->whereNotNull('estimation_no')->get();
+        $estimationNo = EstimationSr::select('id','estimation_no','client_id')->whereNotNull('estimation_no')->orderBy('id', 'desc')->get();
 
         return view('content.srinfo.salesList', compact('invoiceList','statusList','products','invoiceNo','clientList','saleAmount','purchaseAmount','paidAmount','dueAmount','estimationNo'));
 
@@ -1754,6 +1770,7 @@ public function jobUpdation(Request $request){
                     'created_by' => $user->id,
                     'role_id' => 4,
                     'password' => Hash::make("Welcome@123"),
+                    'type' => 1
                 ]);
                 $clientId = $client->id;
             }  
@@ -1768,9 +1785,13 @@ public function jobUpdation(Request $request){
         DB::commit();
 
         if($temp != 0){
-                $estimateItem = EstimationItemSr::where('estimation_id',$temp)->get();
+                $estimateItemInfo = EstimationItemSr::where('estimation_id',$temp)->get();
+
+                return view('content.srinfo.salesTemp', compact('invoiceNo','client','products','stocks','estimateItemInfo'));
+
         }
         else{
+
             return view('content.srinfo.salesNew', compact('invoiceNo','client','products','stocks'));
         }
                 
@@ -1819,8 +1840,8 @@ public function jobUpdation(Request $request){
                 'net_amt'=> $request->total_rate,
                 'created_by' => $user->id,
                 'status' => 13,
-                'round_off' => $request->roundOff,
-                'discount' => $request->dicount,
+                'round_off' => $request->roundOff ?? 0,
+                'discount' => $request->discount ?? 0,
             ]);
     
             foreach ($request->product as $key => $product) {
@@ -1866,6 +1887,117 @@ public function jobUpdation(Request $request){
                 return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 400);
             }
         
+    }
+
+    public function salesEdit(Request $request, $id){
+        $settings = $this->settings;
+        $user = Auth::user();
+    
+        try {
+            // Start the transaction
+            DB::beginTransaction();
+    
+            
+            $stocks = StockSr::all();
+            $products = Productmaster::all();
+                
+        DB::commit();
+
+                $invoice = BillingSr::find($id);    
+
+                return view('content.srinfo.salesEdit', compact('invoice','products','stocks'));
+
+            } catch (\Exception $e) {
+                // Rollback the transaction on error uiuoirewruwoerwe
+                if (DB::transactionLevel() > 0) {
+                    DB::rollBack();
+                }
+        
+                return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 400);
+            }
+
+
+    }
+    public function salesUpdation(Request $request){
+        try {
+            // Start the transaction
+            DB::beginTransaction();
+    
+            $user = Auth::user();
+            $id = $request->id;
+    
+            // Find the estimate record
+            $invoice = BillingSr::find($id);
+    
+            if($invoice){
+                    $invoice->sgst_amt = $request->total_sgst;
+                    $invoice->cgst_amt = $request->total_cgst;
+                    $invoice->net_amt = $request->total_rate;
+                    $invoice->toatal_tax = $request->total_tax;
+                    $invoice->total_amt = $request->total_invoice;
+                    $invoice->round_off = $request->roundOff ?? 0;
+                    $invoice->discount = $request->discount ?? 0; 
+                    $invoice->save();
+            }
+            // Fetch existing service IDs related to the estimate
+            $itemIDs = $request->item_id;
+            $existingItemIds = $invoice->billingItemInfo()->pluck('id')->toArray();
+    
+            // Identify and force delete the services that are no longer needed
+            $deleteIDs = array_diff($existingItemIds, $itemIDs);
+            if (!empty($deleteIDs)) {
+                $invoice->billingItemInfo()->whereIn('id', $deleteIDs)->forceDelete();
+            }
+    
+            // Update existing services or create new ones
+            foreach ($request->item_id as $key => $itemID) {
+                if ($itemID != 0) {
+                    BillingItemSr::where('id', $itemID)->update([
+                        's_no' => $request->s_no[$key],
+                        'product' => $request->product[$key],
+                        'sno' => $request->sno[$key],
+                        'hsn' => $request->hsn[$key],
+                        'qty' => $request->qty[$key],
+                        'tax' => $request->gst[$key],
+                        'rate' => $request->rate[$key],
+                        'sgst_amt' => $request->sgst[$key],
+                        'cgst_amt' => $request->cgst[$key],
+                        'tax_amt' => $request->tax[$key],
+                        'total_amt' => $request->amount[$key],
+                        'total_rate' => $request->totalRate[$key],
+                    ]);
+                } else {
+                    BillingItemSr::create([
+                        's_no' => $request->s_no[$key],
+                        'invoice_id'=> $invoice->id,
+                        'product' => $request->product[$key],
+                        'sno' => $request->sno[$key],
+                        'hsn' => $request->hsn[$key],
+                        'qty' => $request->qty[$key],
+                        'tax' => $request->gst[$key],
+                        'rate' => $request->rate[$key],
+                        'sgst_amt' => $request->sgst[$key],
+                        'cgst_amt' => $request->cgst[$key],
+                        'tax_amt' => $request->tax[$key],
+                        'total_amt' => $request->amount[$key],
+                        'total_rate' => $request->totalRate[$key],                    
+                    ]);
+                }
+            }
+    
+            // Commit transaction
+            DB::commit();
+    
+            return response()->json(['success' => true, 'message' => 'Invoice Updated Successfully!'], 200);
+    
+        } catch (\Exception $e) {
+            // Rollback the transaction on error
+            if (DB::transactionLevel() > 0) {
+                DB::rollBack();
+            }
+    
+            return response()->json(['success' => false, 'message' => 'An error occurred while updating the estimation.'], 400);
+        }
     }
 
     public function stockList(Request $request){
@@ -2714,8 +2846,31 @@ public function whatsAppData($id,$templateName){
         ]
     ];
  }
+ elseif($templateName == "review3"){
+    $data = [
+        "to" => '91'.$job->clientInfo->mobile_no,
+        "type" => "template",
+        "template" => [
+            "language" => [
+                "policy" => "deterministic",
+                "code" => "en"
+            ],
+            "name" => $templateName,
+            "components" => [
+                [
+                    "type" => "body",
+                    "parameters" => [
+                        [
+                            "type" => "text",
+                            "text" => $job->clientInfo->name
+                        ]
+                    ]
+                ]
+            ]
+        ]
+    ];
+ }
  
-
 return $data;
 
 }

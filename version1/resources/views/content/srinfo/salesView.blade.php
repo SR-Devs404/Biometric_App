@@ -213,7 +213,7 @@ $isNavbar = false;
              
              <!-- Estimate Number -->
              <div class="text-start">
-                <h5 class="client-title">Invoice No.: Inv-{{ $invoice->id }}</h5>
+                <h5 class="client-title">Invoice No: {{ $invoice->invoice_no }}</h5>
              </div>
 
              <!-- Estimate Amount -->
@@ -224,7 +224,7 @@ $isNavbar = false;
 
              <!-- Action Buttons -->
              <div class="text-end">
-                <a href="{{ route('estimate-edit-sr', ['id' => $invoice->id]) }}" title="Edit" class="btn-neon">
+                <a href="{{ route('sales-edit-sr', ['id' => $invoice->id]) }}" title="Edit" class="btn-neon">
                     <i class="mdi mdi-pencil"></i> Edit
                 </a>
                 <a href="{{ route('sales-pdf-sr', ['id' => $invoice->id]) }}" title="Download" class="btn-neon">

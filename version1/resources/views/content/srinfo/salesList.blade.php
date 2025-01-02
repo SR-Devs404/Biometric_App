@@ -247,9 +247,6 @@
             <a href="{{ route('sales-view-sr', ['id' => $invoice->id]) }}" title="View" class="hover-link">
                 <i class="mdi mdi-eye" style="cursor:pointer;"></i>
             </a>
-            <a href="{{ route('estimate-edit-sr', ['id' => $invoice->id]) }}" title="Edit" class="hover-link">
-                <i class="mdi mdi-pencil" style="cursor:pointer;"></i>
-            </a>
                 <!-- Delete icon -->
                 <i class="hover-link mdi mdi-delete delete-icon" style="cursor:pointer;" title="Delete" data-id="{{ $invoice->id }}" data-type="job"></i>
             </div>
@@ -387,6 +384,9 @@
             <label for="temp" class="form-label">Select Template</label>
                 <select id="temp" name="temp" class="form-select">
                 <option value="0">New Temp</option>
+                @foreach ($estimationNo as $estimate )
+                <option value="{{$estimate->id}}">{{$estimate->estimation_no}}</option>
+                @endforeach
                 </select>            
             </div>
 
