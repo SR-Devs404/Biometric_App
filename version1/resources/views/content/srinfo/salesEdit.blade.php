@@ -316,7 +316,7 @@
                 <!-- Total Estimate -->
                 <div style="flex: 1; text-align: center;">
                     <label for="discount" style="font-weight: bold; color: {{ $theme->textColor}};">Discount:</label>
-                    <input type="text" class="form-control" id="discount" name="dicount" value="{{$invoice->discount}}" oninput="updateGrandTotal()">
+                    <input type="text" class="form-control" id="discount" name="discount" value="{{$invoice->discount}}" oninput="updateGrandTotal()">
                 </div>
                 <div style="flex: 1; text-align: center;">
                     <label for="totalAmount" style="font-weight: bold; color: {{ $theme->textColor}};">Total Amount:</label>
@@ -329,7 +329,7 @@
 
 
 </table>
-<button type="submit" class="btn-neon" form="estimationForm">Submit Invoice</button>
+<button type="submit" class="btn-neon" form="estimationForm">Update Invoice</button>
 </form>
 
 @include('content.alert.alert')
