@@ -16,7 +16,7 @@ class Productmaster extends Model
         'gstid',
         'brand',
         'unit',
-        'price',
+        'rate',
         'created_by',
         'updated_by',
         'status',
