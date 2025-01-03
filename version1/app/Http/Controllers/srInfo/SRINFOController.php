@@ -1788,24 +1788,24 @@ public function jobUpdation(Request $request){
             if($temp != 0){
                 $estimateItemInfo = EstimationItemSr::where('estimation_id',$temp)->get();
 
-                return view('content.srinfo.salesTemp', compact('invoiceNo','client','products','stocks','estimateItemInfo'));
+                return view('content.srinfo.salesTemp', compact('invoiceNo','client','products','stocks','estimateItemInfo','type'));
 
             }
             else{
 
-                return view('content.srinfo.salesNew', compact('invoiceNo','client','products','stocks'));
+                return view('content.srinfo.salesNew', compact('invoiceNo','client','products','stocks','type'));
             }
         }
         else{
             if($temp != 0){
                 $estimateItemInfo = EstimationItemSr::where('estimation_id',$temp)->get();
 
-                return view('content.srinfo.salesTemp', compact('invoiceNo','client','products','stocks','estimateItemInfo'));
+                return view('content.srinfo.salesTemp', compact('invoiceNo','client','products','stocks','estimateItemInfo','type'));
 
         }
         else{
 
-            return view('content.srinfo.salesNonGst', compact('invoiceNo','client','products','stocks'));
+            return view('content.srinfo.salesNonGst', compact('invoiceNo','client','products','stocks','type'));
         }
         }
 
@@ -1858,7 +1858,7 @@ public function jobUpdation(Request $request){
                 'status' => 13,
                 'round_off' => $request->roundOff ?? 0,
                 'discount' => $request->discount ?? 0,
-                'type' => 1,
+                'type' => $request->type,
             ]);
     
             foreach ($request->product as $key => $product) {
@@ -1877,7 +1877,7 @@ public function jobUpdation(Request $request){
                     'tax_amt' => $request->tax[$key] ?? 0,
                     'total_amt' => $request->amount[$key] ?? 0,
                     'total_rate' => $request->totalRate[$key] ?? 0,
-                    'type' => 1,
+                    'type' => $request->type,
                 ]);
             
                 // Process serial numbers (SNO)
