@@ -242,7 +242,7 @@
             <th style="width: 30%">SNO</th>
             <th style="width: 6%">GST%</th>
             <th style="width: 9%">Qty</th>
-            <th style="width: 15%">Rate</th>
+            <th style="width: 15%">Net Amount</th>
             <th style="width: 16%">Amount</th>
             <th style="width: 1%">Actions</th>
         </tr>
@@ -266,9 +266,16 @@
             <textarea id="sno" name="sno[]" class="form-control sno-input" placeholder="SNO" required oninput="updateSnoDetails(this)"></textarea>
             <input type="hidden" id="hsn" name="hsn[]" class="form-control hsn-input" placeholder="HSN Code" required>
             </td>
-            <td style="padding-left: 1px;"><input type="number" class="form-control gst-input" name="gst[]" placeholder="%"></td>
+            <td style="padding-left: 1px;">
+                <input type="number" class="form-control gst-input" name="gst[]" placeholder="%">
+                <input type="hidden" class="form-control sgst-percent" name="sgstPercent[]" placeholder="%">
+                <input type="hidden" class="form-control cgst-percent" name="cgstPercent[]" placeholder="%">
+            </td>
             <td style="padding-left: 1px;"><input type="number" class="form-control qty-input" name="qty[]" placeholder="NOS"></td>
-            <td style="padding-left: 1px;"><input type="number" class="form-control rate-input" name="rate[]" placeholder="Rate" step="0.01"></td>
+            <td style="padding-left: 1px;">
+                <input type="number" class="form-control net-amount-input" name="netAmount[]" placeholder="Net Amount" step="0.01">
+                <input type="hidden" class="form-control rate-input" name="rate[]" placeholder="Rate" step="0.01">
+            </td>
 
             <td style="padding-left: 1px; padding-right: 1px">
                 <input type="text" class="form-control amount-input" name="amount[]" placeholder="Amount">
@@ -351,15 +358,15 @@
     // Function to calculate row totals
     function calculateRowTotals(row) {
         const qty = parseFloat(row.querySelector('.qty-input').value) || 0;
-        const rate = parseFloat(row.querySelector('.rate-input').value) || 0;
+        const netAmount = parseFloat(row.querySelector('.net-amount-input').value) || 0;
         const gstPercentage = parseFloat(row.querySelector('.gst-input').value) || 0;
 
         // Calculate total rate and tax values
-        const totalRate = qty * rate;
+        const totalRate = qty * netAmount;
         const gstAmount = (totalRate * gstPercentage) / 100;
         const sgstValue = gstAmount / 2;
         const cgstValue = gstAmount / 2;
-        const totalAmount = totalRate + gstAmount;
+        const totalAmount = totalRate;
 
         // Update row values
         row.querySelector('.total-rate-input').value = totalRate.toFixed(2);
@@ -415,8 +422,10 @@
         if (selectedProduct) {
             row.querySelector('.hsn-input').value = selectedProduct.hsncode || '';
             row.querySelector('.gst-input').value = selectedProduct.gst || '';
+            row.querySelector('.sgst-percent').value = selectedProduct.sgst || '';
+            row.querySelector('.cgst-percent').value = selectedProduct.cgst || '';
             row.querySelector('.qty-input').value = 1;
-            row.querySelector('.rate-input').value = selectedProduct.rate || 0;
+            row.querySelector('.net-amount-input').value = selectedProduct.rate || 0;
             row.querySelector('.product-id').value = selectedProduct.id || 0;
 
             calculateRowTotals(row);
@@ -443,7 +452,7 @@
             row.querySelector('.hsn-input').value = selectedProduct.hsncode || '';
             row.querySelector('.gst-input').value = selectedProduct.gst || '';
             row.querySelector('.qty-input').value = serialNumbers.length; // Quantity based on SNO count
-            row.querySelector('.rate-input').value = selectedProduct.rate || 0;
+            row.querySelector('.net_amount-input').value = selectedProduct.rate || 0;
             row.querySelector('.product-id').value = selectedProduct.id || 0;
 
             calculateRowTotals(row);
