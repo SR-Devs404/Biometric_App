@@ -2131,6 +2131,40 @@ public function jobUpdation(Request $request){
 
     }
 
+    public function stockCreation(Request $request){
+
+        $request->validate([
+            'sno' => 'required|string',
+            'product_id' => 'required|integer',
+        ]);
+    
+        $user = Auth::user();
+        try {
+            // Start the transaction
+            DB::beginTransaction();
+    
+            $stock = StockSr::create([
+                'product_id' => $request->product_id,
+                'sno' => $request->sno,
+                'status' => 17,
+                'created_by' => $user->id,
+            ]);
+
+        DB::commit();
+        
+            return response()->json(['success' => true, 'message' => 'Stock Added successfully!'], 200);
+        
+            } catch (\Exception $e) {
+                // Rollback the transaction on error uiuoirewruwoerwe
+                if (DB::transactionLevel() > 0) {
+                    DB::rollBack();
+                }
+        
+                return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 400);
+            }
+        
+    }
+
     public function stockSnoUpdation(Request $request){
         $request->validate([
             'sno' => 'required|string',

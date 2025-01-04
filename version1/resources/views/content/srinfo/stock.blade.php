@@ -216,27 +216,29 @@
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Sold To</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Sold Date</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Order No</th>
+                <th style="min-width: 150px; max-width: 100%; text-align: center;">Created By</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Created At</th>
+                <th style="min-width: 150px; max-width: 100%; text-align: center;">Updated By</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Updated At</th>
             </tr>
         </thead>
         <tbody>
     @foreach($stockList as $index => $stock)
     <!-- Main row -->
-    <tr class="clickable-row"
+    <tr class="clickable-row
+        @if(empty($stock->sno))
+            bg-light 
+        @endif
+        "
         data-id="{{ $stock->id }}"
         data-estimateItemInfo="{{ json_encode($stock->product_info) }}"
     >
         <td>
             <div class="circle-btn">
-            <a href="{{ route('estimate-view-sr', ['id' => $stock->id]) }}" title="View" class="hover-link">
-                <i class="mdi mdi-eye" style="cursor:pointer;"></i>
-            </a>
-            <a href="#"  onclick="openStockUpdateModal('{{ $stock->id }}','{{$stock->sno}}')" title="Edit" class="hover-link">
-                <i class="mdi mdi-pencil" style="cursor:pointer;"></i>
-            </a>
-                <!-- Delete icon -->
-                <i class="hover-link mdi mdi-delete delete-icon" style="cursor:pointer;" title="Delete" data-id="{{ $stock->id }}" data-type="job"></i>
+                <i class="mdi mdi-eye view-details" style="cursor:pointer;"></i>
+                @if (auth()->user()->id == 1)
+                  <i class="hover-link mdi mdi-delete delete-icon" style="cursor:pointer;" title="Delete" data-id="{{ $productlt->id }}" data-type="job"></i>
+                @endif
             </div>
         </td>
         <td style="min-width: 150px; max-width: 100%;">
@@ -253,16 +255,16 @@
         </td>
         
         <td style="min-width: 150px; max-width: 100%;">
-            <a href="#" onclick="handleClick(event, '{{ route('estimate-view-sr', ['id' => $stock->id]) }}')" title="View" class="hover-link">
                 {{ $stock->productInfo->name }}
-            </a>
         </td>
         <td style="min-width: 150px; max-width: 100%;">{{ $stock->sno ?? '' }}</td>
         <td style="min-width: 150px; max-width: 100%;">{{ $stock->productInfo->hsncode }}</td>
         <td style="min-width: 150px; max-width: 100%;">{{ $stock->soldInfo->name ?? '' }}</td>
         <td style="min-width: 150px; max-width: 100%;">{{ $stock->sold_at }}</td>               
-        <td style="min-width: 150px; max-width: 100%;">{{ $stock->orderInfo->order_no }}</td>
+        <td style="min-width: 150px; max-width: 100%;">{{ $stock->orderInfo->order_no ?? '' }}</td>
+        <td style="min-width: 150px; max-width: 100%;">{{ $stock->createdByInfo->name ?? '' }}</td>
         <td style="min-width: 150px; max-width: 100%;">{{ $stock->created_at }}</td>
+        <td style="min-width: 150px; max-width: 100%;">{{ $stock->updatedByInfo->name ?? '' }}</td>
         <td style="min-width: 150px; max-width: 100%;">{{ $stock->updated_at }}</td>
     </tr>
     @endforeach
@@ -271,31 +273,6 @@
     </table>
 </div>
 
-</div>
-<div class="modal fade" id="stockUpdateModal" tabindex="-1" aria-labelledby="stockUpdateModalLabel" aria-hidden="true">
-  <div class="modal-dialog">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h5 class="modal-title" id="stockUpdateModalLabel">Serial No Updation</h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-      </div>
-      <div class="modal-body">
-        <form id="stoct-update-form">
-          @csrf
-          <input type="hidden" class="form-label" name="id" id="stock-update-id" value="0"> 
-          <div class="mb-4">
-              <label for="sno" class="form-label">Serial No</label>
-              <input type="text" class="form-control" id="stock-update-sno" name="sno" placeholder="#123" required />
-
-            </div>
-        </form>
-      </div>
-      <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-        <button type="submit" class="btn btn-primary" form="stoct-update-form">Update</button>
-      </div>
-    </div>
-  </div>
 </div>
 
 <div class="modal fade" id="statusModal" tabindex="-1" aria-labelledby="statusModalLabel" aria-hidden="true">
@@ -365,7 +342,7 @@
   <div class="modal-dialog">
     <div class="modal-content">
       <div class="modal-header">
-        <h5 class="modal-title" id="tenantRegistrationModalLabel">New Invoice</h5>
+        <h5 class="modal-title" id="tenantRegistrationModalLabel">New Stock</h5>
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
       <div class="modal-body">
@@ -373,42 +350,87 @@
           @csrf
 
           <div id="product-details-section">
-            <input type="hidden" class="form-control" id="client_id" name="client_id" value="0" />
+            <input type="hidden" class="form-control" id="product_id" name="product_id" value="0" />
             <!-- First Row -->
             <div class="row mb-4">
-                <datalist id="mobileSuggestions">
-                  @foreach($clientList as $client)
-                    <option value="{{ $client->mobile_no }}">{{ $client->name }}</option>
+                <datalist id="productSuggestions">
+                  @foreach($products as $product)
+                    <option value="{{ $product->name }}">{{ $product->hsncode }}</option>
                   @endforeach
                 </datalist>
-                <label for="mobile" class="form-label">Mobile No</label>
-                <input type="text" list="mobileSuggestions" class="form-control" id="mobile" name="mobile" placeholder="Mobile No" required />
+                <label for="product" class="form-label">Product Name</label>
+                <input type="text" list="productSuggestions" class="form-control" id="product" name="product" placeholder="Product Name" required />
             </div>
-            
             <div class="row mb-4">
-                <label for="client" class="form-label">Client Name</label>
-                <input type="text" class="form-control" id="client" name="client" placeholder="Client Name" required />
+                <label for="sno" class="form-label">Serial No</label>
+                <input type="text"  class="form-control" id="sno" name="sno" placeholder="#123ABC" required />
             </div>
-
-            <div class="row mb-4">
-            <label for="temp" class="form-label">Select Template</label>
-                <select id="temp" name="temp" class="form-select">
-                <option value="0">New Temp</option>
-                </select>            
-            </div>
-
           </div>
         </form>
       </div>
 
       <div class="modal-footer">
         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-        <a href="#" id="submit-link" class="btn btn-primary">Submit</a>
+        <button type="submit" class="btn btn-primary" form="tenant-form">Submit</button>
       </div>
     </div>
   </div>
 </div>
 
+<div class="modal fade" id="stockModal" tabindex="-1" aria-labelledby="stockModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="stockModalLabel">Stock</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <form id="stock-form">
+          @csrf
+          <!-- Product Name -->
+          <input type="hidden" class="form-control" id="id" name="id" value="" required />
+
+          <div class="input-group input-group-merge mb-4">
+            <span id="input-group-text" class="input-group-text"><i class="mdi mdi-package-variant"></i></span>
+            <input type="text" class="form-control" id="product" name="product" placeholder="Product Name" aria-label="Product Name" value="" readonly />
+          </div>
+
+          <!-- HSN Code -->
+          <div class="input-group input-group-merge mb-4">
+            <span id="input-group-text" class="input-group-text"><i class="mdi mdi-barcode"></i></span>
+            <input type="text" class="form-control" id="hsn_edit" name="hsn" placeholder="HSN Code" aria-label="HSN Code" value="" readonly />
+          </div>
+
+          <!-- SGST and CGST -->
+    
+         <div class="row mb-4">
+            <div class="col-md-6">
+              <div class="input-group input-group-merge">
+                <span class="input-group-text"><i class="mdi mdi-percent"></i></span>
+                <input type="text" class="form-control" id="soldTo" name="soldTo" placeholder="Sold To" aria-label="Sold To" value="" readonly />
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="input-group input-group-merge">
+                <span class="input-group-text"><i class="mdi mdi-percent"></i></span>
+                <input type="text" class="form-control" id="soldAt" name="soldAt" placeholder="Sold Date" aria-label="Sold Date" value="" readonly />
+              </div>
+            </div>
+          </div>
+
+          <div class="input-group input-group-merge mb-4">
+            <span id="input-group-text" class="input-group-text"><i class="mdi mdi-cash"></i></span>
+            <input type="number" class="form-control" id="sno_edit" name="sno" placeholder="#123ABC" aria-label="#123ABC" required/>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+        <button type="submit" class="btn btn-primary" form="product-form">Update</button>
+      </div>
+    </div>
+  </div>
+</div>
 
 
 
@@ -458,278 +480,29 @@
     // Attach the debounce function to the search input
     document.getElementById('searchInput').addEventListener('input', debounceSearch);
 </script>
-<script>
-let products = @json($products); // Pass the products data to JavaScript
 
-function addProductRow() {
-  const newRow = document.createElement('div');
-  newRow.classList.add('row', 'mb-4', 'align-items-end');
-  newRow.innerHTML = `
-      <div class="col-md-3">
-          <input type="text" list="productSuggestions" name="product[]" class="form-control" placeholder="Select Product" oninput="updateProductDetails(this)" required>
-          <input type="hidden" name="product_id[]" class="product-id">
-      </div>
-      <div class="col-md-2">
-          <input type="text" class="form-control hsn-code" name="hsn_code[]" placeholder="HSN Code" readonly required />
-      </div>
-      <div class="col-md-1">
-          <input type="number" class="form-control qty" name="qty[]" placeholder="Nos" oninput="calculatePurchaseAmount(this)" required />
-      </div>
-      <div class="col-md-1">
-          <input type="number" class="form-control tax" name="tax[]" placeholder="%" oninput="calculatePurchaseAmount(this)" required />
-      </div>
-      <div class="col-md-2">
-          <input type="number" class="form-control rate" name="rate[]" placeholder="Rate Amount" oninput="calculatePurchaseAmount(this)" required />
-      </div>
-      <div class="col-md-2">
-          <input type="number" class="form-control purchase-amount" name="purchase_amount[]" placeholder="Purchase Amount" readonly required />
-          <input type="hidden" name="sgst_amount[]" class="sgst"  value="0">
-          <input type="hidden" name="cgst_amount[]" class="cgst"  value="0">
-          <input type="hidden" name="total_rate[]" class="total_rate"  value="0">
-      </div>
-      
-      <div class="col-md-1">
-          <button type="button" class="btn btn-outline-danger" onclick="removeProductRow(this)">-</button>
-      </div>
-  `;
-  document.getElementById('product-rows').appendChild(newRow);
-}
 
-function removeProductRow(button) {
-  button.closest('.row').remove();
-}
-
-function updateProductDetails(input) {
-  const selectedProduct = products.find(product => product.name === input.value);
-
-  const row = input.closest('.row');
-  if (selectedProduct) {
-    row.querySelector('.product-id').value = selectedProduct.id;
-    row.querySelector('.hsn-code').value = selectedProduct.hsncode;
-    row.querySelector('.tax').value = selectedProduct.gstid;
-    row.querySelector('.rate').value = selectedProduct.rate;
-    row.querySelector('.qty').value = 1;
-
-    // Recalculate purchase amount if quantity is already entered
-    calculatePurchaseAmount(row.querySelector('.qty'));
-    calculatePurchaseAmount1(row.querySelector('.purchase-qty'));
-    calculateSummary()
-    calculateSummary1()
-  } else {
-    // Clear fields if no valid product is selected
-    row.querySelector('.product-id').value = '';
-    row.querySelector('.hsn-code').value = '';
-    row.querySelector('.tax').value = '';
-    row.querySelector('.rate').value = '';
-    row.querySelector('.purchase-amount').value = '';
-    row.querySelector('.qty').value = 1;
-  }
-}
-
-function calculatePurchaseAmount(input) {
-  const row = input.closest('.row');
-  const quantity = parseFloat(row.querySelector('.qty').value) || 0;
-  const rate = parseFloat(row.querySelector('.rate').value) || 0;
-  const tax = parseFloat(row.querySelector('.tax').value) || 0;
-
-  // Calculate purchase amount: quantity * (rate + (rate * tax / 100))
-  let purchaseAmount = quantity * (rate + (rate * tax / 100));
-  let totalRate =quantity * rate;
-  // Round purchase amount to the nearest integer if above .50
-  purchaseAmount = Math.round(purchaseAmount);
-
- let perTaxAmount = purchaseAmount - totalRate;
- let gstValue = perTaxAmount / 2;
-
- let perGst = Math.round(gstValue);
-
-  row.querySelector('.purchase-amount').value = purchaseAmount;
-  row.querySelector('.sgst').value = perGst;
-  row.querySelector('.cgst').value = perGst;
-  row.querySelector('.total_rate').value = totalRate;
-}
-window.updateProductId = function (input) {
-    const selectedOption = Array.from(document.getElementById('productSuggestions').options).find(option => option.value === input.value);
-    input.closest('.col-md-3').querySelector('.product-id').value = selectedOption ? selectedOption.getAttribute('data-id') : '';
-  };
-
-  function calculatePurchaseAmount1(input) {
-  const row = input.closest('.row');
-  const quantity = parseFloat(row.querySelector('.purchase-qty').value) || 0;
-  const rate = parseFloat(row.querySelector('.purchase-rate').value) || 0;
-  const tax = parseFloat(row.querySelector('.purchase-tax').value) || 0;
-
-  // Calculate purchase amount: quantity * (rate + (rate * tax / 100))
-  let purchaseAmount = quantity * (rate + (rate * tax / 100));
-  let totalRate =quantity * rate;
-  // Round purchase amount to the nearest integer if above .50
-  purchaseAmount = Math.round(purchaseAmount);
-
- let perTaxAmount = purchaseAmount - totalRate;
- let gstValue = perTaxAmount / 2;
-
- let perGst = Math.round(gstValue);
-
-  row.querySelector('.purchaseitem-amount').value = purchaseAmount;
-  row.querySelector('.purchase-sgst').value = perGst;
-  row.querySelector('.purchase-cgst').value = perGst;
-  row.querySelector('.purchase-total_rate').value = totalRate;
-}
-
-</script>
-<script>
-  function calculateSummary() {
-  let netAmount = 0;
-  let taxAmount = 0;
-  let totalAmount = 0;
-  let totalsgst = 0;
-  let totalcgst = 0;
-  // Loop through each product row to calculate sums
-  document.querySelectorAll('#product-rows .row').forEach(row => {
-    const purchaseAmount = parseFloat(row.querySelector('.purchase-amount')?.value || 0);
-    const tax = parseFloat(row.querySelector('.tax')?.value || 0);
-    const rate = parseFloat(row.querySelector('.rate')?.value || 0);
-    const quantity = parseFloat(row.querySelector('.qty')?.value || 0);
-    const sgst = parseFloat(row.querySelector('.sgst')?.value || 0);
-    const cgst = parseFloat(row.querySelector('.cgst')?.value || 0);
-
-    // Add up rate * quantity for Net Amount
-    netAmount += rate * quantity;
-
-    // Add up tax * quantity for Tax Amount
-    taxAmount += (rate * quantity * tax) / 100;
-
-    // Add up total purchase amounts
-    totalAmount += purchaseAmount;
-    
-    totalAmount = Math.round(totalAmount);
-
-    totalsgst += sgst;
-    totalcgst += cgst;
-  });
-
-  // Update summary fields
-  document.querySelector('input[name="net_amount"]').value = netAmount.toFixed(2);
-  document.querySelector('input[name="tax_amount"]').value = taxAmount.toFixed(2);
-  document.querySelector('input[name="total_amount"]').value = totalAmount.toFixed(2);
-  document.querySelector('input[name="total_sgst"]').value = totalsgst.toFixed(2);
-  document.querySelector('input[name="total_cgst"]').value = totalcgst.toFixed(2);
-}
-
-// Attach `calculateSummary` to relevant events
-document.addEventListener('input', (event) => {
-  if (
-    event.target.matches('.rate') || 
-    event.target.matches('.qty') || 
-    event.target.matches('.tax') || 
-    event.target.matches('.purchase-amount')
-  ) {
-    calculateSummary();
-  }
-});
-
-</script>
-
-<script>
-  function calculateSummary1() {
-  let netAmount = 0;
-  let taxAmount = 0;
-  let totalAmount = 0;
-  let totalsgst = 0;
-  let totalcgst = 0;
-  // Loop through each product row to calculate sums
-  document.querySelectorAll('#purchase-product-rows .row').forEach(row => {
-    const purchaseAmount = parseFloat(row.querySelector('.purchaseitem-amount')?.value || 0);
-    const tax = parseFloat(row.querySelector('.purchase-tax')?.value || 0);
-    const rate = parseFloat(row.querySelector('.purchase-rate')?.value || 0);
-    const quantity = parseFloat(row.querySelector('.purchase-qty')?.value || 0);
-    const sgst = parseFloat(row.querySelector('.purchase-sgst')?.value || 0);
-    const cgst = parseFloat(row.querySelector('.purchase-cgst')?.value || 0);
-
-    // Add up rate * quantity for Net Amount
-    netAmount += rate * quantity;
-
-    // Add up tax * quantity for Tax Amount
-    taxAmount += (rate * quantity * tax) / 100;
-
-    // Add up total purchase amounts
-    totalAmount += purchaseAmount;
-    
-    totalAmount = Math.round(totalAmount);
-
-    totalsgst += sgst;
-    totalcgst += cgst;
-  });
-
-  // Update summary fields
-  document.querySelector('input[id="purchase_net_amount"]').value = netAmount.toFixed(2);
-  document.querySelector('input[id="purchase_tax_amount"]').value = taxAmount.toFixed(2);
-  document.querySelector('input[id="purchase_total_amount"]').value = totalAmount.toFixed(2);
-  document.querySelector('input[id="purchase_total_sgst"]').value = totalsgst.toFixed(2);
-  document.querySelector('input[id="purchase_total_cgst"]').value = totalcgst.toFixed(2);
-}
-
-// Attach `calculateSummary` to relevant events
-document.addEventListener('input', (event) => {
-  if (
-    event.target.matches('.purchase-rate') || 
-    event.target.matches('.purchase-qty') || 
-    event.target.matches('.purchase-tax') || 
-    event.target.matches('.purchaseitem-amount')
-  ) {
-    calculateSummary1();
-  }
-});
-
-</script>
 <script>
   document.addEventListener('DOMContentLoaded', function () {
-    const mobileInput = document.getElementById('mobile');
-    const clientInput = document.getElementById('client');
-    const tempSelect = document.getElementById('temp');
-    const clientIdInput = document.getElementById('client_id');
+    const productInput = document.getElementById('product');
+    const productIdInput = document.getElementById('product_id');
 
-    const clientList = {
-        @foreach($clientList as $client)
-            "{{ $client->mobile_no }}": { name: "{{ $client->name }}", id: "{{ $client->id }}" },
+    const productList = {
+        @foreach($products as $product)
+            "{{ $product->name }}": { name: "{{ $product->name }}", id: "{{ $product->id }}" },
         @endforeach
     };
 
 
-    // // Function to populate the template select options based on the client ID
-    // function populateEstimationOptions(clientId) {
-    //     // Clear existing options except for the default
-    //     tempSelect.innerHTML = '<option value="0">New Temp</option>';
-
-    //     // Filter the estimations for the selected client
-    //     const clientEstimations = estimationData.filter(estimation => estimation.client_id == clientId);
-
-    //     // Add the filtered estimations as options
-    //     clientEstimations.forEach(estimation => {
-    //         const option = document.createElement('option');
-    //         option.value = estimation.id;
-    //         option.textContent = estimation.estimation_no;
-    //         tempSelect.appendChild(option);
-    //     });
-    // }
-
     // Listen for changes in the mobile input
-    mobileInput.addEventListener('input', function () {
-        const selectedMobile = mobileInput.value;
+    productInput.addEventListener('input', function () {
+        const selectedProduct = productInput.value;
 
         // Check if the mobile number exists in the client list
-        if (clientList[selectedMobile]) {
-            const clientDetails = clientList[selectedMobile];
-            clientInput.value = clientDetails.name;
-            clientIdInput.value = clientList[selectedMobile].id;
-
-            // Populate the estimation numbers for the selected client
-            populateEstimationOptions(clientDetails.id);
+        if (productList[selectedProduct]) {
+            productIdInput.value = productList[selectedProduct].id;
         } else {
-            // Clear the client name and template options if no match is found
-            clientInput.value = '';
             clientIdInput.value = 0;
-            populateEstimationOptions(null);
         }
     });
   });
@@ -855,79 +628,22 @@ purchaseItems.forEach(purchaseItem => {
 
 </script>
 
-<script>
-document.getElementById('submit-link').addEventListener('click', function(e) {
-    e.preventDefault();
-
-    // Get the selected client ID
-    var clientSelect = document.getElementById('client');
-    var tempSelect = document.getElementById('temp');
-    var mobileSelect = document.getElementById('mobile');
-    var clientIdSelect = document.getElementById('client_id');
-
-    var client = clientSelect.value;
-
-    var temp = tempSelect.value;
-
-    var mobile = mobileSelect.value;
-
-    var clientID = clientIdSelect.value;
-
-    // Check if a client is selected
-    if (!client) {
-      const message = 'Please Enter Client';
-        showAlert(message, 'alert-danger', 'mdi mdi-alert-outline');
-        setTimeout(() => {
-        }, 3000);
-        return;
-    }
-
-    if (!mobile) {
-      const message = 'Please Enter Mobile Number';
-        showAlert(message, 'alert-danger', 'mdi mdi-alert-outline');
-        setTimeout(() => {
-        }, 3000);
-        return;
-    }
-
-    // Construct the URL with the client ID as a parameter and redirect
-    var url = "{{ url('sales-new-sr') }}/" + clientID + "/" + temp + "/" + mobile + "/" + client;
-    window.location.href = url;
-
-    function showAlert(message, alertType, iconClass) {
-    $('#alertMessage').text(message);
-    $('#alertContainer').removeClass('alert-success alert-danger').addClass(alertType);
-    $('#alertContainer').show();
-    $('#alertContainer .icon-left i').attr('class', iconClass);
-
-    $('.progress-bar').css('width', '100%');
-    setTimeout(() => {
-      $('.progress-bar').css('width', '0%');
-    }, 50);
-
-    setTimeout(() => {
-      $('#alertContainer').fadeOut();
-    }, 3000);
-  }
-});
-</script>  
+  
 <script>
 $(document).ready(function () {
     // Prevent form submission on Enter key press
-    $('#purchase-form').on('keydown', function (e) {
+    $('#tenant-form').on('keydown', function (e) {
         if (e.key === "Enter") {
             e.preventDefault(); // Stop form submission
         }
     });
 
-    $('#purchase-form').on('submit', function (e) {
+    $('#tenant-form').on('submit', function (e) {
         e.preventDefault();
+        $('#tenantRegistrationModal').modal('hide');
 
-        // Show SweetAlert confirmation
-        $('#PurchaseModal').modal('hide');
         Swal.fire({
             title: 'Are you sure?',
-            text: "You won't be able to revert this!",
             icon: 'warning',
             showCancelButton: true,
             confirmButtonColor: '#3085d6',
@@ -939,7 +655,7 @@ $(document).ready(function () {
                 const formData = $(this).serialize();
 
                 $.ajax({
-                    url: "{{ route('purchase-update-sr') }}",
+                    url: "{{ route('stock-create-sr') }}",
                     type: 'POST',
                     data: formData,
                     success: function (response) {
@@ -950,7 +666,7 @@ $(document).ready(function () {
                                 location.reload();
                             }, 3000);
                         } else {
-                        
+                          
                             showAlert(response.message, 'alert-danger', 'mdi mdi-alert-outline');
                             setTimeout(() => {
                                 // location.reload();
@@ -958,7 +674,7 @@ $(document).ready(function () {
                         }
                     },
                     error: function (xhr, status, error) {
-                      
+            
                         const message = xhr.responseJSON?.message || 'An unexpected error occurred.';
                         showAlert(message, 'alert-danger', 'mdi mdi-alert-outline');
                         setTimeout(() => {
