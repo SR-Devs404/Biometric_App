@@ -77,24 +77,18 @@ class StockExportSr implements FromCollection, WithHeadings, WithColumnWidths
 
 
 
-            return $query->get()->map(function ($job) {
+            return $query->get()->map(function ($stock) {
                 return [
-                    'Job ID' => $job->job_id,
-                    'Client' => optional($job->clientInfo)->name,
-                    'Mobile No' => optional($job->clientInfo)->mobile_no,
-                    'Complaint' => $job->complaints,
-                    'Service Type' => optional($job->serviceTypeInfo)->name,
-                    'Barnd' => optional($job->brandInfo)->name,
-                    'Model' => optional($job->modelInfo)->name,
-                    'Serial No'=> $job->serial_no,
-                    'Service Amount' => $job->service_amount,
-                    'Order Amount' => $job->order_amount,
-                    'Advance Amount' => $job->advance_amount,
-                    'Status' => optional($job->statusInfo)->name,
-                    'Created By' => optional($job->createdByInfo)->name,
-                    'Updated By' => optional($job->updatedByInfo)->name,
-                    'Created At' => $job->created_at->format('d-m-Y'),
-                    'Updated At' => $job->updated_at->format('d-m-Y'),
+                    'Product Name' => $stock->productInfo->name,
+                    'Serial No'=> $stock->sno,
+                    'HSN' => $stock->productInfo->hsncode,
+                    'Sold To' => optional($stock->soldInfo)->name,
+                    'Sold Date' => $stock->sold_at->format('d-m-Y'),
+                    'Status' => optional($stock->statusInfo)->name,
+                    'Created By' => optional($stock->createdByInfo)->name,
+                    'Updated By' => optional($stock->updatedByInfo)->name,
+                    'Created At' => $stock->created_at->format('d-m-Y'),
+                    'Updated At' => $stock->updated_at->format('d-m-Y'),
                 ];
             });
     }
@@ -102,17 +96,11 @@ class StockExportSr implements FromCollection, WithHeadings, WithColumnWidths
     public function headings(): array
     {
         return [
-                    'Job ID',
-                    'Client',
-                    'Mobile No',
-                    'Complaint',
-                    'Service Type',
-                    'Barnd',
-                    'Model',
+                    'Product Name',
                     'Serial No',
-                    'Service Amount',
-                    'Order Amount',
-                    'Advance Amount',
+                    'HSN',
+                    'Sold To',
+                    'Sold Date',
                     'Status',
                     'Created By',
                     'Updated By',
@@ -124,21 +112,16 @@ class StockExportSr implements FromCollection, WithHeadings, WithColumnWidths
     public function columnWidths(): array
     {
         return [
-            'A' => 20, 
+            'A' => 30, 
             'B' => 30, 
             'C' => 30, 
-            'D' => 50, 
-            'E' => 25, 
-            'F' => 25, 
-            'G' => 25, 
-            'H' => 30, 
-            'I' => 20,
-            'J' => 20,
-            'K' => 20,
-            'L' => 20,
-            'M' => 20,
-            'N' => 15,
-            'O' => 15,
+            'D' => 25, 
+            'E' => 20, 
+            'F' => 20,  
+            'G' => 20,
+            'H' => 20,
+            'I' => 15,
+            'J' => 15,
         ];
     }
 
