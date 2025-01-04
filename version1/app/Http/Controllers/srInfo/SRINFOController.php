@@ -2179,6 +2179,7 @@ public function jobUpdation(Request $request){
             
             if($stock){
                 $stock->sno = $request->sno;
+                $stock->updated_by = $user->id;
                 $stock->save();
                 
                 OrderSr::where('id',$stock->order_id)->where('product',$stock->product_id)
