@@ -231,16 +231,17 @@
         @endif
         "
         data-id="{{ $stock->id }}"
+        data-sno="{{ $stock->sno }}"
         data-hsn="{{ $stock->productInfo->hsncode }}"
         data-product="{{ $stock->productInfo->name }}"
-        data-soldTo="{{ $stock->soldInfo->name}}"
+        data-soldTo="{{ $stock->soldInfo->name ?? ''}}"
         data-soldDate="{{ $stock->sold_at}}"
     >
         <td>
             <div class="circle-btn">
                 <i class="mdi mdi-eye view-details" style="cursor:pointer;"></i>
                 @if (auth()->user()->id == 1)
-                  <i class="hover-link mdi mdi-delete delete-icon" style="cursor:pointer;" title="Delete" data-id="{{ $productlt->id }}" data-type="job"></i>
+                  <i class="hover-link mdi mdi-delete delete-icon" style="cursor:pointer;" title="Delete" data-id="{{ $stock->id }}" data-type="job"></i>
                 @endif
             </div>
         </td>
@@ -393,19 +394,22 @@
           <!-- Product Name -->
           <input type="hidden" class="form-control" id="id" name="id" value="" required />
 
-          <div class="input-group input-group-merge mb-4">
+          <div class="row mb-4">
+            <div class="col-md-6">
+            <div class="input-group input-group-merge mb-4">
             <span id="input-group-text" class="input-group-text"><i class="mdi mdi-package-variant"></i></span>
-            <input type="text" class="form-control" id="product" name="product_edit" placeholder="Product Name" aria-label="Product Name" value="" readonly />
+            <input type="text" class="form-control" id="product_edit" name="product" placeholder="Product Name" aria-label="Product Name" value="" readonly />
           </div>
-
-          <!-- HSN Code -->
-          <div class="input-group input-group-merge mb-4">
+            </div>
+            <div class="col-md-6">
+            <div class="input-group input-group-merge mb-4">
             <span id="input-group-text" class="input-group-text"><i class="mdi mdi-barcode"></i></span>
-            <input type="text" class="form-control" id="hsn_edit" name="hsn" placeholder="HSN Code" aria-label="HSN Code" value="" readonly />
+            <input type="text" class="form-control" id="hsn" name="hsn" placeholder="HSN Code" aria-label="HSN Code" value="" readonly />
+            </div>
+
+            </div>
           </div>
 
-          <!-- SGST and CGST -->
-    
          <div class="row mb-4">
             <div class="col-md-6">
               <div class="input-group input-group-merge">
@@ -423,7 +427,7 @@
 
           <div class="input-group input-group-merge mb-4">
             <span id="input-group-text" class="input-group-text"><i class="mdi mdi-cash"></i></span>
-            <input type="number" class="form-control" id="sno_edit" name="sno" placeholder="#123ABC" aria-label="#123ABC" required/>
+            <input type="text" class="form-control" id="sno_edit" name="sno" placeholder="#123ABC" aria-label="#123ABC" required/>
           </div>
         </form>
       </div>
@@ -527,18 +531,21 @@ $('#editModal2').draggable({
 
           
             let id = row.getAttribute('data-id');
-            let purchaseNo = row.getAttribute('data-purchaseId');
-            let invoiceNo = row.getAttribute('data-invoiceNo');
-            let invoiceDate = row.getAttribute('data-invoiceDate');
+            let sno = row.getAttribute('data-sno');
+            let product = row.getAttribute('data-product');
+            let hsn = row.getAttribute('data-hsn');
+            let soldTo = row.getAttribute('data-soldTo');
+            let soldDate = row.getAttribute('data-soldDate');
           
 
             document.getElementById('id').value = id;
-            document.getElementById('purchase_invoice_no').value = invoiceNo;
-            document.getElementById('purchase_invoice_date').value = invoiceDate;
-            document.getElementById('purchase_type_edit').value = purchaseType;
-            document.getElementById('purchase_mobile').value = mobile;
+            document.getElementById('product_edit').value = product;
+            document.getElementById('sno_edit').value = sno;
+            document.getElementById('hsn').value = hsn;
+            document.getElementById('soldTo').value = soldTo;
+            document.getElementById('soldAt').value = soldDate;
             
-            var modal = new bootstrap.Modal(document.getElementById('PurchaseModal'), {});
+            var modal = new bootstrap.Modal(document.getElementById('stockModal'), {});
             modal.show();
         });
     });
@@ -658,15 +665,7 @@ $(document).ready(function () {
 }
 
 </script>
-<script>
-  function openStockUpdateModal(id,sno) {
-    document.getElementById('stock-update-id').value = id;
-    $('#stock-update-sno').val(sno);
-    var modal = new bootstrap.Modal(document.getElementById('stockUpdateModal'), {});
-    modal.show();
-}
 
-</script>
 <script>
 $(document).ready(function () {
     $('#status-form').on('submit', function (e) {
@@ -738,17 +737,17 @@ $(document).ready(function () {
 </script>  
 <script>
 $(document).ready(function () {
-  $('#stoct-update-form').on('keydown', function (e) {
+  $('#stock-form').on('keydown', function (e) {
         if (e.key === "Enter") {
             e.preventDefault(); // Stop form submission
         }
     });
       
-    $('#stoct-update-form').on('submit', function (e) {
+    $('#stock-form').on('submit', function (e) {
         e.preventDefault();
 
         // Show SweetAlert confirmation
-        $('#stockUpdateModal').modal('hide');
+        $('#stockModal').modal('hide');
         Swal.fire({
             title: 'Are you sure?',
             text: "You won't be able to revert this!",
