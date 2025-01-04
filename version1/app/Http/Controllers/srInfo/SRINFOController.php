@@ -2041,75 +2041,62 @@ public function jobUpdation(Request $request){
 
     public function stockList(Request $request){
 
-        $client = $request->input('inovice_client', 0);  
-        $estimateNo = $request->input('invoice_no', 0);  
+        $category = $request->input('category', 0);  
+        $stock_product = $request->input('stock_product', 0);  
         $statusId = $request->input('status_id', 0);  
         $filterDateRange = $request->input('filter_date_range'); 
         $search = $request->input('search');    
 
-        // $paidAmountQuery = EstimationSr::query();
-        // $purchaseAmountQuery = EstimationSr::query();
-        // $saleAmountQuery = EstimationSr::query();
-
         $query = StockSr::with(['statusInfo','updatedByInfo:id,name','createdByInfo:id,name','soldInfo:id,name,mobile_no','orderInfo','productInfo'])->orderBy('id', 'desc');
 
-        // if ($dealer != 0) {
-        //     $query->where('supplier_id', $dealer); 
-
-        //     $paidAmountQuery->where('supplier_id', $dealer);
-        //     $purchaseAmountQuery->where('supplier_id', $dealer);
-        //     $saleAmountQuery->where('supplier_id', $dealer);
+        if ($category != 0) {
+            $productIds = Productmaster::where('categoryid',$category)->pluck('id')->toArray();
+            $query->whereIn('product_id', $productIds); 
             
-        // }
+        }
      
-        // if ($inovice != 0) {
-        //     $query->where('invoice_no', $inovice);
-        // }
+        if ($stock_product != 0) {
+            $query->where('product_id', $stock_product);
+        }
     
-        // if ($statusId != 0) {
-        //     $query->where('status', $statusId);
-        // }
+        if ($statusId != 0) {
+            $query->where('status', $statusId);
+        }
 
-        // if (!empty($filterDateRange)) {
-        //     // Split the date range into start and end date
-        //     $dates = explode(' to ', $filterDateRange);
-        //     if (count($dates) == 2) {
-        //         $startDate = $dates[0];
-        //         $endDate = $dates[1];
+        if (!empty($filterDateRange)) {
+
+            $dates = explode(' to ', $filterDateRange);
+            if (count($dates) == 2) {
+                $startDate = $dates[0];
+                $endDate = $dates[1];
     
-        //         // Filter the query based on the date range
-        //         $query->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
+                $query->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
 
-        //         $paidAmountQuery->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
-        //         $purchaseAmountQuery->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
-        //         $saleAmountQuery->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
-
-        //     }
-        // }
+            }
+        }
        
 
-        // if (!empty($search)) {
-        //     $query->where(function ($query) use ($search) {
-        //         $query->where('purchase_no', 'LIKE', "%{$search}%")
-        //               ->orWhere('invoice_no', 'LIKE', "%{$search}%") // Changed to 'orWhere'
-        //               ->orWhereHas('clientInfo', function ($q) use ($search) {
-        //                   $q->where('mobile_no', 'LIKE', "%{$search}%")
-        //                     ->orWhere('name', 'LIKE', "%{$search}%"); // Combined these into one 'orWhere'
-        //               })
-        //               ->orWhereHas('dealerInfo', function ($q) use ($search) {
-        //                   $q->where('name', 'LIKE', "%{$search}%");
-        //               })
-        //               ->orWhereHas('statusInfo', function ($q) use ($search) {
-        //                   $q->where('name', 'LIKE', "%{$search}%");
-        //               });
-        //     });
-        // }
-        
+        if (!empty($search)) {
+            $query->where(function ($query) use ($search) {
+                $query->where('sno', 'LIKE', "%{$search}%")
+                    ->orWhereHas('productInfo', function ($q) use ($search) {
+                        $q->where('name', 'LIKE', "%{$search}%")
+                            ->orWhere('hsncode', 'LIKE', "%{$search}%")
+                            ->orWhereHas('categoryInfo', function ($subQuery) use ($search) {
+                                $subQuery->where('name', 'LIKE', "%{$search}%"); // Replace 'category_name' with the actual column name
+                            });
+                    })
 
-        // $paidAmount = $paidAmountQuery->sum('paid_amount');
-        // $purchaseAmount = $purchaseAmountQuery->sum('total_amt');
-        // $saleAmount = $saleAmountQuery->sum('sale_amount');
-        // $dueAmount = $purchaseAmount - $paidAmount;
+                      ->orWhereHas('soldInfo', function ($q) use ($search) {
+                          $q->where('name', 'LIKE', "%{$search}%")
+                          ->orWhere('mobile_no', 'LIKE', "%{$search}%");
+                      })
+                      ->orWhereHas('statusInfo', function ($q) use ($search) {
+                          $q->where('name', 'LIKE', "%{$search}%");
+                      });
+            });
+        }
+        
 
         $paidAmount = 0;
         $purchaseAmount = 0;
@@ -2125,9 +2112,20 @@ public function jobUpdation(Request $request){
 
         $products = Productmaster::all();
 
+        $categorys = Productcategory::all();
+
+        if($category != 0){
+            $productFilter = Productmaster::where('categoryid',$category)->get();
+        }
+        else{
+            $productFilter = Productmaster::all();
+        }
+
+
+
         $orders = OrderSr::select('id','order_id')->get();
 
-        return view('content.srinfo.stock', compact('stockList','statusList','products','clientList','saleAmount','purchaseAmount','paidAmount','dueAmount','orders'));
+        return view('content.srinfo.stock', compact('stockList','statusList','products','clientList','saleAmount','purchaseAmount','paidAmount','dueAmount','orders','categorys','productFilter'));
 
     }
 
