@@ -25,7 +25,7 @@
           <div class="me-1">
             <p class="text-heading mb-1">Total Stock</p>
             <div class="d-flex align-items-center">
-              <h4 class="mb-1 me-2">{{$saleAmount}}</h4>
+              <h4 class="mb-1 me-2">{{$totalStock}}</h4>
             </div>
           </div>
           <div class="avatar">
@@ -45,7 +45,7 @@
           <div class="me-1">
             <p class="text-heading mb-1">In Stock</p>
             <div class="d-flex align-items-center">
-              <h4 class="mb-1 me-2">{{$purchaseAmount}}</h4>
+              <h4 class="mb-1 me-2">{{$inStock}}</h4>
             </div>
           </div>
           <div class="avatar">
@@ -65,7 +65,7 @@
           <div class="me-1">
             <p class="text-heading mb-1">Sold Out</p>
             <div class="d-flex align-items-center">
-              <h4 class="mb-1 me-2">{{$paidAmount}}</h4>
+              <h4 class="mb-1 me-2">{{$soldOut}}</h4>
             </div>
           </div>
           <div class="avatar">
@@ -85,7 +85,7 @@
           <div class="me-1">
             <p class="text-heading mb-1">S.No Pending</p>
             <div class="d-flex align-items-center">
-              <h4 class="mb-1 me-2">{{$dueAmount}}</h4>
+              <h4 class="mb-1 me-2">{{$snoPending}}</h4>
             </div>
           </div>
           <div class="avatar">

@@ -2111,12 +2111,10 @@ public function jobUpdation(Request $request){
             });
         }
         
-
         $totalStock = StockSr::count();
         $inStock = $inStockQuery->where('status',17)->count();
         $soldOut = $soldOutQuery->where('status',18)->count();
         $snoPending= $snoPendingQuery->count();
-
 
         $stockList = $query->paginate(10)->appends($request->query());
 
@@ -2135,11 +2133,9 @@ public function jobUpdation(Request $request){
             $productFilter = Productmaster::all();
         }
 
-
-
         $orders = OrderSr::select('id','order_id')->get();
 
-        return view('content.srinfo.stock', compact('stockList','statusList','products','clientList','saleAmount','purchaseAmount','paidAmount','dueAmount','orders','categorys','productFilter'));
+        return view('content.srinfo.stock', compact('totalStock','inStock','soldOut','snoPending','stockList','statusList','products','clientList','orders','categorys','productFilter'));
 
     }
 
