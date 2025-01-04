@@ -231,7 +231,10 @@
         @endif
         "
         data-id="{{ $stock->id }}"
-        data-estimateItemInfo="{{ json_encode($stock->product_info) }}"
+        data-hsn="{{ $stock->productInfo->hsncode }}"
+        data-product="{{ $stock->productInfo->name }}"
+        data-soldTo="{{ $stock->soldInfo->name}}"
+        data-soldDate="{{ $stock->sold_at}}"
     >
         <td>
             <div class="circle-btn">
@@ -392,7 +395,7 @@
 
           <div class="input-group input-group-merge mb-4">
             <span id="input-group-text" class="input-group-text"><i class="mdi mdi-package-variant"></i></span>
-            <input type="text" class="form-control" id="product" name="product" placeholder="Product Name" aria-label="Product Name" value="" readonly />
+            <input type="text" class="form-control" id="product" name="product_edit" placeholder="Product Name" aria-label="Product Name" value="" readonly />
           </div>
 
           <!-- HSN Code -->
@@ -527,98 +530,13 @@ $('#editModal2').draggable({
             let purchaseNo = row.getAttribute('data-purchaseId');
             let invoiceNo = row.getAttribute('data-invoiceNo');
             let invoiceDate = row.getAttribute('data-invoiceDate');
-            let paidAmount = row.getAttribute('data-paidAmount');
-            let purchaseAmount = row.getAttribute('data-purchaseAmount');
-            let saleAmout = row.getAttribute('data-saleAmout');
-            let totalAmount = row.getAttribute('data-totalAmount');
-            let totalTax = row.getAttribute('data-totalTax');
-            let sgst = row.getAttribute('data-sgst');
-            let cgst = row.getAttribute('data-cgst');
-            let netAmount = row.getAttribute('data-netAmount');
-            let client = row.getAttribute('data-client');
-            let dealer = row.getAttribute('data-dealer');
-            let mobile = row.getAttribute('data-mobile');
-            let purchaseType = row.getAttribute('data-purchaseType');
-            let purchaseItemInfos = row.getAttribute('data-purchaseItemInfo');
+          
 
             document.getElementById('id').value = id;
             document.getElementById('purchase_invoice_no').value = invoiceNo;
             document.getElementById('purchase_invoice_date').value = invoiceDate;
             document.getElementById('purchase_type_edit').value = purchaseType;
             document.getElementById('purchase_mobile').value = mobile;
-            document.getElementById('purchase_client').value = client;
-            document.getElementById('purchase_dealer').value = dealer;
-            document.getElementById('purchase_net_amount').value = netAmount;
-            document.getElementById('purchase_tax_amount').value = totalTax;
-            document.getElementById('purchase_total_amount').value = totalAmount;
-            document.getElementById('purchase_total_sgst').value = sgst;
-            document.getElementById('purchase_total_cgst').value = cgst;
-          
-let purchaseItems = JSON.parse(purchaseItemInfos);
-let purchaseItemDetailsContainer = document.getElementById('purchase-product-rows');
-
-purchaseItems.forEach(purchaseItem => {
-    // Create a container for each order
-    let purchaseItemRow = document.createElement('div');
-    purchaseItemRow.classList.add('row', 'mb-4');
-
-    // Product field
-    let productField = `
-        <div class="col-md-3">
-              <label for="purchase_product" class="form-label">Product</label>
-                <input type="text"  id="purchase_product" name="product[]" class="form-control" placeholder="Product" value="${purchaseItem.product_info ? purchaseItem.product_info.name : ''}" oninput="updateProductDetails(this)">
-                <input type="hidden" name="purchaseItem_id[]" class="purchaseItem-id" value="${purchaseItem.id ? purchaseItem.id : 0}">
-        </div>
-    `;
-
-    // Dealer field
-    let hsnField = `
-        <div class="col-md-2">
-              <label for="purchase_hsn_code" class="form-label">HSN Code</label>
-                <input type="text" class="form-control purchase-hsn-code" id="purchase_hsn_code" name="hsn_code[]" placeholder="HSN Code" value="${purchaseItem.hsncode ? purchaseItem.hsncode : ''}"/>
-        </div>
-    `;
-
-    // Amount field
-    let qtyField = `
-        <div class="col-md-1">
-        <label for="purchase-qty" class="form-label">Quantity</label>
-          <input type="number" class="form-control purchase-qty" name="qty[]" placeholder="Nos" value="${purchaseItem.qty ? purchaseItem.qty : 0}" oninput="calculatePurchaseAmount1(this)"/>
-      </div>
-    `;
-
-    let taxField = `
-          <div class="col-md-1">
-              <label for="purchase_tax" class="form-label">Tax %</label>
-                <input type="number" class="form-control purchase-tax" id="purchase_tax" name="tax[]" placeholder="%" value="${purchaseItem.tax ? purchaseItem.tax : 0}" oninput="calculatePurchaseAmount1(this)"/>
-          </div>
-    `;
-
-    let rateField = `
-            <div class="col-md-2">
-              <label for="purchase_rate" class="form-label">Rate</label>
-                <input type="number" class="form-control purchase-rate" id="purchase_rate" name="rate[]" placeholder="Rate Amount" value="${purchaseItem.rate ? purchaseItem.rate : 0}" oninput="calculatePurchaseAmount1(this)"/>
-            </div>
-    `;
-
-    let purchaseAmountField = `
-            <div class="col-md-2">
-              <label for="purchaseitem_amount" class="form-label">Purchase Amount</label>
-                <input type="number" class="form-control purchaseitem-amount" id="purchaseitem_amount" name="purchase_amount[]" placeholder="Purchase Amount" value="${purchaseItem.total_amt ? purchaseItem.total_amt : 0}" readonly required />
-                <input type="hidden" name="sgst_amount[]" class="form-control purchase-sgst"  value="${purchaseItem.sgst ? purchaseItem.sgst : 0}">
-                <input type="hidden" name="cgst_amount[]" class="form-control purchase-cgst"  value="${purchaseItem.cgst ? purchaseItem.cgst : 0}">
-                <input type="hidden" name="total_rate[]" class="form-control purchase-total_rate"  value="${purchaseItem.total_rate ? purchaseItem.total_rate : 0}">
-              </div>
-    `;
-
-    // Append fields to the orderRow div
-    purchaseItemRow.innerHTML = productField + hsnField + qtyField + taxField + rateField + purchaseAmountField;
-    
-    // Append the orderRow to the orderDetailsContainer
-    purchaseItemDetailsContainer.appendChild(purchaseItemRow);
-});
-
-
             
             var modal = new bootstrap.Modal(document.getElementById('PurchaseModal'), {});
             modal.show();
