@@ -2114,7 +2114,7 @@ public function jobUpdation(Request $request){
         $totalStock = StockSr::count();
         $inStock = $inStockQuery->where('status',17)->count();
         $soldOut = $soldOutQuery->where('status',18)->count();
-        $snoPending= $snoPendingQuery->count();
+        $snoPending= $snoPendingQuery->whereNull('sno')->count();
 
         $stockList = $query->paginate(10)->appends($request->query());
 
