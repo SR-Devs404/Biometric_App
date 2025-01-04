@@ -30,7 +30,7 @@ class StockExportSr implements FromCollection, WithHeadings, WithColumnWidths
         if (!empty($this->filters['category']) && $this->filters['category'] != 0) {
 
             $productIds = Productmaster::where('categoryid',$this->filters['category'])->pluck('id')->toArray();
-            $query->where('product_id', $productIds);
+            $query->whereIn('product_id', $productIds);
         }
 
         if (!empty($this->filters['stock_product']) && $this->filters['stock_product'] != 0) {
@@ -83,7 +83,7 @@ class StockExportSr implements FromCollection, WithHeadings, WithColumnWidths
                     'Serial No'=> $stock->sno,
                     'HSN' => $stock->productInfo->hsncode,
                     'Sold To' => optional($stock->soldInfo)->name,
-                    'Sold Date' => $stock->sold_at->format('d-m-Y'),
+                    'Sold Date' => $stock->sold_at,
                     'Status' => optional($stock->statusInfo)->name,
                     'Created By' => optional($stock->createdByInfo)->name,
                     'Updated By' => optional($stock->updatedByInfo)->name,

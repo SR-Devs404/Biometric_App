@@ -56,6 +56,7 @@ use App\Exports\EstimatesExportAkc;
 use App\Exports\InvoiceExportAkc;
 use App\Exports\JobExportSr;
 use App\Exports\OrderExportSr;
+use App\Exports\StockExportSr;
 use Maatwebsite\Excel\Facades\Excel;
 
 
@@ -160,8 +161,8 @@ Route::get('/export-order-sr', function () {
 })->name('export-order-sr');
 Route::get('/export-stock-sr', function () {
     $filters = request()->only(['category', 'stock_product', 'status_id','filter_date_range','search']); // Get the filters from the request
-    return Excel::download(new OrderExportSr($filters), 'Sr_Stock_List.xlsx');
-})->name('export-order-sr');
+    return Excel::download(new StockExportSr($filters), 'Sr_Stock_List.xlsx');
+})->name('export-stock-sr');
 //deletion
 Route::post('/delete', [UserManagementController::class, 'dataDeletion'])->name('data-delete');
 

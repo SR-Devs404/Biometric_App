@@ -154,7 +154,7 @@
 <div class="card">
     <div class="card-header d-flex justify-content-between align-items-center">
         <div>
-          <a href="{{ route('export-stock-s', [
+          <a href="{{ route('export-stock-sr', [
                     'category' => request('category'),
                     'stock_product' => request('stock_product'),
                     'status_id' => request('status_id'),
