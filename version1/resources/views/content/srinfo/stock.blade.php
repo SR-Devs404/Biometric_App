@@ -23,14 +23,14 @@
       <div class="card-body">
         <div class="d-flex justify-content-between">
           <div class="me-1">
-            <p class="text-heading mb-1">Sale Amount</p>
+            <p class="text-heading mb-1">Total Stock</p>
             <div class="d-flex align-items-center">
               <h4 class="mb-1 me-2">{{$saleAmount}}</h4>
             </div>
           </div>
           <div class="avatar">
             <div class="avatar-initial bg-label-primary rounded">
-              <div class="mdi mdi-sale mdi-36px"></div>
+              <div class="mdi mdi-warehouse  mdi-36px"></div>
             </div>
           </div>
         </div>
@@ -43,14 +43,14 @@
       <div class="card-body">
         <div class="d-flex justify-content-between">
           <div class="me-1">
-            <p class="text-heading mb-1">Purchase Amount</p>
+            <p class="text-heading mb-1">In Stock</p>
             <div class="d-flex align-items-center">
               <h4 class="mb-1 me-2">{{$purchaseAmount}}</h4>
             </div>
           </div>
           <div class="avatar">
             <div class="avatar-initial bg-label-warning rounded">
-              <div class="mdi mdi-hand-coin mdi-36px scaleX-n1"></div>
+              <div class="mdi mdi-package-variant mdi-36px scaleX-n1"></div>
             </div>
           </div>
         </div>
@@ -63,14 +63,14 @@
       <div class="card-body">
         <div class="d-flex justify-content-between">
           <div class="me-1">
-            <p class="text-heading mb-1">Paid Amount</p>
+            <p class="text-heading mb-1">Sold Out</p>
             <div class="d-flex align-items-center">
               <h4 class="mb-1 me-2">{{$paidAmount}}</h4>
             </div>
           </div>
           <div class="avatar">
             <div class="avatar-initial bg-label-success rounded">
-              <div class="mdi mdi-check-decagram mdi-36px"></div>
+              <div class="mdi mdi-cart-off mdi-36px"></div>
             </div>
           </div>
         </div>
@@ -83,14 +83,14 @@
       <div class="card-body">
         <div class="d-flex justify-content-between">
           <div class="me-1">
-            <p class="text-heading mb-1">Due Amount</p>
+            <p class="text-heading mb-1">S.No Pending</p>
             <div class="d-flex align-items-center">
               <h4 class="mb-1 me-2">{{$dueAmount}}</h4>
             </div>
           </div>
           <div class="avatar">
             <div class="avatar-initial bg-label-danger rounded">
-              <div class="mdi mdi-alert-decagram mdi-36px"></div>
+              <div class="mdi mdi-timer-sand mdi-36px"></div>
             </div>
           </div>
         </div>

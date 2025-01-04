@@ -2047,16 +2047,27 @@ public function jobUpdation(Request $request){
         $filterDateRange = $request->input('filter_date_range'); 
         $search = $request->input('search');    
 
+        $inStockQuery = StockSr::query();
+        $soldOutQuery = StockSr::query();
+        $snoPendingQuery = StockSr::query();
+
         $query = StockSr::with(['statusInfo','updatedByInfo:id,name','createdByInfo:id,name','soldInfo:id,name,mobile_no','orderInfo','productInfo'])->orderBy('id', 'desc');
 
         if ($category != 0) {
             $productIds = Productmaster::where('categoryid',$category)->pluck('id')->toArray();
             $query->whereIn('product_id', $productIds); 
-            
+
+            $inStockQuery->whereIn('product_id', $productIds);
+            $soldOutQuery->whereIn('product_id', $productIds);
+            $snoPendingQuery->whereIn('product_id', $productIds);    
         }
      
         if ($stock_product != 0) {
             $query->where('product_id', $stock_product);
+
+            $inStockQuery->where('product_id', $stock_product);
+            $soldOutQuery->where('product_id', $stock_product);
+            $snoPendingQuery->where('product_id', $stock_product);
         }
     
         if ($statusId != 0) {
@@ -2072,6 +2083,9 @@ public function jobUpdation(Request $request){
     
                 $query->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
 
+                $inStockQuery->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
+                $soldOutQuery->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
+                $snoPendingQuery->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
             }
         }
        
@@ -2098,10 +2112,10 @@ public function jobUpdation(Request $request){
         }
         
 
-        $paidAmount = 0;
-        $purchaseAmount = 0;
-        $saleAmount = 0;
-        $dueAmount = 0;
+        $totalStock = StockSr::count();
+        $inStock = $inStockQuery->where('status',17)->count();
+        $soldOut = $soldOutQuery->where('status',18)->count();
+        $snoPending= $snoPendingQuery->count();
 
 
         $stockList = $query->paginate(10)->appends($request->query());
