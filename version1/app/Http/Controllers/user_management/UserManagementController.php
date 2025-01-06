@@ -211,7 +211,7 @@ class UserManagementController extends Controller
             'first_name' => 'required|string',
             'last_name' => 'required|string',
             'email' => 'nullable|string|unique:users,email',
-            'mobile' => 'required|string|unique:users,mobile_no',
+            'mobile' => 'required|numeric|unique:users,mobile_no',
             'role' => 'required',
             'gst_no' => 'nullable|string',
             // Optionally validate bank details fields if provided
