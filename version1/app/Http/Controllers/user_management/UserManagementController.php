@@ -166,7 +166,8 @@ class UserManagementController extends Controller
         }
     }
 
-    public function clientList(){
+    public function clientList(Request $request){
+
 
         $clientList = User::where('type',1)->with(['statusInfo','roleInfo:id,role','createdByInfo:id,name','updatedByInfo:id,name','bankInfo.createdByInfo:id,name','bankInfo.updatedByInfo:id,name'])
         ->addSelect([
@@ -187,6 +188,14 @@ class UserManagementController extends Controller
         ])->paginate(10);
 
 
+        $totalClientCount = User::where('type',1)->count();
+
+        $clientCount = User::where('type',1)->where('role_id',4)->count();
+
+        $suplierCount = User::where('type',1)->where('role_id',5)->count();
+
+        $suplierClientCount = User::where('type',1)->where('role_id',6)->count();
+
         $options = Options::all();
 
         $menus = Menu::whereNull('parent_id')->get();
@@ -195,7 +204,7 @@ class UserManagementController extends Controller
 
         $roles = Role::where('type',1)->get();
 
-        return view('content.user-management.client-list', compact('clientList','options','roles','menus','subMenus'));
+        return view('content.user-management.client-list', compact('suplierCount','suplierClientCount','clientCount','totalClientCount','clientList','options','roles','menus','subMenus'));
 
     }
 
