@@ -16,10 +16,11 @@ class LaptopController extends Controller
         $entryList = LaptopSr::with(['statusInfo','userInfo:id,name','updatedByInfo:id,name','categoryInfo:id,name','gstInfo:id,name'])->paginate(10);
 
     $productCategory = Productcategory::all();
+    $statusList = Status::all();
    
 
 
-    return view('content.srinfo.laptopEntry', compact('entryList','productCategory'));
+    return view('content.srinfo.laptopEntry', compact('entryList','productCategory','statusList'));
 
     
     

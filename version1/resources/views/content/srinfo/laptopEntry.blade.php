@@ -153,26 +153,14 @@
           </div>
 
           <!-- HSN Code -->
-          <div class="input-group input-group-merge mb-4">
-            <span id="input-group-text" class="input-group-text"><i class="mdi mdi-barcode"></i></span>
-            <input type="text" class="form-control" id="hsncode" name="hsncode" placeholder="HSN Code" aria-label="HSN Code" required />
-          </div>
+          <div class="form-floating form-floating-outline mb-4">
+          <input class="form-control" type="date" id="order_date" name="order_date" />
+          <label for="html5-date-input">Date</label>
+        </div>
 
-          <!-- SGST and CGST -->
-          <div class="row mb-4">
-            <div class="col-md-6">
-              <div class="input-group input-group-merge">
-                <span class="input-group-text"><i class="mdi mdi-percent"></i></span>
-                <input type="number" class="form-control" id="sgst" name="sgst" placeholder="SGST" aria-label="SGST" value="9" min="0" required />
-              </div>
-            </div>
-            <div class="col-md-6">
-              <div class="input-group input-group-merge">
-                <span class="input-group-text"><i class="mdi mdi-percent"></i></span>
-                <input type="number" class="form-control" id="cgst" name="cgst" placeholder="CGST" aria-label="CGST" value="9" min="0" required />
-              </div>
-            </div>
-          </div>
+         
+
+          
 
           <!-- Category -->
           <div class="input-group input-group-merge mb-4">
@@ -184,11 +172,27 @@
               @endforeach
             </select>
           </div>
-
-          <!-- Price -->
+           <!-- Price -->
           <div class="input-group input-group-merge mb-4">
-            <span id="input-group-text" class="input-group-text"><i class="mdi mdi-cash"></i></span>
-            <input type="number" class="form-control" id="price" name="price" placeholder="Price" aria-label="Price" min="0" step="0.01" required />
+            <span id="input-group-text" class="input-group-text"><i class="mdi mdi-currency-inr"></i></span>
+            <input type="text" class="form-control" id="Adv_amt" name="Adv_amt" placeholder="Advance Amount" />
+          </div>
+
+          <!-- NOte -->
+          <div class="form-floating form-floating-outline mb-4">
+          <textarea class="form-control h-px-100" id="note" name="note" placeholder="Comments here..."></textarea>
+          <label for="exampleFormControlTextarea1"> textarea</label>
+        </div>
+
+           <!-- Status -->
+           <div class="input-group input-group-merge mb-4">
+            <span id="input-group-text" class="input-group-text"><i class="mdi mdi-format-list-bulleted"></i></span>
+            <select id="statusid" name="statuid" class="form-select text-capitalize" required>
+              <option value="" disabled selected>Select Type</option>
+              @foreach($statusList as $stList)
+                <option value="{{ $stList->id }}">{{ $stList->name }}</option>
+              @endforeach
+            </select>
           </div>
         </form>
       </div>
