@@ -17,6 +17,7 @@ use App\Models\Groupname;
 use App\Models\BankDetails;
 use App\Models\EstimateAkc;
 use App\Models\EstimateServiceAkc;
+use App\Models\StockSr;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
@@ -531,6 +532,25 @@ public function generateRandomColorGD()
         if($status){
             
             $status->delete();   
+
+            DB::commit();
+    
+            return response()->json(['success' => true, 'message' => 'Deleted successfully!'], 200);
+
+        }
+        else{
+            return response()->json([
+                'success' => false,
+                'message' => 'Data Not Found',
+            ], 404);
+    
+        }
+    }
+    elseif($type == "stock"){
+        $stock = StockSr::find($id);
+        if($stock){
+            
+            $stock->delete();   
 
             DB::commit();
     

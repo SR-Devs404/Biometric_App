@@ -222,15 +222,14 @@
             <div class="circle-btn">
                 <i class="mdi mdi-eye view-details" style="cursor:pointer;"></i>
                 @if (auth()->user()->id == 1)
-                  <i class="hover-link mdi mdi-delete delete-icon" style="cursor:pointer;" title="Delete" data-id="{{ $stock->id }}" data-type="job"></i>
+                  <i class="hover-link mdi mdi-delete delete-icon" style="cursor:pointer;" title="Delete" data-id="{{ $stock->id }}" data-type="stock"></i>
                 @endif
             </div>
         </td>
         <td style="min-width: 150px; max-width: 100%;">
               <span 
                   class="badge status-badge" 
-                  style="background-color: {{ $stock->statusInfo->color }};" 
-                  onclick="openStatusModal('{{ $stock->id }}','{{$stock->status}}')">
+                  style="background-color: {{ $stock->statusInfo->color }};">
                   {{ $stock->statusInfo->name }}
               </span>
           </td>
@@ -613,7 +612,7 @@ $(document).ready(function () {
 <script>
     window.routes = {
         dataDelete: "{{ route('data-delete') }}",
-        clientList: "{{ route('client-list') }}"
+        clientList: "{{ route('stock-list-sr') }}"
     };
     csrfToken = "{{ csrf_token() }}";  // Corrected the variable name
 </script>
