@@ -297,6 +297,93 @@ class UserManagementController extends Controller
 
     }
 
+    public function clientUpdation(Request $request){
+
+        $request->validate([
+            'firstName' => 'required|string',
+            'lastName' => 'required|string',
+            'email' => 'required|string|unique:users,email,' . $request->client_id,
+            'mobile' => 'required|string|unique:users,mobile_no,' . $request->client_id,
+            'role' => 'required',
+        ]);
+        try {
+            DB::beginTransaction();
+    
+            $clientID = $request->client_id;
+    
+            $bankID = $request->bank_id;
+
+           $user = Auth::user();
+    
+            $client = User::find($clientID);
+    
+            $roleData = Role::find($request->role_edit);
+    
+            if ($client) {
+                $client->first_name = $request->firstName;
+                $client->last_name =  $request->lastName;
+                $client->name = trim($request->firstName . " " . $request->lastName);
+                $client->menu = $roleData->menu;
+                $client->sub_menu = $roleData->menu;
+                $client->option = $roleData->option;
+                $client->role_id = $request->role;
+                $client->mobile_no = $request->mobile;
+                $client->address = $request->address;
+                $client->updated_by = $user->id;
+                $client->company = $request->company;
+                $client->contact_no = $request->contact_no;
+                $client->contact_person= $request->contact_person;
+                $client->save();
+            }
+
+            if($bankID == 0){
+                if (!empty($request->bank_name) && !empty($request->ac_no) && !empty($request->ifsc)) {
+            
+                    // Create bank details if all fields are filled
+                    $bankDetails = BankDetails::create([
+                        'user_id' => $client->id, // Assuming you link bank details to the client
+                        'name' => $request->bank_name,
+                        'ac_no' => $request->ac_no,
+                        'ifsc' => $request->ifsc,
+                        'address' => $request->bank_address,
+                        'branch' => $request->branch,
+                        'status' => 1,
+                        'created_by' => $user->id
+
+                    ]);
+                }
+            }
+            else{
+
+                $bankDetails = BankDetails::find($bankID);
+                if($bankDetails){
+
+                       $bankDetails->user_id = $client->id; // Assuming you link bank details to the client
+                       $bankDetails->name = $request->bank_name;
+                       $bankDetails->ac_no = $request->ac_no;
+                       $bankDetails->ifsc = $request->ifsc;
+                       $bankDetails->address = $request->bank_address;
+                       $bankDetails->branch = $request->branch;
+                       $bankDetails->status = 1;
+                       $bankDetails->updated_by = $user->id;
+                       $bankDetails->save();
+
+                }
+            }
+            
+                DB::commit();
+                return response()->json(['success' => true, 'message' => 'Client Data update successfully'], 200);
+            
+            } catch (\Exception $e) {
+                // Rollback the transaction on error uiuoirewruwoerwe
+                if (DB::transactionLevel() > 0) {
+                    DB::rollBack();
+                }
+        
+                return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 400);
+            }
+    }
+
     public function generateProfileImage($firstName, $lastName)
 {
     // Set the image size
