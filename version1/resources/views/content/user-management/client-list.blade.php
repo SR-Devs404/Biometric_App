@@ -182,31 +182,23 @@
             data-name="{{ $client->name }}" 
             data-userID="{{ $client->user_id}}" 
             data-email="{{ $client->email}}"
-            data-role="{{ $client->roleInfo->role }}" 
-            data-created="{{ $client->created_at }}" 
-            data-updated="{{ $client->updated_at }}" 
-            data-createdby="{{ $client->createdByInfo->name }}" 
-            data-updatedby="{{ $client->updatedByInfo->name ?? "" }}" 
-            data-menu="{{ json_encode($client->menu) }}" 
-            data-subMenu="{{ json_encode($client->subMenu) }}"
-            data-menuNames="{{ $client->menuNames }}"
-            data-subMenuNames="{{ $client->subMenuNames }}"
-            data-options="{{ json_encode($client->option) }}" 
-            data-optionNames="{{ $client->optionNames }}"
             data-roleID = "{{ $client->role_id }}"
             data-mobileNo = "{{ $client->mobile_no }}"
-          
+            data-address="{{ $client->address }}"
+            data-first_name="{{ $client->first_name }}"
+            data-last_name="{{ $client->last_name }}"
+
+            data-company="{{ $client->company }}"
+            data-contact_person="{{ $client->contact_person }}"
+            data-contact_no="{{ $client->contact_no }}"
+
             @foreach ( $client->bankInfo as $bank )
             data-bank-name = "{{ $bank->name }}"
             data-ac-no = "{{ $bank->ac_no }}"
             data-ifsc-code = "{{ $bank->ifsc }}"
             data-branch = "{{ $bank->branch }}"
-            data-address = "{{ $bank->address }}"
+            data-address-bank = "{{ $bank->address }}"
             data-bank-id = "{{ $bank->id }}"
-            data-bank-created_by = "{{ $bank->createdByInfo->name?? "" }}"
-            data-bank-created_at = "{{ $bank->created_at }}"
-            data-bank-updated_by = "{{ $bank->updatedByInfo->name?? "" }}"
-            data-bank-updated_at = "{{ $bank->updated_at }}"
             @endforeach
           >
             
@@ -487,7 +479,7 @@
           <!-- Client Details Section -->
           <div id="client-details-section-edit">
                 <h6>Client Details</h6>
-
+                <input type="hidden" class="form-control" id="client_id" name="client_id" value="" />
                 <!-- First Name and Last Name -->
                 <div class="row mb-4">
                   <div class="col-md-6">
@@ -544,6 +536,13 @@
                   </div>
                 </div>
 
+                <div class="row mb-4">
+                <!-- Bank Address -->
+                <div class="col-md-12">
+                  <label for="address" class="form-label">Address</label>
+                  <textarea id="address_edit" name="address" class="form-control" rows="3" placeholder="Enter Address"></textarea>
+                </div>
+              </div>
                 <!-- Buttons -->
                 <div class="row mb-4">
                   <div class="col-md-6">
@@ -560,7 +559,7 @@
           <!-- Bank Details Section (Initially hidden) -->
           <div id="bank-details-section-edit" style="display:none;">
               <h6>Bank Details</h6>
-              
+              <input type="hidden" class="form-control" id="bank_id" name="bank_id" value="" />
               <div class="row mb-4">
                 <!-- Bank Name -->
                 <div class="col-md-6">
@@ -727,36 +726,32 @@ $('#editModal2').draggable({
             let email = row.getAttribute('data-email');
             let userID = row.getAttribute('data-userID');
             let id = row.getAttribute('data-id');
+            let first_name = row.getAttribute('data-first_name');
+            let last_name = row.getAttribute('data-last_name');
+
+            let company = row.getAttribute('data-company');
+            let contact_no = row.getAttribute('data-contact_no');
+            let contact_person = row.getAttribute('data-contact_person');
 
             let roleID = row.getAttribute('data-roleID');
-            let createdBy = row.getAttribute('data-createdby');
-            let updatedBy = row.getAttribute('data-updatedby');
             let mobile = row.getAttribute('data-mobileNo');
 
             let bank_name = row.getAttribute('data-bank-name');
             let ac_no = row.getAttribute('data-ac-no');
             let ifsc = row.getAttribute('data-ifsc-code');
             let branch = row.getAttribute('data-branch');
-            let address = row.getAttribute('data-address');
+            let bank_address = row.getAttribute('data-address-bank');
             let bank_id = row.getAttribute('data-bank-id');
 
-            // Populate modal fields
-            document.getElementById('modal-user-name').innerText = name;
-            document.getElementById('modal-user-email').innerText = email;
-            document.getElementById('modal-user-user_id').innerText = userID;
-            document.getElementById('modal-user-role').innerText = role;
-            document.getElementById('modal-user-mobile').innerText = mobile;
-
-            document.getElementById('modal-createdby').innerText = createdBy;
-            document.getElementById('modal-updatedby').innerText = updatedBy;
-            document.getElementById('modal-created-at').innerText = createdAt;
-            document.getElementById('modal-updated-at').innerText = updatedAt;
-
-            document.getElementById('hidden-user-name').value = name;
-            document.getElementById('hidden-user-id').value = id;
-            document.getElementById('hidden-user-user_id').value = userID;
-            document.getElementById('hidden-user-email').value = email;
-            document.getElementById('hidden-user-role').value = roleID;
+          
+            document.getElementById('first_name_edit').value = name;
+            document.getElementById('last_name_edit').value = id;
+            document.getElementById('email_edit').value = userID;
+            document.getElementById('mobile_no_edit').value = email;
+            document.getElementById('role_edit').value = roleID;
+            document.getElementById('gst_no_edit').value = roleID;
+            document.getElementById('address_edit').value = roleID;
+            
 
             // Show the modal
             var modal = new bootstrap.Modal(document.getElementById('clientModal'), {});
