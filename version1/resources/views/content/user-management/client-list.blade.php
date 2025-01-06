@@ -308,73 +308,111 @@
 
           <!-- Client Details Section -->
           <div id="client-details-section">
-            <h6>Client Details</h6>
-            <div class="input-group input-group-merge mb-4">
-              <span class="input-group-text"><i class="mdi mdi-account-group"></i></span>
-              <input type="text" class="form-control" id="name" name="name" placeholder="Client Name" aria-label="Client Name" required />
+              <h6>Client Details</h6>
+              <div class="row mb-4">
+                <!-- Client Name -->
+                <div class="col-md-6">
+                  <div class="input-group input-group-merge">
+                    <span class="input-group-text"><i class="mdi mdi-account"></i></span>
+                    <input type="text" class="form-control" id="name" name="name" placeholder="Client Name" aria-label="Client Name" required />
+                  </div>
+                </div>
+                <!-- Mobile Number -->
+                <div class="col-md-6">
+                  <div class="input-group input-group-merge">
+                    <span class="input-group-text"><i class="mdi mdi-phone"></i></span>
+                    <input type="text" class="form-control" id="mobile_no" name="mobile_no" placeholder="Mobile Number" aria-label="Mobile Number" required />
+                  </div>
+                </div>
+              </div>
+
+              <div class="row mb-4">
+                <!-- Email -->
+                <div class="col-md-6">
+                  <div class="input-group input-group-merge">
+                    <span class="input-group-text"><i class="mdi mdi-email"></i></span>
+                    <input type="email" class="form-control" id="email" name="email" placeholder="example@gmail.com" aria-label="example@gmail.com" required />
+                  </div>
+                </div>
+                <!-- Role -->
+                <div class="col-md-6">
+                  <div>
+                    <select id="role" name="role" class="form-select text-capitalize">
+                      <option value="" disabled selected>Select Role</option>
+                      @foreach($roles as $role)
+                        <option value="{{ $role->id }}">{{ $role->role }}</option>
+                      @endforeach
+                    </select>
+                  </div>
+                </div>
+              </div>
+
+              <div class="row mb-4">
+                <!-- GST Number -->
+                <div class="col-md-12">
+                  <div class="input-group input-group-merge">
+                    <span class="input-group-text"><i class="mdi mdi-file-document"></i></span>
+                    <input type="text" class="form-control" id="gst_no" name="gst_no" placeholder="GST NO" aria-label="GST NO" />
+                  </div>
+                </div>
+              </div>
+
+              <!-- Button to toggle Bank Details -->
+              <button type="button" id="toggle-bank-details" class="btn btn-primary w-100">Add Bank Details</button>
             </div>
 
-            <div class="input-group input-group-merge mb-4">
-              <span class="input-group-text"><i class="mdi mdi-email"></i></span>
-              <input type="email" class="form-control" id="email" name="email" placeholder="example@gmail.com" aria-label="example@gmail.com" required />
-            </div>
-
-            <div class="input-group input-group-merge mb-4">
-              <span class="input-group-text"><i class="mdi mdi-phone"></i></span>
-              <input type="text" class="form-control" id="mobile_no" name="mobile_no" placeholder="Mobile Number" aria-label="Mobile Number" required />
-            </div>
-
-            <div class="input-group input-group-merge mb-4">
-              <span class="input-group-text"><i class="mdi mdi-phone"></i></span>
-              <input type="text" class="form-control" id="gst_no" name="gst_no" placeholder="GST NO" aria-label="GST NO"/>
-            </div>
-
-            <div class="mb-4">
-              <label for="role" class="form-label">Select Roles</label>
-              <select id="role" name="role" class="form-select text-capitalize w-100">
-                <option value="" disabled selected>Select Role</option>
-                @foreach($roles as $role)
-                  <option value="{{ $role->id }}">{{ $role->role }}</option>
-                @endforeach
-              </select>
-            </div>
-            
-            <!-- Button to toggle Bank Details -->
-            <button type="button" id="toggle-bank-details" class="btn btn-info w-100">Add Bank Details</button>
-          </div>
 
           <!-- Bank Details Section (Initially hidden) -->
           <div id="bank-details-section" style="display:none;">
-            <h6>Bank Details</h6>
-            <div class="input-group input-group-merge mb-4">
-              <span class="input-group-text"><i class="mdi mdi-bank"></i></span>
-              <input type="text" class="form-control" id="bank_name" name="bank_name" placeholder="Bank Name" aria-label="Bank Name" />
+              <h6>Bank Details</h6>
+              
+              <div class="row mb-4">
+                <!-- Bank Name -->
+                <div class="col-md-6">
+                  <div class="input-group input-group-merge">
+                    <span class="input-group-text"><i class="mdi mdi-bank"></i></span>
+                    <input type="text" class="form-control" id="bank_name" name="bank_name" placeholder="Bank Name" aria-label="Bank Name" />
+                  </div>
+                </div>
+                <!-- Branch -->
+                <div class="col-md-6">
+                  <div class="input-group input-group-merge">
+                    <span class="input-group-text"><i class="mdi mdi-bank-outline"></i></span>
+                    <input type="text" class="form-control" id="branch" name="branch" placeholder="Branch" aria-label="Branch" />
+                  </div>
+                </div>
+              </div>
+
+              <div class="row mb-4">
+                <!-- Account Number -->
+                <div class="col-md-6">
+                  <div class="input-group input-group-merge">
+                    <span class="input-group-text"><i class="mdi mdi-numeric"></i></span>
+                    <input type="text" class="form-control" id="ac_no" name="ac_no" placeholder="Account Number" aria-label="Account Number" />
+                  </div>
+                </div>
+                <!-- IFSC Code -->
+                <div class="col-md-6">
+                  <div class="input-group input-group-merge">
+                    <span class="input-group-text"><i class="mdi mdi-bank-transfer"></i></span>
+                    <input type="text" class="form-control" id="ifsc" name="ifsc" placeholder="IFSC Code" aria-label="IFSC Code" />
+                  </div>
+                </div>
+              </div>
+
+              <div class="row mb-4">
+                <!-- Bank Address -->
+                <div class="col-md-12">
+                  <label for="bank_address" class="form-label">Bank Address</label>
+                  <textarea id="bank_address" name="bank_address" class="form-control" rows="3" placeholder="Enter Bank Address"></textarea>
+                </div>
+              </div>
+
+              <!-- Button to toggle back to Client Details -->
+              <button type="button" id="toggle-client-details" class="btn btn-secondary w-100">Back to Client Details</button>
+              </form>
             </div>
 
-            <div class="input-group input-group-merge mb-4">
-              <span class="input-group-text"><i class="mdi mdi-bank"></i></span>
-              <input type="text" class="form-control" id="ac_no" name="ac_no" placeholder="Account Number" aria-label="Account Number" />
-            </div>
-
-            <div class="input-group input-group-merge mb-4">
-              <span class="input-group-text"><i class="mdi mdi-bank-transfer"></i></span>
-              <input type="text" class="form-control" id="ifsc" name="ifsc" placeholder="IFSC Code" aria-label="IFSC Code" />
-            </div>
-
-            <div class="input-group input-group-merge mb-4">
-              <span class="input-group-text"><i class="mdi mdi-bank-transfer"></i></span>
-              <input type="text" class="form-control" id="branch" name="branch" placeholder="Branch" aria-label="Branch" />
-            </div>
-
-            <div class="mb-4">
-              <label for="bank_address" class="form-label">Bank Address</label>
-              <textarea id="bank_address" name="bank_address" class="form-control" rows="3" placeholder="Enter Bank Address"></textarea>
-            </div>
-            <!-- Button to toggle back to Client Details -->
-            <button type="button" id="toggle-client-details" class="btn btn-secondary w-100">Back to Client Details</button>
-          </div>
-        </form>
-      </div>
 
       <div class="modal-footer">
         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
