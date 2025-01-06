@@ -56,6 +56,7 @@ use App\Exports\EstimatesExportAkc;
 use App\Exports\InvoiceExportAkc;
 use App\Exports\JobExportSr;
 use App\Exports\OrderExportSr;
+use App\Exports\StockExportSr;
 use Maatwebsite\Excel\Facades\Excel;
 
 
@@ -158,6 +159,10 @@ Route::get('/export-order-sr', function () {
     $filters = request()->only(['order_dealer', 'order_product', 'status_id','filter_date_range','search','type']); // Get the filters from the request
     return Excel::download(new OrderExportSr($filters), 'Sr_Order_List.xlsx');
 })->name('export-order-sr');
+Route::get('/export-stock-sr', function () {
+    $filters = request()->only(['category', 'stock_product', 'status_id','filter_date_range','search']); // Get the filters from the request
+    return Excel::download(new StockExportSr($filters), 'Sr_Stock_List.xlsx');
+})->name('export-stock-sr');
 //deletion
 Route::post('/delete', [UserManagementController::class, 'dataDeletion'])->name('data-delete');
 
@@ -186,12 +191,14 @@ Route::get('/sales-list-sr', [SRINFOController::class, 'salesList'])->name('sale
 Route::get('/sales-new-sr/{clientId}/{temp}/{mobile}/{client}/{type}', [SRINFOController::class, 'newSales'])->name('sales-new-sr');
 Route::post('/sales-create', [SRINFOController::class, 'salesCreation'])->name('sales-create-sr');
 Route::get('/stock-list-sr', [SRINFOController::class, 'stockList'])->name('stock-list-sr');
+Route::post('/stock-create', [SRINFOController::class, 'stockCreation'])->name('stock-create-sr');
 Route::post('/stock-sno-update', [SRINFOController::class, 'stockSnoUpdation'])->name('stock-sno-update-sr');
 Route::get('/estimate-pdf-sr/{id}', [SRINFOController::class, 'pdfEstimate'])->name('estimate-pdf-sr');
 Route::get('/sales-view/{id}', [SRINFOController::class, 'salesView'])->name('sales-view-sr');
 Route::get('/sales-edit/{id}', [SRINFOController::class, 'salesEdit'])->name('sales-edit-sr');
 Route::post('/sales-update', [SRINFOController::class, 'salesUpdation'])->name('sales-update-sr');
 Route::get('/sales-pdf-sr/{id}', [SRINFOController::class, 'pdfSales'])->name('sales-pdf-sr');
+Route::post('/sales-create-ngst', [SRINFOController::class, 'salesNGSTCreation'])->name('sales-create-ngst-sr');
 
 
 

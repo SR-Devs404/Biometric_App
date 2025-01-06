@@ -232,7 +232,7 @@
     @csrf
     <input type="hidden" class="form-control" id="id" name="id" value="{{$client->id}}"/>
     <input type="hidden" class="form-control" id="inv_no" name="inv_no" value="{{$invoiceNo}}"/>
-    <input type="hidden" class="form-control" id="tempType" name="tempType" value="1"/>
+    <input type="hidden" class="form-control" id="type" name="type" value="{{$type}}"/>
 
     <table class="table table-borderless floating-table" id="estimationTable">
     <thead style="background-color: #1a1a1a; color: {{ $theme->primaryColor}}; font-weight: 600; text-transform: uppercase;">
@@ -242,7 +242,7 @@
             <th style="width: 30%">SNO</th>
             <th style="width: 6%">GST%</th>
             <th style="width: 9%">Qty</th>
-            <th style="width: 15%">Rate</th>
+            <th style="width: 15%">Net Amount</th>
             <th style="width: 16%">Amount</th>
             <th style="width: 1%">Actions</th>
         </tr>
@@ -266,9 +266,18 @@
             <textarea id="sno" name="sno[]" class="form-control sno-input" placeholder="SNO" required oninput="updateSnoDetails(this)"></textarea>
             <input type="hidden" id="hsn" name="hsn[]" class="form-control hsn-input" placeholder="HSN Code" required>
             </td>
-            <td style="padding-left: 1px;"><input type="number" class="form-control gst-input" name="gst[]" placeholder="%"></td>
+            <td style="padding-left: 1px;">
+                <input type="number" class="form-control gst-input" name="gst[]" placeholder="%">
+                <input type="hidden" class="form-control sgst-percent" name="sgstPercent[]" placeholder="%">
+                <input type="hidden" class="form-control cgst-percent" name="cgstPercent[]" placeholder="%">
+            </td>
             <td style="padding-left: 1px;"><input type="number" class="form-control qty-input" name="qty[]" placeholder="NOS"></td>
-            <td style="padding-left: 1px;"><input type="number" class="form-control rate-input" name="rate[]" placeholder="Rate" step="0.01"></td>
+            <td style="padding-left: 1px;">
+                <input type="number" class="form-control net-amount-input" name="netAmount[]" placeholder="Net Amount" step="0.01">
+                <input type="hidden" class="form-control rate-input" name="rate[]" placeholder="Rate" step="0.01">
+
+                <input type="hidden" class="form-control product-rate-input" name="productRate[]" placeholder="Rate" step="0.01">
+            </td>
 
             <td style="padding-left: 1px; padding-right: 1px">
                 <input type="text" class="form-control amount-input" name="amount[]" placeholder="Amount">
@@ -276,6 +285,12 @@
                 <input type="hidden" class="form-control cgst-input" name="cgst[]" value="0">
                 <input type="hidden" class="form-control tax-input" name="tax[]" value="0">
                 <input type="hidden" class="form-control total-rate-input" name="totalRate[]" value="0">
+
+                <input type="hidden" class="form-control product-sgst-input" name="product_sgst[]" value="0">
+                <input type="hidden" class="form-control product-cgst-input" name="product_cgst[]" value="0">
+                <input type="hidden" class="form-control product-tax-input" name="product_tax[]" value="0">
+                <input type="hidden" class="form-control product-total-rate-input" name="product_totalRate[]" value="0">
+                <input type="hidden" class="form-control product-amount" name="product_amount[]" value="0">
             </td>
             <td>
                 <button class="btn btn-glow add-row">+</button>
@@ -291,25 +306,30 @@
                 <div style="flex: 1; text-align: center;">
                     <label for="totalRate" style="font-weight: bold; color: {{ $theme->textColor}};">Total Rate:</label>
                     <input type="text" class="form-control" id="totalRate" name="total_rate" readonly>
+                    <input type="hidden" class="form-control" id="prodduct_totalRate" name="product_total_rate" readonly>
                 </div>
                 <!-- SGST -->
                 <div style="flex: 1; text-align: center;">
                     <label for="sgst" style="font-weight: bold; color: {{ $theme->textColor}};">SGST Value:</label>
                     <input type="text" class="form-control" id="total_sgst" name="total_sgst" readonly>
+                    <input type="hidden" class="form-control" id="product_total_sgst" name="product_total_sgst" readonly>
                 </div>
                 <!-- CGST -->
                 <div style="flex: 1; text-align: center;">
                     <label for="cgst" style="font-weight: bold; color: {{ $theme->textColor}};">CGST Value:</label>
                     <input type="text" class="form-control" id="total_cgst" name="total_cgst" readonly>
+                    <input type="hidden" class="form-control" id="product_total_cgst" name="product_total_cgst" readonly>
                 </div>
                 <!-- Total Tax -->
                 <div style="flex: 1; text-align: center;">
                     <label for="totalTax" style="font-weight: bold; color: {{ $theme->textColor}};">Total Tax Value:</label>
                     <input type="text" class="form-control" id="totalTax" name="total_tax" readonly>
+                    <input type="hidden" class="form-control" id="product_totalTax" name="product_total_tax" readonly>
                 </div>
                 <div style="flex: 1; text-align: center;">
                     <label for="roundOff" style="font-weight: bold; color: {{ $theme->textColor}};">Round OFF:</label>
                     <input type="text" class="form-control" id="roundOff" name="roundOff" readonly>
+                    <input type="hidden" class="form-control" id="product_roundOff" name="product_roundOff" readonly>
                 </div>
                 <!-- Total Estimate -->
                 <div style="flex: 1; text-align: center;">
@@ -319,6 +339,7 @@
                 <div style="flex: 1; text-align: center;">
                     <label for="totalAmount" style="font-weight: bold; color: {{ $theme->textColor}};">Total Amount:</label>
                     <input type="text" class="form-control" id="totalAmount" name="total_amount" readonly>
+                    <input type="hidden" class="form-control" id="product_totalAmount" name="product_total_amount" readonly>
                 </div>
             </div>
         </td>
@@ -351,17 +372,23 @@
     // Function to calculate row totals
     function calculateRowTotals(row) {
         const qty = parseFloat(row.querySelector('.qty-input').value) || 0;
-        const rate = parseFloat(row.querySelector('.rate-input').value) || 0;
+        const netAmount = parseFloat(row.querySelector('.net-amount-input').value) || 0;
         const gstPercentage = parseFloat(row.querySelector('.gst-input').value) || 0;
+        const sgstPercentage = parseFloat(row.querySelector('.sgst-percent').value) || 0;
+        const cgstPercentage = parseFloat(row.querySelector('.cgst-percent').value) || 0;
+
+        // Calculate rate excluding GST
+        const rate = netAmount / (1 + (gstPercentage / 100));
 
         // Calculate total rate and tax values
-        const totalRate = qty * rate;
-        const gstAmount = (totalRate * gstPercentage) / 100;
-        const sgstValue = gstAmount / 2;
-        const cgstValue = gstAmount / 2;
+        const totalRate = rate * qty;
+        const sgstValue = (rate * sgstPercentage) / 100;
+        const cgstValue = (rate * cgstPercentage) / 100;
+        const gstAmount = sgstValue + cgstValue;
         const totalAmount = totalRate + gstAmount;
 
         // Update row values
+        row.querySelector('.rate-input').value = rate.toFixed(2);
         row.querySelector('.total-rate-input').value = totalRate.toFixed(2);
         row.querySelector('.tax-input').value = gstAmount.toFixed(2);
         row.querySelector('.sgst-input').value = sgstValue.toFixed(2);
@@ -371,39 +398,39 @@
 
     // Function to update the grand total and roundOff value
     function updateGrandTotal() {
-    let totalRate = 0;
-    let totalTax = 0;
-    let totalAmount = 0;
-    let totalSGST = 0;
-    let totalCGST = 0;
+        let totalRate = 0;
+        let totalTax = 0;
+        let totalAmount = 0;
+        let totalSGST = 0;
+        let totalCGST = 0;
 
-    // Loop through table rows to calculate totals
-    document.querySelectorAll('#estimationTable tbody tr').forEach(row => {
-        totalRate += parseFloat(row.querySelector('.total-rate-input').value) || 0;
-        totalTax += parseFloat(row.querySelector('.tax-input').value) || 0;
-        totalAmount += parseFloat(row.querySelector('.amount-input').value) || 0;
-        totalSGST += parseFloat(row.querySelector('.sgst-input').value) || 0;
-        totalCGST += parseFloat(row.querySelector('.cgst-input').value) || 0;
-    });
+        // Loop through table rows to calculate totals
+        document.querySelectorAll('#estimationTable tbody tr').forEach(row => {
+            totalRate += parseFloat(row.querySelector('.total-rate-input').value) || 0;
+            totalTax += parseFloat(row.querySelector('.tax-input').value) || 0;
+            totalAmount += parseFloat(row.querySelector('.amount-input').value) || 0;
+            totalSGST += parseFloat(row.querySelector('.sgst-input').value) || 0;
+            totalCGST += parseFloat(row.querySelector('.cgst-input').value) || 0;
+        });
 
-    // Get the discount value
-    const discount = parseFloat(document.getElementById('discount').value) || 0;
+        // Get the discount value
+        const discount = parseFloat(document.getElementById('discount').value) || 0;
 
-    // Subtract discount from total amount
-    const discountedTotal = totalAmount - discount;
+        // Subtract discount from total amount
+        const discountedTotal = totalAmount - discount;
 
-    // Calculate roundOff value
-    const roundedTotal = Math.round(discountedTotal);
-    const roundOff = (roundedTotal - discountedTotal).toFixed(2);
-    // Update values in the respective input fields
-    document.getElementById('totalRate').value = totalRate.toFixed(2);
-    document.getElementById('totalTax').value = totalTax.toFixed(2);
-    document.getElementById('totalAmount').value = roundedTotal.toFixed(2);
-    document.getElementById('total_sgst').value = totalSGST.toFixed(2);
-    document.getElementById('total_cgst').value = totalCGST.toFixed(2);
-    document.getElementById('roundOff').value = roundOff;
-}
+        // Calculate roundOff value
+        const roundedTotal = Math.round(discountedTotal);
+        const roundOff = (roundedTotal - discountedTotal).toFixed(2);
 
+        // Update values in the respective input fields
+        document.getElementById('totalRate').value = totalRate.toFixed(2);
+        document.getElementById('totalTax').value = totalTax.toFixed(2);
+        document.getElementById('totalAmount').value = roundedTotal.toFixed(2);
+        document.getElementById('total_sgst').value = totalSGST.toFixed(2);
+        document.getElementById('total_cgst').value = totalCGST.toFixed(2);
+        document.getElementById('roundOff').value = roundOff;
+    }
 
     // Function to handle product selection
     function updateProductDetails(inputElement) {
@@ -415,43 +442,16 @@
         if (selectedProduct) {
             row.querySelector('.hsn-input').value = selectedProduct.hsncode || '';
             row.querySelector('.gst-input').value = selectedProduct.gst || '';
+            row.querySelector('.sgst-percent').value = selectedProduct.sgst || '';
+            row.querySelector('.cgst-percent').value = selectedProduct.cgst || '';
             row.querySelector('.qty-input').value = 1;
-            row.querySelector('.rate-input').value = selectedProduct.rate || 0;
+            row.querySelector('.net-amount-input').value = selectedProduct.rate || 0;
             row.querySelector('.product-id').value = selectedProduct.id || 0;
 
             calculateRowTotals(row);
             updateGrandTotal();
         }
     }
-
-    function updateSnoDetails(textareaElement) {
-    const row = textareaElement.closest('tr');
-    const snoInput = textareaElement.value.trim(); // Get the serial numbers entered
-    const serialNumbers = snoInput.split(',').map(sno => sno.trim()); // Split by commas and trim spaces
-
-    const stocks = @json($stocks); // Load stocks from the server
-    const products = @json($products); // Load products from the server
-
-    const matchingStocks = serialNumbers.map(sno => stocks.find(stock => stock.sno === sno)).filter(Boolean);
-
-
-        const productId = matchingStocks[0].product_id; // Assuming all SNOs belong to the same product
-        const selectedProduct = products.find(product => product.id === productId);
-
-        if (selectedProduct) {
-            row.querySelector('.product-input').value = selectedProduct.name || '';
-            row.querySelector('.hsn-input').value = selectedProduct.hsncode || '';
-            row.querySelector('.gst-input').value = selectedProduct.gst || '';
-            row.querySelector('.qty-input').value = serialNumbers.length; // Quantity based on SNO count
-            row.querySelector('.rate-input').value = selectedProduct.rate || 0;
-            row.querySelector('.product-id').value = selectedProduct.id || 0;
-
-            calculateRowTotals(row);
-            updateGrandTotal();
-        }
-    
-}
-
 
     // Event listener for adding and removing rows
     document.querySelector('#estimationTable tbody').addEventListener('click', function(event) {
@@ -463,17 +463,15 @@
             newRow.querySelectorAll('input').forEach(input => input.value = '');
             newRow.querySelector('.qty-input').value = 1; // Default quantity
             newRow.querySelector('.gst-input').value = 18;
-            newRow.querySelector('.sno-input').value = '';
 
-            // Reset the add-row button style
             const addRowButton = newRow.querySelector('.add-row');
             addRowButton.style = ''; // Clear inline styles
             addRowButton.className = 'btn btn-glow add-row'; // Reset classes
 
+
             row.after(newRow);
             updateSerialNumbers();
         }
-
 
         if (event.target.classList.contains('remove-row')) {
             const row = event.target.closest('tr');
@@ -487,7 +485,7 @@
 
     // Event listener for input changes in qty, rate, or gst
     document.querySelector('#estimationTable tbody').addEventListener('input', function(event) {
-        if (event.target.matches('.qty-input, .rate-input, .gst-input')) {
+        if (event.target.matches('.qty-input, .net-amount-input, .gst-input')) {
             const row = event.target.closest('tr');
             calculateRowTotals(row);
             updateGrandTotal();

@@ -16,7 +16,9 @@ class StockSr extends Model
         'sold_at',
         'sold_to',
         'status',
-        'order_id'
+        'order_id',
+        'created_by',
+        'updated_by',
     ];
 
     public function productInfo(){

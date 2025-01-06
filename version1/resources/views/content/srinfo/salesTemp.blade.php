@@ -232,7 +232,7 @@
     @csrf
     <input type="hidden" class="form-control" id="id" name="id" value="{{$client->id}}"/>
     <input type="hidden" class="form-control" id="inv_no" name="inv_no" value="{{$invoiceNo}}"/>
-    <input type="hidden" class="form-control" id="tempType" name="tempType" value="1"/>
+    <input type="hidden" class="form-control" id="type" name="type" value="{{$type}}"/>
 
     <table class="table table-borderless floating-table" id="estimationTable">
     <thead style="background-color: #1a1a1a; color: {{ $theme->primaryColor}}; font-weight: 600; text-transform: uppercase;">

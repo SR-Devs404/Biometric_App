@@ -28,7 +28,10 @@ class BillingItemSr extends Model
         'status',
         'note',
         'total_amt',
-        'total_rate'
+        'total_rate',
+        'type',
+        'tax_rate',
+        'product_rate'
     ];
 
     public function productInfo(){
