@@ -315,11 +315,6 @@
             </div>
 
             <div class="input-group input-group-merge mb-4">
-              <span class="input-group-text"><i class="mdi mdi-account-group"></i></span>
-              <input type="text" class="form-control" id="client_id" name="client_id" placeholder="Client ID" aria-label="Client ID" required />
-            </div>
-
-            <div class="input-group input-group-merge mb-4">
               <span class="input-group-text"><i class="mdi mdi-email"></i></span>
               <input type="email" class="form-control" id="email" name="email" placeholder="example@gmail.com" aria-label="example@gmail.com" required />
             </div>
@@ -327,6 +322,11 @@
             <div class="input-group input-group-merge mb-4">
               <span class="input-group-text"><i class="mdi mdi-phone"></i></span>
               <input type="text" class="form-control" id="mobile_no" name="mobile_no" placeholder="Mobile Number" aria-label="Mobile Number" required />
+            </div>
+
+            <div class="input-group input-group-merge mb-4">
+              <span class="input-group-text"><i class="mdi mdi-phone"></i></span>
+              <input type="text" class="form-control" id="gst_no" name="gst_no" placeholder="GST NO" aria-label="GST NO"/>
             </div>
 
             <div class="mb-4">

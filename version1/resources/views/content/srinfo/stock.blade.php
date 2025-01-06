@@ -346,6 +346,15 @@
                 <input type="text" list="productSuggestions" class="form-control" id="product" name="product" placeholder="Product Name" required />
             </div>
             <div class="row mb-4">
+            <label for="dealer" class="form-label">Dealer</label>
+                <select id="dealer" name="dealer" class="form-select text-capitalize" required>
+                  <option value="0">No Dealer</option>
+                  @foreach($dealers as $dealer)
+                    <option value="{{ $dealer->id }}">{{ $dealer->name }}</option>
+                  @endforeach
+                </select>            
+             </div>
+            <div class="row mb-4">
                 <label for="sno" class="form-label">Serial No</label>
                 <input type="text"  class="form-control" id="sno" name="sno" placeholder="#123ABC" required />
             </div>

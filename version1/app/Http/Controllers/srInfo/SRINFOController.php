@@ -2051,7 +2051,7 @@ public function jobUpdation(Request $request){
         $soldOutQuery = StockSr::query();
         $snoPendingQuery = StockSr::query();
 
-        $query = StockSr::with(['statusInfo','updatedByInfo:id,name','createdByInfo:id,name','soldInfo:id,name,mobile_no','orderInfo','productInfo'])->orderBy('id', 'desc');
+        $query = StockSr::with(['statusInfo','updatedByInfo:id,name','createdByInfo:id,name','soldInfo:id,name,mobile_no','orderInfo','productInfo','dealerInfo:id,name,mobile_no'])->orderBy('id', 'desc');
 
         if ($category != 0) {
             $productIds = Productmaster::where('categoryid',$category)->pluck('id')->toArray();
@@ -2133,9 +2133,11 @@ public function jobUpdation(Request $request){
             $productFilter = Productmaster::all();
         }
 
+        $dealers = User::whereIn('role_id',[5,6])->get();
+
         $orders = OrderSr::select('id','order_id')->get();
 
-        return view('content.srinfo.stock', compact('totalStock','inStock','soldOut','snoPending','stockList','statusList','products','clientList','orders','categorys','productFilter'));
+        return view('content.srinfo.stock', compact('dealers','totalStock','inStock','soldOut','snoPending','stockList','statusList','products','clientList','orders','categorys','productFilter'));
 
     }
 
@@ -2144,6 +2146,7 @@ public function jobUpdation(Request $request){
         $request->validate([
             'sno' => 'required|string',
             'product_id' => 'required|integer',
+            'dealer_id' => 'required|integer',
         ]);
     
         $user = Auth::user();
@@ -2155,6 +2158,7 @@ public function jobUpdation(Request $request){
                 'product_id' => $request->product_id,
                 'sno' => $request->sno,
                 'status' => 17,
+                'dealer_id' => $request->dealer,
                 'created_by' => $user->id,
             ]);
 

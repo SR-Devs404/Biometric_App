@@ -47,4 +47,8 @@ class StockSr extends Model
         return $this->belongsTo(User::class, 'sold_to', 'id');
 
     }
+
+    public function dealerInfo(){
+        return $this->belongsTo(User::class, 'dealer_id', 'id');
+    }
 }
