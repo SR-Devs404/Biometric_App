@@ -310,66 +310,75 @@
 
           <!-- Client Details Section -->
           <div id="client-details-section">
-              <h6>Client Details</h6>
-              <div class="row mb-4">
-                <!-- Client Name -->
-                <div class="col-md-6">
-                  <div class="input-group input-group-merge">
-                    <span class="input-group-text"><i class="mdi mdi-account"></i></span>
-                    <input type="text" class="form-control" id="name" name="name" placeholder="Client Name" aria-label="Client Name" required />
-                  </div>
-                </div>
-                <!-- Mobile Number -->
-                <div class="col-md-6">
-                  <div class="input-group input-group-merge">
-                    <span class="input-group-text"><i class="mdi mdi-phone"></i></span>
-                    <input type="text" class="form-control" id="mobile_no" name="mobile_no" placeholder="Mobile Number" aria-label="Mobile Number" required />
-                  </div>
-                </div>
-              </div>
+                <h6>Client Details</h6>
 
-              <div class="row mb-4">
-                <!-- Email -->
-                <div class="col-md-6">
-                  <div class="input-group input-group-merge">
-                    <span class="input-group-text"><i class="mdi mdi-email"></i></span>
-                    <input type="email" class="form-control" id="email" name="email" placeholder="example@gmail.com" aria-label="example@gmail.com"/>
+                <!-- First Name and Last Name -->
+                <div class="row mb-4">
+                  <div class="col-md-6">
+                    <div class="input-group input-group-merge">
+                      <span class="input-group-text"><i class="mdi mdi-account"></i></span>
+                      <input type="text" class="form-control" id="first_name" name="first_name" placeholder="First Name" aria-label="First Name" required />
+                    </div>
+                  </div>
+                  <div class="col-md-6">
+                    <div class="input-group input-group-merge">
+                      <span class="input-group-text"><i class="mdi mdi-account"></i></span>
+                      <input type="text" class="form-control" id="last_name" name="last_name" placeholder="Last Name" aria-label="Last Name" required />
+                    </div>
                   </div>
                 </div>
+
+                <!-- Mobile Number and Email -->
+                <div class="row mb-4">
+                  <div class="col-md-6">
+                    <div class="input-group input-group-merge">
+                      <span class="input-group-text"><i class="mdi mdi-phone"></i></span>
+                      <input type="text" class="form-control" id="mobile_no" name="mobile" placeholder="Mobile Number" aria-label="Mobile Number" required />
+                    </div>
+                  </div>
+                  <div class="col-md-6">
+                    <div class="input-group input-group-merge">
+                      <span class="input-group-text"><i class="mdi mdi-email"></i></span>
+                      <input type="email" class="form-control" id="email" name="email" placeholder="example@gmail.com" aria-label="example@gmail.com" />
+                    </div>
+                  </div>
+                </div>
+
                 <!-- Role -->
-                <div class="col-md-6">
-                  <div>
-                    <select id="role" name="role" class="form-select text-capitalize" required>
-                      <option value="" disabled selected>Select Role</option>
-                      @foreach($roles as $role)
-                        <option value="{{ $role->id }}">{{ $role->role }}</option>
-                      @endforeach
-                    </select>
+                <div class="row mb-4">
+                  <div class="col-md-12">
+                    <div>
+                      <select id="role" name="role" class="form-select text-capitalize" required>
+                        <option value="" disabled selected>Select Role</option>
+                        @foreach($roles as $role)
+                          <option value="{{ $role->id }}">{{ $role->role }}</option>
+                        @endforeach
+                      </select>
+                    </div>
                   </div>
                 </div>
-              </div>
 
-              <div class="row mb-4">
                 <!-- GST Number -->
-                <div class="col-md-12">
-                  <div class="input-group input-group-merge">
-                    <span class="input-group-text"><i class="mdi mdi-file-document"></i></span>
-                    <input type="text" class="form-control" id="gst_no" name="gst_no" placeholder="GST NO" aria-label="GST NO" />
+                <div class="row mb-4">
+                  <div class="col-md-12">
+                    <div class="input-group input-group-merge">
+                      <span class="input-group-text"><i class="mdi mdi-file-document"></i></span>
+                      <input type="text" class="form-control" id="gst_no" name="gst_no" placeholder="GST NO" aria-label="GST NO" />
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Buttons -->
+                <div class="row mb-4">
+                  <div class="col-md-6">
+                    <button type="button" id="toggle-contact-details" class="btn btn-primary w-100">Add Contact Person</button>
+                  </div>
+                  <div class="col-md-6">
+                    <button type="button" id="toggle-bank-details" class="btn btn-primary w-100">Add Bank Details</button>
                   </div>
                 </div>
               </div>
 
-              <div class="row mb-4">
-              <div class="col-md-6">
-              <button type="button" id="toggle-contact-details" class="btn btn-primary w-100">Add Contact Person</button>
-              </div>
-
-              <div class="col-md-6">
-                 <button type="button" id="toggle-bank-details" class="btn btn-primary w-100">Add Bank Details</button>
-              </div>
-            </div>
-              <!-- Button to toggle Bank Details -->
-            </div>
 
 
           <!-- Bank Details Section (Initially hidden) -->

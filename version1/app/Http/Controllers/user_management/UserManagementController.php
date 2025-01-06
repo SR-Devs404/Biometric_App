@@ -210,7 +210,7 @@ class UserManagementController extends Controller
         $request->validate([
             'first_name' => 'required|string',
             'last_name' => 'required|string',
-            'email' => 'required|string|unique:users,email',
+            'email' => 'nullable|string|unique:users,email',
             'mobile' => 'required|string|unique:users,mobile_no',
             'role' => 'required',
             'gst_no' => 'nullable|string',
@@ -237,7 +237,7 @@ class UserManagementController extends Controller
 
             $profileImagePath = $this->generateProfileImage($request->first_name, $request->last_name);
 
-            $UserCount = User::withTrashed()->count();
+            $UserCount = User::where('type',1)->withTrashed()->count();
 
             $userID = "C-". $UserCount + 1;
 
@@ -250,7 +250,7 @@ class UserManagementController extends Controller
                 'sub_menu'=> $roleData->sub_menu,
                 'option'=> $roleData->option,
                 'status'=> 1,
-                'password' =>Hash::make($request->emp_id),
+                'password' =>Hash::make("Welcom@123"),
                 'role_id' => $role,
                 'created_by'=> $user->id,
                 'type' => $roleData->type,
