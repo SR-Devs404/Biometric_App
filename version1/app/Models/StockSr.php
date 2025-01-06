@@ -13,6 +13,7 @@ class StockSr extends Model
     protected $fillable = [
         'product_id',
         'sno',
+        'dealer_id',
         'sold_at',
         'sold_to',
         'status',

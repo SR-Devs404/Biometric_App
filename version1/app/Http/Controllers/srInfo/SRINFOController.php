@@ -2105,6 +2105,10 @@ public function jobUpdation(Request $request){
                           $q->where('name', 'LIKE', "%{$search}%")
                           ->orWhere('mobile_no', 'LIKE', "%{$search}%");
                       })
+                      ->orWhereHas('dealerInfo', function ($q) use ($search) {
+                        $q->where('name', 'LIKE', "%{$search}%")
+                        ->orWhere('mobile_no', 'LIKE', "%{$search}%");
+                    })
                       ->orWhereHas('statusInfo', function ($q) use ($search) {
                           $q->where('name', 'LIKE', "%{$search}%");
                       });
@@ -2181,6 +2185,7 @@ public function jobUpdation(Request $request){
         $request->validate([
             'sno' => 'required|string',
             'id' => 'required|integer',
+            'dealer_id' => 'required|integer',
         ]);
     
         $id = $request->id;
@@ -2193,6 +2198,7 @@ public function jobUpdation(Request $request){
             
             if($stock){
                 $stock->sno = $request->sno;
+                $stock->dealer_id = $request->dealer;
                 $stock->updated_by = $user->id;
                 $stock->save();
                 
