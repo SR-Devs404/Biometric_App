@@ -223,10 +223,6 @@
                       <i class="hover-link mdi mdi-plus-circle add-bank-icon" style="cursor:pointer;" title="Add Bank"></i>
                   @endif
 
-
-                  <a href="{{ route('account-settings', ['id' => $client->id]) }}" title="Edit" class="hover-link">
-                    <i class="mdi mdi-pencil" style="cursor:pointer;"></i>
-                  </a>
                   <!-- Delete icon -->
                   <i class="hover-link mdi mdi-delete delete-icon" style="cursor:pointer;" title="Delete" data-id="{{ $client->id }}" data-type="user"></i>
               </div>
