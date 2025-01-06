@@ -210,7 +210,6 @@ class UserManagementController extends Controller
         $request->validate([
             'first_name' => 'required|string',
             'last_name' => 'required|string',
-            'client_id' => 'required|string|unique:users,user_id',
             'email' => 'required|string|unique:users,email',
             'mobile' => 'required|string|unique:users,mobile_no',
             'role' => 'required',
@@ -237,12 +236,16 @@ class UserManagementController extends Controller
             DB::beginTransaction();
 
             $profileImagePath = $this->generateProfileImage($request->first_name, $request->last_name);
-    
+
+            $UserCount = User::withTrashed()->count();
+
+            $userID = "C-". $UserCount + 1;
+
             $client = User::create([
                 'first_name' => $request->first_name,
                 'last_name' => $request->last_name,
                 'name' => trim($request->first_name . " " . $request->last_name),
-                'user_id' => $request->client_id,
+                'user_id' => $userID,
                 'menu'=> $roleData->menu,
                 'sub_menu'=> $roleData->sub_menu,
                 'option'=> $roleData->option,
