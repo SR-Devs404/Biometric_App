@@ -161,6 +161,7 @@
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Client ID</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Email</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Mobile No</th>
+                <th style="min-width: 150px; max-width: 100%; text-align: center;">GST No</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Role</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Menu</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Sub Menu</th>
@@ -245,6 +246,7 @@
                  <td style="min-width: 150px; max-width: 100%;">{{ $client->user_id }}</td>
                 <td style="min-width: 150px; max-width: 100%;">{{ $client->email }}</td>
                 <td style="min-width: 150px; max-width: 100%;">{{ $client->mobile_no }}</td>
+                <td style="min-width: 150px; max-width: 100%;">{{ $client->gst_no }}</td>
                 <td style="min-width: 150px; max-width: 100%;">{{ $client->roleInfo->role }}</td>
                 <td style="min-width: 150px; max-width: 100%;">{{ $client->menuNames }}</td>
                 <td style="min-width: 150px; max-width: 100%;">{{ $client->subMenuNames }}</td>
@@ -331,13 +333,13 @@
                 <div class="col-md-6">
                   <div class="input-group input-group-merge">
                     <span class="input-group-text"><i class="mdi mdi-email"></i></span>
-                    <input type="email" class="form-control" id="email" name="email" placeholder="example@gmail.com" aria-label="example@gmail.com" required />
+                    <input type="email" class="form-control" id="email" name="email" placeholder="example@gmail.com" aria-label="example@gmail.com"/>
                   </div>
                 </div>
                 <!-- Role -->
                 <div class="col-md-6">
                   <div>
-                    <select id="role" name="role" class="form-select text-capitalize">
+                    <select id="role" name="role" class="form-select text-capitalize" required>
                       <option value="" disabled selected>Select Role</option>
                       @foreach($roles as $role)
                         <option value="{{ $role->id }}">{{ $role->role }}</option>
@@ -357,8 +359,16 @@
                 </div>
               </div>
 
+              <div class="row mb-4">
+              <div class="col-md-6">
+              <button type="button" id="toggle-contact-details" class="btn btn-primary w-100">Add Contact Person</button>
+              </div>
+
+              <div class="col-md-6">
+                 <button type="button" id="toggle-bank-details" class="btn btn-primary w-100">Add Bank Details</button>
+              </div>
+            </div>
               <!-- Button to toggle Bank Details -->
-              <button type="button" id="toggle-bank-details" class="btn btn-primary w-100">Add Bank Details</button>
             </div>
 
 
@@ -410,8 +420,44 @@
 
               <!-- Button to toggle back to Client Details -->
               <button type="button" id="toggle-client-details" class="btn btn-secondary w-100">Back to Client Details</button>
-              </form>
+          
             </div>
+
+            <div id="contact-details-section" style="display:none;">
+                <h6>Contact Person Details</h6>
+                
+                <div class="row mb-4">
+                  <!-- Company Name -->
+                  <div class="col-md-12">
+                    <div class="input-group input-group-merge">
+                      <span class="input-group-text"><i class="mdi mdi-office-building"></i></span>
+                      <input type="text" class="form-control" id="company" name="company" placeholder="Company Name" aria-label="Company Name" />
+                    </div>
+                  </div>
+                </div>
+
+                <div class="row mb-4">
+                  <!-- Contact Person -->
+                  <div class="col-md-6">
+                    <div class="input-group input-group-merge">
+                      <span class="input-group-text"><i class="mdi mdi-account"></i></span>
+                      <input type="text" class="form-control" id="contact_person" name="contact_person" placeholder="Contact Person" aria-label="Contact Person" />
+                    </div>
+                  </div>
+                  <!-- Contact Number -->
+                  <div class="col-md-6">
+                    <div class="input-group input-group-merge">
+                      <span class="input-group-text"><i class="mdi mdi-phone"></i></span>
+                      <input type="text" class="form-control" id="contact_no" name="contact_no" placeholder="Contact Number" aria-label="Contact Number" />
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Back to Client Details Button -->
+                <button type="button" id="toggle-client-details1" class="btn btn-secondary w-100">Back to Client Details</button>
+                   </form>
+              </div>
+
 
 
       <div class="modal-footer">
@@ -497,6 +543,16 @@ $('#editModal2').draggable({
 
   document.getElementById('toggle-client-details').addEventListener('click', function() {
     document.getElementById('bank-details-section').style.display = 'none';
+    document.getElementById('client-details-section').style.display = 'block';
+  });
+
+  document.getElementById('toggle-contact-details').addEventListener('click', function() {
+    document.getElementById('client-details-section').style.display = 'none';
+    document.getElementById('contact-details-section').style.display = 'block';
+  });
+
+  document.getElementById('toggle-client-details1').addEventListener('click', function() {
+    document.getElementById('contact-details-section').style.display = 'none';
     document.getElementById('client-details-section').style.display = 'block';
   });
 </script>
@@ -640,59 +696,77 @@ $('#detailModal').on('hidden.bs.modal', function() {
 
 <script>
 $(document).ready(function () {
+    // Prevent form submission on Enter key press
+    $('#tenant-form').on('keydown', function (e) {
+        if (e.key === "Enter") {
+            e.preventDefault(); // Stop form submission
+        }
+    });
+
     $('#tenant-form').on('submit', function (e) {
         e.preventDefault();
-
-        const formData = $(this).serialize();
-
-        $.ajax({
-            url: "{{ route('client-create') }}",
-            type: 'POST',
-            data: formData,
-            success: function (response) {
-                if (response.success) {
-                  $('#tenantRegistrationModal').modal('hide');
-
-                  showAlert(response.message, 'alert-success', 'mdi mdi-check-circle-outline');
-          setTimeout(() => {
-            window.location.href = "{{ route('client-list') }}";
-          }, 3000);
-        } else {
-          $('#tenantRegistrationModal').modal('hide');
-          showAlert(response.message, 'alert-danger', 'mdi mdi-alert-outline');
-          setTimeout(() => {
-          // location.reload();
-          }, 3000);
-        }
-      },
-      error: function (xhr, status, error) {
         $('#tenantRegistrationModal').modal('hide');
-        const message = xhr.responseJSON?.message || 'An unexpected error occurred.';
-        showAlert(message, 'alert-danger', 'mdi mdi-alert-outline');
-        setTimeout(() => {
-        // location.reload();
-        }, 3000);
+
+        Swal.fire({
+            title: 'Are you sure?',
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#3085d6',
+            cancelButtonColor: '#d33',
+            confirmButtonText: 'Yes, submit it!',
+            reverseButtons: true,
+        }).then((result) => {
+            if (result.isConfirmed) {
+                const formData = $(this).serialize();
+
+                $.ajax({
+                    url: "{{ route('client-create') }}",
+                    type: 'POST',
+                    data: formData,
+                    success: function (response) {
+                        if (response.success) {
+                          
+                            showAlert(response.message, 'alert-success', 'mdi mdi-check-circle-outline');
+                            setTimeout(() => {
+                                location.reload();
+                            }, 3000);
+                        } else {
+                          
+                            showAlert(response.message, 'alert-danger', 'mdi mdi-alert-outline');
+                            setTimeout(() => {
+                                // location.reload();
+                            }, 3000);
+                        }
+                    },
+                    error: function (xhr, status, error) {
+            
+                        const message = xhr.responseJSON?.message || 'An unexpected error occurred.';
+                        showAlert(message, 'alert-danger', 'mdi mdi-alert-outline');
+                        setTimeout(() => {
+                            // location.reload();
+                        }, 3000);
+                    }
+                });
             }
         });
     });
 
     function showAlert(message, alertType, iconClass) {
-    $('#alertMessage').text(message);
-    $('#alertContainer').removeClass('alert-success alert-danger').addClass(alertType);
-    $('#alertContainer').show();
-    $('#alertContainer .icon-left i').attr('class', iconClass);
+        $('#alertMessage').text(message);
+        $('#alertContainer').removeClass('alert-success alert-danger').addClass(alertType);
+        $('#alertContainer').show();
+        $('#alertContainer .icon-left i').attr('class', iconClass);
 
-    $('.progress-bar').css('width', '100%');
-    setTimeout(() => {
-      $('.progress-bar').css('width', '0%');
-    }, 50);
+        $('.progress-bar').css('width', '100%');
+        setTimeout(() => {
+            $('.progress-bar').css('width', '0%');
+        }, 50);
 
-    setTimeout(() => {
-      $('#alertContainer').fadeOut();
-    }, 3000);
-  }
+        setTimeout(() => {
+            $('#alertContainer').fadeOut();
+        }, 3000);
+    }
 });
-
 </script>
   
 <script>

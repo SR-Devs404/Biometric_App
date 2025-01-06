@@ -214,6 +214,7 @@ class UserManagementController extends Controller
             'email' => 'required|string|unique:users,email',
             'mobile' => 'required|string|unique:users,mobile_no',
             'role' => 'required',
+            'gst_no' => 'nullable|string',
             // Optionally validate bank details fields if provided
             'bank_name' => 'nullable|string',
             'ac_no' => 'nullable|string',
@@ -223,6 +224,7 @@ class UserManagementController extends Controller
             'company' => 'nullable|string',
             'contact_no' => 'nullable|string',
             'contact_person' => 'nullable|string'
+
         ]);
 
         $user = Auth::user();
@@ -254,7 +256,8 @@ class UserManagementController extends Controller
                 'company' => $request->company,
                 'contact_no'=> $request->contact_no,
                 'contact_person'=> $request->contact_person,
-                'profile_image' => $profileImagePath
+                'profile_image' => $profileImagePath,
+                'gst_no' => $request->gst_no
             ]);
     
             if (!empty($request->bank_name) && 
