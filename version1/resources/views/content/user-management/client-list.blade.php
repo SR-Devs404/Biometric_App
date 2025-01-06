@@ -195,35 +195,25 @@
             data-optionNames="{{ $client->optionNames }}"
             data-roleID = "{{ $client->role_id }}"
             data-mobileNo = "{{ $client->mobile_no }}"
-            @foreach ( $client->bankInfo as $bank )
-            data-bank-name = "{{ $bank->name }}"
-            data-ac-no = "{{ $bank->ac_no }}"
-            data-ifsc-code = "{{ $bank->ifsc }}"
-            data-branch = "{{ $bank->branch }}"
-            data-address = "{{ $bank->address }}"
-            data-bank-id = "{{ $bank->id }}"
-            data-bank-created_by = "{{ $bank->createdByInfo->name?? "" }}"
-            data-bank-created_at = "{{ $bank->created_at }}"
-            data-bank-updated_by = "{{ $bank->updatedByInfo->name?? "" }}"
-            data-bank-updated_at = "{{ $bank->updated_at }}"
-            @endforeach
+          
+            data-bank-name = "{{ $client->bankInfo->name ?? "" }}"
+            data-ac-no = "{{ $client->bankInfo->ac_no ?? ""}}"
+            data-ifsc-code = "{{ $client->bankInfo->ifsc ?? "" }}"
+            data-branch = "{{ $client->bankInfo->branch ?? ""}}"
+            data-address = "{{ $client->bankInfo->address ?? "" }}"
+            data-bank-id = "{{ $client->bankInfo->id ?? ""}}"
+            data-bank-created_by = "{{ $client->bankInfo->createdByInfo->name?? "" }}"
+            data-bank-created_at = "{{ $client->bankInfo->created_at }}"
+            data-bank-updated_by = "{{ $client->bankInfo->updatedByInfo->name?? "" }}"
+            data-bank-updated_at = "{{ $client->bankInfo->updated_at }}"
+
           >
             
             <td>
             <div class="circle-btn">
                   <!-- Icon to view details -->
                   <i class="hover-link mdi mdi-eye view-details " style="cursor:pointer;" title="View"></i>
-
-                  <!-- Conditional icons based on bank info -->
-                  @if(!$client->bankInfo->isEmpty())
-                      <!-- Bank icon and Account icon if bankInfo exists -->
-                      <i class="hover-link mdi mdi-bank bank-icon" style="cursor:pointer;" title="Bank Details"></i>
-                  @else
-                      <!-- Add bank icon if bankInfo is empty -->
-                      <i class="hover-link mdi mdi-plus-circle add-bank-icon" style="cursor:pointer;" title="Add Bank"></i>
-                  @endif
-
-                  <!-- Delete icon -->
+                  
                   <i class="hover-link mdi mdi-delete delete-icon" style="cursor:pointer;" title="Delete" data-id="{{ $client->id }}" data-type="user"></i>
               </div>
 
