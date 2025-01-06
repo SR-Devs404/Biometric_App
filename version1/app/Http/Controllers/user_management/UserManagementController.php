@@ -374,7 +374,7 @@ class UserManagementController extends Controller
             }
             
                 DB::commit();
-                return response()->json(['success' => true, 'message' => 'Client Data update successfully'], 200);
+                return response()->json(['success' => true, 'message' => 'Client Data Update Successfully'], 200);
             
             } catch (\Exception $e) {
                 // Rollback the transaction on error uiuoirewruwoerwe
