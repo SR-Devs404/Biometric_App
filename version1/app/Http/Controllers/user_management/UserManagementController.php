@@ -260,7 +260,8 @@ class UserManagementController extends Controller
                 'contact_no'=> $request->contact_no,
                 'contact_person'=> $request->contact_person,
                 'profile_image' => $profileImagePath,
-                'gst_no' => $request->gst_no
+                'gst_no' => $request->gst_no,
+                'address' => $request->address,
             ]);
     
             if (!empty($request->bank_name) && 
