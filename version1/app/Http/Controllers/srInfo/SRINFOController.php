@@ -2209,7 +2209,7 @@ public function jobUpdation(Request $request){
 
         DB::commit();
         
-            return response()->json(['success' => true, 'message' => 'Serial No updated successfully!'], 200);
+            return response()->json(['success' => true, 'message' => 'Stock Updated Successfully!'], 200);
         
             } catch (\Exception $e) {
                 // Rollback the transaction on error uiuoirewruwoerwe
