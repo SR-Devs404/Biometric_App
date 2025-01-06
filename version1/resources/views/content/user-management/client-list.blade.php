@@ -562,10 +562,10 @@
                 <!-- Buttons -->
                 <div class="row mb-4">
                   <div class="col-md-6">
-                    <button type="button" id="toggle-contact-details-edit" class="btn btn-primary w-100">Add Contact Person</button>
+                    <button type="button" id="toggle-contact-details-edit" class="btn btn-primary w-100">Contact Person</button>
                   </div>
                   <div class="col-md-6">
-                    <button type="button" id="toggle-bank-details-edit" class="btn btn-primary w-100">Add Bank Details</button>
+                    <button type="button" id="toggle-bank-details-edit" class="btn btn-primary w-100">Bank Details</button>
                   </div>
                 </div>
               </div>
@@ -581,14 +581,14 @@
                 <div class="col-md-6">
                   <div class="input-group input-group-merge">
                     <span class="input-group-text"><i class="mdi mdi-bank"></i></span>
-                    <input type="text" class="form-control" id="bank_name_edit" name="bank_name" placeholder="Bank Name" aria-label="Bank Name" />
+                    <input type="text" class="form-control" id="bank_name_edit" name="bank_name" placeholder="Bank Name" aria-label="Bank Name" value="" />
                   </div>
                 </div>
                 <!-- Branch -->
                 <div class="col-md-6">
                   <div class="input-group input-group-merge">
                     <span class="input-group-text"><i class="mdi mdi-bank-outline"></i></span>
-                    <input type="text" class="form-control" id="branch_edit" name="branch" placeholder="Branch" aria-label="Branch" />
+                    <input type="text" class="form-control" id="branch_edit" name="branch" placeholder="Branch" aria-label="Branch" value="" />
                   </div>
                 </div>
               </div>
@@ -598,14 +598,14 @@
                 <div class="col-md-6">
                   <div class="input-group input-group-merge">
                     <span class="input-group-text"><i class="mdi mdi-numeric"></i></span>
-                    <input type="text" class="form-control" id="ac_no_edit" name="ac_no" placeholder="Account Number" aria-label="Account Number" />
+                    <input type="text" class="form-control" id="ac_no_edit" name="ac_no" placeholder="Account Number" aria-label="Account Number" value="" />
                   </div>
                 </div>
                 <!-- IFSC Code -->
                 <div class="col-md-6">
                   <div class="input-group input-group-merge">
                     <span class="input-group-text"><i class="mdi mdi-bank-transfer"></i></span>
-                    <input type="text" class="form-control" id="ifsc_edit" name="ifsc" placeholder="IFSC Code" aria-label="IFSC Code" />
+                    <input type="text" class="form-control" id="ifsc_edit" name="ifsc" placeholder="IFSC Code" aria-label="IFSC Code" value="" />
                   </div>
                 </div>
               </div>
@@ -631,7 +631,7 @@
                   <div class="col-md-12">
                     <div class="input-group input-group-merge">
                       <span class="input-group-text"><i class="mdi mdi-office-building"></i></span>
-                      <input type="text" class="form-control" id="company_edit" name="company" placeholder="Company Name" aria-label="Company Name" />
+                      <input type="text" class="form-control" id="company_edit" name="company" placeholder="Company Name" aria-label="Company Name" value="" />
                     </div>
                   </div>
                 </div>
@@ -641,14 +641,14 @@
                   <div class="col-md-6">
                     <div class="input-group input-group-merge">
                       <span class="input-group-text"><i class="mdi mdi-account"></i></span>
-                      <input type="text" class="form-control" id="contact_person_edit" name="contact_person" placeholder="Contact Person" aria-label="Contact Person" />
+                      <input type="text" class="form-control" id="contact_person_edit" name="contact_person" placeholder="Contact Person" aria-label="Contact Person" value="" />
                     </div>
                   </div>
                   <!-- Contact Number -->
                   <div class="col-md-6">
                     <div class="input-group input-group-merge">
                       <span class="input-group-text"><i class="mdi mdi-phone"></i></span>
-                      <input type="text" class="form-control" id="contact_no_edit" name="contact_no" placeholder="Contact Number" aria-label="Contact Number" />
+                      <input type="text" class="form-control" id="contact_no_edit" name="contact_no" placeholder="Contact Number" aria-label="Contact Number" value=""/>
                     </div>
                   </div>
                 </div>
@@ -889,7 +889,7 @@ $(document).ready(function () {
                 const formData = $(this).serialize();
 
                 $.ajax({
-                    url: "{{ route('client-create') }}",
+                    url: "{{ route('client-update') }}",
                     type: 'POST',
                     data: formData,
                     success: function (response) {

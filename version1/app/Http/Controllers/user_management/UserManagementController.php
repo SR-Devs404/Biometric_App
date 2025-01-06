@@ -300,8 +300,8 @@ class UserManagementController extends Controller
     public function clientUpdation(Request $request){
 
         $request->validate([
-            'firstName' => 'required|string',
-            'lastName' => 'required|string',
+            'first_name' => 'required|string',
+            'last_name' => 'required|string',
             'email' => 'required|string|unique:users,email,' . $request->client_id,
             'mobile' => 'required|string|unique:users,mobile_no,' . $request->client_id,
             'role' => 'required',
@@ -317,12 +317,12 @@ class UserManagementController extends Controller
     
             $client = User::find($clientID);
     
-            $roleData = Role::find($request->role_edit);
+            $roleData = Role::find($request->role);
     
             if ($client) {
-                $client->first_name = $request->firstName;
-                $client->last_name =  $request->lastName;
-                $client->name = trim($request->firstName . " " . $request->lastName);
+                $client->first_name = $request->first_name;
+                $client->last_name =  $request->last_name;
+                $client->name = trim($request->first_name . " " . $request->last_name);
                 $client->menu = $roleData->menu;
                 $client->sub_menu = $roleData->menu;
                 $client->option = $roleData->option;
@@ -332,7 +332,9 @@ class UserManagementController extends Controller
                 $client->updated_by = $user->id;
                 $client->company = $request->company;
                 $client->contact_no = $request->contact_no;
-                $client->contact_person= $request->contact_person;
+                $client->contact_person = $request->contact_person;
+                $client->email = $request->email;
+                $client->gst_no = $request->gst_no;
                 $client->save();
             }
 
