@@ -168,8 +168,14 @@ class UserManagementController extends Controller
 
     public function clientList(Request $request){
 
+        $role = $request->input('client_role', 0);  
+        $statusId = $request->input('status_id', 0);  
+        $filterDateRange = $request->input('filter_date_range'); 
+        $search = $request->input('search');    
 
-        $clientList = User::where('type',1)->with(['statusInfo','roleInfo:id,role','createdByInfo:id,name','updatedByInfo:id,name','bankInfo.createdByInfo:id,name','bankInfo.updatedByInfo:id,name'])
+
+
+        $query = User::where('type',1)->with(['statusInfo','roleInfo:id,role','createdByInfo:id,name','updatedByInfo:id,name','bankInfo.createdByInfo:id,name','bankInfo.updatedByInfo:id,name'])
         ->addSelect([
             // Comma-separated menu names
             'menuNames' => Menu::selectRaw('GROUP_CONCAT(menus.name ORDER BY menus.name ASC)')
@@ -185,7 +191,44 @@ class UserManagementController extends Controller
                 ->limit(1),
             
             
-        ])->paginate(10);
+        ])->orderBy('id', 'desc');
+
+
+        if ($role != 0) {
+            $query->whereIn('role_id', $role); 
+
+        }
+
+    
+        if ($statusId != 0) {
+            $query->where('status', $statusId);
+        }
+
+        if (!empty($filterDateRange)) {
+
+            $dates = explode(' to ', $filterDateRange);
+            if (count($dates) == 2) {
+                $startDate = $dates[0];
+                $endDate = $dates[1];
+    
+                $query->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
+
+            }
+        }
+       
+
+        if (!empty($search)) {
+            $query->where(function ($query) use ($search) {
+                $query->where('name', 'LIKE', "%{$search}%")
+                      ->orWhere('mobile_no', 'LIKE', "%{$search}%")
+                      ->orWhere('email', 'LIKE', "%{$search}%")
+                      ->orWhereHas('roleInfo', function ($q) use ($search) {
+                          $q->where('role', 'LIKE', "%{$search}%");
+                      });
+            });
+        }
+        
+       
 
 
         $totalClientCount = User::where('type',1)->count();
@@ -204,7 +247,9 @@ class UserManagementController extends Controller
 
         $roles = Role::where('type',1)->get();
 
-        return view('content.user-management.client-list', compact('suplierCount','suplierClientCount','clientCount','totalClientCount','clientList','options','roles','menus','subMenus'));
+        $statusList = Status::all();
+
+        return view('content.user-management.client-list', compact('statusList','suplierCount','suplierClientCount','clientCount','totalClientCount','clientList','options','roles','menus','subMenus'));
 
     }
 
