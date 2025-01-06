@@ -1,6 +1,22 @@
 @extends('layouts/contentNavbarLayout')
 @section('title', 'Client')
 @section('content')
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+
+<style>/* Custom width for modal */
+.modal-lg-custom {
+  max-width: 1150px; /* Adjust this value as needed */
+}
+.status-badge {
+    cursor: pointer;
+}
+</style>
+<style>
+/* Ensure SweetAlert modal appears on top */
+.swal2-popup {
+    z-index: 9999999 !important; /* High z-index to make it appear on top */
+}
+</style>
 
 <div class="row g-4 mb-6">
   <div class="col-sm-6 col-xl-3 mb-4">
@@ -187,7 +203,7 @@
             data-address="{{ $client->address }}"
             data-first_name="{{ $client->first_name }}"
             data-last_name="{{ $client->last_name }}"
-
+            data-gst_no="{{ $client->gst_no }}"
             data-company="{{ $client->company }}"
             data-contact_person="{{ $client->contact_person }}"
             data-contact_no="{{ $client->contact_no }}"
@@ -205,7 +221,7 @@
             <td>
             <div class="circle-btn">
                   <!-- Icon to view details -->
-                  <i class="hover-link mdi mdi-eye view-details " style="cursor:pointer;" title="View"></i>
+                  <i class="mdi mdi-eye view-details" style="cursor:pointer;"></i>
                   
                   <i class="hover-link mdi mdi-delete delete-icon" style="cursor:pointer;" title="Delete" data-id="{{ $client->id }}" data-type="user"></i>
               </div>
@@ -242,6 +258,7 @@
         </tbody>
     </table>
 </div>
+
 
 <!-- Pagination -->
 <div class="card-footer d-flex justify-content-between align-items-center p-3 bg-light border-top">
@@ -463,7 +480,7 @@
     </div>
   </div>
 </div>
-
+</div>
 
 <div class="modal fade" id="clientModal" tabindex="-1" aria-labelledby="clientModalLabel" aria-hidden="true">
   <div class="modal-dialog">
@@ -476,7 +493,6 @@
         <form id="client-form">
           @csrf
 
-          <!-- Client Details Section -->
           <div id="client-details-section-edit">
                 <h6>Client Details</h6>
                 <input type="hidden" class="form-control" id="client_id" name="client_id" value="" />
@@ -646,21 +662,19 @@
 
       <div class="modal-footer">
         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-        <button type="submit" class="btn btn-primary" form="client-form">Submit</button>
+        <button type="submit" class="btn btn-primary" form="client-form">Update</button>
       </div>
     </div>
   </div>
 </div>
-
-
-
-
+</div>
 <!-- Alert container -->
 @include('content.alert.alert')
 
 @endsection
 @section('page-script')
 <script src="https://code.jquery.com/ui/1.13.0/jquery-ui.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
 
 <script> 
   $('#editModal').draggable({
@@ -714,20 +728,21 @@ $('#editModal2').draggable({
   });
 </script>
 
-
 <script>
     document.addEventListener('DOMContentLoaded', function () {
     document.querySelectorAll('.view-details').forEach(item => {
         item.addEventListener('click', function () {
             let row = this.closest('tr');
 
-            // Get data from row attributes
+          
             let name = row.getAttribute('data-name');
             let email = row.getAttribute('data-email');
             let userID = row.getAttribute('data-userID');
             let id = row.getAttribute('data-id');
             let first_name = row.getAttribute('data-first_name');
             let last_name = row.getAttribute('data-last_name');
+            let gst_no = row.getAttribute('data-gst_no');
+            let address = row.getAttribute('data-address');
 
             let company = row.getAttribute('data-company');
             let contact_no = row.getAttribute('data-contact_no');
@@ -736,30 +751,39 @@ $('#editModal2').draggable({
             let roleID = row.getAttribute('data-roleID');
             let mobile = row.getAttribute('data-mobileNo');
 
+
             let bank_name = row.getAttribute('data-bank-name');
             let ac_no = row.getAttribute('data-ac-no');
             let ifsc = row.getAttribute('data-ifsc-code');
             let branch = row.getAttribute('data-branch');
             let bank_address = row.getAttribute('data-address-bank');
-            let bank_id = row.getAttribute('data-bank-id');
+            let bank_id = row.getAttribute('data-bank-id') || 0;
 
-          
-            document.getElementById('first_name_edit').value = name;
-            document.getElementById('last_name_edit').value = id;
-            document.getElementById('email_edit').value = userID;
-            document.getElementById('mobile_no_edit').value = email;
+           document.getElementById('client_id').value = id;
+            document.getElementById('first_name_edit').value = first_name;
+            document.getElementById('last_name_edit').value = last_name;
+            document.getElementById('email_edit').value = email;
+            document.getElementById('mobile_no_edit').value = mobile;
             document.getElementById('role_edit').value = roleID;
-            document.getElementById('gst_no_edit').value = roleID;
-            document.getElementById('address_edit').value = roleID;
+            document.getElementById('gst_no_edit').value = gst_no;
+            document.getElementById('address_edit').value = address;
             
+            document.getElementById('bank_id').value = bank_id;
+            document.getElementById('bank_name_edit').value = bank_name;
+            document.getElementById('branch_edit').value = branch;
+            document.getElementById('ac_no_edit').value = ac_no;
+            document.getElementById('ifsc_edit').value = ifsc;
+            document.getElementById('bank_address_edit').value = bank_address;
 
-            // Show the modal
+            document.getElementById('company_edit').value = company;
+            document.getElementById('contact_person_edit').value = contact_person;
+            document.getElementById('contact_no_edit').value = contact_no;
+            
+            
             var modal = new bootstrap.Modal(document.getElementById('clientModal'), {});
             modal.show();
         });
     });
-
-
 });
 
 </script>
