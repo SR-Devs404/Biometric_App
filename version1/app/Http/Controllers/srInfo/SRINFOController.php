@@ -159,6 +159,9 @@ class SRINFOController extends Controller
                 'mobile_no' => $request->mobile,
                 'created_by' => $user->id,
                 'password' => Hash::make("Welcome@123"),
+                'role_id' => 4,
+                'status' => 1,
+                'type' => 1,
             ]);
             $clientId = $client->id;
         }
@@ -173,41 +176,8 @@ class SRINFOController extends Controller
             $modelId = $model->id;
         }
 
-        // Update client information if provided
         $clientUpdate = User::find($clientId);
 
-        $clientUpdate->update(array_filter([
-            'email' => $request->email,
-            'zip_code' => $request->zipcode,
-            'address' => $request->address,
-            'updated_by' => $user->id,
-        ]));
-
-        // Handle bank details update or creation
-        $bankUpdate = BankDetails::where('user_id', $clientId)->first();
-        if (!empty($bankUpdate)) {
-            $bankUpdate->update(array_filter([
-                'name' => $request->bank_name,
-                'ac_no' => $request->ac_no,
-                'ifsc' => $request->ifsc,
-                'address' => $request->bank_address,
-                'branch' => $request->branch,
-                'updated_by' => $user->id,
-            ]));
-        } elseif (!empty($request->bank_name) && !empty($request->ac_no) && !empty($request->ifsc)) {
-            BankDetails::create([
-                'user_id' => $clientId,
-                'name' => $request->bank_name,
-                'ac_no' => $request->ac_no,
-                'ifsc' => $request->ifsc,
-                'address' => $request->bank_address,
-                'branch' => $request->branch,
-                'status' => 1,
-                'created_by' => $user->id,
-            ]);
-        }
-
-        // Generate unique job ID
         $jobCount = JobListSr::withTrashed()->count();
         $jobID = $settings->job_prefix ."-". ($jobCount + 1);
 

@@ -243,9 +243,6 @@
                   <!-- Icon to view details -->
                   <i class="hover-link mdi mdi-eye view-details " style="cursor:pointer;" title="View"></i>
 
-                  <a href="{{ route('account-settings', ['id' => $job->id]) }}" title="Edit" class="hover-link">
-                    <i class="mdi mdi-pencil" style="cursor:pointer;"></i>
-                  </a>
                   <!-- Delete icon -->
                   <i class="hover-link mdi mdi-delete delete-icon" style="cursor:pointer;" title="Delete" data-id="{{ $job->id }}" data-type="job"></i>
               </div>
@@ -373,7 +370,7 @@
             <input type="hidden" class="form-control" id="client_id" name="client_id" value="0" />
             <input type="hidden" class="form-control" id="model_id" name="model_id" value="0" />
             <div class="row mb-4">
-              <div class="col-md-6">
+              <div class="col-md-4">
               <datalist id="mobileSuggestions">
                     @foreach($clientList as $client)
                         <option value="{{ $client->mobile_no }}">{{ $client->name }}</option>
@@ -385,10 +382,16 @@
                   
                 </div>
               </div>
-              <div class="col-md-6">
+              <div class="col-md-4">
                 <div class="input-group input-group-merge">
                   <span class="input-group-text"><i class="mdi mdi-account"></i></span>
                   <input type="text" class="form-control" id="client" name="client" placeholder="Client Name" aria-label="Client Name" required />
+                </div>
+              </div>
+              <div class="col-md-4">
+                <div class="input-group input-group-merge">
+                  <span class="input-group-text"><i class="mdi mdi-cash"></i></span>
+                  <input type="number" class="form-control" id="adavance" name="adavance" placeholder="Advance Amount" aria-label="Advance Amount" />
                 </div>
               </div>
             </div>
@@ -450,87 +453,12 @@
               </div>
             </div>
             <div class="row mb-4">
-              <div class="col-md-6">
-              <button type="button" id="toggle-order-details" class="btn btn-primary w-100">Order</button>
-              </div>
-
-              <div class="col-md-6">
-              <button type="button" id="toggle-client-details" class="btn btn-primary w-100">Add Client Details</button>
-              </div>
+            <div style="text-align: center;">
+              <button type="button" id="toggle-order-details" class="btn btn-primary w-50">Order</button>
+            </div>  
             </div>
           </div>
 
-          <!-- Bank Details Section (Initially hidden) -->
-          <div id="client-details-section" style="display:none;">
-              <h6>Client Details</h6>
-
-              <!-- First Row -->
-              <div class="row mb-4">
-                <div class="col-md-6">
-                  <div class="input-group input-group-merge">
-                    <span class="input-group-text"><i class="mdi mdi-email"></i></span>
-                    <input type="text" class="form-control" id="email" name="email" placeholder="Email" aria-label="Email" />
-                  </div>
-                </div>
-                <div class="col-md-6">
-                  <div class="input-group input-group-merge">
-                    <span class="input-group-text"><i class="mdi mdi-pin"></i></span>
-                    <input type="text" class="form-control" id="zipcode" name="zipcode" placeholder="Zip Code" aria-label="Zip Code" />
-                  </div>
-                </div>
-              </div>
-
-              <!-- Second Row -->
-              <div class="row mb-4">
-                <div class="col-md-6">
-                  <div class="input-group input-group-merge">
-                    <span class="input-group-text"><i class="mdi mdi-bank"></i></span>
-                    <input type="text" class="form-control" id="bank_name" name="bank_name" placeholder="Bank Name" aria-label="Bank Name" />
-                  </div>
-                </div>
-                <div class="col-md-6">
-                  <div class="input-group input-group-merge">
-                    <span class="input-group-text"><i class="mdi mdi-bank"></i></span>
-                    <input type="text" class="form-control" id="ac_no" name="ac_no" placeholder="Account Number" aria-label="Account Number" />
-                  </div>
-                </div>
-              </div>
-
-              <!-- Third Row -->
-              <div class="row mb-4">
-                <div class="col-md-6">
-                  <div class="input-group input-group-merge">
-                    <span class="input-group-text"><i class="mdi mdi-bank-transfer"></i></span>
-                    <input type="text" class="form-control" id="ifsc" name="ifsc" placeholder="IFSC Code" aria-label="IFSC Code" />
-                  </div>
-                </div>
-                <div class="col-md-6">
-                  <div class="input-group input-group-merge">
-                    <span class="input-group-text"><i class="mdi mdi-bank-transfer"></i></span>
-                    <input type="text" class="form-control" id="branch" name="branch" placeholder="Branch" aria-label="Branch" />
-                  </div>
-                </div>
-              </div>
-
-              <!-- Fourth Row -->
-              <div class="row mb-4">
-                <div class="col-md-6">
-                  <div class="mb-4">
-                    <label for="address" class="form-label">Address</label>
-                    <textarea id="address" name="address" class="form-control" rows="3" placeholder="Enter Address"></textarea>
-                  </div>
-                </div>
-                <div class="col-md-6">
-                  <div class="mb-4">
-                    <label for="bank_address" class="form-label">Bank Address</label>
-                    <textarea id="bank_address" name="bank_address" class="form-control" rows="3" placeholder="Enter Bank Address"></textarea>
-                  </div>
-                </div>
-              </div>
-
-              <!-- Back Button -->
-              <button type="button" id="toggle-job-details" class="btn btn-secondary w-100">Back to Job</button>
-            </div>
             <div id="order-details-section" style="display:none;">
   <h6>Order Details</h6>
 
@@ -588,28 +516,20 @@
           <div id="product-rows"></div>
 
           <div class="row mb-4">
-            <div class="col-md-4">
+            <div class="col-md-6">
                 <label for="total_amount_sale" class="form-label">Total Sale Amount</label>
                 <div class="input-group input-group-merge">
                     <span class="input-group-text"><i class="mdi mdi-currency-inr"></i></span>
                     <input type="text" class="form-control" id="total_amount_sale" name="total_amount_sale" placeholder="Total Amount" readonly />
                 </div>
             </div>
-            <div class="col-md-4">
+            <div class="col-md-6">
                 <label for="total_amount_purchase" class="form-label">Total Purchase Amount</label>
                 <div class="input-group input-group-merge">
                     <span class="input-group-text"><i class="mdi mdi-currency-inr"></i></span>
                     <input type="text" class="form-control" id="total_amount_purchase" name="total_amount_purchase" placeholder="Total Amount" readonly />
                 </div>
             </div>
-            <div class="col-md-4">
-                <label for="advance_amount" class="form-label">Advance Amount</label>
-                <div class="input-group input-group-merge">
-                    <span class="input-group-text"><i class="mdi mdi-currency-inr"></i></span>
-                    <input type="text" class="form-control" id="advance_amount" name="advance_amount" placeholder="Advance Amount" />
-                </div>
-            </div>
-            
           </div>
   <!-- Back Button -->
   <button type="button" id="toggle-job1-details" class="btn btn-secondary w-100">Back to Job</button>
@@ -1048,18 +968,12 @@ $('#editModal2').draggable({
 });
 </script>
 <script>
-  document.getElementById('toggle-client-details').addEventListener('click', function() {
-    document.getElementById('job-details-section').style.display = 'none';
-    document.getElementById('client-details-section').style.display = 'block';
-  });
+  
   document.getElementById('toggle-order-details').addEventListener('click', function() {
     document.getElementById('job-details-section').style.display = 'none';
     document.getElementById('order-details-section').style.display = 'block';
   });
-  document.getElementById('toggle-job-details').addEventListener('click', function() {
-    document.getElementById('client-details-section').style.display = 'none';
-    document.getElementById('job-details-section').style.display = 'block';
-  });
+  
   document.getElementById('toggle-job1-details').addEventListener('click', function() {
     document.getElementById('order-details-section').style.display = 'none';
     document.getElementById('job-details-section').style.display = 'block';
