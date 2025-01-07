@@ -183,9 +183,8 @@ class SRINFOController extends Controller
 
         $orderAmount = $request->total_amount_sale ?? 0;
         $advanceAmount = $request->advance_amount ?? 0;
-        $balanceAmount = $advanceAmount - $orderAmount;
+        $balanceAmount = $orderAmount - $advanceAmount;
         $totalAmount = $orderAmount;
-        $purchaseAmount = $request->total_amount_purchase;
         // Create job
         $job = JobListSr::create([
             'job_id' => $jobID,
@@ -204,7 +203,6 @@ class SRINFOController extends Controller
             'power_cabel' => $request->power_cable ?? 0,
             'balance_amount' => $balanceAmount,
             'total_amount' => $totalAmount,
-            'purhase_amount' => $purchaseAmount,
         ]);
         
 
@@ -230,6 +228,9 @@ class SRINFOController extends Controller
                             'name' => $request->dealer[$index],
                             'password' => Hash::make("Welcome@123"),
                             'created_by' => $user->id,
+                            'type' => 1,
+                            'role_id' => 5,
+                            'status' => 1,
                         ]);
                         $dealerID = $dealer->id;
                     }
