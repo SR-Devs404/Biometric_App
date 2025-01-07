@@ -282,7 +282,6 @@
 </div>
 
 <!-- Update Model ---->
-
 <div class="modal fade" id="productModal" tabindex="-1" aria-labelledby="productModalLabel" aria-hidden="true">
   <div class="modal-dialog modal-Xg-custom">
     <div class="modal-content">
@@ -295,81 +294,134 @@
           @csrf
           <!-- Product Name -->
           <input type="hidden" class="form-control" id="id" name="id" value="" required />
-
-          <div class="input-group input-group-merge mb-4">
-            <span id="input-group-text" class="input-group-text"><i class="mdi mdi-package-variant"></i></span>
-            <input type="text" class="form-control" id="name_edit" name="name" placeholder="Entry Name" aria-label="Entry Name" value="" readonly />
+          
+          <div class="row mb-4">
+          <div class="col-md-6">
+            <div class="input-group input-group-merge">
+              <span class="input-group-text"><i class="mdi mdi-package-variant"></i></span>
+              <input type="text" class="form-control" id="name_edit" name="name" placeholder="Entry Name" aria-label="Entry Name" value="" readonly />
+              <label for="name_edit" class="form-label">Name</label>
+            </div>
           </div>
 
-          <!-- HSN Code -->
-          <div class="input-group input-group-merge mb-4">
-            <span id="input-group-text" class="input-group-text"><i class="mdi mdi-barcode"></i></span>
-            <input type="text" class="form-control" id="mft_edit" name="mft" placeholder="Mode of Transport" aria-label="Mode of Transport" value="" required />
+          <div class="col-md-6">
+            <div class="form-floating form-floating-outline">
+              <input class="form-control" type="date" id="order_date_edit" name="recived_date" />
+              <label for="order_date_edit">Order Date</label>
+            </div>
           </div>
- <!-- Recived Date -->
-        <div class="form-floating form-floating-outline mb-4">
-          <input class="form-control" type="date" id="recived_date_edit" name="recived_date" />
-          <label for="html5-date-input">Date</label>
-        </div>  
-          <!-- SGST and CGST -->
+        </div>
+
+          <!-- Mode of Transport and Recived Date -->
+          <div class="row mb-4">
+            <div class="col-md-6">
+              <div class="input-group input-group-merge">
+                <span id="input-group-text" class="input-group-text"><i class="mdi mdi-barcode"></i></span>
+                <input type="text" class="form-control" id="mft_edit" name="mft" placeholder="Mode of Transport" aria-label="Mode of Transport" value="" required />
+                <label for="mft_edit">Mode of Transport</label>
+              </div>
+            </div>
+
+            <div class="col-md-6">
+              <div class="form-floating form-floating-outline">
+                <input class="form-control" type="date" id="recived_date_edit" name="recived_date" />
+                <label for="recived_date_edit">Received Date</label>
+              </div>
+            </div>
+          </div>
+
+          <!-- Advance Amount and Advance Date -->
           <div class="row mb-4">
             <div class="col-md-6">
               <div class="input-group input-group-merge">
                 <span class="input-group-text"><i class="mdi mdi-percent"></i></span>
                 <input type="text" class="form-control" id="Adv_amt_edit" name="Adv_amt" placeholder="Advance Amount" aria-label="Advance Amount" value="" min="0" readonly />
+                <label for="Adv_amt_edit">Advance Amount</label>
               </div>
             </div>
-           
+
             <div class="col-md-6">
               <div class="input-group input-group-merge">
-                <span class="input-group-text"><i class="mdi mdi-percent"></i></span>
-                <input type="text" class="form-control" id="Adv_date_edit" name="Adv_date" placeholder="Advance Date" aria-label="CGST" value="" readonly />
+                <span class="input-group-text"><i class="mdi mdi-calendar-check"></i></span>
+                <input type="text" class="form-control" id="Adv_date_edit" name="Adv_date" placeholder="Advance Date" aria-label="Advance Date" value="" readonly />
+                <label for="Adv_date_edit">Advance Date</label>
               </div>
             </div>
           </div>
 
-          <!-- Price -->
-          <div class="input-group input-group-merge mb-4">
-            <span id="input-group-text" class="input-group-text"><i class="mdi mdi-cash"></i></span>
-            <input type="number" class="form-control" id="net_amt_edit" name="net_amt" placeholder="Net Amount" aria-label="Net Amount" min="0" step="0.01" required />
-          </div>
-          <!-- Price -->
-          <div class="input-group input-group-merge mb-4">
-            <span id="input-group-text" class="input-group-text"><i class="mdi mdi-cash"></i></span>
-            <input type="number" class="form-control" id="final_pay_edit" name="final_pay" placeholder="Final Amount" aria-label="Final Amount" min="0" step="0.01"  />
-          </div>
-           <!-- Price -->
-           <div class="input-group input-group-merge mb-4">
-            <span id="input-group-text" class="input-group-text"><i class="mdi mdi-cash"></i></span>
-            <input type="number" class="form-control" id="final_pay_edit" name="final_pay" placeholder="Final Amount" aria-label="Final Amount" min="0" step="0.01"  />
-          </div>
-           <!-- Created -->
-           <div class="input-group input-group-merge mb-4">
-            <span id="input-group-text" class="input-group-text"><i class="mdi mdi-cash"></i></span>
-            <input type="text" class="form-control" id="createdBy_edit" name="createdAt" placeholder="Final Amount" aria-label="Final Amount" min="0" step="0.01"  />
-          </div>
- 
- <div class="input-group input-group-merge mb-4">
-            <span id="input-group-text" class="input-group-text"><i class="mdi mdi-cash"></i></span>
-            <input type="text" class="form-control" id="createdAt_edit" name="createdAt" placeholder="createdAt" aria-label="createdAt" readyonly  />
+          <!-- Net Amount and Final Amount -->
+          <div class="row mb-4">
+            <div class="col-md-6">
+              <div class="input-group input-group-merge">
+                <span id="input-group-text" class="input-group-text"><i class="mdi mdi-cash"></i></span>
+                <input type="number" class="form-control" id="net_amt_edit" name="net_amt" placeholder="Net Amount" aria-label="Net Amount" min="0" step="0.01" required />
+                <label for="net_amt_edit">Net Amount</label>
+              </div>
+            </div>
+
+            <div class="col-md-6">
+              <div class="input-group input-group-merge">
+                <span id="input-group-text" class="input-group-text"><i class="mdi mdi-cash"></i></span>
+                <input type="number" class="form-control" id="final_pay_edit" name="final_pay" placeholder="Final Amount" aria-label="Final Amount" min="0" step="0.01" />
+                <label for="final_pay_edit">Final Amount</label>
+              </div>
+            </div>
           </div>
 
-<!-- Update -->
-<div class="input-group input-group-merge mb-4">
-            <span id="input-group-text" class="input-group-text"><i class="mdi mdi-cash"></i></span>
-            <input type="text" class="form-control" id="updatedBy_edit" name="updatedBy" placeholder="Update By" aria-label="updatedBy"  readyonly  />
-          </div>
- 
- <div class="input-group input-group-merge mb-4">
-            <span id="input-group-text" class="input-group-text"><i class="mdi mdi-cash"></i></span>
-            <input type="text" class="form-control" id="updatedAt_edit" name="updatedAt" placeholder="Update At" aria-label="Update At"  readyonly  />
-          </div>
-<!-- NOte -->
-<div class="form-floating form-floating-outline mb-4">
-          <textarea class="form-control h-px-100" id="note_edit" name="note" placeholder="Comments here..."></textarea>
-          <label for="exampleFormControlTextarea1"> textarea</label>
-        </div>
+          <!-- Created By and Created At -->
+          <div class="row mb-4">
+            <div class="col-md-6">
+              <div class="input-group input-group-merge">
+                <span id="input-group-text" class="input-group-text"><i class="mdi mdi-account-circle"></i></span>
+                <input type="text" class="form-control" id="createdBy_edit" name="createdBy" placeholder="Created By" aria-label="Created By" readonly />
+                <label for="createdBy_edit">Created By</label>
+              </div>
+            </div>
 
+            <div class="col-md-6">
+              <div class="input-group input-group-merge">
+                <span id="input-group-text" class="input-group-text"><i class="mdi mdi-clock"></i></span>
+                <input type="text" class="form-control" id="createdAt_edit" name="createdAt" placeholder="Created At" aria-label="Created At" readonly />
+                <label for="createdAt_edit">Created At</label>
+              </div>
+            </div>
+          </div>
+
+          <!-- Updated By and Updated At -->
+          <div class="row mb-4">
+            <div class="col-md-6">
+              <div class="input-group input-group-merge">
+                <span id="input-group-text" class="input-group-text"><i class="mdi mdi-account-edit"></i></span>
+                <input type="text" class="form-control" id="updatedBy_edit" name="updatedBy" placeholder="Updated By" aria-label="Updated By" readonly />
+                <label for="updatedBy_edit">Updated By</label>
+              </div>
+            </div>
+
+            <div class="col-md-6">
+              <div class="input-group input-group-merge">
+                <span id="input-group-text" class="input-group-text"><i class="mdi mdi-clock"></i></span>
+                <input type="text" class="form-control" id="updatedAt_edit" name="updatedAt" placeholder="Updated At" aria-label="Updated At" readonly />
+                <label for="updatedAt_edit">Updated At</label>
+              </div>
+            </div>
+          </div>
+
+          <!-- Notes -->
+          <div class="row mb-4">
+            <div class="col-md-6">
+              <div class="form-floating form-floating-outline">
+                <textarea class="form-control h-px-100" id="note_edit" name="note" placeholder="New Comments"></textarea>
+                <label for="note_edit">New Note</label>
+              </div>
+            </div>
+
+            <div class="col-md-6">
+              <div class="form-floating form-floating-outline">
+                <textarea class="form-control h-px-100" id="old_note_edit" name="old_note" placeholder="Old Comments" readonly></textarea>
+                <label for="old_note_edit">Old Note</label>
+              </div>
+            </div>
+          </div>
 
         </form>
       </div>
@@ -382,7 +434,6 @@
 </div>
 </div>
 
-</div>
 <!-- Alert container -->
 @include('content.alert.alert')
 
