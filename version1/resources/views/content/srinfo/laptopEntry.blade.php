@@ -307,7 +307,7 @@
             <input type="text" class="form-control" id="mft_edit" name="mft" placeholder="Mode of Transport" aria-label="Mode of Transport" value="" required />
           </div>
  <!-- Recived Date -->
- <div class="form-floating form-floating-outline mb-4">
+        <div class="form-floating form-floating-outline mb-4">
           <input class="form-control" type="date" id="recived_date_edit" name="recived_date" />
           <label for="html5-date-input">Date</label>
         </div>  
