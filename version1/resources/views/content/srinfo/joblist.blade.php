@@ -767,12 +767,12 @@ function addProductRow() {
     const newRow = document.createElement('div');
     newRow.classList.add('row', 'mb-4');
     newRow.innerHTML = `
-       <div class="col-md-3">
+       <div class="col-md-4">
                 <input type="text" list="productSuggestions" name="product[]" class="form-control" placeholder="Select Product" oninput="updateProductId(this)">
                 <input type="hidden" name="product_id[]" class="product-id">
             </div>
             
-            <div class="col-md-2">
+            <div class="col-md-3">
                 <input type="text" list="dealerSuggestions" name="dealer[]" class="form-control" placeholder="Select Dealer" oninput="updateDealerId(this)">
                 <input type="hidden" name="dealer_id[]" class="dealer-id">
             </div>
@@ -790,13 +790,6 @@ function addProductRow() {
                     <input type="number" class="form-control order-sale-amount" name="sale_amount[]" placeholder="Sale" oninput="calculateTotalAmount()" />
                 </div>
             </div>
-            <div class="col-md-2">
-                <div class="input-group">
-                    <span class="input-group-text"><i class="mdi mdi-currency-inr"></i></span>
-                    <input type="number" class="form-control order-purchase-amount" name="purchase_amount[]" placeholder="Purchase" oninput="calculateTotalAmountPurchase()" />
-                </div>
-            </div>
-            
             <div class="col-md-1 d-flex align-items-end">
               <button type="button" class="btn btn-outline-danger" onclick="removeProductRow(this)">-</button>
             </div>
@@ -820,17 +813,7 @@ function addProductRow() {
     });
     document.getElementById('total_amount_sale').value = total.toFixed(2);
   }
-  function calculateTotalAmountPurchase() {
-    let total = 0;
-    document.querySelectorAll('.order-purchase-amount').forEach(input => {
-      const value = parseFloat(input.value);
-      if (!isNaN(value)) {
-        total += value;
-      }
-    });
-    document.getElementById('total_amount_purchase').value = total.toFixed(2);
-  }
-
+  
   window.updateProductId = function (input) {
     const selectedOption = Array.from(document.getElementById('productSuggestions').options).find(option => option.value === input.value);
     input.closest('.col-md-4').querySelector('.product-id').value = selectedOption ? selectedOption.getAttribute('data-id') : '';
