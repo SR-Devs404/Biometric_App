@@ -80,7 +80,6 @@
                 <th style="width: 4px"></th>                
                 <th style="width: 18px; text-align: center;">S.NO</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Name</th>
-                <th style="min-width: 150px; max-width: 100%; text-align: center;">Description</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Status</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Created By</th>
                
@@ -100,7 +99,6 @@
                     {{ ($categoryList->currentPage() - 1) * $categoryList->perPage() + $index + 1 }} <!-- Pagination S.NO -->
                 </td>
                 <td style="min-width: 150px; max-width: 100%;">{{ $categorylt->name }}</td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $categorylt->description }}</td>
                 
                 <td style=" min-width: 150px; max-width: 100%;">
                     <span class="badge" style="background-color: {{ $categorylt->statusInfo->color }};">{{ $categorylt->statusInfo->name }}</span>
@@ -248,13 +246,6 @@
             <span id="input-group-text" class="input-group-text"><i class="mdi mdi-account-group"></i></span>
             <input type="text" class="form-control" id="category_name" name="category_name" placeholder="Category Name" aria-label="Category Name" required />
           </div>
-          <!-- Other fields -->
-         
-          <div class="input-group input-group-merge mb-4">
-            <span id="input-group-text" class="input-group-text"><i class="mdi mdi-account-group"></i></span>
-            <input type="text" class="form-control" id="description" name="description" placeholder="Description" />
-          </div>
-
         </form>
       </div>
       <div class="modal-footer">
