@@ -11,7 +11,6 @@ class PurchaseSr extends Model
     use HasFactory, SoftDeletes;
 
     protected $fillable = [
-        'purchase_no',
         'supplier_id',
         'client_id',
         'invoice_no',
@@ -29,7 +28,6 @@ class PurchaseSr extends Model
         'update_by',
         'status',
         'note',
-        'sale_amount',
         'paid_amount',
         'paid_date',
     ];

@@ -208,7 +208,8 @@ class SRINFOController extends Controller
 
         // Create orders if products are provided
         if ($request->has('product') && is_array($request->product)) {
-
+            $dealerPurchases = []; // To track purchase entries for each dealer
+        
             foreach ($request->product as $index => $productName) {
                 if (!empty($productName)) {
                     // Handle product creation if product_id is 0 or missing
@@ -236,23 +237,47 @@ class SRINFOController extends Controller
                         ]);
                         $dealerID = $dealer->id;
                     }
-                    $orderCount = OrderSr::withTrashed()->count();
-                    $orderID = $settings->order_prefix ."-". ($orderCount + 1);
-                    // Create an order record
-                    OrderSr::create([
-                        'order_id' => $orderID,
-                        'client_id' => $clientId,
-                        'job_id' => $job->id,
-                        'product' => $productID,
-                        'dealer' => $dealerID,
-                        'sale_amount' => $request->sale_amount[$index] ?? 0,
-                        'purchase_amount' => $request->purchase_amount[$index] ?? 0,
-                        'created_by' => $user->id,
-                        'status' => 15,
+        
+                    // Insert into the purchase table (one entry per dealer)
+                    if (!isset($dealerPurchases[$dealerID])) {
+                        $purchase = PurchaseSr::create([
+                            'supplier_id' => $dealerID,
+                            'client_id' => $clientId,
+                            'created_by' => $user->id,
+                            'status' => 15,
+                        ]);
+                        $dealerPurchases[$dealerID] = $purchase->id;
+                    }
+        
+                    $purchaseID = $dealerPurchases[$dealerID];
+        
+                    // Insert into the purchase_item table
+                    $qty = $request->qty[$index] ?? 0;
+                    PurchaseItemSr::create([
+                        'purchase_id' => $purchaseID,
+                        'product_id' => $productID,
+                        'qty' => $qty,
                     ]);
+        
+                    // Insert into the order table based on the quantity
+                    for ($i = 0; $i < $qty; $i++) {
+                        $orderCount = OrderSr::withTrashed()->count();
+                        $orderID = $settings->order_prefix . "-" . ($orderCount + 1);
+        
+                        OrderSr::create([
+                            'order_id' => $orderID,
+                            'client_id' => $clientId,
+                            'job_id' => $job->id,
+                            'product' => $productID,
+                            'dealer' => $dealerID,
+                            'created_by' => $user->id,
+                            'status' => 15,
+                        ]);
+                    }
                 }
             }
         }
+        
         
         $id = $job->id; // Assuming job ID is the case number
         $templateName = 'app_job_add';
