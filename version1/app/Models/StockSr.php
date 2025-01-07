@@ -13,6 +13,7 @@ class StockSr extends Model
     protected $fillable = [
         'product_id',
         'sno',
+        'dealer_id',
         'sold_at',
         'sold_to',
         'status',
@@ -46,5 +47,9 @@ class StockSr extends Model
     public function soldInfo(){
         return $this->belongsTo(User::class, 'sold_to', 'id');
 
+    }
+
+    public function dealerInfo(){
+        return $this->belongsTo(User::class, 'dealer_id', 'id');
     }
 }

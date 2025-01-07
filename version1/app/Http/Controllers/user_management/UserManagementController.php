@@ -166,9 +166,16 @@ class UserManagementController extends Controller
         }
     }
 
-    public function clientList(){
+    public function clientList(Request $request){
 
-        $clientList = User::where('type',1)->with(['statusInfo','roleInfo:id,role','createdByInfo:id,name','updatedByInfo:id,name','bankInfo.createdByInfo:id,name','bankInfo.updatedByInfo:id,name'])
+        $role = $request->input('client_role', 0);  
+        $statusId = $request->input('status_id', 0);  
+        $filterDateRange = $request->input('filter_date_range'); 
+        $search = $request->input('search');    
+
+
+
+        $query = User::where('type',1)->with(['statusInfo','roleInfo:id,role','createdByInfo:id,name','updatedByInfo:id,name','bankInfo.createdByInfo:id,name','bankInfo.updatedByInfo:id,name'])
         ->addSelect([
             // Comma-separated menu names
             'menuNames' => Menu::selectRaw('GROUP_CONCAT(menus.name ORDER BY menus.name ASC)')
@@ -184,8 +191,52 @@ class UserManagementController extends Controller
                 ->limit(1),
             
             
-        ])->paginate(10);
+        ])->orderBy('id', 'desc');
 
+
+        if ($role != 0) {
+            $query->where('role_id', $role); 
+
+        }
+
+    
+        if ($statusId != 0) {
+            $query->where('status', $statusId);
+        }
+
+        if (!empty($filterDateRange)) {
+
+            $dates = explode(' to ', $filterDateRange);
+            if (count($dates) == 2) {
+                $startDate = $dates[0];
+                $endDate = $dates[1];
+    
+                $query->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
+
+            }
+        }
+       
+
+        if (!empty($search)) {
+            $query->where(function ($query) use ($search) {
+                $query->where('name', 'LIKE', "%{$search}%")
+                      ->orWhere('mobile_no', 'LIKE', "%{$search}%")
+                      ->orWhere('email', 'LIKE', "%{$search}%")
+                      ->orWhereHas('roleInfo', function ($q) use ($search) {
+                          $q->where('role', 'LIKE', "%{$search}%");
+                      });
+            });
+        }
+
+        $clientList = $query->paginate(10)->appends($request->query());
+
+        $totalClientCount = User::where('type',1)->count();
+
+        $clientCount = User::where('type',1)->where('role_id',4)->count();
+
+        $suplierCount = User::where('type',1)->where('role_id',5)->count();
+
+        $suplierClientCount = User::where('type',1)->where('role_id',6)->count();
 
         $options = Options::all();
 
@@ -195,7 +246,9 @@ class UserManagementController extends Controller
 
         $roles = Role::where('type',1)->get();
 
-        return view('content.user-management.client-list', compact('clientList','options','roles','menus','subMenus'));
+        $statusList = Status::all();
+
+        return view('content.user-management.client-list', compact('statusList','suplierCount','suplierClientCount','clientCount','totalClientCount','clientList','options','roles','menus','subMenus'));
 
     }
 
@@ -210,10 +263,10 @@ class UserManagementController extends Controller
         $request->validate([
             'first_name' => 'required|string',
             'last_name' => 'required|string',
-            'client_id' => 'required|string|unique:users,user_id',
-            'email' => 'required|string|unique:users,email',
-            'mobile' => 'required|string|unique:users,mobile_no',
+            'email' => 'nullable|string|unique:users,email',
+            'mobile' => 'required|numeric|unique:users,mobile_no',
             'role' => 'required',
+            'gst_no' => 'nullable|string',
             // Optionally validate bank details fields if provided
             'bank_name' => 'nullable|string',
             'ac_no' => 'nullable|string',
@@ -223,6 +276,7 @@ class UserManagementController extends Controller
             'company' => 'nullable|string',
             'contact_no' => 'nullable|string',
             'contact_person' => 'nullable|string'
+
         ]);
 
         $user = Auth::user();
@@ -235,17 +289,21 @@ class UserManagementController extends Controller
             DB::beginTransaction();
 
             $profileImagePath = $this->generateProfileImage($request->first_name, $request->last_name);
-    
+
+            $UserCount = User::where('type',1)->withTrashed()->count();
+
+            $userID = "C-". $UserCount + 1;
+
             $client = User::create([
                 'first_name' => $request->first_name,
                 'last_name' => $request->last_name,
                 'name' => trim($request->first_name . " " . $request->last_name),
-                'user_id' => $request->client_id,
+                'user_id' => $userID,
                 'menu'=> $roleData->menu,
                 'sub_menu'=> $roleData->sub_menu,
                 'option'=> $roleData->option,
                 'status'=> 1,
-                'password' =>Hash::make($request->emp_id),
+                'password' =>Hash::make("Welcom@123"),
                 'role_id' => $role,
                 'created_by'=> $user->id,
                 'type' => $roleData->type,
@@ -254,7 +312,9 @@ class UserManagementController extends Controller
                 'company' => $request->company,
                 'contact_no'=> $request->contact_no,
                 'contact_person'=> $request->contact_person,
-                'profile_image' => $profileImagePath
+                'profile_image' => $profileImagePath,
+                'gst_no' => $request->gst_no,
+                'address' => $request->address,
             ]);
     
             if (!empty($request->bank_name) && 
@@ -288,6 +348,102 @@ class UserManagementController extends Controller
         }
     
 
+    }
+
+    public function clientUpdation(Request $request){
+
+        $request->validate([
+            'first_name' => 'required|string',
+            'last_name' => 'required|string',
+            'email' => 'required|string|unique:users,email,' . $request->client_id,
+            'mobile' => 'required|string|unique:users,mobile_no,' . $request->client_id,
+            'role' => 'required',
+        ]);
+        try {
+            DB::beginTransaction();
+    
+            $clientID = $request->client_id;
+    
+            $bankID = $request->bank_id;
+
+           $user = Auth::user();
+    
+            $client = User::find($clientID);
+    
+            $roleData = Role::find($request->role);
+
+            if(!empty($request->first_name)){
+                $name = trim($request->first_name . " " . $request->last_name);
+            }
+            else{
+                $name = $request->name;
+            }
+    
+            if ($client) {
+                $client->first_name = $request->first_name;
+                $client->last_name =  $request->last_name;
+                $client->name = $name;
+                $client->menu = $roleData->menu;
+                $client->sub_menu = $roleData->menu;
+                $client->option = $roleData->option;
+                $client->role_id = $request->role;
+                $client->mobile_no = $request->mobile;
+                $client->address = $request->address;
+                $client->updated_by = $user->id;
+                $client->company = $request->company;
+                $client->contact_no = $request->contact_no;
+                $client->contact_person = $request->contact_person;
+                $client->email = $request->email;
+                $client->gst_no = $request->gst_no;
+                $client->save();
+            }
+
+            if($bankID == 0){
+                if (!empty($request->bank_name) && !empty($request->ac_no) && !empty($request->ifsc)) {
+            
+                    // Create bank details if all fields are filled
+                    $bankDetails = BankDetails::create([
+                        'user_id' => $client->id, // Assuming you link bank details to the client
+                        'name' => $request->bank_name,
+                        'ac_no' => $request->ac_no,
+                        'ifsc' => $request->ifsc,
+                        'address' => $request->bank_address,
+                        'branch' => $request->branch,
+                        'status' => 1,
+                        'created_by' => $user->id
+
+                    ]);
+                }
+            }
+            else{
+
+                $bankDetails = BankDetails::find($bankID);
+                if($bankDetails){
+
+                       $bankDetails->user_id = $client->id; // Assuming you link bank details to the client
+                       $bankDetails->name = $request->bank_name;
+                       $bankDetails->ac_no = $request->ac_no;
+                       $bankDetails->ifsc = $request->ifsc;
+                       $bankDetails->address = $request->bank_address;
+                       $bankDetails->branch = $request->branch;
+                       $bankDetails->status = 1;
+                       $bankDetails->updated_by = $user->id;
+                       $bankDetails->save();
+
+                }
+            }
+            
+                DB::commit();
+                return response()->json(['success' => true, 'message' => 'Client Data Update Successfully'], 200);
+            
+            } catch (\Exception $e) {
+                // Rollback the transaction on error uiuoirewruwoerwe
+                if (DB::transactionLevel() > 0) {
+                    DB::rollBack();
+                }
+        
+                return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 400);
+            }
     }
 
     public function generateProfileImage($firstName, $lastName)

@@ -194,6 +194,7 @@
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Product</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">SNO</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">HSN Code</th>
+                <th style="min-width: 150px; max-width: 100%; text-align: center;">Dealer</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Sold To</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Sold Date</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Order No</th>
@@ -217,6 +218,7 @@
         data-product="{{ $stock->productInfo->name }}"
         data-soldTo="{{ $stock->soldInfo->name ?? ''}}"
         data-soldDate="{{ $stock->sold_at}}"
+        data-dealer="{{$stock->dealer_id}}"
     >
         <td>
             <div class="circle-btn">
@@ -243,6 +245,7 @@
         </td>
         <td style="min-width: 150px; max-width: 100%;">{{ $stock->sno ?? '' }}</td>
         <td style="min-width: 150px; max-width: 100%;">{{ $stock->productInfo->hsncode }}</td>
+        <td style="min-width: 150px; max-width: 100%;">{{ $stock->deakerInfo->name ?? '' }}</td>
         <td style="min-width: 150px; max-width: 100%;">{{ $stock->soldInfo->name ?? '' }}</td>
         <td style="min-width: 150px; max-width: 100%;">{{ $stock->sold_at }}</td>               
         <td style="min-width: 150px; max-width: 100%;">{{ $stock->orderInfo->order_no ?? '' }}</td>
@@ -346,6 +349,15 @@
                 <input type="text" list="productSuggestions" class="form-control" id="product" name="product" placeholder="Product Name" required />
             </div>
             <div class="row mb-4">
+            <label for="dealer" class="form-label">Dealer</label>
+                <select id="dealer" name="dealer" class="form-select text-capitalize" required>
+                  <option value="0">No Dealer</option>
+                  @foreach($dealers as $dealer)
+                    <option value="{{ $dealer->id }}">{{ $dealer->name }}</option>
+                  @endforeach
+                </select>            
+             </div>
+            <div class="row mb-4">
                 <label for="sno" class="form-label">Serial No</label>
                 <input type="text"  class="form-control" id="sno" name="sno" placeholder="#123ABC" required />
             </div>
@@ -404,7 +416,16 @@
               </div>
             </div>
           </div>
-
+          <div class="row mb-4">
+          <div class="input-group input-group-merge">
+                <select id="dealer_edit" name="dealer" class="form-select text-capitalize" required>
+                  <option value="0">No Dealer</option>
+                  @foreach($dealers as $dealer)
+                    <option value="{{ $dealer->id }}">{{ $dealer->name }}</option>
+                  @endforeach
+                </select> 
+           </div>                 
+           </div>
           <div class="input-group input-group-merge mb-4">
             <span id="input-group-text" class="input-group-text"><i class="mdi mdi-barcode"></i></span>
             <input type="text" class="form-control" id="sno_edit" name="sno" placeholder="#123ABC" aria-label="#123ABC" required/>
@@ -516,14 +537,15 @@ $('#editModal2').draggable({
             let hsn = row.getAttribute('data-hsn');
             let soldTo = row.getAttribute('data-soldTo');
             let soldDate = row.getAttribute('data-soldDate');
-          
-
+            let dealer = row.getAttribute('data-dealer');
+        
             document.getElementById('id').value = id;
             document.getElementById('product_edit').value = product;
             document.getElementById('sno_edit').value = sno;
             document.getElementById('hsn').value = hsn;
             document.getElementById('soldTo').value = soldTo;
             document.getElementById('soldAt').value = soldDate;
+            document.getElementById('dealer_edit').value = dealer; 
             
             var modal = new bootstrap.Modal(document.getElementById('stockModal'), {});
             modal.show();

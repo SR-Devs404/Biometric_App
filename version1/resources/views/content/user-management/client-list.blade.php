@@ -1,6 +1,22 @@
 @extends('layouts/contentNavbarLayout')
 @section('title', 'Client')
 @section('content')
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+
+<style>/* Custom width for modal */
+.modal-lg-custom {
+  max-width: 1150px; /* Adjust this value as needed */
+}
+.status-badge {
+    cursor: pointer;
+}
+</style>
+<style>
+/* Ensure SweetAlert modal appears on top */
+.swal2-popup {
+    z-index: 9999999 !important; /* High z-index to make it appear on top */
+}
+</style>
 
 <div class="row g-4 mb-6">
   <div class="col-sm-6 col-xl-3 mb-4">
@@ -8,16 +24,14 @@
       <div class="card-body">
         <div class="d-flex justify-content-between">
           <div class="me-1">
-            <p class="text-heading mb-1">Session</p>
+            <p class="text-heading mb-1">Total Client</p>
             <div class="d-flex align-items-center">
-              <h4 class="mb-1 me-2">21,459</h4>
-              <p class="text-success mb-1">(+29%)</p>
+              <h4 class="mb-1 me-2">{{$totalClientCount}}</h4>
             </div>
-            <small class="mb-0">Total Users</small>
           </div>
           <div class="avatar">
             <div class="avatar-initial bg-label-primary rounded">
-              <div class="ri-group-line ri-26px"></div>
+              <div class="mdi mdi-account-multiple-outline  mdi-36px"></div>
             </div>
           </div>
         </div>
@@ -30,60 +44,54 @@
       <div class="card-body">
         <div class="d-flex justify-content-between">
           <div class="me-1">
-            <p class="text-heading mb-1">Paid Users</p>
+            <p class="text-heading mb-1">Client</p>
             <div class="d-flex align-items-center">
-              <h4 class="mb-1 me-2">4,567</h4>
-              <p class="text-success mb-1">(+18%)</p>
+              <h4 class="mb-1 me-2">{{$clientCount}}</h4>
             </div>
-            <small class="mb-0">Last week analytics</small>
-          </div>
-          <div class="avatar">
-            <div class="avatar-initial bg-label-danger rounded">
-              <div class="ri-user-add-line ri-26px scaleX-n1"></div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <div class="col-sm-6 col-xl-3 mb-4">
-    <div class="card">
-      <div class="card-body">
-        <div class="d-flex justify-content-between">
-          <div class="me-1">
-            <p class="text-heading mb-1">Active Users</p>
-            <div class="d-flex align-items-center">
-              <h4 class="mb-1 me-2">19,860</h4>
-              <p class="text-danger mb-1">(-14%)</p>
-            </div>
-            <small class="mb-0">Last week analytics</small>
-          </div>
-          <div class="avatar">
-            <div class="avatar-initial bg-label-success rounded">
-              <div class="ri-user-follow-line ri-26px"></div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <div class="col-sm-6 col-xl-3 mb-4">
-    <div class="card">
-      <div class="card-body">
-        <div class="d-flex justify-content-between">
-          <div class="me-1">
-            <p class="text-heading mb-1">Pending Users</p>
-            <div class="d-flex align-items-center">
-              <h4 class="mb-1 me-2">237</h4>
-              <p class="text-success mb-1">(+42%)</p>
-            </div>
-            <small class="mb-0">Last week analytics</small>
           </div>
           <div class="avatar">
             <div class="avatar-initial bg-label-warning rounded">
-              <div class="ri-user-search-line ri-26px"></div>
+              <div class="mdi mdi-account-outline mdi-36px scaleX-n1"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-sm-6 col-xl-3 mb-4">
+    <div class="card">
+      <div class="card-body">
+        <div class="d-flex justify-content-between">
+          <div class="me-1">
+            <p class="text-heading mb-1">Suplier/Dealer</p>
+            <div class="d-flex align-items-center">
+              <h4 class="mb-1 me-2">{{$suplierCount}}</h4>
+            </div>
+          </div>
+          <div class="avatar">
+            <div class="avatar-initial bg-label-success rounded">
+              <div class="mdi mdi-truck-outline mdi-36px"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-sm-6 col-xl-3 mb-4">
+    <div class="card">
+      <div class="card-body">
+        <div class="d-flex justify-content-between">
+          <div class="me-1">
+            <p class="text-heading mb-1">Suplier/Client</p>
+            <div class="d-flex align-items-center">
+              <h4 class="mb-1 me-2">{{$suplierClientCount}}</h4>
+            </div>
+          </div>
+          <div class="avatar">
+            <div class="avatar-initial bg-label-danger rounded">
+              <div class="mdi  mdi-handshake-outline mdi-36px"></div>
             </div>
           </div>
         </div>
@@ -94,56 +102,71 @@
 
 <!-- Divider -->
 <hr class="my-4">
-
 <div class="card">
-<div class="card-header border-bottom">
-  <h6 class="card-title mb-0">Filters</h6>
-  <div class="d-flex justify-content-between align-items-center row pt-4 pb-2 gap-4 gap-md-0 gx-5">
-    <div class="col-md-4 user_role">
-      <select id="UserRole" class="form-select text-capitalize">
-        <option value=""> Select Role </option>
-        <option value="Admin">Admin</option>
-        <option value="Author">Author</option>
-        <option value="Editor">Editor</option>
-        <option value="Maintainer">Maintainer</option>
-        <option value="Subscriber">Subscriber</option>
-      </select>
+    <div class="card-header border-bottom">
+        <div class="d-flex justify-content-between align-items-center">
+            <!-- Filters Heading -->
+            <h6 class="card-title mb-0">Filters</h6>
+        </div>
+        <form method="GET" action="{{ route('client-list') }}" id="filterForm">
+            <div class="d-flex justify-content-between align-items-center row pt-4 pb-2 gap-4 gap-md-0 gx-5">
+
+            <div class="col-md-5 user_plan">
+                <select id="client_role" name="client_role" class="form-select text-capitalize" onchange="this.form.submit()">
+                    <option value="0">Select Role</option>
+                    @foreach($roles as $role)
+                            <option value="{{ $role->id }}" {{ request('client_role') == $role->id ? 'selected' : '' }}>
+                                {{ $role->role }}
+                            </option>
+                    @endforeach
+                </select>
+                </div>
+                <!-- Client Filter -->
+                <div class="col-md-4 user_status">
+                <select id="FilterTransaction" name="status_id" class="form-select text-capitalize" onchange="this.form.submit()">
+                        <option value="0">Select Status</option>
+                        @foreach($statusList as $status)
+                            <option value="{{ $status->id }}" {{ request('status_id') == $status->id ? 'selected' : '' }}>
+                                {{ $status->name }}
+                            </option>
+                        @endforeach
+                    </select>
+                </div>
+                
+                <!-- Status Filter -->
+                <div class="col-md-3 filter_reset">
+                <button type="button" class="btn btn-danger ms-1" onclick="resetFilters()">Reset Filters</button>
+
+                </div>
+  
+            </div>
     </div>
-    <div class="col-md-4 user_plan">
-      <select id="UserPlan" class="form-select text-capitalize">
-        <option value=""> Select Plan </option>
-        <option value="Basic">Basic</option>
-        <option value="Company">Company</option>
-        <option value="Enterprise">Enterprise</option>
-        <option value="Team">Team</option>
-      </select>
-    </div>
-    <div class="col-md-4 user_status">
-      <select id="FilterTransaction" class="form-select text-capitalize">
-        <option value=""> Select Status </option>
-        <option value="Pending" class="text-capitalize">Pending</option>
-        <option value="Active" class="text-capitalize">Active</option>
-        <option value="Inactive" class="text-capitalize">Inactive</option>
-      </select>
-    </div>
-  </div>
 </div>
 
-<!-- Add margin to create space between the filters and the export/search/add section -->
 <div class="card">
-  <div class="card-header d-flex justify-content-between align-items-center">
-    <!-- Export button -->
-    <div>
-      <button class="btn btn-secondary dropdown-toggle">
-        <i class="mdi mdi-download"></i> Export
-      </button>
-    </div>
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <div>
+          <a href="{{ route('export-stock-sr', [
+                    'client_role' => request('client_role'),
+                    'status_id' => request('status_id'),
+                    'filter_date_range' => request('filter_date_range'),
+                    'search' => request('search')
+                ]) }}" class="btn btn-secondary">
+                    <i class="mdi mdi-file-excel-outline"></i> Export
+            </a>
+         </div>
 
-    <!-- Search bar and Add New User -->
-    <div class="d-flex align-items-center">
-      <div class="me-3">
-        <input type="search" class="form-control" placeholder="Search User">
-      </div>
+
+        <div class="d-flex align-items-center">
+            <!-- Single Date Field for Date Range -->
+            <div class="ms-2">
+                <input type="text" id="filterDateRange" name="filter_date_range" value="{{ request('filter_date_range') }}" class="form-control" placeholder="Select Date Range">
+            </div>
+            <!-- Search Field -->
+            <div class="ms-2">
+                <input type="search" name="search" value="{{ request('search') }}" class="form-control" placeholder="Search" id="searchInput">
+            </div>
+
       <button type="button" class="btn btn-primary ms-2" data-bs-toggle="modal" data-bs-target="#tenantRegistrationModal">
              Add Client
       </button>
@@ -161,6 +184,7 @@
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Client ID</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Email</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Mobile No</th>
+                <th style="min-width: 150px; max-width: 100%; text-align: center;">GST No</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Role</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Menu</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Sub Menu</th>
@@ -181,52 +205,31 @@
             data-name="{{ $client->name }}" 
             data-userID="{{ $client->user_id}}" 
             data-email="{{ $client->email}}"
-            data-role="{{ $client->roleInfo->role }}" 
-            data-created="{{ $client->created_at }}" 
-            data-updated="{{ $client->updated_at }}" 
-            data-createdby="{{ $client->createdByInfo->name }}" 
-            data-updatedby="{{ $client->updatedByInfo->name ?? "" }}" 
-            data-menu="{{ json_encode($client->menu) }}" 
-            data-subMenu="{{ json_encode($client->subMenu) }}"
-            data-menuNames="{{ $client->menuNames }}"
-            data-subMenuNames="{{ $client->subMenuNames }}"
-            data-options="{{ json_encode($client->option) }}" 
-            data-optionNames="{{ $client->optionNames }}"
             data-roleID = "{{ $client->role_id }}"
             data-mobileNo = "{{ $client->mobile_no }}"
+            data-address="{{ $client->address }}"
+            data-first_name="{{ $client->first_name }}"
+            data-last_name="{{ $client->last_name }}"
+            data-gst_no="{{ $client->gst_no }}"
+            data-company="{{ $client->company }}"
+            data-contact_person="{{ $client->contact_person }}"
+            data-contact_no="{{ $client->contact_no }}"
+
             @foreach ( $client->bankInfo as $bank )
             data-bank-name = "{{ $bank->name }}"
             data-ac-no = "{{ $bank->ac_no }}"
             data-ifsc-code = "{{ $bank->ifsc }}"
             data-branch = "{{ $bank->branch }}"
-            data-address = "{{ $bank->address }}"
+            data-address-bank = "{{ $bank->address }}"
             data-bank-id = "{{ $bank->id }}"
-            data-bank-created_by = "{{ $bank->createdByInfo->name?? "" }}"
-            data-bank-created_at = "{{ $bank->created_at }}"
-            data-bank-updated_by = "{{ $bank->updatedByInfo->name?? "" }}"
-            data-bank-updated_at = "{{ $bank->updated_at }}"
             @endforeach
           >
             
             <td>
             <div class="circle-btn">
                   <!-- Icon to view details -->
-                  <i class="hover-link mdi mdi-eye view-details " style="cursor:pointer;" title="View"></i>
-
-                  <!-- Conditional icons based on bank info -->
-                  @if(!$client->bankInfo->isEmpty())
-                      <!-- Bank icon and Account icon if bankInfo exists -->
-                      <i class="hover-link mdi mdi-bank bank-icon" style="cursor:pointer;" title="Bank Details"></i>
-                  @else
-                      <!-- Add bank icon if bankInfo is empty -->
-                      <i class="hover-link mdi mdi-plus-circle add-bank-icon" style="cursor:pointer;" title="Add Bank"></i>
-                  @endif
-
-
-                  <a href="{{ route('account-settings', ['id' => $client->id]) }}" title="Edit" class="hover-link">
-                    <i class="mdi mdi-pencil" style="cursor:pointer;"></i>
-                  </a>
-                  <!-- Delete icon -->
+                  <i class="mdi mdi-eye view-details" style="cursor:pointer;"></i>
+                  
                   <i class="hover-link mdi mdi-delete delete-icon" style="cursor:pointer;" title="Delete" data-id="{{ $client->id }}" data-type="user"></i>
               </div>
 
@@ -245,6 +248,7 @@
                  <td style="min-width: 150px; max-width: 100%;">{{ $client->user_id }}</td>
                 <td style="min-width: 150px; max-width: 100%;">{{ $client->email }}</td>
                 <td style="min-width: 150px; max-width: 100%;">{{ $client->mobile_no }}</td>
+                <td style="min-width: 150px; max-width: 100%;">{{ $client->gst_no }}</td>
                 <td style="min-width: 150px; max-width: 100%;">{{ $client->roleInfo->role }}</td>
                 <td style="min-width: 150px; max-width: 100%;">{{ $client->menuNames }}</td>
                 <td style="min-width: 150px; max-width: 100%;">{{ $client->subMenuNames }}</td>
@@ -261,6 +265,7 @@
         </tbody>
     </table>
 </div>
+
 
 <!-- Pagination -->
 <div class="card-footer d-flex justify-content-between align-items-center p-3 bg-light border-top">
@@ -308,73 +313,172 @@
 
           <!-- Client Details Section -->
           <div id="client-details-section">
-            <h6>Client Details</h6>
-            <div class="input-group input-group-merge mb-4">
-              <span class="input-group-text"><i class="mdi mdi-account-group"></i></span>
-              <input type="text" class="form-control" id="name" name="name" placeholder="Client Name" aria-label="Client Name" required />
-            </div>
+                <h6>Client Details</h6>
 
-            <div class="input-group input-group-merge mb-4">
-              <span class="input-group-text"><i class="mdi mdi-account-group"></i></span>
-              <input type="text" class="form-control" id="client_id" name="client_id" placeholder="Client ID" aria-label="Client ID" required />
-            </div>
+                <!-- First Name and Last Name -->
+                <div class="row mb-4">
+                  <div class="col-md-6">
+                    <div class="input-group input-group-merge">
+                      <span class="input-group-text"><i class="mdi mdi-account"></i></span>
+                      <input type="text" class="form-control" id="first_name" name="first_name" placeholder="First Name" aria-label="First Name" required />
+                    </div>
+                  </div>
+                  <div class="col-md-6">
+                    <div class="input-group input-group-merge">
+                      <span class="input-group-text"><i class="mdi mdi-account"></i></span>
+                      <input type="text" class="form-control" id="last_name" name="last_name" placeholder="Last Name" aria-label="Last Name" required />
+                    </div>
+                  </div>
+                </div>
 
-            <div class="input-group input-group-merge mb-4">
-              <span class="input-group-text"><i class="mdi mdi-email"></i></span>
-              <input type="email" class="form-control" id="email" name="email" placeholder="example@gmail.com" aria-label="example@gmail.com" required />
-            </div>
+                <!-- Mobile Number and Email -->
+                <div class="row mb-4">
+                  <div class="col-md-6">
+                    <div class="input-group input-group-merge">
+                      <span class="input-group-text"><i class="mdi mdi-phone"></i></span>
+                      <input type="number" class="form-control" id="mobile_no" name="mobile" placeholder="Mobile Number" aria-label="Mobile Number" required />
+                    </div>
+                  </div>
+                  <div class="col-md-6">
+                    <div class="input-group input-group-merge">
+                      <span class="input-group-text"><i class="mdi mdi-email"></i></span>
+                      <input type="email" class="form-control" id="email" name="email" placeholder="example@gmail.com" aria-label="example@gmail.com" />
+                    </div>
+                  </div>
+                </div>
 
-            <div class="input-group input-group-merge mb-4">
-              <span class="input-group-text"><i class="mdi mdi-phone"></i></span>
-              <input type="text" class="form-control" id="mobile_no" name="mobile_no" placeholder="Mobile Number" aria-label="Mobile Number" required />
-            </div>
+                <!-- Role -->
+                <div class="row mb-4">
+                  <div class="col-md-12">
+                    <div>
+                      <select id="role" name="role" class="form-select text-capitalize" required>
+                        <option value="" disabled selected>Select Role</option>
+                        @foreach($roles as $role)
+                          <option value="{{ $role->id }}">{{ $role->role }}</option>
+                        @endforeach
+                      </select>
+                    </div>
+                  </div>
+                </div>
 
-            <div class="mb-4">
-              <label for="role" class="form-label">Select Roles</label>
-              <select id="role" name="role" class="form-select text-capitalize w-100">
-                <option value="" disabled selected>Select Role</option>
-                @foreach($roles as $role)
-                  <option value="{{ $role->id }}">{{ $role->role }}</option>
-                @endforeach
-              </select>
-            </div>
-            
-            <!-- Button to toggle Bank Details -->
-            <button type="button" id="toggle-bank-details" class="btn btn-info w-100">Add Bank Details</button>
-          </div>
+                <!-- GST Number -->
+                <div class="row mb-4">
+                  <div class="col-md-12">
+                    <div class="input-group input-group-merge">
+                      <span class="input-group-text"><i class="mdi mdi-file-document"></i></span>
+                      <input type="text" class="form-control" id="gst_no" name="gst_no" placeholder="GST NO" aria-label="GST NO" />
+                    </div>
+                  </div>
+                </div>
+
+                <div class="row mb-4">
+                <!-- Bank Address -->
+                <div class="col-md-12">
+                  <label for="address" class="form-label">Address</label>
+                  <textarea id="address" name="address" class="form-control" rows="3" placeholder="Enter Address"></textarea>
+                </div>
+              </div>
+
+                <!-- Buttons -->
+                <div class="row mb-4">
+                  <div class="col-md-6">
+                    <button type="button" id="toggle-contact-details" class="btn btn-primary w-100">Add Contact Person</button>
+                  </div>
+                  <div class="col-md-6">
+                    <button type="button" id="toggle-bank-details" class="btn btn-primary w-100">Add Bank Details</button>
+                  </div>
+                </div>
+              </div>
+
+
 
           <!-- Bank Details Section (Initially hidden) -->
           <div id="bank-details-section" style="display:none;">
-            <h6>Bank Details</h6>
-            <div class="input-group input-group-merge mb-4">
-              <span class="input-group-text"><i class="mdi mdi-bank"></i></span>
-              <input type="text" class="form-control" id="bank_name" name="bank_name" placeholder="Bank Name" aria-label="Bank Name" />
+              <h6>Bank Details</h6>
+              
+              <div class="row mb-4">
+                <!-- Bank Name -->
+                <div class="col-md-6">
+                  <div class="input-group input-group-merge">
+                    <span class="input-group-text"><i class="mdi mdi-bank"></i></span>
+                    <input type="text" class="form-control" id="bank_name" name="bank_name" placeholder="Bank Name" aria-label="Bank Name" />
+                  </div>
+                </div>
+                <!-- Branch -->
+                <div class="col-md-6">
+                  <div class="input-group input-group-merge">
+                    <span class="input-group-text"><i class="mdi mdi-bank-outline"></i></span>
+                    <input type="text" class="form-control" id="branch" name="branch" placeholder="Branch" aria-label="Branch" />
+                  </div>
+                </div>
+              </div>
+
+              <div class="row mb-4">
+                <!-- Account Number -->
+                <div class="col-md-6">
+                  <div class="input-group input-group-merge">
+                    <span class="input-group-text"><i class="mdi mdi-numeric"></i></span>
+                    <input type="text" class="form-control" id="ac_no" name="ac_no" placeholder="Account Number" aria-label="Account Number" />
+                  </div>
+                </div>
+                <!-- IFSC Code -->
+                <div class="col-md-6">
+                  <div class="input-group input-group-merge">
+                    <span class="input-group-text"><i class="mdi mdi-bank-transfer"></i></span>
+                    <input type="text" class="form-control" id="ifsc" name="ifsc" placeholder="IFSC Code" aria-label="IFSC Code" />
+                  </div>
+                </div>
+              </div>
+
+              <div class="row mb-4">
+                <!-- Bank Address -->
+                <div class="col-md-12">
+                  <label for="bank_address" class="form-label">Bank Address</label>
+                  <textarea id="bank_address" name="bank_address" class="form-control" rows="3" placeholder="Enter Bank Address"></textarea>
+                </div>
+              </div>
+
+              <!-- Button to toggle back to Client Details -->
+              <button type="button" id="toggle-client-details" class="btn btn-secondary w-100">Back to Client Details</button>
+          
             </div>
 
-            <div class="input-group input-group-merge mb-4">
-              <span class="input-group-text"><i class="mdi mdi-bank"></i></span>
-              <input type="text" class="form-control" id="ac_no" name="ac_no" placeholder="Account Number" aria-label="Account Number" />
-            </div>
+            <div id="contact-details-section" style="display:none;">
+                <h6>Contact Person Details</h6>
+                
+                <div class="row mb-4">
+                  <!-- Company Name -->
+                  <div class="col-md-12">
+                    <div class="input-group input-group-merge">
+                      <span class="input-group-text"><i class="mdi mdi-office-building"></i></span>
+                      <input type="text" class="form-control" id="company" name="company" placeholder="Company Name" aria-label="Company Name" />
+                    </div>
+                  </div>
+                </div>
 
-            <div class="input-group input-group-merge mb-4">
-              <span class="input-group-text"><i class="mdi mdi-bank-transfer"></i></span>
-              <input type="text" class="form-control" id="ifsc" name="ifsc" placeholder="IFSC Code" aria-label="IFSC Code" />
-            </div>
+                <div class="row mb-4">
+                  <!-- Contact Person -->
+                  <div class="col-md-6">
+                    <div class="input-group input-group-merge">
+                      <span class="input-group-text"><i class="mdi mdi-account"></i></span>
+                      <input type="text" class="form-control" id="contact_person" name="contact_person" placeholder="Contact Person" aria-label="Contact Person" />
+                    </div>
+                  </div>
+                  <!-- Contact Number -->
+                  <div class="col-md-6">
+                    <div class="input-group input-group-merge">
+                      <span class="input-group-text"><i class="mdi mdi-phone"></i></span>
+                      <input type="text" class="form-control" id="contact_no" name="contact_no" placeholder="Contact Number" aria-label="Contact Number" />
+                    </div>
+                  </div>
+                </div>
 
-            <div class="input-group input-group-merge mb-4">
-              <span class="input-group-text"><i class="mdi mdi-bank-transfer"></i></span>
-              <input type="text" class="form-control" id="branch" name="branch" placeholder="Branch" aria-label="Branch" />
-            </div>
+                <!-- Back to Client Details Button -->
+                <button type="button" id="toggle-client-details1" class="btn btn-secondary w-100">Back to Client Details</button>
+                   </form>
+              </div>
 
-            <div class="mb-4">
-              <label for="bank_address" class="form-label">Bank Address</label>
-              <textarea id="bank_address" name="bank_address" class="form-control" rows="3" placeholder="Enter Bank Address"></textarea>
-            </div>
-            <!-- Button to toggle back to Client Details -->
-            <button type="button" id="toggle-client-details" class="btn btn-secondary w-100">Back to Client Details</button>
-          </div>
-        </form>
-      </div>
+
 
       <div class="modal-footer">
         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
@@ -383,66 +487,241 @@
     </div>
   </div>
 </div>
+</div>
 
-<div class="modal fade" id="bankModal" tabindex="-1" aria-labelledby="tenantRegistrationModalLabel" aria-hidden="true">
+<div class="modal fade" id="clientModal" tabindex="-1" aria-labelledby="clientModalLabel" aria-hidden="true">
   <div class="modal-dialog">
     <div class="modal-content">
       <div class="modal-header">
-        <h5 class="modal-title" id="tenantRegistrationModalLabel">User Creations</h5>
+        <h5 class="modal-title" id="clientModalLabel">Client Details</h5>
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
       <div class="modal-body">
-        <form id="bank-form">
+        <form id="client-form">
           @csrf
 
-          <!-- Client Details Section -->
-          <div id="client-details-section">
-            <h6>Bank Details</h6>
-            <input type="hidden" class="form-control" id="hidden-id" name="id" value="">
-            <div class="input-group input-group-merge mb-4">
-              <span class="input-group-text"><i class="mdi mdi-bank"></i></span>
-              <input type="text" class="form-control" id="bank_name" name="bank_name" placeholder="Bank Name" aria-label="Bank Name" />
+          <div id="client-details-section-edit">
+                <h6>Client Details</h6>
+                <input type="hidden" class="form-control" id="client_id" name="client_id" value="" />
+                <input type="hidden" class="form-control" id="name_edit" name="name" value="" />
+                <!-- First Name and Last Name -->
+                <div class="row mb-4">
+                  <div class="col-md-6">
+                    <div class="input-group input-group-merge">
+                      <span class="input-group-text"><i class="mdi mdi-account"></i></span>
+                      <input type="text" class="form-control" id="first_name_edit" name="first_name" placeholder="First Name" aria-label="First Name" value="" />
+                    </div>
+                  </div>
+                  <div class="col-md-6">
+                    <div class="input-group input-group-merge">
+                      <span class="input-group-text"><i class="mdi mdi-account"></i></span>
+                      <input type="text" class="form-control" id="last_name_edit" name="last_name" placeholder="Last Name" aria-label="Last Name" value="" />
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Mobile Number and Email -->
+                <div class="row mb-4">
+                  <div class="col-md-6">
+                    <div class="input-group input-group-merge">
+                      <span class="input-group-text"><i class="mdi mdi-phone"></i></span>
+                      <input type="number" class="form-control" id="mobile_no_edit" name="mobile" placeholder="Mobile Number" aria-label="Mobile Number" value="" required />
+                    </div>
+                  </div>
+                  <div class="col-md-6">
+                    <div class="input-group input-group-merge">
+                      <span class="input-group-text"><i class="mdi mdi-email"></i></span>
+                      <input type="email" class="form-control" id="email_edit" name="email" placeholder="example@gmail.com" aria-label="example@gmail.com" value="" />
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Role -->
+                <div class="row mb-4">
+                  <div class="col-md-12">
+                    <div>
+                      <select id="role_edit" name="role" class="form-select text-capitalize" required>
+                        <option value="" disabled selected>Select Role</option>
+                        @foreach($roles as $role)
+                          <option value="{{ $role->id }}">{{ $role->role }}</option>
+                        @endforeach
+                      </select>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- GST Number -->
+                <div class="row mb-4">
+                  <div class="col-md-12">
+                    <div class="input-group input-group-merge">
+                      <span class="input-group-text"><i class="mdi mdi-file-document"></i></span>
+                      <input type="text" class="form-control" id="gst_no_edit" name="gst_no" placeholder="GST NO" aria-label="GST NO" value="" />
+                    </div>
+                  </div>
+                </div>
+
+                <div class="row mb-4">
+                <!-- Bank Address -->
+                <div class="col-md-12">
+                  <label for="address" class="form-label">Address</label>
+                  <textarea id="address_edit" name="address" class="form-control" rows="3" placeholder="Enter Address"></textarea>
+                </div>
+              </div>
+                <!-- Buttons -->
+                <div class="row mb-4">
+                  <div class="col-md-6">
+                    <button type="button" id="toggle-contact-details-edit" class="btn btn-primary w-100">Contact Person</button>
+                  </div>
+                  <div class="col-md-6">
+                    <button type="button" id="toggle-bank-details-edit" class="btn btn-primary w-100">Bank Details</button>
+                  </div>
+                </div>
+              </div>
+
+
+
+          <!-- Bank Details Section (Initially hidden) -->
+          <div id="bank-details-section-edit" style="display:none;">
+              <h6>Bank Details</h6>
+              <input type="hidden" class="form-control" id="bank_id" name="bank_id" value="" />
+              <div class="row mb-4">
+                <!-- Bank Name -->
+                <div class="col-md-6">
+                  <div class="input-group input-group-merge">
+                    <span class="input-group-text"><i class="mdi mdi-bank"></i></span>
+                    <input type="text" class="form-control" id="bank_name_edit" name="bank_name" placeholder="Bank Name" aria-label="Bank Name" value="" />
+                  </div>
+                </div>
+                <!-- Branch -->
+                <div class="col-md-6">
+                  <div class="input-group input-group-merge">
+                    <span class="input-group-text"><i class="mdi mdi-bank-outline"></i></span>
+                    <input type="text" class="form-control" id="branch_edit" name="branch" placeholder="Branch" aria-label="Branch" value="" />
+                  </div>
+                </div>
+              </div>
+
+              <div class="row mb-4">
+                <!-- Account Number -->
+                <div class="col-md-6">
+                  <div class="input-group input-group-merge">
+                    <span class="input-group-text"><i class="mdi mdi-numeric"></i></span>
+                    <input type="text" class="form-control" id="ac_no_edit" name="ac_no" placeholder="Account Number" aria-label="Account Number" value="" />
+                  </div>
+                </div>
+                <!-- IFSC Code -->
+                <div class="col-md-6">
+                  <div class="input-group input-group-merge">
+                    <span class="input-group-text"><i class="mdi mdi-bank-transfer"></i></span>
+                    <input type="text" class="form-control" id="ifsc_edit" name="ifsc" placeholder="IFSC Code" aria-label="IFSC Code" value="" />
+                  </div>
+                </div>
+              </div>
+
+              <div class="row mb-4">
+                <!-- Bank Address -->
+                <div class="col-md-12">
+                  <label for="bank_address_edit" class="form-label">Bank Address</label>
+                  <textarea id="bank_address_edit" name="bank_address" class="form-control" rows="3" placeholder="Enter Bank Address"></textarea>
+                </div>
+              </div>
+
+              <!-- Button to toggle back to Client Details -->
+              <button type="button" id="toggle-client-details-edit" class="btn btn-secondary w-100">Back to Client Details</button>
+          
             </div>
 
-            <div class="input-group input-group-merge mb-4">
-              <span class="input-group-text"><i class="mdi mdi-bank"></i></span>
-              <input type="text" class="form-control" id="ac_no" name="ac_no" placeholder="Account Number" aria-label="Account Number" />
-            </div>
+            <div id="contact-details-section-edit" style="display:none;">
+                <h6>Contact Person Details</h6>
+                
+                <div class="row mb-4">
+                  <!-- Company Name -->
+                  <div class="col-md-12">
+                    <div class="input-group input-group-merge">
+                      <span class="input-group-text"><i class="mdi mdi-office-building"></i></span>
+                      <input type="text" class="form-control" id="company_edit" name="company" placeholder="Company Name" aria-label="Company Name" value="" />
+                    </div>
+                  </div>
+                </div>
 
-            <div class="input-group input-group-merge mb-4">
-              <span class="input-group-text"><i class="mdi mdi-bank-transfer"></i></span>
-              <input type="text" class="form-control" id="ifsc" name="ifsc" placeholder="IFSC Code" aria-label="IFSC Code" />
-            </div>
+                <div class="row mb-4">
+                  <!-- Contact Person -->
+                  <div class="col-md-6">
+                    <div class="input-group input-group-merge">
+                      <span class="input-group-text"><i class="mdi mdi-account"></i></span>
+                      <input type="text" class="form-control" id="contact_person_edit" name="contact_person" placeholder="Contact Person" aria-label="Contact Person" value="" />
+                    </div>
+                  </div>
+                  <!-- Contact Number -->
+                  <div class="col-md-6">
+                    <div class="input-group input-group-merge">
+                      <span class="input-group-text"><i class="mdi mdi-phone"></i></span>
+                      <input type="text" class="form-control" id="contact_no_edit" name="contact_no" placeholder="Contact Number" aria-label="Contact Number" value=""/>
+                    </div>
+                  </div>
+                </div>
 
-            <div class="input-group input-group-merge mb-4">
-              <span class="input-group-text"><i class="mdi mdi-bank-transfer"></i></span>
-              <input type="text" class="form-control" id="branch" name="branch" placeholder="Branch" aria-label="Branch" />
-            </div>
+                <!-- Back to Client Details Button -->
+                <button type="button" id="toggle-client-details1-edit" class="btn btn-secondary w-100">Back to Client Details</button>
+                   </form>
+              </div>
 
-            <div class="mb-4">
-              <label for="bank_address" class="form-label">Bank Address</label>
-              <textarea id="bank_address" name="bank_address" class="form-control" rows="3" placeholder="Enter Bank Address"></textarea>
-            </div>     
-          </div>
-        </form>
-      </div>
+
 
       <div class="modal-footer">
         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-        <button type="submit" class="btn btn-primary" form="bank-form">Submit</button>
+        <button type="submit" class="btn btn-primary" form="client-form">Update</button>
       </div>
     </div>
   </div>
 </div>
-
-
+</div>
 <!-- Alert container -->
 @include('content.alert.alert')
 
 @endsection
 @section('page-script')
 <script src="https://code.jquery.com/ui/1.13.0/jquery-ui.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+<script>
+    function resetFilters() {
+        // Reset select fields
+        document.getElementById('client_role').value = "0";
+        document.getElementById('FilterTransaction').value = "0";
 
+        // Reset input fields (Date Range and Search)
+        document.getElementById('filterDateRange').value = "";
+        document.getElementById('searchInput').value = "";
+
+        // Submit the form after resetting
+        document.getElementById('filterForm').submit();
+    }
+</script>
+<script>
+    flatpickr("#filterDateRange", {
+    mode: "range", // Enable date range selection
+    dateFormat: "Y-m-d", // Format the selected dates
+    onClose: function(selectedDates, dateStr, instance) {
+        // Submit the form when the date range selection is complete
+        document.getElementById('filterForm').submit();
+    }
+});
+
+</script>
+<script>
+    let debounceTimer;
+
+    // Debounce function to delay search submission
+    function debounceSearch() {
+        clearTimeout(debounceTimer);
+        debounceTimer = setTimeout(function() {
+            document.getElementById('filterForm').submit(); 
+        }, 600); 
+    }
+
+    // Attach the debounce function to the search input
+    document.getElementById('searchInput').addEventListener('input', debounceSearch);
+</script>
 <script> 
   $('#editModal').draggable({
   handle: '.modal-header'
@@ -461,564 +740,251 @@ $('#editModal2').draggable({
     document.getElementById('bank-details-section').style.display = 'none';
     document.getElementById('client-details-section').style.display = 'block';
   });
+
+  document.getElementById('toggle-contact-details').addEventListener('click', function() {
+    document.getElementById('client-details-section').style.display = 'none';
+    document.getElementById('contact-details-section').style.display = 'block';
+  });
+
+  document.getElementById('toggle-client-details1').addEventListener('click', function() {
+    document.getElementById('contact-details-section').style.display = 'none';
+    document.getElementById('client-details-section').style.display = 'block';
+  });
 </script>
+
 <script>
-$(document).ready(function () {
-    let $detailModal = $('#detailModal');
-    let $editModal = $('#editModal');
-    // Event listener for edit icons
-    $('.edit-icon').on('click', function (e) {
-        e.preventDefault();
+  document.getElementById('toggle-bank-details-edit').addEventListener('click', function() {
+    document.getElementById('client-details-section-edit').style.display = 'none';
+    document.getElementById('bank-details-section-edit').style.display = 'block';
+  });
 
-        let $editIcon = $(this);
-        let field = $editIcon.siblings('.modal-value').attr('id');
-        let label = $editIcon.siblings('.modal-label').text();
-        let currentValue = $editIcon.siblings('.modal-value').text();
+  document.getElementById('toggle-client-details-edit').addEventListener('click', function() {
+    document.getElementById('bank-details-section-edit').style.display = 'none';
+    document.getElementById('client-details-section-edit').style.display = 'block';
+  });
 
-        // Hide all input fields first
-        $('#edit-name').hide();
-        $('#edit-role').hide();
-        $('#edit-email').hide();
-        $('#edit-emp_id').hide();
-        $('#edit-mobile').hide();
+  document.getElementById('toggle-contact-details-edit').addEventListener('click', function() {
+    document.getElementById('client-details-section-edit').style.display = 'none';
+    document.getElementById('contact-details-section-edit').style.display = 'block';
+  });
 
-        document.getElementById('id').value = $('#hidden-user-id').val();
-        document.getElementById('edit-name').value = $('#hidden-user-name').val();
-        document.getElementById('edit-email').value = $('#hidden-user-email').val();
-        document.getElementById('edit-emp_id').value = $('#hidden-user-user_id').val();
-
-        let role = $('#hidden-user-role').val();
-
-        $('#edit-role').val(role);
-
-        if (field === 'modal-user-name') {
-            $('#edit-name').show();
-        } 
-        else if (field === 'modal-user-role') {
-            $('#edit-role').show();
-        }
-        else if (field === 'modal-user-mobile') {
-            $('#edit-mobile').show();
-        }
-        else if (field === 'modal-user-email') {
-            $('#edit-email').show();
-        }
-        else if (field === 'modal-user-user_id') {
-            $('#edit-emp_id').show();
-        }
-       
-        $('#editModalTitle').text(`Edit ${label}`);
-        $editModal.modal('show');
-
-        // Center the secondary modal within the viewport
-        let $detailModalDialog = $detailModal.find('.modal-dialog');
-        let detailModalOffset = $detailModalDialog.offset();
-        let detailModalWidth = $detailModalDialog.outerWidth();
-        let detailModalHeight = $detailModalDialog.outerHeight();
-        let editModalWidth = $editModal.outerWidth();
-        let editModalHeight = $editModal.outerHeight();
-
-        let top = detailModalOffset.top + (detailModalHeight - editModalHeight);
-        let left = detailModalOffset.left + (detailModalWidth - editModalWidth) / 10;
-
-        $editModal.css({
-            top: "10%",
-            left: left,
-            position: 'absolute',
-            transform: 'none',
-            overflow: 'hidden',
-        });
-
-    });
-
-    // Ensure the main modal remains open when the secondary modal is closed
-    $editModal.on('hidden.bs.modal', function () {
-        // $detailModal.modal('show');
-    });
-});
-
-$('#editModal').on('show.bs.modal', function() {
-    $('body').addClass('modal-open');
-});
-
-$('#detailModal').on('hidden.bs.modal', function() {
-    $('#editModal').modal('hide'); // Hide edit modal if it's open
-});
-
+  document.getElementById('toggle-client-details1-edit').addEventListener('click', function() {
+    document.getElementById('contact-details-section-edit').style.display = 'none';
+    document.getElementById('client-details-section-edit').style.display = 'block';
+  });
 </script>
+
 <script>
     document.addEventListener('DOMContentLoaded', function () {
     document.querySelectorAll('.view-details').forEach(item => {
         item.addEventListener('click', function () {
             let row = this.closest('tr');
 
-            // Get data from row attributes
+          
             let name = row.getAttribute('data-name');
             let email = row.getAttribute('data-email');
             let userID = row.getAttribute('data-userID');
-            let createdAt = row.getAttribute('data-created');
-            let updatedAt = row.getAttribute('data-updated');
             let id = row.getAttribute('data-id');
-            let role = row.getAttribute('data-role');
+            let first_name = row.getAttribute('data-first_name');
+            let last_name = row.getAttribute('data-last_name');
+            let gst_no = row.getAttribute('data-gst_no');
+            let address = row.getAttribute('data-address');
+
+            let company = row.getAttribute('data-company');
+            let contact_no = row.getAttribute('data-contact_no');
+            let contact_person = row.getAttribute('data-contact_person');
 
             let roleID = row.getAttribute('data-roleID');
-            let menu = row.getAttribute('data-menu');
-            let menuNames = row.getAttribute('data-menuNames');
-            let createdBy = row.getAttribute('data-createdby');
-            let updatedBy = row.getAttribute('data-updatedby');
-            let subMenu = row.getAttribute('data-subMenu');
-            let subMenuNames = row.getAttribute('data-subMenuNames');
-            let option = row.getAttribute('data-options');
-            let optionNames = row.getAttribute('data-optionNames');
             let mobile = row.getAttribute('data-mobileNo');
-            // Populate modal fields
-            document.getElementById('modal-user-name').innerText = name;
-            document.getElementById('modal-user-email').innerText = email;
-            document.getElementById('modal-user-user_id').innerText = userID;
-            document.getElementById('modal-user-role').innerText = role;
-            document.getElementById('modal-user-mobile').innerText = mobile;
-
-            document.getElementById('modal-createdby').innerText = createdBy;
-            document.getElementById('modal-updatedby').innerText = updatedBy;
-            document.getElementById('modal-created-at').innerText = createdAt;
-            document.getElementById('modal-updated-at').innerText = updatedAt;
-
-            document.getElementById('hidden-user-name').value = name;
-            document.getElementById('hidden-user-id').value = id;
-            document.getElementById('hidden-user-user_id').value = userID;
-            document.getElementById('hidden-user-email').value = email;
-            document.getElementById('hidden-user-role').value = roleID;
-
-            // Show the modal
-            var modal = new bootstrap.Modal(document.getElementById('detailModal'), {});
-            modal.show();
-        });
-    });
 
 
-});
-
-</script>
-
-<script>
-$(document).ready(function () {
-    $('#tenant-form').on('submit', function (e) {
-        e.preventDefault();
-
-        const formData = $(this).serialize();
-
-        $.ajax({
-            url: "{{ route('client-create') }}",
-            type: 'POST',
-            data: formData,
-            success: function (response) {
-                if (response.success) {
-                  $('#tenantRegistrationModal').modal('hide');
-
-                  showAlert(response.message, 'alert-success', 'mdi mdi-check-circle-outline');
-          setTimeout(() => {
-            window.location.href = "{{ route('client-list') }}";
-          }, 3000);
-        } else {
-          $('#tenantRegistrationModal').modal('hide');
-          showAlert(response.message, 'alert-danger', 'mdi mdi-alert-outline');
-          setTimeout(() => {
-          // location.reload();
-          }, 3000);
-        }
-      },
-      error: function (xhr, status, error) {
-        $('#tenantRegistrationModal').modal('hide');
-        const message = xhr.responseJSON?.message || 'An unexpected error occurred.';
-        showAlert(message, 'alert-danger', 'mdi mdi-alert-outline');
-        setTimeout(() => {
-        // location.reload();
-        }, 3000);
-            }
-        });
-    });
-
-    function showAlert(message, alertType, iconClass) {
-    $('#alertMessage').text(message);
-    $('#alertContainer').removeClass('alert-success alert-danger').addClass(alertType);
-    $('#alertContainer').show();
-    $('#alertContainer .icon-left i').attr('class', iconClass);
-
-    $('.progress-bar').css('width', '100%');
-    setTimeout(() => {
-      $('.progress-bar').css('width', '0%');
-    }, 50);
-
-    setTimeout(() => {
-      $('#alertContainer').fadeOut();
-    }, 3000);
-  }
-});
-
-</script>
-  
-<script>
-$(document).ready(function () {
-    $('#tenant-form-name').on('submit', function (e) {
-        e.preventDefault();
-
-        const formData = $(this).serialize();
-
-        $.ajax({
-            url: "{{ route('user-update') }}",
-            type: 'POST',
-            data: formData,
-            success: function (response) {
-                if (response.success) {
-                  $('#editModal').modal('hide');
-                  showAlert(response.message, 'alert-success', 'mdi mdi-check-circle-outline');
-
-                  document.getElementById('modal-user-name').innerText = response.data.name;
-                  document.getElementById('modal-user-user_id').innerText = response.data.emp_id;
-                  document.getElementById('modal-user-email').innerText = response.data.email;
-                  document.getElementById('modal-user-mobile').innerText = response.data.mobile_no;
-                  document.getElementById('modal-user-role').innerText = response.data.role;
-                  document.getElementById('modal-updatedby').innerText = response.data.created_by;
-                  document.getElementById('modal-createdby').innerText = response.data.updated_by;
-                  document.getElementById('modal-created-at').innerText = response.data.created_at;
-                  document.getElementById('modal-updated-at').innerText = response.data.updated_at;
-
-                  document.getElementById('hidden-user-name').value = response.data.name;
-                  document.getElementById('hidden-user-id').value = response.data.id;
-                  document.getElementById('hidden-user-user_id').value = response.data.emp_id;
-                  document.getElementById('hidden-user-role').value = response.data.role_id;
-
-
-            
-          setTimeout(() => {
-            var modal = new bootstrap.Modal(document.getElementById('detailModal'), {});
-            modal.show();
-          }, 3000);
-        } else {
-          $('#editModal').modal('hide');
-          showAlert(response.message, 'alert-danger', 'mdi mdi-alert-outline');
-          setTimeout(() => {
-          // location.reload();
-          }, 3000);
-        }
-      },
-      error: function (xhr, status, error) {
-        $('#editModal').modal('hide');
-        const message = xhr.responseJSON?.message || 'An unexpected error occurred.';
-        showAlert(message, 'alert-danger', 'mdi mdi-alert-outline');
-        setTimeout(() => {
-        // location.reload();
-        }, 3000);
-            }
-        });
-    });
-
-    function showAlert(message, alertType, iconClass) {
-    $('#alertMessage').text(message);
-    $('#alertContainer').removeClass('alert-success alert-danger').addClass(alertType);
-    $('#alertContainer').show();
-    $('#alertContainer .icon-left i').attr('class', iconClass);
-
-    $('.progress-bar').css('width', '100%');
-    setTimeout(() => {
-      $('.progress-bar').css('width', '0%');
-    }, 50);
-
-    setTimeout(() => {
-      $('#alertContainer').fadeOut();
-    }, 3000);
-  }
-});
-
-</script>
-<script>
-    document.addEventListener('DOMContentLoaded', function () {
-    document.querySelectorAll('.add-bank-icon').forEach(item => {
-        item.addEventListener('click', function () {
-            let row = this.closest('tr');
-
-            let id = row.getAttribute('data-id');
-           
-
-            document.getElementById('hidden-id').value = id;
-            
-            // Show the modal
-            var modal = new bootstrap.Modal(document.getElementById('bankModal'), {});
-            modal.show();
-        });
-    });
-
-
-});
-
-</script>
-
-<script>
-$(document).ready(function () {
-    $('#bank-form').on('submit', function (e) {
-        e.preventDefault();
-
-        const formData = $(this).serialize();
-
-        $.ajax({
-            url: "{{ route('bank-add') }}",
-            type: 'POST',
-            data: formData,
-            success: function (response) {
-                if (response.success) {
-                  $('#bankModal').modal('hide');
-
-                  showAlert(response.message, 'alert-success', 'mdi mdi-check-circle-outline');
-          setTimeout(() => {
-            window.location.href = "{{ route('client-list') }}";
-          }, 3000);
-        } else {
-          $('#bankModal').modal('hide');
-          showAlert(response.message, 'alert-danger', 'mdi mdi-alert-outline');
-          setTimeout(() => {
-          // location.reload();
-          }, 3000);
-        }
-      },
-      error: function (xhr, status, error) {
-        $('#bankModal').modal('hide');
-        const message = xhr.responseJSON?.message || 'An unexpected error occurred.';
-        showAlert(message, 'alert-danger', 'mdi mdi-alert-outline');
-        setTimeout(() => {
-        // location.reload();
-        }, 3000);
-            }
-        });
-    });
-
-    function showAlert(message, alertType, iconClass) {
-    $('#alertMessage').text(message);
-    $('#alertContainer').removeClass('alert-success alert-danger').addClass(alertType);
-    $('#alertContainer').show();
-    $('#alertContainer .icon-left i').attr('class', iconClass);
-
-    $('.progress-bar').css('width', '100%');
-    setTimeout(() => {
-      $('.progress-bar').css('width', '0%');
-    }, 50);
-
-    setTimeout(() => {
-      $('#alertContainer').fadeOut();
-    }, 3000);
-  }
-});
-
-</script>
-
-<script>
-    document.addEventListener('DOMContentLoaded', function () {
-    document.querySelectorAll('.bank-icon').forEach(item => {
-        item.addEventListener('click', function () {
-            let row = this.closest('tr');
-
-            // Get data from row attributes
-            let name = row.getAttribute('data-bank-name');
+            let bank_name = row.getAttribute('data-bank-name');
             let ac_no = row.getAttribute('data-ac-no');
             let ifsc = row.getAttribute('data-ifsc-code');
             let branch = row.getAttribute('data-branch');
-            let address = row.getAttribute('data-address');
-            let id = row.getAttribute('data-bank-id');
-            let createdBy = row.getAttribute('data-bank-created_by');
-            let updatedBy = row.getAttribute('data-bank-updated_by');
-            let createdAt = row.getAttribute('data-bank-created_at');
-            let updatedAt = row.getAttribute('data-bank-updated_at');
+            let bank_address = row.getAttribute('data-address-bank');
+            let bank_id = row.getAttribute('data-bank-id') || 0;
 
-
-            // Populate modal fields
-            document.getElementById('modal-bank-name').innerText = name;
-            document.getElementById('modal-ac-no').innerText = ac_no;
-            document.getElementById('modal-ifsc-code').innerText = ifsc;
-            document.getElementById('modal-branch').innerText = branch;
-            document.getElementById('modal-address').innerText = address;
-
-            document.getElementById('modal-bank-createdby').innerText = createdBy;
-            document.getElementById('modal-bank-updatedby').innerText = updatedBy;
-            document.getElementById('modal-bank-created-at').innerText = createdAt;
-            document.getElementById('modal-bank-updated-at').innerText = updatedAt;
-
-            document.getElementById('hidden-bank-name').value = name;
-            document.getElementById('hidden-bank-id').value = id;
-            document.getElementById('hidden-ac-no').value = ac_no;
-            document.getElementById('hidden-ifsc-code').value = ifsc;
-            document.getElementById('hidden-branch').value = branch;
-            document.getElementById('hidden-address').value = address;
-
-
-            var modal = new bootstrap.Modal(document.getElementById('detailModal2'), {});
-            modal.show();
-
-
-        });
-    });
-
-
-});
-
-</script>
-
-<script>
-$(document).ready(function () {
-    let $detailModal = $('#detailModal2');
-    let $editModal = $('#editModal2');
-    // Event listener for edit icons
-    $('.edit-icon').on('click', function (e) {
-        e.preventDefault();
-
-        let $editIcon = $(this);
-        let field = $editIcon.siblings('.modal-value').attr('id');
-        let label = $editIcon.siblings('.modal-label').text();
-        let currentValue = $editIcon.siblings('.modal-value').text();
-
-        // Hide all input fields first
-        $('#bank-name').hide();
-        $('#ac-no').hide();
-        $('#ifsc-code').hide();
-        $('#branch').hide();
-        $('#address').hide();
-
-        document.getElementById('bank-id').value = $('#hidden-bank-id').val();
-        document.getElementById('bank-name').value = $('#hidden-bank-name').val();
-        document.getElementById('ac-no').value = $('#hidden-ac-no').val();
-        document.getElementById('ifsc-code').value = $('#hidden-ifsc-code').val();
-        document.getElementById('branch').value = $('#hidden-branch').val();
-        document.getElementById('address').value = $('#hidden-address').val();
-
-        if (field === 'modal-bank-name') {
-            $('#bank-name').show();
-        } 
-        else if (field === 'modal-ac-no') {
-            $('#ac-no').show();
-        }
-        else if (field === 'modal-ifsc-code') {
-            $('#ifsc-code').show();
-        }
-        else if (field === 'modal-branch') {
-            $('#branch').show();
-        }
-        else if (field === 'modal-address') {
-            $('#address').show();
-        }
-       
-        $('#editModal2Title').text(`Edit ${label}`);
-        $editModal.modal('show');
-
-        // Center the secondary modal within the viewport
-        let $detailModalDialog = $detailModal.find('.modal-dialog');
-        let detailModalOffset = $detailModalDialog.offset();
-        let detailModalWidth = $detailModalDialog.outerWidth();
-        let detailModalHeight = $detailModalDialog.outerHeight();
-        let editModalWidth = $editModal.outerWidth();
-        let editModalHeight = $editModal.outerHeight();
-
-        let top = detailModalOffset.top + (detailModalHeight - editModalHeight);
-        let left = detailModalOffset.left + (detailModalWidth - editModalWidth) / 10;
-
-        $editModal.css({
-            top: "10%",
-            left: left,
-            position: 'absolute',
-            transform: 'none',
-            overflow: 'hidden',
-        });
-
-    });
-
-    // Ensure the main modal remains open when the secondary modal is closed
-    $editModal.on('hidden.bs.modal', function () {
-        // $detailModal.modal('show');
-    });
-});
-
-$('#editModal2').on('show.bs.modal', function() {
-    $('body').addClass('modal-open');
-});
-
-$('#detailModal2').on('hidden.bs.modal', function() {
-    $('#editModal2').modal('hide'); // Hide edit modal if it's open
-});
-
-</script>
-
-<script>
-$(document).ready(function () {
-    $('#bank-form-name').on('submit', function (e) {
-        e.preventDefault();
-
-        const formData = $(this).serialize();
-
-        $.ajax({
-            url: "{{ route('bank-update') }}",
-            type: 'POST',
-            data: formData,
-            success: function (response) {
-                if (response.success) {
-                  $('#editModal2').modal('hide');
-                  showAlert(response.message, 'alert-success', 'mdi mdi-check-circle-outline');
-
-                  document.getElementById('modal-bank-name').innerText = response.data.name;
-                  document.getElementById('modal-ac-no').innerText = response.data.ac_no;
-                  document.getElementById('modal-ifsc-code').innerText = response.data.ifsc;
-                  document.getElementById('modal-branch').innerText = response.data.branch;
-                  document.getElementById('modal-address').innerText = response.data.address;
-                  document.getElementById('modal-bank-updatedby').innerText = response.data.updated_by;
-                  document.getElementById('modal-bank-createdby').innerText = response.data.created_by;
-                  document.getElementById('modal-bank-created-at').innerText = response.data.created_at;
-                  document.getElementById('modal-bank-updated-at').innerText = response.data.updated_at;
-
-                  document.getElementById('hidden-bank-name').value = response.data.name;
-                  document.getElementById('hidden-bank-id').value = response.data.id;
-                  document.getElementById('hidden-ac-no').value = response.data.ac_no;
-                  document.getElementById('hidden-ifsc-code').value = response.data.ifsc;
-                  document.getElementById('hidden-branch').value = response.data.branch;
-                  document.getElementById('hidden-address').value = response.data.address;
-
+           document.getElementById('client_id').value = id;
+           document.getElementById('name_edit').value = name;
+            document.getElementById('first_name_edit').value = first_name;
+            document.getElementById('last_name_edit').value = last_name;
+            document.getElementById('email_edit').value = email;
+            document.getElementById('mobile_no_edit').value = mobile;
+            document.getElementById('role_edit').value = roleID;
+            document.getElementById('gst_no_edit').value = gst_no;
+            document.getElementById('address_edit').value = address;
             
-          setTimeout(() => {
-            var modal = new bootstrap.Modal(document.getElementById('detailModal2'), {});
+            document.getElementById('bank_id').value = bank_id;
+            document.getElementById('bank_name_edit').value = bank_name;
+            document.getElementById('branch_edit').value = branch;
+            document.getElementById('ac_no_edit').value = ac_no;
+            document.getElementById('ifsc_edit').value = ifsc;
+            document.getElementById('bank_address_edit').value = bank_address;
+
+            document.getElementById('company_edit').value = company;
+            document.getElementById('contact_person_edit').value = contact_person;
+            document.getElementById('contact_no_edit').value = contact_no;
+            
+            
+            var modal = new bootstrap.Modal(document.getElementById('clientModal'), {});
             modal.show();
-          }, 3000);
-        } else {
-          $('#editModal2').modal('hide');
-          showAlert(response.message, 'alert-danger', 'mdi mdi-alert-outline');
-          setTimeout(() => {
-          // location.reload();
-          }, 3000);
+        });
+    });
+});
+
+</script>
+
+<script>
+$(document).ready(function () {
+    // Prevent form submission on Enter key press
+    $('#tenant-form').on('keydown', function (e) {
+        if (e.key === "Enter") {
+            e.preventDefault(); // Stop form submission
         }
-      },
-      error: function (xhr, status, error) {
-        $('#editModal2').modal('hide');
-        const message = xhr.responseJSON?.message || 'An unexpected error occurred.';
-        showAlert(message, 'alert-danger', 'mdi mdi-alert-outline');
-        setTimeout(() => {
-        // location.reload();
-        }, 3000);
+    });
+
+    $('#tenant-form').on('submit', function (e) {
+        e.preventDefault();
+        $('#tenantRegistrationModal').modal('hide');
+
+        Swal.fire({
+            title: 'Are you sure?',
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#3085d6',
+            cancelButtonColor: '#d33',
+            confirmButtonText: 'Yes, submit it!',
+            reverseButtons: true,
+        }).then((result) => {
+            if (result.isConfirmed) {
+                const formData = $(this).serialize();
+
+                $.ajax({
+                    url: "{{ route('client-create') }}",
+                    type: 'POST',
+                    data: formData,
+                    success: function (response) {
+                        if (response.success) {
+                          
+                            showAlert(response.message, 'alert-success', 'mdi mdi-check-circle-outline');
+                            setTimeout(() => {
+                                location.reload();
+                            }, 3000);
+                        } else {
+                          
+                            showAlert(response.message, 'alert-danger', 'mdi mdi-alert-outline');
+                            setTimeout(() => {
+                                // location.reload();
+                            }, 3000);
+                        }
+                    },
+                    error: function (xhr, status, error) {
+            
+                        const message = xhr.responseJSON?.message || 'An unexpected error occurred.';
+                        showAlert(message, 'alert-danger', 'mdi mdi-alert-outline');
+                        setTimeout(() => {
+                            // location.reload();
+                        }, 3000);
+                    }
+                });
             }
         });
     });
 
     function showAlert(message, alertType, iconClass) {
-    $('#alertMessage').text(message);
-    $('#alertContainer').removeClass('alert-success alert-danger').addClass(alertType);
-    $('#alertContainer').show();
-    $('#alertContainer .icon-left i').attr('class', iconClass);
+        $('#alertMessage').text(message);
+        $('#alertContainer').removeClass('alert-success alert-danger').addClass(alertType);
+        $('#alertContainer').show();
+        $('#alertContainer .icon-left i').attr('class', iconClass);
 
-    $('.progress-bar').css('width', '100%');
-    setTimeout(() => {
-      $('.progress-bar').css('width', '0%');
-    }, 50);
+        $('.progress-bar').css('width', '100%');
+        setTimeout(() => {
+            $('.progress-bar').css('width', '0%');
+        }, 50);
 
-    setTimeout(() => {
-      $('#alertContainer').fadeOut();
-    }, 3000);
-  }
+        setTimeout(() => {
+            $('#alertContainer').fadeOut();
+        }, 3000);
+    }
 });
-
 </script>
+
+<script>
+$(document).ready(function () {
+    // Prevent form submission on Enter key press
+    $('#client-form').on('keydown', function (e) {
+        if (e.key === "Enter") {
+            e.preventDefault(); // Stop form submission
+        }
+    });
+
+    $('#client-form').on('submit', function (e) {
+        e.preventDefault();
+        $('#clientModal').modal('hide');
+
+        Swal.fire({
+            title: 'Are you sure?',
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#3085d6',
+            cancelButtonColor: '#d33',
+            confirmButtonText: 'Yes, submit it!',
+            reverseButtons: true,
+        }).then((result) => {
+            if (result.isConfirmed) {
+                const formData = $(this).serialize();
+
+                $.ajax({
+                    url: "{{ route('client-update') }}",
+                    type: 'POST',
+                    data: formData,
+                    success: function (response) {
+                        if (response.success) {
+                          
+                            showAlert(response.message, 'alert-success', 'mdi mdi-check-circle-outline');
+                            setTimeout(() => {
+                                location.reload();
+                            }, 3000);
+                        } else {
+                          
+                            showAlert(response.message, 'alert-danger', 'mdi mdi-alert-outline');
+                            setTimeout(() => {
+                                // location.reload();
+                            }, 3000);
+                        }
+                    },
+                    error: function (xhr, status, error) {
+            
+                        const message = xhr.responseJSON?.message || 'An unexpected error occurred.';
+                        showAlert(message, 'alert-danger', 'mdi mdi-alert-outline');
+                        setTimeout(() => {
+                            // location.reload();
+                        }, 3000);
+                    }
+                });
+            }
+        });
+    });
+
+    function showAlert(message, alertType, iconClass) {
+        $('#alertMessage').text(message);
+        $('#alertContainer').removeClass('alert-success alert-danger').addClass(alertType);
+        $('#alertContainer').show();
+        $('#alertContainer .icon-left i').attr('class', iconClass);
+
+        $('.progress-bar').css('width', '100%');
+        setTimeout(() => {
+            $('.progress-bar').css('width', '0%');
+        }, 50);
+
+        setTimeout(() => {
+            $('#alertContainer').fadeOut();
+        }, 3000);
+    }
+});
+</script>
+
 <script>
     window.routes = {
         dataDelete: "{{ route('data-delete') }}",
