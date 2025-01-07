@@ -195,7 +195,7 @@ class UserManagementController extends Controller
 
 
         if ($role != 0) {
-            $query->whereIn('role_id', $role); 
+            $query->where('role_id', $role); 
 
         }
 
@@ -227,9 +227,8 @@ class UserManagementController extends Controller
                       });
             });
         }
-        
-       
 
+        $clientList = $query->paginate(10)->appends($request->query());
 
         $totalClientCount = User::where('type',1)->count();
 
