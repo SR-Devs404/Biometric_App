@@ -82,6 +82,9 @@
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Name</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Status</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Created By</th>
+                <th style="min-width: 150px; max-width: 100%; text-align: center;">Created At</th>
+                <th style="min-width: 150px; max-width: 100%; text-align: center;">Updated By</th>
+                <th style="min-width: 150px; max-width: 100%; text-align: center;">Updated At</th>
                
             </tr>
         </thead>
@@ -103,7 +106,10 @@
                 <td style=" min-width: 150px; max-width: 100%;">
                     <span class="badge" style="background-color: {{ $categorylt->statusInfo->color }};">{{ $categorylt->statusInfo->name }}</span>
                 </td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $categorylt->userInfo->name }}</td>
+                <td style="min-width: 150px; max-width: 100%;">{{ $categorylt->userInfo->name ?? "" }}</td>
+                <td style="min-width: 150px; max-width: 100%;">{{ $categorylt->created_at }}</td>
+                <td style="min-width: 150px; max-width: 100%;">{{ $categorylt->updatedByInfo->name ?? "" }}</td>
+                <td style="min-width: 150px; max-width: 100%;">{{ $categorylt->updated_at }}</td>
                 
             </tr>
             @endforeach
