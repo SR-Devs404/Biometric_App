@@ -296,21 +296,24 @@
           <input type="hidden" class="form-control" id="id" name="id" value="" required />
           
           <div class="row mb-4">
-          <div class="col-md-6">
-            <div class="input-group input-group-merge">
-              <span class="input-group-text"><i class="mdi mdi-package-variant"></i></span>
-              <input type="text" class="form-control" id="name_edit" name="name" placeholder="Entry Name" aria-label="Entry Name" value="" readonly />
-              <label for="name_edit" class="form-label">Name</label>
-            </div>
-          </div>
+  <!-- Name with Icon and Floating Label -->
+  <div class="col-md-6">
+    <div class="form-floating input-group">
+      <span class="input-group-text"><i class="mdi mdi-package-variant"></i></span>
+      <input type="text" class="form-control" id="name_edit" name="name" placeholder="Entry Name" aria-label="Entry Name" value="" readonly />
+      <label for="name_edit">Name</label>
+    </div>
+  </div>
 
-          <div class="col-md-6">
-            <div class="form-floating form-floating-outline">
-              <input class="form-control" type="date" id="order_date_edit" name="recived_date" />
-              <label for="order_date_edit">Order Date</label>
-            </div>
-          </div>
-        </div>
+  <!-- Order Date with Floating Label -->
+  <div class="col-md-6">
+    <div class="form-floating">
+      <input class="form-control" type="date" id="order_date_edit" name="recived_date" />
+      <label for="order_date_edit">Order Date</label>
+    </div>
+  </div>
+</div>
+
 
           <!-- Mode of Transport and Recived Date -->
           <div class="row mb-4">
