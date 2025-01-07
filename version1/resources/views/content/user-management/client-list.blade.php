@@ -503,6 +503,7 @@
           <div id="client-details-section-edit">
                 <h6>Client Details</h6>
                 <input type="hidden" class="form-control" id="client_id" name="client_id" value="" />
+                <input type="hidden" class="form-control" id="name_edit" name="name" value="" />
                 <!-- First Name and Last Name -->
                 <div class="row mb-4">
                   <div class="col-md-6">
@@ -805,6 +806,7 @@ $('#editModal2').draggable({
             let bank_id = row.getAttribute('data-bank-id') || 0;
 
            document.getElementById('client_id').value = id;
+           document.getElementById('name_edit').value = name;
             document.getElementById('first_name_edit').value = first_name;
             document.getElementById('last_name_edit').value = last_name;
             document.getElementById('email_edit').value = email;

@@ -371,11 +371,18 @@ class UserManagementController extends Controller
             $client = User::find($clientID);
     
             $roleData = Role::find($request->role);
+
+            if(!empty($request->first_name)){
+                $name = trim($request->first_name . " " . $request->last_name);
+            }
+            else{
+                $name = $request->name;
+            }
     
             if ($client) {
                 $client->first_name = $request->first_name;
                 $client->last_name =  $request->last_name;
-                $client->name = trim($request->first_name . " " . $request->last_name);
+                $client->name = $name;
                 $client->menu = $roleData->menu;
                 $client->sub_menu = $roleData->menu;
                 $client->option = $roleData->option;
