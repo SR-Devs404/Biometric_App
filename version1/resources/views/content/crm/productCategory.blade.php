@@ -107,10 +107,9 @@
                     <span class="badge" style="background-color: {{ $categorylt->statusInfo->color }};">{{ $categorylt->statusInfo->name }}</span>
                 </td>
                 <td style="min-width: 150px; max-width: 100%;">{{ $categorylt->userInfo->name ?? "" }}</td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $categorylt->created_at }}</td>
+                <td style="min-width: 150px; max-width: 100%;">{{ \Carbon\Carbon::parse($categorylt->created_at)->format($settings->dateFormate) }}</td>
                 <td style="min-width: 150px; max-width: 100%;">{{ $categorylt->updatedByInfo->name ?? "" }}</td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $categorylt->updated_at }}</td>
-                
+                <td style="min-width: 150px; max-width: 100%;">{{ \Carbon\Carbon::parse($categorylt->updated_at)->format($settings->dateFormate) }}</td>
             </tr>
             @endforeach
         </tbody>

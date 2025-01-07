@@ -217,6 +217,8 @@ class SRINFOController extends Controller
                         $product = Productmaster::create([
                             'name' => $productName,
                             'created_by' => $user->id,
+                            'categoryid' => 42,
+                            'status' => 1,
                         ]);
                         $productID = $product->id;
                     }
