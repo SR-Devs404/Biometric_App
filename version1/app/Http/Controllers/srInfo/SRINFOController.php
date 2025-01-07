@@ -159,6 +159,9 @@ class SRINFOController extends Controller
                 'mobile_no' => $request->mobile,
                 'created_by' => $user->id,
                 'password' => Hash::make("Welcome@123"),
+                'role_id' => 4,
+                'status' => 1,
+                'type' => 1,
             ]);
             $clientId = $client->id;
         }

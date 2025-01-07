@@ -373,7 +373,7 @@
             <input type="hidden" class="form-control" id="client_id" name="client_id" value="0" />
             <input type="hidden" class="form-control" id="model_id" name="model_id" value="0" />
             <div class="row mb-4">
-              <div class="col-md-6">
+              <div class="col-md-4">
               <datalist id="mobileSuggestions">
                     @foreach($clientList as $client)
                         <option value="{{ $client->mobile_no }}">{{ $client->name }}</option>
@@ -385,10 +385,16 @@
                   
                 </div>
               </div>
-              <div class="col-md-6">
+              <div class="col-md-4">
                 <div class="input-group input-group-merge">
                   <span class="input-group-text"><i class="mdi mdi-account"></i></span>
                   <input type="text" class="form-control" id="client" name="client" placeholder="Client Name" aria-label="Client Name" required />
+                </div>
+              </div>
+              <div class="col-md-4">
+                <div class="input-group input-group-merge">
+                  <span class="input-group-text"><i class="mdi mdi-cash"></i></span>
+                  <input type="number" class="form-control" id="adavance" name="adavance" placeholder="Advance Amount" aria-label="Advance Amount" />
                 </div>
               </div>
             </div>
@@ -588,28 +594,20 @@
           <div id="product-rows"></div>
 
           <div class="row mb-4">
-            <div class="col-md-4">
+            <div class="col-md-6">
                 <label for="total_amount_sale" class="form-label">Total Sale Amount</label>
                 <div class="input-group input-group-merge">
                     <span class="input-group-text"><i class="mdi mdi-currency-inr"></i></span>
                     <input type="text" class="form-control" id="total_amount_sale" name="total_amount_sale" placeholder="Total Amount" readonly />
                 </div>
             </div>
-            <div class="col-md-4">
+            <div class="col-md-6">
                 <label for="total_amount_purchase" class="form-label">Total Purchase Amount</label>
                 <div class="input-group input-group-merge">
                     <span class="input-group-text"><i class="mdi mdi-currency-inr"></i></span>
                     <input type="text" class="form-control" id="total_amount_purchase" name="total_amount_purchase" placeholder="Total Amount" readonly />
                 </div>
             </div>
-            <div class="col-md-4">
-                <label for="advance_amount" class="form-label">Advance Amount</label>
-                <div class="input-group input-group-merge">
-                    <span class="input-group-text"><i class="mdi mdi-currency-inr"></i></span>
-                    <input type="text" class="form-control" id="advance_amount" name="advance_amount" placeholder="Advance Amount" />
-                </div>
-            </div>
-            
           </div>
   <!-- Back Button -->
   <button type="button" id="toggle-job1-details" class="btn btn-secondary w-100">Back to Job</button>
