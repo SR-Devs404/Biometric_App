@@ -1,6 +1,17 @@
 @extends('layouts/contentNavbarLayout')
 @section('title', 'Product')
 @section('content')
+<style>/* Custom width for modal */
+.modal-Xg-custom {
+  max-width: 800px; /* Adjust this value as needed */
+}
+.status-badge {
+    cursor: pointer;
+}
+
+</style>
+
+
  <nav aria-label="breadcrumb">
       <ol class="breadcrumb">
         <li class="breadcrumb-item">
@@ -73,12 +84,14 @@
             data-final_pay="{{$entrylt->final_pay}}"
             data-note="{{$entrylt->note}}"
             data-status="{{$entrylt->statusInfo->name?? "" }}"
+            data-createdby="{{ $entrylt->userInfo->name ?? "" }}" 
             data-created="{{ $entrylt->created_at }}" 
             data-updated="{{ $entrylt->updated_at }}" 
             data-updatedby="{{ $entrylt->updatedByInfo->name ?? "" }}">
             <td>
                     <div class="circle-btn">
                         <i class="mdi mdi-eye view-details" style="cursor:pointer;"></i>
+                        <i class="mdi mdi-plus-circle view-details" style="cursor:pointer;"></i>
                         @if (auth()->user()->id == 1)
                         <i class="hover-link mdi mdi-delete delete-icon" style="cursor:pointer;" title="Delete" data-id="{{ $entrylt->id }}" data-type="job"></i>
                         @endif
@@ -88,7 +101,7 @@
                     {{ ($entryList->currentPage() - 1) * $entryList->perPage() + $index + 1 }} <!-- Pagination S.NO -->
                 </td>
                 <td style="min-width: 150px; max-width: 100%;">{{ $entrylt->name }}</td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $entrylt->order_date }}</td>
+                <td style="min-width: 150px; max-width: 100%;">{{ \Carbon\Carbon::parse($entrylt->order_date)->format($settings->dateFormate) }}  </td>
                 <td style="min-width: 150px; max-width: 100%;">{{ $entrylt->category }}</td>
                 <td style="min-width: 150px; max-width: 100%;">{{ $entrylt->note }}</td>
                 <td style=" min-width: 150px; max-width: 100%;">
@@ -152,15 +165,11 @@
             <input type="text" class="form-control" id="entry_name" name="entry_name" placeholder="Entry Name" aria-label="Entry Name" required />
           </div>
 
-          <!-- HSN Code -->
+          <!-- Order Date -->
           <div class="form-floating form-floating-outline mb-4">
           <input class="form-control" type="date" id="order_date" name="order_date" />
           <label for="html5-date-input">Date</label>
-        </div>
-
-         
-
-          
+        </div>          
 
           <!-- Category -->
           <div class="input-group input-group-merge mb-4">
@@ -168,7 +177,7 @@
             <select id="categoryid" name="categoryid" class="form-select text-capitalize" required>
               <option value="" disabled selected>Select Type</option>
               @foreach($productCategory as $pdtCategory)
-                <option value="{{ $pdtCategory->id }}">{{ $pdtCategory->name }}</option>
+                <option value="{{ $pdtCategory->name }}">{{ $pdtCategory->name }}</option>
               @endforeach
             </select>
           </div>
@@ -204,10 +213,78 @@
   </div>
 </div>
 
+<!-- Add Laptop Model -->
+ 
+<div class="modal fade" id="laptopRegistrationModal" tabindex="-1" aria-labelledby="laptopRegistrationModalLabel" aria-hidden="true">
+<div class="modal fade" id="laptopRegistrationModal" tabindex="-1" aria-labelledby="Label" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="laptopRegistrationModalLabel">Laptop Entry</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <form id="tenant-form">
+          @csrf
+          <!-- Product Name -->
+          <div class="input-group input-group-merge mb-4">
+            <span id="input-group-text" class="input-group-text"><i class="mdi mdi-package-variant"></i></span>
+            <input type="text" class="form-control" id="entry_name" name="entry_name" placeholder="Entry Name" aria-label="Entry Name" required />
+          </div>
+
+          <!-- Order Date -->
+          <div class="form-floating form-floating-outline mb-4">
+          <input class="form-control" type="date" id="order_date" name="order_date" />
+          <label for="html5-date-input">Date</label>
+        </div>          
+
+          <!-- Category -->
+          <div class="input-group input-group-merge mb-4">
+            <span id="input-group-text" class="input-group-text"><i class="mdi mdi-format-list-bulleted"></i></span>
+            <select id="categoryid" name="categoryid" class="form-select text-capitalize" required>
+              <option value="" disabled selected>Select Type</option>
+              @foreach($productCategory as $pdtCategory)
+                <option value="{{ $pdtCategory->name }}">{{ $pdtCategory->name }}</option>
+              @endforeach
+            </select>
+          </div>
+           <!-- Price -->
+          <div class="input-group input-group-merge mb-4">
+            <span id="input-group-text" class="input-group-text"><i class="mdi mdi-currency-inr"></i></span>
+            <input type="text" class="form-control" id="Adv_amt" name="Adv_amt" placeholder="Advance Amount" />
+          </div>
+
+          <!-- NOte -->
+          <div class="form-floating form-floating-outline mb-4">
+          <textarea class="form-control h-px-100" id="note" name="note" placeholder="Comments here..."></textarea>
+          <label for="exampleFormControlTextarea1"> textarea</label>
+        </div>
+
+           <!-- Status -->
+           <div class="input-group input-group-merge mb-4">
+            <span id="input-group-text" class="input-group-text"><i class="mdi mdi-format-list-bulleted"></i></span>
+            <select id="statusid" name="statuid" class="form-select text-capitalize" required>
+              <option value="" disabled selected>Select Type</option>
+              @foreach($statusList as $stList)
+                <option value="{{ $stList->id }}">{{ $stList->name }}</option>
+              @endforeach
+            </select>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+        <button type="submit" class="btn btn-primary" form="tenant-form">Submit</button>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
 <!-- Update Model ---->
 
 <div class="modal fade" id="productModal" tabindex="-1" aria-labelledby="productModalLabel" aria-hidden="true">
-  <div class="modal-dialog">
+  <div class="modal-dialog modal-Xg-custom">
     <div class="modal-content">
       <div class="modal-header">
         <h5 class="modal-title" id="tenantRegistrationModalLabel">Product</h5>
@@ -221,47 +298,79 @@
 
           <div class="input-group input-group-merge mb-4">
             <span id="input-group-text" class="input-group-text"><i class="mdi mdi-package-variant"></i></span>
-            <input type="text" class="form-control" id="name_edit" name="name" placeholder="Entry Name" aria-label="Entry Name" value="" required />
+            <input type="text" class="form-control" id="name_edit" name="name" placeholder="Entry Name" aria-label="Entry Name" value="" readonly />
           </div>
 
           <!-- HSN Code -->
           <div class="input-group input-group-merge mb-4">
             <span id="input-group-text" class="input-group-text"><i class="mdi mdi-barcode"></i></span>
-            <input type="text" class="form-control" id="hsn_edit" name="hsn" placeholder="HSN Code" aria-label="HSN Code" value="" required />
+            <input type="text" class="form-control" id="mft_edit" name="mft" placeholder="Mode of Transport" aria-label="Mode of Transport" value="" required />
           </div>
-
+ <!-- Recived Date -->
+ <div class="form-floating form-floating-outline mb-4">
+          <input class="form-control" type="date" id="recived_date_edit" name="recived_date" />
+          <label for="html5-date-input">Date</label>
+        </div>  
           <!-- SGST and CGST -->
           <div class="row mb-4">
             <div class="col-md-6">
               <div class="input-group input-group-merge">
                 <span class="input-group-text"><i class="mdi mdi-percent"></i></span>
-                <input type="number" class="form-control" id="sgst_edit" name="sgst" placeholder="SGST" aria-label="SGST" value="" min="0" required />
+                <input type="text" class="form-control" id="Adv_amt_edit" name="Adv_amt" placeholder="Advance Amount" aria-label="Advance Amount" value="" min="0" readonly />
               </div>
             </div>
+           
             <div class="col-md-6">
               <div class="input-group input-group-merge">
                 <span class="input-group-text"><i class="mdi mdi-percent"></i></span>
-                <input type="number" class="form-control" id="cgst_edit" name="cgst" placeholder="CGST" aria-label="CGST" value="" min="0" required />
+                <input type="text" class="form-control" id="Adv_date_edit" name="Adv_date" placeholder="Advance Date" aria-label="CGST" value="" readonly />
               </div>
             </div>
-          </div>
-
-          <!-- Category -->
-          <div class="input-group input-group-merge mb-4">
-            <span id="input-group-text" class="input-group-text"><i class="mdi mdi-format-list-bulleted"></i></span>
-            <select id="categoryid_edit" name="categoryid" class="form-select text-capitalize" required>
-              <option value="" disabled selected>Select Type</option>
-              @foreach($productCategory as $etyCategory)
-                <option value="{{ $pdtCategory->id }}">{{ $etyCategory->name }}</option>
-              @endforeach
-            </select>
           </div>
 
           <!-- Price -->
           <div class="input-group input-group-merge mb-4">
             <span id="input-group-text" class="input-group-text"><i class="mdi mdi-cash"></i></span>
-            <input type="number" class="form-control" id="price_edit" name="price" placeholder="Price" aria-label="Price" min="0" step="0.01" required />
+            <input type="number" class="form-control" id="net_amt_edit" name="net_amt" placeholder="Net Amount" aria-label="Net Amount" min="0" step="0.01" required />
           </div>
+          <!-- Price -->
+          <div class="input-group input-group-merge mb-4">
+            <span id="input-group-text" class="input-group-text"><i class="mdi mdi-cash"></i></span>
+            <input type="number" class="form-control" id="final_pay_edit" name="final_pay" placeholder="Final Amount" aria-label="Final Amount" min="0" step="0.01"  />
+          </div>
+           <!-- Price -->
+           <div class="input-group input-group-merge mb-4">
+            <span id="input-group-text" class="input-group-text"><i class="mdi mdi-cash"></i></span>
+            <input type="number" class="form-control" id="final_pay_edit" name="final_pay" placeholder="Final Amount" aria-label="Final Amount" min="0" step="0.01"  />
+          </div>
+           <!-- Created -->
+           <div class="input-group input-group-merge mb-4">
+            <span id="input-group-text" class="input-group-text"><i class="mdi mdi-cash"></i></span>
+            <input type="text" class="form-control" id="createdBy_edit" name="createdAt" placeholder="Final Amount" aria-label="Final Amount" min="0" step="0.01"  />
+          </div>
+ 
+ <div class="input-group input-group-merge mb-4">
+            <span id="input-group-text" class="input-group-text"><i class="mdi mdi-cash"></i></span>
+            <input type="text" class="form-control" id="createdAt_edit" name="createdAt" placeholder="createdAt" aria-label="createdAt" readyonly  />
+          </div>
+
+<!-- Update -->
+<div class="input-group input-group-merge mb-4">
+            <span id="input-group-text" class="input-group-text"><i class="mdi mdi-cash"></i></span>
+            <input type="text" class="form-control" id="updatedBy_edit" name="updatedBy" placeholder="Update By" aria-label="updatedBy"  readyonly  />
+          </div>
+ 
+ <div class="input-group input-group-merge mb-4">
+            <span id="input-group-text" class="input-group-text"><i class="mdi mdi-cash"></i></span>
+            <input type="text" class="form-control" id="updatedAt_edit" name="updatedAt" placeholder="Update At" aria-label="Update At"  readyonly  />
+          </div>
+<!-- NOte -->
+<div class="form-floating form-floating-outline mb-4">
+          <textarea class="form-control h-px-100" id="note_edit" name="note" placeholder="Comments here..."></textarea>
+          <label for="exampleFormControlTextarea1"> textarea</label>
+        </div>
+
+
         </form>
       </div>
       <div class="modal-footer">
@@ -273,7 +382,7 @@
 </div>
 </div>
 
-
+</div>
 <!-- Alert container -->
 @include('content.alert.alert')
 
@@ -290,34 +399,37 @@
     document.querySelectorAll('.view-details').forEach(item => {
         item.addEventListener('click', function () {
             let row = this.closest('tr');
-
+            
             // Get data from row attributes
-            let entryName = row.getAttribute('data-name');
-            let hsncode = row.getAttribute('data-hsncode');
-            let cgst = row.getAttribute('data-cgst');
-            let sgst = row.getAttribute('data-sgst');
-            let price = row.getAttribute('data-price');
-            let categoryid = row.getAttribute('data-categoryid');
-            let gst = row.getAttribute('data-gst');
-            let cid = row.getAttribute('data-cid');
-          
+            let entryName = row.getAttribute('data-name');           
+            let recived_date = row.getAttribute('data-recived_date');
+            let mft = row.getAttribute('data-mft');
+            let Adv_amt = row.getAttribute(' data-Adv_amt');
+            let Adv_date = row.getAttribute('data-Adv_date');
+            let net_amt = row.getAttribute('date-net_amt');
+            let final_pay = row.getAttribute('data-final_pay');   
+            let note = row.getAttribute('data-note'); 
+            let createdBy = row.getAttribute('data-createdby');        
             let createdAt = row.getAttribute('data-created');
             let updatedAt = row.getAttribute('data-updated');
             let updatedBy = row.getAttribute('data-updatedby');
             let id = row.getAttribute('data-id');
-           
-
-
 
             // Populate modal fields  Test
            
             document.getElementById('name_edit').value = entryName;
             document.getElementById('id').value = id;
-            document.getElementById('hsn_edit').value = hsncode; 
-            document.getElementById('sgst_edit').value = sgst;                     
-            document.getElementById('cgst_edit').value = cgst; 
-            document.getElementById('price_edit').value = price; 
-            document.getElementById('categoryid_edit').value = cid
+            document.getElementById('recived_date_edit').value = recived_date; 
+            document.getElementById('mft_edit').value = mft;                     
+            document.getElementById('Adv_amt_edit').value = Adv_amt; 
+            document.getElementById('Adv_date_edit').value = Adv_date; 
+            document.getElementById('net_amt_edit').value = net_amt;
+            document.getElementById('final_pay_edit').value = final_pay;
+            document.getElementById('note_edit').value = note;
+            document.getElementById('createdBy_edit').value = createdBy;
+            document.getElementById('createdAt_edit').value = createdAt;
+            document.getElementById('updatedBy_edit').value = updatedBy;
+            document.getElementById('updatedAt_edit').value = updatedAt;
             
 
 
@@ -331,6 +443,7 @@
 });
 
 </script>
+
 
 <script>
 $(document).ready(function () {
