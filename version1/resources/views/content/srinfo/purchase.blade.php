@@ -470,6 +470,7 @@
                 <input type="number" class="form-control purchase-amount" id="purchase_amount" name="purchase_amount[]" placeholder="Purchase Amount" readonly required />
                 <input type="hidden" name="sgst_amount[]" class="form-control sgst"  value="0">
                 <input type="hidden" name="cgst_amount[]" class="form-control cgst"  value="0">
+                <input type="hidden" name="gst_amount[]" class="form-control gst"  value="0">
                 <input type="hidden" name="total_rate[]" class="form-control total_rate"  value="0">
               </div>
               <div class="col-md-1">
@@ -714,13 +715,7 @@ function updateProductDetails(input) {
     row.querySelector('.cgst_tax').value = selectedProduct.cgst;
     row.querySelector('.rate').value = selectedProduct.rate;
     row.querySelector('.qty').value = 1;
-
-    // Recalculate purchase amount if quantity is already entered
-    calculatePurchaseAmount(row.querySelector('.qty'));
-    calculatePurchaseAmount1(row.querySelector('.purchase-qty'));
-    calculateSummary()
-    calculateSummary1()
-  } else {
+    } else {
     // Clear fields if no valid product is selected
     row.querySelector('.product-id').value = '';
     row.querySelector('.hsn-code').value = '';
@@ -730,7 +725,11 @@ function updateProductDetails(input) {
     row.querySelector('.rate').value = '';
     row.querySelector('.purchase-amount').value = '';
     row.querySelector('.qty').value = 1;
+    
   }
+  
+  calculatePurchaseAmount(row.querySelector('.qty'));
+  calculatePurchaseAmount1(row.querySelector('.purchase-qty'));
 }
 
 function calculatePurchaseAmount(input) {
@@ -745,18 +744,23 @@ function calculatePurchaseAmount(input) {
   let purchaseAmount = quantity * (rate + (rate * tax / 100));
   let totalRate =quantity * rate;
 
-  let sgstAmount = quantity * (rate + (rate * sgst_tax / 100));
-  let cgstAmount = quantity * (rate + (rate * cgst_tax / 100));
+  let gstAmount = (totalRate * tax) / 100;
+  let sgstAmount = (totalRate * sgst_tax) / 100;
+  let cgstAmount = (totalRate * cgst_tax) / 100;
   // Round purchase amount to the nearest integer if above .50
   purchaseAmount = Math.round(purchaseAmount);
 
  let sGst = Math.round(sgstAmount);
  let cGst = Math.round(cgstAmount);
+ let gst = Math.round(gstAmount);
 
   row.querySelector('.purchase-amount').value = purchaseAmount;
   row.querySelector('.sgst').value = sGst;
   row.querySelector('.cgst').value = cGst;
+  row.querySelector('.gst').value = gst;
   row.querySelector('.total_rate').value = totalRate;
+  calculateSummary()
+  
 }
 window.updateProductId = function (input) {
     const selectedOption = Array.from(document.getElementById('productSuggestions').options).find(option => option.value === input.value);
@@ -788,6 +792,7 @@ window.updateProductId = function (input) {
   row.querySelector('.purchase-sgst').value = perGst;
   row.querySelector('.purchase-cgst').value = perGst;
   row.querySelector('.purchase-total_rate').value = totalRate;
+  calculateSummary1()
 }
 
 </script>
@@ -806,12 +811,13 @@ window.updateProductId = function (input) {
     const quantity = parseFloat(row.querySelector('.qty')?.value || 0);
     const sgst = parseFloat(row.querySelector('.sgst')?.value || 0);
     const cgst = parseFloat(row.querySelector('.cgst')?.value || 0);
+    const gst = parseFloat(row.querySelector('.gst')?.value || 0);
 
     // Add up rate * quantity for Net Amount
     netAmount += rate * quantity;
 
     // Add up tax * quantity for Tax Amount
-    taxAmount += (rate * quantity * tax) / 100;
+    taxAmount += gst;
 
     // Add up total purchase amounts
     totalAmount += purchaseAmount;
