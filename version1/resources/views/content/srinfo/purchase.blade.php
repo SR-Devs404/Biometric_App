@@ -582,6 +582,8 @@
                   <div class="col-md-4">
                     <label for="purchase_tax_amount" class="form-label">Tax Amount</label>
                     <input type="number" class="form-control" id="purchase_tax_amount" name="tax_amount" placeholder="Tax Amount" value="" readonly />
+                    <input type="hidden" class="form-control purchase-sgst_tax" id="purchase_sgst_tax" name="sgst_tax[]" />
+                    <input type="hidden" class="form-control purchase-cgst_tax" id="purchase_cgst_tax" name="cgst_tax[]" />
                   </div>
                   <div class="col-md-4">
                     <label for="purchase_total_amount" class="form-label">Total Amount</label>
@@ -731,21 +733,24 @@ function calculatePurchaseAmount(input) {
   const quantity = parseFloat(row.querySelector('.qty').value) || 0;
   const rate = parseFloat(row.querySelector('.rate').value) || 0;
   const tax = parseFloat(row.querySelector('.tax').value) || 0;
+  const sgst_tax = parseFloat(row.querySelector('.sgst_tax').value) || 0;
+  const cgst_tax = parseFloat(row.querySelector('.cgst_tax').value) || 0;
 
   // Calculate purchase amount: quantity * (rate + (rate * tax / 100))
   let purchaseAmount = quantity * (rate + (rate * tax / 100));
   let totalRate =quantity * rate;
+
+  let sgstAmount = quantity * (rate + (rate * sgst_tax / 100));
+  let cgstAmount = quantity * (rate + (rate * cgst_tax / 100));
   // Round purchase amount to the nearest integer if above .50
   purchaseAmount = Math.round(purchaseAmount);
 
- let perTaxAmount = purchaseAmount - totalRate;
- let gstValue = perTaxAmount / 2;
-
- let perGst = Math.round(gstValue);
+ let sGst = Math.round(sgstAmount);
+ let cGst = Math.round(cgstAmount);
 
   row.querySelector('.purchase-amount').value = purchaseAmount;
-  row.querySelector('.sgst').value = perGst;
-  row.querySelector('.cgst').value = perGst;
+  row.querySelector('.sgst').value = sGst;
+  row.querySelector('.cgst').value = cGst;
   row.querySelector('.total_rate').value = totalRate;
 }
 window.updateProductId = function (input) {
@@ -758,17 +763,21 @@ window.updateProductId = function (input) {
   const quantity = parseFloat(row.querySelector('.purchase-qty').value) || 0;
   const rate = parseFloat(row.querySelector('.purchase-rate').value) || 0;
   const tax = parseFloat(row.querySelector('.purchase-tax').value) || 0;
+  const sgst_tax = parseFloat(row.querySelector('.purchase-sgst_tax').value) || 0;
+  const cgst_tax = parseFloat(row.querySelector('.purchase-cgst_tax').value) || 0;
+
 
   // Calculate purchase amount: quantity * (rate + (rate * tax / 100))
   let purchaseAmount = quantity * (rate + (rate * tax / 100));
   let totalRate =quantity * rate;
+
+  let sgstAmount = quantity * (rate + (rate * sgst_tax / 100));
+  let cgstAmount = quantity * (rate + (rate * cgst_tax / 100));
   // Round purchase amount to the nearest integer if above .50
   purchaseAmount = Math.round(purchaseAmount);
 
- let perTaxAmount = purchaseAmount - totalRate;
- let gstValue = perTaxAmount / 2;
-
- let perGst = Math.round(gstValue);
+ let sGst = Math.round(sgstAmount);
+ let cGst = Math.round(cgstAmount);
 
   row.querySelector('.purchaseitem-amount').value = purchaseAmount;
   row.querySelector('.purchase-sgst').value = perGst;
@@ -1021,6 +1030,8 @@ purchaseItems.forEach(purchaseItem => {
           <div class="col-md-1">
               <label for="purchase_tax" class="form-label">Tax %</label>
                 <input type="number" class="form-control purchase-tax" id="purchase_tax" name="tax[]" placeholder="%" value="${purchaseItem.tax ? purchaseItem.tax : 0}" oninput="calculatePurchaseAmount1(this)"/>
+                <input type="hidden" class="form-control purchase-sgst_tax" id="pruchase_sgst_tax" name="sgst_tax[]" />
+                <input type="hidden" class="form-control purchase-cgst_tax" id="purchase_cgst_tax" name="cgst_tax[]" />
           </div>
     `;
 
