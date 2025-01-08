@@ -355,7 +355,7 @@ class UserManagementController extends Controller
         $request->validate([
             'first_name' => 'required|string',
             'last_name' => 'required|string',
-            'email' => 'required|string|unique:users,email,' . $request->client_id,
+            'email' => 'nullable|string|email|unique:users,email,' . $request->client_id,
             'mobile' => 'required|string|unique:users,mobile_no,' . $request->client_id,
             'role' => 'required',
         ]);
