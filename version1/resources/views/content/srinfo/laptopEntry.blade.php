@@ -224,7 +224,7 @@
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
       <div class="modal-body">
-        <form id="tenant-form">
+        <form id="laptop-form">
           @csrf
           <!-- Product Name -->
           <div class="input-group input-group-merge mb-4">
@@ -303,12 +303,19 @@
             </div>
           </div>
 
-          <div class="col-md-6">
+          <div class="col-md-4">
             <div class="form-floating form-floating-outline">
               <input class="form-control" type="date" id="order_date_edit" name="recived_date" />
               <label for="order_date_edit">Order Date</label>
             </div>
           </div>
+          <div class="col-md-4">
+              <div class="form-floating form-floating-outline">
+                             
+              <input type="text" class="form-control" id="mft_edit" name="mft" placeholder="Mode of Transport" aria-label="Mode of Transport" value="" required />
+               <label for="mft_edit"><i class="mdi mdi-barcode">  </i>Mode of Transport</label> 
+              </div>
+            </div>
         </div>
 
           <!-- Mode of Transport and Recived Date -->
@@ -454,9 +461,9 @@
             let entryName = row.getAttribute('data-name');           
             let recived_date = row.getAttribute('data-recived_date');
             let mft = row.getAttribute('data-mft');
-            let Adv_amt = row.getAttribute(' data-Adv_amt');
+            let Adv_amt = row.getAttribute('data-Adv_amt');
             let Adv_date = row.getAttribute('data-Adv_date');
-            let net_amt = row.getAttribute('date-net_amt');
+            let net_amt = row.getAttribute('data-net_amt');
             let final_pay = row.getAttribute('data-final_pay');   
             let note = row.getAttribute('data-note'); 
             let createdBy = row.getAttribute('data-createdby');        
@@ -468,7 +475,7 @@
             let id = row.getAttribute('data-id');
 
             // Populate modal fields  Test
-           
+          // alert(net_amt);
             document.getElementById('name_edit').value = entryName;
             document.getElementById('id').value = id;
             document.getElementById('recived_date_edit').value = recived_date; 
@@ -528,6 +535,62 @@ $(document).ready(function () {
       },
       error: function (xhr, status, error) {
         $('#tenantRegistrationModal').modal('hide');
+        const message = xhr.responseJSON?.message || 'An unexpected error occurred.';
+        showAlert(message, 'alert-danger', 'mdi mdi-alert-outline');
+        setTimeout(() => {
+        // location.reload();
+        }, 3000);
+            }
+        });
+    });
+
+    function showAlert(message, alertType, iconClass) {
+    $('#alertMessage').text(message);
+    $('#alertContainer').removeClass('alert-success alert-danger').addClass(alertType);
+    $('#alertContainer').show();
+    $('#alertContainer .icon-left i').attr('class', iconClass);
+
+    $('.progress-bar').css('width', '100%');
+    setTimeout(() => {
+      $('.progress-bar').css('width', '0%');
+    }, 50);
+
+    setTimeout(() => {
+      $('#alertContainer').fadeOut();
+    }, 3000);
+  }
+});
+
+</script>
+<script>
+$(document).ready(function () {
+    $('#laptop-form').on('submit', function (e) {
+        e.preventDefault();
+
+        const formData = $(this).serialize();
+
+        $.ajax({
+            url: "{{ route('laptopEntry-create') }}",
+            type: 'POST',
+            data: formData,
+            success: function (response) {
+                if (response.success) {
+                  $('#laptopRegistrationModal').modal('hide');
+
+                  showAlert(response.message, 'alert-success', 'mdi mdi-check-circle-outline');
+          setTimeout(() => {
+            window.location.href = "{{ route( 'laptopEntry-list') }}";
+          }, 3000);
+        } else {
+          $('#laptopRegistrationModal').modal('hide');
+          showAlert(response.message, 'alert-danger', 'mdi mdi-alert-outline');
+          setTimeout(() => {
+          // location.reload();
+          }, 3000);
+        }
+      },
+      error: function (xhr, status, error) {
+        $('#laptopRegistrationModal').modal('hide');
         const message = xhr.responseJSON?.message || 'An unexpected error occurred.';
         showAlert(message, 'alert-danger', 'mdi mdi-alert-outline');
         setTimeout(() => {
