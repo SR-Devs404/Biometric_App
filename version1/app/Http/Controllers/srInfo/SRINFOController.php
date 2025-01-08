@@ -147,7 +147,7 @@ class SRINFOController extends Controller
         'zipcode' => 'nullable|string',
         'address' => 'nullable|string',
     ]);
-    // try {
+    try {
         DB::beginTransaction();
         $user = Auth::user();
         $clientId = $request->client_id;
@@ -261,6 +261,7 @@ class SRINFOController extends Controller
                         'product_id' => $productData->id,
                         'hsncode' => $productData->hsncode,
                         'pdt_description' => $productData->name,
+                        'rate' => $productData->rate,
                         'tax' => $productData->gst,
                         'sgst_tax' => $productData->sgst,
                         'cgst_tax' => $productData->cgst,
@@ -290,21 +291,21 @@ class SRINFOController extends Controller
          
         $id = $job->id; // Assuming job ID is the case number
         $templateName = 'app_job_add';
-        // $whatsAppResponse = $this->whatsAppMessage($id,$templateName);
+        $whatsAppResponse = $this->whatsAppMessage($id,$templateName);
 
-        // if ($whatsAppResponse['status'] === 'error') {
-        //     throw new \Exception($whatsAppResponse['message']);
-        // }
+        if ($whatsAppResponse['status'] === 'error') {
+            throw new \Exception($whatsAppResponse['message']);
+        }
 
         DB::commit();
         return response()->json(['success' => true, 'message' => 'Job created successfully!'], 200);
 
-    // } catch (\Exception $e) {
-    //     if (DB::transactionLevel() > 0) {
-    //         DB::rollBack();
-    //     }
-    //     return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 400);
-    // }
+    } catch (\Exception $e) {
+        if (DB::transactionLevel() > 0) {
+            DB::rollBack();
+        }
+        return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 400);
+    }
 }
 
 public function whatsAppMessage($id,$templateName)
@@ -2157,7 +2158,7 @@ public function jobUpdation(Request $request){
         $request->validate([
             'sno' => 'required|string',
             'product_id' => 'required|integer',
-            'dealer_id' => 'required|integer',
+            'dealer' => 'required|integer',
         ]);
     
         $user = Auth::user();

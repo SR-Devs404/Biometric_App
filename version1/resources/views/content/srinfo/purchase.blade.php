@@ -458,6 +458,8 @@
               <div class="col-md-1">
               <label for="tax" class="form-label">Tax %</label>
                 <input type="number" class="form-control tax" id="tax" name="tax[]" placeholder="%"  oninput="calculatePurchaseAmount(this)" required />
+                <input type="hidden" class="form-control sgst_tax" id="sgst_tax" name="sgst_tax[]" />
+                <input type="hidden" class="form-control cgst_tax" id="cgst_tax" name="cgst_tax[]" />
               </div>
               <div class="col-md-2">
               <label for="rate" class="form-label">Rate</label>
@@ -468,6 +470,7 @@
                 <input type="number" class="form-control purchase-amount" id="purchase_amount" name="purchase_amount[]" placeholder="Purchase Amount" readonly required />
                 <input type="hidden" name="sgst_amount[]" class="form-control sgst"  value="0">
                 <input type="hidden" name="cgst_amount[]" class="form-control cgst"  value="0">
+                <input type="hidden" name="gst_amount[]" class="form-control gst"  value="0">
                 <input type="hidden" name="total_rate[]" class="form-control total_rate"  value="0">
               </div>
               <div class="col-md-1">
@@ -484,20 +487,25 @@
             <!-- Fourth Row -->
             <div id="summary">
                 <div class="row mb-4">
-                  <div class="col-md-4">
+                  <div class="col-md-3">
                     <label for="net_amount" class="form-label">Net Amount</label>
                     <input type="number" class="form-control" name="net_amount" placeholder="Net Amount" readonly />
                   </div>
-                  <div class="col-md-4">
+                  <div class="col-md-2">
+                    <label for="total_sgst" class="form-label">SGST</label>
+                    <input type="number" class="form-control total_sgst" name="total_sgst" placeholder="SGST Amount" readonly />
+                  </div>
+                  <div class="col-md-2">
+                    <label for="total_cgst" class="form-label">CGST</label>
+                    <input type="number" class="form-control total_cgst" name="total_cgst" placeholder="CGST Amount" readonly />
+                  </div>
+                  <div class="col-md-2">
                     <label for="tax_amount" class="form-label">Tax Amount</label>
                     <input type="number" class="form-control" name="tax_amount" placeholder="Tax Amount" readonly />
                   </div>
-                  <div class="col-md-4">
+                  <div class="col-md-3">
                     <label for="total_amount" class="form-label">Total Amount</label>
                     <input type="number" class="form-control" name="total_amount" placeholder="Total" readonly />
-                    <input type="hidden" name="total_sgst" class="form-control total_sgst"  value="0">
-                    <input type="hidden" name="total_cgst" class="form-control total_cgst"  value="0">
-
                   </div>
                 </div>
               </div>
@@ -580,6 +588,8 @@
                   <div class="col-md-4">
                     <label for="purchase_tax_amount" class="form-label">Tax Amount</label>
                     <input type="number" class="form-control" id="purchase_tax_amount" name="tax_amount" placeholder="Tax Amount" value="" readonly />
+                    <input type="hidden" class="form-control purchase-sgst_tax" id="purchase_sgst_tax" name="sgst_tax[]" />
+                    <input type="hidden" class="form-control purchase-cgst_tax" id="purchase_cgst_tax" name="cgst_tax[]" />
                   </div>
                   <div class="col-md-4">
                     <label for="purchase_total_amount" class="form-label">Total Amount</label>
@@ -644,7 +654,7 @@
         clearTimeout(debounceTimer);
         debounceTimer = setTimeout(function() {
             document.getElementById('filterForm').submit(); 
-        }, 600); 
+        }, 1000); 
     }
 
     // Attach the debounce function to the search input
@@ -669,6 +679,8 @@ function addProductRow() {
       </div>
       <div class="col-md-1">
           <input type="number" class="form-control tax" name="tax[]" placeholder="%" oninput="calculatePurchaseAmount(this)" required />
+          <input type="hidden" class="form-control sgst_tax" id="sgst_tax" name="sgst_tax[]" />
+          <input type="hidden" class="form-control cgst_tax" id="cgst_tax" name="cgst_tax[]" />
       </div>
       <div class="col-md-2">
           <input type="number" class="form-control rate" name="rate[]" placeholder="Rate Amount" oninput="calculatePurchaseAmount(this)" required />
@@ -698,24 +710,26 @@ function updateProductDetails(input) {
   if (selectedProduct) {
     row.querySelector('.product-id').value = selectedProduct.id;
     row.querySelector('.hsn-code').value = selectedProduct.hsncode;
-    row.querySelector('.tax').value = selectedProduct.gstid;
+    row.querySelector('.tax').value = selectedProduct.gst;
+    row.querySelector('.sgst_tax').value = selectedProduct.sgst;
+    row.querySelector('.cgst_tax').value = selectedProduct.cgst;
     row.querySelector('.rate').value = selectedProduct.rate;
     row.querySelector('.qty').value = 1;
-
-    // Recalculate purchase amount if quantity is already entered
-    calculatePurchaseAmount(row.querySelector('.qty'));
-    calculatePurchaseAmount1(row.querySelector('.purchase-qty'));
-    calculateSummary()
-    calculateSummary1()
-  } else {
+    } else {
     // Clear fields if no valid product is selected
     row.querySelector('.product-id').value = '';
     row.querySelector('.hsn-code').value = '';
     row.querySelector('.tax').value = '';
+    row.querySelector('.sgst_tax').value = '';
+    row.querySelector('.cgst_tax').value = '';
     row.querySelector('.rate').value = '';
     row.querySelector('.purchase-amount').value = '';
     row.querySelector('.qty').value = 1;
+    
   }
+  
+  calculatePurchaseAmount(row.querySelector('.qty'));
+  calculatePurchaseAmount1(row.querySelector('.purchase-qty'));
 }
 
 function calculatePurchaseAmount(input) {
@@ -723,22 +737,30 @@ function calculatePurchaseAmount(input) {
   const quantity = parseFloat(row.querySelector('.qty').value) || 0;
   const rate = parseFloat(row.querySelector('.rate').value) || 0;
   const tax = parseFloat(row.querySelector('.tax').value) || 0;
+  const sgst_tax = parseFloat(row.querySelector('.sgst_tax').value) || 0;
+  const cgst_tax = parseFloat(row.querySelector('.cgst_tax').value) || 0;
 
   // Calculate purchase amount: quantity * (rate + (rate * tax / 100))
   let purchaseAmount = quantity * (rate + (rate * tax / 100));
   let totalRate =quantity * rate;
+
+  let gstAmount = (totalRate * tax) / 100;
+  let sgstAmount = (totalRate * sgst_tax) / 100;
+  let cgstAmount = (totalRate * cgst_tax) / 100;
   // Round purchase amount to the nearest integer if above .50
   purchaseAmount = Math.round(purchaseAmount);
 
- let perTaxAmount = purchaseAmount - totalRate;
- let gstValue = perTaxAmount / 2;
-
- let perGst = Math.round(gstValue);
+ let sGst = Math.round(sgstAmount);
+ let cGst = Math.round(cgstAmount);
+ let gst = Math.round(gstAmount);
 
   row.querySelector('.purchase-amount').value = purchaseAmount;
-  row.querySelector('.sgst').value = perGst;
-  row.querySelector('.cgst').value = perGst;
+  row.querySelector('.sgst').value = sGst;
+  row.querySelector('.cgst').value = cGst;
+  row.querySelector('.gst').value = gst;
   row.querySelector('.total_rate').value = totalRate;
+  calculateSummary()
+  
 }
 window.updateProductId = function (input) {
     const selectedOption = Array.from(document.getElementById('productSuggestions').options).find(option => option.value === input.value);
@@ -750,22 +772,27 @@ window.updateProductId = function (input) {
   const quantity = parseFloat(row.querySelector('.purchase-qty').value) || 0;
   const rate = parseFloat(row.querySelector('.purchase-rate').value) || 0;
   const tax = parseFloat(row.querySelector('.purchase-tax').value) || 0;
+  const sgst_tax = parseFloat(row.querySelector('.purchase-sgst_tax').value) || 0;
+  const cgst_tax = parseFloat(row.querySelector('.purchase-cgst_tax').value) || 0;
+
 
   // Calculate purchase amount: quantity * (rate + (rate * tax / 100))
   let purchaseAmount = quantity * (rate + (rate * tax / 100));
   let totalRate =quantity * rate;
+
+  let sgstAmount = quantity * (rate + (rate * sgst_tax / 100));
+  let cgstAmount = quantity * (rate + (rate * cgst_tax / 100));
   // Round purchase amount to the nearest integer if above .50
   purchaseAmount = Math.round(purchaseAmount);
 
- let perTaxAmount = purchaseAmount - totalRate;
- let gstValue = perTaxAmount / 2;
-
- let perGst = Math.round(gstValue);
+ let sGst = Math.round(sgstAmount);
+ let cGst = Math.round(cgstAmount);
 
   row.querySelector('.purchaseitem-amount').value = purchaseAmount;
   row.querySelector('.purchase-sgst').value = perGst;
   row.querySelector('.purchase-cgst').value = perGst;
   row.querySelector('.purchase-total_rate').value = totalRate;
+  calculateSummary1()
 }
 
 </script>
@@ -784,12 +811,13 @@ window.updateProductId = function (input) {
     const quantity = parseFloat(row.querySelector('.qty')?.value || 0);
     const sgst = parseFloat(row.querySelector('.sgst')?.value || 0);
     const cgst = parseFloat(row.querySelector('.cgst')?.value || 0);
+    const gst = parseFloat(row.querySelector('.gst')?.value || 0);
 
     // Add up rate * quantity for Net Amount
     netAmount += rate * quantity;
 
     // Add up tax * quantity for Tax Amount
-    taxAmount += (rate * quantity * tax) / 100;
+    taxAmount += gst;
 
     // Add up total purchase amounts
     totalAmount += purchaseAmount;
@@ -1013,6 +1041,8 @@ purchaseItems.forEach(purchaseItem => {
           <div class="col-md-1">
               <label for="purchase_tax" class="form-label">Tax %</label>
                 <input type="number" class="form-control purchase-tax" id="purchase_tax" name="tax[]" placeholder="%" value="${purchaseItem.tax ? purchaseItem.tax : 0}" oninput="calculatePurchaseAmount1(this)"/>
+                <input type="hidden" class="form-control purchase-sgst_tax" id="pruchase_sgst_tax" name="sgst_tax[]" value="${purchaseItem.tax ? purchaseItem.sgst_tax : 0}" />
+                <input type="hidden" class="form-control purchase-cgst_tax" id="purchase_cgst_tax" name="cgst_tax[]" value="${purchaseItem.tax ? purchaseItem.cgst_tax : 0}" />
           </div>
     `;
 
