@@ -303,19 +303,12 @@
             </div>
           </div>
 
-          <div class="col-md-4">
+          <div class="col-md-6">
             <div class="form-floating form-floating-outline">
               <input class="form-control" type="date" id="order_date_edit" name="recived_date" />
               <label for="order_date_edit">Order Date</label>
             </div>
           </div>
-          <div class="col-md-4">
-              <div class="form-floating form-floating-outline">
-                             
-              <input type="text" class="form-control" id="mft_edit" name="mft" placeholder="Mode of Transport" aria-label="Mode of Transport" value="" required />
-               <label for="mft_edit"><i class="mdi mdi-barcode">  </i>Mode of Transport</label> 
-              </div>
-            </div>
         </div>
 
           <!-- Mode of Transport and Recived Date -->

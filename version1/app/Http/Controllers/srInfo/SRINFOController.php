@@ -128,6 +128,7 @@ class SRINFOController extends Controller
 
     public function jobCreation(Request $request)
 {
+
     $request->validate([
         'client' => 'required|string',
         'client_id' => 'required|integer',
@@ -146,7 +147,7 @@ class SRINFOController extends Controller
         'zipcode' => 'nullable|string',
         'address' => 'nullable|string',
     ]);
-    try {
+    // try {
         DB::beginTransaction();
         $user = Auth::user();
         $clientId = $request->client_id;
@@ -183,9 +184,13 @@ class SRINFOController extends Controller
 
         $orderAmount = $request->total_amount_sale ?? 0;
         $advanceAmount = $request->advance_amount ?? 0;
-        $balanceAmount = $advanceAmount - $orderAmount;
+        if($orderAmount != 0){
+            $balanceAmount = $orderAmount - $advanceAmount;
+        }
+        else{
+            $balanceAmount = $advanceAmount;
+        }
         $totalAmount = $orderAmount;
-        $purchaseAmount = $request->total_amount_purchase;
         // Create job
         $job = JobListSr::create([
             'job_id' => $jobID,
@@ -204,13 +209,13 @@ class SRINFOController extends Controller
             'power_cabel' => $request->power_cable ?? 0,
             'balance_amount' => $balanceAmount,
             'total_amount' => $totalAmount,
-            'purhase_amount' => $purchaseAmount,
         ]);
         
 
         // Create orders if products are provided
         if ($request->has('product') && is_array($request->product)) {
-
+            $dealerPurchases = []; // To track purchase entries for each dealer
+        
             foreach ($request->product as $index => $productName) {
                 if (!empty($productName)) {
                     // Handle product creation if product_id is 0 or missing
@@ -219,6 +224,8 @@ class SRINFOController extends Controller
                         $product = Productmaster::create([
                             'name' => $productName,
                             'created_by' => $user->id,
+                            'categoryid' => 42,
+                            'status' => 1,
                         ]);
                         $productID = $product->id;
                     }
@@ -226,48 +233,78 @@ class SRINFOController extends Controller
                     // Handle dealer creation if dealer_id is 0 or missing
                     $dealerID = $request->dealer_id[$index] ?? 0;
                     if ($dealerID == 0 && !empty($request->dealer[$index])) {
-                        $dealer = User::create([
-                            'name' => $request->dealer[$index],
-                            'password' => Hash::make("Welcome@123"),
-                            'created_by' => $user->id,
-                        ]);
-                        $dealerID = $dealer->id;
+                        return response()->json(['success' => false, 'message' => 'Please Add the Dealer!'], 200);
                     }
-                    $orderCount = OrderSr::withTrashed()->count();
-                    $orderID = $settings->order_prefix ."-". ($orderCount + 1);
-                    // Create an order record
-                    OrderSr::create([
-                        'order_id' => $orderID,
-                        'client_id' => $clientId,
-                        'job_id' => $job->id,
-                        'product' => $productID,
-                        'dealer' => $dealerID,
-                        'sale_amount' => $request->sale_amount[$index] ?? 0,
-                        'purchase_amount' => $request->purchase_amount[$index] ?? 0,
+        
+                    // Insert into the purchase table (one entry per dealer)
+                    if (!isset($dealerPurchases[$dealerID])) {
+                        $purchaseCount = PurchaseSr::withTrashed()->count();
+                        $purchaseNo = $settings->purchase_prefix . "-" . ($purchaseCount + 1);
+
+                        $purchase = PurchaseSr::create([
+                            'supplier_id' => $dealerID,
+                            'client_id' => $clientId,
+                            'created_by' => $user->id,
+                            'purchase_no' => $purchaseNo,
+                            'status' => 15,
+                        ]);
+                        $dealerPurchases[$dealerID] = $purchase->id;
+                    }
+        
+                    $purchaseID = $dealerPurchases[$dealerID];
+        
+                    // Insert into the purchase_item table
+                    $qty = $request->qty[$index] ?? 0;
+                    $productData = Productmaster::find($productID);
+                    PurchaseItemSr::create([
+                        'purchase_id' => $purchaseID,
+                        'product_id' => $productData->id,
+                        'hsncode' => $productData->hsncode,
+                        'pdt_description' => $productData->name,
+                        'tax' => $productData->gst,
+                        'sgst_tax' => $productData->sgst,
+                        'cgst_tax' => $productData->cgst,
                         'created_by' => $user->id,
-                        'status' => 15,
+                        'qty' => $qty,
                     ]);
+        
+                    // Insert into the order table based on the quantity
+                    for ($i = 0; $i < $qty; $i++) {
+                        $orderCount = OrderSr::withTrashed()->count();
+                        $orderID = $settings->order_prefix . "-" . ($orderCount + 1);
+        
+                        OrderSr::create([
+                            'order_id' => $orderID,
+                            'purchase_id' => $purchaseID,
+                            'client_id' => $clientId,
+                            'job_id' => $job->id,
+                            'product' => $productID,
+                            'dealer' => $dealerID,
+                            'created_by' => $user->id,
+                            'status' => 15,
+                        ]);
+                    }
                 }
             }
         }
-        
+         
         $id = $job->id; // Assuming job ID is the case number
         $templateName = 'app_job_add';
-        $whatsAppResponse = $this->whatsAppMessage($id,$templateName);
+        // $whatsAppResponse = $this->whatsAppMessage($id,$templateName);
 
-        if ($whatsAppResponse['status'] === 'error') {
-            throw new \Exception($whatsAppResponse['message']);
-        }
+        // if ($whatsAppResponse['status'] === 'error') {
+        //     throw new \Exception($whatsAppResponse['message']);
+        // }
 
         DB::commit();
         return response()->json(['success' => true, 'message' => 'Job created successfully!'], 200);
 
-    } catch (\Exception $e) {
-        if (DB::transactionLevel() > 0) {
-            DB::rollBack();
-        }
-        return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 400);
-    }
+    // } catch (\Exception $e) {
+    //     if (DB::transactionLevel() > 0) {
+    //         DB::rollBack();
+    //     }
+    //     return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 400);
+    // }
 }
 
 public function whatsAppMessage($id,$templateName)

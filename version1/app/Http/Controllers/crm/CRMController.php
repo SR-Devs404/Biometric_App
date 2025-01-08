@@ -814,7 +814,6 @@ public function techUpdate(Request $request)
                 'name' => $request->category_name,
                 'created_by' => $created_by,
                 'status' =>1,
-                'description' => $request->description,
             ]);
     
             

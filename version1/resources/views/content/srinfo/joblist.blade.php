@@ -188,7 +188,7 @@
     </div>
     </form>
     
-<!-- Filters Ends -->
+ <!-- Filters Ends -->
 
   <!-- Scrollable table -->
   <div class="card-datatable table-responsive" style="max-height: 500px; overflow-y: hidden; overflow-x: auto;">
@@ -286,7 +286,7 @@
             @endforeach
         </tbody>
     </table>
-</div>
+  </div>
 
 </div>
 
@@ -463,7 +463,7 @@
   <h6>Order Details</h6>
 
   <div class="row mb-2 align-items-end">
-            <div class="col-md-3">
+            <div class="col-md-4">
                 <label for="product" class="form-label">Select Product</label>
                 <input type="text" list="productSuggestions" name="product[]" class="form-control" placeholder="Select Product" oninput="updateProductId(this)">
                 <datalist id="productSuggestions">
@@ -474,7 +474,7 @@
                 <input type="hidden" name="product_id[]" class="product-id">
             </div>
             
-            <div class="col-md-2">
+            <div class="col-md-3">
                 <label for="dealer" class="form-label">Select Dealer</label>
                 <input type="text" list="dealerSuggestions" name="dealer[]" class="form-control" placeholder="Select Dealer" oninput="updateDealerId(this)">
                 <datalist id="dealerSuggestions">
@@ -500,39 +500,26 @@
                     <input type="number" class="form-control order-sale-amount" name="sale_amount[]" placeholder="Sale" oninput="calculateTotalAmount()" />
                 </div>
             </div>
-            <div class="col-md-2">
-                <label for="amount" class="form-label">Purchase Amount</label>
-                <div class="input-group">
-                    <span class="input-group-text"><i class="mdi mdi-currency-inr"></i></span>
-                    <input type="number" class="form-control order-purchase-amount" name="purchase_amount[]" placeholder="Purchase" oninput="calculateTotalAmountPurchase()" />
-                </div>
-            </div>
-            
             <div class="col-md-1">
                 <button type="button" class="btn btn-outline-primary" onclick="addProductRow()">+</button>
             </div>
           </div>
 
           <div id="product-rows"></div>
-
           <div class="row mb-4">
-            <div class="col-md-6">
-                <label for="total_amount_sale" class="form-label">Total Sale Amount</label>
-                <div class="input-group input-group-merge">
-                    <span class="input-group-text"><i class="mdi mdi-currency-inr"></i></span>
-                    <input type="text" class="form-control" id="total_amount_sale" name="total_amount_sale" placeholder="Total Amount" readonly />
-                </div>
-            </div>
-            <div class="col-md-6">
-                <label for="total_amount_purchase" class="form-label">Total Purchase Amount</label>
-                <div class="input-group input-group-merge">
-                    <span class="input-group-text"><i class="mdi mdi-currency-inr"></i></span>
-                    <input type="text" class="form-control" id="total_amount_purchase" name="total_amount_purchase" placeholder="Total Amount" readonly />
-                </div>
+            <div style="text-align: center;">
+              <label for="total_amount_sale" class="form-label">Total Sale Amount</label>
+              <div class="input-group input-group-merge" style="max-width: 300px; margin: 0 auto;">
+                <span class="input-group-text"><i class="mdi mdi-currency-inr"></i></span>
+                <input type="text" class="form-control" id="total_amount_sale" name="total_amount_sale" placeholder="Total Amount" readonly />
+              </div>
             </div>
           </div>
+
   <!-- Back Button -->
-  <button type="button" id="toggle-job1-details" class="btn btn-secondary w-100">Back to Job</button>
+  <div style="text-align: center;">
+  <button type="button" id="toggle-job1-details" class="btn btn-secondary w-50">Back to Job</button>
+  </div>
 </div>
 
 
@@ -780,12 +767,12 @@ function addProductRow() {
     const newRow = document.createElement('div');
     newRow.classList.add('row', 'mb-4');
     newRow.innerHTML = `
-       <div class="col-md-3">
+       <div class="col-md-4">
                 <input type="text" list="productSuggestions" name="product[]" class="form-control" placeholder="Select Product" oninput="updateProductId(this)">
                 <input type="hidden" name="product_id[]" class="product-id">
             </div>
             
-            <div class="col-md-2">
+            <div class="col-md-3">
                 <input type="text" list="dealerSuggestions" name="dealer[]" class="form-control" placeholder="Select Dealer" oninput="updateDealerId(this)">
                 <input type="hidden" name="dealer_id[]" class="dealer-id">
             </div>
@@ -803,13 +790,6 @@ function addProductRow() {
                     <input type="number" class="form-control order-sale-amount" name="sale_amount[]" placeholder="Sale" oninput="calculateTotalAmount()" />
                 </div>
             </div>
-            <div class="col-md-2">
-                <div class="input-group">
-                    <span class="input-group-text"><i class="mdi mdi-currency-inr"></i></span>
-                    <input type="number" class="form-control order-purchase-amount" name="purchase_amount[]" placeholder="Purchase" oninput="calculateTotalAmountPurchase()" />
-                </div>
-            </div>
-            
             <div class="col-md-1 d-flex align-items-end">
               <button type="button" class="btn btn-outline-danger" onclick="removeProductRow(this)">-</button>
             </div>
@@ -833,17 +813,7 @@ function addProductRow() {
     });
     document.getElementById('total_amount_sale').value = total.toFixed(2);
   }
-  function calculateTotalAmountPurchase() {
-    let total = 0;
-    document.querySelectorAll('.order-purchase-amount').forEach(input => {
-      const value = parseFloat(input.value);
-      if (!isNaN(value)) {
-        total += value;
-      }
-    });
-    document.getElementById('total_amount_purchase').value = total.toFixed(2);
-  }
-
+  
   window.updateProductId = function (input) {
     const selectedOption = Array.from(document.getElementById('productSuggestions').options).find(option => option.value === input.value);
     input.closest('.col-md-4').querySelector('.product-id').value = selectedOption ? selectedOption.getAttribute('data-id') : '';
@@ -851,7 +821,7 @@ function addProductRow() {
 
   window.updateDealerId = function (input) {
     const selectedOption = Array.from(document.getElementById('dealerSuggestions').options).find(option => option.value === input.value);
-    input.closest('.col-md-4').querySelector('.dealer-id').value = selectedOption ? selectedOption.getAttribute('data-id') : '';
+    input.closest('.col-md-3').querySelector('.dealer-id').value = selectedOption ? selectedOption.getAttribute('data-id') : '';
   };
 </script>
 <script>

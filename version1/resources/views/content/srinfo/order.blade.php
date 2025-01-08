@@ -213,11 +213,6 @@
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Product</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Serial No</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Dealer</th>
-                <th style="min-width: 150px; max-width: 100%; text-align: center;">Sale Amount</th>
-                <th style="min-width: 150px; max-width: 100%; text-align: center;">Purchase Amount</th>
-                <th style="min-width: 150px; max-width: 100%; text-align: center;">Paid Amount</th>
-                <th style="min-width: 150px; max-width: 100%; text-align: center;">Paid Date</th>
-                <th style="min-width: 150px; max-width: 100%; text-align: center;">Sold Date</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Job ID</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Remarks</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Created By</th>
@@ -229,22 +224,14 @@
         <tbody>
     @foreach($orderList as $index => $order)
     <!-- Main row -->
-    <tr class="clickable-row 
-        @if(empty($order->purchase_amount) || $order->purchase_amount == 0 || empty($order->s_no) || $order->s_no == 0)
-            bg-light 
-        @endif"
+    <tr class="clickable-row"
         data-id="{{ $order->id }}"
         data-remark="{{$order->remark}}"
-        data-saleAmount="{{$order->sale_amount}}"
-        data-purchaseAmount="{{$order->purchase_amount}}"
-        data-paidAmount="{{$order->paid_amount}}"
         data-jobID="{{$order->jobinfo->job_id ?? ''}}"
         data-client="{{$order->clientInfo->name ?? ''}}"
         data-mobile="{{$order->clientInfo->mobile_no ?? ''}}"
         data-product="{{$order->productInfo->name}}"
         data-dealer="{{$order->dealerInfo->name}}"
-        data-sno="{{$order->s_no}}"
-        data-qty="{{$order->qty}}"
         data-hsn="{{$order->hsncode}}"
     >
         <td>
@@ -280,12 +267,7 @@
             </a>
         </td>
         <td style="min-width: 150px; max-width: 100%;">{{ $order->s_no }}</td>
-        <td style="min-width: 150px; max-width: 100%;">{{ $order->dealerInfo->name }}</td>
-        <td style="min-width: 150px; max-width: 100%;">{{ $order->sale_amount }}</td>
-        <td style="min-width: 150px; max-width: 100%;">{{ $order->purchase_amount }}</td>
-        <td style="min-width: 150px; max-width: 100%;">{{ $order->paid_amount }}</td>
-        <td style="min-width: 150px; max-width: 100%;">{{ $order->paid_date }}</td>
-        <td style="min-width: 150px; max-width: 100%;">{{ $order->sold_date }}</td>   
+        <td style="min-width: 150px; max-width: 100%;">{{ $order->dealerInfo->name }}</td>   
         <td style="min-width: 150px; max-width: 100%;">{{ $order->jobInfo->job_id ?? ''}}</td>             
         <td style="min-width: 150px; max-width: 100%;">{{ $order->remarks }}</td>
         <td style="min-width: 150px; max-width: 100%;">{{ $order->createdByInfo->name }}</td>
