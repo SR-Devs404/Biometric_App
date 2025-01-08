@@ -29,6 +29,8 @@ class PurchaseItemSr extends Model
         'sgst',
         'cgst',
         'total_rate',
+        'sgst_tax',
+        'cgst_tax',
     ];
 
     public function productInfo(){

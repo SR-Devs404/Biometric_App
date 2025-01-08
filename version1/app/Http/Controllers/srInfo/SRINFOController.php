@@ -261,6 +261,9 @@ class SRINFOController extends Controller
                         'product_id' => $productData->id,
                         'hsncode' => $productData->hsncode,
                         'pdt_description' => $productData->name,
+                        'tax' => $productData->gst,
+                        'sgst_tax' => $productData->sgst,
+                        'cgst_tax' => $productData->cgst,
                         'created_by' => $user->id,
                         'qty' => $qty,
                     ]);
@@ -272,6 +275,7 @@ class SRINFOController extends Controller
         
                         OrderSr::create([
                             'order_id' => $orderID,
+                            'purchase_id' => $purchaseID,
                             'client_id' => $clientId,
                             'job_id' => $job->id,
                             'product' => $productID,
@@ -283,12 +287,7 @@ class SRINFOController extends Controller
                 }
             }
         }
-        
-        
-        
-        
-        
-        
+         
         $id = $job->id; // Assuming job ID is the case number
         $templateName = 'app_job_add';
         // $whatsAppResponse = $this->whatsAppMessage($id,$templateName);
