@@ -689,6 +689,7 @@ function addProductRow() {
           <input type="number" class="form-control purchase-amount" name="purchase_amount[]" placeholder="Purchase Amount" readonly required />
           <input type="hidden" name="sgst_amount[]" class="sgst"  value="0">
           <input type="hidden" name="cgst_amount[]" class="cgst"  value="0">
+          <input type="hidden" name="gst_amount[]" class="gst"  value="0">
           <input type="hidden" name="total_rate[]" class="total_rate"  value="0">
       </div>
       
