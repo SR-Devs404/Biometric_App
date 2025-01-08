@@ -14,8 +14,6 @@ class PurchaseItemSr extends Model
         'product_id',
         'pdt_description',
         'hsncode',
-        'serial_no',
-        'size',
         'qty',
         'tax',
         'unit',

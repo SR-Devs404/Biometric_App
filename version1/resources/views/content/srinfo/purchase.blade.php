@@ -257,7 +257,7 @@
         data-paidAmount="{{$purchase->paid_amount}}"
         data-client="{{$purchase->clientInfo->name ?? ''}}"
         data-mobile="{{$purchase->clientInfo->mobile_no ?? ''}}"
-        data-dealer="{{$purchase->dealerInfo->name}}"
+        data-dealer="{{$purchase->dealerInfo->name ?? ""}}"
         data-purchaseItemInfo="{{ json_encode($purchase->purchaseItemInfo) }}"
     >
         <td>

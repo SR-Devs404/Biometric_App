@@ -821,7 +821,7 @@ function addProductRow() {
 
   window.updateDealerId = function (input) {
     const selectedOption = Array.from(document.getElementById('dealerSuggestions').options).find(option => option.value === input.value);
-    input.closest('.col-md-4').querySelector('.dealer-id').value = selectedOption ? selectedOption.getAttribute('data-id') : '';
+    input.closest('.col-md-3').querySelector('.dealer-id').value = selectedOption ? selectedOption.getAttribute('data-id') : '';
   };
 </script>
 <script>

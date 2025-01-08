@@ -128,6 +128,7 @@ class SRINFOController extends Controller
 
     public function jobCreation(Request $request)
 {
+
     $request->validate([
         'client' => 'required|string',
         'client_id' => 'required|integer',
@@ -146,7 +147,7 @@ class SRINFOController extends Controller
         'zipcode' => 'nullable|string',
         'address' => 'nullable|string',
     ]);
-    try {
+    // try {
         DB::beginTransaction();
         $user = Auth::user();
         $clientId = $request->client_id;
@@ -183,7 +184,12 @@ class SRINFOController extends Controller
 
         $orderAmount = $request->total_amount_sale ?? 0;
         $advanceAmount = $request->advance_amount ?? 0;
-        $balanceAmount = $orderAmount - $advanceAmount;
+        if($orderAmount != 0){
+            $balanceAmount = $orderAmount - $advanceAmount;
+        }
+        else{
+            $balanceAmount = $advanceAmount;
+        }
         $totalAmount = $orderAmount;
         // Create job
         $job = JobListSr::create([
@@ -240,10 +246,14 @@ class SRINFOController extends Controller
         
                     // Insert into the purchase table (one entry per dealer)
                     if (!isset($dealerPurchases[$dealerID])) {
+                        $purchaseCount = PurchaseSr::withTrashed()->count();
+                        $purchaseNo = $settings->purchase_prefix . "-" . ($purchaseCount + 1);
+
                         $purchase = PurchaseSr::create([
                             'supplier_id' => $dealerID,
                             'client_id' => $clientId,
                             'created_by' => $user->id,
+                            'purchase_no' => $purchaseNo,
                             'status' => 15,
                         ]);
                         $dealerPurchases[$dealerID] = $purchase->id;
@@ -253,9 +263,13 @@ class SRINFOController extends Controller
         
                     // Insert into the purchase_item table
                     $qty = $request->qty[$index] ?? 0;
+                    $productData = Productmaster::find($productID);
                     PurchaseItemSr::create([
                         'purchase_id' => $purchaseID,
-                        'product_id' => $productID,
+                        'product_id' => $productData->id,
+                        'hsncode' => $productData->hsncode,
+                        'pdt_description' => $productData->name,
+                        'created_by' => $user->id,
                         'qty' => $qty,
                     ]);
         
@@ -279,23 +293,27 @@ class SRINFOController extends Controller
         }
         
         
+        
+        
+        
+        
         $id = $job->id; // Assuming job ID is the case number
         $templateName = 'app_job_add';
-        $whatsAppResponse = $this->whatsAppMessage($id,$templateName);
+        // $whatsAppResponse = $this->whatsAppMessage($id,$templateName);
 
-        if ($whatsAppResponse['status'] === 'error') {
-            throw new \Exception($whatsAppResponse['message']);
-        }
+        // if ($whatsAppResponse['status'] === 'error') {
+        //     throw new \Exception($whatsAppResponse['message']);
+        // }
 
         DB::commit();
         return response()->json(['success' => true, 'message' => 'Job created successfully!'], 200);
 
-    } catch (\Exception $e) {
-        if (DB::transactionLevel() > 0) {
-            DB::rollBack();
-        }
-        return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 400);
-    }
+    // } catch (\Exception $e) {
+    //     if (DB::transactionLevel() > 0) {
+    //         DB::rollBack();
+    //     }
+    //     return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 400);
+    // }
 }
 
 public function whatsAppMessage($id,$templateName)
