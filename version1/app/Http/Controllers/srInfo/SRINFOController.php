@@ -261,6 +261,7 @@ class SRINFOController extends Controller
                         'product_id' => $productData->id,
                         'hsncode' => $productData->hsncode,
                         'pdt_description' => $productData->name,
+                        'rate' => $productData->rate,
                         'tax' => $productData->gst,
                         'sgst_tax' => $productData->sgst,
                         'cgst_tax' => $productData->cgst,
