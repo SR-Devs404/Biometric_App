@@ -458,7 +458,8 @@
               <div class="col-md-1">
               <label for="tax" class="form-label">Tax %</label>
                 <input type="number" class="form-control tax" id="tax" name="tax[]" placeholder="%"  oninput="calculatePurchaseAmount(this)" required />
-                <input type="number" class="form-control tax" id="tax" name="tax[]" />
+                <input type="hidden" class="form-control sgst_tax" id="sgst_tax" name="sgst_tax[]" />
+                <input type="hidden" class="form-control cgst_tax" id="cgst_tax" name="cgst_tax[]" />
               </div>
               <div class="col-md-2">
               <label for="rate" class="form-label">Rate</label>
@@ -645,7 +646,7 @@
         clearTimeout(debounceTimer);
         debounceTimer = setTimeout(function() {
             document.getElementById('filterForm').submit(); 
-        }, 600); 
+        }, 1000); 
     }
 
     // Attach the debounce function to the search input
@@ -670,6 +671,8 @@ function addProductRow() {
       </div>
       <div class="col-md-1">
           <input type="number" class="form-control tax" name="tax[]" placeholder="%" oninput="calculatePurchaseAmount(this)" required />
+          <input type="hidden" class="form-control sgst_tax" id="sgst_tax" name="sgst_tax[]" />
+          <input type="hidden" class="form-control cgst_tax" id="cgst_tax" name="cgst_tax[]" />
       </div>
       <div class="col-md-2">
           <input type="number" class="form-control rate" name="rate[]" placeholder="Rate Amount" oninput="calculatePurchaseAmount(this)" required />
@@ -700,6 +703,8 @@ function updateProductDetails(input) {
     row.querySelector('.product-id').value = selectedProduct.id;
     row.querySelector('.hsn-code').value = selectedProduct.hsncode;
     row.querySelector('.tax').value = selectedProduct.gst;
+    row.querySelector('.sgst_tax').value = selectedProduct.sgst;
+    row.querySelector('.cgst_tax').value = selectedProduct.cgst;
     row.querySelector('.rate').value = selectedProduct.rate;
     row.querySelector('.qty').value = 1;
 
@@ -713,6 +718,8 @@ function updateProductDetails(input) {
     row.querySelector('.product-id').value = '';
     row.querySelector('.hsn-code').value = '';
     row.querySelector('.tax').value = '';
+    row.querySelector('.sgst_tax').value = '';
+    row.querySelector('.cgst_tax').value = '';
     row.querySelector('.rate').value = '';
     row.querySelector('.purchase-amount').value = '';
     row.querySelector('.qty').value = 1;
