@@ -233,15 +233,7 @@ class SRINFOController extends Controller
                     // Handle dealer creation if dealer_id is 0 or missing
                     $dealerID = $request->dealer_id[$index] ?? 0;
                     if ($dealerID == 0 && !empty($request->dealer[$index])) {
-                        $dealer = User::create([
-                            'name' => $request->dealer[$index],
-                            'password' => Hash::make("Welcome@123"),
-                            'created_by' => $user->id,
-                            'type' => 1,
-                            'role_id' => 5,
-                            'status' => 1,
-                        ]);
-                        $dealerID = $dealer->id;
+                        return response()->json(['success' => false, 'message' => 'Please Add the Dealer!'], 200);
                     }
         
                     // Insert into the purchase table (one entry per dealer)

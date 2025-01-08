@@ -188,7 +188,7 @@
     </div>
     </form>
     
-<!-- Filters Ends -->
+ <!-- Filters Ends -->
 
   <!-- Scrollable table -->
   <div class="card-datatable table-responsive" style="max-height: 500px; overflow-y: hidden; overflow-x: auto;">
@@ -286,7 +286,7 @@
             @endforeach
         </tbody>
     </table>
-</div>
+  </div>
 
 </div>
 
