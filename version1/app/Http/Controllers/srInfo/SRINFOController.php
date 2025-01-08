@@ -2157,7 +2157,7 @@ public function jobUpdation(Request $request){
         $request->validate([
             'sno' => 'required|string',
             'product_id' => 'required|integer',
-            'dealer_id' => 'required|integer',
+            'dealer' => 'required|integer',
         ]);
     
         $user = Auth::user();

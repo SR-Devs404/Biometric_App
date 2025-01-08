@@ -458,6 +458,7 @@
               <div class="col-md-1">
               <label for="tax" class="form-label">Tax %</label>
                 <input type="number" class="form-control tax" id="tax" name="tax[]" placeholder="%"  oninput="calculatePurchaseAmount(this)" required />
+                <input type="number" class="form-control tax" id="tax" name="tax[]" />
               </div>
               <div class="col-md-2">
               <label for="rate" class="form-label">Rate</label>
@@ -698,7 +699,7 @@ function updateProductDetails(input) {
   if (selectedProduct) {
     row.querySelector('.product-id').value = selectedProduct.id;
     row.querySelector('.hsn-code').value = selectedProduct.hsncode;
-    row.querySelector('.tax').value = selectedProduct.gstid;
+    row.querySelector('.tax').value = selectedProduct.gst;
     row.querySelector('.rate').value = selectedProduct.rate;
     row.querySelector('.qty').value = 1;
 
