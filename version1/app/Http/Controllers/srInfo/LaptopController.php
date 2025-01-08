@@ -69,4 +69,48 @@ class LaptopController extends Controller
       
       
       }
+
+
+      public function laptopEntryUpdation(Request $request){
+    
+        // dd($request);
+     
+        try {
+             DB::beginTransaction();
+     
+             $id = $request->id;
+             $date = Carbon::now()->format('d-m-Y'); 
+             $Entry = LaptopSr::find($id);
+             $updated_by = Auth::user()->id;
+             $note_new =   $request->old_note . "\n" . $date .':'. $request->note;
+         
+             if ($Entry) {
+                 $Entry->mft = $request->mft;
+                 $Entry->recived_date = $request->recived_date;
+                 $Entry->Adv_amt = $request->Adv_amt;
+                 $Entry->Adv_date = $request->Adv_date;
+                 $Entry->net_amt = $request->net_amt;
+                 $Entry->final_pay = $request->final_pay;
+                 $Entry->status = $request->statuid;
+                 $Entry->note = $note_new;
+                 $Entry->updated_by = $updated_by;
+                 $Entry->save();
+     
+                 DB::commit();
+         
+                 return response()->json(['success' => true, 'message' => 'Entry Updated successfully!'], 200);
+             } else {
+                 return response()->json(['success' => false, 'message' => 'Status not found!'], 404);
+             }
+     
+          } catch (\Exception $e) {
+         //     // Rollback the transaction on error
+              if (DB::transactionLevel() > 0) {
+                  DB::rollBack();
+              }
+     
+              return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 400);
+          }     
+     
+     }
 }

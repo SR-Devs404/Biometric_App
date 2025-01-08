@@ -244,7 +244,7 @@ Route::get('/auth/forgot-password-basic', [ForgotPasswordBasic::class, 'index'])
 Route::get('/laptopEntry-list', [LaptopController::class, 'laptopEntry'])->name('laptopEntry-list');
 Route::post('/laptopList-creation', [LaptopController::class, 'laptopCreation'])->name('laptopList-create');
 Route::post('/laptopEntry-creation', [LaptopController::class, 'laptopEntryCreation'])->name('laptopEntry-create');
-Route::post('/laptopEntry-update', [SRINFOController::class, 'laptopEntryUpdation'])->name('laptopEntry-update');
+Route::post('/laptopEntry-update', [LaptopController::class, 'laptopEntryUpdation'])->name('laptopEntry-update');
 
 // cards
 Route::get('/cards/basic', [CardBasic::class, 'index'])->name('cards-basic');

@@ -3,7 +3,7 @@
 @section('content')
 <style>/* Custom width for modal */
 .modal-Xg-custom {
-  max-width: 800px; /* Adjust this value as needed */
+  max-width: 1100px; /* Adjust this value as needed */
 }
 .status-badge {
     cursor: pointer;
@@ -83,7 +83,7 @@
             data-net_amt="{{$entrylt->net_amt}}"
             data-final_pay="{{$entrylt->final_pay}}"
             data-note="{{$entrylt->note}}"
-            data-status="{{$entrylt->statusInfo->name?? "" }}"
+            data-status="{{$entrylt->status }}"
             data-createdby="{{ $entrylt->userInfo->name ?? "" }}" 
             data-created="{{ $entrylt->created_at }}" 
             data-updated="{{ $entrylt->updated_at }}" 
@@ -296,74 +296,80 @@
           <input type="hidden" class="form-control" id="id" name="id" value="" required />
           
           <div class="row mb-4">
-          <div class="col-md-6">
-            <div class="input-group input-group-merge">
-              <span class="input-group-text"><i class="mdi mdi-package-variant"></i></span>
+          <div class="col-md-4">
+            <div class="form-floating form-floating-outline ">             
               <input type="text" class="form-control" id="name_edit" name="name" placeholder="Entry Name" aria-label="Entry Name" value="" readonly />
               <label for="name_edit" class="form-label">Name</label>
             </div>
           </div>
 
-          <div class="col-md-6">
+          <div class="col-md-4">
             <div class="form-floating form-floating-outline">
               <input class="form-control" type="date" id="order_date_edit" name="recived_date" />
               <label for="order_date_edit">Order Date</label>
             </div>
           </div>
+          <div class="col-md-4">
+              <div class="form-floating form-floating-outline">
+                             
+              <input type="text" class="form-control" id="mft_edit" name="mft" placeholder="Mode of Transport" aria-label="Mode of Transport" value="" required />
+               <label for="mft_edit"><i class="mdi mdi-barcode">  </i>Mode of Transport</label> 
+              </div>
+            </div>
         </div>
 
           <!-- Mode of Transport and Recived Date -->
-          <div class="row mb-4">
-            <div class="col-md-6">
-              <div class="input-group input-group-merge">
-                <span id="input-group-text" class="input-group-text"><i class="mdi mdi-barcode"></i></span>
-                <input type="text" class="form-control" id="mft_edit" name="mft" placeholder="Mode of Transport" aria-label="Mode of Transport" value="" required />
-                <label for="mft_edit">Mode of Transport</label>
-              </div>
-            </div>
+      
 
-            <div class="col-md-6">
+          <!-- Advance Amount and Advance Date -->
+          <div class="row mb-4">
+          <div class="col-md-4">
               <div class="form-floating form-floating-outline">
                 <input class="form-control" type="date" id="recived_date_edit" name="recived_date" />
                 <label for="recived_date_edit">Received Date</label>
               </div>
             </div>
-          </div>
-
-          <!-- Advance Amount and Advance Date -->
-          <div class="row mb-4">
-            <div class="col-md-6">
-              <div class="input-group input-group-merge">
-                <span class="input-group-text"><i class="mdi mdi-percent"></i></span>
-                <input type="text" class="form-control" id="Adv_amt_edit" name="Adv_amt" placeholder="Advance Amount" aria-label="Advance Amount" value="" min="0" readonly />
-                <label for="Adv_amt_edit">Advance Amount</label>
+            <div class="col-md-4">
+              <div class="form-floating form-floating-outline">               
+                <input type="text" class="form-control" id="Adv_amt_edit" name="Adv_amt" placeholder="Advance Amount" aria-label="Advance Amount" value="" min="0"  />
+                <label for="Adv_amt_edit"><i class="mdi mdi-percent"></i> Advance Amount</label>
               </div>
             </div>
 
-            <div class="col-md-6">
-              <div class="input-group input-group-merge">
-                <span class="input-group-text"><i class="mdi mdi-calendar-check"></i></span>
-                <input type="text" class="form-control" id="Adv_date_edit" name="Adv_date" placeholder="Advance Date" aria-label="Advance Date" value="" readonly />
-                <label for="Adv_date_edit">Advance Date</label>
+            <div class="col-md-4">
+              <div class="form-floating form-floating-outline">              
+                <input type="date" class="form-control" id="Adv_date_edit" name="Adv_date" placeholder="Advance Date" aria-label="Advance Date" value=""  />
+                <label for="Adv_date_edit"><i class="mdi mdi-calendar-check"></i> Advance Date</label>
               </div>
             </div>
           </div>
 
           <!-- Net Amount and Final Amount -->
           <div class="row mb-4">
-            <div class="col-md-6">
-              <div class="input-group input-group-merge">
-                <span id="input-group-text" class="input-group-text"><i class="mdi mdi-cash"></i></span>
-                <input type="number" class="form-control" id="net_amt_edit" name="net_amt" placeholder="Net Amount" aria-label="Net Amount" min="0" step="0.01" required />
-                <label for="net_amt_edit">Net Amount</label>
+            <div class="col-md-4">
+              <div class="form-floating form-floating-outline">
+               
+                <input type="number" class="form-control" id="net_amt_edit" name="net_amt" placeholder="Net Amount" aria-label="Net Amount" min="0" step="0.01" />
+                <label for="net_amt_edit"><i class="mdi mdi-cash"></i> Net Amount</label>
               </div>
             </div>
 
-            <div class="col-md-6">
-              <div class="input-group input-group-merge">
-                <span id="input-group-text" class="input-group-text"><i class="mdi mdi-cash"></i></span>
-                <input type="number" class="form-control" id="final_pay_edit" name="final_pay" placeholder="Final Amount" aria-label="Final Amount" min="0" step="0.01" />
-                <label for="final_pay_edit">Final Amount</label>
+            <div class="col-md-4">
+              <div class="form-floating form-floating-outline">
+              <input type="date" class="form-control" id="final_pay_edit" name="final_pay" placeholder="Final Date" aria-label="Final Date" value=""  />
+                <label for="final_pay_edit"><i class="mdi mdi-calendar-check"></i> Final Date</label>             
+               
+              </div>
+            </div>
+            <div class="col-md-4">
+              <div class="form-floating form-floating-outline">
+              <select id="statusid_edit" name="statuid" class="form-select text-capitalize" required>
+              <option value="" disabled selected>Select Type</option>
+              @foreach($statusList as $stList)
+                <option value="{{ $stList->id }}">{{ $stList->name }}</option>
+              @endforeach
+               </select>
+                    <label for="statusid_edit">Status</label>
               </div>
             </div>
           </div>
@@ -371,18 +377,18 @@
           <!-- Created By and Created At -->
           <div class="row mb-4">
             <div class="col-md-6">
-              <div class="input-group input-group-merge">
-                <span id="input-group-text" class="input-group-text"><i class="mdi mdi-account-circle"></i></span>
+              <div class="form-floating form-floating-outline">
+         
                 <input type="text" class="form-control" id="createdBy_edit" name="createdBy" placeholder="Created By" aria-label="Created By" readonly />
-                <label for="createdBy_edit">Created By</label>
+                <label for="createdBy_edit"><i class="mdi mdi-account-circle"></i> Created By</label>
               </div>
             </div>
 
             <div class="col-md-6">
-              <div class="input-group input-group-merge">
-                <span id="input-group-text" class="input-group-text"><i class="mdi mdi-clock"></i></span>
+              <div class="form-floating form-floating-outline">
+               
                 <input type="text" class="form-control" id="createdAt_edit" name="createdAt" placeholder="Created At" aria-label="Created At" readonly />
-                <label for="createdAt_edit">Created At</label>
+                <label for="createdAt_edit"><i class="mdi mdi-clock"></i> Created At</label>
               </div>
             </div>
           </div>
@@ -390,18 +396,18 @@
           <!-- Updated By and Updated At -->
           <div class="row mb-4">
             <div class="col-md-6">
-              <div class="input-group input-group-merge">
-                <span id="input-group-text" class="input-group-text"><i class="mdi mdi-account-edit"></i></span>
+              <div class="form-floating form-floating-outline">
+                
                 <input type="text" class="form-control" id="updatedBy_edit" name="updatedBy" placeholder="Updated By" aria-label="Updated By" readonly />
-                <label for="updatedBy_edit">Updated By</label>
+                <label for="updatedBy_edit"><i class="mdi mdi-account-edit"></i> Updated By</label>
               </div>
             </div>
 
             <div class="col-md-6">
-              <div class="input-group input-group-merge">
-                <span id="input-group-text" class="input-group-text"><i class="mdi mdi-clock"></i></span>
+              <div class="form-floating form-floating-outline">
+             
                 <input type="text" class="form-control" id="updatedAt_edit" name="updatedAt" placeholder="Updated At" aria-label="Updated At" readonly />
-                <label for="updatedAt_edit">Updated At</label>
+                <label for="updatedAt_edit"><i class="mdi mdi-clock"></i> Updated At</label>
               </div>
             </div>
           </div>
@@ -421,7 +427,7 @@
                 <label for="old_note_edit">Old Note</label>
               </div>
             </div>
-          </div>
+          </div>        
 
         </form>
       </div>
@@ -464,6 +470,8 @@
             let createdAt = row.getAttribute('data-created');
             let updatedAt = row.getAttribute('data-updated');
             let updatedBy = row.getAttribute('data-updatedby');
+            let status_id=row.getAttribute('data-status');
+            let order_date =row.getAttribute('data-order_date');
             let id = row.getAttribute('data-id');
 
             // Populate modal fields  Test
@@ -476,11 +484,13 @@
             document.getElementById('Adv_date_edit').value = Adv_date; 
             document.getElementById('net_amt_edit').value = net_amt;
             document.getElementById('final_pay_edit').value = final_pay;
-            document.getElementById('note_edit').value = note;
+            document.getElementById('old_note_edit').value = note;
             document.getElementById('createdBy_edit').value = createdBy;
             document.getElementById('createdAt_edit').value = createdAt;
             document.getElementById('updatedBy_edit').value = updatedBy;
             document.getElementById('updatedAt_edit').value = updatedAt;
+            document.getElementById('statusid_edit').value=status_id;
+            document.getElementById('order_date_edit').value=order_date;
             
 
 
