@@ -1030,8 +1030,8 @@ purchaseItems.forEach(purchaseItem => {
           <div class="col-md-1">
               <label for="purchase_tax" class="form-label">Tax %</label>
                 <input type="number" class="form-control purchase-tax" id="purchase_tax" name="tax[]" placeholder="%" value="${purchaseItem.tax ? purchaseItem.tax : 0}" oninput="calculatePurchaseAmount1(this)"/>
-                <input type="hidden" class="form-control purchase-sgst_tax" id="pruchase_sgst_tax" name="sgst_tax[]" />
-                <input type="hidden" class="form-control purchase-cgst_tax" id="purchase_cgst_tax" name="cgst_tax[]" />
+                <input type="hidden" class="form-control purchase-sgst_tax" id="pruchase_sgst_tax" name="sgst_tax[]" value="${purchaseItem.tax ? purchaseItem.sgst_tax : 0}" />
+                <input type="hidden" class="form-control purchase-cgst_tax" id="purchase_cgst_tax" name="cgst_tax[]" value="${purchaseItem.tax ? purchaseItem.cgst_tax : 0}" />
           </div>
     `;
 
