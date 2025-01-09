@@ -1334,7 +1334,6 @@ public function jobUpdation(Request $request){
 
     public function purchaseSatausUpdation(Request $request){
 
-        dd($request);
         $request->validate([
             'status' => 'required|numeric',
             'purchase_id' => 'required|integer',
@@ -1347,25 +1346,25 @@ public function jobUpdation(Request $request){
             // Start the transaction
             DB::beginTransaction();
     
-                $order = OrderSr::find($id);
+                $purchase = PurchaseSr::find($id);
             
-                if ($order) {
-                    $order->status = $status;
-                    $order->updated_by = $user->id;
+                if ($purchase) {
+                    $purchase->status = $status;
+                    $purchase->updated_by = $user->id;
                 
                     // Set specific dates based on status
                     switch ($status) {
                         case 14:
-                            $order->paid_date = Carbon::now();
-                            $order->paid_amount += $request->paid_amount;
+                            $purchase->paid_date = Carbon::now();
+                            $purchase->paid_amount += $request->paid_amount;
                             break;
                         case 3:
-                            $order->paid_date = Carbon::now();
-                            $order->paid_amount += $request->paid_amount;
+                            $purchase->paid_date = Carbon::now();
+                            $purchase->paid_amount += $request->paid_amount;
                             break;
                     }
                 
-                    $order->save();
+                    $purchase->save();
                 }
                     
                 
