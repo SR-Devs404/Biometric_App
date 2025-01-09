@@ -220,6 +220,8 @@
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Cgst</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Tax</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Net Amount</th>
+                <th style="min-width: 150px; max-width: 100%; text-align: center;">Paid Amount</th>
+                <th style="min-width: 150px; max-width: 100%; text-align: center;">Paid Date</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Note</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Created By</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Updated By</th>
@@ -289,17 +291,19 @@
         <td style="min-width: 150px; max-width: 100%;">{{ $purchase->dealerInfo->name ?? ''}}</td>
         <td style="min-width: 150px; max-width: 100%;">{{ $purchase->clientInfo->name ?? '' }}</td>
         <td style="min-width: 150px; max-width: 100%;">{{ $purchase->invoice_no }}</td>
-        <td style="min-width: 150px; max-width: 100%;">{{ $purchase->invoice_date }}</td>
+        <td style="min-width: 150px; max-width: 100%;">{{ \Carbon\Carbon::parse($purchase->invoice_date)->format($settings->dateFormate) }}</td>
         <td style="min-width: 150px; max-width: 100%;">{{ $purchase->total_amt }}</td>                
         <td style="min-width: 150px; max-width: 100%;">{{ $purchase->sgst_amt }}</td>
         <td style="min-width: 150px; max-width: 100%;">{{ $purchase->cgst_amt }}</td>
         <td style="min-width: 150px; max-width: 100%;">{{ $purchase->toatal_tax }}</td>
         <td style="min-width: 150px; max-width: 100%;">{{ $purchase->net_amt }}</td>
+        <td style="min-width: 150px; max-width: 100%;">{{ \Carbon\Carbon::parse($purchase->paid_amount)->format($settings->dateFormate) }}</td>
+        <td style="min-width: 150px; max-width: 100%;">{{ $purchase->paid_date }}</td>
         <td style="min-width: 150px; max-width: 100%;">{{ $purchase->note }}</td>
         <td style="min-width: 150px; max-width: 100%;">{{ $purchase->createdByInfo->name }}</td>
         <td style="min-width: 150px; max-width: 100%;">{{ $purchase->updatedByInfo->name ?? '' }}</td>
-        <td style="min-width: 150px; max-width: 100%;">{{ $purchase->created_at }}</td>
-        <td style="min-width: 150px; max-width: 100%;">{{ $purchase->updated_at }}</td>
+        <td style="min-width: 150px; max-width: 100%;">{{ \Carbon\Carbon::parse($purchase->created_at)->format($settings->dateFormate) }}</td>
+        <td style="min-width: 150px; max-width: 100%;">{{ \Carbon\Carbon::parse($purchase->updated_at)->format($settings->dateFormate) }}</td>
     </tr>
     @endforeach
 </tbody>
