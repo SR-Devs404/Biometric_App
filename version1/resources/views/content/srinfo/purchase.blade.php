@@ -308,26 +308,31 @@
 </div>
 
 </div>
+
 <div class="modal fade" id="statusModal" tabindex="-1" aria-labelledby="statusModalLabel" aria-hidden="true">
   <div class="modal-dialog">
     <div class="modal-content">
       <div class="modal-header">
-        <h5 class="modal-title" id="statusModalLabel">Staus Updations</h5>
+        <h5 class="modal-title" id="statusModalLabel">Status Updations</h5>
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
       <div class="modal-body">
         <form id="status-form">
           @csrf
-          <input type="hidden" class="form-label" name="purchase_id" id="purchase-id" value="0"> 
+          <input type="hidden" class="form-label" name="purchase_id" id="purchase-id" value="0">
           <div class="mb-4">
-              <label for="role" class="form-label">Status</label>
-              <select id="purchase-status" name="status" class="form-select text-capitalize w-100">
-                <option value="" disabled selected>Select Status</option>
-                @foreach($statusList as $status)
-                  <option value="{{ $status->id }}">{{ $status->name }}</option>
-                @endforeach
-              </select>
-            </div>
+            <label for="role" class="form-label">Status</label>
+            <select id="purchase-status" name="status" class="form-select text-capitalize w-100">
+              <option value="" disabled selected>Select Status</option>
+              @foreach($statusList as $status)
+                <option value="{{ $status->id }}">{{ $status->name }}</option>
+              @endforeach
+            </select>
+          </div>
+          <div class="mb-4 d-none" id="paid-amount-group">
+            <label for="paid-amount" class="form-label">Paid Amount</label>
+            <input type="number" id="paid-amount" name="paid_amount" class="form-control" placeholder="Enter Paid Amount">
+          </div>
         </form>
       </div>
       <div class="modal-footer">
@@ -656,6 +661,24 @@
 
     // Attach the debounce function to the search input
     document.getElementById('searchInput').addEventListener('input', debounceSearch);
+</script>
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    const purchaseStatus = document.getElementById('purchase-status');
+    const paidAmountGroup = document.getElementById('paid-amount-group');
+
+    purchaseStatus.addEventListener('change', function () {
+      if (this.value === '3') { // Show Paid Amount input if status value is 3
+        paidAmountGroup.classList.remove('d-none');
+      } 
+      else if (this.value === '14') { // Show Paid Amount input if status value is 3
+        paidAmountGroup.classList.remove('d-none');
+      }
+      else { // Hide Paid Amount input for other status values
+        paidAmountGroup.classList.add('d-none');
+      }
+    });
+  });
 </script>
 <script>
 let products = @json($products); // Pass the products data to JavaScript
