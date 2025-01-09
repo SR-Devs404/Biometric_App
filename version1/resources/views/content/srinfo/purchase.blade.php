@@ -422,11 +422,11 @@
                   @endforeach
                 </datalist>
                 <label for="mobile" class="form-label">Mobile No</label>
-                <input type="text" list="mobileSuggestions" class="form-control" id="mobile" name="mobile" placeholder="Mobile No" required />
+                <input type="text" list="mobileSuggestions" class="form-control" id="mobile" name="mobile" placeholder="Mobile No"/>
               </div>
               <div class="col-md-4">
                 <label for="client" class="form-label">Client Name</label>
-                <input type="text" class="form-control" id="client" name="client" placeholder="Client Name" required />
+                <input type="text" class="form-control" id="client" name="client" placeholder="Client Name"/>
               </div>
               <div class="col-md-4">
                 <label for="dealer" class="form-label">Select Dealer</label>
@@ -471,6 +471,7 @@
                 <input type="hidden" name="sgst_amount[]" class="form-control sgst"  value="0">
                 <input type="hidden" name="cgst_amount[]" class="form-control cgst"  value="0">
                 <input type="hidden" name="gst_amount[]" class="form-control gst"  value="0">
+                <input type="hidden" name="product_rate[]" class="form-control product_rate"  value="0">
                 <input type="hidden" name="total_rate[]" class="form-control total_rate"  value="0">
               </div>
               <div class="col-md-1">
@@ -690,6 +691,7 @@ function addProductRow() {
           <input type="hidden" name="sgst_amount[]" class="sgst"  value="0">
           <input type="hidden" name="cgst_amount[]" class="cgst"  value="0">
           <input type="hidden" name="gst_amount[]" class="gst"  value="0">
+          <input type="hidden" name="product_rate[]" class="product_rate"  value="0">
           <input type="hidden" name="total_rate[]" class="total_rate"  value="0">
       </div>
       
@@ -745,6 +747,8 @@ function calculatePurchaseAmount(input) {
   let purchaseAmount = quantity * (rate + (rate * tax / 100));
   let totalRate =quantity * rate;
 
+  let product_rate  = rate + (rate * tax /100);
+
   let gstAmount = (totalRate * tax) / 100;
   let sgstAmount = (totalRate * sgst_tax) / 100;
   let cgstAmount = (totalRate * cgst_tax) / 100;
@@ -759,6 +763,7 @@ function calculatePurchaseAmount(input) {
   row.querySelector('.sgst').value = sGst;
   row.querySelector('.cgst').value = cGst;
   row.querySelector('.gst').value = gst;
+  row.querySelector('.product_rate').value = product_rate;
   row.querySelector('.total_rate').value = totalRate;
   calculateSummary()
   
