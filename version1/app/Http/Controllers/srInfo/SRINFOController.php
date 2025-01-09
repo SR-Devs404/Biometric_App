@@ -1105,7 +1105,7 @@ public function jobUpdation(Request $request){
     public function purchaseCreation(Request $request){
     
         $request->validate([
-            'client' => 'required|string|max:300',
+            'client' => 'nullable|string|max:300',
             'dealer' => 'required|string|max:300',
             'purchase_type' => 'required|string|max:300',
             'client_id' => 'required|integer', 

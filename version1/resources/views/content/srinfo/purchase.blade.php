@@ -582,23 +582,23 @@
             <!-- Fourth Row -->
             <div id="summary">
                 <div class="row mb-4">
-                  <div class="col-md-4">
+                  <div class="col-md-3">
                     <label for="purchase_net_amount" class="form-label">Net Amount</label>
                     <input type="number" class="form-control" id="purchase_net_amount" name="net_amount" placeholder="Net Amount" value="" readonly />
                   </div>
-                  <div class="col-md-4">
+                  <div class="col-md-2">
                     <label for="purchase_net_amount" class="form-label">SGST Amount</label>
                     <input type="number" id="purchase_total_sgst" name="total_sgst" class="form-control purchase_total_sgst"  value="0">
                   </div>
-                  <div class="col-md-4">
+                  <div class="col-md-2">
                     <label for="purchase_net_amount" class="form-label">CGST Amount</label>
                     <input type="number" id="purchase_total_cgst" name="total_cgst" class="form-control purchase_total_cgst"  value="0">
                   </div>
-                  <div class="col-md-4">
+                  <div class="col-md-2">
                     <label for="purchase_tax_amount" class="form-label">Tax Amount</label>
                     <input type="number" class="form-control" id="purchase_tax_amount" name="tax_amount" placeholder="Tax Amount" value="" readonly />
                   </div>
-                  <div class="col-md-4">
+                  <div class="col-md-3">
                     <label for="purchase_total_amount" class="form-label">Total Amount</label>
                     <input type="number" class="form-control" id="purchase_total_amount" name="total_amount" placeholder="Total" value="" readonly />
 
