@@ -1332,6 +1332,58 @@ public function jobUpdation(Request $request){
         }
     }
 
+    public function purchaseSatausUpdation(Request $request){
+
+        dd($request);
+        $request->validate([
+            'status' => 'required|numeric',
+            'purchase_id' => 'required|integer',
+        ]);
+    
+        $id = $request->purchase_id;
+        $user = Auth::user();
+        $status = $request->status;
+        try {
+            // Start the transaction
+            DB::beginTransaction();
+    
+                $order = OrderSr::find($id);
+            
+                if ($order) {
+                    $order->status = $status;
+                    $order->updated_by = $user->id;
+                
+                    // Set specific dates based on status
+                    switch ($status) {
+                        case 14:
+                            $order->paid_date = Carbon::now();
+                            $order->paid_amount += $request->paid_amount;
+                            break;
+                        case 3:
+                            $order->paid_date = Carbon::now();
+                            $order->paid_amount += $request->paid_amount;
+                            break;
+                    }
+                
+                    $order->save();
+                }
+                    
+                
+        DB::commit();
+        
+            return response()->json(['success' => true, 'message' => 'Updated successfully!'], 200);
+        
+            } catch (\Exception $e) {
+                // Rollback the transaction on error uiuoirewruwoerwe
+                if (DB::transactionLevel() > 0) {
+                    DB::rollBack();
+                }
+        
+                return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 400);
+            }
+
+    }
+
     public function estimateList(Request $request){
 
         $client = $request->input('estimate_client', 0);  
