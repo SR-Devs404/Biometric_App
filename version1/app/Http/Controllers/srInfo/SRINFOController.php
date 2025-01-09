@@ -1385,7 +1385,7 @@ public function jobUpdation(Request $request){
 
     public function purchaseNoteUpdation(Request $request){
         $request->validate([
-            'note' => 'required|numeric',
+            'note' => 'nullable|string',
             'id' => 'required|integer',
         ]);
     

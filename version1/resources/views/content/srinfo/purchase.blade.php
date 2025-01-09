@@ -1145,7 +1145,7 @@ purchaseItems.forEach(purchaseItem => {
 
 <script>
     document.addEventListener('DOMContentLoaded', function () {
-    document.querySelectorAll('.view-details').forEach(item => {
+    document.querySelectorAll('.note-details').forEach(item => {
         item.addEventListener('click', function () {
             let row = this.closest('tr');
 
