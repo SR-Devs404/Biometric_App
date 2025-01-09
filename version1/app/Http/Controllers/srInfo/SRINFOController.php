@@ -1146,13 +1146,7 @@ public function jobUpdation(Request $request){
             }
             
             if($suplierId == 0){
-                $suplier = User::create([
-                    'name' => $request->dealer,
-                    'created_by' => $user->id,
-                    'role_id' => 5,
-                    'password' => Hash::make("Welcome@123"),
-                ]);
-                $suplierId = $suplier->id;
+                return response()->json(['success' => false, 'message' => 'Please Add the dealer first!'], 400);
             }
             $purchaseCount = PurchaseSr::withTrashed()->count();
             $purchaseID = $settings->purchase_prefix . "-" . ($purchaseCount + 1);
@@ -1179,13 +1173,15 @@ public function jobUpdation(Request $request){
                         // Handle product creation if product_id is 0 or missing
                         $productID = $request->product_id[$index] ?? 0;
                         if ($productID == 0) {
-                            $product = Productmaster::create([
-                                'name' => $productName,
-                                'hsncode' => $request->hsn_code[$index] ?? '',
-                                'rate' => $request->rate[$index] ?? 0,
-                                'created_by' => $user->id,
-                            ]);
-                            $productID = $product->id;
+                            return response()->json(['success' => false, 'message' => 'Please Add the Product first!'], 400);
+                        }
+                        else{
+                            $productData = Productmaster::find($productID);
+
+                            if($productData){
+                                $productData->hsncode = $request->hsn_code[$index] ?? '';
+                                $productData->rate = $request->product_rate[$index] ?? 0;
+                            }
                         }
             
                        PurchaseItemSr::create([
