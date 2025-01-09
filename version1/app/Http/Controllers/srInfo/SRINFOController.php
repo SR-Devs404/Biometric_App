@@ -2253,14 +2253,19 @@ public function jobUpdation(Request $request){
         try {
             // Start the transaction
             DB::beginTransaction();
-    
-            $stock = StockSr::create([
-                'product_id' => $request->product_id,
-                'sno' => $request->sno,
-                'status' => 17,
-                'dealer_id' => $request->dealer,
-                'created_by' => $user->id,
-            ]);
+
+            if($request->product_id == 0){
+                return response()->json(['success' => false, 'message' => 'Please Add the Product First!'], 400);
+            }
+            else{
+                $stock = StockSr::create([
+                    'product_id' => $request->product_id,
+                    'sno' => $request->sno,
+                    'status' => 17,
+                    'dealer_id' => $request->dealer,
+                    'created_by' => $user->id,
+                ]);
+            }
 
         DB::commit();
         
