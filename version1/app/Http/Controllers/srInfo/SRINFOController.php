@@ -1135,14 +1135,20 @@ public function jobUpdation(Request $request){
             $suplierId = $request->suplier_id;
             // Handle client creation
             if ($clientId == 0) {
-                $client = User::create([
-                    'name' => $request->client,
-                    'mobile_no' => $request->mobile,
-                    'created_by' => $user->id,
-                    'role_id' => 4,
-                    'password' => Hash::make("Welcome@123"),
-                ]);
-                $clientId = $client->id;
+                if(!empty($request->mobile) && !empty($request->client)){
+                    $client = User::create([
+                        'name' => $request->client,
+                        'mobile_no' => $request->mobile,
+                        'created_by' => $user->id,
+                        'role_id' => 4,
+                        'password' => Hash::make("Welcome@123"),
+                    ]);
+                    $clientId = $client->id;
+                }
+                else{
+                    $clientId = 1;
+                }
+                
             }
             
             if($suplierId == 0){
