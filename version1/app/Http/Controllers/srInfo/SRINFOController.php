@@ -1016,7 +1016,7 @@ public function jobUpdation(Request $request){
 
         $paidAmountQuery = PurchaseSr::query();
         $purchaseAmountQuery = PurchaseSr::query();
-        $saleAmountQuery = PurchaseSr::query();
+        $pendingQuery = PurchaseSr::query();
 
         $query = PurchaseSr::with(['statusInfo', 'dealerInfo:id,name','updatedByInfo:id,name','createdByInfo:id,name','clientInfo:id,name,mobile_no','orderInfo' => function($query) {
             $query->with(['productInfo:id,name', 'dealerInfo:id,name']);
@@ -1031,7 +1031,7 @@ public function jobUpdation(Request $request){
 
             $paidAmountQuery->where('supplier_id', $dealer);
             $purchaseAmountQuery->where('supplier_id', $dealer);
-            $saleAmountQuery->where('supplier_id', $dealer);
+            $pendingQuery->where('supplier_id', $dealer);
             
         }
      
@@ -1055,7 +1055,7 @@ public function jobUpdation(Request $request){
 
                 $paidAmountQuery->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
                 $purchaseAmountQuery->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
-                $saleAmountQuery->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
+                $pendingQuery->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
 
             }
         }
@@ -1081,7 +1081,7 @@ public function jobUpdation(Request $request){
 
         $paidAmount = $paidAmountQuery->sum('paid_amount');
         $purchaseAmount = $purchaseAmountQuery->sum('total_amt');
-        $saleAmount = $saleAmountQuery->sum('sale_amount');
+        $pending = $pendingQuery->whereNull('invoice_no')->count();
         $dueAmount = $purchaseAmount - $paidAmount;
 
         $purchaseList = $query->paginate(10)->appends($request->query());
@@ -1098,7 +1098,7 @@ public function jobUpdation(Request $request){
 
         $productList = OrderSr::with('productInfo:id,name')->where('dealer',$dealer)->get();
 
-        return view('content.srinfo.purchase', compact('purchaseList','dealers','statusList','productList','products','invoiceNo','clientList','saleAmount','purchaseAmount','paidAmount','dueAmount'));
+        return view('content.srinfo.purchase', compact('purchaseList','dealers','statusList','productList','products','invoiceNo','clientList','pending','purchaseAmount','paidAmount','dueAmount'));
 
     }
 
@@ -1187,6 +1187,8 @@ public function jobUpdation(Request $request){
                             if($productData){
                                 $productData->hsncode = $request->hsn_code[$index] ?? '';
                                 $productData->rate = $request->product_rate[$index] ?? 0;
+                                $productData->updated_by = $user->id;
+                                $productData->save();
                             }
                         }
             
@@ -1262,12 +1264,24 @@ public function jobUpdation(Request $request){
                 $purchase->total_amt = $request->total_amount;
                 $purchase->sgst_amt = $request->total_sgst;
                 $purchase->cgst_amt = $request->total_cgst;
+                $purchase->updated_by = $user->id;
                 $purchase->save();
 
                 if ($request->has('purchaseItem_id') && is_array($request->purchaseItem_id)) {
 
                     foreach ($request->purchaseItem_id as $index => $purchaseID) {
                         if (!empty($purchaseID)) {
+
+                            $productID = $request->product_id[$index];
+
+                            $productData = Productmaster::find($productID);
+
+                                if($productData){
+                                    $productData->hsncode = $request->hsn_code[$index] ?? '';
+                                    $productData->rate = $request->product_rate[$index] ?? 0;
+                                    $productData->updated_by = $user->id;
+                                    $productData->save();
+                                }
 
                             $purchaseItem = PurchaseItemSr::find($purchaseID);
 
@@ -1276,30 +1290,15 @@ public function jobUpdation(Request $request){
                                 $purchaseItem->qty = $request->qty[$index] ?? 0;
                                 $purchaseItem->tax = $request->tax[$index] ?? 0;
                                 $purchaseItem->rate = $request->rate[$index] ?? 0;
-                                $purchaseItem->tax_amt = ($request->sgst_amount[$index] ?? 0) + ($request->cgst_amount[$index] ?? 0);
+                                $purchaseItem->tax_amt = $request->gst_amount[$index];
                                 $purchaseItem->total_amt = $request->purchase_amount[$index] ?? 0;
                                 $purchaseItem->sgst = $request->sgst_amount[$index] ?? 0;
                                 $purchaseItem->cgst = $request->cgst_amount[$index] ?? 0;
+                                $purchaseItem->sgst_tax = $request->sgst_tax[$index] ?? 0;
+                                $purchaseItem->cgst_tax = $request->cgst_tax[$index] ?? 0;
                                 $purchaseItem->total_rate = $request->total_rate[$index] ?? 0;
                                 $purchaseItem->updated_by = $user->id;
                                 $purchaseItem->save();
-
-                                $product = Productmaster::find($purchaseItem->product_id);
-
-                                if($product){
-                                    $product->hsncode = $request->hsn_code[$index] ?? '';
-                                    $product->rate = $request->rate[$index] ?? 0;
-                                    $product->updated_by = $user->id;
-                                    $product->save();
-                                }
-
-                                OrderSr::where('product', $purchaseItem->product_id)
-                                        ->where('purchase_id', $id)
-                                        ->update([
-                                                'purchase_amount' => $request->rate[$index] ?? 0,
-                                                'hsncode' => $request->hsn_code[$index] ?? '',
-                                            ]);
-
                             }
                             
                     }
