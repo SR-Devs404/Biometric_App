@@ -1260,6 +1260,13 @@ public function jobUpdation(Request $request){
             
             
             $purchase = PurchaseSr::find($id);
+
+            if(empty($request->invoice_no) || empty($request->invoice_date)){
+                $status = 20;
+            }
+            else{
+                $status = 21;
+            }
             
             if($purchase){
                 $purchase->invoice_no = $request->invoice_no;
@@ -1271,6 +1278,7 @@ public function jobUpdation(Request $request){
                 $purchase->sgst_amt = $request->total_sgst;
                 $purchase->cgst_amt = $request->total_cgst;
                 $purchase->updated_by = $user->id;
+                $purchase->status = $status;
                 $purchase->save();
 
                 if ($request->has('purchaseItem_id') && is_array($request->purchaseItem_id)) {
@@ -1284,7 +1292,9 @@ public function jobUpdation(Request $request){
 
                                 if($productData){
                                     $productData->hsncode = $request->hsn_code[$index] ?? '';
-                                    $productData->rate = $request->product_rate[$index] ?? 0;
+                                    if($request->product_rate[$index] != 0 || !empty($request->product_rate[$index])){
+                                        $productData->rate = $request->product_rate[$index];
+                                    }
                                     $productData->updated_by = $user->id;
                                     $productData->save();
                                 }
