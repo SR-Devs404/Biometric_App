@@ -587,16 +587,20 @@
                     <input type="number" class="form-control" id="purchase_net_amount" name="net_amount" placeholder="Net Amount" value="" readonly />
                   </div>
                   <div class="col-md-4">
+                    <label for="purchase_net_amount" class="form-label">SGST Amount</label>
+                    <input type="number" id="purchase_total_sgst" name="total_sgst" class="form-control purchase_total_sgst"  value="0">
+                  </div>
+                  <div class="col-md-4">
+                    <label for="purchase_net_amount" class="form-label">CGST Amount</label>
+                    <input type="number" id="purchase_total_cgst" name="total_cgst" class="form-control purchase_total_cgst"  value="0">
+                  </div>
+                  <div class="col-md-4">
                     <label for="purchase_tax_amount" class="form-label">Tax Amount</label>
                     <input type="number" class="form-control" id="purchase_tax_amount" name="tax_amount" placeholder="Tax Amount" value="" readonly />
-                    <input type="hidden" class="form-control purchase-sgst_tax" id="purchase_sgst_tax" name="sgst_tax[]" />
-                    <input type="hidden" class="form-control purchase-cgst_tax" id="purchase_cgst_tax" name="cgst_tax[]" />
                   </div>
                   <div class="col-md-4">
                     <label for="purchase_total_amount" class="form-label">Total Amount</label>
                     <input type="number" class="form-control" id="purchase_total_amount" name="total_amount" placeholder="Total" value="" readonly />
-                    <input type="hidden" id="purchase_total_sgst" name="total_sgst" class="form-control purchase_total_sgst"  value="0">
-                    <input type="hidden" id="purchase_total_cgst" name="total_cgst" class="form-control purchase_total_cgst"  value="0">
 
                   </div>
                 </div>
