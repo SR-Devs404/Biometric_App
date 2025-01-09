@@ -246,7 +246,7 @@ class SRINFOController extends Controller
                             'client_id' => $clientId,
                             'created_by' => $user->id,
                             'purchase_no' => $purchaseNo,
-                            'status' => 15,
+                            'status' => 20,
                         ]);
                         $dealerPurchases[$dealerID] = $purchase->id;
                     }
