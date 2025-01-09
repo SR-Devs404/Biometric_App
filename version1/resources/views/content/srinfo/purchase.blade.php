@@ -683,7 +683,7 @@ function addProductRow() {
           <input type="number" class="form-control qty" name="qty[]" placeholder="Nos" oninput="calculatePurchaseAmount(this)" required />
       </div>
       <div class="col-md-1">
-          <input type="number" class="form-control tax" name="tax[]" placeholder="%" oninput="calculatePurchaseAmount(this)" required />
+          <input type="number" class="form-control tax" name="tax[]" placeholder="%" readonly required />
           <input type="hidden" class="form-control sgst_tax" id="sgst_tax" name="sgst_tax[]" />
           <input type="hidden" class="form-control cgst_tax" id="cgst_tax" name="cgst_tax[]" />
       </div>
@@ -1056,7 +1056,7 @@ purchaseItems.forEach(purchaseItem => {
     let taxField = `
           <div class="col-md-1">
               <label for="purchase_tax" class="form-label">Tax %</label>
-                <input type="number" class="form-control purchase-tax" id="purchase_tax" name="tax[]" placeholder="%" value="${purchaseItem.tax ? purchaseItem.tax : 0}" oninput="calculatePurchaseAmount1(this)"/>
+                <input type="number" class="form-control purchase-tax" id="purchase_tax" name="tax[]" placeholder="%" value="${purchaseItem.tax ? purchaseItem.tax : 0}" readonly"/>
                 <input type="hidden" class="form-control purchase-sgst_tax" id="pruchase_sgst_tax" name="sgst_tax[]" value="${purchaseItem.tax ? purchaseItem.sgst_tax : 0}" />
                 <input type="hidden" class="form-control purchase-cgst_tax" id="purchase_cgst_tax" name="cgst_tax[]" value="${purchaseItem.tax ? purchaseItem.cgst_tax : 0}" />
           </div>
