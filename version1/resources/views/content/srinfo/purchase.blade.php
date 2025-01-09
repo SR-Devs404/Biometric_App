@@ -786,21 +786,26 @@ window.updateProductId = function (input) {
   const cgst_tax = parseFloat(row.querySelector('.purchase-cgst_tax').value) || 0;
 
 
-  // Calculate purchase amount: quantity * (rate + (rate * tax / 100))
   let purchaseAmount = quantity * (rate + (rate * tax / 100));
   let totalRate =quantity * rate;
 
-  let sgstAmount = quantity * (rate + (rate * sgst_tax / 100));
-  let cgstAmount = quantity * (rate + (rate * cgst_tax / 100));
+  let product_rate  = rate + (rate * tax /100);
+
+  let gstAmount = (totalRate * tax) / 100;
+  let sgstAmount = (totalRate * sgst_tax) / 100;
+  let cgstAmount = (totalRate * cgst_tax) / 100;
   // Round purchase amount to the nearest integer if above .50
   purchaseAmount = Math.round(purchaseAmount);
 
  let sGst = Math.round(sgstAmount);
  let cGst = Math.round(cgstAmount);
+ let gst = Math.round(gstAmount);
 
   row.querySelector('.purchaseitem-amount').value = purchaseAmount;
   row.querySelector('.purchase-sgst').value = perGst;
   row.querySelector('.purchase-cgst').value = perGst;
+  row.querySelector('.purchase-gst').value = gst;
+  row.querySelector('.purchase-product_rate').value = product_rate;
   row.querySelector('.purchase-total_rate').value = totalRate;
   calculateSummary1()
 }
