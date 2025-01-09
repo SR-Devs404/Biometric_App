@@ -1197,10 +1197,12 @@ public function jobUpdation(Request $request){
                         'qty' => $request->qty[$index] ?? 0,
                         'tax' => $request->tax[$index] ?? 0,
                         'rate' => $request->rate[$index] ?? 0,
-                        'tax_amt' => ($request->sgst_amount[$index] ?? 0) + ($request->cgst_amount[$index] ?? 0),
+                        'tax_amt' => $request->gst_amount[$index] ?? 0,
                         'total_amt' => $request->purchase_amount[$index] ?? 0,
                         'sgst' => $request->sgst_amount[$index] ?? 0,
                         'cgst' => $request->cgst_amount[$index] ?? 0,
+                        'sgst_tax' => $request->sgst_tax[$index] ?? 0,
+                        'cgst_tax' => $request->cgst_tax[$index] ?? 0,
                         'total_rate' => $request->total_rate[$index] ?? 0,
                         'created_by' => $user->id,
                        ]);
