@@ -1383,6 +1383,42 @@ public function jobUpdation(Request $request){
 
     }
 
+    public function purchaseNoteUpdation(Request $request){
+        $request->validate([
+            'note' => 'required|numeric',
+            'id' => 'required|integer',
+        ]);
+    
+        $id = $request->id;
+        $user = Auth::user();
+        $note = $request->note;
+        try {
+            // Start the transaction
+            DB::beginTransaction();
+    
+                $purchase = PurchaseSr::find($id);
+            
+                if ($purchase) {
+                    $purchase->note = $note;
+                    $purchase->updated_by = $user->id;
+                    $purchase->save();
+                }
+                     
+        DB::commit();
+        
+            return response()->json(['success' => true, 'message' => 'Note Updated successfully!'], 200);
+        
+            } catch (\Exception $e) {
+                // Rollback the transaction on error uiuoirewruwoerwe
+                if (DB::transactionLevel() > 0) {
+                    DB::rollBack();
+                }
+        
+                return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 400);
+            }
+
+    }
+
     public function estimateList(Request $request){
 
         $client = $request->input('estimate_client', 0);  
