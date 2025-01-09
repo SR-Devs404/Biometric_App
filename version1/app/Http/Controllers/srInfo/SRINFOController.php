@@ -1305,10 +1305,6 @@ public function jobUpdation(Request $request){
                 }
             }
             }
-            // Create orders if products are provided
-            
-            
-            
             DB::commit();
             return response()->json(['success' => true, 'message' => 'Purchase updated successfully!'], 200);
     
