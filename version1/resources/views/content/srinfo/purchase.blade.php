@@ -875,12 +875,13 @@ document.addEventListener('input', (event) => {
     const quantity = parseFloat(row.querySelector('.purchase-qty')?.value || 0);
     const sgst = parseFloat(row.querySelector('.purchase-sgst')?.value || 0);
     const cgst = parseFloat(row.querySelector('.purchase-cgst')?.value || 0);
+    const gst = parseFloat(row.querySelector('.purchase-gst')?.value || 0);
 
     // Add up rate * quantity for Net Amount
     netAmount += rate * quantity;
 
     // Add up tax * quantity for Tax Amount
-    taxAmount += (rate * quantity * tax) / 100;
+    taxAmount += gst;
 
     // Add up total purchase amounts
     totalAmount += purchaseAmount;
@@ -1069,6 +1070,8 @@ purchaseItems.forEach(purchaseItem => {
                 <input type="number" class="form-control purchaseitem-amount" id="purchaseitem_amount" name="purchase_amount[]" placeholder="Purchase Amount" value="${purchaseItem.total_amt ? purchaseItem.total_amt : 0}" readonly required />
                 <input type="hidden" name="sgst_amount[]" class="form-control purchase-sgst"  value="${purchaseItem.sgst ? purchaseItem.sgst : 0}">
                 <input type="hidden" name="cgst_amount[]" class="form-control purchase-cgst"  value="${purchaseItem.cgst ? purchaseItem.cgst : 0}">
+                <input type="hidden" name="gst_amount[]" class="form-control purchase-gst"  value="${purchaseItem.cgst ? purchaseItem.tax_amount : 0}">
+                <input type="hidden" name="product_rate[]" class="form-control purchase-product_rate"  value="0">
                 <input type="hidden" name="total_rate[]" class="form-control purchase-total_rate"  value="${purchaseItem.total_rate ? purchaseItem.total_rate : 0}">
               </div>
     `;
