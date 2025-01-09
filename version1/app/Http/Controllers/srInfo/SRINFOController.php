@@ -1154,6 +1154,12 @@ public function jobUpdation(Request $request){
             if($suplierId == 0){
                 return response()->json(['success' => false, 'message' => 'Please Add the dealer first!'], 400);
             }
+            if(empty($request->invoice_no) || empty($request->invoice_date)){
+                $status = 20;
+            }
+            else{
+                $status = 21;
+            }
             $purchaseCount = PurchaseSr::withTrashed()->count();
             $purchaseID = $settings->purchase_prefix . "-" . ($purchaseCount + 1);
             $purchase = PurchaseSr::create([
@@ -1169,7 +1175,7 @@ public function jobUpdation(Request $request){
                         'sgst_amt' => $request->total_sgst,
                         'cgst_amt' => $request->total_cgst,
                         'purchase_type' => $request->purchase_type,
-                        'status' => 15,
+                        'status' => $status,
             ]);
             // Create orders if products are provided
             if ($request->has('product') && is_array($request->product)) {
