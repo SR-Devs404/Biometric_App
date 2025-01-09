@@ -281,10 +281,7 @@
         </td>
         
         <td style="min-width: 150px; max-width: 100%;">
-        <i class="hover-link view-details" 
-          style="cursor: pointer;" 
-          title="View" 
-          >
+        <i class="hover-link mdi mdi-eye view-details " style="cursor:pointer;" title="View">
           {{ $purchase->purchase_no }}
         </i>
         </td>
