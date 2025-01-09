@@ -457,7 +457,7 @@
               </div>
               <div class="col-md-1">
               <label for="tax" class="form-label">Tax %</label>
-                <input type="number" class="form-control tax" id="tax" name="tax[]" placeholder="%"  oninput="calculatePurchaseAmount(this)" required />
+                <input type="number" class="form-control tax" id="tax" name="tax[]" placeholder="%"  readonly required />
                 <input type="hidden" class="form-control sgst_tax" id="sgst_tax" name="sgst_tax[]" />
                 <input type="hidden" class="form-control cgst_tax" id="cgst_tax" name="cgst_tax[]" />
               </div>
