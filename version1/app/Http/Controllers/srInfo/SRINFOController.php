@@ -2677,6 +2677,47 @@ public function pdfSales(Request $request, $id)
     }
 }
 
+
+public function pdfSalesDownload(Request $request, $id)
+{
+    try {
+        
+
+            $invoice = BillingSr::findOrFail($id);
+        
+            $indianNumberTransformer = new IndianNumberTransformer();
+        
+            $grandTotalInWords = $indianNumberTransformer->toWords($invoice->total_amt);
+        
+            if (substr($invoice->total_amt, -1) == '0') {
+                $grandTotalInWords = rtrim($grandTotalInWords, ' zero');
+            }
+        
+            $grandTotalInWords = ucwords($grandTotalInWords);
+        
+            
+                $html = $this->salesPdf($invoice,$grandTotalInWords);
+        
+            
+
+            $pdf = App::make('dompdf.wrapper');
+            $pdf->loadHTML($html);
+        
+            $cleanedName = $this->cleaneName($invoice->clientInfo->name);
+
+            $dateType = "d-F-Y";
+
+            $date = $this->dateFormat($invoice->created_at,$dateType);
+
+            return $pdf->download('SR-'. $cleanedName . '-' . $date.  '.pdf'); // Stream the generated PDF to the browser
+    
+    } catch (\Exception $e) {
+        // Handle exceptions as needed
+        return response()->json(['error' => $e->getMessage()], 500);
+    }
+}
+
+
 private function salesPdf($invoice, $grandTotalInWords)
 {
     $headerPath = public_path('assets/img/icons/brands/SR_PDF_HEADER.png');
