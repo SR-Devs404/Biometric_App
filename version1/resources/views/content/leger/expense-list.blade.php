@@ -103,7 +103,8 @@
              data-description="{{$expenselt->description}}" 
              data-created="{{ $expenselt->created_at }}" 
              data-updated="{{ $expenselt->updated_at }}" 
-             data-updatedby="{{ $expenselt->updatedByInfo->name ?? "" }}">
+             data-updatedby="{{ $expenselt->updatedByInfo->name ?? "" }}"
+             data-createdBy="{{$expenselt->userInfo->name}}" >
             <td>
                     <div class="circle-btn">
                         <i class="mdi mdi-eye view-details" style="cursor:pointer;"></i>
@@ -137,86 +138,31 @@
           <input type="hidden" class="form-control" id="id" name="id" value="" required />
           
           <div class="row mb-4">
-          <div class="col-md-4">
+        
             <div class="form-floating form-floating-outline ">             
-              <input type="text" class="form-control" id="name_edit" name="name" placeholder="Entry Name" aria-label="Entry Name" value="" readonly />
-              <label for="name_edit" class="form-label">Expense Name</label>
+            <input type="text" class="form-control" id="name_edit" name="name" placeholder="Entry Name" aria-label="Entry Name" value="" readonly />
+            <label for="name_edit" class="form-label">Name</label>
             </div>
+          
           </div>
-
-          <div class="col-md-4">
+          <div class="row mb-4">
+          
             <div class="form-floating form-floating-outline">
-              <input class="form-control" type="date" id="order_date_edit" name="recived_date" />
-              <label for="order_date_edit">Order Date</label>
+              <input class="form-control" type="text" id="amount_edit" name="amount" />
+              <label for="amount_edit">Amount</label>
             </div>
           </div>
-          <div class="col-md-4">
-              <div class="form-floating form-floating-outline">
-                             
-              <input type="text" class="form-control" id="mft_edit" name="mft" placeholder="Mode of Transport" aria-label="Mode of Transport" value="" required />
-               <label for="mft_edit"><i class="mdi mdi-barcode">  </i>Mode of Transport</label> 
-              </div>
-            </div>
+          <div class="row mb-4">
+          
+          <div class="form-floating form-floating-outline">
+          <textarea id="description_edit" name="description" class="form-control" rows="3" placeholder="Description"></textarea>
+                   
+
+            <label for="description_edit">Description</label>
+          </div>
         </div>
-
-          <!-- Mode of Transport and Recived Date -->
-      
-
-          <!-- Advance Amount and Advance Date -->
-          <div class="row mb-4">
-          <div class="col-md-4">
-              <div class="form-floating form-floating-outline">
-                <input class="form-control" type="date" id="recived_date_edit" name="recived_date" />
-                <label for="recived_date_edit">Received Date</label>
-              </div>
-            </div>
-            <div class="col-md-4">
-              <div class="form-floating form-floating-outline">               
-                <input type="text" class="form-control" id="Adv_amt_edit" name="Adv_amt" placeholder="Advance Amount" aria-label="Advance Amount" value="" min="0"  />
-                <label for="Adv_amt_edit"><i class="mdi mdi-percent"></i> Advance Amount</label>
-              </div>
-            </div>
-
-            <div class="col-md-4">
-              <div class="form-floating form-floating-outline">              
-                <input type="date" class="form-control" id="Adv_date_edit" name="Adv_date" placeholder="Advance Date" aria-label="Advance Date" value=""  />
-                <label for="Adv_date_edit"><i class="mdi mdi-calendar-check"></i> Advance Date</label>
-              </div>
-            </div>
-          </div>
-
-          <!-- Net Amount and Final Amount -->
-          <div class="row mb-4">
-            <div class="col-md-4">
-              <div class="form-floating form-floating-outline">
-               
-                <input type="number" class="form-control" id="net_amt_edit" name="net_amt" placeholder="Net Amount" aria-label="Net Amount" min="0" step="0.01" />
-                <label for="net_amt_edit"><i class="mdi mdi-cash"></i> Net Amount</label>
-              </div>
-            </div>
-
-            <div class="col-md-4">
-              <div class="form-floating form-floating-outline">
-              <input type="date" class="form-control" id="final_pay_edit" name="final_pay" placeholder="Final Date" aria-label="Final Date" value=""  />
-                <label for="final_pay_edit"><i class="mdi mdi-calendar-check"></i> Final Date</label>             
-               
-              </div>
-            </div>
-            <div class="col-md-4">
-              <div class="form-floating form-floating-outline">
-              <select id="statusid_edit" name="statuid" class="form-select text-capitalize" required>
-              <option value="" disabled selected>Select Type</option>
-              @foreach($statusList as $stList)
-                <option value="{{ $stList->id }}">{{ $stList->name }}</option>
-              @endforeach
-               </select>
-                    <label for="statusid_edit">Status</label>
-              </div>
-            </div>
-          </div>
-
-          <!-- Created By and Created At -->
-          <div class="row mb-4">
+           <!-- Created By and Created At -->
+           <div class="row mb-4">
             <div class="col-md-6">
               <div class="form-floating form-floating-outline">
          
@@ -253,22 +199,7 @@
             </div>
           </div>
 
-          <!-- Notes -->
-          <div class="row mb-4">
-            <div class="col-md-6">
-              <div class="form-floating form-floating-outline">
-                <textarea class="form-control h-px-100" id="note_edit" name="note" placeholder="New Comments"></textarea>
-                <label for="note_edit">New Note</label>
-              </div>
-            </div>
-
-            <div class="col-md-6">
-              <div class="form-floating form-floating-outline">
-                <textarea class="form-control h-px-100" id="old_note_edit" name="old_note" placeholder="Old Comments" readonly></textarea>
-                <label for="old_note_edit">Old Note</label>
-              </div>
-            </div>
-          </div>        
+       
 
         </form>
       </div>
@@ -282,68 +213,7 @@
 
 
 
-<!-- Modern and Colorful Modal -->
-<div class="modal fade modern-modal" id="detailModal" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-lg modal-dialog-centered">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title"><i class="mdi mdi-information-outline"></i> Expense Details</h5>
-                <button type="button" id="close1" class="btn-close" data-bs-dismiss="modal" aria-label="Close" onclick="location.reload();"></button>
-            </div>
-            <div class="modal-body">
-                <!--  Name -->
-                <div class="modal-row">          
-                
-                    <i class="mdi mdi-laptop modal-icon"></i>
-                    <div class="modal-label">Expense Name</div>
-                    <div class="modal-value" id="modal-expense_name"></div>
-                     </div>
-                
-                <div class="modal-row">
-                    <i class="mdi mdi-account-tie modal-icon"></i>
-                    <div class="modal-label">Amount</div>
-                    <div class="modal-value" id="modal-amount" style="padding: 5px; border-radius: 4px;"></div>
-                    <i class="mdi mdi-pencil " id="edit-amount" style="cursor:pointer;"></i>
-                </div>
-             
-                <div class="modal-row">
-                    <i class="mdi mdi-account-tie modal-icon"></i>
-                    <div class="modal-label">Description</div>
-                    <div class="modal-value" id="modal-description" style="padding: 5px; border-radius: 4px;"></div>
-                    <i class="mdi mdi-pencil " id="edit-description" style="cursor:pointer;"></i>
-                </div>
 
-
-                
-                <!-- Created At -->
-                <div class="modal-row">
-                    <i class="mdi mdi-calendar-check modal-icon"></i>
-                    <div class="modal-label">Created At</div>
-                    <div class="modal-value" id="modal-created"></div>
-                </div>
-                <!-- Updated At -->
-                <div class="modal-row">
-                    <i class="mdi mdi-laptop modal-icon"></i>
-                    <div class="modal-label">Updated By</div>
-                    <div class="modal-value" id="modal-updatedby"></div>
-                   
-                </div>
-                <div class="modal-row">
-                    <i class="mdi mdi-calendar-refresh modal-icon"></i>
-                    <div class="modal-label">Updated At</div>
-                    <div class="modal-value" id="modal-updated"></div>
-                </div>
-
-            </div>
-                        <div class="modal-footer">
-                        <button type="button" id="close1" class="btn btn-secondary" data-bs-dismiss="modal" onclick="location.reload();">Close</button>
-                        </div>
-            
-
-
-        </div>
-    </div>
-</div>
 
 <!-- Pagination -->
 <div class="card-footer d-flex justify-content-between align-items-center p-3 bg-light border-top">
@@ -461,31 +331,86 @@
             let amount = row.getAttribute('data-amount');
             let description = row.getAttribute('data-description');
             let createdAt = row.getAttribute('data-created');
+            let createdBy = row.getAttribute('data-createdby');
             let updatedAt = row.getAttribute('data-updated');
             let updatedBy = row.getAttribute('data-updatedby');
             let id = row.getAttribute('data-id');
            
-
-
-
             // Populate modal fields  Test
-            document.getElementById('modal-amount').innerText = amount;
-            document.getElementById('modal-expense_name').innerText = expenseName;
-            document.getElementById('modal-description').innerText = description;                       
-            document.getElementById('modal-created').innerText = createdAt;
-            document.getElementById('modal-updatedby').innerText = updatedBy;
-            document.getElementById('modal-updated').innerText = updatedAt;
-
-           
+            document.getElementById('amount_edit').value= amount;
+            document.getElementById('id').value = id;
+            document.getElementById('name_edit').value = expenseName;
+            document.getElementById('description_edit').value = description;    
+            document.getElementById('createdBy_edit').value = createdBy;                   
+            document.getElementById('createdAt_edit').value = createdAt;
+            document.getElementById('updatedBy_edit').value= updatedBy;
+            document.getElementById('updatedAt_edit').value = updatedAt;
 
 
             // Show the modal
-            var modal = new bootstrap.Modal(document.getElementById('detailModal'), {});
+            var modal = new bootstrap.Modal(document.getElementById('productModal'), {});
             modal.show();
         });
     });
 
 
+});
+
+</script>
+
+<script>
+$(document).ready(function () {
+    $('#product-form').on('submit', function (e) {
+        e.preventDefault();
+
+        const formData = $(this).serialize();
+
+        $.ajax({
+            url: "{{ route('expense-update') }}",
+            type: 'POST',
+            data: formData,
+            success: function (response) {
+                if (response.success) {
+                  $('#productModal').modal('hide');
+
+                  showAlert(response.message, 'alert-success', 'mdi mdi-check-circle-outline');
+          setTimeout(() => {
+            location.reload();
+          }, 3000);
+        } else {
+          $('#productModal').modal('hide');
+          showAlert(response.message, 'alert-danger', 'mdi mdi-alert-outline');
+          setTimeout(() => {
+          // location.reload();
+          }, 3000);
+        }
+      },
+      error: function (xhr, status, error) {
+        $('#tenantRegistrationModal').modal('hide');
+        const message = xhr.responseJSON?.message || 'An unexpected error occurred.';
+        showAlert(message, 'alert-danger', 'mdi mdi-alert-outline');
+        setTimeout(() => {
+        // location.reload();
+        }, 3000);
+            }
+        });
+    });
+
+    function showAlert(message, alertType, iconClass) {
+    $('#alertMessage').text(message);
+    $('#alertContainer').removeClass('alert-success alert-danger').addClass(alertType);
+    $('#alertContainer').show();
+    $('#alertContainer .icon-left i').attr('class', iconClass);
+
+    $('.progress-bar').css('width', '100%');
+    setTimeout(() => {
+      $('.progress-bar').css('width', '0%');
+    }, 50);
+
+    setTimeout(() => {
+      $('#alertContainer').fadeOut();
+    }, 3000);
+  }
 });
 
 </script>
