@@ -263,7 +263,7 @@
                 <!-- Icon to view details -->
                 <i class="hover-link mdi mdi-eye view-details " style="cursor:pointer;" title="View"></i>
 
-                <i class="hover-link mdi mdi-pencil note-details " style="cursor:pointer;" title="View"></i>
+                <i class="hover-link mdi mdi-pencil note-details " style="cursor:pointer;" title="Note"></i>
                 <!-- Delete icon -->
                 <i class="hover-link mdi mdi-delete delete-icon" style="cursor:pointer;" title="Delete" data-id="{{ $purchase->id }}" data-type="job"></i>
             </div>
@@ -289,7 +289,7 @@
         <td style="min-width: 150px; max-width: 100%;">{{ $purchase->dealerInfo->name ?? ''}}</td>
         <td style="min-width: 150px; max-width: 100%;">{{ $purchase->clientInfo->name ?? '' }}</td>
         <td style="min-width: 150px; max-width: 100%;">{{ $purchase->invoice_no }}</td>
-        <td style="min-width: 150px; max-width: 100%;">{{ \Carbon\Carbon::parse($purchase->invoice_date)->format($settings->dateFormate) }}</td>
+        <td style="min-width: 150px; max-width: 100%;">{{ $purchase->invoice_date ? \Carbon\Carbon::parse($purchase->invoice_date)->format($settings->dateFormate) : '' }}</td>
         <td style="min-width: 150px; max-width: 100%;">{{ $purchase->total_amt }}</td>                
         <td style="min-width: 150px; max-width: 100%;">{{ $purchase->sgst_amt }}</td>
         <td style="min-width: 150px; max-width: 100%;">{{ $purchase->cgst_amt }}</td>
