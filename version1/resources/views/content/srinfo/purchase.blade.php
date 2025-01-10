@@ -23,14 +23,14 @@
       <div class="card-body">
         <div class="d-flex justify-content-between">
           <div class="me-1">
-            <p class="text-heading mb-1">Sale Amount</p>
+            <p class="text-heading mb-1">Pending</p>
             <div class="d-flex align-items-center">
-              <h4 class="mb-1 me-2">{{$saleAmount}}</h4>
+              <h4 class="mb-1 me-2">{{$pending}}</h4>
             </div>
           </div>
           <div class="avatar">
             <div class="avatar-initial bg-label-primary rounded">
-              <div class="mdi mdi-sale mdi-36px"></div>
+              <div class="mdi mdi-timer-sand mdi-36px"></div>
             </div>
           </div>
         </div>
@@ -216,14 +216,12 @@
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Invoice No</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Invoice Date</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Total Purchase Amount</th>
-                <th style="min-width: 150px; max-width: 100%; text-align: center;">Total Sale Amount</th>
-                <th style="min-width: 150px; max-width: 100%; text-align: center;">Mode of Transport</th>
-                <th style="min-width: 150px; max-width: 100%; text-align: center;">Discount</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Sgst</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Cgst</th>
-                <th style="min-width: 150px; max-width: 100%; text-align: center;">Igst</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Tax</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Net Amount</th>
+                <th style="min-width: 150px; max-width: 100%; text-align: center;">Paid Amount</th>
+                <th style="min-width: 150px; max-width: 100%; text-align: center;">Paid Date</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Note</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Created By</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Updated By</th>
@@ -264,7 +262,8 @@
             <div class="circle-btn">
                 <!-- Icon to view details -->
                 <i class="hover-link mdi mdi-eye view-details " style="cursor:pointer;" title="View"></i>
-                
+
+                <i class="hover-link mdi mdi-pencil note-details " style="cursor:pointer;" title="View"></i>
                 <!-- Delete icon -->
                 <i class="hover-link mdi mdi-delete delete-icon" style="cursor:pointer;" title="Delete" data-id="{{ $purchase->id }}" data-type="job"></i>
             </div>
@@ -283,31 +282,26 @@
         </td>
         
         <td style="min-width: 150px; max-width: 100%;">
-        <i class="hover-link view-details" 
-          style="cursor: pointer;" 
-          title="View" 
-          >
+        <i class="hover-link mdi mdi-eye view-details " style="cursor:pointer;" title="View">
           {{ $purchase->purchase_no }}
         </i>
         </td>
         <td style="min-width: 150px; max-width: 100%;">{{ $purchase->dealerInfo->name ?? ''}}</td>
         <td style="min-width: 150px; max-width: 100%;">{{ $purchase->clientInfo->name ?? '' }}</td>
         <td style="min-width: 150px; max-width: 100%;">{{ $purchase->invoice_no }}</td>
-        <td style="min-width: 150px; max-width: 100%;">{{ $purchase->invoice_date }}</td>
-        <td style="min-width: 150px; max-width: 100%;">{{ $purchase->total_amt }}</td>   
-        <td style="min-width: 150px; max-width: 100%;">{{ $purchase->sale_amount }}</td>
-        <td style="min-width: 150px; max-width: 100%;">{{ $purchase->mft }}</td>
-        <td style="min-width: 150px; max-width: 100%;">{{ $purchase->discount}}</td>             
+        <td style="min-width: 150px; max-width: 100%;">{{ \Carbon\Carbon::parse($purchase->invoice_date)->format($settings->dateFormate) }}</td>
+        <td style="min-width: 150px; max-width: 100%;">{{ $purchase->total_amt }}</td>                
         <td style="min-width: 150px; max-width: 100%;">{{ $purchase->sgst_amt }}</td>
         <td style="min-width: 150px; max-width: 100%;">{{ $purchase->cgst_amt }}</td>
-        <td style="min-width: 150px; max-width: 100%;">{{ $purchase->igst }}</td>
         <td style="min-width: 150px; max-width: 100%;">{{ $purchase->toatal_tax }}</td>
         <td style="min-width: 150px; max-width: 100%;">{{ $purchase->net_amt }}</td>
+        <td style="min-width: 150px; max-width: 100%;">{{ $purchase->paid_amount}}</td>
+        <td style="min-width: 150px; max-width: 100%;">{{ \Carbon\Carbon::parse($purchase->paid_date)->format($settings->dateFormate) }}</td>
         <td style="min-width: 150px; max-width: 100%;">{{ $purchase->note }}</td>
         <td style="min-width: 150px; max-width: 100%;">{{ $purchase->createdByInfo->name }}</td>
         <td style="min-width: 150px; max-width: 100%;">{{ $purchase->updatedByInfo->name ?? '' }}</td>
-        <td style="min-width: 150px; max-width: 100%;">{{ $purchase->created_at }}</td>
-        <td style="min-width: 150px; max-width: 100%;">{{ $purchase->updated_at }}</td>
+        <td style="min-width: 150px; max-width: 100%;">{{ \Carbon\Carbon::parse($purchase->created_at)->format($settings->dateFormate) }}</td>
+        <td style="min-width: 150px; max-width: 100%;">{{ \Carbon\Carbon::parse($purchase->updated_at)->format($settings->dateFormate) }}</td>
     </tr>
     @endforeach
 </tbody>
@@ -316,26 +310,31 @@
 </div>
 
 </div>
+
 <div class="modal fade" id="statusModal" tabindex="-1" aria-labelledby="statusModalLabel" aria-hidden="true">
   <div class="modal-dialog">
     <div class="modal-content">
       <div class="modal-header">
-        <h5 class="modal-title" id="statusModalLabel">Staus Updations</h5>
+        <h5 class="modal-title" id="statusModalLabel">Status Updations</h5>
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
       <div class="modal-body">
         <form id="status-form">
           @csrf
-          <input type="hidden" class="form-label" name="purchase_id" id="purchase-id" value="0"> 
+          <input type="hidden" class="form-label" name="purchase_id" id="purchase-id" value="0">
           <div class="mb-4">
-              <label for="role" class="form-label">Status</label>
-              <select id="purchase-status" name="status" class="form-select text-capitalize w-100">
-                <option value="" disabled selected>Select Status</option>
-                @foreach($statusList as $status)
-                  <option value="{{ $status->id }}">{{ $status->name }}</option>
-                @endforeach
-              </select>
-            </div>
+            <label for="role" class="form-label">Status</label>
+            <select id="purchase-status" name="status" class="form-select text-capitalize w-100">
+              <option value="" disabled selected>Select Status</option>
+              @foreach($statusList as $status)
+                <option value="{{ $status->id }}">{{ $status->name }}</option>
+              @endforeach
+            </select>
+          </div>
+          <div class="mb-4 d-none" id="paid-amount-group">
+            <label for="paid-amount" class="form-label">Paid Amount</label>
+            <input type="number" id="paid-amount" name="paid_amount" class="form-control" placeholder="Enter Paid Amount">
+          </div>
         </form>
       </div>
       <div class="modal-footer">
@@ -345,6 +344,32 @@
     </div>
   </div>
 </div>
+
+<div class="modal fade" id="noteModal" tabindex="-1" aria-labelledby="noteModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="noteModalLabel">Note</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <form id="note-form">
+          @csrf
+          <input type="hidden" class="form-label" name="id" id="note_id" value="0">
+          <div class="mb-4">
+            <label for="role" class="form-label">Note</label>
+            <textarea id="note" name="note" class="form-control" rows="3" placeholder="Enter Note"></textarea>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+        <button type="submit" class="btn btn-primary" form="note-form">Update</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 
 <!-- Pagination -->
 <div class="card-footer d-flex justify-content-between align-items-center p-3 bg-light border-top">
@@ -407,8 +432,8 @@
               <div class="col-md-4">
                 <label for="purchase_type" class="form-label">Payment Type</label>
                 <select id="purchase_type" name="purchase_type" class="form-select">
-                  <option value="credit">Credit</option>
-                  <option value="cash">Cash</option>
+                <option value="cash">Cash</option>
+                <option value="credit">Credit</option>
                 </select>
               </div>
             </div>
@@ -449,7 +474,7 @@
               </div>
               <div class="col-md-2">
               <label for="hsn_code" class="form-label">HSN Code</label>
-                <input type="text" class="form-control hsn-code" id="hsn_code" name="hsn_code[]" placeholder="HSN Code" readonly required />
+                <input type="text" class="form-control hsn-code" id="hsn_code" name="hsn_code[]" placeholder="HSN Code" required />
               </div>
               <div class="col-md-1">
               <label for="qty" class="form-label">Quantity</label>
@@ -588,11 +613,11 @@
                   </div>
                   <div class="col-md-2">
                     <label for="purchase_net_amount" class="form-label">SGST Amount</label>
-                    <input type="number" id="purchase_total_sgst" name="total_sgst" class="form-control purchase_total_sgst"  value="0">
+                    <input type="number" id="purchase_total_sgst" name="total_sgst" class="form-control purchase_total_sgst"  value="0" readonly>
                   </div>
                   <div class="col-md-2">
                     <label for="purchase_net_amount" class="form-label">CGST Amount</label>
-                    <input type="number" id="purchase_total_cgst" name="total_cgst" class="form-control purchase_total_cgst"  value="0">
+                    <input type="number" id="purchase_total_cgst" name="total_cgst" class="form-control purchase_total_cgst"  value="0" readonly>
                   </div>
                   <div class="col-md-2">
                     <label for="purchase_tax_amount" class="form-label">Tax Amount</label>
@@ -664,6 +689,24 @@
 
     // Attach the debounce function to the search input
     document.getElementById('searchInput').addEventListener('input', debounceSearch);
+</script>
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    const purchaseStatus = document.getElementById('purchase-status');
+    const paidAmountGroup = document.getElementById('paid-amount-group');
+
+    purchaseStatus.addEventListener('change', function () {
+      if (this.value === '3') { // Show Paid Amount input if status value is 3
+        paidAmountGroup.classList.remove('d-none');
+      } 
+      else if (this.value === '14') { // Show Paid Amount input if status value is 3
+        paidAmountGroup.classList.remove('d-none');
+      }
+      else { // Hide Paid Amount input for other status values
+        paidAmountGroup.classList.add('d-none');
+      }
+    });
+  });
 </script>
 <script>
 let products = @json($products); // Pass the products data to JavaScript
@@ -802,8 +845,8 @@ window.updateProductId = function (input) {
  let gst = Math.round(gstAmount);
 
   row.querySelector('.purchaseitem-amount').value = purchaseAmount;
-  row.querySelector('.purchase-sgst').value = perGst;
-  row.querySelector('.purchase-cgst').value = perGst;
+  row.querySelector('.purchase-sgst').value = sGst;
+  row.querySelector('.purchase-cgst').value = cGst;
   row.querySelector('.purchase-gst').value = gst;
   row.querySelector('.purchase-product_rate').value = product_rate;
   row.querySelector('.purchase-total_rate').value = totalRate;
@@ -1032,8 +1075,9 @@ purchaseItems.forEach(purchaseItem => {
     let productField = `
         <div class="col-md-3">
               <label for="purchase_product" class="form-label">Product</label>
-                <input type="text"  id="purchase_product" name="product[]" class="form-control" placeholder="Product" value="${purchaseItem.product_info ? purchaseItem.product_info.name : ''}" oninput="updateProductDetails(this)">
+                <input type="text"  id="purchase_product" name="product[]" class="form-control" placeholder="Product" value="${purchaseItem.product_info ? purchaseItem.product_info.name : ''}" oninput="updateProductDetails(this)" readonly>
                 <input type="hidden" name="purchaseItem_id[]" class="purchaseItem-id" value="${purchaseItem.id ? purchaseItem.id : 0}">
+                <input type="hidden" name="product_id[]" class="purchase-product-id" value="${purchaseItem.product_id ? purchaseItem.product_id : 0}">
         </div>
     `;
 
@@ -1056,7 +1100,7 @@ purchaseItems.forEach(purchaseItem => {
     let taxField = `
           <div class="col-md-1">
               <label for="purchase_tax" class="form-label">Tax %</label>
-                <input type="number" class="form-control purchase-tax" id="purchase_tax" name="tax[]" placeholder="%" value="${purchaseItem.tax ? purchaseItem.tax : 0}" readonly"/>
+                <input type="number" class="form-control purchase-tax" id="purchase_tax" name="tax[]" placeholder="%" value="${purchaseItem.tax ? purchaseItem.tax : 0}" readonly/>
                 <input type="hidden" class="form-control purchase-sgst_tax" id="pruchase_sgst_tax" name="sgst_tax[]" value="${purchaseItem.tax ? purchaseItem.sgst_tax : 0}" />
                 <input type="hidden" class="form-control purchase-cgst_tax" id="purchase_cgst_tax" name="cgst_tax[]" value="${purchaseItem.tax ? purchaseItem.cgst_tax : 0}" />
           </div>
@@ -1075,7 +1119,7 @@ purchaseItems.forEach(purchaseItem => {
                 <input type="number" class="form-control purchaseitem-amount" id="purchaseitem_amount" name="purchase_amount[]" placeholder="Purchase Amount" value="${purchaseItem.total_amt ? purchaseItem.total_amt : 0}" readonly required />
                 <input type="hidden" name="sgst_amount[]" class="form-control purchase-sgst"  value="${purchaseItem.sgst ? purchaseItem.sgst : 0}">
                 <input type="hidden" name="cgst_amount[]" class="form-control purchase-cgst"  value="${purchaseItem.cgst ? purchaseItem.cgst : 0}">
-                <input type="hidden" name="gst_amount[]" class="form-control purchase-gst"  value="${purchaseItem.cgst ? purchaseItem.tax_amount : 0}">
+                <input type="hidden" name="gst_amount[]" class="form-control purchase-gst"  value="${purchaseItem.tax_amt ? purchaseItem.tax_amt : 0}">
                 <input type="hidden" name="product_rate[]" class="form-control purchase-product_rate"  value="0">
                 <input type="hidden" name="total_rate[]" class="form-control purchase-total_rate"  value="${purchaseItem.total_rate ? purchaseItem.total_rate : 0}">
               </div>
@@ -1087,10 +1131,33 @@ purchaseItems.forEach(purchaseItem => {
     // Append the orderRow to the orderDetailsContainer
     purchaseItemDetailsContainer.appendChild(purchaseItemRow);
 });
+            
+            var modal = new bootstrap.Modal(document.getElementById('PurchaseModal'), {});
+            modal.show();
+        });
+    });
+});
+
+</script>
+
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+    document.querySelectorAll('.note-details').forEach(item => {
+        item.addEventListener('click', function () {
+            let row = this.closest('tr');
+
+          
+            let id = row.getAttribute('data-id');
+            let note = row.getAttribute('data-note');
+            
+            document.getElementById('note_id').value = id;
+            document.getElementById('note').value = note;
+            
 
 
             
-            var modal = new bootstrap.Modal(document.getElementById('PurchaseModal'), {});
+            var modal = new bootstrap.Modal(document.getElementById('noteModal'), {});
             modal.show();
         });
     });
@@ -1107,7 +1174,6 @@ $(document).ready(function () {
         $('#tenantRegistrationModal').modal('hide');
         Swal.fire({
             title: 'Are you sure?',
-            text: "You won't be able to revert this!",
             icon: 'warning',
             showCancelButton: true,
             confirmButtonColor: '#3085d6',
@@ -1183,7 +1249,6 @@ $(document).ready(function () {
         $('#PurchaseModal').modal('hide');
         Swal.fire({
             title: 'Are you sure?',
-            text: "You won't be able to revert this!",
             icon: 'warning',
             showCancelButton: true,
             confirmButtonColor: '#3085d6',
@@ -1289,7 +1354,6 @@ $(document).ready(function () {
         $('#statusModal').modal('hide');
         Swal.fire({
             title: 'Are you sure?',
-            text: "You won't be able to revert this!",
             icon: 'warning',
             showCancelButton: true,
             confirmButtonColor: '#3085d6',
@@ -1301,7 +1365,7 @@ $(document).ready(function () {
                 const formData = $(this).serialize();
 
                 $.ajax({
-                    url: "{{ route('order-status-update-sr') }}",
+                    url: "{{ route('purchase-status-update-sr') }}",
                     type: 'POST',
                     data: formData,
                     success: function (response) {
@@ -1351,6 +1415,75 @@ $(document).ready(function () {
 </script>  
 <script>
 $(document).ready(function () {
+    $('#note-form').on('submit', function (e) {
+        e.preventDefault();
+
+        // Show SweetAlert confirmation
+        $('#noteModal').modal('hide');
+        Swal.fire({
+            title: 'Are you sure?',
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#3085d6',
+            cancelButtonColor: '#d33',
+            confirmButtonText: 'Yes, submit it!',
+            reverseButtons: true,
+        }).then((result) => {
+            if (result.isConfirmed) {
+                const formData = $(this).serialize();
+
+                $.ajax({
+                    url: "{{ route('purchase-note-update-sr') }}",
+                    type: 'POST',
+                    data: formData,
+                    success: function (response) {
+                        if (response.success) {
+                            
+                            showAlert(response.message, 'alert-success', 'mdi mdi-check-circle-outline');
+                            setTimeout(() => {
+                                location.reload();
+                            }, 3000);
+                        } else {
+                            
+                            showAlert(response.message, 'alert-danger', 'mdi mdi-alert-outline');
+                            setTimeout(() => {
+                                location.reload();
+                            }, 3000);
+                        }
+                    },
+                    error: function (xhr, status, error) {
+                        
+                        const message = xhr.responseJSON?.message || 'An unexpected error occurred.';
+                        showAlert(message, 'alert-danger', 'mdi mdi-alert-outline');
+                        setTimeout(() => {
+                            location.reload();
+                        }, 3000);
+                    }
+                });
+            }
+        });
+    });
+
+    function showAlert(message, alertType, iconClass) {
+        $('#alertMessage').text(message);
+        $('#alertContainer').removeClass('alert-success alert-danger').addClass(alertType);
+        $('#alertContainer').show();
+        $('#alertContainer .icon-left i').attr('class', iconClass);
+
+        $('.progress-bar').css('width', '100%');
+        setTimeout(() => {
+            $('.progress-bar').css('width', '0%');
+        }, 50);
+
+        setTimeout(() => {
+            $('#alertContainer').fadeOut();
+        }, 3000);
+    }
+});
+</script>  
+
+<script>
+$(document).ready(function () {
     // Cache the original HTML of the modal
     var originalModal = $('#PurchaseModal').html();
 
@@ -1360,5 +1493,6 @@ $(document).ready(function () {
     });
 });
 </script>
+
 @endsection
 

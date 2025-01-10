@@ -224,6 +224,9 @@ class SRINFOController extends Controller
                         $product = Productmaster::create([
                             'name' => $productName,
                             'created_by' => $user->id,
+                            'sgst' => 9,
+                            'cgst' => 9,
+                            'gst' => 18,
                             'categoryid' => 42,
                             'status' => 1,
                         ]);
@@ -246,7 +249,7 @@ class SRINFOController extends Controller
                             'client_id' => $clientId,
                             'created_by' => $user->id,
                             'purchase_no' => $purchaseNo,
-                            'status' => 15,
+                            'status' => 20,
                         ]);
                         $dealerPurchases[$dealerID] = $purchase->id;
                     }
@@ -1016,7 +1019,7 @@ public function jobUpdation(Request $request){
 
         $paidAmountQuery = PurchaseSr::query();
         $purchaseAmountQuery = PurchaseSr::query();
-        $saleAmountQuery = PurchaseSr::query();
+        $pendingQuery = PurchaseSr::query();
 
         $query = PurchaseSr::with(['statusInfo', 'dealerInfo:id,name','updatedByInfo:id,name','createdByInfo:id,name','clientInfo:id,name,mobile_no','orderInfo' => function($query) {
             $query->with(['productInfo:id,name', 'dealerInfo:id,name']);
@@ -1031,7 +1034,7 @@ public function jobUpdation(Request $request){
 
             $paidAmountQuery->where('supplier_id', $dealer);
             $purchaseAmountQuery->where('supplier_id', $dealer);
-            $saleAmountQuery->where('supplier_id', $dealer);
+            $pendingQuery->where('supplier_id', $dealer);
             
         }
      
@@ -1055,7 +1058,7 @@ public function jobUpdation(Request $request){
 
                 $paidAmountQuery->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
                 $purchaseAmountQuery->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
-                $saleAmountQuery->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
+                $pendingQuery->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
 
             }
         }
@@ -1081,7 +1084,7 @@ public function jobUpdation(Request $request){
 
         $paidAmount = $paidAmountQuery->sum('paid_amount');
         $purchaseAmount = $purchaseAmountQuery->sum('total_amt');
-        $saleAmount = $saleAmountQuery->sum('sale_amount');
+        $pending = $pendingQuery->whereNull('invoice_no')->count();
         $dueAmount = $purchaseAmount - $paidAmount;
 
         $purchaseList = $query->paginate(10)->appends($request->query());
@@ -1098,7 +1101,7 @@ public function jobUpdation(Request $request){
 
         $productList = OrderSr::with('productInfo:id,name')->where('dealer',$dealer)->get();
 
-        return view('content.srinfo.purchase', compact('purchaseList','dealers','statusList','productList','products','invoiceNo','clientList','saleAmount','purchaseAmount','paidAmount','dueAmount'));
+        return view('content.srinfo.purchase', compact('purchaseList','dealers','statusList','productList','products','invoiceNo','clientList','pending','purchaseAmount','paidAmount','dueAmount'));
 
     }
 
@@ -1154,6 +1157,12 @@ public function jobUpdation(Request $request){
             if($suplierId == 0){
                 return response()->json(['success' => false, 'message' => 'Please Add the dealer first!'], 400);
             }
+            if(empty($request->invoice_no) || empty($request->invoice_date)){
+                $status = 20;
+            }
+            else{
+                $status = 21;
+            }
             $purchaseCount = PurchaseSr::withTrashed()->count();
             $purchaseID = $settings->purchase_prefix . "-" . ($purchaseCount + 1);
             $purchase = PurchaseSr::create([
@@ -1169,7 +1178,7 @@ public function jobUpdation(Request $request){
                         'sgst_amt' => $request->total_sgst,
                         'cgst_amt' => $request->total_cgst,
                         'purchase_type' => $request->purchase_type,
-                        'status' => 15,
+                        'status' => $status,
             ]);
             // Create orders if products are provided
             if ($request->has('product') && is_array($request->product)) {
@@ -1187,6 +1196,8 @@ public function jobUpdation(Request $request){
                             if($productData){
                                 $productData->hsncode = $request->hsn_code[$index] ?? '';
                                 $productData->rate = $request->product_rate[$index] ?? 0;
+                                $productData->updated_by = $user->id;
+                                $productData->save();
                             }
                         }
             
@@ -1252,6 +1263,13 @@ public function jobUpdation(Request $request){
             
             
             $purchase = PurchaseSr::find($id);
+
+            if(empty($request->invoice_no) || empty($request->invoice_date)){
+                $status = 20;
+            }
+            else{
+                $status = 21;
+            }
             
             if($purchase){
                 $purchase->invoice_no = $request->invoice_no;
@@ -1262,12 +1280,27 @@ public function jobUpdation(Request $request){
                 $purchase->total_amt = $request->total_amount;
                 $purchase->sgst_amt = $request->total_sgst;
                 $purchase->cgst_amt = $request->total_cgst;
+                $purchase->updated_by = $user->id;
+                $purchase->status = $status;
                 $purchase->save();
 
                 if ($request->has('purchaseItem_id') && is_array($request->purchaseItem_id)) {
 
                     foreach ($request->purchaseItem_id as $index => $purchaseID) {
                         if (!empty($purchaseID)) {
+
+                            $productID = $request->product_id[$index];
+
+                            $productData = Productmaster::find($productID);
+
+                                if($productData){
+                                    $productData->hsncode = $request->hsn_code[$index] ?? '';
+                                    if($request->product_rate[$index] != 0 || !empty($request->product_rate[$index])){
+                                        $productData->rate = $request->product_rate[$index];
+                                    }
+                                    $productData->updated_by = $user->id;
+                                    $productData->save();
+                                }
 
                             $purchaseItem = PurchaseItemSr::find($purchaseID);
 
@@ -1276,40 +1309,21 @@ public function jobUpdation(Request $request){
                                 $purchaseItem->qty = $request->qty[$index] ?? 0;
                                 $purchaseItem->tax = $request->tax[$index] ?? 0;
                                 $purchaseItem->rate = $request->rate[$index] ?? 0;
-                                $purchaseItem->tax_amt = ($request->sgst_amount[$index] ?? 0) + ($request->cgst_amount[$index] ?? 0);
+                                $purchaseItem->tax_amt = $request->gst_amount[$index];
                                 $purchaseItem->total_amt = $request->purchase_amount[$index] ?? 0;
                                 $purchaseItem->sgst = $request->sgst_amount[$index] ?? 0;
                                 $purchaseItem->cgst = $request->cgst_amount[$index] ?? 0;
+                                $purchaseItem->sgst_tax = $request->sgst_tax[$index] ?? 0;
+                                $purchaseItem->cgst_tax = $request->cgst_tax[$index] ?? 0;
                                 $purchaseItem->total_rate = $request->total_rate[$index] ?? 0;
                                 $purchaseItem->updated_by = $user->id;
                                 $purchaseItem->save();
-
-                                $product = Productmaster::find($purchaseItem->product_id);
-
-                                if($product){
-                                    $product->hsncode = $request->hsn_code[$index] ?? '';
-                                    $product->rate = $request->rate[$index] ?? 0;
-                                    $product->updated_by = $user->id;
-                                    $product->save();
-                                }
-
-                                OrderSr::where('product', $purchaseItem->product_id)
-                                        ->where('purchase_id', $id)
-                                        ->update([
-                                                'purchase_amount' => $request->rate[$index] ?? 0,
-                                                'hsncode' => $request->hsn_code[$index] ?? '',
-                                            ]);
-
                             }
                             
                     }
                 }
             }
             }
-            // Create orders if products are provided
-            
-            
-            
             DB::commit();
             return response()->json(['success' => true, 'message' => 'Purchase updated successfully!'], 200);
     
@@ -1319,6 +1333,93 @@ public function jobUpdation(Request $request){
             }
             return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 400);
         }
+    }
+
+    public function purchaseSatausUpdation(Request $request){
+
+        $request->validate([
+            'status' => 'required|numeric',
+            'purchase_id' => 'required|integer',
+        ]);
+    
+        $id = $request->purchase_id;
+        $user = Auth::user();
+        $status = $request->status;
+        try {
+            // Start the transaction
+            DB::beginTransaction();
+    
+                $purchase = PurchaseSr::find($id);
+            
+                if ($purchase) {
+                    $purchase->status = $status;
+                    $purchase->updated_by = $user->id;
+                
+                    // Set specific dates based on status
+                    switch ($status) {
+                        case 14:
+                            $purchase->paid_date = Carbon::now();
+                            $purchase->paid_amount += $request->paid_amount;
+                            break;
+                        case 3:
+                            $purchase->paid_date = Carbon::now();
+                            $purchase->paid_amount += $request->paid_amount;
+                            break;
+                    }
+                
+                    $purchase->save();
+                }
+                    
+                
+        DB::commit();
+        
+            return response()->json(['success' => true, 'message' => 'Updated successfully!'], 200);
+        
+            } catch (\Exception $e) {
+                // Rollback the transaction on error uiuoirewruwoerwe
+                if (DB::transactionLevel() > 0) {
+                    DB::rollBack();
+                }
+        
+                return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 400);
+            }
+
+    }
+
+    public function purchaseNoteUpdation(Request $request){
+        $request->validate([
+            'note' => 'nullable|string',
+            'id' => 'required|integer',
+        ]);
+    
+        $id = $request->id;
+        $user = Auth::user();
+        $note = $request->note;
+        try {
+            // Start the transaction
+            DB::beginTransaction();
+    
+                $purchase = PurchaseSr::find($id);
+            
+                if ($purchase) {
+                    $purchase->note = $note;
+                    $purchase->updated_by = $user->id;
+                    $purchase->save();
+                }
+                     
+        DB::commit();
+        
+            return response()->json(['success' => true, 'message' => 'Note Updated successfully!'], 200);
+        
+            } catch (\Exception $e) {
+                // Rollback the transaction on error uiuoirewruwoerwe
+                if (DB::transactionLevel() > 0) {
+                    DB::rollBack();
+                }
+        
+                return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 400);
+            }
+
     }
 
     public function estimateList(Request $request){
@@ -2152,14 +2253,19 @@ public function jobUpdation(Request $request){
         try {
             // Start the transaction
             DB::beginTransaction();
-    
-            $stock = StockSr::create([
-                'product_id' => $request->product_id,
-                'sno' => $request->sno,
-                'status' => 17,
-                'dealer_id' => $request->dealer,
-                'created_by' => $user->id,
-            ]);
+
+            if($request->product_id == 0){
+                return response()->json(['success' => false, 'message' => 'Please Add the Product First!'], 400);
+            }
+            else{
+                $stock = StockSr::create([
+                    'product_id' => $request->product_id,
+                    'sno' => $request->sno,
+                    'status' => 17,
+                    'dealer_id' => $request->dealer,
+                    'created_by' => $user->id,
+                ]);
+            }
 
         DB::commit();
         
