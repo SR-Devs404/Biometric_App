@@ -263,7 +263,7 @@
                 <!-- Icon to view details -->
                 <i class="hover-link mdi mdi-eye view-details " style="cursor:pointer;" title="View"></i>
 
-                <i class="hover-link mdi mdi-pencil note-details " style="cursor:pointer;" title="View"></i>
+                <i class="hover-link mdi mdi-pencil note-details " style="cursor:pointer;" title="Note"></i>
                 <!-- Delete icon -->
                 <i class="hover-link mdi mdi-delete delete-icon" style="cursor:pointer;" title="Delete" data-id="{{ $purchase->id }}" data-type="job"></i>
             </div>
@@ -282,26 +282,26 @@
         </td>
         
         <td style="min-width: 150px; max-width: 100%;">
-        <i class="hover-link mdi mdi-eye view-details " style="cursor:pointer;" title="View">
+        <i class="hover-link view-details " style="cursor:pointer;" title="View">
           {{ $purchase->purchase_no }}
         </i>
         </td>
         <td style="min-width: 150px; max-width: 100%;">{{ $purchase->dealerInfo->name ?? ''}}</td>
         <td style="min-width: 150px; max-width: 100%;">{{ $purchase->clientInfo->name ?? '' }}</td>
         <td style="min-width: 150px; max-width: 100%;">{{ $purchase->invoice_no }}</td>
-        <td style="min-width: 150px; max-width: 100%;">{{ \Carbon\Carbon::parse($purchase->invoice_date)->format($settings->dateFormate) }}</td>
+        <td style="min-width: 150px; max-width: 100%;">{{ $purchase->invoice_date ? \Carbon\Carbon::parse($purchase->invoice_date)->format($settings->dateFormate) : '' }}</td>
         <td style="min-width: 150px; max-width: 100%;">{{ $purchase->total_amt }}</td>                
         <td style="min-width: 150px; max-width: 100%;">{{ $purchase->sgst_amt }}</td>
         <td style="min-width: 150px; max-width: 100%;">{{ $purchase->cgst_amt }}</td>
         <td style="min-width: 150px; max-width: 100%;">{{ $purchase->toatal_tax }}</td>
         <td style="min-width: 150px; max-width: 100%;">{{ $purchase->net_amt }}</td>
         <td style="min-width: 150px; max-width: 100%;">{{ $purchase->paid_amount}}</td>
-        <td style="min-width: 150px; max-width: 100%;">{{ \Carbon\Carbon::parse($purchase->paid_date)->format($settings->dateFormate) }}</td>
+        <td style="min-width: 150px; max-width: 100%;">{{ $purchase->paid_date ? \Carbon\Carbon::parse($purchase->invoice_date)->format($settings->dateFormate) : '' }}</td>
         <td style="min-width: 150px; max-width: 100%;">{{ $purchase->note }}</td>
         <td style="min-width: 150px; max-width: 100%;">{{ $purchase->createdByInfo->name }}</td>
         <td style="min-width: 150px; max-width: 100%;">{{ $purchase->updatedByInfo->name ?? '' }}</td>
-        <td style="min-width: 150px; max-width: 100%;">{{ \Carbon\Carbon::parse($purchase->created_at)->format($settings->dateFormate) }}</td>
-        <td style="min-width: 150px; max-width: 100%;">{{ \Carbon\Carbon::parse($purchase->updated_at)->format($settings->dateFormate) }}</td>
+        <td style="min-width: 150px; max-width: 100%;">{{ $purchase->created_at ? \Carbon\Carbon::parse($purchase->invoice_date)->format($settings->dateFormate) : '' }}</td>
+        <td style="min-width: 150px; max-width: 100%;">{{ $purchase->updated_at ? \Carbon\Carbon::parse($purchase->invoice_date)->format($settings->dateFormate) : '' }}</td>
     </tr>
     @endforeach
 </tbody>
