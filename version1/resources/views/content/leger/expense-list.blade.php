@@ -123,6 +123,164 @@
         </tbody>
     </table>
 </div>
+<div class="modal fade" id="productModal" tabindex="-1" aria-labelledby="productModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-Xg-custom">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="tenantRegistrationModalLabel">Product</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <form id="product-form">
+          @csrf
+          <!-- Product Name -->
+          <input type="hidden" class="form-control" id="id" name="id" value="" required />
+          
+          <div class="row mb-4">
+          <div class="col-md-4">
+            <div class="form-floating form-floating-outline ">             
+              <input type="text" class="form-control" id="name_edit" name="name" placeholder="Entry Name" aria-label="Entry Name" value="" readonly />
+              <label for="name_edit" class="form-label">Expense Name</label>
+            </div>
+          </div>
+
+          <div class="col-md-4">
+            <div class="form-floating form-floating-outline">
+              <input class="form-control" type="date" id="order_date_edit" name="recived_date" />
+              <label for="order_date_edit">Order Date</label>
+            </div>
+          </div>
+          <div class="col-md-4">
+              <div class="form-floating form-floating-outline">
+                             
+              <input type="text" class="form-control" id="mft_edit" name="mft" placeholder="Mode of Transport" aria-label="Mode of Transport" value="" required />
+               <label for="mft_edit"><i class="mdi mdi-barcode">  </i>Mode of Transport</label> 
+              </div>
+            </div>
+        </div>
+
+          <!-- Mode of Transport and Recived Date -->
+      
+
+          <!-- Advance Amount and Advance Date -->
+          <div class="row mb-4">
+          <div class="col-md-4">
+              <div class="form-floating form-floating-outline">
+                <input class="form-control" type="date" id="recived_date_edit" name="recived_date" />
+                <label for="recived_date_edit">Received Date</label>
+              </div>
+            </div>
+            <div class="col-md-4">
+              <div class="form-floating form-floating-outline">               
+                <input type="text" class="form-control" id="Adv_amt_edit" name="Adv_amt" placeholder="Advance Amount" aria-label="Advance Amount" value="" min="0"  />
+                <label for="Adv_amt_edit"><i class="mdi mdi-percent"></i> Advance Amount</label>
+              </div>
+            </div>
+
+            <div class="col-md-4">
+              <div class="form-floating form-floating-outline">              
+                <input type="date" class="form-control" id="Adv_date_edit" name="Adv_date" placeholder="Advance Date" aria-label="Advance Date" value=""  />
+                <label for="Adv_date_edit"><i class="mdi mdi-calendar-check"></i> Advance Date</label>
+              </div>
+            </div>
+          </div>
+
+          <!-- Net Amount and Final Amount -->
+          <div class="row mb-4">
+            <div class="col-md-4">
+              <div class="form-floating form-floating-outline">
+               
+                <input type="number" class="form-control" id="net_amt_edit" name="net_amt" placeholder="Net Amount" aria-label="Net Amount" min="0" step="0.01" />
+                <label for="net_amt_edit"><i class="mdi mdi-cash"></i> Net Amount</label>
+              </div>
+            </div>
+
+            <div class="col-md-4">
+              <div class="form-floating form-floating-outline">
+              <input type="date" class="form-control" id="final_pay_edit" name="final_pay" placeholder="Final Date" aria-label="Final Date" value=""  />
+                <label for="final_pay_edit"><i class="mdi mdi-calendar-check"></i> Final Date</label>             
+               
+              </div>
+            </div>
+            <div class="col-md-4">
+              <div class="form-floating form-floating-outline">
+              <select id="statusid_edit" name="statuid" class="form-select text-capitalize" required>
+              <option value="" disabled selected>Select Type</option>
+              @foreach($statusList as $stList)
+                <option value="{{ $stList->id }}">{{ $stList->name }}</option>
+              @endforeach
+               </select>
+                    <label for="statusid_edit">Status</label>
+              </div>
+            </div>
+          </div>
+
+          <!-- Created By and Created At -->
+          <div class="row mb-4">
+            <div class="col-md-6">
+              <div class="form-floating form-floating-outline">
+         
+                <input type="text" class="form-control" id="createdBy_edit" name="createdBy" placeholder="Created By" aria-label="Created By" readonly />
+                <label for="createdBy_edit"><i class="mdi mdi-account-circle"></i> Created By</label>
+              </div>
+            </div>
+
+            <div class="col-md-6">
+              <div class="form-floating form-floating-outline">
+               
+                <input type="text" class="form-control" id="createdAt_edit" name="createdAt" placeholder="Created At" aria-label="Created At" readonly />
+                <label for="createdAt_edit"><i class="mdi mdi-clock"></i> Created At</label>
+              </div>
+            </div>
+          </div>
+
+          <!-- Updated By and Updated At -->
+          <div class="row mb-4">
+            <div class="col-md-6">
+              <div class="form-floating form-floating-outline">
+                
+                <input type="text" class="form-control" id="updatedBy_edit" name="updatedBy" placeholder="Updated By" aria-label="Updated By" readonly />
+                <label for="updatedBy_edit"><i class="mdi mdi-account-edit"></i> Updated By</label>
+              </div>
+            </div>
+
+            <div class="col-md-6">
+              <div class="form-floating form-floating-outline">
+             
+                <input type="text" class="form-control" id="updatedAt_edit" name="updatedAt" placeholder="Updated At" aria-label="Updated At" readonly />
+                <label for="updatedAt_edit"><i class="mdi mdi-clock"></i> Updated At</label>
+              </div>
+            </div>
+          </div>
+
+          <!-- Notes -->
+          <div class="row mb-4">
+            <div class="col-md-6">
+              <div class="form-floating form-floating-outline">
+                <textarea class="form-control h-px-100" id="note_edit" name="note" placeholder="New Comments"></textarea>
+                <label for="note_edit">New Note</label>
+              </div>
+            </div>
+
+            <div class="col-md-6">
+              <div class="form-floating form-floating-outline">
+                <textarea class="form-control h-px-100" id="old_note_edit" name="old_note" placeholder="Old Comments" readonly></textarea>
+                <label for="old_note_edit">Old Note</label>
+              </div>
+            </div>
+          </div>        
+
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+        <button type="submit" class="btn btn-primary" form="product-form">Update</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+
 
 <!-- Modern and Colorful Modal -->
 <div class="modal fade modern-modal" id="detailModal" tabindex="-1" aria-hidden="true">
@@ -134,29 +292,25 @@
             </div>
             <div class="modal-body">
                 <!--  Name -->
-                <div class="modal-row">
-                <input type="hidden" id="hidden-expense-id" value="">
-                <input type="hidden" id="hidden-expense_name" value="">      
-                <input type="hidden" id="hidden-amount" value="">            
-                <input type="hidden" id="hidden-description" value="">
+                <div class="modal-row">          
                 
                     <i class="mdi mdi-laptop modal-icon"></i>
                     <div class="modal-label">Expense Name</div>
                     <div class="modal-value" id="modal-expense_name"></div>
-                                   </div>
+                     </div>
                 
                 <div class="modal-row">
                     <i class="mdi mdi-account-tie modal-icon"></i>
                     <div class="modal-label">Amount</div>
                     <div class="modal-value" id="modal-amount" style="padding: 5px; border-radius: 4px;"></div>
-                    <i class="mdi mdi-pencil edit-icon" id="edit-amount" style="cursor:pointer;"></i>
+                    <i class="mdi mdi-pencil " id="edit-amount" style="cursor:pointer;"></i>
                 </div>
              
                 <div class="modal-row">
                     <i class="mdi mdi-account-tie modal-icon"></i>
                     <div class="modal-label">Description</div>
                     <div class="modal-value" id="modal-description" style="padding: 5px; border-radius: 4px;"></div>
-                    <i class="mdi mdi-pencil edit-icon" id="edit-description" style="cursor:pointer;"></i>
+                    <i class="mdi mdi-pencil " id="edit-description" style="cursor:pointer;"></i>
                 </div>
 
 
@@ -185,33 +339,7 @@
                         <button type="button" id="close1" class="btn btn-secondary" data-bs-dismiss="modal" onclick="location.reload();">Close</button>
                         </div>
             
-<!-- Secondary Modal for Editing (Initially Hidden) -->
-<div class="modal fade" id="editModal" tabindex="-1" aria-hidden="true">
-                    <div class="modal-dialog modal-sm">
-                        <div class="modal-content">
-                            <div class="modal-header">
-                                <h5 class="modal-title" id="editModalTitle"></h5>
-                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                            </div>
-                            <div class="modal-body">
-                            <form id="tenant-form-name">
-                            @csrf
-                            <input type="hidden" id="id" name="id" class="form-control"  value="" />
-                                <input type="text" id="amount" name="amount" class="form-control" value="" />
-                                <input type="text" id="description" name="description" class="form-control" value=""  />
-                               
-                            </form>  
-                            </div>
-                            <div class="modal-footer">
-                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-                                <button type="submit" class="btn btn-primary" form="tenant-form-name">Save</button>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            
-<!-- Secondary Modal for Editing (Initially Hidden) -->
+
 
         </div>
     </div>
@@ -321,79 +449,7 @@
   handle: '.modal-header'
 });
 </script>
-<script>
-$(document).ready(function () {
-    let $detailModal = $('#detailModal');
-    let $editModal = $('#editModal');
-    // Event listener for edit icons
-    $('.edit-icon').on('click', function (e) {
-        e.preventDefault();
 
-        let $editIcon = $(this);
-        let field = $editIcon.siblings('.modal-value').attr('id');
-        let label = $editIcon.siblings('.modal-label').text();
-        let currentValue = $editIcon.siblings('.modal-value').text();
-
-        // Hide all input fields first
-        $('#amount').hide();
-        $('#description').hide();
-        
-
-        document.getElementById('id').value = $('#hidden-expense-id').val();
-        document.getElementById('amount').value = $('#hidden-amount').val();
-        document.getElementById('description').value = $('#hidden-description').val();
-
-       
-        if (field === 'modal-amount') {
-            // Show only the input for technology name
-            $('#amount').show();
-       
-        } 
-        else if (field === 'modal-description') {
-            // Show only the multi-select for menus
-            $('#description').show();
-        } 
-
-        $('#editModalTitle').text(`Edit ${label}`);
-        // Show and center the secondary modal over the main modal
-        $editModal.modal('show');
-
-        // Center the secondary modal within the viewport
-        let $detailModalDialog = $detailModal.find('.modal-dialog');
-        let detailModalOffset = $detailModalDialog.offset();
-        let detailModalWidth = $detailModalDialog.outerWidth();
-        let detailModalHeight = $detailModalDialog.outerHeight();
-        let editModalWidth = $editModal.outerWidth();
-        let editModalHeight = $editModal.outerHeight();
-
-        let top = detailModalOffset.top + (detailModalHeight - editModalHeight);
-        let left = detailModalOffset.left + (detailModalWidth - editModalWidth) / 10;
-
-        $editModal.css({
-            top: "10%",
-            left: left,
-            position: 'absolute',
-            transform: 'none',
-            overflow: 'hidden',
-        });
-
-    });
-
-    // Ensure the main modal remains open when the secondary modal is closed
-    $editModal.on('hidden.bs.modal', function () {
-        // $detailModal.modal('show');
-    });
-});
-
-$('#editModal').on('show.bs.modal', function() {
-    $('body').addClass('modal-open');
-});
-
-$('#detailModal').on('hidden.bs.modal', function() {
-    $('#editModal').modal('hide'); // Hide edit modal if it's open
-});
-
-</script>
 <script>
     document.addEventListener('DOMContentLoaded', function () {
     document.querySelectorAll('.view-details').forEach(item => {
@@ -420,12 +476,7 @@ $('#detailModal').on('hidden.bs.modal', function() {
             document.getElementById('modal-updatedby').innerText = updatedBy;
             document.getElementById('modal-updated').innerText = updatedAt;
 
-            document.getElementById('hidden-expense_name').value = expenseName;
-            document.getElementById('hidden-expense-id').value = id;
-            document.getElementById('hidden-amount').value = amount;
-            
-            document.getElementById('hidden-description').value = description;
-            
+           
 
 
             // Show the modal
@@ -519,9 +570,7 @@ $(document).ready(function () {
                   document.getElementById('modal-created').innerText = response.data.created_at;
                   document.getElementById('modal-updatedby').innerText = response.data.updatedBy;
                   document.getElementById('modal-updated').innerText = response.data.updated_at;
-                  document.getElementById('hidden-expense_name').value = response.data.expenseName;
-                  document.getElementById('hidden-description').value = response.data.description;
-                  document.getElementById('hidden-amount').value = response.data.amount;
+               
                   
                   
           setTimeout(() => {
