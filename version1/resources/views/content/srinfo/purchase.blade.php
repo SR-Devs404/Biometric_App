@@ -295,8 +295,8 @@
         <td style="min-width: 150px; max-width: 100%;">{{ $purchase->cgst_amt }}</td>
         <td style="min-width: 150px; max-width: 100%;">{{ $purchase->toatal_tax }}</td>
         <td style="min-width: 150px; max-width: 100%;">{{ $purchase->net_amt }}</td>
-        <td style="min-width: 150px; max-width: 100%;">{{ \Carbon\Carbon::parse($purchase->paid_amount)->format($settings->dateFormate) }}</td>
-        <td style="min-width: 150px; max-width: 100%;">{{ $purchase->paid_date }}</td>
+        <td style="min-width: 150px; max-width: 100%;">{{ $purchase->paid_amount}}</td>
+        <td style="min-width: 150px; max-width: 100%;">{{ \Carbon\Carbon::parse($purchase->paid_date)->format($settings->dateFormate) }}</td>
         <td style="min-width: 150px; max-width: 100%;">{{ $purchase->note }}</td>
         <td style="min-width: 150px; max-width: 100%;">{{ $purchase->createdByInfo->name }}</td>
         <td style="min-width: 150px; max-width: 100%;">{{ $purchase->updatedByInfo->name ?? '' }}</td>
@@ -474,7 +474,7 @@
               </div>
               <div class="col-md-2">
               <label for="hsn_code" class="form-label">HSN Code</label>
-                <input type="text" class="form-control hsn-code" id="hsn_code" name="hsn_code[]" placeholder="HSN Code" readonly required />
+                <input type="text" class="form-control hsn-code" id="hsn_code" name="hsn_code[]" placeholder="HSN Code" required />
               </div>
               <div class="col-md-1">
               <label for="qty" class="form-label">Quantity</label>
@@ -1131,8 +1131,6 @@ purchaseItems.forEach(purchaseItem => {
     // Append the orderRow to the orderDetailsContainer
     purchaseItemDetailsContainer.appendChild(purchaseItemRow);
 });
-
-
             
             var modal = new bootstrap.Modal(document.getElementById('PurchaseModal'), {});
             modal.show();
@@ -1495,5 +1493,6 @@ $(document).ready(function () {
     });
 });
 </script>
+
 @endsection
 
