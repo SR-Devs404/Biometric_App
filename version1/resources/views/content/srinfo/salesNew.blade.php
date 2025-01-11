@@ -543,6 +543,7 @@
             newRow.querySelectorAll('input').forEach(input => input.value = '');
             newRow.querySelector('.qty-input').value = 1; // Default quantity
             newRow.querySelector('.gst-input').value = 18;
+            newRow.querySelector('.sno-input').value = '';
 
             const addRowButton = newRow.querySelector('.add-row');
             addRowButton.style = ''; // Clear inline styles
@@ -574,49 +575,61 @@
 </script>
 <script>
 $(document).ready(function () {
-    // Prevent form submission on Enter key press
+
     $('#estimationForm').on('keydown', function (e) {
         if (e.key === "Enter") {
             e.preventDefault(); // Stop form submission
         }
     });
 
-    // Handle form submission
     $('#estimationForm').on('submit', function (e) {
         e.preventDefault();
 
-        // Serialize the form data
-        const formData = $(this).serialize();
+        Swal.fire({
+            title: 'Are you sure?',
+            text: "You won't be able to revert this!",
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#3085d6',
+            cancelButtonColor: '#d33',
+            confirmButtonText: 'Yes, submit it!',
+            reverseButtons: true,
+        }).then((result) => {
+            if (result.isConfirmed) {
+                const formData = $(this).serialize();
 
-        // Make the AJAX request
-        $.ajax({
-            url: "{{ route('sales-create-sr') }}",
-            type: 'POST',
-            data: formData,
-            success: function (response) {
-                if (response.success) {
-                    showAlert(response.message, 'alert-success', 'mdi mdi-check-circle-outline');
-                    setTimeout(() => {
-                        window.location.href = "{{ route('sales-list-sr') }}";
-                    }, 3000);
-                } else {
-                    showAlert(response.message, 'alert-danger', 'mdi mdi-alert-outline');
-                    setTimeout(() => {
-                        //location.reload();
-                    }, 3000);
-                }
-            },
-            error: function (xhr, status, error) {
-                const message = xhr.responseJSON?.message || 'An unexpected error occurred.';
-                showAlert(message, 'alert-danger', 'mdi mdi-alert-outline');
-                setTimeout(() => {
-                    //location.reload();
-                }, 3000);
+                $.ajax({
+                    url: "{{ route('sales-create-sr') }}",
+                    type: 'POST',
+                    data: formData,
+                    success: function (response) {
+                        if (response.success) {
+                            
+                            showAlert(response.message, 'alert-success', 'mdi mdi-check-circle-outline');
+                            setTimeout(() => {
+                                window.location.href = "{{ route('sales-list-sr') }}";
+                            }, 3000);
+                        } else {
+                            
+                            showAlert(response.message, 'alert-danger', 'mdi mdi-alert-outline');
+                            setTimeout(() => {
+                               // location.reload();
+                            }, 3000);
+                        }
+                    },
+                    error: function (xhr, status, error) {
+                        
+                        const message = xhr.responseJSON?.message || 'An unexpected error occurred.';
+                        showAlert(message, 'alert-danger', 'mdi mdi-alert-outline');
+                        setTimeout(() => {
+                           // location.reload();
+                        }, 3000);
+                    }
+                });
             }
         });
     });
 
-    // Function to display alerts
     function showAlert(message, alertType, iconClass) {
         $('#alertMessage').text(message);
         $('#alertContainer').removeClass('alert-success alert-danger').addClass(alertType);
@@ -633,7 +646,8 @@ $(document).ready(function () {
         }, 3000);
     }
 });
-</script>
+</script>  
+
 <script>
     window.onload = function() {
         updateGrandTotal();
