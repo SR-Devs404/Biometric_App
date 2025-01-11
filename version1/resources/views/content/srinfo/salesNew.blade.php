@@ -290,7 +290,7 @@
                 <input type="hidden" class="form-control bill-cgst-input" name="bill_cgst[]" value="0">
                 <input type="hidden" class="form-control bill-tax-input" name="bill_tax[]" value="0">
                 <input type="hidden" class="form-control bill-total-rate-input" name="bill_totalRate[]" value="0">
-                <input type="hidden" class="form-control bill-amount" name="bill_amount[]" value="0">
+                <input type="hidden" class="form-control bill-amount-input" name="bill_amount[]" value="0">
             </td>
             <td>
                 <button class="btn btn-glow add-row">+</button>
@@ -373,6 +373,7 @@
     function calculateRowTotals(row) {
         const qty = parseFloat(row.querySelector('.qty-input').value) || 0;
         const netAmount = parseFloat(row.querySelector('.net-amount-input').value) || 0;
+        const billnetAmount = parseFloat(row.querySelector('.bill-net-amount-input').value) || 0;
         const gstPercentage = parseFloat(row.querySelector('.gst-input').value) || 0;
         const sgstPercentage = parseFloat(row.querySelector('.sgst-percent').value) || 0;
         const cgstPercentage = parseFloat(row.querySelector('.cgst-percent').value) || 0;
@@ -380,12 +381,20 @@
         // Calculate rate excluding GST
         const rate = netAmount / (1 + (gstPercentage / 100));
 
+        const billrate = billnetAmount / (1 + (gstPercentage / 100));
         // Calculate total rate and tax values
         const totalRate = rate * qty;
-        const sgstValue = (rate * sgstPercentage) / 100;
-        const cgstValue = (rate * cgstPercentage) / 100;
+        const sgstValue = (totalRate * sgstPercentage) / 100;
+        const cgstValue = (totalRate * cgstPercentage) / 100;
         const gstAmount = sgstValue + cgstValue;
-        const totalAmount = qty *netAmount;
+        const totalAmount = qty * netAmount;
+
+        const billtotalRate = billrate * qty;
+        const billsgstValue = (billtotalRate * sgstPercentage) / 100;
+        const billcgstValue = (billtotalRate * cgstPercentage) / 100;
+        const billgstAmount = sgstValue + cgstValue;
+        const billtotalAmount = qty * billnetAmount;
+
 
         // Update row values
         row.querySelector('.rate-input').value = rate.toFixed(2);
@@ -394,6 +403,13 @@
         row.querySelector('.sgst-input').value = sgstValue.toFixed(2);
         row.querySelector('.cgst-input').value = cgstValue.toFixed(2);
         row.querySelector('.amount-input').value = totalAmount.toFixed(2);
+
+        row.querySelector('.bill-rate-input').value = billrate.toFixed(2);
+        row.querySelector('.bill-total-rate-input').value = billtotalRate.toFixed(2);
+        row.querySelector('.bill-tax-input').value = billgstAmount.toFixed(2);
+        row.querySelector('.bill-sgst-input').value = billsgstValue.toFixed(2);
+        row.querySelector('.bill-cgst-input').value = billcgstValue.toFixed(2);
+        row.querySelector('.bill-amount-input').value = billtotalAmount.toFixed(2);
     }
 
     // Function to update the grand total and roundOff value
@@ -404,6 +420,13 @@
         let totalSGST = 0;
         let totalCGST = 0;
 
+        let billtotalRate = 0;
+        let billtotalTax = 0;
+        let billtotalAmount = 0;
+        let billtotalSGST = 0;
+        let billtotalCGST = 0;
+
+
         // Loop through table rows to calculate totals
         document.querySelectorAll('#estimationTable tbody tr').forEach(row => {
             totalRate += parseFloat(row.querySelector('.total-rate-input').value) || 0;
@@ -411,6 +434,12 @@
             totalAmount += parseFloat(row.querySelector('.amount-input').value) || 0;
             totalSGST += parseFloat(row.querySelector('.sgst-input').value) || 0;
             totalCGST += parseFloat(row.querySelector('.cgst-input').value) || 0;
+
+            billtotalRate += parseFloat(row.querySelector('.bill-total-rate-input').value) || 0;
+            billtotalTax += parseFloat(row.querySelector('.bill-tax-input').value) || 0;
+            billtotalAmount += parseFloat(row.querySelector('.bill-amount-input').value) || 0;
+            billtotalSGST += parseFloat(row.querySelector('.bill-sgst-input').value) || 0;
+            billtotalCGST += parseFloat(row.querySelector('.bill-cgst-input').value) || 0;
         });
 
         // Get the discount value
@@ -419,9 +448,15 @@
         // Subtract discount from total amount
         const discountedTotal = totalAmount - discount;
 
+        const billdiscountedTotal = billtotalAmount - discount;
+
         // Calculate roundOff value
         const roundedTotal = Math.round(discountedTotal);
         const roundOff = (roundedTotal - discountedTotal).toFixed(2);
+
+        const billroundedTotal = Math.round(billdiscountedTotal);
+        const billroundOff = (billroundedTotal - billdiscountedTotal).toFixed(2);
+
 
         // Update values in the respective input fields
         document.getElementById('totalRate').value = totalRate.toFixed(2);
@@ -430,6 +465,13 @@
         document.getElementById('total_sgst').value = totalSGST.toFixed(2);
         document.getElementById('total_cgst').value = totalCGST.toFixed(2);
         document.getElementById('roundOff').value = roundOff;
+
+        document.getElementById('bill_totalRate').value = billtotalRate.toFixed(2);
+        document.getElementById('bill_totalTax').value = billtotalTax.toFixed(2);
+        document.getElementById('bill_totalAmount').value = billroundedTotal.toFixed(2);
+        document.getElementById('bill_total_sgst').value = billtotalSGST.toFixed(2);
+        document.getElementById('bill_total_cgst').value = billtotalCGST.toFixed(2);
+        document.getElementById('bill_roundOff').value = billroundOff;
     }
 
     // Function to handle product selection
@@ -439,6 +481,8 @@
 
         const selectedProduct = @json($products).find(product => product.name === productId);
 
+        const gstPercentage = @json($settings->gst_percentage);
+
         if (selectedProduct) {
             row.querySelector('.hsn-input').value = selectedProduct.hsncode || '';
             row.querySelector('.gst-input').value = selectedProduct.gst || '';
@@ -446,6 +490,7 @@
             row.querySelector('.cgst-percent').value = selectedProduct.cgst || '';
             row.querySelector('.qty-input').value = 1;
             row.querySelector('.net-amount-input').value = selectedProduct.rate || 0;
+            row.querySelector('.bill-net-amount-input').value = ((selectedProduct.rate || 0) * (1 + (gstPercentage || 0) / 100)).toFixed(2);
             row.querySelector('.product-id').value = selectedProduct.id || 0;
 
             calculateRowTotals(row);
