@@ -1868,7 +1868,7 @@ public function jobUpdation(Request $request){
                     'password' => Hash::make("Welcome@123"),
                     'type' => 1
                 ]);
-                $clientId = $client->id;
+                $clientId = $newClient->id;
             }  
 
             $client = User::find($clientId);
