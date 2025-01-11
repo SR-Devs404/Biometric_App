@@ -395,7 +395,7 @@
         const billtotalRate = billrate * qty;
         const billsgstValue = (billtotalRate * sgstPercentage) / 100;
         const billcgstValue = (billtotalRate * cgstPercentage) / 100;
-        const billgstAmount = sgstValue + cgstValue;
+        const billgstAmount = billsgstValue + billcgstValue;
         const billtotalAmount = qty * billnetAmount;
 
 

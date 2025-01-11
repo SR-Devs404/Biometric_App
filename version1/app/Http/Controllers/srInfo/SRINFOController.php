@@ -1901,7 +1901,7 @@ public function jobUpdation(Request $request){
         }
         else{
 
-            return view('content.srinfo.salesNonGst', compact('invoiceNo','client','products','stocks','type'));
+            return view('content.srinfo.salesNew', compact('invoiceNo','client','products','stocks','type'));
         }
         }
 
