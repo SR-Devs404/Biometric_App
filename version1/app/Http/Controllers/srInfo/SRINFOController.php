@@ -2678,7 +2678,7 @@ public function pdfSales(Request $request, $id)
 }
 
 
-public function pdfSalesDownload(Request $request, $id)
+public function pdfSalesDownload($id)
 {
     try {
         
