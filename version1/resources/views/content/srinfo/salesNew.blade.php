@@ -413,6 +413,7 @@
         row.querySelector('.bill-sgst-input').value = billsgstValue.toFixed(2);
         row.querySelector('.bill-cgst-input').value = billcgstValue.toFixed(2);
         row.querySelector('.bill-amount-input').value = billtotalAmount.toFixed(2);
+        updateGrandTotal();
     }
 
     // Function to update the grand total and roundOff value
@@ -501,6 +502,37 @@
         }
     }
 
+    function updateSnoDetails(textareaElement) {
+    const row = textareaElement.closest('tr');
+    const snoInput = textareaElement.value.trim(); // Get the serial numbers entered
+    const serialNumbers = snoInput.split(',').map(sno => sno.trim()); // Split by commas and trim spaces
+
+    const stocks = @json($stocks); // Load stocks from the server
+    const products = @json($products); // Load products from the server
+
+    const matchingStocks = serialNumbers.map(sno => stocks.find(stock => stock.sno === sno)).filter(Boolean);
+
+
+        const productId = matchingStocks[0].product_id; // Assuming all SNOs belong to the same product
+        const selectedProduct = products.find(product => product.id === productId);
+
+        if (selectedProduct) {
+            row.querySelector('.product-input').value = selectedProduct.name || '';
+            row.querySelector('.hsn-input').value = selectedProduct.hsncode || '';
+            row.querySelector('.gst-input').value = selectedProduct.gst || '';
+            row.querySelector('.sgst-percent').value = selectedProduct.sgst || '';
+            row.querySelector('.cgst-percent').value = selectedProduct.cgst || '';
+            row.querySelector('.qty-input').value = serialNumbers.length;
+            row.querySelector('.net-amount-input').value = selectedProduct.rate || 0;
+            row.querySelector('.bill-net-amount-input').value = ((selectedProduct.rate || 0) * (1 + (gstPercentage || 0) / 100)).toFixed(2);
+            row.querySelector('.product-id').value = selectedProduct.id || 0;
+
+            calculateRowTotals(row);
+            updateGrandTotal();
+        }
+    
+}
+
     // Event listener for adding and removing rows
     document.querySelector('#estimationTable tbody').addEventListener('click', function(event) {
         if (event.target.classList.contains('add-row')) {
@@ -533,7 +565,7 @@
 
     // Event listener for input changes in qty, rate, or gst
     document.querySelector('#estimationTable tbody').addEventListener('input', function(event) {
-        if (event.target.matches('.qty-input, .net-amount-input, .gst-input')) {
+        if (event.target.matches('.qty-input, .sno-input, .net-amount-input, .gst-input')) {
             const row = event.target.closest('tr');
             calculateRowTotals(row);
             updateGrandTotal();
