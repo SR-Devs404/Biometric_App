@@ -20,18 +20,20 @@ class BillingItemSr extends Model
         'unit',
         'rate',
         'tax',
-        'sgst_amt',
-        'cgst_amt',
-        'tax_amt',
+        'sgst',
+        'cgst',
+
+        'bill_rate',
+        'bill_sgst_amt',
+        'bill_cgst_amt',
+        'bill_tax_amt',
+        'bill_total_amt',
+        'bill_total_rate',
+
+        'type',
         'crated_by',
         'updated_by',
-        'status',
-        'note',
-        'total_amt',
-        'total_rate',
-        'type',
-        'tax_rate',
-        'product_rate'
+
     ];
 
     public function productInfo(){

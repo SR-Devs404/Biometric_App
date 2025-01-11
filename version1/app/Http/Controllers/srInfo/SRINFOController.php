@@ -1960,7 +1960,6 @@ public function jobUpdation(Request $request){
                     'bill_toatal_tax'=> $request->total_tax,
                     'bill_net_amt'=> $request->total_rate,
                     'bill_round_off' => $request->roundOff ?? 0,
-                    'bill_discount' => $request->discount ?? 0,
     
                     'type' => $request->type,
                     'status' => 13,
@@ -2027,7 +2026,6 @@ public function jobUpdation(Request $request){
                     'bill_toatal_tax'=> $request->bill_total_tax,
                     'bill_net_amt'=> $request->bill_total_rate,
                     'bill_round_off' => $request->bill_roundOff ?? 0,
-                    'bill_discount' => $request->discount ?? 0,
     
                     'type' => $request->type,
                     'status' => 13,

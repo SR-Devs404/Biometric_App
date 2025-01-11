@@ -16,6 +16,7 @@ class BillingSr extends Model
         'bill_type',
         'invoice_date',
         'mfp',
+
         'total_amt',
         'discount',
         'sgst_amt',
@@ -23,15 +24,23 @@ class BillingSr extends Model
         'igst',
         'toatal_tax',
         'net_amt',
+        'round_off',
+
+        'bill_total_amt',
+        'bill_sgst_amt',
+        'bill_cgst_amt',
+        'bill_toatal_tax',
+        'bill_net_amt',
+        'bill_round_off',
+
         'recived_amt',
         'balance_amt',
+        'type',
+        'note',
+        'status',
         'crated_by',
         'updated_by',
-        'status',
-        'note',
-        'round_off',
-        'type',
-        'tax_amount',
+    
     ];
 
     public function statusInfo(){
