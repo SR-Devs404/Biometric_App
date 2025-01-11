@@ -385,7 +385,7 @@
         const sgstValue = (rate * sgstPercentage) / 100;
         const cgstValue = (rate * cgstPercentage) / 100;
         const gstAmount = sgstValue + cgstValue;
-        const totalAmount = totalRate + gstAmount;
+        const totalAmount = qty *netAmount;
 
         // Update row values
         row.querySelector('.rate-input').value = rate.toFixed(2);
