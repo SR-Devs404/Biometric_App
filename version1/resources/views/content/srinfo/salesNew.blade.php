@@ -306,30 +306,30 @@
                 <div style="flex: 1; text-align: center;">
                     <label for="totalRate" style="font-weight: bold; color: {{ $theme->textColor}};">Total Rate:</label>
                     <input type="text" class="form-control" id="totalRate" name="total_rate" readonly>
-                    <input type="hidden" class="form-control" id="bill_totalRate" name="bill_total_rate" readonly>
+                    <input type="hidden" class="form-control" id="bill_totalRate" name="bill_total_rate">
                 </div>
                 <!-- SGST -->
                 <div style="flex: 1; text-align: center;">
                     <label for="sgst" style="font-weight: bold; color: {{ $theme->textColor}};">SGST Value:</label>
                     <input type="text" class="form-control" id="total_sgst" name="total_sgst" readonly>
-                    <input type="hidden" class="form-control" id="bill_total_sgst" name="bill_total_sgst" readonly>
+                    <input type="hidden" class="form-control" id="bill_total_sgst" name="bill_total_sgst">
                 </div>
                 <!-- CGST -->
                 <div style="flex: 1; text-align: center;">
                     <label for="cgst" style="font-weight: bold; color: {{ $theme->textColor}};">CGST Value:</label>
                     <input type="text" class="form-control" id="total_cgst" name="total_cgst" readonly>
-                    <input type="hidden" class="form-control" id="bill_total_cgst" name="bill_total_cgst" readonly>
+                    <input type="hidden" class="form-control" id="bill_total_cgst" name="bill_total_cgst">
                 </div>
                 <!-- Total Tax -->
                 <div style="flex: 1; text-align: center;">
                     <label for="totalTax" style="font-weight: bold; color: {{ $theme->textColor}};">Total Tax Value:</label>
                     <input type="text" class="form-control" id="totalTax" name="total_tax" readonly>
-                    <input type="hidden" class="form-control" id="bill_totalTax" name="bill_total_tax" readonly>
+                    <input type="hidden" class="form-control" id="bill_totalTax" name="bill_total_tax">
                 </div>
                 <div style="flex: 1; text-align: center;">
                     <label for="roundOff" style="font-weight: bold; color: {{ $theme->textColor}};">Round OFF:</label>
                     <input type="text" class="form-control" id="roundOff" name="roundOff" readonly>
-                    <input type="hidden" class="form-control" id="bill_roundOff" name="bill_roundOff" readonly>
+                    <input type="hidden" class="form-control" id="bill_roundOff" name="bill_roundOff">
                 </div>
                 <!-- Total Estimate -->
                 <div style="flex: 1; text-align: center;">
@@ -339,7 +339,7 @@
                 <div style="flex: 1; text-align: center;">
                     <label for="totalAmount" style="font-weight: bold; color: {{ $theme->textColor}};">Total Amount:</label>
                     <input type="text" class="form-control" id="totalAmount" name="total_amount" readonly>
-                    <input type="hidden" class="form-control" id="bill_totalAmount" name="bill_total_amount" readonly>
+                    <input type="hidden" class="form-control" id="bill_totalAmount" name="bill_total_amount">
                 </div>
             </div>
         </td>
