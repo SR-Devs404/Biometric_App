@@ -274,9 +274,9 @@
             <td style="padding-left: 1px;"><input type="number" class="form-control qty-input" name="qty[]" placeholder="NOS"></td>
             <td style="padding-left: 1px;">
                 <input type="number" class="form-control net-amount-input" name="netAmount[]" placeholder="Net Amount" step="0.01">
-                <input type="hidden" class="form-control rate-input" name="rate[]" placeholder="Rate" step="0.01">
-
-                <input type="hidden" class="form-control product-rate-input" name="productRate[]" placeholder="Rate" step="0.01">
+                <input type="hidden" class="form-control bill-net-amount-input" name="bill_netAmount[]" placeholder="Net Amount" step="0.01">
+                <input type="hidden" class="form-control rate-input" name="rate[]" step="0.01">
+                <input type="hidden" class="form-control bill-rate-input" name="bill_rate[]"  step="0.01">
             </td>
 
             <td style="padding-left: 1px; padding-right: 1px">
@@ -286,11 +286,11 @@
                 <input type="hidden" class="form-control tax-input" name="tax[]" value="0">
                 <input type="hidden" class="form-control total-rate-input" name="totalRate[]" value="0">
 
-                <input type="hidden" class="form-control product-sgst-input" name="product_sgst[]" value="0">
-                <input type="hidden" class="form-control product-cgst-input" name="product_cgst[]" value="0">
-                <input type="hidden" class="form-control product-tax-input" name="product_tax[]" value="0">
-                <input type="hidden" class="form-control product-total-rate-input" name="product_totalRate[]" value="0">
-                <input type="hidden" class="form-control product-amount" name="product_amount[]" value="0">
+                <input type="hidden" class="form-control bill-sgst-input" name="bill_sgst[]" value="0">
+                <input type="hidden" class="form-control bill-cgst-input" name="bill_cgst[]" value="0">
+                <input type="hidden" class="form-control bill-tax-input" name="bill_tax[]" value="0">
+                <input type="hidden" class="form-control bill-total-rate-input" name="bill_totalRate[]" value="0">
+                <input type="hidden" class="form-control bill-amount" name="bill_amount[]" value="0">
             </td>
             <td>
                 <button class="btn btn-glow add-row">+</button>
@@ -306,30 +306,30 @@
                 <div style="flex: 1; text-align: center;">
                     <label for="totalRate" style="font-weight: bold; color: {{ $theme->textColor}};">Total Rate:</label>
                     <input type="text" class="form-control" id="totalRate" name="total_rate" readonly>
-                    <input type="hidden" class="form-control" id="prodduct_totalRate" name="product_total_rate" readonly>
+                    <input type="hidden" class="form-control" id="bill_totalRate" name="bill_total_rate" readonly>
                 </div>
                 <!-- SGST -->
                 <div style="flex: 1; text-align: center;">
                     <label for="sgst" style="font-weight: bold; color: {{ $theme->textColor}};">SGST Value:</label>
                     <input type="text" class="form-control" id="total_sgst" name="total_sgst" readonly>
-                    <input type="hidden" class="form-control" id="product_total_sgst" name="product_total_sgst" readonly>
+                    <input type="hidden" class="form-control" id="bill_total_sgst" name="bill_total_sgst" readonly>
                 </div>
                 <!-- CGST -->
                 <div style="flex: 1; text-align: center;">
                     <label for="cgst" style="font-weight: bold; color: {{ $theme->textColor}};">CGST Value:</label>
                     <input type="text" class="form-control" id="total_cgst" name="total_cgst" readonly>
-                    <input type="hidden" class="form-control" id="product_total_cgst" name="product_total_cgst" readonly>
+                    <input type="hidden" class="form-control" id="bill_total_cgst" name="bill_total_cgst" readonly>
                 </div>
                 <!-- Total Tax -->
                 <div style="flex: 1; text-align: center;">
                     <label for="totalTax" style="font-weight: bold; color: {{ $theme->textColor}};">Total Tax Value:</label>
                     <input type="text" class="form-control" id="totalTax" name="total_tax" readonly>
-                    <input type="hidden" class="form-control" id="product_totalTax" name="product_total_tax" readonly>
+                    <input type="hidden" class="form-control" id="bill_totalTax" name="bill_total_tax" readonly>
                 </div>
                 <div style="flex: 1; text-align: center;">
                     <label for="roundOff" style="font-weight: bold; color: {{ $theme->textColor}};">Round OFF:</label>
                     <input type="text" class="form-control" id="roundOff" name="roundOff" readonly>
-                    <input type="hidden" class="form-control" id="product_roundOff" name="product_roundOff" readonly>
+                    <input type="hidden" class="form-control" id="bill_roundOff" name="bill_roundOff" readonly>
                 </div>
                 <!-- Total Estimate -->
                 <div style="flex: 1; text-align: center;">
@@ -339,7 +339,7 @@
                 <div style="flex: 1; text-align: center;">
                     <label for="totalAmount" style="font-weight: bold; color: {{ $theme->textColor}};">Total Amount:</label>
                     <input type="text" class="form-control" id="totalAmount" name="total_amount" readonly>
-                    <input type="hidden" class="form-control" id="product_totalAmount" name="product_total_amount" readonly>
+                    <input type="hidden" class="form-control" id="bill_totalAmount" name="bill_total_amount" readonly>
                 </div>
             </div>
         </td>
