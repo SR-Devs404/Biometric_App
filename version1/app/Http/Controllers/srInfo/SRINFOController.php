@@ -1922,6 +1922,7 @@ public function jobUpdation(Request $request){
     public function salesCreation(Request $request){
         $request->validate([
             'id' => 'required|integer',
+            'type' => 'required|integer',
             'product.*' => 'required|string',
             'sno.*' => 'nullable|string',
             'hsn.*' => 'nullable|string',
@@ -1936,56 +1937,148 @@ public function jobUpdation(Request $request){
         ]);
     
         $user = Auth::user();
-    
+        $type = $request->type;
         try {
             // Start the transaction
             DB::beginTransaction();
     
+            if($type == 1){
+                $sales = BillingSr::create([
+                    'client_id' => $request->id,
+                    'invoice_no'=> $request->inv_no,
+                    'total_amt'=> $request->total_amount,
+                    'sgst_amt'=> $request->total_sgst,
+                    'cgst_amt'=> $request->total_cgst,
+                    'toatal_tax'=> $request->total_tax,
+                    'net_amt'=> $request->total_rate,
+                    'round_off' => $request->roundOff ?? 0,
+                    'discount' => $request->discount ?? 0,
     
-            $sales = BillingSr::create([
-                'client_id' => $request->id,
-                'invoice_no'=> $request->inv_no,
-                'total_amt'=> $request->total_amount,
-                'sgst_amt'=> $request->total_sgst,
-                'cgst_amt'=> $request->total_cgst,
-                'toatal_tax'=> $request->total_tax,
-                'net_amt'=> $request->total_rate,
-                'created_by' => $user->id,
-                'status' => 13,
-                'round_off' => $request->roundOff ?? 0,
-                'discount' => $request->discount ?? 0,
-                'type' => $request->type,
-            ]);
+                    'bill_total_amt'=> $request->total_amount,
+                    'bill_sgst_amt'=> $request->total_sgst,
+                    'bill_cgst_amt'=> $request->total_cgst,
+                    'bill_toatal_tax'=> $request->total_tax,
+                    'bill_net_amt'=> $request->total_rate,
+                    'bill_round_off' => $request->roundOff ?? 0,
+                    'bill_discount' => $request->discount ?? 0,
     
-            foreach ($request->product as $key => $product) {
-                // Create the billing item
-                BillingItemSr::create([
-                    's_no' => $request->s_no[$key] ?? null,
-                    'invoice_id'=> $sales->id,
-                    'product' => $product,
-                    'sno' => $request->sno[$key] ?? null,
-                    'hsn' => $request->hsn[$key] ?? null,
-                    'qty' => $request->qty[$key] ?? 0,
-                    'tax' => $request->gst[$key] ?? 0,
-                    'rate' => $request->rate[$key] ?? 0,
-                    'sgst_amt' => $request->sgst[$key] ?? 0,
-                    'cgst_amt' => $request->cgst[$key] ?? 0,
-                    'tax_amt' => $request->tax[$key] ?? 0,
-                    'total_amt' => $request->amount[$key] ?? 0,
-                    'total_rate' => $request->totalRate[$key] ?? 0,
                     'type' => $request->type,
+                    'status' => 13,
+                    'created_by' => $user->id,
                 ]);
-            
-                // Process serial numbers (SNO)
-                $serialNumbers = explode(',', $request->sno[$key] ?? '');
-            
-                foreach ($serialNumbers as $sno) {
-                    $stock = StockSr::where('sno', $sno)->first();
-                    if ($stock) {
-                        $stock->update(['status' => 18,'sold_to' => $request->id,'sold_at' => Carbon::now() ]); // Update status to "sold"
+
+                foreach ($request->product as $key => $product) {
+                    // Create the billing item
+                    BillingItemSr::create([
+                        's_no' => $request->s_no[$key] ?? null,
+                        'invoice_id'=> $sales->id,
+                        'product' => $product,
+                        'sno' => $request->sno[$key] ?? null,
+                        'hsn' => $request->hsn[$key] ?? null,
+                        'qty' => $request->qty[$key] ?? 0,
+                        'tax' => $request->gst[$key] ?? 0,
+                        'sgst' => $request->sgstPercent[$key] ?? 0, 
+                        'cgst' => $request->cgstPercent[$key] ?? 0,
+                        'rate' => $request->rate[$key] ?? 0,
+
+                        'sgst_amt' => $request->sgst[$key] ?? 0,
+                        'cgst_amt' => $request->cgst[$key] ?? 0,
+                        'tax_amt' => $request->tax[$key] ?? 0,
+                        'total_amt' => $request->amount[$key] ?? 0,
+                        'total_rate' => $request->totalRate[$key] ?? 0,
+
+                        'bill_rate' => $request->rate[$key] ?? 0,
+                        'bill_sgst_amt' => $request->sgst[$key] ?? 0,
+                        'bill_cgst_amt' => $request->cgst[$key] ?? 0,
+                        'bill_tax_amt' => $request->tax[$key] ?? 0,
+                        'bill_total_amt' => $request->amount[$key] ?? 0,
+                        'bill_total_rate' => $request->totalRate[$key] ?? 0,
+
+                        'type' => $request->type,
+                    ]);
+                
+                    // Process serial numbers (SNO)
+                    $serialNumbers = explode(',', $request->sno[$key] ?? '');
+                
+                    foreach ($serialNumbers as $sno) {
+                        $stock = StockSr::where('sno', $sno)->first();
+                        if ($stock) {
+                            $stock->update(['status' => 18,'sold_to' => $request->id,'sold_at' => Carbon::now() ]); // Update status to "sold"
+                        }
                     }
                 }
+        
             }
+            else{
+                $sales = BillingSr::create([
+                    'client_id' => $request->id,
+                    'invoice_no'=> $request->inv_no,
+                    'total_amt'=> $request->total_amount,
+                    'sgst_amt'=> $request->total_sgst,
+                    'cgst_amt'=> $request->total_cgst,
+                    'toatal_tax'=> $request->total_tax,
+                    'net_amt'=> $request->total_rate,
+                    'round_off' => $request->roundOff ?? 0,
+                    'discount' => $request->discount ?? 0,
+    
+                    'bill_total_amt'=> $request->bill_total_amount,
+                    'bill_sgst_amt'=> $request->bill_total_sgst,
+                    'bill_cgst_amt'=> $request->bill_total_cgst,
+                    'bill_toatal_tax'=> $request->bill_total_tax,
+                    'bill_net_amt'=> $request->bill_total_rate,
+                    'bill_round_off' => $request->bill_roundOff ?? 0,
+                    'bill_discount' => $request->discount ?? 0,
+    
+                    'type' => $request->type,
+                    'status' => 13,
+                    'created_by' => $user->id,
+                ]);
+
+                foreach ($request->product as $key => $product) {
+                    // Create the billing item
+                    BillingItemSr::create([
+                        's_no' => $request->s_no[$key] ?? null,
+                        'invoice_id'=> $sales->id,
+                        'product' => $product,
+                        'sno' => $request->sno[$key] ?? null,
+                        'hsn' => $request->hsn[$key] ?? null,
+                        'qty' => $request->qty[$key] ?? 0,
+                        'tax' => $request->gst[$key] ?? 0,
+                        'sgst' => $request->sgstPercent[$key] ?? 0, 
+                        'cgst' => $request->cgstPercent[$key] ?? 0,
+                        'rate' => $request->rate[$key] ?? 0,
+
+                        'sgst_amt' => $request->sgst[$key] ?? 0,
+                        'cgst_amt' => $request->cgst[$key] ?? 0,
+                        'tax_amt' => $request->tax[$key] ?? 0,
+                        'total_amt' => $request->amount[$key] ?? 0,
+                        'total_rate' => $request->totalRate[$key] ?? 0,
+
+                        'bill_rate' => $request->bill_rate[$key] ?? 0,
+                        'bill_sgst_amt' => $request->bill_sgst[$key] ?? 0,
+                        'bill_cgst_amt' => $request->bill_cgst[$key] ?? 0,
+                        'bill_tax_amt' => $request->bill_tax[$key] ?? 0,
+                        'bill_total_amt' => $request->bill_amount[$key] ?? 0,
+                        'bill_total_rate' => $request->bill_totalRate[$key] ?? 0,
+
+                        'type' => $request->type,
+                    ]);
+                
+                    // Process serial numbers (SNO)
+                    $serialNumbers = explode(',', $request->sno[$key] ?? '');
+                
+                    foreach ($serialNumbers as $sno) {
+                        $stock = StockSr::where('sno', $sno)->first();
+                        if ($stock) {
+                            $stock->update(['status' => 18,'sold_to' => $request->id,'sold_at' => Carbon::now() ]); // Update status to "sold"
+                        }
+                    }
+                }
+        
+            }
+    
+            
+            
             
     
         DB::commit();
