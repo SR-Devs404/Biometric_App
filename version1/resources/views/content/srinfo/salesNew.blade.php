@@ -216,9 +216,6 @@
             @if ($type == 1)
             <p class="client-detail"><strong>GST NO:</strong> {{ $client->gst_no }}</p>
             @endif
-            @if (!empty($client->address))
-            <p class="client-detail"><strong>Address:</strong> {{ $client->address }}</p>
-            @endif
         </div>
         
         <!-- Center: Estimation Title -->
