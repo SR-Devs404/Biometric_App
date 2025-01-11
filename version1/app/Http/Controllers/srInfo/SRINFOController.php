@@ -1873,8 +1873,8 @@ public function jobUpdation(Request $request){
 
             $client = User::find($clientId);
             
-            $invoiceCount = BillingSr::count();
-            $invoiceNo = $settings->invoice_prefix. $settings->invoice_sufix . "/" . ($invoiceCount + 1);
+            $billCount = BillingSr::count();
+            $invoiceNo = $settings->invoice_prefix. $settings->invoice_sufix . "/" . ($settings->invoice_count + $billCount);
             $stocks = StockSr::all();
             $products = Productmaster::all();
                 
