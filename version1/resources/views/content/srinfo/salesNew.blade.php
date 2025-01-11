@@ -213,6 +213,12 @@
             <h4 class="client-title">Client Information</h4>
             <p class="client-detail"><strong>Name:</strong> {{ $client->name }}</p>
             <p class="client-detail"><strong>Mobile:</strong> {{ $client->mobile_no }}</p>
+            @if ($type == 1)
+            <p class="client-detail"><strong>GST NO:</strong> {{ $client->gst_no }}</p>
+            @endif
+            @if (!empty($client->address))
+            <p class="client-detail"><strong>Address:</strong> {{ $client->address }}</p>
+            @endif
         </div>
         
         <!-- Center: Estimation Title -->
@@ -222,8 +228,8 @@
         
         <!-- Right Side: Date and Estimate No. -->
         <div class="card-right">
-            <p class="estimate-detail"><strong>Date:</strong> {{ date('Y-m-d') }}</p>
-            <p class="estimate-detail"><strong>Invoice No:</strong> {{$invoiceNo}}</p>
+        <p class="estimate-detail"><strong>Invoice No:</strong> {{$invoiceNo}}</p>
+        <p class="estimate-detail"><strong>Invoice_Date:</strong> {{ date($settings->dateFormate) }}</p>
         </div>
     </div>
 
