@@ -23,6 +23,12 @@ class BillingItemSr extends Model
         'sgst',
         'cgst',
 
+        'sgst_amt',
+        'cgst_amt',
+        'tax_amt',
+        'total_amt',
+        'total_rate',
+
         'bill_rate',
         'bill_sgst_amt',
         'bill_cgst_amt',
