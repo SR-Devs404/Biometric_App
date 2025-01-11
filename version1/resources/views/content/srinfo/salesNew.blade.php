@@ -267,20 +267,20 @@
             <input type="hidden" id="hsn" name="hsn[]" class="form-control hsn-input" placeholder="HSN Code" required>
             </td>
             <td style="padding-left: 1px;">
-                <input type="number" class="form-control gst-input" name="gst[]" placeholder="%">
+                <input type="number" class="form-control gst-input" name="gst[]" placeholder="%" readonly>
                 <input type="hidden" class="form-control sgst-percent" name="sgstPercent[]" placeholder="%">
                 <input type="hidden" class="form-control cgst-percent" name="cgstPercent[]" placeholder="%">
             </td>
             <td style="padding-left: 1px;"><input type="number" class="form-control qty-input" name="qty[]" placeholder="NOS"></td>
             <td style="padding-left: 1px;">
                 <input type="number" class="form-control net-amount-input" name="netAmount[]" placeholder="Net Amount" step="0.01">
-                <input type="hidden" class="form-control bill-net-amount-input" name="bill_netAmount[]" placeholder="Net Amount" step="0.01">
-                <input type="hidden" class="form-control rate-input" name="rate[]" step="0.01">
-                <input type="hidden" class="form-control bill-rate-input" name="bill_rate[]"  step="0.01">
+                <input type="hidden" class="form-control bill-net-amount-input" name="bill_netAmount[]" placeholder="Net Amount">
+                <input type="hidden" class="form-control rate-input" name="rate[]">
+                <input type="hidden" class="form-control bill-rate-input" name="bill_rate[]">
             </td>
 
             <td style="padding-left: 1px; padding-right: 1px">
-                <input type="text" class="form-control amount-input" name="amount[]" placeholder="Amount">
+                <input type="text" class="form-control amount-input" name="amount[]" placeholder="Amount" readonly>
                 <input type="hidden" class="form-control sgst-input" name="sgst[]" value="0">
                 <input type="hidden" class="form-control cgst-input" name="cgst[]" value="0">
                 <input type="hidden" class="form-control tax-input" name="tax[]" value="0">
