@@ -922,8 +922,12 @@ public function jobUpdation(Request $request){
                         'mode_of_payment' => 'required|string',
                     ]);
 
-                    $job->paid_amount = $request->paid_amount;
-                    $job->discount = $request->paid_amount ?? 0;
+                    $paidAmount = $request->paid_amount;
+                    $discount = $request->discount ?? 0;
+                    $balanceAmount = $job->balance_amount;
+
+                    $job->paid_amount = $paidAmount;
+                    $job->discount = $discount;
 
 
                 }
