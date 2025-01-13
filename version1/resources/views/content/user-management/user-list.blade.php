@@ -428,7 +428,7 @@
       </div>
       <div class="modal-footer">
         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-        <button type="submit" class="btn btn-primary" form="user-form">Submit</button>
+        <button type="submit" class="btn btn-primary" form="user-form">Update</button>
       </div>
     </div>
   </div>
