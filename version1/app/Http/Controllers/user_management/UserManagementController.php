@@ -62,13 +62,14 @@ class UserManagementController extends Controller
     }
 
     public function userCreation(Request $request){
-
         $request->validate([
-            'name' => 'required|string|unique:users,name',
-            'emp_id' => 'required|string|unique:users,user_id',
-            'email' => 'required|string|unique:users,email',
-            'mobile_no' => 'required|string|unique:users,mobile_no',
+            'first_name' => 'required|string',
+            'last_name' => 'required|string',
+            'email' => 'nullable|string|unique:users,email',
+            'mobile' => 'required|numeric|unique:users,mobile_no',
             'role' => 'required',
+            'address' => 'nullable|string',
+
         ]);
 
         $user = Auth::user();
@@ -79,26 +80,36 @@ class UserManagementController extends Controller
         try {
             // Start the transaction
             DB::beginTransaction();
-    
-            $user = User::create([
-                'name' => $request->name,
-                'user_id' => $request->emp_id,
+
+            $profileImagePath = $this->generateProfileImage($request->first_name, $request->last_name);
+
+            $UserCount = User::where('type',2)->withTrashed()->count();
+
+            $userID = "E-". $UserCount + 1;
+
+            $client = User::create([
+                'first_name' => $request->first_name,
+                'last_name' => $request->last_name,
+                'name' => trim($request->first_name . " " . $request->last_name),
+                'user_id' => $userID,
                 'menu'=> $roleData->menu,
                 'sub_menu'=> $roleData->sub_menu,
                 'option'=> $roleData->option,
                 'status'=> 1,
-                'password' =>Hash::make($request->emp_id),
+                'password' =>Hash::make("Welcom@123"),
                 'role_id' => $role,
                 'created_by'=> $user->id,
                 'type' => $roleData->type,
                 'email' => $request->email,
-                'mobile_no' => $request->mobile_no
+                'mobile_no' => $request->mobile,
+                'profile_image' => $profileImagePath,
+                'address' => $request->address,
             ]);
     
-            
+               
             DB::commit();
     
-            return response()->json(['success' => true, 'message' => 'Employee created successfully!'], 200);
+            return response()->json(['success' => true, 'message' => 'Client created successfully!'], 200);
     
         } catch (\Exception $e) {
             // Rollback the transaction on error uiuoirewruwoerwe
