@@ -899,6 +899,34 @@ public function jobUpdation(Request $request){
             if($job){
                 $job->status = $status;
                 $job->updated_by = $user->id;
+                if($status == 7){
+                    $request->validate([
+                        'service_amount' => 'required|numeric',
+                    ]);
+                    $orderAmount = $job->order_amount;
+                    $serviceAmount = $request->service_amount;
+                    $advanceAmount = $job->advance_amount;
+                    $totalAmount = $serviceAmount + $orderAmount;
+                    $balanceAmount = $totalAmount - $advanceAmount;
+
+                    $job->service_amount = $serviceAmount;
+                    $job->total_amount = $totalAmount;
+                    $job->balance_amount = $balanceAmount;
+                    
+                }
+                elseif($status == 8){
+
+                    $request->validate([
+                        'paid_amount' => 'required|numeric',
+                        'discount' => 'nullable|numeric',
+                        'mode_of_payment' => 'required|string',
+                    ]);
+
+                    $job->paid_amount = $request->paid_amount;
+                    $job->discount = $request->paid_amount ?? 0;
+
+
+                }
                 $job->save();
             }
             
