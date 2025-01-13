@@ -35,7 +35,7 @@ class LoginBasic extends Controller
 
         // Prepare credentials for authentication
         $credentials = [
-            filter_var($request->input('email-username'), FILTER_VALIDATE_EMAIL) ? 'email' : 'name' => $request->input('email-username'),
+            filter_var($request->input('email-username'), FILTER_VALIDATE_EMAIL) ? 'email' : 'mobile_no' => $request->input('email-username'),
             'password' => $request->input('password'),
         ];
 
