@@ -112,7 +112,7 @@ class UserManagementController extends Controller
         $statusList = Status::all();
 
 
-        return view('content.user-management.user-list', compact('totalCount','adminCount','managerCount','employeeCount','userList','options','roles','menus','subMenus'));
+        return view('content.user-management.user-list', compact('totalCount','adminCount','managerCount','employeeCount','userList','options','roles','menus','subMenus','statusList'));
 
     }
 

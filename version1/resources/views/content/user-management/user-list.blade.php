@@ -1,16 +1,23 @@
 @extends('layouts/contentNavbarLayout')
 @section('title', 'Employee')
 @section('content')
-<style>
-  .hover-link {
-    color: #878787; /* Default color */
-    text-decoration: none; /* Remove underline */
-  }
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
 
-  .hover-link:hover {
-    color: #aa33ff; /* Change to your desired hover color, e.g., red */
-  }
+<style>/* Custom width for modal */
+.modal-lg-custom {
+  max-width: 1150px; /* Adjust this value as needed */
+}
+.status-badge {
+    cursor: pointer;
+}
 </style>
+<style>
+/* Ensure SweetAlert modal appears on top */
+.swal2-popup {
+    z-index: 9999999 !important; /* High z-index to make it appear on top */
+}
+</style>
+
 <div class="row g-4 mb-6">
   <div class="col-sm-6 col-xl-3 mb-4">
     <div class="card">
@@ -24,7 +31,7 @@
           </div>
           <div class="avatar">
             <div class="avatar-initial bg-label-primary rounded">
-              <div class="mdi mdi-account-multiple-outline  mdi-36px"></div>
+              <div class="mdi mdi-account-group-outline  mdi-36px"></div>
             </div>
           </div>
         </div>
@@ -44,7 +51,7 @@
           </div>
           <div class="avatar">
             <div class="avatar-initial bg-label-warning rounded">
-              <div class="mdi mdi-account-outline mdi-36px scaleX-n1"></div>
+              <div class="mdi mdi-account-tie-outline mdi-36px scaleX-n1"></div>
             </div>
           </div>
         </div>
@@ -64,7 +71,7 @@
           </div>
           <div class="avatar">
             <div class="avatar-initial bg-label-success rounded">
-              <div class="mdi mdi-truck-outline mdi-36px"></div>
+              <div class="mdi mdi-briefcase-outline mdi-36px"></div>
             </div>
           </div>
         </div>
@@ -84,7 +91,7 @@
           </div>
           <div class="avatar">
             <div class="avatar-initial bg-label-danger rounded">
-              <div class="mdi  mdi-handshake-outline mdi-36px"></div>
+              <div class="mdi  mdi-account-outline mdi-36px"></div>
             </div>
           </div>
         </div>
@@ -95,6 +102,7 @@
 
 <!-- Divider -->
 <hr class="my-4">
+
 <div class="card">
     <div class="card-header border-bottom">
         <div class="d-flex justify-content-between align-items-center">
@@ -136,9 +144,11 @@
     </div>
 </div>
 
+<!-- Add margin to create space between the filters and the export/search/add section -->
 <div class="card">
-    <div class="card-header d-flex justify-content-between align-items-center">
-        <div>
+  <div class="card-header d-flex justify-content-between align-items-center">
+    <!-- Export button -->
+    <div>
           <a href="{{ route('export-stock-sr', [
                     'user_role' => request('user_role'),
                     'status_id' => request('status_id'),
@@ -150,7 +160,8 @@
          </div>
 
 
-        <div class="d-flex align-items-center">
+    <!-- Search bar and Add New User -->
+    <div class="d-flex align-items-center">
             <!-- Single Date Field for Date Range -->
             <div class="ms-2">
                 <input type="text" id="filterDateRange" name="filter_date_range" value="{{ request('filter_date_range') }}" class="form-control" placeholder="Select Date Range">
@@ -164,9 +175,8 @@
              Add Employee
       </button>
     </div>
+    </form>
   </div>
-  </form>
-
 
   <!-- Scrollable table -->
   <div class="card-datatable table-responsive" style="max-height: 500px; overflow-y: hidden; overflow-x: auto;">
@@ -453,7 +463,7 @@
 <script>
     function resetFilters() {
         // Reset select fields
-        document.getElementById('user_role').value = "0";
+        document.getElementById('client_role').value = "0";
         document.getElementById('FilterTransaction').value = "0";
 
         // Reset input fields (Date Range and Search)
@@ -483,7 +493,7 @@
         clearTimeout(debounceTimer);
         debounceTimer = setTimeout(function() {
             document.getElementById('filterForm').submit(); 
-        }, 1000); 
+        }, 600); 
     }
 
     // Attach the debounce function to the search input
