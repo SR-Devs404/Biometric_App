@@ -340,6 +340,10 @@
             <label for="paid-amount" class="form-label">Service Amount</label>
             <input type="number" id="service-amount" name="service_amount" class="form-control" placeholder="Enter Service Amount">
           </div>
+          <div class="mb-4 d-none" id="return-note-group">
+            <label for="remark" class="form-label">Remark</label>
+            <textarea id="remark" name="remark" class="form-control" rows="3" placeholder="Enter Remark"></textarea>
+          </div>
         </form>
       </div>
       <div class="modal-footer">
@@ -797,6 +801,7 @@
     const purchaseStatus = document.getElementById('job-status');
     const paidAmountGroup = document.getElementById('paid-amount-group');
     const serviceAmountGroup = document.getElementById('service-amount-group');
+    const returnNoteGroup = document.getElementById('return-note-group');
 
     purchaseStatus.addEventListener('change', function () {
       if (this.value === '7') { // Show Paid Amount input if status value is 3
@@ -805,6 +810,11 @@
       } 
       else if (this.value === '8') { // Show Paid Amount input if status value is 3
         paidAmountGroup.classList.remove('d-none');
+        serviceAmountGroup.classList.add('d-none');
+      }
+      else if (this.value === '8') { // Show Paid Amount input if status value is 3
+        returnNoteGroup.classList.remove('d-none');
+        paidAmountGroup.classList.add('d-none');
         serviceAmountGroup.classList.add('d-none');
       }
       else { // Hide Paid Amount input for other status values
