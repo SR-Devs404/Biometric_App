@@ -488,7 +488,7 @@
               </div>
               <div class="col-md-2">
               <label for="rate" class="form-label">Rate</label>
-                <input type="number" class="form-control rate" id="rate" name="rate[]" placeholder="Rate Amount" oninput="calculatePurchaseAmount(this)" required />
+                <input type="number" class="form-control rate" id="rate" name="rate[]" step="0.01" placeholder="Rate Amount" oninput="calculatePurchaseAmount(this)" required />
               </div>
               <div class="col-md-2">
               <label for="purchase_amount" class="form-label">Purchase Amount</label>
@@ -731,7 +731,7 @@ function addProductRow() {
           <input type="hidden" class="form-control cgst_tax" id="cgst_tax" name="cgst_tax[]" />
       </div>
       <div class="col-md-2">
-          <input type="number" class="form-control rate" name="rate[]" placeholder="Rate Amount" oninput="calculatePurchaseAmount(this)" required />
+          <input type="number" class="form-control rate" name="rate[]" step="0.01" placeholder="Rate Amount" oninput="calculatePurchaseAmount(this)" required />
       </div>
       <div class="col-md-2">
           <input type="number" class="form-control purchase-amount" name="purchase_amount[]" placeholder="Purchase Amount" readonly required />
