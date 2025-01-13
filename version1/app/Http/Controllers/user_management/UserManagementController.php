@@ -125,57 +125,60 @@ class UserManagementController extends Controller
     }
 
     public function userUpdation(Request $request){
+
+        $request->validate([
+            'first_name' => 'required|string',
+            'last_name' => 'required|string',
+            'email' => 'nullable|string|email|unique:users,email,' . $request->client_id,
+            'mobile' => 'required|string|unique:users,mobile_no,' . $request->client_id,
+            'role' => 'required',
+        ]);
         try {
             DB::beginTransaction();
     
-            $id = $request->id;
+            $userID = $request->id;
 
            $user = Auth::user();
+    
+            $user = User::find($userID);
+    
+            $roleData = Role::find($request->role);
 
-            $userData = User::find($id);
+            if(!empty($request->first_name)){
+                $name = trim($request->first_name . " " . $request->last_name);
+            }
+            else{
+                $name = $request->name;
+            }
     
-            if ($userData) {
-                $userData->name = $request->name ?: $userData->name;
-                $userData->email = $request->email ?: $userData->name;
-                $userData->user_id = $request->emp_id ?: $userData->user_id;
-                $userData->role_id = $request->role ?: $userData->role_id;
-                $userData->mobile_no = $request->mobile ?: $userData->mobile_no;
-                $userData->updated_by = $user->id;
-                $userData->save();
-    
-                DB::commit();
-        
-                $responseData = [
-                    'success' => true,
-                    'message' => 'User updated successfully!',
-                    'data' => [
-                        'id' => $userData->id,
-                        'name' => $userData->name,
-                        'emp_id' => $userData->user_id,
-                        'email' => $userData->email,
-                        'mobile_no' => $userData->mobile_no,
-                        'role' => $userData->roleInfo->role,
-                        'role_id' =>$userData->role_id,
-                        'created_by'=> $userData->createdByInfo->name,
-                        'update_by'=> $userData->updatedByInfo->name,
-                        'created_at' => $userData->created_at,
-                        'updated_at' => $userData->updated_at,
-                    ]
-                ];
+            if ($user) {
+                $user->first_name = $request->first_name;
+                $user->last_name =  $request->last_name;
+                $user->name = $name;
+                $user->menu = $roleData->menu;
+                $user->sub_menu = $roleData->menu;
+                $user->option = $roleData->option;
+                $user->role_id = $request->role;
+                $user->mobile_no = $request->mobile;
+                $user->address = $request->address;
+                $user->updated_by = $user->id;
+                $user->email = $request->email;
+                $user->save();
+            }
+
             
-                return response()->json($responseData, 200);        
-            } else {
-                return response()->json(['success' => false, 'message' => 'userData not found!'], 404);
+            
+                DB::commit();
+                return response()->json(['success' => true, 'message' => 'Employee Data Update Successfully'], 200);
+            
+            } catch (\Exception $e) {
+                // Rollback the transaction on error uiuoirewruwoerwe
+                if (DB::transactionLevel() > 0) {
+                    DB::rollBack();
+                }
+        
+                return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 400);
             }
-    
-        } catch (\Exception $e) {
-            // Rollback the transaction on error
-            if (DB::transactionLevel() > 0) {
-                DB::rollBack();
-            }
-    
-            return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 400);
-        }
     }
 
     public function clientList(Request $request){
