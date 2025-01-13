@@ -213,9 +213,7 @@
                   <!-- Icon to view details -->
                   <i class="hover-link mdi mdi-eye view-details " style="cursor:pointer;" title="View"></i>
 
-                  <a href="{{ route('account-settings', ['id' => $user->id]) }}" title="Edit" class="hover-link">
-                    <i class="mdi mdi-pencil" style="cursor:pointer;"></i>
-                  </a>
+                  
                   <!-- Delete icon -->
                   <i class="hover-link mdi mdi-delete delete-icon" style="cursor:pointer;" title="Delete" data-id="{{ $user->id }}" data-type="user"></i>
               </div>
@@ -521,7 +519,7 @@
             document.getElementById('edit_role').value = roleID;
 
             // Show the modal
-            var modal = new bootstrap.Modal(document.getElementById('detailModal'), {});
+            var modal = new bootstrap.Modal(document.getElementById('userModal'), {});
             modal.show();
         });
     });
@@ -557,7 +555,7 @@ $(document).ready(function () {
                 const formData = $(this).serialize();
 
                 $.ajax({
-                    url: "{{ route('client-create') }}",
+                    url: "{{ route('user-create') }}",
                     type: 'POST',
                     data: formData,
                     success: function (response) {
