@@ -256,7 +256,7 @@
                       <span 
                           class="badge status-badge" 
                           style="background-color: {{ $job->statusInfo->color }};" 
-                          ondblclick="openStatusModal('{{ $job->id }}','{{$job->status}}')">
+                          onclick="openStatusModal('{{ $job->id }}','{{$job->status}}')">
                           {{ $job->statusInfo->name }}
                       </span>
                   </td>
@@ -294,22 +294,52 @@
   <div class="modal-dialog">
     <div class="modal-content">
       <div class="modal-header">
-        <h5 class="modal-title" id="statusModalLabel">Staus Updations</h5>
+        <h5 class="modal-title" id="statusModalLabel">Status Updations</h5>
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
       <div class="modal-body">
         <form id="status-form">
           @csrf
-          <input type="hidden" class="form-label" name="job_id" id="job-id" value="0"> 
+          <input type="hidden" class="form-label" name="job_id" id="job-id" value="0">
           <div class="mb-4">
-              <label for="role" class="form-label">Status</label>
-              <select id="job-status" name="status" class="form-select text-capitalize w-100">
-                <option value="" disabled selected>Select Status</option>
-                @foreach($statusList as $status)
-                  <option value="{{ $status->id }}">{{ $status->name }}</option>
-                @endforeach
-              </select>
+            <label for="role" class="form-label">Status</label>
+            <select id="job-status" name="status" class="form-select text-capitalize w-100">
+              <option value="" disabled selected>Select Status</option>
+              @foreach($statusList as $status)
+                <option value="{{ $status->id }}">{{ $status->name }}</option>
+              @endforeach
+            </select>
+          </div>
+          <div class="mb-4 d-none" id="paid-amount-group">
+            <label for="paid-amount" class="form-label">Paid Amount</label>
+            <input type="number" id="paid-amount" name="paid_amount" class="form-control" placeholder="Enter Paid Amount">
+
+            <label for="discount" class="form-label mt-3">Discount</label>
+            <input type="number" id="discount" name="discount" class="form-control" placeholder="Enter Discount">
+
+            <!-- Mode of Payment -->
+            <label for="mode-of-payment" class="form-label mt-3">Mode of Payment</label>
+            <select id="mode-of-payment" name="mode_of_payment" class="form-select">
+              <option value="" selected disabled>Select Payment Mode</option>
+              <option value="G-Pay">G-Pay</option>
+              <option value="Cash">Cash</option>
+            </select>
+            
+            <!-- Conditional Fields for Cash -->
+            <div id="cash-fields" class="mt-3 d-none">
+              <label for="received-amount" class="form-label">Received Amount</label>
+              <input type="number" id="received-amount" name="received_amount" class="form-control" placeholder="Enter Received Amount">
+
+              <label for="given-amount" class="form-label mt-3">Given Amount</label>
+              <input type="number" id="given-amount" name="given_amount" class="form-control" placeholder="Enter Given Amount">
             </div>
+
+          </div>
+
+          <div class="mb-4 d-none" id="service-amount-group">
+            <label for="paid-amount" class="form-label">Service Amount</label>
+            <input type="number" id="service-amount" name="service_amount" class="form-control" placeholder="Enter Service Amount">
+          </div>
         </form>
       </div>
       <div class="modal-footer">
@@ -756,11 +786,46 @@
         clearTimeout(debounceTimer);
         debounceTimer = setTimeout(function() {
             document.getElementById('filterForm').submit(); 
-        }, 600); 
+        }, 1000); 
     }
 
     // Attach the debounce function to the search input
     document.getElementById('searchInput').addEventListener('input', debounceSearch);
+</script>
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    const purchaseStatus = document.getElementById('job-status');
+    const paidAmountGroup = document.getElementById('paid-amount-group');
+    const serviceAmountGroup = document.getElementById('service-amount-group');
+
+    purchaseStatus.addEventListener('change', function () {
+      if (this.value === '7') { // Show Paid Amount input if status value is 3
+        serviceAmountGroup.classList.remove('d-none');
+      } 
+      else if (this.value === '8') { // Show Paid Amount input if status value is 3
+        paidAmountGroup.classList.remove('d-none');
+        serviceAmountGroup.classList.add('d-none');
+      }
+      else { // Hide Paid Amount input for other status values
+        paidAmountGroup.classList.add('d-none');
+      }
+    });
+  });
+</script>
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+  const modeOfPayment = document.getElementById("mode-of-payment");
+  const cashFields = document.getElementById("cash-fields");
+
+  modeOfPayment.addEventListener("change", function () {
+    if (this.value === "Cash") {
+      cashFields.classList.remove("d-none");
+    } else {
+      cashFields.classList.add("d-none");
+    }
+  });
+});
+
 </script>
 <script>
 function addProductRow() {
@@ -927,15 +992,6 @@ function addProductRow() {
       });
     });
   });
-</script>
-
-<script> 
-  $('#editModal').draggable({
-  handle: '.modal-header'
-});
-$('#editModal2').draggable({
-  handle: '.modal-header'
-});
 </script>
 <script>
   
@@ -1204,7 +1260,7 @@ $(document).ready(function () {
 <script>
     window.routes = {
         dataDelete: "{{ route('data-delete') }}",
-        clientList: "{{ route('client-list') }}"
+        clientList: "{{ route('job-list-sr') }}"
     };
     csrfToken = "{{ csrf_token() }}";  // Corrected the variable name
 </script>
