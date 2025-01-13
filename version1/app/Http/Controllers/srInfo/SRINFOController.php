@@ -1875,7 +1875,7 @@ public function jobUpdation(Request $request){
             
             $billCount = BillingSr::count();
             $invoiceNo = $settings->invoice_prefix. $settings->invoice_sufix . "/" . ($settings->invoice_count + $billCount);
-            $stocks = StockSr::all();
+            $stocks = StockSr::where('status',17)->get();
             $products = Productmaster::all();
                 
         DB::commit();
