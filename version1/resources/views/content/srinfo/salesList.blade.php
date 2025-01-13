@@ -212,9 +212,9 @@
                 <th style="width: 18px; text-align: center;">S.NO</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Invoice No</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Client</th>
+                <th style="min-width: 150px; max-width: 100%; text-align: center;">Total Amount</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Net Amount</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Total Tax Amount</th>
-                <th style="min-width: 150px; max-width: 100%; text-align: center;">Total Amount</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Sgst</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Cgst</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Note</th>
@@ -242,15 +242,17 @@
         data-mobile="{{$invoice->clientInfo->mobile_no ?? ''}}"
         data-estimateItemInfo="{{ json_encode($invoice->estimateItemInfo) }}"
     >
-        <td>
-            <div class="circle-btn">
-            <a href="{{ route('sales-view-sr', ['id' => $invoice->id]) }}" title="View" class="hover-link">
-                <i class="mdi mdi-eye" style="cursor:pointer;"></i>
-            </a>
-                <!-- Delete icon -->
-                <i class="hover-link mdi mdi-delete delete-icon" style="cursor:pointer;" title="Delete" data-id="{{ $invoice->id }}" data-type="job"></i>
-            </div>
-        </td>
+      <td>
+          <div class="circle-btn">
+              <a href="{{ route('sales-view-sr', ['id' => $invoice->id]) }}" title="View" class="hover-link">
+                  <i class="mdi mdi-eye" style="cursor:pointer;"></i>
+              </a>
+              @if ($loop->first)
+                  <!-- Delete icon only in the first row -->
+                  <i class="hover-link mdi mdi-delete delete-icon" style="cursor:pointer;" title="Delete" data-id="{{ $invoice->id }}" data-type="sales"></i>
+              @endif
+          </div>
+      </td>
         <td style="min-width: 150px; max-width: 100%;">
               <span 
                   class="badge status-badge" 
@@ -270,9 +272,9 @@
             </a>
         </td>
         <td style="min-width: 150px; max-width: 100%;">{{ $invoice->clientInfo->name ?? '' }}</td>
+        <td style="min-width: 150px; max-width: 100%;">{{ $invoice->total_amt }}</td>
         <td style="min-width: 150px; max-width: 100%;">{{ $invoice->net_amt }}</td>
-        <td style="min-width: 150px; max-width: 100%;">{{ $invoice->toatal_tax }}</td>
-        <td style="min-width: 150px; max-width: 100%;">{{ $invoice->total_amt }}</td>               
+        <td style="min-width: 150px; max-width: 100%;">{{ $invoice->toatal_tax }}</td>               
         <td style="min-width: 150px; max-width: 100%;">{{ $invoice->sgst_amt }}</td>
         <td style="min-width: 150px; max-width: 100%;">{{ $invoice->cgst_amt }}</td>
         <td style="min-width: 150px; max-width: 100%;">{{ $invoice->note }}</td>
@@ -996,7 +998,7 @@ $(document).ready(function () {
 <script>
     window.routes = {
         dataDelete: "{{ route('data-delete') }}",
-        clientList: "{{ route('client-list') }}"
+        clientList: "{{ route('sales-list-sr') }}"
     };
     csrfToken = "{{ csrf_token() }}";  // Corrected the variable name
 </script>

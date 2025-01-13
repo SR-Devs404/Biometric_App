@@ -15,6 +15,7 @@ use App\Models\Tenant;
 use App\Models\Options;
 use App\Models\Groupname;
 use App\Models\BankDetails;
+use App\Models\BillingSr;
 use App\Models\EstimateAkc;
 use App\Models\EstimateServiceAkc;
 use App\Models\StockSr;
@@ -707,6 +708,25 @@ public function generateRandomColorGD()
         if($stock){
             
             $stock->delete();   
+
+            DB::commit();
+    
+            return response()->json(['success' => true, 'message' => 'Deleted successfully!'], 200);
+
+        }
+        else{
+            return response()->json([
+                'success' => false,
+                'message' => 'Data Not Found',
+            ], 404);
+    
+        }
+    }
+    elseif($type == "sales"){
+        $billing = BillingSr::find($id);
+        if($billing){
+            
+            $billing->delete();   
 
             DB::commit();
     

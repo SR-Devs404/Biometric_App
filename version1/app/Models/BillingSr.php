@@ -41,6 +41,7 @@ class BillingSr extends Model
         'status',
         'created_by',
         'updated_by',
+        'deleted_by',
     
     ];
 
