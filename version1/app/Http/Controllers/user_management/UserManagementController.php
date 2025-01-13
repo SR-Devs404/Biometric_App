@@ -29,9 +29,16 @@ use Illuminate\Support\Facades\File;
 
 class UserManagementController extends Controller
 {
-    public function userList(){
+    public function userList(Request $request){
 
-        $userList = User::where('type',2)->with(['statusInfo','roleInfo:id,role','createdByInfo:id,name','updatedByInfo:id,name'])
+        $role = $request->input('user_role', 0);  
+        $statusId = $request->input('status_id', 0);  
+        $filterDateRange = $request->input('filter_date_range'); 
+        $search = $request->input('search');    
+
+
+
+        $query = User::where('type',2)->with(['statusInfo','roleInfo:id,role','createdByInfo:id,name','updatedByInfo:id,name'])
         ->addSelect([
             // Comma-separated menu names
             'menuNames' => Menu::selectRaw('GROUP_CONCAT(menus.name ORDER BY menus.name ASC)')
@@ -47,7 +54,52 @@ class UserManagementController extends Controller
                 ->limit(1),
             
             
-        ])->paginate(10);
+        ])->orderBy('id', 'desc');
+
+
+        if ($role != 0) {
+            $query->where('role_id', $role); 
+
+        }
+
+    
+        if ($statusId != 0) {
+            $query->where('status', $statusId);
+        }
+
+        if (!empty($filterDateRange)) {
+
+            $dates = explode(' to ', $filterDateRange);
+            if (count($dates) == 2) {
+                $startDate = $dates[0];
+                $endDate = $dates[1];
+    
+                $query->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
+
+            }
+        }
+       
+
+        if (!empty($search)) {
+            $query->where(function ($query) use ($search) {
+                $query->where('name', 'LIKE', "%{$search}%")
+                      ->orWhere('mobile_no', 'LIKE', "%{$search}%")
+                      ->orWhere('email', 'LIKE', "%{$search}%")
+                      ->orWhereHas('roleInfo', function ($q) use ($search) {
+                          $q->where('role', 'LIKE', "%{$search}%");
+                      });
+            });
+        }
+
+        $userList = $query->paginate(10)->appends($request->query());
+
+        $totalCount = User::where('type',2)->count();
+
+        $adminCount = User::where('type',2)->where('role_id',1)->count();
+
+        $managerCount = User::where('type',2)->where('role_id',2)->count();
+
+        $employeeCount = User::where('type',2)->where('role_id',3)->count();
 
         $options = Options::all();
 
@@ -57,7 +109,10 @@ class UserManagementController extends Controller
 
         $roles = Role::where('type',2)->get();
 
-        return view('content.user-management.user-list', compact('userList','options','roles','menus','subMenus'));
+        $statusList = Status::all();
+
+
+        return view('content.user-management.user-list', compact('totalCount','adminCount','managerCount','employeeCount','userList','options','roles','menus','subMenus'));
 
     }
 

@@ -17,16 +17,14 @@
       <div class="card-body">
         <div class="d-flex justify-content-between">
           <div class="me-1">
-            <p class="text-heading mb-1">Session</p>
+            <p class="text-heading mb-1">Total Employee</p>
             <div class="d-flex align-items-center">
-              <h4 class="mb-1 me-2">21,459</h4>
-              <p class="text-success mb-1">(+29%)</p>
+              <h4 class="mb-1 me-2">{{$totalCount}}</h4>
             </div>
-            <small class="mb-0">Total Users</small>
           </div>
           <div class="avatar">
             <div class="avatar-initial bg-label-primary rounded">
-              <div class="ri-group-line ri-26px"></div>
+              <div class="mdi mdi-account-multiple-outline  mdi-36px"></div>
             </div>
           </div>
         </div>
@@ -39,60 +37,54 @@
       <div class="card-body">
         <div class="d-flex justify-content-between">
           <div class="me-1">
-            <p class="text-heading mb-1">Paid Users</p>
+            <p class="text-heading mb-1">Admin</p>
             <div class="d-flex align-items-center">
-              <h4 class="mb-1 me-2">4,567</h4>
-              <p class="text-success mb-1">(+18%)</p>
+              <h4 class="mb-1 me-2">{{$adminCount}}</h4>
             </div>
-            <small class="mb-0">Last week analytics</small>
-          </div>
-          <div class="avatar">
-            <div class="avatar-initial bg-label-danger rounded">
-              <div class="ri-user-add-line ri-26px scaleX-n1"></div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <div class="col-sm-6 col-xl-3 mb-4">
-    <div class="card">
-      <div class="card-body">
-        <div class="d-flex justify-content-between">
-          <div class="me-1">
-            <p class="text-heading mb-1">Active Users</p>
-            <div class="d-flex align-items-center">
-              <h4 class="mb-1 me-2">19,860</h4>
-              <p class="text-danger mb-1">(-14%)</p>
-            </div>
-            <small class="mb-0">Last week analytics</small>
-          </div>
-          <div class="avatar">
-            <div class="avatar-initial bg-label-success rounded">
-              <div class="ri-user-follow-line ri-26px"></div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <div class="col-sm-6 col-xl-3 mb-4">
-    <div class="card">
-      <div class="card-body">
-        <div class="d-flex justify-content-between">
-          <div class="me-1">
-            <p class="text-heading mb-1">Pending Users</p>
-            <div class="d-flex align-items-center">
-              <h4 class="mb-1 me-2">237</h4>
-              <p class="text-success mb-1">(+42%)</p>
-            </div>
-            <small class="mb-0">Last week analytics</small>
           </div>
           <div class="avatar">
             <div class="avatar-initial bg-label-warning rounded">
-              <div class="ri-user-search-line ri-26px"></div>
+              <div class="mdi mdi-account-outline mdi-36px scaleX-n1"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-sm-6 col-xl-3 mb-4">
+    <div class="card">
+      <div class="card-body">
+        <div class="d-flex justify-content-between">
+          <div class="me-1">
+            <p class="text-heading mb-1">Manager</p>
+            <div class="d-flex align-items-center">
+              <h4 class="mb-1 me-2">{{$managerCount}}</h4>
+            </div>
+          </div>
+          <div class="avatar">
+            <div class="avatar-initial bg-label-success rounded">
+              <div class="mdi mdi-truck-outline mdi-36px"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-sm-6 col-xl-3 mb-4">
+    <div class="card">
+      <div class="card-body">
+        <div class="d-flex justify-content-between">
+          <div class="me-1">
+            <p class="text-heading mb-1">Employee</p>
+            <div class="d-flex align-items-center">
+              <h4 class="mb-1 me-2">{{$employeeCount}}</h4>
+            </div>
+          </div>
+          <div class="avatar">
+            <div class="avatar-initial bg-label-danger rounded">
+              <div class="mdi  mdi-handshake-outline mdi-36px"></div>
             </div>
           </div>
         </div>
@@ -103,62 +95,78 @@
 
 <!-- Divider -->
 <hr class="my-4">
-
 <div class="card">
-<div class="card-header border-bottom">
-  <h6 class="card-title mb-0">Filters</h6>
-  <div class="d-flex justify-content-between align-items-center row pt-4 pb-2 gap-4 gap-md-0 gx-5">
-    <div class="col-md-4 user_role">
-      <select id="UserRole" class="form-select text-capitalize">
-        <option value=""> Select Role </option>
-        <option value="Admin">Admin</option>
-        <option value="Author">Author</option>
-        <option value="Editor">Editor</option>
-        <option value="Maintainer">Maintainer</option>
-        <option value="Subscriber">Subscriber</option>
-      </select>
+    <div class="card-header border-bottom">
+        <div class="d-flex justify-content-between align-items-center">
+            <!-- Filters Heading -->
+            <h6 class="card-title mb-0">Filters</h6>
+        </div>
+        <form method="GET" action="{{ route('user-list') }}" id="filterForm">
+            <div class="d-flex justify-content-between align-items-center row pt-4 pb-2 gap-4 gap-md-0 gx-5">
+
+            <div class="col-md-5 user_plan">
+                <select id="user_role" name="user_role" class="form-select text-capitalize" onchange="this.form.submit()">
+                    <option value="0">Select Role</option>
+                    @foreach($roles as $role)
+                            <option value="{{ $role->id }}" {{ request('user_role') == $role->id ? 'selected' : '' }}>
+                                {{ $role->role }}
+                            </option>
+                    @endforeach
+                </select>
+                </div>
+                <!-- Client Filter -->
+                <div class="col-md-4 user_status">
+                <select id="FilterTransaction" name="status_id" class="form-select text-capitalize" onchange="this.form.submit()">
+                        <option value="0">Select Status</option>
+                        @foreach($statusList as $status)
+                            <option value="{{ $status->id }}" {{ request('status_id') == $status->id ? 'selected' : '' }}>
+                                {{ $status->name }}
+                            </option>
+                        @endforeach
+                    </select>
+                </div>
+                
+                <!-- Status Filter -->
+                <div class="col-md-3 filter_reset">
+                <button type="button" class="btn btn-danger ms-1" onclick="resetFilters()">Reset Filters</button>
+
+                </div>
+  
+            </div>
     </div>
-    <div class="col-md-4 user_plan">
-      <select id="UserPlan" class="form-select text-capitalize">
-        <option value=""> Select Plan </option>
-        <option value="Basic">Basic</option>
-        <option value="Company">Company</option>
-        <option value="Enterprise">Enterprise</option>
-        <option value="Team">Team</option>
-      </select>
-    </div>
-    <div class="col-md-4 user_status">
-      <select id="FilterTransaction" class="form-select text-capitalize">
-        <option value=""> Select Status </option>
-        <option value="Pending" class="text-capitalize">Pending</option>
-        <option value="Active" class="text-capitalize">Active</option>
-        <option value="Inactive" class="text-capitalize">Inactive</option>
-      </select>
-    </div>
-  </div>
 </div>
 
-<!-- Add margin to create space between the filters and the export/search/add section -->
 <div class="card">
-  <div class="card-header d-flex justify-content-between align-items-center">
-    <!-- Export button -->
-    <div>
-      <button class="btn btn-secondary dropdown-toggle">
-        <i class="mdi mdi-download"></i> Export
-      </button>
-    </div>
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <div>
+          <a href="{{ route('export-stock-sr', [
+                    'user_role' => request('user_role'),
+                    'status_id' => request('status_id'),
+                    'filter_date_range' => request('filter_date_range'),
+                    'search' => request('search')
+                ]) }}" class="btn btn-secondary">
+                    <i class="mdi mdi-file-excel-outline"></i> Export
+            </a>
+         </div>
 
-    <!-- Search bar and Add New User -->
-    <div class="d-flex align-items-center">
-      <div class="me-3">
-        <input type="search" class="form-control" placeholder="Search User">
-      </div>
-      <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#tenantRegistrationModal">
-        Add Employee
+
+        <div class="d-flex align-items-center">
+            <!-- Single Date Field for Date Range -->
+            <div class="ms-2">
+                <input type="text" id="filterDateRange" name="filter_date_range" value="{{ request('filter_date_range') }}" class="form-control" placeholder="Select Date Range">
+            </div>
+            <!-- Search Field -->
+            <div class="ms-2">
+                <input type="search" name="search" value="{{ request('search') }}" class="form-control" placeholder="Search" id="searchInput">
+            </div>
+
+      <button type="button" class="btn btn-primary ms-2" data-bs-toggle="modal" data-bs-target="#tenantRegistrationModal">
+             Add Employee
       </button>
-    
     </div>
   </div>
+  </form>
+
 
   <!-- Scrollable table -->
   <div class="card-datatable table-responsive" style="max-height: 500px; overflow-y: hidden; overflow-x: auto;">
@@ -445,7 +453,7 @@
 <script>
     function resetFilters() {
         // Reset select fields
-        document.getElementById('client_role').value = "0";
+        document.getElementById('user_role').value = "0";
         document.getElementById('FilterTransaction').value = "0";
 
         // Reset input fields (Date Range and Search)
@@ -475,7 +483,7 @@
         clearTimeout(debounceTimer);
         debounceTimer = setTimeout(function() {
             document.getElementById('filterForm').submit(); 
-        }, 600); 
+        }, 1000); 
     }
 
     // Attach the debounce function to the search input
