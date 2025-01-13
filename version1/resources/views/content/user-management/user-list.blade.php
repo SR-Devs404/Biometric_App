@@ -463,7 +463,7 @@
 <script>
     function resetFilters() {
         // Reset select fields
-        document.getElementById('client_role').value = "0";
+        document.getElementById('user_role').value = "0";
         document.getElementById('FilterTransaction').value = "0";
 
         // Reset input fields (Date Range and Search)
@@ -493,7 +493,7 @@
         clearTimeout(debounceTimer);
         debounceTimer = setTimeout(function() {
             document.getElementById('filterForm').submit(); 
-        }, 600); 
+        }, 1000); 
     }
 
     // Attach the debounce function to the search input
@@ -502,7 +502,7 @@
 <script>
     window.routes = {
         dataDelete: "{{ route('data-delete') }}",
-        clientList: "{{ route('client-list') }}"
+        clientList: "{{ route('user-list') }}"
     };
     csrfToken = "{{ csrf_token() }}";  // Corrected the variable name
 </script>
@@ -698,25 +698,6 @@ $(document).ready(function () {
 </script>
   
 
-<script>
-    let clickTimer = null;
-
-    function handleClick(event, url) {
-        event.preventDefault(); // Prevent the default link action
-
-        if (clickTimer) {
-            clearTimeout(clickTimer); // Clear the single click timer
-            clickTimer = null; // Reset the timer
-            window.location = url; // Navigate to the URL on double click
-        } else {
-            // Set a timer for the single click action
-            clickTimer = setTimeout(function() {
-                clickTimer = null; // Reset the timer
-                // Optionally, you can handle single click behavior here if needed
-            }, 300); // Time duration to distinguish between single and double click
-        }
-    }
-</script>
 <script>
     let clickTimer = null;
 
