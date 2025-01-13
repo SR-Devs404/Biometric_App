@@ -109,7 +109,7 @@ class UserManagementController extends Controller
                
             DB::commit();
     
-            return response()->json(['success' => true, 'message' => 'Client created successfully!'], 200);
+            return response()->json(['success' => true, 'message' => 'Employee created successfully!'], 200);
     
         } catch (\Exception $e) {
             // Rollback the transaction on error uiuoirewruwoerwe
