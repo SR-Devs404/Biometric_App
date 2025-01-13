@@ -247,121 +247,7 @@
     </table>
 </div>
 
-<!-- Modern and Colorful Modal -->
-<div class="modal fade modern-modal" id="detailModal" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-lg modal-dialog-centered">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title"><i class="mdi mdi-information-outline"></i>Employee Details</h5>
-                <button type="button" id="close1" class="btn-close" data-bs-dismiss="modal" aria-label="Close" onclick="location.reload();"></button>
-            </div>
-            <div class="modal-body">
-                <!-- Technology Name -->
-                <div class="modal-row">
-                <input type="hidden" id="hidden-user-id" value="">
-                <input type="hidden" id="hidden-user-name" value="">
-                <input type="hidden" id="hidden-user-role" value="">
-                <input type="hidden" id="hidden-user-email" value="">
-                <input type="hidden" id="hidden-user-user_id" value="">
 
-                    <i class="mdi mdi-laptop modal-icon"></i>
-                    <div class="modal-label">Employee Name</div>
-                    <div class="modal-value" id="modal-user-name"></div>
-                    <i class="mdi mdi-pencil edit-icon" id="edit-user-name" style="cursor:pointer;"></i>
-                </div>
-                <!-- Tech Roles -->
-                <div class="modal-row">
-                    <i class="mdi mdi-account-tie modal-icon"></i>
-                    <div class="modal-label">Employee ID</div>
-                    <div class="modal-value" id="modal-user-user_id" style="padding: 5px; border-radius: 4px;"></div>
-                    <i class="mdi mdi-pencil edit-icon" id="edit-user-user_id" style="cursor:pointer;"></i>
-                </div>
-
-                <div class="modal-row">
-                    <i class="mdi mdi-account-tie modal-icon"></i>
-                    <div class="modal-label">Email</div>
-                    <div class="modal-value" id="modal-user-email" style="padding: 5px; border-radius: 4px;"></div>
-                    <i class="mdi mdi-pencil edit-icon" id="edit-user-email" style="cursor:pointer;"></i>
-                </div>
-
-                <div class="modal-row">
-                    <i class="mdi mdi-account-tie modal-icon"></i>
-                    <div class="modal-label">Mobile Number</div>
-                    <div class="modal-value" id="modal-user-mobile" style="padding: 5px; border-radius: 4px;"></div>
-                    <i class="mdi mdi-pencil edit-icon" id="edit-user-mobile" style="cursor:pointer;"></i>
-                </div>
-
-                <div class="modal-row">
-                    <i class="mdi mdi-account-tie modal-icon"></i>
-                    <div class="modal-label">Role</div>
-                    <div class="modal-value" id="modal-user-role" style="padding: 5px; border-radius: 4px;"></div>
-                    <i class="mdi mdi-pencil edit-icon" id="edit-user-role" style="cursor:pointer;"></i>
-                </div>
-
-                <div class="modal-row">
-                    <i class="mdi mdi-laptop modal-icon"></i>
-                    <div class="modal-label">Created By</div>
-                    <div class="modal-value" id="modal-createdby"></div>
-                </div>
-                <div class="modal-row">
-                    <i class="mdi mdi-laptop modal-icon"></i>
-                    <div class="modal-label">Updated By</div>
-                    <div class="modal-value" id="modal-updatedby"></div>
-                </div>
-                <!-- Created At -->
-                <div class="modal-row">
-                    <i class="mdi mdi-calendar-check modal-icon"></i>
-                    <div class="modal-label">Created At</div>
-                    <div class="modal-value" id="modal-created-at"></div>
-                </div>
-                <!-- Updated At -->
-                <div class="modal-row">
-                    <i class="mdi mdi-calendar-refresh modal-icon"></i>
-                    <div class="modal-label">Updated At</div>
-                    <div class="modal-value" id="modal-updated-at"></div>
-                </div>
-            </div>
-                        <div class="modal-footer">
-                        <button type="button" id="close1" class="btn btn-secondary" data-bs-dismiss="modal" onclick="location.reload();">Close</button>
-                        </div>
-            
-<!-- Secondary Modal for Editing (Initially Hidden) -->
-<div class="modal fade" id="editModal" tabindex="-1" aria-hidden="true">
-                    <div class="modal-dialog modal-sm">
-                        <div class="modal-content">
-                            <div class="modal-header">
-                                <h5 class="modal-title" id="editModalTitle"></h5>
-                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                            </div>
-                            <div class="modal-body">
-                            <form id="tenant-form-name">
-                            @csrf
-                            <input type="hidden" id="id" name="id" class="form-control"  value="" />
-                                <input type="text" id="edit-name" name="name" class="form-control" />
-                                <input type="text" id="edit-emp_id" name="emp_id" class="form-control" />
-                                <input type="text" id="edit-email" name="email" class="form-control" />
-                                <input type="text" id="edit-mobile" name="mobile" class="form-control" />
-                                <select id="edit-role" name="edit-role" class="form-select text-capitalize w-100">
-                                    <option value="" disabled selected>Select Role</option>
-                                    @foreach($roles as $role)
-                                        <option value="{{ $role->id }}">{{ $role->role }}</option>
-                                    @endforeach
-                                </select>
-                            </form>  
-                            </div>
-                            <div class="modal-footer">
-                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-                                <button type="submit" class="btn btn-primary" form="tenant-form-name">Save</button>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            
-<!-- Secondary Modal for Editing (Initially Hidden) -->
-
-        </div>
-    </div>
 </div>
 
 <!-- Pagination -->
@@ -408,33 +294,58 @@
         <form id="tenant-form">
           @csrf
           <!-- Form fields here -->
-          <div class="input-group input-group-merge mb-4">
-            <span id="input-group-text" class="input-group-text"><i class="mdi mdi-account-group"></i></span>
-            <input type="text" class="form-control" id="name" name="name" placeholder="Employee Name" aria-label="Employee Name" required />
-          </div>
+          <div class="row mb-4">
+                  <div class="col-md-6">
+                    <div class="input-group input-group-merge">
+                      <span class="input-group-text"><i class="mdi mdi-account"></i></span>
+                      <input type="text" class="form-control" id="first_name" name="first_name" placeholder="First Name" aria-label="First Name" required />
+                    </div>
+                  </div>
+                  <div class="col-md-6">
+                    <div class="input-group input-group-merge">
+                      <span class="input-group-text"><i class="mdi mdi-account"></i></span>
+                      <input type="text" class="form-control" id="last_name" name="last_name" placeholder="Last Name" aria-label="Last Name" required />
+                    </div>
+                  </div>
+                </div>
 
-          <div class="input-group input-group-merge mb-4">
-            <span id="input-group-text" class="input-group-text"><i class="mdi mdi-account-group"></i></span>
-            <input type="text" class="form-control" id="emp_id" name="emp_id" placeholder="Employee ID" aria-label="Employee ID" required />
-          </div>
-          <div class="input-group input-group-merge mb-4">
-            <span id="input-group-text" class="input-group-text"><i class="mdi mdi-account-group"></i></span>
-            <input type="email" class="form-control" id="email" name="email" placeholder="example@gmail.com" aria-label="example@gmail.com" required />
-          </div>
-          <div class="input-group input-group-merge mb-4">
-            <span id="input-group-text" class="input-group-text"><i class="mdi mdi-account-group"></i></span>
-            <input type="text" class="form-control" id="mobile_no" name="mobile_no" placeholder="Moblie Number" aria-label="Mobile Number" required />
-          </div>
-          <!-- Other fields -->
-          <div class="mb-4">
-            <label for="role" class="form-label">Select Roles</label>
-            <select id="role" name="role" class="form-select text-capitalize w-100">
-                <option value="" disabled selected>Select Role</option>
-                @foreach($roles as $role)
-                    <option value="{{ $role->id }}">{{ $role->role }}</option>
-                @endforeach
-            </select>
-        </div>
+                <!-- Mobile Number and Email -->
+                <div class="row mb-4">
+                  <div class="col-md-6">
+                    <div class="input-group input-group-merge">
+                      <span class="input-group-text"><i class="mdi mdi-phone"></i></span>
+                      <input type="number" class="form-control" id="mobile_no" name="mobile" placeholder="Mobile Number" aria-label="Mobile Number" required />
+                    </div>
+                  </div>
+                  <div class="col-md-6">
+                    <div class="input-group input-group-merge">
+                      <span class="input-group-text"><i class="mdi mdi-email"></i></span>
+                      <input type="email" class="form-control" id="email" name="email" placeholder="example@gmail.com" aria-label="example@gmail.com" />
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Role -->
+                <div class="row mb-4">
+                  <div class="col-md-12">
+                    <div>
+                      <select id="role" name="role" class="form-select text-capitalize" required>
+                        <option value="" disabled selected>Select Role</option>
+                        @foreach($roles as $role)
+                          <option value="{{ $role->id }}">{{ $role->role }}</option>
+                        @endforeach
+                      </select>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="row mb-4">
+                <!-- Bank Address -->
+                <div class="col-md-12">
+                  <label for="address" class="form-label">Address</label>
+                  <textarea id="address" name="address" class="form-control" rows="3" placeholder="Enter Address"></textarea>
+                </div>
+              </div>
         </form>
       </div>
       <div class="modal-footer">
