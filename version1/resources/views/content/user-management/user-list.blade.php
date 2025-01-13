@@ -363,96 +363,54 @@
 @endsection
 @section('page-script')
 <script src="https://code.jquery.com/ui/1.13.0/jquery-ui.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+<script>
+    function resetFilters() {
+        // Reset select fields
+        document.getElementById('client_role').value = "0";
+        document.getElementById('FilterTransaction').value = "0";
 
-<script> 
-  $('#editModal').draggable({
-  handle: '.modal-header'
-});
+        // Reset input fields (Date Range and Search)
+        document.getElementById('filterDateRange').value = "";
+        document.getElementById('searchInput').value = "";
+
+        // Submit the form after resetting
+        document.getElementById('filterForm').submit();
+    }
 </script>
 <script>
-$(document).ready(function () {
-    let $detailModal = $('#detailModal');
-    let $editModal = $('#editModal');
-    // Event listener for edit icons
-    $('.edit-icon').on('click', function (e) {
-        e.preventDefault();
-
-        let $editIcon = $(this);
-        let field = $editIcon.siblings('.modal-value').attr('id');
-        let label = $editIcon.siblings('.modal-label').text();
-        let currentValue = $editIcon.siblings('.modal-value').text();
-
-        // Hide all input fields first
-        $('#edit-name').hide();
-        $('#edit-role').hide();
-        $('#edit-email').hide();
-        $('#edit-emp_id').hide();
-        $('#edit-mobile').hide();
-
-        document.getElementById('id').value = $('#hidden-user-id').val();
-        document.getElementById('edit-name').value = $('#hidden-user-name').val();
-        document.getElementById('edit-email').value = $('#hidden-user-email').val();
-        document.getElementById('edit-emp_id').value = $('#hidden-user-user_id').val();
-
-        let role = $('#hidden-user-role').val();
-
-        $('#edit-role').val(role);
-
-        if (field === 'modal-user-name') {
-            $('#edit-name').show();
-        } 
-        else if (field === 'modal-user-role') {
-            $('#edit-role').show();
-        }
-        else if (field === 'modal-user-mobile') {
-            $('#edit-mobile').show();
-        }
-        else if (field === 'modal-user-email') {
-            $('#edit-email').show();
-        }
-        else if (field === 'modal-user-user_id') {
-            $('#edit-emp_id').show();
-        }
-       
-        $('#editModalTitle').text(`Edit ${label}`);
-        $editModal.modal('show');
-
-        // Center the secondary modal within the viewport
-        let $detailModalDialog = $detailModal.find('.modal-dialog');
-        let detailModalOffset = $detailModalDialog.offset();
-        let detailModalWidth = $detailModalDialog.outerWidth();
-        let detailModalHeight = $detailModalDialog.outerHeight();
-        let editModalWidth = $editModal.outerWidth();
-        let editModalHeight = $editModal.outerHeight();
-
-        let top = detailModalOffset.top + (detailModalHeight - editModalHeight);
-        let left = detailModalOffset.left + (detailModalWidth - editModalWidth) / 10;
-
-        $editModal.css({
-            top: "10%",
-            left: left,
-            position: 'absolute',
-            transform: 'none',
-            overflow: 'hidden',
-        });
-
-    });
-
-    // Ensure the main modal remains open when the secondary modal is closed
-    $editModal.on('hidden.bs.modal', function () {
-        // $detailModal.modal('show');
-    });
-});
-
-$('#editModal').on('show.bs.modal', function() {
-    $('body').addClass('modal-open');
-});
-
-$('#detailModal').on('hidden.bs.modal', function() {
-    $('#editModal').modal('hide'); // Hide edit modal if it's open
+    flatpickr("#filterDateRange", {
+    mode: "range", // Enable date range selection
+    dateFormat: "Y-m-d", // Format the selected dates
+    onClose: function(selectedDates, dateStr, instance) {
+        // Submit the form when the date range selection is complete
+        document.getElementById('filterForm').submit();
+    }
 });
 
 </script>
+<script>
+    let debounceTimer;
+
+    // Debounce function to delay search submission
+    function debounceSearch() {
+        clearTimeout(debounceTimer);
+        debounceTimer = setTimeout(function() {
+            document.getElementById('filterForm').submit(); 
+        }, 600); 
+    }
+
+    // Attach the debounce function to the search input
+    document.getElementById('searchInput').addEventListener('input', debounceSearch);
+</script>
+<script>
+    window.routes = {
+        dataDelete: "{{ route('data-delete') }}",
+        clientList: "{{ route('client-list') }}"
+    };
+    csrfToken = "{{ csrf_token() }}";  // Corrected the variable name
+</script>
+
 <script>
     document.addEventListener('DOMContentLoaded', function () {
     document.querySelectorAll('.view-details').forEach(item => {
@@ -564,79 +522,25 @@ $(document).ready(function () {
 
 </script>
   
+
 <script>
-$(document).ready(function () {
-    $('#tenant-form-name').on('submit', function (e) {
-        e.preventDefault();
+    let clickTimer = null;
 
-        const formData = $(this).serialize();
+    function handleClick(event, url) {
+        event.preventDefault(); // Prevent the default link action
 
-        $.ajax({
-            url: "{{ route('user-update') }}",
-            type: 'POST',
-            data: formData,
-            success: function (response) {
-                if (response.success) {
-                  $('#editModal').modal('hide');
-                  showAlert(response.message, 'alert-success', 'mdi mdi-check-circle-outline');
-
-                  document.getElementById('modal-user-name').innerText = response.data.name;
-                  document.getElementById('modal-user-user_id').innerText = response.data.emp_id;
-                  document.getElementById('modal-user-email').innerText = response.data.email;
-                  document.getElementById('modal-user-mobile').innerText = response.data.mobile_no;
-                  document.getElementById('modal-user-role').innerText = response.data.role;
-                  document.getElementById('modal-updatedby').innerText = response.data.created_by;
-                  document.getElementById('modal-createdby').innerText = response.data.updated_by;
-                  document.getElementById('modal-created-at').innerText = response.data.created_at;
-                  document.getElementById('modal-updated-at').innerText = response.data.updated_at;
-
-                  document.getElementById('hidden-user-name').value = response.data.name;
-                  document.getElementById('hidden-user-id').value = response.data.id;
-                  document.getElementById('hidden-user-user_id').value = response.data.emp_id;
-                  document.getElementById('hidden-user-role').value = response.data.role_id;
-
-
-            
-          setTimeout(() => {
-            var modal = new bootstrap.Modal(document.getElementById('detailModal'), {});
-            modal.show();
-          }, 3000);
+        if (clickTimer) {
+            clearTimeout(clickTimer); // Clear the single click timer
+            clickTimer = null; // Reset the timer
+            window.location = url; // Navigate to the URL on double click
         } else {
-          $('#editModal').modal('hide');
-          showAlert(response.message, 'alert-danger', 'mdi mdi-alert-outline');
-          setTimeout(() => {
-          // location.reload();
-          }, 3000);
+            // Set a timer for the single click action
+            clickTimer = setTimeout(function() {
+                clickTimer = null; // Reset the timer
+                // Optionally, you can handle single click behavior here if needed
+            }, 300); // Time duration to distinguish between single and double click
         }
-      },
-      error: function (xhr, status, error) {
-        $('#editModal').modal('hide');
-        const message = xhr.responseJSON?.message || 'An unexpected error occurred.';
-        showAlert(message, 'alert-danger', 'mdi mdi-alert-outline');
-        setTimeout(() => {
-        // location.reload();
-        }, 3000);
-            }
-        });
-    });
-
-    function showAlert(message, alertType, iconClass) {
-    $('#alertMessage').text(message);
-    $('#alertContainer').removeClass('alert-success alert-danger').addClass(alertType);
-    $('#alertContainer').show();
-    $('#alertContainer .icon-left i').attr('class', iconClass);
-
-    $('.progress-bar').css('width', '100%');
-    setTimeout(() => {
-      $('.progress-bar').css('width', '0%');
-    }, 50);
-
-    setTimeout(() => {
-      $('#alertContainer').fadeOut();
-    }, 3000);
-  }
-});
-
+    }
 </script>
 <script>
     let clickTimer = null;
@@ -657,5 +561,6 @@ $(document).ready(function () {
         }
     }
 </script>
+
 @endsection
 
