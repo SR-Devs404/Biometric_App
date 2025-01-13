@@ -188,8 +188,11 @@
             <tr class="clickable-row" 
             data-id="{{ $user->id }}" 
             data-name="{{ $user->name }}" 
+            data-first_name="{{ $user->first_name }}" 
+            data-last_name="{{ $user->last_name }}"
             data-userID="{{ $user->user_id}}" 
             data-email="{{ $user->email}}"
+            data-address="{{ $user->address}}"
             data-role="{{ $user->roleInfo->role }}" 
             data-created="{{ $user->created_at }}" 
             data-updated="{{ $user->updated_at }}" 
@@ -357,6 +360,83 @@
 </div>
 
 
+<div class="modal fade" id="userModal" tabindex="-1" aria-labelledby="userModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="userModalLabel">User Creations</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <form id="user-form">
+          @csrf
+          <!-- Form fields here -->
+          <input type="hidden" class="form-control" id="id" name="id" value="0"/>
+          <input type="hidden" class="form-control" id="name" name="name" value=""/>
+
+          <div class="row mb-4">
+                  <div class="col-md-6">
+                    <div class="input-group input-group-merge">
+                      <span class="input-group-text"><i class="mdi mdi-account"></i></span>
+                      <input type="text" class="form-control" id="edit_first_name" name="first_name" placeholder="First Name" aria-label="First Name" required />
+                    </div>
+                  </div>
+                  <div class="col-md-6">
+                    <div class="input-group input-group-merge">
+                      <span class="input-group-text"><i class="mdi mdi-account"></i></span>
+                      <input type="text" class="form-control" id="edit_last_name" name="last_name" placeholder="Last Name" aria-label="Last Name" required />
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Mobile Number and Email -->
+                <div class="row mb-4">
+                  <div class="col-md-6">
+                    <div class="input-group input-group-merge">
+                      <span class="input-group-text"><i class="mdi mdi-phone"></i></span>
+                      <input type="number" class="form-control" id="edit_mobile_no" name="mobile" placeholder="Mobile Number" aria-label="Mobile Number" required />
+                    </div>
+                  </div>
+                  <div class="col-md-6">
+                    <div class="input-group input-group-merge">
+                      <span class="input-group-text"><i class="mdi mdi-email"></i></span>
+                      <input type="email" class="form-control" id="edit_email" name="email" placeholder="example@gmail.com" aria-label="example@gmail.com" />
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Role -->
+                <div class="row mb-4">
+                  <div class="col-md-12">
+                    <div>
+                      <select id="edit_role" name="role" class="form-select text-capitalize" required>
+                        <option value="" disabled selected>Select Role</option>
+                        @foreach($roles as $role)
+                          <option value="{{ $role->id }}">{{ $role->role }}</option>
+                        @endforeach
+                      </select>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="row mb-4">
+                <!-- Bank Address -->
+                <div class="col-md-12">
+                  <label for="edit_address" class="form-label">Address</label>
+                  <textarea id="edit_address" name="address" class="form-control" rows="3" placeholder="Enter Address"></textarea>
+                </div>
+              </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+        <button type="submit" class="btn btn-primary" form="user-form">Submit</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+
 <!-- Alert container -->
 @include('content.alert.alert')
 
@@ -419,40 +499,26 @@
 
             // Get data from row attributes
             let name = row.getAttribute('data-name');
+            let first_name = row.getAttribute('data-first_name');
+            let last_name = row.getAttribute('data-last_name');
             let email = row.getAttribute('data-email');
-            let userID = row.getAttribute('data-userID');
-            let createdAt = row.getAttribute('data-created');
-            let updatedAt = row.getAttribute('data-updated');
+            let address = row.getAttribute('data-address');
+          
             let id = row.getAttribute('data-id');
-            let role = row.getAttribute('data-role');
 
             let roleID = row.getAttribute('data-roleID');
-            let menu = row.getAttribute('data-menu');
-            let menuNames = row.getAttribute('data-menuNames');
-            let createdBy = row.getAttribute('data-createdby');
-            let updatedBy = row.getAttribute('data-updatedby');
-            let subMenu = row.getAttribute('data-subMenu');
-            let subMenuNames = row.getAttribute('data-subMenuNames');
-            let option = row.getAttribute('data-options');
-            let optionNames = row.getAttribute('data-optionNames');
+            
             let mobile = row.getAttribute('data-mobileNo');
             // Populate modal fields
-            document.getElementById('modal-user-name').innerText = name;
-            document.getElementById('modal-user-email').innerText = email;
-            document.getElementById('modal-user-user_id').innerText = userID;
-            document.getElementById('modal-user-role').innerText = role;
-            document.getElementById('modal-user-mobile').innerText = mobile;
-
-            document.getElementById('modal-createdby').innerText = createdBy;
-            document.getElementById('modal-updatedby').innerText = updatedBy;
-            document.getElementById('modal-created-at').innerText = createdAt;
-            document.getElementById('modal-updated-at').innerText = updatedAt;
-
-            document.getElementById('hidden-user-name').value = name;
-            document.getElementById('hidden-user-id').value = id;
-            document.getElementById('hidden-user-user_id').value = userID;
-            document.getElementById('hidden-user-email').value = email;
-            document.getElementById('hidden-user-role').value = roleID;
+            
+            document.getElementById('name').value = name;
+            document.getElementById('edit_first_name').value = first_name;
+            document.getElementById('edit_last_name').value = last_name;
+            document.getElementById('edit_mobile_no').value = mobile;
+            document.getElementById('edit_address').value = address;
+            document.getElementById('id').value = id;
+            document.getElementById('edit_email').value = email;
+            document.getElementById('edit_role').value = roleID;
 
             // Show the modal
             var modal = new bootstrap.Modal(document.getElementById('detailModal'), {});
