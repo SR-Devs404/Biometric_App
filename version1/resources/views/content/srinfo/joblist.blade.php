@@ -256,7 +256,7 @@
                       <span 
                           class="badge status-badge" 
                           style="background-color: {{ $job->statusInfo->color }};" 
-                          onclick="openStatusModal('{{ $job->id }}','{{$job->status}}')">
+                          onclick="openStatusModal('{{ $job->id }}','{{$job->status}}','{{$job->remarks}}')">
                           {{ $job->statusInfo->name }}
                       </span>
                   </td>
@@ -342,7 +342,7 @@
           </div>
           <div class="mb-4 d-none" id="return-note-group">
             <label for="remark" class="form-label">Remark</label>
-            <textarea id="remark" name="remark" class="form-control" rows="3" placeholder="Enter Remark"></textarea>
+            <textarea id="return_remark" name="remark" class="form-control" rows="3" placeholder="Enter Remark"></textarea>
           </div>
         </form>
       </div>
@@ -1300,8 +1300,9 @@ $(document).ready(function () {
     }
 </script>
 <script>
-  function openStatusModal(jobId,status) {
+  function openStatusModal(jobId,status,remarks) {
     document.getElementById('job-id').value = jobId;
+    document.getElementById('return_remark').value = remarks;
     $('#job-status').val(status);
     var modal = new bootstrap.Modal(document.getElementById('statusModal'), {});
     modal.show();
