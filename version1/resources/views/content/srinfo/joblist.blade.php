@@ -807,12 +807,14 @@
       if (this.value === '7') { // Show Paid Amount input if status value is 3
         serviceAmountGroup.classList.remove('d-none');
         paidAmountGroup.classList.add('d-none');
+        returnNoteGroup.classList.add('d-none');
       } 
       else if (this.value === '8') { // Show Paid Amount input if status value is 3
         paidAmountGroup.classList.remove('d-none');
         serviceAmountGroup.classList.add('d-none');
+        returnNoteGroup.classList.add('d-none');
       }
-      else if (this.value === '8') { // Show Paid Amount input if status value is 3
+      else if (this.value === '11') { // Show Paid Amount input if status value is 3
         returnNoteGroup.classList.remove('d-none');
         paidAmountGroup.classList.add('d-none');
         serviceAmountGroup.classList.add('d-none');
@@ -820,6 +822,7 @@
       else { // Hide Paid Amount input for other status values
         paidAmountGroup.classList.add('d-none');
         serviceAmountGroup.classList.add('d-none');
+        returnNoteGroup.classList.add('d-none');
       }
     });
   });
