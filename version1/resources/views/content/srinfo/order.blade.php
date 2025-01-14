@@ -379,14 +379,13 @@
                 </div>
               </div>
               <div class="col-md-4">
-              <datalist id="jobSuggestions">
-                    
-                </datalist>
-                <div class="input-group input-group-merge">
-                  <span class="input-group-text"><i class="mdi mdi-tools"></i></span>
-                  <input type="text" list="jobSuggestions" class="form-control" id="job" name="job" placeholder="Job ID" aria-label="Job ID" />
-                  <input type="hidden" class="form-control" id="job_id" name="job_id" value="0" />
-                </div>
+                    <datalist id="jobSuggestions">     
+                      </datalist>
+                  <div class="input-group input-group-merge">
+                    <span class="input-group-text"><i class="mdi mdi-tools"></i></span>
+                    <input type="text" list="jobSuggestions" class="form-control" id="job" name="job" placeholder="Job ID" aria-label="Job ID" />
+                    <input type="hidden" class="form-control" id="job_id" name="job_id" value="0" />
+                  </div>
               </div>
             </div>
           <div class="row mb-2 align-items-end">
@@ -427,14 +426,7 @@
                     <input type="number" class="form-control order-sale-amount" name="sale_amount[]" placeholder="Sale" oninput="calculateTotalAmount()" />
                 </div>
             </div>
-            <div class="col-md-2">
-                <label for="amount" class="form-label">Purchase Amount</label>
-                <div class="input-group">
-                    <span class="input-group-text"><i class="mdi mdi-currency-inr"></i></span>
-                    <input type="number" class="form-control order-purchase-amount" name="purchase_amount[]" placeholder="Purchase" oninput="calculateTotalAmountPurchase()" />
-                </div>
-            </div>
-            
+      
             <div class="col-md-1">
                 <button type="button" class="btn btn-outline-primary" onclick="addProductRow()">+</button>
             </div>
@@ -450,13 +442,7 @@
                     <input type="text" class="form-control" id="total_amount_sale" name="total_amount_sale" placeholder="Total Amount" readonly />
                 </div>
             </div>
-            <div class="col-md-4">
-                <label for="total_amount_purchase" class="form-label">Total Purchase Amount</label>
-                <div class="input-group input-group-merge">
-                    <span class="input-group-text"><i class="mdi mdi-currency-inr"></i></span>
-                    <input type="text" class="form-control" id="total_amount_purchase" name="total_amount_purchase" placeholder="Total Amount" readonly />
-                </div>
-            </div>
+            
             <div class="col-md-4">
                 <label for="advance_amount" class="form-label">Advance Amount</label>
                 <div class="input-group input-group-merge">
@@ -542,13 +528,7 @@
                     <input type="number" class="form-control order-sale-amount" id="order_sale_amount" name="sale_amount" value=""/>
                 </div>
             </div>
-            <div class="col-md-2">
-                <label for="order_purchase_amount" class="form-label">Purchase Amount</label>
-                <div class="input-group">
-                    <span class="input-group-text"><i class="mdi mdi-currency-inr"></i></span>
-                    <input type="number" class="form-control order-purchase-amount" id="order_purchase_amount" name="purchase_amount" value=""/>
-                </div>
-            </div>
+            
           </div>
 
           <div class="row mb-4">
@@ -566,14 +546,6 @@
                     <input type="text" class="form-control" id="sno" name="sno" placeholder="#ABC123" value=""/>
                 </div>
             </div>
-          </div>
-
-          <div class="row mb-4">
-              <div class="col-md-12">
-                <label for="order_remark" class="form-label">Remark</label>
-                <textarea id="order_remark" name="order_remark" class="form-control" rows="3"></textarea>
-              </div>
-
           </div>
         </form>
       </div>
@@ -661,12 +633,7 @@ function addProductRow() {
                     <input type="number" class="form-control order-sale-amount" name="sale_amount[]" placeholder="Sale" oninput="calculateTotalAmount()" />
                 </div>
             </div>
-            <div class="col-md-2">
-                <div class="input-group">
-                    <span class="input-group-text"><i class="mdi mdi-currency-inr"></i></span>
-                    <input type="number" class="form-control order-purchase-amount" name="purchase_amount[]" placeholder="Purchase" oninput="calculateTotalAmountPurchase()" />
-                </div>
-            </div>
+            
             
             <div class="col-md-1 d-flex align-items-end">
               <button type="button" class="btn btn-outline-danger" onclick="removeProductRow(this)">-</button>
@@ -691,16 +658,7 @@ function addProductRow() {
     });
     document.getElementById('total_amount_sale').value = total.toFixed(2);
   }
-  function calculateTotalAmountPurchase() {
-    let total = 0;
-    document.querySelectorAll('.order-purchase-amount').forEach(input => {
-      const value = parseFloat(input.value);
-      if (!isNaN(value)) {
-        total += value;
-      }
-    });
-    document.getElementById('total_amount_purchase').value = total.toFixed(2);
-  }
+  
 
   window.updateProductId = function (input) {
     const selectedOption = Array.from(document.getElementById('productSuggestions').options).find(option => option.value === input.value);
