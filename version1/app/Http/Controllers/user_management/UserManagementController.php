@@ -18,6 +18,7 @@ use App\Models\BankDetails;
 use App\Models\BillingSr;
 use App\Models\EstimateAkc;
 use App\Models\EstimateServiceAkc;
+use App\Models\JobListSr;
 use App\Models\StockSr;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\DB;
@@ -796,6 +797,26 @@ public function generateRandomColorGD()
         if($billing){
             
             $billing->delete();   
+
+            DB::commit();
+    
+            return response()->json(['success' => true, 'message' => 'Deleted successfully!'], 200);
+
+        }
+        else{
+            return response()->json([
+                'success' => false,
+                'message' => 'Data Not Found',
+            ], 404);
+    
+        }
+    }
+    elseif($type == "job"){
+        $job = JobListSr::find($id);
+        if($job){
+            $job->deleted_by = $user->id;
+            $job->save();
+            $job->delete();   
 
             DB::commit();
     

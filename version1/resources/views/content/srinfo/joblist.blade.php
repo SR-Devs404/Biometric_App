@@ -240,7 +240,7 @@
             <td>
             <div class="circle-btn">
                   <!-- Icon to view details -->
-                  <i class="hover-link mdi mdi-eye view-details " style="cursor:pointer;" title="View"></i>
+                  <i class="hover-link mdi mdi-eye view-details" style="cursor:pointer;" title="View"></i>
 
                   <!-- Delete icon -->
                   <i class="hover-link mdi mdi-delete delete-icon" style="cursor:pointer;" title="Delete" data-id="{{ $job->id }}" data-type="job"></i>
