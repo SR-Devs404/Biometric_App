@@ -781,10 +781,8 @@ $('#editModal2').draggable({
             document.getElementById('order_product').value = product;
             document.getElementById('order_dealer').value = dealer;
             document.getElementById('order_sale_amount').value = saleAmount;
-            document.getElementById('order_purchase_amount').value = purchaseAmount;
             document.getElementById('sno').value = sno;
             document.getElementById('hsn').value = hsn;
-            document.getElementById('order_remark').value = remark;
             document.getElementById('order_qty').value = qty;
             // Show the modal
             var modal = new bootstrap.Modal(document.getElementById('orderModal'), {});
