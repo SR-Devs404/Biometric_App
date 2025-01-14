@@ -32,7 +32,10 @@ class JobListSr extends Model
         'balance_amount',
         'discount',
         'paid_amount',
-        'total_amount'
+        'total_amount',
+        'mop',
+        'received_amount',
+        'given_amount'
     ];
 
     public function serviceTypeInfo()

@@ -931,6 +931,20 @@ public function jobUpdation(Request $request){
                     $job->paid_amount = $paidAmount;
                     $job->discount = $discount;
                     $job->balance_amount = $balance;
+
+                    if($request->mode_of_payment == "Cash"){
+
+                        $request->validate([
+                            'received_amount' => 'required|numeric',
+                            'given_amount' => 'required|numeric',
+                        ]);
+
+                    $job->mop = $request->mode_of_payment;
+                    $job->received_amount = $request->received_amount;
+                    $job->given_amount = $request->given_amount;
+                    
+                    }
+
                 }
                 $job->save();
             }
