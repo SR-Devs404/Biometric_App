@@ -201,7 +201,7 @@ class SRINFOController extends Controller
         $clientUpdate = User::find($clientId);
 
         $jobCount = JobListSr::withTrashed()->count();
-        $jobID = $settings->job_prefix ."-". ($jobCount + 1);
+        $jobID = $settings->job_prefix ."-". (2332 + $jobCount);
 
         $orderAmount = $request->total_amount_sale ?? 0;
         $advanceAmount = $request->adavance ?? 0;
