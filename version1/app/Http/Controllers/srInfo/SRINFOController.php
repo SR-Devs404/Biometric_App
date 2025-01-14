@@ -678,7 +678,7 @@ public function jobUpdation(Request $request){
             $user = Auth::user();
             $settings = $this->settings;
 
-            if($request->client_id == ){
+            if($request->client_id == 0 ){
                 $clientId = 1;
             }
             else{
@@ -801,11 +801,7 @@ public function jobUpdation(Request $request){
     public function orderUpdation(Request $request){
         
         $request->validate([
-            'sale_amount' => 'required|numeric',
-            'purchase_amount' => 'required|numeric',
             'sno' => 'nullable|string',
-            'hsn' => 'nullable|string',
-            'order_remark' => 'nullable|string',
             'id' => 'required|integer',
         ]);
     

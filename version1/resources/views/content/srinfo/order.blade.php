@@ -504,25 +504,16 @@
               </div>
             </div>
           <div class="row mb-2 align-items-end">
-            <div class="col-md-3">
+            <div class="col-md-4">
                 <label for="product" class="form-label">Product</label>
                 <input type="text" id="order_product" name="product" class="form-control" value="">
             </div>
             
-            <div class="col-md-3">
+            <div class="col-md-4">
                 <label for="dealer" class="form-label">Dealer</label>
                 <input type="text" id="order_dealer" name="dealer" class="form-control" value="" >
             </div>
-            
-            <div class="col-md-2">
-                <label for="qty" class="form-label">Quantity</label>
-                <div class="input-group">
-                    <span class="input-group-text"><i class="mdi mdi-cube-outline"></i></span> <!-- Replaced icon for Quantity -->
-                    <input type="number" class="form-control order-qty" id="order_qty" name="qty" value="">
-                </div>
-            </div>
-            
-            <div class="col-md-2">
+            <div class="col-md-4">
                 <label for="order_sale_amount" class="form-label">Sale Amount</label>
                 <div class="input-group">
                     <span class="input-group-text"><i class="mdi mdi-currency-inr"></i></span>
@@ -533,13 +524,6 @@
           </div>
 
           <div class="row mb-4">
-            <div class="col-md-6">
-                <label for="sno" class="form-label">HSN Code</label>
-                <div class="input-group input-group-merge">
-                    <span class="input-group-text"><i class="mdi mdi-pound-box"></i></span>
-                    <input type="text" class="form-control" id="hsn" name="hsn" placeholder="#123" value=""/>
-                </div>
-            </div>
             <div class="col-md-6">
                 <label for="sno" class="form-label">Serial No</label>
                 <div class="input-group input-group-merge">
@@ -782,8 +766,6 @@ $('#editModal2').draggable({
             document.getElementById('order_dealer').value = dealer;
             document.getElementById('order_sale_amount').value = saleAmount;
             document.getElementById('sno').value = sno;
-            document.getElementById('hsn').value = hsn;
-            document.getElementById('order_qty').value = qty;
             // Show the modal
             var modal = new bootstrap.Modal(document.getElementById('orderModal'), {});
             modal.show();
