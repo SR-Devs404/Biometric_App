@@ -993,6 +993,13 @@ $(document).ready(function () {
 </script>
 <script>
 $(document).ready(function () {
+
+  $('#status-form').on('keydown', function (e) {
+        if (e.key === "Enter") {
+            e.preventDefault(); // Stop form submission
+        }
+    });
+
     $('#status-form').on('submit', function (e) {
         e.preventDefault();
 
