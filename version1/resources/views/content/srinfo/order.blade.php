@@ -232,7 +232,7 @@
         data-mobile="{{$order->clientInfo->mobile_no ?? ''}}"
         data-product="{{$order->productInfo->name}}"
         data-dealer="{{$order->dealerInfo->name}}"
-        data-hsn="{{$order->hsncode}}"
+        data-sno="{{$order->s_no}}"
     >
         <td>
             <div class="circle-btn">
@@ -561,7 +561,7 @@
                 <label for="sno" class="form-label">Serial No</label>
                 <div class="input-group input-group-merge">
                     <span class="input-group-text"><i class="mdi mdi-pound-box"></i></span>
-                    <input type="text" class="form-control" id="sno" name="sno" placeholder="#ABC123" value=""/>
+                    <input type="text" class="form-control" id="edit_sno" name="sno" placeholder="#ABC123" value=""/>
                 </div>
             </div>
           </div>
@@ -812,8 +812,6 @@ $('#editModal2').draggable({
             let remark = row.getAttribute('data-remark');
             let client = row.getAttribute('data-client');
             let mobile = row.getAttribute('data-mobile');
-            let qty = row.getAttribute('data-qty');
-            let hsn = row.getAttribute('data-hsn');
 
             document.getElementById('id').value = id;
             document.getElementById('order_client').value = client;
@@ -822,7 +820,7 @@ $('#editModal2').draggable({
             document.getElementById('order_product').value = product;
             document.getElementById('order_dealer').value = dealer;
             document.getElementById('order_sale_amount').value = saleAmount;
-            document.getElementById('sno').value = sno;
+            document.getElementById('edit_sno').value = sno;
             // Show the modal
             var modal = new bootstrap.Modal(document.getElementById('orderModal'), {});
             modal.show();
