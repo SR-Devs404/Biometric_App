@@ -252,7 +252,7 @@
               <span 
                   class="badge status-badge" 
                   style="background-color: {{ $order->statusInfo->color }};" 
-                  ondblclick="openStatusModal('{{ $order->id }}','{{$order->status}}')">
+                  onclick="openStatusModal('{{ $order->id }}','{{$order->status}}')">
                   {{ $order->statusInfo->name }}
               </span>
           </td>
@@ -286,22 +286,31 @@
   <div class="modal-dialog">
     <div class="modal-content">
       <div class="modal-header">
-        <h5 class="modal-title" id="statusModalLabel">Staus Updations</h5>
+        <h5 class="modal-title" id="statusModalLabel">Status Updations</h5>
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
       <div class="modal-body">
         <form id="status-form">
           @csrf
-          <input type="hidden" class="form-label" name="order_id" id="order-id" value="0"> 
+          <input type="hidden" class="form-label" name="order_id" id="order-id" value="0">
           <div class="mb-4">
-              <label for="role" class="form-label">Status</label>
-              <select id="order-status" name="status" class="form-select text-capitalize w-100">
-                <option value="" disabled selected>Select Status</option>
-                @foreach($statusList as $status)
-                  <option value="{{ $status->id }}">{{ $status->name }}</option>
-                @endforeach
-              </select>
-            </div>
+            <label for="status" class="form-label">Status</label>
+            <select id="order-status" name="status" class="form-select text-capitalize w-100">
+              <option value="" disabled selected>Select Status</option>
+              @foreach($statusList as $status)
+                <option value="{{ $status->id }}">{{ $status->name }}</option>
+              @endforeach
+            </select>
+          </div>
+          
+          <div class="mb-4 d-none" id="sno-group">
+            <label for="paid-amount" class="form-label">sno</label>
+            <input type="text" id="sno" name="sno" class="form-control" placeholder="Enter Serial No">
+          </div>
+          <div class="mb-4 d-none" id="return-note-group">
+            <label for="remark" class="form-label">Remark</label>
+            <textarea id="return_remark" name="remark" class="form-control" rows="3" placeholder="Enter Remark"></textarea>
+          </div>
         </form>
       </div>
       <div class="modal-footer">
