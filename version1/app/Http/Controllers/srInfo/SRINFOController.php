@@ -183,12 +183,12 @@ class SRINFOController extends Controller
         $jobID = $settings->job_prefix ."-". ($jobCount + 1);
 
         $orderAmount = $request->total_amount_sale ?? 0;
-        $advanceAmount = $request->advance_amount ?? 0;
+        $advanceAmount = $request->adavance ?? 0;
         if($orderAmount != 0){
             $balanceAmount = $orderAmount - $advanceAmount;
         }
         else{
-            $balanceAmount = $advanceAmount;
+            $balanceAmount = 0;
         }
         $totalAmount = $orderAmount;
         // Create job
@@ -203,7 +203,7 @@ class SRINFOController extends Controller
             'remarks' => $request->remark,
             'created_by' => $user->id,
             'order_amount' => $orderAmount,
-            'advance_amount' => $request->advance_amount ?? 0,
+            'advance_amount' => $advanceAmount,
             'bag' => $request->bag ?? 0,
             'adapter' => $request->adapter ?? 0,
             'power_cabel' => $request->power_cable ?? 0,
@@ -931,6 +931,7 @@ public function jobUpdation(Request $request){
                     $job->paid_amount = $paidAmount;
                     $job->discount = $discount;
                     $job->balance_amount = $balance;
+                    $job->mop = $request->mode_of_payment;
 
                     if($request->mode_of_payment == "Cash"){
 
@@ -938,8 +939,6 @@ public function jobUpdation(Request $request){
                             'received_amount' => 'required|numeric',
                             'given_amount' => 'required|numeric',
                         ]);
-
-                    $job->mop = $request->mode_of_payment;
                     $job->received_amount = $request->received_amount;
                     $job->given_amount = $request->given_amount;
 

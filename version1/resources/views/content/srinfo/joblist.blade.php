@@ -738,14 +738,16 @@
               </div>
             </div>
 
-            <div class="row mb-4">
-              <div class="col-md-4">
-                <label for="job-mop" class="form-label">Mode of Payment</label>
-                <div class="input-group input-group-merge">
-                  <span class="input-group-text"><i class="mdi mdi-currency-inr"></i></span>
-                  <input type="text" class="form-control" id="job-mop" name="job-mop" value="" readonly />
-                </div>
+            <div class="row mb-4 d-none" id="deliver-group">
+            <div class="col-md-4">
+              <label for="job-mop" class="form-label">Mode of Payment</label>
+              <div class="input-group input-group-merge">
+                <span class="input-group-text"><i class="mdi mdi-credit-card"></i></span>
+                <input type="text" class="form-control" id="job-mop" name="job-mop" value="" readonly />
               </div>
+            </div>
+
+              <div class="d-none" id="mop-group">
               <div class="col-md-4">
                 <label for="job-receivedAmount" class="form-label">Received Amount</label>
                 <div class="input-group input-group-merge">
@@ -760,7 +762,9 @@
                   <input type="text" class="form-control" id="job-givenAmount" name="job-givenAmount" value="" readonly />
                 </div>
               </div>
-            </div>
+
+              </div>
+              </div>
 
 
             <!-- Back Button -->
@@ -1164,10 +1168,34 @@ orders.forEach(order => {
             document.getElementById('job-balanceAmount').value = balanceAmount;
             document.getElementById('job-paidAmount').value = paidAmount;
             document.getElementById('job-discount').value = discountAmount;
+
+            document.getElementById('job-mop').value = mop;
+            document.getElementById('job-receivedAmount').value = recievedAmount;
+            document.getElementById('job-givenAmount').value = givenAmount;
+
             // Set checkboxes based on data attributes (convert to boolean)
             document.getElementById('job-bag').checked = bag === '1';
             document.getElementById('job-adapter').checked = adapter === '1';
             document.getElementById('job-powerCable').checked = power_cabel === '1';
+
+            const deliverGroup = document.getElementById('deliver-group');
+
+            if (mop === '') { // Show Paid Amount input if status value is 3
+              deliverGroup.classList.add('d-none');
+              } 
+              else { // Hide Paid Amount input for other status values
+                deliverGroup.classList.remove('d-none');
+              }
+
+            const mopGroup = document.getElementById('mop-group');
+
+              if (mop === 'Cash') { // Show Paid Amount input if status value is 3
+                mopGroup.classList.remove('d-none');
+              } 
+              else { // Hide Paid Amount input for other status values
+                mopGroup.classList.add('d-none');
+              }
+          
 
             // Show the modal
             var modal = new bootstrap.Modal(document.getElementById('jobDeatilsModel'), {});
