@@ -942,8 +942,16 @@ public function jobUpdation(Request $request){
                     $job->mop = $request->mode_of_payment;
                     $job->received_amount = $request->received_amount;
                     $job->given_amount = $request->given_amount;
-                    
+
                     }
+
+                }
+                elseif($status == 11){
+                    $request->validate([
+                        'remark' => 'required|string',
+                    ]);
+
+                    $job->remarks = $request->remark;
 
                 }
                 $job->save();
