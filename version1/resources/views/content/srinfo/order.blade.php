@@ -611,12 +611,12 @@ function addProductRow() {
     const newRow = document.createElement('div');
     newRow.classList.add('row', 'mb-4');
     newRow.innerHTML = `
-            <div class="col-md-3">
+            <div class="col-md-4">
                 <input type="text" list="productSuggestions" name="product[]" class="form-control" placeholder="Select Product" oninput="updateProductId(this)">
                 <input type="hidden" name="product_id[]" class="product-id">
             </div>
             
-            <div class="col-md-2">
+            <div class="col-md-3">
                 <input type="text" list="dealerSuggestions" name="dealer[]" class="form-control" placeholder="Select Dealer" oninput="updateDealerId(this)">
                 <input type="hidden" name="dealer_id[]" class="dealer-id">
             </div>
@@ -663,12 +663,12 @@ function addProductRow() {
 
   window.updateProductId = function (input) {
     const selectedOption = Array.from(document.getElementById('productSuggestions').options).find(option => option.value === input.value);
-    input.closest('.col-md-3').querySelector('.product-id').value = selectedOption ? selectedOption.getAttribute('data-id') : '';
+    input.closest('.col-md-4').querySelector('.product-id').value = selectedOption ? selectedOption.getAttribute('data-id') : '';
   };
 
   window.updateDealerId = function (input) {
     const selectedOption = Array.from(document.getElementById('dealerSuggestions').options).find(option => option.value === input.value);
-    input.closest('.col-md-2').querySelector('.dealer-id').value = selectedOption ? selectedOption.getAttribute('data-id') : '';
+    input.closest('.col-md-3').querySelector('.dealer-id').value = selectedOption ? selectedOption.getAttribute('data-id') : '';
   };
 </script>
 <script>

@@ -662,7 +662,7 @@ public function jobUpdation(Request $request){
     
         $request->validate([
             'client' => 'nullable|string|max:300',
-            'client_id' => 'nullabble|integer',
+            'client_id' => 'nullable|integer',
             'job_id' => 'required|integer', 
             'product_id' => 'nullable|array', 
             'dealer_id' => 'nullable|array',
