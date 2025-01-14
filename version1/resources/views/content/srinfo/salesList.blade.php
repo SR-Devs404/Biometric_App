@@ -433,6 +433,21 @@
 <script src="https://code.jquery.com/ui/1.13.0/jquery-ui.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
 <script>
+  document.addEventListener('DOMContentLoaded', function () {
+    const purchaseStatus = document.getElementById('sale-status');
+    const paidAmountGroup = document.getElementById('paid-amount-group');
+
+    purchaseStatus.addEventListener('change', function () {
+      if (this.value === '3') { // Show Paid Amount input if status value is 3
+        paidAmountGroup.classList.remove('d-none');
+      } 
+      else { // Hide Paid Amount input for other status values
+        paidAmountGroup.classList.add('d-none');
+      }
+    });
+  });
+</script>
+<script>
     function resetFilters() {
         // Reset select fields
         document.getElementById('invoice_client').value = "0";
@@ -466,7 +481,7 @@
         clearTimeout(debounceTimer);
         debounceTimer = setTimeout(function() {
             document.getElementById('filterForm').submit(); 
-        }, 600); 
+        }, 1000); 
     }
 
     // Attach the debounce function to the search input
