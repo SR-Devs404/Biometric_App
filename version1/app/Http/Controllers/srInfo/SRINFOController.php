@@ -1023,6 +1023,43 @@ public function jobUpdation(Request $request){
 
     }
 
+    public function orderNoteUpdation(Request $request){
+        $request->validate([
+            'note' => 'nullable|string',
+            'id' => 'required|integer',
+        ]);
+    
+        $id = $request->id;
+        $user = Auth::user();
+        $note = $request->note;
+        try {
+            // Start the transaction
+            DB::beginTransaction();
+    
+                $order = OrderSr::find($id);
+            
+                if ($order) {
+                    $order->remark = $note;
+                    $order->updated_by = $user->id;
+                    $order->save();
+                }
+                     
+        DB::commit();
+        
+            return response()->json(['success' => true, 'message' => 'Note Updated successfully!'], 200);
+        
+            } catch (\Exception $e) {
+                // Rollback the transaction on error uiuoirewruwoerwe
+                if (DB::transactionLevel() > 0) {
+                    DB::rollBack();
+                }
+        
+                return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 400);
+            }
+
+    }
+
+
     public function purchaseList(Request $request){
 
         $dealer = $request->input('order_dealer', 0);  

@@ -178,6 +178,7 @@ Route::get('/order-list', [SRINFOController::class, 'orderList'])->name('order-l
 Route::post('/order-create', [SRINFOController::class, 'orderCreation'])->name('order-create-sr');
 Route::post('/order-update', [SRINFOController::class, 'orderUpdation'])->name('order-update-sr');
 Route::post('/order-status-update', [SRINFOController::class, 'orderStatusUpdate'])->name('order-status-update-sr');
+Route::post('/order-note-update', [SRINFOController::class, 'orderNoteUpdation'])->name('order-note-update-sr');
 Route::get('/purchase-list', [SRINFOController::class, 'purchaseList'])->name('purchase-list-sr');
 Route::post('/purchase-create', [SRINFOController::class, 'purchaseCreation'])->name('purchase-create-sr');
 Route::post('/purchase-update', [SRINFOController::class, 'purchaserUpdation'])->name('purchase-update-sr');
