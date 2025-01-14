@@ -3355,6 +3355,7 @@ public function saleStatusUpdate(Request $request){
             
                 $sale->recived_amt = $recivedAmount;
                 $sale->balance_amt = $balanceAmount;
+                $sale->mfp = $request->mode_of_payment;
                 
             }
             
