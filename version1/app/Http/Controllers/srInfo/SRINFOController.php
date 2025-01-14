@@ -925,11 +925,12 @@ public function jobUpdation(Request $request){
                     $paidAmount = $request->paid_amount;
                     $discount = $request->discount ?? 0;
                     $balanceAmount = $job->balance_amount;
+                    $totalAmount = $paidAmount + $discount;
+                    $balance = $balanceAmount - $totalAmount;
 
                     $job->paid_amount = $paidAmount;
                     $job->discount = $discount;
-
-
+                    $job->balance_amount = $balance;
                 }
                 $job->save();
             }
