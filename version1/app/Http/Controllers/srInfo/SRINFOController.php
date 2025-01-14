@@ -54,7 +54,12 @@ class SRINFOController extends Controller
         $brand = $request->input('job_brand', 0);  
         $statusId = $request->input('status_id', 0);  
         $filterDateRange = $request->input('filter_date_range'); 
-        $search = $request->input('search');         
+        $search = $request->input('search');  
+        
+        $totalJobQuery = JobListSr::query();
+        $deliverQuery = JobListSr::query();
+        $pendingQuery = JobListSr::query();
+        $totalPendingQuery = JobListSr::query();
 
         $query = JobListSr::with(['serviceTypeInfo','brandInfo','modelInfo','statusInfo','clientInfo','orderInfo' => function($query) {
             $query->with(['productInfo:id,name', 'dealerInfo:id,name']);
@@ -82,7 +87,18 @@ class SRINFOController extends Controller
     
                 // Filter the query based on the date range
                 $query->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
+
+                $totalJobQuery->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
+                $deliverQuery->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
+                $pendingQuery->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
+                $totalPendingQuery->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
             }
+        }
+        else{
+            $today = now()->toDateString(); // Laravel helper for today's date (YYYY-MM-DD)
+            $totalJobQuery->whereDate('created_at', $today);
+            $deliverQuery->whereDate('created_at', $today);
+            $pendingQuery->whereDate('created_at', $today);
         }
 
         if (!empty($search)) {
@@ -111,6 +127,11 @@ class SRINFOController extends Controller
 
         $jobList = $query->paginate(10)->appends($request->query());
         $statusList = Status::all();
+
+        $totalJob = $totalJobQuery->count();
+        $delivered = $deliverQuery->where('status',8)->count();
+        $pending = $pendingQuery->whereIn('status',[5,9])->count();
+        $totalPending = $totalPendingQuery->whereIn('status',[5,9])->count();
 
         $clientList = User::where('type',1)->get();
 
