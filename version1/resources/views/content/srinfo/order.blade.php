@@ -593,12 +593,36 @@
         clearTimeout(debounceTimer);
         debounceTimer = setTimeout(function() {
             document.getElementById('filterForm').submit(); 
-        }, 600); 
+        }, 1000); 
     }
 
     // Attach the debounce function to the search input
     document.getElementById('searchInput').addEventListener('input', debounceSearch);
 </script>
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    const purchaseStatus = document.getElementById('order-status');
+    const snoGroup = document.getElementById('sno-group');
+    const returnNoteGroup = document.getElementById('return-note-group');
+
+    purchaseStatus.addEventListener('change', function () {
+      if (this.value === '16') { // Show Paid Amount input if status value is 3
+        snoGroup.classList.remove('d-none');
+        returnNoteGroup.classList.add('d-none');
+      } 
+      
+      else if (this.value === '11') { // Show Paid Amount input if status value is 3
+        returnNoteGroup.classList.remove('d-none');
+        snoGroup.classList.add('d-none');
+      }
+      else { // Hide Paid Amount input for other status values
+        snoGroup.classList.add('d-none');
+        returnNoteGroup.classList.add('d-none');
+      }
+    });
+  });
+</script>
+
 <script>
 function addProductRow() {
     const newRow = document.createElement('div');
