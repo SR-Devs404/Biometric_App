@@ -815,24 +815,9 @@ public function jobUpdation(Request $request){
             
             if($order){
                 $order->s_no = $request->sno;
-                $order->remark = $request->order_remark;
                 $order->updated_by = $user->id;
-                $order->sale_amount = $request->sale_amount;
-                $order->purchase_amount = $request->purchase_amount;
-                $order->hsncode = $request->hsn;
                 $order->save();
 
-                OrderSr::where('product', $order->product)
-                       ->where('purchase_id', $order->purchase_id)
-                       ->update([
-                            'sale_amount' => $request->sale_amount,
-                            'purchase_amount' => $request->purchase_amount,
-                        ]);
-
-                Productmaster::where('id', $order->product)
-                        ->whereNull('hsncode')
-                        ->update(['hsncode' => $request->hsn]);
-                
                 StockSr::where('order_id',$id)->where('product_id',$order->product)
                         ->whereNull('sno')->update(['sno'=> $request->sno]);        
                         
@@ -1013,10 +998,9 @@ public function jobUpdation(Request $request){
                             break;
                         case 11:
                             $order->return_date = Carbon::now();
+                            $order->remark = $request->remark;
                             break;
-                        case 3:
-                            $order->paid_date = Carbon::now();
-                            break;
+                        
                     }
                 
                     $order->save();
