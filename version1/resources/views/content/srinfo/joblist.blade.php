@@ -738,6 +738,31 @@
               </div>
             </div>
 
+            <div class="row mb-4">
+              <div class="col-md-4">
+                <label for="job-mop" class="form-label">Mode of Payment</label>
+                <div class="input-group input-group-merge">
+                  <span class="input-group-text"><i class="mdi mdi-currency-inr"></i></span>
+                  <input type="text" class="form-control" id="job-mop" name="job-mop" value="" readonly />
+                </div>
+              </div>
+              <div class="col-md-4">
+                <label for="job-receivedAmount" class="form-label">Received Amount</label>
+                <div class="input-group input-group-merge">
+                  <span class="input-group-text"><i class="mdi mdi-currency-inr"></i></span>
+                  <input type="text" class="form-control" id="job-receivedAmount" name="job-receivedAmount" value="" readonly />
+                </div>
+              </div>
+              <div class="col-md-4">
+                <label for="job-givenAmount" class="form-label">Given Amount</label>
+                <div class="input-group input-group-merge">
+                  <span class="input-group-text"><i class="mdi mdi-currency-inr"></i></span>
+                  <input type="text" class="form-control" id="job-givenAmount" name="job-givenAmount" value="" readonly />
+                </div>
+              </div>
+            </div>
+
+
             <!-- Back Button -->
             <button type="button" id="toggle-job-details-back" class="btn btn-secondary w-100">Back to Job</button>
           </div>
@@ -1066,6 +1091,14 @@ function addProductRow() {
             let advanceAmount = row.getAttribute('data-advanceAmount');
             let orderAmount = row.getAttribute('data-orderAmount');
 
+            let totalAmount = row.getAttribute('data-totalAmount');
+            let balanceAmount = row.getAttribute('data-balanceAmount');
+            let paidAmount = row.getAttribute('data-paidAmount');
+            let discountAmount = row.getAttribute('data-discount');
+            let mop = row.getAttribute('data-mop');
+            let recievedAmount = row.getAttribute('data-recievedAmount');
+            let givenAmount = row.getAttribute('data-givenAmount');
+
             let orderInfos = row.getAttribute('data-orderInfo');
 let orders = JSON.parse(orderInfos);
 let orderDetailsContainer = document.getElementById('order-details-container');
@@ -1126,6 +1159,11 @@ orders.forEach(order => {
             document.getElementById('job-serviceAmount').value = serviceAmount;
             document.getElementById('job-advanceAmount').value = advanceAmount;
             document.getElementById('job-orderAmount').value = orderAmount;
+
+            document.getElementById('job-totalAmount').value = totalAmount;
+            document.getElementById('job-balanceAmount').value = balanceAmount;
+            document.getElementById('job-paidAmount').value = paidAmount;
+            document.getElementById('job-discount').value = discountAmount;
             // Set checkboxes based on data attributes (convert to boolean)
             document.getElementById('job-bag').checked = bag === '1';
             document.getElementById('job-adapter').checked = adapter === '1';
