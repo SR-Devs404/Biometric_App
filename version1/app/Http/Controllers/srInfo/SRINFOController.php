@@ -3326,4 +3326,87 @@ public function salesNGSTView(Request $request,$id){
 
 }
 
+public function saleStatusUpdate(Request $request){
+    $request->validate([
+        'status' => 'required|numeric',
+        'job_id' => 'required|integer',
+    ]);
+
+    $id = $request->sale_id;
+    $status = $request->status;
+    $user = Auth::user();
+    try {
+        // Start the transaction
+        DB::beginTransaction();
+
+            $sale = BillingSr::find($id);
+        
+        if($sale){
+            $sale->status = $status;
+            $sale->updated_by = $user->id;
+            if($status == 3){
+                $request->validate([
+                    'paid_amount' => 'required|numeric',
+                    'mode_of_payment' => 'required|string',
+                ]);
+                $recivedAmount = $request->paid_amount;
+
+                $balanceAmount = $sale->total_amt - $recivedAmount;
+            
+                $sale->recived_amt = $recivedAmount;
+                $sale->balance_amt = $balanceAmount;
+                
+            }
+            
+            $sale->save();
+        }
+        
+        if($status == 7){
+
+            $templateName = "app_job_comp";
+            $whatsAppResponse = $this->whatsAppMessage($id,$templateName);
+
+            if ($whatsAppResponse['status'] === 'error') {
+                throw new \Exception($whatsAppResponse['message']);
+            }
+        }
+        elseif($status == 8){
+            $templateName = "app_job_deliver";
+            $whatsAppResponse = $this->whatsAppMessage($id,$templateName);
+            if ($whatsAppResponse['status'] === 'error') {
+                throw new \Exception($whatsAppResponse['message']);
+            }
+        }
+        elseif($status == 11){
+            $templateName = "return";
+            $whatsAppResponse = $this->whatsAppMessage($id,$templateName);
+            if ($whatsAppResponse['status'] === 'error') {
+                throw new \Exception($whatsAppResponse['message']);
+            }
+                }
+        elseif($status == 19){
+            $templateName = "review3";
+            $whatsAppResponse = $this->whatsAppMessage($id,$templateName);
+            if ($whatsAppResponse['status'] === 'error') {
+                throw new \Exception($whatsAppResponse['message']);
+            }
+        }
+            
+        
+
+    DB::commit();
+    
+        return response()->json(['success' => true, 'message' => 'Updated successfully!'], 200);
+    
+        } catch (\Exception $e) {
+            // Rollback the transaction on error uiuoirewruwoerwe
+            if (DB::transactionLevel() > 0) {
+                DB::rollBack();
+            }
+    
+            return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 400);
+        }
+
+}
+
 }

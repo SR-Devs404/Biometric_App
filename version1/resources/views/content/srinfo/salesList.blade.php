@@ -294,22 +294,34 @@
   <div class="modal-dialog">
     <div class="modal-content">
       <div class="modal-header">
-        <h5 class="modal-title" id="statusModalLabel">Staus Updations</h5>
+        <h5 class="modal-title" id="statusModalLabel">Status Updations</h5>
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
       <div class="modal-body">
         <form id="status-form">
           @csrf
-          <input type="hidden" class="form-label" name="purchase_id" id="purchase-id" value="0"> 
+          <input type="hidden" class="form-label" name="sale_id" id="sale-id" value="0">
           <div class="mb-4">
-              <label for="role" class="form-label">Status</label>
-              <select id="purchase-status" name="status" class="form-select text-capitalize w-100">
-                <option value="" disabled selected>Select Status</option>
-                @foreach($statusList as $status)
-                  <option value="{{ $status->id }}">{{ $status->name }}</option>
-                @endforeach
-              </select>
-            </div>
+            <label for="role" class="form-label">Status</label>
+            <select id="sale-status" name="status" class="form-select text-capitalize w-100">
+              <option value="" disabled selected>Select Status</option>
+              @foreach($statusList as $status)
+                <option value="{{ $status->id }}">{{ $status->name }}</option>
+              @endforeach
+            </select>
+          </div>
+          <div class="mb-4 d-none" id="paid-amount-group">
+            <label for="paid-amount" class="form-label">Paid Amount</label>
+            <input type="number" id="paid-amount" name="paid_amount" class="form-control" placeholder="Enter Paid Amount">
+
+            <!-- Mode of Payment -->
+            <label for="mode-of-payment" class="form-label mt-3">Mode of Payment</label>
+            <select id="mode-of-payment" name="mode_of_payment" class="form-select">
+              <option value="" selected disabled>Select Payment Mode</option>
+              <option value="G-Pay">G-Pay</option>
+              <option value="Cash">Cash</option>
+            </select>
+          </div>
         </form>
       </div>
       <div class="modal-footer">
@@ -319,7 +331,6 @@
     </div>
   </div>
 </div>
-
 <!-- Pagination -->
 <div class="card-footer d-flex justify-content-between align-items-center p-3 bg-light border-top">
     <div>
@@ -604,8 +615,8 @@ document.getElementById('submit-link').addEventListener('click', function(e) {
 </script>
 <script>
   function openStatusModal(orderId,status) {
-    document.getElementById('purchase-id').value = orderId;
-    $('#purchase-status').val(status);
+    document.getElementById('sale-id').value = orderId;
+    $('#sale-status').val(status);
     var modal = new bootstrap.Modal(document.getElementById('statusModal'), {});
     modal.show();
 }
