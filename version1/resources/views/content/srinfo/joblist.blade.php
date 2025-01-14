@@ -26,7 +26,7 @@
           </div>
           <div class="avatar">
             <div class="avatar-initial bg-label-primary rounded">
-              <div class="mdi mdi-cart-arrow-up mdi-36px"></div>
+              <div class="mdi mdi-tools mdi-36px"></div>
             </div>
           </div>
         </div>
@@ -46,7 +46,7 @@
           </div>
           <div class="avatar">
             <div class="avatar-initial bg-label-success rounded">
-              <div class="mdi mdi-cart-arrow-down mdi-36px scaleX-n1"></div>
+              <div class="mdi mdi-package-variant-closed mdi-36px scaleX-n1"></div>
             </div>
           </div>
         </div>
@@ -66,7 +66,7 @@
           </div>
           <div class="avatar">
             <div class="avatar-initial bg-label-warning rounded">
-              <div class="mdi mdi-cart-remove mdi-36px"></div>
+              <div class="mdi mdi-clock-outline mdi-36px"></div>
             </div>
           </div>
         </div>
@@ -86,7 +86,7 @@
           </div>
           <div class="avatar">
             <div class="avatar-initial bg-label-danger rounded">
-              <div class="mdi mdi-cart-off mdi-36px"></div>
+              <div class="mdi mdi-alert-circle-outline mdi-36px"></div>
             </div>
           </div>
         </div>

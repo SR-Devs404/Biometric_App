@@ -143,7 +143,7 @@ class SRINFOController extends Controller
 
         $brands = SelectSr::where('parent_id',$service)->where('type',4)->get();
 
-        return view('content.srinfo.joblist', compact('jobList','statusList','clientList','selectList','dealers','products','brands'));
+        return view('content.srinfo.joblist', compact('totalJob','delivered','pending','totalPending','jobList','statusList','clientList','selectList','dealers','products','brands'));
 
     }
 
