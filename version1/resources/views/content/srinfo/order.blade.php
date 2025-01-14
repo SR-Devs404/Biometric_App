@@ -379,17 +379,18 @@
                 </div>
               </div>
               <div class="col-md-4">
-                    <datalist id="jobSuggestions">     
-                      </datalist>
+              <datalist id="jobSuggestions">     
+                    
+                    </datalist>
                   <div class="input-group input-group-merge">
                     <span class="input-group-text"><i class="mdi mdi-tools"></i></span>
                     <input type="text" list="jobSuggestions" class="form-control" id="job" name="job" placeholder="Job ID" aria-label="Job ID" />
-                    <input type="hidden" class="form-control" id="job_id" name="job_id" value="0" />
                   </div>
+                  <input type="hidden" class="form-control" id="job_id" name="job_id" value="0" />
               </div>
             </div>
           <div class="row mb-2 align-items-end">
-            <div class="col-md-3">
+            <div class="col-md-4">
                 <label for="product" class="form-label">Select Product</label>
                 <input type="text" list="productSuggestions" name="product[]" class="form-control" placeholder="Select Product" oninput="updateProductId(this)">
                 <datalist id="productSuggestions">
@@ -400,7 +401,7 @@
                 <input type="hidden" name="product_id[]" class="product-id">
             </div>
             
-            <div class="col-md-2">
+            <div class="col-md-3">
                 <label for="dealer" class="form-label">Select Dealer</label>
                 <input type="text" list="dealerSuggestions" name="dealer[]" class="form-control" placeholder="Select Dealer" oninput="updateDealerId(this)">
                 <datalist id="dealerSuggestions">
