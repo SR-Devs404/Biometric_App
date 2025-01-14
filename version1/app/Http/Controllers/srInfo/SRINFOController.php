@@ -3233,10 +3233,10 @@ public function whatsAppData($id,$templateName){
     ];
  }
 
- elseif ($templateName == "invoicedata") {
+ elseif ($templateName == "app_invoice") {
     $billing = BillingSr::find($id);
 
-    $url = "sales-pdf-download-sr/".$id;
+    $url = $id;
 
     $data = [
         "to" => '91' . $billing->clientInfo->mobile_no,
@@ -3379,7 +3379,7 @@ public function salesNGSTView(Request $request,$id){
 public function saleStatusUpdate(Request $request){
     $request->validate([
         'status' => 'required|numeric',
-        'job_id' => 'required|integer',
+        'sale_id' => 'required|integer',
     ]);
 
     $id = $request->sale_id;
@@ -3414,7 +3414,7 @@ public function saleStatusUpdate(Request $request){
         
         if($status == 3){
 
-            $templateName = "invoicedata";
+            $templateName = "app_invoice";
             $whatsAppResponse = $this->whatsAppMessage($id,$templateName);
 
             if ($whatsAppResponse['status'] === 'error') {
