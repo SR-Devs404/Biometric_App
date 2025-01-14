@@ -3084,9 +3084,10 @@ $html .= '</p>
 
 public function whatsAppData($id,$templateName){
  // Prepare the JSON data
- $job = JobListSr::find($id);
-
+ 
  if($templateName == "app_job_add"){
+
+    $job = JobListSr::find($id);
 
     $data = [
         "to" => '91'.$job->clientInfo->mobile_no,
@@ -3116,6 +3117,7 @@ public function whatsAppData($id,$templateName){
     ];
  }
  elseif($templateName == "app_job_comp"){
+    $job = JobListSr::find($id);
     $data = [
         "to" => '91'.$job->clientInfo->mobile_no,
         "type" => "template",
@@ -3148,6 +3150,7 @@ public function whatsAppData($id,$templateName){
     ];
  }
  elseif($templateName == "app_job_deliver"){
+    $job = JobListSr::find($id);
     $data = [
         "to" => '91'.$job->clientInfo->mobile_no,
         "type" => "template",
@@ -3176,6 +3179,7 @@ public function whatsAppData($id,$templateName){
     ];
  }
  elseif($templateName == "return"){
+    $job = JobListSr::find($id);
     $data = [
         "to" => '91'.$job->clientInfo->mobile_no,
         "type" => "template",
@@ -3204,6 +3208,7 @@ public function whatsAppData($id,$templateName){
     ];
  }
  elseif($templateName == "review3"){
+    $job = JobListSr::find($id);
     $data = [
         "to" => '91'.$job->clientInfo->mobile_no,
         "type" => "template",
@@ -3227,6 +3232,51 @@ public function whatsAppData($id,$templateName){
         ]
     ];
  }
+
+ elseif ($templateName == "invoicedata") {
+    $billing = BillingSr::find($id);
+
+    $url = "sales-pdf-download-sr/".$id;
+
+    $data = [
+        "to" => '91' . $billing->clientInfo->mobile_no,
+        "type" => "template",
+        "template" => [
+            "language" => [
+                "policy" => "deterministic",
+                "code" => "en"
+            ],
+            "name" => $templateName,
+            "components" => [
+                [
+                    "type" => "body",
+                    "parameters" => [
+                        [
+                            "type" => "text",
+                            "text" => $billing->clientInfo->name
+                        ],
+                        [
+                            "type" => "text",
+                            "text" => $billing->invoice_no
+                        ]
+                    ]
+                ],
+                [
+                    "type" => "button",
+                    "sub_type" => "url",
+                    "index" => "1",
+                    "parameters" => [
+                        [
+                            "type" => "text",
+                            "text" => $url,
+                        ]
+                    ]
+                ]
+            ]
+        ]
+    ];
+}
+
  
 return $data;
 
@@ -3362,39 +3412,16 @@ public function saleStatusUpdate(Request $request){
             $sale->save();
         }
         
-        if($status == 7){
+        if($status == 3){
 
-            $templateName = "app_job_comp";
+            $templateName = "invoicedata";
             $whatsAppResponse = $this->whatsAppMessage($id,$templateName);
 
             if ($whatsAppResponse['status'] === 'error') {
                 throw new \Exception($whatsAppResponse['message']);
             }
         }
-        elseif($status == 8){
-            $templateName = "app_job_deliver";
-            $whatsAppResponse = $this->whatsAppMessage($id,$templateName);
-            if ($whatsAppResponse['status'] === 'error') {
-                throw new \Exception($whatsAppResponse['message']);
-            }
-        }
-        elseif($status == 11){
-            $templateName = "return";
-            $whatsAppResponse = $this->whatsAppMessage($id,$templateName);
-            if ($whatsAppResponse['status'] === 'error') {
-                throw new \Exception($whatsAppResponse['message']);
-            }
-                }
-        elseif($status == 19){
-            $templateName = "review3";
-            $whatsAppResponse = $this->whatsAppMessage($id,$templateName);
-            if ($whatsAppResponse['status'] === 'error') {
-                throw new \Exception($whatsAppResponse['message']);
-            }
-        }
-            
         
-
     DB::commit();
     
         return response()->json(['success' => true, 'message' => 'Updated successfully!'], 200);
