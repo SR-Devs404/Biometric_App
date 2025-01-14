@@ -252,7 +252,7 @@
               <span 
                   class="badge status-badge" 
                   style="background-color: {{ $order->statusInfo->color }};" 
-                  onclick="openStatusModal('{{ $order->id }}','{{$order->status}}')">
+                  onclick="openStatusModal('{{ $order->id }}','{{$order->status}}','{{$order->remark}}')">
                   {{ $order->statusInfo->name }}
               </span>
           </td>
@@ -982,8 +982,9 @@ $(document).ready(function () {
     }
 </script>
 <script>
-  function openStatusModal(orderId,status) {
+  function openStatusModal(orderId,status,remarks) {
     document.getElementById('order-id').value = orderId;
+    document.getElementById('return_remark').value = remarks;
     $('#order-status').val(status);
     var modal = new bootstrap.Modal(document.getElementById('statusModal'), {});
     modal.show();
