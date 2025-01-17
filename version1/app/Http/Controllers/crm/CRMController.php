@@ -964,7 +964,7 @@ public function productUpdation(Request $request){
             $product->gst = $gst;
             $product->sgst = $request->sgst ?: $product->sgst;
             $product->cgst = $request->cgst ?: $product->cgst;
-            $product->rate = $request->price ?: $product->price;
+            $product->rate = $request->price ?: $product->rate;
 
             $product->updated_by = $updated_by;
             $product->save();
