@@ -801,6 +801,7 @@ function calculatePurchaseAmount(input) {
   let cgstAmount = (totalRate * cgst_tax) / 100;
   // Round purchase amount to the nearest integer if above .50
   purchaseAmount = Math.round(purchaseAmount);
+  product_rate = Math.round(product_rate);
 
  let sGst = Math.round(sgstAmount);
  let cGst = Math.round(cgstAmount);
@@ -833,12 +834,13 @@ window.updateProductId = function (input) {
   let totalRate =quantity * rate;
 
   let product_rate  = rate + (rate * tax /100);
-
+  
   let gstAmount = (totalRate * tax) / 100;
   let sgstAmount = (totalRate * sgst_tax) / 100;
   let cgstAmount = (totalRate * cgst_tax) / 100;
   // Round purchase amount to the nearest integer if above .50
   purchaseAmount = Math.round(purchaseAmount);
+  product_rate = Math.round(product_rate);
 
  let sGst = Math.round(sgstAmount);
  let cGst = Math.round(cgstAmount);
@@ -1109,7 +1111,7 @@ purchaseItems.forEach(purchaseItem => {
     let rateField = `
             <div class="col-md-2">
               <label for="purchase_rate" class="form-label">Rate</label>
-                <input type="number" class="form-control purchase-rate" id="purchase_rate" name="rate[]" placeholder="Rate Amount" value="${purchaseItem.rate ? purchaseItem.rate : 0}" oninput="calculatePurchaseAmount1(this)"/>
+                <input type="number" class="form-control purchase-rate" id="purchase_rate" name="rate[]" step="0.01" placeholder="Rate Amount" value="${purchaseItem.rate ? purchaseItem.rate : 0}" oninput="calculatePurchaseAmount1(this)"/>
             </div>
     `;
 

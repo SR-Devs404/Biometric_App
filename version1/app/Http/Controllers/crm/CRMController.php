@@ -889,7 +889,7 @@ public function techUpdate(Request $request)
 // Product Master  Module
 public function productList(Request $request){
 
-    $productList = Productmaster::with(['statusInfo','userInfo:id,name','updatedByInfo:id,name','categoryInfo:id,name','gstInfo:id,name'])->paginate(10);
+    $productList = Productmaster::with(['statusInfo','userInfo:id,name','updatedByInfo:id,name','categoryInfo:id,name','gstInfo:id,name'])->orderBy('id', 'desc')->paginate(10);
 
     $productCategory = Productcategory::all();
     $productGst = Gstpage::all();
