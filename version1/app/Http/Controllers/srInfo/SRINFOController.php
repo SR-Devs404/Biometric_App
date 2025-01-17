@@ -2842,39 +2842,44 @@ public function pdfSales(Request $request, $id)
 public function pdfSalesDownload($id)
 {
     try {
-        
+        // Retrieve the invoice or throw an exception if not found
+        $invoice = BillingSr::findOrFail($id);
 
-            $invoice = BillingSr::findOrFail($id);
-        
-            $indianNumberTransformer = new IndianNumberTransformer();
-        
-            $grandTotalInWords = $indianNumberTransformer->toWords($invoice->total_amt);
-        
-            if (substr($invoice->total_amt, -1) == '0') {
-                $grandTotalInWords = rtrim($grandTotalInWords, ' zero');
-            }
-        
-            $grandTotalInWords = ucwords($grandTotalInWords);
-        
-            
-                $html = $this->salesPdf($invoice,$grandTotalInWords);
-        
-            
+        // Convert the total amount to words using the Indian number format
+        $indianNumberTransformer = new IndianNumberTransformer();
+        $grandTotalInWords = $indianNumberTransformer->toWords($invoice->total_amt);
 
-            $pdf = App::make('dompdf.wrapper');
-            $pdf->loadHTML($html);
-        
-            $cleanedName = $this->cleaneName($invoice->clientInfo->name);
+        // Remove trailing "zero" if the total amount ends in '0'
+        if (substr($invoice->total_amt, -1) == '0') {
+            $grandTotalInWords = rtrim($grandTotalInWords, ' zero');
+        }
 
-            $dateType = "d-F-Y";
+        // Capitalize the words for better readability
+        $grandTotalInWords = ucwords($grandTotalInWords);
 
-            $date = $this->dateFormat($invoice->created_at,$dateType);
+        // Generate the HTML for the PDF
+        $html = $this->salesPdf($invoice, $grandTotalInWords);
 
-            return $pdf->download('SR-'. $cleanedName . '-' . $date.  '.pdf'); // Stream the generated PDF to the browser
-    
+        // Load the HTML into Dompdf
+        $pdf = App::make('dompdf.wrapper');
+        $pdf->loadHTML($html);
+
+        // Clean the client's name for the file name
+        $cleanedName = $this->cleaneName($invoice->clientInfo->name);
+
+        // Format the invoice creation date
+        $dateType = "d-F-Y";
+        $formattedDate = $this->dateFormat($invoice->created_at, $dateType);
+
+        // Return the generated PDF as a downloadable file
+        $fileName = sprintf('SR-%s-%s.pdf', $cleanedName, $formattedDate);
+        return $pdf->download($fileName);
+    } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
+        // Handle case where the invoice is not found
+        return response()->json(['error' => 'Invoice not found'], 404);
     } catch (\Exception $e) {
-        // Handle exceptions as needed
-        return response()->json(['error' => $e->getMessage()], 500);
+        // Handle other exceptions
+        return response()->json(['error' => 'An error occurred: ' . $e->getMessage()], 500);
     }
 }
 
@@ -3252,13 +3257,13 @@ public function whatsAppData($id,$templateName){
     ];
  }
 
- elseif ($templateName == "sr_link_invoice") {
+ elseif ($templateName == "sr_bill1") {
     $billing = BillingSr::find($id);
 
-    $url = "https://app.srinfosolutions.com/salespdfdownloadsr/".$id;
+    $url = $id;
 
     $data = [
-        "to" => '91'.$billing->clientInfo->mobile_no,
+        "to" => '917418146377',
         "type" => "template",
         "template" => [
             "language" => [
@@ -3278,11 +3283,7 @@ public function whatsAppData($id,$templateName){
                             "type" => "text",
                             "text" => $billing->invoice_no
                         ],
-                        [
-                            "type" => "text",
-                            "text" => $url
-                        ]
-
+                        
                     ]
                 ]
             ]
@@ -3427,7 +3428,7 @@ public function saleStatusUpdate(Request $request){
         
         if($status == 3){
 
-            $templateName = "sr_link_invoice";
+            $templateName = "sr_bill1";
             $whatsAppResponse = $this->whatsAppMessage($id,$templateName);
 
             if ($whatsAppResponse['status'] === 'error') {
