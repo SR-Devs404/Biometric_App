@@ -859,11 +859,10 @@ window.updateProductId = function (input) {
   let totalsgst = 0;
   let totalcgst = 0;
 
-  const courierAmount = document.getElementById('courier').value;
-  const courierGST = document.getElementById('courier_gst').value;
+  const courierAmount = parseFloat(document.getElementById('courier').value) || 0;
+  const courierGST = parseFloat(document.getElementById('courier_gst').value) || 0;
 
-  let courier_rate  = courierAmount + (courierAmount * courierGST /100);
-
+  let courier_rate = courierAmount + (courierAmount * courierGST / 100);
   courier_rate = Math.round(courier_rate);
 
   // Loop through each product row to calculate sums
