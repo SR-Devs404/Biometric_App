@@ -416,7 +416,6 @@
           @csrf
 
           <div id="product-details-section">
-            <input type="hidden" class="form-control" id="client_id" name="client_id" value="0" />
             <input type="hidden" class="form-control" id="suplier_id" name="suplier_id" value="0" />
             <!-- First Row -->
             <div class="row mb-4">
@@ -432,28 +431,15 @@
               <div class="col-md-4">
                 <label for="purchase_type" class="form-label">Payment Type</label>
                 <select id="purchase_type" name="purchase_type" class="form-select">
-                <option value="cash">Cash</option>
                 <option value="credit">Credit</option>
+                <option value="cash">Current Date</option>
                 </select>
               </div>
             </div>
 
             <!-- Second Row -->
             <div class="row mb-4">
-              <div class="col-md-4">
-                <datalist id="mobileSuggestions">
-                  @foreach($clientList as $client)
-                    <option value="{{ $client->mobile_no }}">{{ $client->name }}</option>
-                  @endforeach
-                </datalist>
-                <label for="mobile" class="form-label">Mobile No</label>
-                <input type="text" list="mobileSuggestions" class="form-control" id="mobile" name="mobile" placeholder="Mobile No"/>
-              </div>
-              <div class="col-md-4">
-                <label for="client" class="form-label">Client Name</label>
-                <input type="text" class="form-control" id="client" name="client" placeholder="Client Name"/>
-              </div>
-              <div class="col-md-4">
+            <div class="col-md-4">
                 <label for="dealer" class="form-label">Select Dealer</label>
                 <input type="text" list="dealerSuggestions" id="dealer" name="dealer" class="form-control" placeholder="Select Dealer" required>
                 <datalist id="dealerSuggestions">
@@ -461,6 +447,14 @@
                     <option data-id="{{ $dealer->id }}" value="{{ $dealer->name }}"></option>
                   @endforeach
                 </datalist>
+              </div>
+              <div class="col-md-4">
+                <label for="courier" class="form-label">Courier Amount</label>
+                <input type="number"  class="form-control" id="courier" name="courier" step="0.01" placeholder="Courier Amount" value="0" oninput="calculateSummary()"/>
+              </div>
+              <div class="col-md-4">
+                <label for="courier_gst" class="form-label">Courier GST</label>
+                <input type="number" class="form-control" id="courier_gst" name="courier_gst" step="0.01" placeholder="Courier GST" value="18" oninput="calculateSummary()"/>
               </div>
             </div>
 
@@ -499,9 +493,9 @@
                 <input type="hidden" name="product_rate[]" class="form-control product_rate"  value="0">
                 <input type="hidden" name="total_rate[]" class="form-control total_rate"  value="0">
               </div>
-              <div class="col-md-1">
-                <button type="button" class="btn btn-outline-primary" onclick="addProductRow()">+</button>
-              </div> 
+              <div class="col-md-1 d-flex justify-content-between align-items-center"  style="padding-left: 6px;">
+                <button type="button" class="btn btn-outline-primary btn-lm me-1" onclick="addProductRow()">+</button>
+              </div>
             </div>
           </div>
 
@@ -586,16 +580,16 @@
             <!-- Second Row -->
             <div class="row mb-4">
               <div class="col-md-4">
-                <label for="purchase_mobile" class="form-label">Mobile No</label>
-                <input type="text"  class="form-control" id="purchase_mobile" name="mobile" placeholder="Mobile No" value="" readonly />
-              </div>
-              <div class="col-md-4">
-                <label for="purchase_client" class="form-label">Client Name</label>
-                <input type="text" class="form-control" id="purchase_client" name="client" placeholder="Client Name" readonly />
-              </div>
-              <div class="col-md-4">
                 <label for="purchase_dealer" class="form-label">Dealer</label>
                 <input type="text" list="dealerSuggestions" id="purchase_dealer" name="dealer" class="form-control" placeholder="Select Dealer" readonly>
+              </div>
+              <div class="col-md-4">
+                <label for="purchase_courier" class="form-label">Courier Amount</label>
+                <input type="number"  class="form-control" id="purchase_courier" name="courier" step="0.01" placeholder="Courier Amount"/>
+              </div>
+              <div class="col-md-4">
+                <label for="purchase_courier_gst" class="form-label">Courier GST</label>
+                <input type="number" class="form-control" id="purchase_courier_gst" name="courier_gst" step="0.01" placeholder="Courier GST" />
               </div>
             </div>
 
@@ -742,8 +736,9 @@ function addProductRow() {
           <input type="hidden" name="total_rate[]" class="total_rate"  value="0">
       </div>
       
-      <div class="col-md-1">
-          <button type="button" class="btn btn-outline-danger" onclick="removeProductRow(this)">-</button>
+      <div class="col-md-1 d-flex justify-content-between align-items-center"  style="padding-left: 6px;">
+                <button type="button" class="btn btn-outline-primary btn-sm me-1" onclick="addProductRow()">+</button>
+                <button type="button" class="btn btn-outline-danger btn-sm" onclick="removeProductRow(this)">-</button>
       </div>
   `;
   document.getElementById('product-rows').appendChild(newRow);
@@ -863,6 +858,14 @@ window.updateProductId = function (input) {
   let totalAmount = 0;
   let totalsgst = 0;
   let totalcgst = 0;
+
+  const courierAmount = document.getElementById('courier').value;
+  const courierGST = document.getElementById('courier_gst').value;
+
+  let courier_rate  = courierAmount + (courierAmount * courierGST /100);
+
+  courier_rate = Math.round(courier_rate);
+
   // Loop through each product row to calculate sums
   document.querySelectorAll('#product-rows .row').forEach(row => {
     const purchaseAmount = parseFloat(row.querySelector('.purchase-amount')?.value || 0);
@@ -888,6 +891,7 @@ window.updateProductId = function (input) {
     totalcgst += cgst;
   });
 
+  totalAmount =totalAmount + courier_rate;
   // Update summary fields
   document.querySelector('input[name="net_amount"]').value = netAmount.toFixed(2);
   document.querySelector('input[name="tax_amount"]').value = taxAmount.toFixed(2);
@@ -963,36 +967,7 @@ document.addEventListener('input', (event) => {
 });
 
 </script>
-<script>
-  document.addEventListener('DOMContentLoaded', function () {
-    const mobileInput = document.getElementById('mobile');
-    const clientInput = document.getElementById('client');
-    const clientIdInput = document.getElementById('client_id');
 
-    // Create a mapping of mobile numbers to client details (name and id)
-    const clientList = {
-        @foreach($clientList as $client)
-            "{{ $client->mobile_no }}": { name: "{{ $client->name }}", id: "{{ $client->id }}" },
-        @endforeach
-    };
-
-    // Listen for changes in the mobile input
-    mobileInput.addEventListener('input', function () {
-        const selectedMobile = mobileInput.value;
-
-        // Check if the mobile number exists in the client list
-        if (clientList[selectedMobile]) {
-            // Set the client name and ID based on the selected mobile number
-            clientInput.value = clientList[selectedMobile].name;
-            clientIdInput.value = clientList[selectedMobile].id;
-        } else {
-            // Clear the client name and ID if no match is found
-            clientInput.value = '';
-            clientIdInput.value = 0;
-        }
-    });
-  });
-</script>
 <script>
   document.addEventListener('DOMContentLoaded', function () {
     const dealer = document.getElementById('dealer');
@@ -1017,14 +992,6 @@ document.addEventListener('input', (event) => {
         }
     });
   });
-</script>
-<script> 
-  $('#editModal').draggable({
-  handle: '.modal-header'
-});
-$('#editModal2').draggable({
-  handle: '.modal-header'
-});
 </script>
 
 <script>
