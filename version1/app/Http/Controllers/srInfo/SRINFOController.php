@@ -1268,6 +1268,25 @@ public function jobUpdation(Request $request){
                         'total_rate' => $request->total_rate[$index] ?? 0,
                         'created_by' => $user->id,
                        ]);
+
+                       $qty = $request->qty[$index] ?? 0;
+
+                       $orderCount = OrderSr::where('purchase_id',$purchase->id)->count();
+
+                       if($orderCount == 0){
+
+                        for ($i = 0; $i < $qty; $i++) {
+
+                            StockSr::create([
+                                'product_id' => $productID,
+                                'dealer_id' => $suplierId,
+                                'created_by' => $user->id,
+                                'status' => 17,
+                            ]);
+                        }
+
+                       }
+                
                 }
             }
         }
