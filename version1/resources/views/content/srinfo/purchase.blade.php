@@ -239,6 +239,8 @@
         "
         data-id="{{ $purchase->id }}"
         data-invoiceNo="{{$purchase->invoice_no}}"
+        data-courierAmount="{{$purchase->courier_amount}}"
+        data-courierGST="{{$purchase->courier_gst}}"
         data-invoiceDate="{{$purchase->invoice_date}}"
         data-purchaseId="{{ $purchase->purchase_no }}"
         data-status="{{$purchase->statusInfo->name ?? ''}}"
@@ -253,8 +255,6 @@
         data-saleAmount="{{$purchase->sale_amount}}"
         data-purchaseAmount="{{$purchase->purchase_amount}}"
         data-paidAmount="{{$purchase->paid_amount}}"
-        data-client="{{$purchase->clientInfo->name ?? ''}}"
-        data-mobile="{{$purchase->clientInfo->mobile_no ?? ''}}"
         data-dealer="{{$purchase->dealerInfo->name ?? ""}}"
         data-purchaseItemInfo="{{ json_encode($purchase->purchaseItemInfo) }}"
     >
@@ -1102,6 +1102,8 @@ document.addEventListener('input', (event) => {
             let dealer = row.getAttribute('data-dealer');
             let purchaseType = row.getAttribute('data-purchaseType');
             let purchaseItemInfos = row.getAttribute('data-purchaseItemInfo');
+            let courierAmount = row.getAttribute('data-courierAmount');
+            let courierGST = row.getAttribute('data-courierGST');
 
             document.getElementById('id').value = id;
             document.getElementById('purchase_invoice_no').value = invoiceNo;
@@ -1113,6 +1115,8 @@ document.addEventListener('input', (event) => {
             document.getElementById('purchase_total_amount').value = totalAmount;
             document.getElementById('purchase_total_sgst').value = sgst;
             document.getElementById('purchase_total_cgst').value = cgst;
+            document.getElementById('purchase_total_cgst').value = courier;
+            document.getElementById('purchase_total_cgst').value = courier_gst;
           
 let purchaseItems = JSON.parse(purchaseItemInfos);
 let purchaseItemDetailsContainer = document.getElementById('purchase-product-rows');

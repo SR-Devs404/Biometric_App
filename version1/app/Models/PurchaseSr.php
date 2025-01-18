@@ -50,10 +50,7 @@ class PurchaseSr extends Model
 
     }
 
-    public function clientInfo(){
-        return $this->belongsTo(User::class, 'client_id', 'id');
-
-    }
+    
 
     public function orderInfo()
 {
