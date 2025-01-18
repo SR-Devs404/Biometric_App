@@ -3257,7 +3257,7 @@ public function whatsAppData($id,$templateName){
     ];
  }
 
- elseif ($templateName == "	sr_link_invoice") {
+ elseif ($templateName == "sr_link_invoice") {
     $billing = BillingSr::find($id);
 
     $url = "https://app.srinfosolutions.com/salespdfdownloadsr/".$id;
