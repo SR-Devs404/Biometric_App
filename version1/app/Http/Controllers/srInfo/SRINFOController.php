@@ -2739,6 +2739,7 @@ public function pdfSales(Request $request, $id)
 {
     try {
         
+            $settings = $this->settings;
 
             $invoice = BillingSr::findOrFail($id);
         
@@ -2762,7 +2763,7 @@ public function pdfSales(Request $request, $id)
         
             $cleanedName = $this->cleaneName($invoice->clientInfo->name);
 
-            $dateType = "d-F-Y";
+            $dateType = $settings->dateFormate;
 
             $date = $this->dateFormat($invoice->created_at,$dateType);
 
