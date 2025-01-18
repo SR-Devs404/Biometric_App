@@ -1293,7 +1293,7 @@ public function jobStatusUpdate(Request $request){
                 if ($request->has('purchaseItem_id') && is_array($request->purchaseItem_id)) {
 
                     foreach ($request->purchaseItem_id as $index => $purchaseID) {
-                        if (!empty($purchaseID)) {
+                        if ($purchaseID != 0) {
 
                             $productID = $request->product_id[$index];
 
@@ -1326,6 +1326,55 @@ public function jobStatusUpdate(Request $request){
                                 $purchaseItem->save();
                             }
                             
+                    }
+                    else{ 
+                            $productID = $request->product_id[$index];
+
+                            $productData = Productmaster::find($productID);
+
+                                if($productData){
+                                    $productData->hsncode = $request->hsn_code[$index] ?? '';
+                                    if($request->product_rate[$index] != 0 || !empty($request->product_rate[$index])){
+                                        $productData->rate = $request->product_rate[$index];
+                                    }
+                                    $productData->updated_by = $user->id;
+                                    $productData->save();
+                                }
+
+                     PurchaseItemSr::create([
+                        'purchase_id' => $purchase->id,
+                        'product_id' => $productID,
+                        'hsncode' => $request->hsn_code[$index] ?? '',
+                        'qty' => $request->qty[$index] ?? 0,
+                        'tax' => $request->tax[$index] ?? 0,
+                        'rate' => $request->rate[$index] ?? 0,
+                        'tax_amt' => $request->gst_amount[$index] ?? 0,
+                        'total_amt' => $request->purchase_amount[$index] ?? 0,
+                        'sgst' => $request->sgst_amount[$index] ?? 0,
+                        'cgst' => $request->cgst_amount[$index] ?? 0,
+                        'sgst_tax' => $request->sgst_tax[$index] ?? 0,
+                        'cgst_tax' => $request->cgst_tax[$index] ?? 0,
+                        'total_rate' => $request->total_rate[$index] ?? 0,
+                        'created_by' => $user->id,
+                       ]);
+
+                       $qty = $request->qty[$index] ?? 0;
+
+                       $orderCount = OrderSr::where('purchase_id',$purchase->id)->count();
+
+                       if($orderCount == 0){
+
+                        for ($i = 0; $i < $qty; $i++) {
+
+                            StockSr::create([
+                                'product_id' => $productID,
+                                'dealer_id' => $purchase->supplier_id,
+                                'created_by' => $user->id,
+                                'status' => 17,
+                            ]);
+                        }
+
+                       }    
                     }
                 }
             }
