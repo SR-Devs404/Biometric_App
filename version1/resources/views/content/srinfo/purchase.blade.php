@@ -597,7 +597,11 @@
             <div id="purchase-product-rows">
                 <!-- Purchase Item -->
           </div>
-
+          <datalist id="purchase_productSuggestions">
+            @foreach($products as $product)
+              <option data-id="{{ $product->id }}" value="{{ $product->name }}"></option>
+            @endforeach
+          </datalist>
             <!-- Fourth Row -->
             <div id="summary">
                 <div class="row mb-4">
@@ -750,7 +754,7 @@ function addProductRow1() {
   newRow.innerHTML = `
       <div class="col-md-3">
               <label for="purchase_product" class="form-label">Product</label>
-                <input type="text"  id="purchase_product" name="product[]" class="form-control" placeholder="Product"  oninput="updateProductDetails(this)" readonly>
+                <input type="text" list="purchase_productSuggestions" id="purchase_product" name="product[]" class="form-control" placeholder="Product"  oninput="updateProductDetails1(this)">
                 <input type="hidden" name="purchaseItem_id[]" class="purchaseItem-id" value="0">
                 <input type="hidden" name="product_id[]" class="purchase-product-id">
       </div>
@@ -816,6 +820,35 @@ function updateProductDetails(input) {
     row.querySelector('.rate').value = 0;
     row.querySelector('.purchase-amount').value = '';
     row.querySelector('.qty').value = 1;
+    
+  }
+  
+  calculatePurchaseAmount(row.querySelector('.qty'));
+  calculatePurchaseAmount1(row.querySelector('.purchase-qty'));
+}
+
+function updateProductDetails1(input) {
+  const selectedProduct = products.find(product => product.name === input.value);
+
+  const row = input.closest('.row');
+  if (selectedProduct) {
+    row.querySelector('.purchase-product-id').value = selectedProduct.id;
+    row.querySelector('.purchase-hsn-code').value = selectedProduct.hsncode;
+    row.querySelector('.purchase-tax').value = selectedProduct.gst;
+    row.querySelector('.purchase-sgst_tax').value = selectedProduct.sgst;
+    row.querySelector('.purchase-cgst_tax').value = selectedProduct.cgst;
+    row.querySelector('.purchase-rate').value = 0;
+    row.querySelector('.purchase-qty').value = 1;
+    } else {
+    // Clear fields if no valid product is selected
+    row.querySelector('.purchase-product-id').value = '';
+    row.querySelector('.purchase-hsn-code').value = '';
+    row.querySelector('.purchase-tax').value = '';
+    row.querySelector('.purchase-sgst_tax').value = '';
+    row.querySelector('.purchase-cgst_tax').value = '';
+    row.querySelector('.purchase-rate').value = 0;
+    row.querySelector('.purchase-purchase-amount').value = '';
+    row.querySelector('.purchase-qty').value = 1;
     
   }
   
@@ -1093,7 +1126,7 @@ purchaseItems.forEach(purchaseItem => {
     let productField = `
         <div class="col-md-3">
               <label for="purchase_product" class="form-label">Product</label>
-                <input type="text"  id="purchase_product" name="product[]" class="form-control" placeholder="Product" value="${purchaseItem.product_info ? purchaseItem.product_info.name : ''}" oninput="updateProductDetails(this)" readonly>
+                <input type="text" list="purchase_productSuggestions" id="purchase_product" name="product[]" class="form-control" placeholder="Product" value="${purchaseItem.product_info ? purchaseItem.product_info.name : ''}" oninput="updateProductDetails1(this)">
                 <input type="hidden" name="purchaseItem_id[]" class="purchaseItem-id" value="${purchaseItem.id ? purchaseItem.id : 0}">
                 <input type="hidden" name="product_id[]" class="purchase-product-id" value="${purchaseItem.product_id ? purchaseItem.product_id : 0}">
         </div>
