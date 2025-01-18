@@ -1155,6 +1155,8 @@ public function jobStatusUpdate(Request $request){
                         'cgst_amt' => $request->total_cgst,
                         'purchase_type' => $request->purchase_type,
                         'status' => $status,
+                        'courier_amount' => $request->courier,
+                        'courier_gst' => $request->courier_gst,
             ]);
             // Create orders if products are provided
             if ($request->has('product') && is_array($request->product)) {
