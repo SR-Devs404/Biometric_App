@@ -267,7 +267,6 @@ class SRINFOController extends Controller
 
                         $purchase = PurchaseSr::create([
                             'supplier_id' => $dealerID,
-                            'client_id' => $clientId,
                             'created_by' => $user->id,
                             'purchase_no' => $purchaseNo,
                             'status' => 20,
@@ -740,7 +739,6 @@ public function jobUpdation(Request $request){
     
                             $purchase = PurchaseSr::create([
                                 'supplier_id' => $dealerID,
-                                'client_id' => $clientId,
                                 'created_by' => $user->id,
                                 'purchase_no' => $purchaseNo,
                                 'status' => 20,
@@ -1159,10 +1157,8 @@ public function jobUpdation(Request $request){
     public function purchaseCreation(Request $request){
     
         $request->validate([
-            'client' => 'nullable|string|max:300',
             'dealer' => 'required|string|max:300',
             'purchase_type' => 'required|string|max:300',
-            'client_id' => 'required|integer', 
             'product_id' => 'nullable|array', 
             'suplier_id' => 'required|integer',
             'product' => 'nullable|array',
@@ -1185,25 +1181,9 @@ public function jobUpdation(Request $request){
             DB::beginTransaction();
             $user = Auth::user();
             $settings = $this->settings;
-            $clientId = $request->client_id;
             $suplierId = $request->suplier_id;
             // Handle client creation
-            if ($clientId == 0) {
-                if(!empty($request->mobile) && !empty($request->client)){
-                    $client = User::create([
-                        'name' => $request->client,
-                        'mobile_no' => $request->mobile,
-                        'created_by' => $user->id,
-                        'role_id' => 4,
-                        'password' => Hash::make("Welcome@123"),
-                    ]);
-                    $clientId = $client->id;
-                }
-                else{
-                    $clientId = 1;
-                }
-                
-            }
+            
             
             if($suplierId == 0){
                 return response()->json(['success' => false, 'message' => 'Please Add the dealer first!'], 400);
@@ -1220,7 +1200,6 @@ public function jobUpdation(Request $request){
                         'invoice_no' => $request->invoice_no,
                         'invoice_date' => $request->invoice_date,
                         'purchase_no' => $purchaseID,
-                        'client_id' => $clientId,
                         'supplier_id' => $suplierId,
                         'created_by' => $user->id,
                         'total_amt' => $request->total_amount, 
