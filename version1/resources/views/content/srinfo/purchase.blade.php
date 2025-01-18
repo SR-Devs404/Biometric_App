@@ -749,31 +749,38 @@ function addProductRow1() {
   newRow.classList.add('row', 'mb-4', 'align-items-end');
   newRow.innerHTML = `
       <div class="col-md-3">
-          <input type="text" list="productSuggestions" name="product[]" class="form-control" placeholder="Select Product" oninput="updateProductDetails(this)" required>
-          <input type="hidden" name="product_id[]" class="product-id">
+              <label for="purchase_product" class="form-label">Product</label>
+                <input type="text"  id="purchase_product" name="product[]" class="form-control" placeholder="Product"  oninput="updateProductDetails(this)" readonly>
+                <input type="hidden" name="purchaseItem_id[]" class="purchaseItem-id" value="0">
+                <input type="hidden" name="product_id[]" class="purchase-product-id">
       </div>
       <div class="col-md-2">
-          <input type="text" class="form-control hsn-code" name="hsn_code[]" placeholder="HSN Code" readonly required />
+              <label for="purchase_hsn_code" class="form-label">HSN Code</label>
+                <input type="text" class="form-control purchase-hsn-code" id="purchase_hsn_code" name="hsn_code[]" placeholder="HSN Code"/>
       </div>
       <div class="col-md-1">
-          <input type="number" class="form-control qty" name="qty[]" placeholder="Nos" oninput="calculatePurchaseAmount(this)" required />
+        <label for="purchase-qty" class="form-label">Quantity</label>
+          <input type="number" class="form-control purchase-qty" name="qty[]" placeholder="Nos" oninput="calculatePurchaseAmount1(this)"/>
       </div>
       <div class="col-md-1">
-          <input type="number" class="form-control tax" name="tax[]" placeholder="%" readonly required />
-          <input type="hidden" class="form-control sgst_tax" id="sgst_tax" name="sgst_tax[]" />
-          <input type="hidden" class="form-control cgst_tax" id="cgst_tax" name="cgst_tax[]" />
+              <label for="purchase_tax" class="form-label">Tax %</label>
+                <input type="number" class="form-control purchase-tax" id="purchase_tax" name="tax[]" placeholder="%" readonly/>
+                <input type="hidden" class="form-control purchase-sgst_tax" id="pruchase_sgst_tax" name="sgst_tax[]" />
+                <input type="hidden" class="form-control purchase-cgst_tax" id="purchase_cgst_tax" name="cgst_tax[]"  />
       </div>
       <div class="col-md-2">
-          <input type="number" class="form-control rate" name="rate[]" step="0.01" placeholder="Rate Amount" oninput="calculatePurchaseAmount(this)" required />
+              <label for="purchase_rate" class="form-label">Rate</label>
+                <input type="number" class="form-control purchase-rate" id="purchase_rate" name="rate[]" step="0.01" placeholder="Rate Amount"  oninput="calculatePurchaseAmount1(this)"/>
       </div>
       <div class="col-md-2">
-          <input type="number" class="form-control purchase-amount" name="purchase_amount[]" placeholder="Purchase Amount" readonly required />
-          <input type="hidden" name="sgst_amount[]" class="sgst"  value="0">
-          <input type="hidden" name="cgst_amount[]" class="cgst"  value="0">
-          <input type="hidden" name="gst_amount[]" class="gst"  value="0">
-          <input type="hidden" name="product_rate[]" class="product_rate"  value="0">
-          <input type="hidden" name="total_rate[]" class="total_rate"  value="0">
-      </div>
+              <label for="purchaseitem_amount" class="form-label">Purchase Amount</label>
+                <input type="number" class="form-control purchaseitem-amount" id="purchaseitem_amount" name="purchase_amount[]" placeholder="Purchase Amount" readonly required />
+                <input type="hidden" name="sgst_amount[]" class="form-control purchase-sgst">
+                <input type="hidden" name="cgst_amount[]" class="form-control purchase-cgst">
+                <input type="hidden" name="gst_amount[]" class="form-control purchase-gst">
+                <input type="hidden" name="product_rate[]" class="form-control purchase-product_rate">
+                <input type="hidden" name="total_rate[]" class="form-control purchase-total_rate">
+              </div>
       
       <div class="col-md-1 d-flex justify-content-between align-items-center"  style="padding-left: 6px;">
                 <button type="button" class="btn btn-outline-primary btn-sm me-1" onclick="addProductRow1()">+</button>
