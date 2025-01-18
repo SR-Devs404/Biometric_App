@@ -107,7 +107,7 @@
             <!-- Reset Filters Button -->
             <button type="button" class="btn btn-danger ms-2" onclick="resetFilters()">Reset Filters</button>
         </div>
-        <form method="GET" action="{{ route('job-list-sr') }}" id="filterForm">
+        <form method="GET" action="{{ route('product-list') }}" id="filterForm">
             <div class="d-flex justify-content-between align-items-center row pt-4 pb-2 gap-4 gap-md-0 gx-5">
                 <!-- Client Filter -->
                 <div class="col-md-4 user_role">
@@ -123,7 +123,7 @@
                 <!-- Bill Type Filter -->
                 <div class="col-md-4 user_plan">
                 <select id="product" name="product" class="form-select text-capitalize" onchange="this.form.submit()">
-                    <option value="0">Select Brand</option>
+                    <option value="0">Select Product</option>
                     @foreach($products as $product)
                             <option value="{{ $product->id }}" {{ request('product') == $product->id ? 'selected' : '' }}>
                                 {{ $product->name }}

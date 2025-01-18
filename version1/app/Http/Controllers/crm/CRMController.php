@@ -905,7 +905,7 @@ public function productList(Request $request){
 
         if ($category != 0) {
 
-            $query->whereIn('categoryid', $category);
+            $query->where('categoryid', $category);
 
             $totalProductQuery->where('categoryid', $category);
             $hsnPendingQuery->where('categoryid', $category);
@@ -937,6 +937,7 @@ public function productList(Request $request){
             $query->where(function ($query) use ($search) {
                 $query->where('name', 'LIKE', "%{$search}%")
                       ->orWhere('hsncode', 'LIKE', "%{$search}%")
+                      ->orWhere('rate', 'LIKE', "%{$search}%")
                     ->orWhereHas('categoryInfo', function ($q) use ($search) {
                         $q->where('name', 'LIKE', "%{$search}%");
             
@@ -952,8 +953,8 @@ public function productList(Request $request){
 
         $totalProduct = $totalProductQuery->count();
         $commonProduct = $commonProductQuery->where('categoryid',42)->count();
-        $hsnPending = $hsnPendingQuery->count();
-        $ratePending = $ratePendingQuery->count();
+        $hsnPending = $hsnPendingQuery->whereNull('hsncode')->count();
+        $ratePending = $ratePendingQuery->where('rate',0)->count();
 
     $productCategory = Productcategory::all();
     
