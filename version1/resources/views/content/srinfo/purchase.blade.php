@@ -585,11 +585,11 @@
               </div>
               <div class="col-md-4">
                 <label for="purchase_courier" class="form-label">Courier Amount</label>
-                <input type="number"  class="form-control" id="purchase_courier" name="courier" step="0.01" placeholder="Courier Amount"/>
+                <input type="number"  class="form-control" id="purchase_courier" name="courier" step="0.01" placeholder="Courier Amount" value="0" oninput="calculateSummary1()"/>
               </div>
               <div class="col-md-4">
                 <label for="purchase_courier_gst" class="form-label">Courier GST</label>
-                <input type="number" class="form-control" id="purchase_courier_gst" name="courier_gst" step="0.01" placeholder="Courier GST" />
+                <input type="number" class="form-control" id="purchase_courier_gst" name="courier_gst" step="0.01" placeholder="Courier GST" value="18" oninput="calculateSummary1()" />
               </div>
             </div>
 
@@ -967,6 +967,12 @@ document.addEventListener('input', (event) => {
   let totalsgst = 0;
   let totalcgst = 0;
   // Loop through each product row to calculate sums
+  const courierAmount = parseFloat(document.getElementById('purchase_courier').value) || 0;
+  const courierGST = parseFloat(document.getElementById('purchase_courier_gst').value) || 0;
+
+  let courier_rate = courierAmount + (courierAmount * courierGST / 100);
+  courier_rate = Math.round(courier_rate);
+
   document.querySelectorAll('#purchase-product-rows .row').forEach(row => {
     const purchaseAmount = parseFloat(row.querySelector('.purchaseitem-amount')?.value || 0);
     const tax = parseFloat(row.querySelector('.purchase-tax')?.value || 0);
@@ -992,6 +998,8 @@ document.addEventListener('input', (event) => {
   });
 
   // Update summary fields
+  totalAmount =totalAmount + courier_rate;
+
   document.querySelector('input[id="purchase_net_amount"]').value = netAmount.toFixed(2);
   document.querySelector('input[id="purchase_tax_amount"]').value = taxAmount.toFixed(2);
   document.querySelector('input[id="purchase_total_amount"]').value = totalAmount.toFixed(2);
