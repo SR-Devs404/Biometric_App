@@ -29,6 +29,8 @@ class PurchaseSr extends Model
         'note',
         'paid_amount',
         'paid_date',
+        'courier_amount',
+        'courier_gst'
     ];
 
     public function statusInfo(){

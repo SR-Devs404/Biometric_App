@@ -744,6 +744,45 @@ function addProductRow() {
   document.getElementById('product-rows').appendChild(newRow);
 }
 
+function addProductRow1() {
+  const newRow = document.createElement('div');
+  newRow.classList.add('row', 'mb-4', 'align-items-end');
+  newRow.innerHTML = `
+      <div class="col-md-3">
+          <input type="text" list="productSuggestions" name="product[]" class="form-control" placeholder="Select Product" oninput="updateProductDetails(this)" required>
+          <input type="hidden" name="product_id[]" class="product-id">
+      </div>
+      <div class="col-md-2">
+          <input type="text" class="form-control hsn-code" name="hsn_code[]" placeholder="HSN Code" readonly required />
+      </div>
+      <div class="col-md-1">
+          <input type="number" class="form-control qty" name="qty[]" placeholder="Nos" oninput="calculatePurchaseAmount(this)" required />
+      </div>
+      <div class="col-md-1">
+          <input type="number" class="form-control tax" name="tax[]" placeholder="%" readonly required />
+          <input type="hidden" class="form-control sgst_tax" id="sgst_tax" name="sgst_tax[]" />
+          <input type="hidden" class="form-control cgst_tax" id="cgst_tax" name="cgst_tax[]" />
+      </div>
+      <div class="col-md-2">
+          <input type="number" class="form-control rate" name="rate[]" step="0.01" placeholder="Rate Amount" oninput="calculatePurchaseAmount(this)" required />
+      </div>
+      <div class="col-md-2">
+          <input type="number" class="form-control purchase-amount" name="purchase_amount[]" placeholder="Purchase Amount" readonly required />
+          <input type="hidden" name="sgst_amount[]" class="sgst"  value="0">
+          <input type="hidden" name="cgst_amount[]" class="cgst"  value="0">
+          <input type="hidden" name="gst_amount[]" class="gst"  value="0">
+          <input type="hidden" name="product_rate[]" class="product_rate"  value="0">
+          <input type="hidden" name="total_rate[]" class="total_rate"  value="0">
+      </div>
+      
+      <div class="col-md-1 d-flex justify-content-between align-items-center"  style="padding-left: 6px;">
+                <button type="button" class="btn btn-outline-primary btn-sm me-1" onclick="addProductRow1()">+</button>
+                <button type="button" class="btn btn-outline-danger btn-sm" onclick="removeProductRow(this)">-</button>
+      </div>
+  `;
+  document.getElementById('purchase-product-rows').appendChild(newRow);
+}
+
 function removeProductRow(button) {
   button.closest('.row').remove();
 }
@@ -1012,9 +1051,7 @@ document.addEventListener('input', (event) => {
             let sgst = row.getAttribute('data-sgst');
             let cgst = row.getAttribute('data-cgst');
             let netAmount = row.getAttribute('data-netAmount');
-            let client = row.getAttribute('data-client');
             let dealer = row.getAttribute('data-dealer');
-            let mobile = row.getAttribute('data-mobile');
             let purchaseType = row.getAttribute('data-purchaseType');
             let purchaseItemInfos = row.getAttribute('data-purchaseItemInfo');
 
@@ -1022,8 +1059,6 @@ document.addEventListener('input', (event) => {
             document.getElementById('purchase_invoice_no').value = invoiceNo;
             document.getElementById('purchase_invoice_date').value = invoiceDate;
             document.getElementById('purchase_type_edit').value = purchaseType;
-            document.getElementById('purchase_mobile').value = mobile;
-            document.getElementById('purchase_client').value = client;
             document.getElementById('purchase_dealer').value = dealer;
             document.getElementById('purchase_net_amount').value = netAmount;
             document.getElementById('purchase_tax_amount').value = totalTax;
@@ -1037,7 +1072,7 @@ let purchaseItemDetailsContainer = document.getElementById('purchase-product-row
 purchaseItems.forEach(purchaseItem => {
     // Create a container for each order
     let purchaseItemRow = document.createElement('div');
-    purchaseItemRow.classList.add('row', 'mb-4');
+    purchaseItemRow.classList.add('row', 'mb-4', 'align-items-end');
 
     // Product field
     let productField = `
@@ -1093,8 +1128,15 @@ purchaseItems.forEach(purchaseItem => {
               </div>
     `;
 
+    let buttonField = `
+              <div class="col-md-1 d-flex justify-content-between align-items-center"  style="padding-left: 6px;">
+                <button type="button" class="btn btn-outline-primary btn-sm me-1" onclick="addProductRow1()">+</button>
+                <button type="button" class="btn btn-outline-danger btn-sm" onclick="removeProductRow(this)">-</button>
+              </div>
+    `;
+
     // Append fields to the orderRow div
-    purchaseItemRow.innerHTML = productField + hsnField + qtyField + taxField + rateField + purchaseAmountField;
+    purchaseItemRow.innerHTML = productField + hsnField + qtyField + taxField + rateField + purchaseAmountField + buttonField;
     
     // Append the orderRow to the orderDetailsContainer
     purchaseItemDetailsContainer.appendChild(purchaseItemRow);
