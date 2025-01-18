@@ -1277,6 +1277,8 @@ public function jobStatusUpdate(Request $request){
                 $purchase->cgst_amt = $request->total_cgst;
                 $purchase->updated_by = $user->id;
                 $purchase->status = $status;
+                $purchase->courier_amount = $request->courier;
+                $purchase->courier_gst = $request->courier_gst;
                 $purchase->save();
 
                 $purchaseItemIDs = $request->purchaseItem_id;
