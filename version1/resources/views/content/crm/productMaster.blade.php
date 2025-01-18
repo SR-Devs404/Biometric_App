@@ -19,14 +19,14 @@
       <div class="card-body">
         <div class="d-flex justify-content-between">
           <div class="me-1">
-            <p class="text-heading mb-1">Today Products</p>
+            <p class="text-heading mb-1">Total Products</p>
             <div class="d-flex align-items-center">
               <h4 class="mb-1 me-2">{{$totalProduct}}</h4>
             </div>
           </div>
           <div class="avatar">
             <div class="avatar-initial bg-label-primary rounded">
-              <div class="mdi mdi-tools mdi-36px"></div>
+              <div class="mdi mdi-package-variant mdi-36px"></div>
             </div>
           </div>
         </div>
@@ -46,7 +46,7 @@
           </div>
           <div class="avatar">
             <div class="avatar-initial bg-label-success rounded">
-              <div class="mdi mdi-package-variant-closed mdi-36px scaleX-n1"></div>
+              <div class="mdi mdi-database mdi-36px scaleX-n1"></div>
             </div>
           </div>
         </div>
@@ -66,7 +66,7 @@
           </div>
           <div class="avatar">
             <div class="avatar-initial bg-label-warning rounded">
-              <div class="mdi mdi-clock-outline mdi-36px"></div>
+              <div class="mdi mdi-timer-sand mdi-36px"></div>
             </div>
           </div>
         </div>
@@ -86,7 +86,7 @@
           </div>
           <div class="avatar">
             <div class="avatar-initial bg-label-danger rounded">
-              <div class="mdi mdi-alert-circle-outline mdi-36px"></div>
+              <div class="mdi mdi-cash mdi-36px"></div>
             </div>
           </div>
         </div>
