@@ -1103,6 +1103,12 @@ document.addEventListener('input', (event) => {
             let courierAmount = row.getAttribute('data-courierAmount');
             let courierGST = row.getAttribute('data-courierGST');
 
+            if (courierGST == 0){
+              courier_GST = 18;
+            }
+            else{
+              courier_GST = courierGST;
+            }
             document.getElementById('id').value = id;
             document.getElementById('purchase_invoice_no').value = invoiceNo;
             document.getElementById('purchase_invoice_date').value = invoiceDate;
@@ -1113,8 +1119,8 @@ document.addEventListener('input', (event) => {
             document.getElementById('purchase_total_amount').value = totalAmount;
             document.getElementById('purchase_total_sgst').value = sgst;
             document.getElementById('purchase_total_cgst').value = cgst;
-            document.getElementById('purchase_total_cgst').value = courier;
-            document.getElementById('purchase_total_cgst').value = courier_gst;
+            document.getElementById('purchase_courier').value = courierAmount;
+            document.getElementById('purchase_courier_gst').value = courier_GST;
           
 let purchaseItems = JSON.parse(purchaseItemInfos);
 let purchaseItemDetailsContainer = document.getElementById('purchase-product-rows');

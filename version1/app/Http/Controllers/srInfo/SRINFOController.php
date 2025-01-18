@@ -1290,7 +1290,7 @@ public function jobStatusUpdate(Request $request){
             $deleteIDs = array_diff($existingItemIds, $purchaseItemIDs);
 
             if (!empty($deleteIDs)) {
-                $purchase->estimateItemInfo()->whereIn('id', $deleteIDs)->forceDelete();
+                $purchase->purchaseItemInfo()->whereIn('id', $deleteIDs)->forceDelete();
             }
 
 
