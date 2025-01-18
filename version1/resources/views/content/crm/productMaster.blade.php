@@ -420,8 +420,8 @@
 <script>
     function resetFilters() {
         // Reset select fields
-        document.getElementById('jobService').value = "0";
-        document.getElementById('jobBrand').value = "0";
+        document.getElementById('category').value = "0";
+        document.getElementById('product').value = "0";
         document.getElementById('FilterTransaction').value = "0";
 
         // Reset input fields (Date Range and Search)
