@@ -212,7 +212,6 @@
                 <th style="width: 18px; text-align: center;">S.NO</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Purchase No</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Dealer</th>
-                <th style="min-width: 150px; max-width: 100%; text-align: center;">Client ID</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Invoice No</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Invoice Date</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Total Purchase Amount</th>
@@ -287,7 +286,6 @@
         </i>
         </td>
         <td style="min-width: 150px; max-width: 100%;">{{ $purchase->dealerInfo->name ?? ''}}</td>
-        <td style="min-width: 150px; max-width: 100%;">{{ $purchase->clientInfo->name ?? '' }}</td>
         <td style="min-width: 150px; max-width: 100%;">{{ $purchase->invoice_no }}</td>
         <td style="min-width: 150px; max-width: 100%;">{{ $purchase->invoice_date ? \Carbon\Carbon::parse($purchase->invoice_date)->format($settings->dateFormate) : '' }}</td>
         <td style="min-width: 150px; max-width: 100%;">{{ $purchase->total_amt }}</td>                
