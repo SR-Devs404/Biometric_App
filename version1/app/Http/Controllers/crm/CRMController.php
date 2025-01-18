@@ -905,7 +905,11 @@ public function productList(Request $request){
 
         if ($category != 0) {
 
-            $query->whereIn('categoryid', $category);  
+            $query->whereIn('categoryid', $category);
+
+            $totalProductQuery->where('categoryid', $category);
+            $hsnPendingQuery->where('categoryid', $category);
+            $ratePendingQuery->where('categoryid', $category);
         }
      
         if ($product != 0) {
@@ -946,6 +950,11 @@ public function productList(Request $request){
 
         $productList = $query->paginate(10)->appends($request->query());
 
+        $totalProduct = $totalProductQuery->count();
+        $commonProduct = $commonProductQuery->where('categoryid',42)->count();
+        $hsnPending = $hsnPendingQuery->count();
+        $ratePending = $ratePendingQuery->count();
+
     $productCategory = Productcategory::all();
     
     if($category != 0){
@@ -960,7 +969,7 @@ public function productList(Request $request){
 
     $statusList = Status::all();
 
-    return view('content.crm.productMaster', compact('productList','productCategory','productGst','products','statusList'));
+    return view('content.crm.productMaster', compact('totalProduct','commonProduct','hsnPending','ratePending','productList','productCategory','productGst','products','statusList'));
 
 }
 
