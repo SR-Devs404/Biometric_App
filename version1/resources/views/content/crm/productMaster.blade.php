@@ -1,17 +1,99 @@
 @extends('layouts/contentNavbarLayout')
 @section('title', 'Product')
 @section('content')
- <nav aria-label="breadcrumb">
-      <ol class="breadcrumb">
-        <li class="breadcrumb-item">
-          <a href="javascript:void(0);">Product</a>
-        </li>
-        <li class="breadcrumb-item">
-          <a href="javascript:void(0);">List</a>
-        </li>
-        
-      </ol>
-    </nav>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+
+<style>/* Custom width for modal */
+.modal-lg-custom {
+  max-width: 1100px; /* Adjust this value as needed */
+}
+.status-badge {
+    cursor: pointer;
+}
+
+</style>
+
+<div class="row g-4 mb-6">
+  <div class="col-sm-6 col-xl-3 mb-4">
+    <div class="card">
+      <div class="card-body">
+        <div class="d-flex justify-content-between">
+          <div class="me-1">
+            <p class="text-heading mb-1">Today Products</p>
+            <div class="d-flex align-items-center">
+              <h4 class="mb-1 me-2">{{$totalProduct}}</h4>
+            </div>
+          </div>
+          <div class="avatar">
+            <div class="avatar-initial bg-label-primary rounded">
+              <div class="mdi mdi-tools mdi-36px"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-sm-6 col-xl-3 mb-4">
+    <div class="card">
+      <div class="card-body">
+        <div class="d-flex justify-content-between">
+          <div class="me-1">
+            <p class="text-heading mb-1">Common Products</p>
+            <div class="d-flex align-items-center">
+              <h4 class="mb-1 me-2">{{$commonProduct}}</h4>
+            </div>
+          </div>
+          <div class="avatar">
+            <div class="avatar-initial bg-label-success rounded">
+              <div class="mdi mdi-package-variant-closed mdi-36px scaleX-n1"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-sm-6 col-xl-3 mb-4">
+    <div class="card">
+      <div class="card-body">
+        <div class="d-flex justify-content-between">
+          <div class="me-1">
+            <p class="text-heading mb-1">HSN Pending</p>
+            <div class="d-flex align-items-center">
+              <h4 class="mb-1 me-2">{{$hsnPending}}</h4>
+            </div>
+          </div>
+          <div class="avatar">
+            <div class="avatar-initial bg-label-warning rounded">
+              <div class="mdi mdi-clock-outline mdi-36px"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-sm-6 col-xl-3 mb-4">
+    <div class="card">
+      <div class="card-body">
+        <div class="d-flex justify-content-between">
+          <div class="me-1">
+            <p class="text-heading mb-1">Rate Pending</p>
+            <div class="d-flex align-items-center">
+              <h4 class="mb-1 me-2">{{$ratePending}}</h4>
+            </div>
+          </div>
+          <div class="avatar">
+            <div class="avatar-initial bg-label-danger rounded">
+              <div class="mdi mdi-alert-circle-outline mdi-36px"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
 
 <!-- Divider -->
 <hr class="my-4">

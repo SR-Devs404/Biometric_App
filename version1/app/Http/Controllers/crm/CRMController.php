@@ -889,9 +889,71 @@ public function techUpdate(Request $request)
 // Product Master  Module
 public function productList(Request $request){
 
-    $productList = Productmaster::with(['statusInfo','userInfo:id,name','updatedByInfo:id,name','categoryInfo:id,name','gstInfo:id,name'])->orderBy('id', 'desc')->paginate(10);
+        $category = $request->input('category', 0);  
+        $product = $request->input('product', 0);  
+        $statusId = $request->input('status_id', 0);  
+        $filterDateRange = $request->input('filter_date_range'); 
+        $search = $request->input('search');    
+
+        $totalProductQuery = Productmaster::query();
+        $commonProductQuery = Productmaster::query();
+        $hsnPendingQuery = Productmaster::query();
+        $ratePendingQuery = Productmaster::query();
+
+
+        $query = Productmaster::with(['statusInfo','userInfo:id,name','updatedByInfo:id,name','categoryInfo:id,name','gstInfo:id,name'])->orderBy('id', 'desc');
+
+        if ($category != 0) {
+
+            $query->whereIn('categoryid', $category);  
+        }
+     
+        if ($product != 0) {
+            $query->where('id', $product);
+
+        }
+    
+        if ($statusId != 0) {
+            $query->where('status', $statusId);
+        }
+
+        if (!empty($filterDateRange)) {
+
+            $dates = explode(' to ', $filterDateRange);
+            if (count($dates) == 2) {
+                $startDate = $dates[0];
+                $endDate = $dates[1];
+    
+                $query->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
+            }
+        }
+       
+
+        if (!empty($search)) {
+            $query->where(function ($query) use ($search) {
+                $query->where('name', 'LIKE', "%{$search}%")
+                      ->orWhere('hsncode', 'LIKE', "%{$search}%")
+                    ->orWhereHas('categoryInfo', function ($q) use ($search) {
+                        $q->where('name', 'LIKE', "%{$search}%");
+            
+                    })
+
+                      ->orWhereHas('statusInfo', function ($q) use ($search) {
+                          $q->where('name', 'LIKE', "%{$search}%");
+                      });
+            });
+        }
 
     $productCategory = Productcategory::all();
+    
+    if($category != 0){
+        $products = Productmaster::where('categoryid',$category)->get();
+    }
+    else{
+        $products = Productmaster::all();
+    }
+    
+
     $productGst = Gstpage::all();
 
 
