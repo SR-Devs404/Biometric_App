@@ -1354,6 +1354,17 @@ public function jobUpdation(Request $request){
                 $purchase->status = $status;
                 $purchase->save();
 
+                $purchaseItemIDs = $request->purchaseItem_id;
+                $existingItemIds = $purchase->purchaseItemInfo()->pluck('id')->toArray();
+    
+            // Identify and force delete the services that are no longer needed
+            $deleteIDs = array_diff($existingItemIds, $purchaseItemIDs);
+
+            if (!empty($deleteIDs)) {
+                $purchase->estimateItemInfo()->whereIn('id', $deleteIDs)->forceDelete();
+            }
+
+
                 if ($request->has('purchaseItem_id') && is_array($request->purchaseItem_id)) {
 
                     foreach ($request->purchaseItem_id as $index => $purchaseID) {
