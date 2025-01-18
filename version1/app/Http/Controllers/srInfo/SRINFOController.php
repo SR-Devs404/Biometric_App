@@ -331,59 +331,6 @@ class SRINFOController extends Controller
     }
 }
 
-public function whatsAppMessage($id,$templateName)
-{
-    try {
-        $url = 'https://api.dovesoft.io/REST/directApi/message';
-        $wabaNumber = '917904347400';  // WhatsApp Business Account number
-        $apiKey = '388b3515daXX';      // API Key
-
-       $data = $this->whatsAppData($id,$templateName);
-
-        $jsonData = json_encode($data);
-
-        // Initialize cURL session
-        $ch = curl_init($url);
-
-        // Set cURL options
-        curl_setopt($ch, CURLOPT_POST, true);
-        curl_setopt($ch, CURLOPT_POSTFIELDS, $jsonData);
-        curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-        curl_setopt($ch, CURLOPT_HTTPHEADER, [
-            'Content-Type: application/json',
-            'wabaNumber: ' . $wabaNumber,
-            'Key: ' . $apiKey
-        ]);
-
-        $apiResponse = curl_exec($ch);
-        $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
-
-        // Check for cURL errors
-        if ($apiResponse === false) {
-            throw new \Exception('Request failed: ' . curl_error($ch));
-        }
-
-        if ($httpCode >= 200 && $httpCode < 300) {
-            return [
-                'status' => 'success',
-                'message' => 'Message sent successfully.',
-                'response' => json_decode($apiResponse, true)
-            ];
-        } else {
-            throw new \Exception('Failed to send message. API Response: ' . $apiResponse);
-        }
-    } catch (\Exception $e) {
-        return [
-            'status' => 'error',
-            'message' => $e->getMessage()
-        ];
-    } finally {
-        if (isset($ch)) {
-            curl_close($ch);
-        }
-    }
-}
-
 public function jobUpdation(Request $request){
     $request->validate([
         'id' => 'required|integer',
@@ -409,6 +356,129 @@ public function jobUpdation(Request $request){
     
             
             return response()->json(['success' => true, 'message' => 'Updated successfully!'], 200);
+    
+        } catch (\Exception $e) {
+            // Rollback the transaction on error uiuoirewruwoerwe
+            if (DB::transactionLevel() > 0) {
+                DB::rollBack();
+            }
+    
+            return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 400);
+        }
+
+}
+
+public function jobStatusUpdate(Request $request){
+    $request->validate([
+        'status' => 'required|numeric',
+        'job_id' => 'required|integer',
+    ]);
+
+    $id = $request->job_id;
+    $status = $request->status;
+    $user = Auth::user();
+    try {
+        // Start the transaction
+        DB::beginTransaction();
+
+            $job = JobListSr::find($id);
+        
+        if($job){
+            $job->status = $status;
+            $job->updated_by = $user->id;
+            if($status == 7){
+                $request->validate([
+                    'service_amount' => 'required|numeric',
+                ]);
+                $orderAmount = $job->order_amount;
+                $serviceAmount = $request->service_amount;
+                $advanceAmount = $job->advance_amount;
+                $totalAmount = $serviceAmount + $orderAmount;
+                $balanceAmount = $totalAmount - $advanceAmount;
+
+                $job->service_amount = $serviceAmount;
+                $job->total_amount = $totalAmount;
+                $job->balance_amount = $balanceAmount;
+                
+            }
+            elseif($status == 8){
+
+                $request->validate([
+                    'paid_amount' => 'required|numeric',
+                    'discount' => 'nullable|numeric',
+                    'mode_of_payment' => 'required|string',
+                ]);
+
+                $paidAmount = $request->paid_amount;
+                $discount = $request->discount ?? 0;
+                $balanceAmount = $job->balance_amount;
+                $totalAmount = $paidAmount + $discount;
+                $balance = $balanceAmount - $totalAmount;
+
+                $job->paid_amount = $paidAmount;
+                $job->discount = $discount;
+                $job->balance_amount = $balance;
+                $job->mop = $request->mode_of_payment;
+
+                if($request->mode_of_payment == "Cash"){
+
+                    $request->validate([
+                        'received_amount' => 'required|numeric',
+                        'given_amount' => 'required|numeric',
+                    ]);
+                $job->received_amount = $request->received_amount;
+                $job->given_amount = $request->given_amount;
+
+                }
+
+            }
+            elseif($status == 11){
+                $request->validate([
+                    'remark' => 'required|string',
+                ]);
+
+                $job->remarks = $request->remark;
+
+            }
+            $job->save();
+        }
+        
+        if($status == 7){
+
+            $templateName = "app_job_comp";
+            $whatsAppResponse = $this->whatsAppMessage($id,$templateName);
+
+            if ($whatsAppResponse['status'] === 'error') {
+                throw new \Exception($whatsAppResponse['message']);
+            }
+        }
+        elseif($status == 8){
+            $templateName = "app_job_deliver";
+            $whatsAppResponse = $this->whatsAppMessage($id,$templateName);
+            if ($whatsAppResponse['status'] === 'error') {
+                throw new \Exception($whatsAppResponse['message']);
+            }
+        }
+        elseif($status == 11){
+            $templateName = "return";
+            $whatsAppResponse = $this->whatsAppMessage($id,$templateName);
+            if ($whatsAppResponse['status'] === 'error') {
+                throw new \Exception($whatsAppResponse['message']);
+            }
+                }
+        elseif($status == 19){
+            $templateName = "review3";
+            $whatsAppResponse = $this->whatsAppMessage($id,$templateName);
+            if ($whatsAppResponse['status'] === 'error') {
+                throw new \Exception($whatsAppResponse['message']);
+            }
+        }
+            
+        
+
+    DB::commit();
+    
+        return response()->json(['success' => true, 'message' => 'Updated successfully!'], 200);
     
         } catch (\Exception $e) {
             // Rollback the transaction on error uiuoirewruwoerwe
@@ -838,130 +908,6 @@ public function jobUpdation(Request $request){
         
         
     }
-
-    public function jobStatusUpdate(Request $request){
-        $request->validate([
-            'status' => 'required|numeric',
-            'job_id' => 'required|integer',
-        ]);
-    
-        $id = $request->job_id;
-        $status = $request->status;
-        $user = Auth::user();
-        try {
-            // Start the transaction
-            DB::beginTransaction();
-    
-                $job = JobListSr::find($id);
-            
-            if($job){
-                $job->status = $status;
-                $job->updated_by = $user->id;
-                if($status == 7){
-                    $request->validate([
-                        'service_amount' => 'required|numeric',
-                    ]);
-                    $orderAmount = $job->order_amount;
-                    $serviceAmount = $request->service_amount;
-                    $advanceAmount = $job->advance_amount;
-                    $totalAmount = $serviceAmount + $orderAmount;
-                    $balanceAmount = $totalAmount - $advanceAmount;
-
-                    $job->service_amount = $serviceAmount;
-                    $job->total_amount = $totalAmount;
-                    $job->balance_amount = $balanceAmount;
-                    
-                }
-                elseif($status == 8){
-
-                    $request->validate([
-                        'paid_amount' => 'required|numeric',
-                        'discount' => 'nullable|numeric',
-                        'mode_of_payment' => 'required|string',
-                    ]);
-
-                    $paidAmount = $request->paid_amount;
-                    $discount = $request->discount ?? 0;
-                    $balanceAmount = $job->balance_amount;
-                    $totalAmount = $paidAmount + $discount;
-                    $balance = $balanceAmount - $totalAmount;
-
-                    $job->paid_amount = $paidAmount;
-                    $job->discount = $discount;
-                    $job->balance_amount = $balance;
-                    $job->mop = $request->mode_of_payment;
-
-                    if($request->mode_of_payment == "Cash"){
-
-                        $request->validate([
-                            'received_amount' => 'required|numeric',
-                            'given_amount' => 'required|numeric',
-                        ]);
-                    $job->received_amount = $request->received_amount;
-                    $job->given_amount = $request->given_amount;
-
-                    }
-
-                }
-                elseif($status == 11){
-                    $request->validate([
-                        'remark' => 'required|string',
-                    ]);
-
-                    $job->remarks = $request->remark;
-
-                }
-                $job->save();
-            }
-            
-            if($status == 7){
-
-                $templateName = "app_job_comp";
-                $whatsAppResponse = $this->whatsAppMessage($id,$templateName);
-
-                if ($whatsAppResponse['status'] === 'error') {
-                    throw new \Exception($whatsAppResponse['message']);
-                }
-            }
-            elseif($status == 8){
-                $templateName = "app_job_deliver";
-                $whatsAppResponse = $this->whatsAppMessage($id,$templateName);
-                if ($whatsAppResponse['status'] === 'error') {
-                    throw new \Exception($whatsAppResponse['message']);
-                }
-            }
-            elseif($status == 11){
-                $templateName = "return";
-                $whatsAppResponse = $this->whatsAppMessage($id,$templateName);
-                if ($whatsAppResponse['status'] === 'error') {
-                    throw new \Exception($whatsAppResponse['message']);
-                }
-                    }
-            elseif($status == 19){
-                $templateName = "review3";
-                $whatsAppResponse = $this->whatsAppMessage($id,$templateName);
-                if ($whatsAppResponse['status'] === 'error') {
-                    throw new \Exception($whatsAppResponse['message']);
-                }
-            }
-                
-            
-
-        DB::commit();
-        
-            return response()->json(['success' => true, 'message' => 'Updated successfully!'], 200);
-        
-            } catch (\Exception $e) {
-                // Rollback the transaction on error uiuoirewruwoerwe
-                if (DB::transactionLevel() > 0) {
-                    DB::rollBack();
-                }
-        
-                return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 400);
-            }
-
-    }
-
     public function orderStatusUpdate(Request $request){
         $request->validate([
             'status' => 'required|numeric',
@@ -3096,6 +3042,58 @@ $html .= '</p>
     return $html;
 }
 
+public function whatsAppMessage($id,$templateName)
+{
+    try {
+        $url = 'https://api.dovesoft.io/REST/directApi/message';
+        $wabaNumber = '917904347400';  // WhatsApp Business Account number
+        $apiKey = '388b3515daXX';      // API Key
+
+       $data = $this->whatsAppData($id,$templateName);
+
+        $jsonData = json_encode($data);
+
+        // Initialize cURL session
+        $ch = curl_init($url);
+
+        // Set cURL options
+        curl_setopt($ch, CURLOPT_POST, true);
+        curl_setopt($ch, CURLOPT_POSTFIELDS, $jsonData);
+        curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+        curl_setopt($ch, CURLOPT_HTTPHEADER, [
+            'Content-Type: application/json',
+            'wabaNumber: ' . $wabaNumber,
+            'Key: ' . $apiKey
+        ]);
+
+        $apiResponse = curl_exec($ch);
+        $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+
+        // Check for cURL errors
+        if ($apiResponse === false) {
+            throw new \Exception('Request failed: ' . curl_error($ch));
+        }
+
+        if ($httpCode >= 200 && $httpCode < 300) {
+            return [
+                'status' => 'success',
+                'message' => 'Message sent successfully.',
+                'response' => json_decode($apiResponse, true)
+            ];
+        } else {
+            throw new \Exception('Failed to send message. API Response: ' . $apiResponse);
+        }
+    } catch (\Exception $e) {
+        return [
+            'status' => 'error',
+            'message' => $e->getMessage()
+        ];
+    } finally {
+        if (isset($ch)) {
+            curl_close($ch);
+        }
+    }
+}
 public function whatsAppData($id,$templateName){
  // Prepare the JSON data
  
