@@ -944,6 +944,8 @@ public function productList(Request $request){
             });
         }
 
+        $productList = $query->paginate(10)->appends($request->query());
+
     $productCategory = Productcategory::all();
     
     if($category != 0){
@@ -956,8 +958,9 @@ public function productList(Request $request){
 
     $productGst = Gstpage::all();
 
+    $statusList = Status::all();
 
-    return view('content.crm.productMaster', compact('productList','productCategory','productGst'));
+    return view('content.crm.productMaster', compact('productList','productCategory','productGst','products','statusList'));
 
 }
 
