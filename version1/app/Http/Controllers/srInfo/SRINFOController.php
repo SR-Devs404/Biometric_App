@@ -817,12 +817,21 @@ public function jobStatusUpdate(Request $request){
                             $purchaseCount = PurchaseSr::withTrashed()->count();
                             $purchaseNo = $settings->purchase_prefix . "-" . ($purchaseCount + 1);
     
-                            $purchase = PurchaseSr::create([
-                                'supplier_id' => $dealerID,
-                                'created_by' => $user->id,
-                                'purchase_no' => $purchaseNo,
-                                'status' => 20,
-                            ]);
+                            $today = now()->toDateString();
+
+                            $existingPurchase = PurchaseSr::where('supplier_id', $dealerID)->whereDate('created_at', $today)->first();
+
+                            if ($existingPurchase) {
+                                $purchase = $existingPurchase;
+                            } else {
+                                $purchase = PurchaseSr::create([
+                                    'supplier_id' => $dealerID,
+                                    'created_by' => $user->id,
+                                    'purchase_no' => $purchaseNo,
+                                    'status' => 20,
+                                ]);
+                            }
+
                             $dealerPurchases[$dealerID] = $purchase->id;
                         }
             
