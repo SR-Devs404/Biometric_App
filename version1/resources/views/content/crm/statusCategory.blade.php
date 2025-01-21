@@ -19,9 +19,9 @@
       <div class="card-body">
         <div class="d-flex justify-content-between">
           <div class="me-1">
-            <p class="text-heading mb-1">Total Products</p>
+            <p class="text-heading mb-1">Total Category</p>
             <div class="d-flex align-items-center">
-              <h4 class="mb-1 me-2">{{$totalProduct}}</h4>
+              <h4 class="mb-1 me-2">{{$totalCategory}}</h4>
             </div>
           </div>
           <div class="avatar">
@@ -39,9 +39,9 @@
       <div class="card-body">
         <div class="d-flex justify-content-between">
           <div class="me-1">
-            <p class="text-heading mb-1">Common Products</p>
+            <p class="text-heading mb-1">Menu Category</p>
             <div class="d-flex align-items-center">
-              <h4 class="mb-1 me-2">{{$commonProduct}}</h4>
+              <h4 class="mb-1 me-2">{{$menuCategory}}</h4>
             </div>
           </div>
           <div class="avatar">
@@ -59,9 +59,9 @@
       <div class="card-body">
         <div class="d-flex justify-content-between">
           <div class="me-1">
-            <p class="text-heading mb-1">HSN Pending</p>
+            <p class="text-heading mb-1">Non Menu Category</p>
             <div class="d-flex align-items-center">
-              <h4 class="mb-1 me-2">{{$hsnPending}}</h4>
+              <h4 class="mb-1 me-2">{{$nonMenu}}</h4>
             </div>
           </div>
           <div class="avatar">
@@ -79,9 +79,9 @@
       <div class="card-body">
         <div class="d-flex justify-content-between">
           <div class="me-1">
-            <p class="text-heading mb-1">Rate Pending</p>
+            <p class="text-heading mb-1">Both Category</p>
             <div class="d-flex align-items-center">
-              <h4 class="mb-1 me-2">{{$ratePending}}</h4>
+              <h4 class="mb-1 me-2">{{$both}}</h4>
             </div>
           </div>
           <div class="avatar">
@@ -107,43 +107,8 @@
             <!-- Reset Filters Button -->
             <button type="button" class="btn btn-danger ms-2" onclick="resetFilters()">Reset Filters</button>
         </div>
-        <form method="GET" action="{{ route('product-list') }}" id="filterForm">
-            <div class="d-flex justify-content-between align-items-center row pt-4 pb-2 gap-4 gap-md-0 gx-5">
-                <!-- Client Filter -->
-                <div class="col-md-4 user_role">
-                <select id="category" name="category" class="form-select text-capitalize" onchange="this.form.submit()">
-                    <option value="0">Select Category</option>
-                    @foreach($productCategory as $category)
-                            <option value="{{ $category->id }}" {{ request('category') == $category->id ? 'selected' : '' }}>
-                                {{ $category->name }}
-                            </option>
-                    @endforeach
-                </select>
-                </div>
-                <!-- Bill Type Filter -->
-                <div class="col-md-4 user_plan">
-                <select id="product" name="product" class="form-select text-capitalize" onchange="this.form.submit()">
-                    <option value="0">Select Product</option>
-                    @foreach($products as $product)
-                            <option value="{{ $product->id }}" {{ request('product') == $product->id ? 'selected' : '' }}>
-                                {{ $product->name }}
-                            </option>
-                    @endforeach
-                </select>
-                </div>
-                <!-- Status Filter -->
-                <div class="col-md-4 user_status">
-                    <select id="FilterTransaction" name="status_id" class="form-select text-capitalize" onchange="this.form.submit()">
-                        <option value="0">Select Status</option>
-                        @foreach($statusList as $status)
-                            <option value="{{ $status->id }}" {{ request('status_id') == $status->id ? 'selected' : '' }}>
-                                {{ $status->name }}
-                            </option>
-                        @endforeach
-                    </select>
-                </div>
-                <div class="col-md-4"></div>
-            </div>
+        <form method="GET" action="{{ route('status-category-list') }}" id="filterForm">
+            
     </div>
 </div>
 
@@ -172,7 +137,7 @@
             </div>
 
             <button type="button" class="btn btn-primary ms-2" data-bs-toggle="modal" data-bs-target="#tenantRegistrationModal">
-             Add Product
+             Add Category
            </button>
         </div>
     </div>
@@ -258,7 +223,7 @@
   <div class="modal-dialog">
     <div class="modal-content">
       <div class="modal-header">
-        <h5 class="modal-title" id="tenantRegistrationModalLabel">New Product</h5>
+        <h5 class="modal-title" id="tenantRegistrationModalLabel">New Category</h5>
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
       <div class="modal-body">
@@ -270,22 +235,13 @@
             <input type="text" class="form-control" id="name" name="name" placeholder="Category Name" aria-label="Category Name" required />
           </div>
 
+          
           <div class="input-group input-group-merge mb-4">
             <span id="input-group-text" class="input-group-text"><i class="mdi mdi-format-list-bulleted"></i></span>
-            <select id="categoryid" name="categoryid" class="form-select text-capitalize" required>
-              <option value="" disabled selected>Select Type</option>
-              @foreach($productCategory as $pdtCategory)
-                <option value="{{ $pdtCategory->id }}">{{ $pdtCategory->name }}</option>
-              @endforeach
-            </select>
-          </div>
-
-          <div class="input-group input-group-merge mb-4">
-            <span id="input-group-text" class="input-group-text"><i class="mdi mdi-format-list-bulleted"></i></span>
-            <select id="categoryid" name="categoryid" class="form-select text-capitalize" required>
-              <option value="" disabled selected>Select Type</option>
-              @foreach($productCategory as $pdtCategory)
-                <option value="{{ $pdtCategory->id }}">{{ $pdtCategory->name }}</option>
+            <select id="menu" name="menu" class="form-select text-capitalize">
+              <option value="" disabled selected>Select Menu</option>
+              @foreach($menuList as $menu)
+                <option value="{{ $menu->id }}">{{ $menu->name }}</option>
               @endforeach
             </select>
           </div>
@@ -318,47 +274,28 @@
 
           <div class="input-group input-group-merge mb-4">
             <span id="input-group-text" class="input-group-text"><i class="mdi mdi-package-variant"></i></span>
-            <input type="text" class="form-control" id="name_edit" name="name" placeholder="Product Name" aria-label="Product Name" value="" required />
+            <input type="text" class="form-control" id="name_edit" name="name" placeholder="Category Name" aria-label="Category Name" required />
           </div>
 
-          <!-- HSN Code -->
-          <div class="input-group input-group-merge mb-4">
-            <span id="input-group-text" class="input-group-text"><i class="mdi mdi-barcode"></i></span>
-            <input type="text" class="form-control" id="hsn_edit" name="hsn" placeholder="HSN Code" aria-label="HSN Code" value="" required />
-          </div>
-
-          <!-- SGST and CGST -->
-          <div class="row mb-4">
-            <div class="col-md-6">
-              <div class="input-group input-group-merge">
-                <span class="input-group-text"><i class="mdi mdi-percent"></i></span>
-                <input type="number" class="form-control" id="sgst_edit" name="sgst" placeholder="SGST" aria-label="SGST" value="" min="0" required />
-              </div>
-            </div>
-            <div class="col-md-6">
-              <div class="input-group input-group-merge">
-                <span class="input-group-text"><i class="mdi mdi-percent"></i></span>
-                <input type="number" class="form-control" id="cgst_edit" name="cgst" placeholder="CGST" aria-label="CGST" value="" min="0" required />
-              </div>
-            </div>
-          </div>
-
-          <!-- Category -->
           <div class="input-group input-group-merge mb-4">
             <span id="input-group-text" class="input-group-text"><i class="mdi mdi-format-list-bulleted"></i></span>
-            <select id="categoryid_edit" name="categoryid" class="form-select text-capitalize" required>
+            <select id="type_edit" name="type" class="form-select text-capitalize" required>
               <option value="" disabled selected>Select Type</option>
-              @foreach($productCategory as $pdtCategory)
-                <option value="{{ $pdtCategory->id }}">{{ $pdtCategory->name }}</option>
+                <option value="Common">Common</option>
+                <option value="Billing">Billing</option>
+            </select>
+          </div>
+
+          <div class="input-group input-group-merge mb-4">
+            <span id="input-group-text" class="input-group-text"><i class="mdi mdi-format-list-bulleted"></i></span>
+            <select id="menu_edit" name="menu" class="form-select text-capitalize">
+              <option value="" disabled selected>Select Menu</option>
+              @foreach($menuList as $menu)
+                <option value="{{ $menu->id }}">{{ $menu->name }}</option>
               @endforeach
             </select>
           </div>
 
-          <!-- Price -->
-          <div class="input-group input-group-merge mb-4">
-            <span id="input-group-text" class="input-group-text"><i class="mdi mdi-cash"></i></span>
-            <input type="number" class="form-control" id="price_edit" name="price" placeholder="Price" aria-label="Price" min="0" step="0.01" required />
-          </div>
         </form>
       </div>
       <div class="modal-footer">

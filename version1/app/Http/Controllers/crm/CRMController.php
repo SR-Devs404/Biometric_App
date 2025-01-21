@@ -1164,84 +1164,46 @@ public function headerUpdation(Request $request){
 
 public function statusCategoryList(Request $request){
 
-        // $category = $request->input('category', 0);  
-        // $product = $request->input('product', 0);  
-        // $statusId = $request->input('status_id', 0);  
-        // $filterDateRange = $request->input('filter_date_range'); 
-        // $search = $request->input('search');    
-
-        // $totalProductQuery = Productmaster::query();
-        // $commonProductQuery = Productmaster::query();
-        // $hsnPendingQuery = Productmaster::query();
-        // $ratePendingQuery = Productmaster::query();
-
+        $filterDateRange = $request->input('filter_date_range'); 
+        $search = $request->input('search');    
 
         $query = StatusCategory::with(['menuInfo:id,name'])->orderBy('id', 'desc');
 
-        // if ($category != 0) {
+       
+        if (!empty($filterDateRange)) {
 
-        //     $query->where('categoryid', $category);
-
-        //     $totalProductQuery->where('categoryid', $category);
-        //     $hsnPendingQuery->where('categoryid', $category);
-        //     $ratePendingQuery->where('categoryid', $category);
-        // }
-     
-        // if ($product != 0) {
-        //     $query->where('id', $product);
-
-        // }
+            $dates = explode(' to ', $filterDateRange);
+            if (count($dates) == 2) {
+                $startDate = $dates[0];
+                $endDate = $dates[1];
     
-        // if ($statusId != 0) {
-        //     $query->where('status', $statusId);
-        // }
-
-        // if (!empty($filterDateRange)) {
-
-        //     $dates = explode(' to ', $filterDateRange);
-        //     if (count($dates) == 2) {
-        //         $startDate = $dates[0];
-        //         $endDate = $dates[1];
-    
-        //         $query->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
-        //     }
-        // }
+                $query->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
+            }
+        }
        
 
-        // if (!empty($search)) {
-        //     $query->where(function ($query) use ($search) {
-        //         $query->where('name', 'LIKE', "%{$search}%")
-        //               ->orWhere('hsncode', 'LIKE', "%{$search}%")
-        //               ->orWhere('rate', 'LIKE', "%{$search}%")
-        //             ->orWhereHas('categoryInfo', function ($q) use ($search) {
-        //                 $q->where('name', 'LIKE', "%{$search}%");
+        if (!empty($search)) {
+            $query->where(function ($query) use ($search) {
+                $query->where('name', 'LIKE', "%{$search}%")
+                    ->orWhereHas('menuInfo', function ($q) use ($search) {
+                        $q->where('name', 'LIKE', "%{$search}%");
             
-        //             })
-
-        //               ->orWhereHas('statusInfo', function ($q) use ($search) {
-        //                   $q->where('name', 'LIKE', "%{$search}%");
-        //               });
-        //     });
-        // }
+                    });       
+            });
+        }
 
         $statusCategoryList = $query->paginate(10)->appends($request->query());
 
-        // $totalProduct = $totalProductQuery->count();
-        // $commonProduct = $commonProductQuery->where('categoryid',42)->count();
-        // $hsnPending = $hsnPendingQuery->whereNull('hsncode')->count();
-        // $ratePending = $ratePendingQuery->where('rate',0)->count();
-
-    $productCategory = Productcategory::all();
+        $menuList = Menu::all();
+        
+        $totalCategory = StatusCategory::count();
+        $menuCategory = StatusCategory::whereNot('menu_id',0)->count();
+        $nonMenu = StatusCategory::where('menu_id',0)->count();
+        $both = StatusCategory::count();
     
-    // if($category != 0){
-    //     $products = Productmaster::where('categoryid',$category)->get();
-    // }
-    // else{
-    //     $products = Productmaster::all();
-    // }
     
 
-    return view('content.crm.statusCategory', compact('statusCategory'));
+    return view('content.crm.statusCategory', compact('statusCategoryList','menuList','totalCategory','menuCategory','nonMenu','nonMenunonMenunonMenunonMenunonMenunonMenunonMenunonMenu'));
 
 }
     
