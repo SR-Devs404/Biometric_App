@@ -1919,16 +1919,27 @@ public function jobStatusUpdate(Request $request){
             DB::beginTransaction();
     
             if ($clientId == 0) {
-                $newClient = User::create([
-                    'name' => $client,
-                    'mobile_no' => $mobile,
-                    'created_by' => $user->id,
-                    'role_id' => 4,
-                    'password' => Hash::make("Welcome@123"),
-                    'type' => 1
-                ]);
-                $clientId = $newClient->id;
-            }  
+                // Check if the mobile number already exists
+                $existingClient = User::where('mobile_no', $mobile)->first();
+            
+                if ($existingClient) {
+                    
+                    $clientId = $existingClient->id;
+                }
+                else{
+                    $newClient = User::create([
+                        'name' => $client,
+                        'mobile_no' => $mobile,
+                        'created_by' => $user->id,
+                        'role_id' => 4,
+                        'password' => Hash::make("Welcome@123"),
+                        'type' => 1
+                    ]);
+                    $clientId = $newClient->id;
+                }
+                
+            }
+              
 
             $client = User::find($clientId);
             
