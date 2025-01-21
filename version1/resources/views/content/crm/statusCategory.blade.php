@@ -151,7 +151,6 @@
                 <th style="width: 4px"></th>                
                 <th style="width: 18px; text-align: center;">S.NO</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Name</th>
-                <th style="min-width: 150px; max-width: 100%; text-align: center;">Type</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Menu</th>
             </tr>
         </thead>
@@ -163,13 +162,13 @@
              data-id="{{ $statusCategory->id }}" 
             data-name="{{$statusCategory->name}}" 
             data-type="{{$statusCategory->type}}" 
-            data-menuID="{{$productlt->menu_id}}" 
-            data-menuName="{{$productlt->menuInfo->name ?? ''}}">
+            data-menuID="{{$statusCategory->menu_id}}" 
+            data-menuName="{{$statusCategory->menuInfo->name ?? ''}}">
             <td>
                     <div class="circle-btn">
                         <i class="mdi mdi-eye view-details" style="cursor:pointer;"></i>
                         @if (auth()->user()->id == 1)
-                        <i class="hover-link mdi mdi-delete delete-icon" style="cursor:pointer;" title="Delete" data-id="{{ $productlt->id }}" data-type="job"></i>
+                        <i class="hover-link mdi mdi-delete delete-icon" style="cursor:pointer;" title="Delete" data-id="{{ $statusCategory->id }}" data-type="job"></i>
                         @endif
                     </div>
                 </td> 
@@ -177,7 +176,6 @@
                     {{ ($statusCategoryList->currentPage() - 1) * $statusCategoryList->perPage() + $index + 1 }} <!-- Pagination S.NO -->
                 </td>
                 <td style="min-width: 150px; max-width: 100%;">{{ $statusCategory->name }}</td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $statusCategory->type }}</td>
                 <td style="min-width: 150px; max-width: 100%;">{{ $statusCategory->menuInfo->name }}</td>
             </tr>
             @endforeach

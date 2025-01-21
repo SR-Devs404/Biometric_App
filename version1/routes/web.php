@@ -93,7 +93,7 @@ Route::get('/productCategory-list', [CRMController::class, 'productCategoryList'
 Route::post('/productCategory-creation', [CRMController::class, 'productCategoryCreation'])->name('productCategory-create');
 Route::post('/productCategory-updation', [CRMController::class, 'productCategoryUpdation'])->name('productCategory-update');
 Route::get('/status-category-list', [CRMController::class, 'statusCategoryList'])->name('status-category-list');
-Route::get('/status-category-create', [CRMController::class, 'statusCategoryCreation'])->name('status-category-create');
+Route::post('/status-category-create', [CRMController::class, 'statusCategoryCreation'])->name('status-category-create');
 //productMaster
 Route::get('/product-list', [CRMController::class, 'productList'])->name('product-list');
 Route::post('/product-creation', [CRMController::class, 'productCreation'])->name('product-create');
