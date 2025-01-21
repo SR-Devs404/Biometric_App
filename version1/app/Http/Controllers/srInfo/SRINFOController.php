@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\srInfo;
 use App\Http\Controllers\Controller;
 use App\Models\JobListSr;
+use App\Models\StatusCategory;
 use Illuminate\Http\Request;
 use App\Models\CommonData;
 use App\Models\Menu;
@@ -134,6 +135,8 @@ class SRINFOController extends Controller
         $totalPending = $totalPendingQuery->whereIn('status',[5,9])->count();
 
         $clientList = User::where('type',1)->get();
+
+        $statusCategory = StatusCategory::where('menu_id',27)->pluck('id')->toArray();
 
         $selectList = SelectSr::all();
 

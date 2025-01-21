@@ -497,11 +497,50 @@ public function techUpdate(Request $request)
     }
         //End
         // Status Module 
-    public function statusList(){
+    public function statusList(Request $request){
+
+        $filterDateRange = $request->input('filter_date_range'); 
+        $search = $request->input('search');    
+
+        $query = StatusCategory::with(['menuInfo:id,name'])->orderBy('id', 'desc');
+
+       
+        if (!empty($filterDateRange)) {
+
+            $dates = explode(' to ', $filterDateRange);
+            if (count($dates) == 2) {
+                $startDate = $dates[0];
+                $endDate = $dates[1];
+    
+                $query->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
+            }
+        }
+       
+
+        if (!empty($search)) {
+            $query->where(function ($query) use ($search) {
+                $query->where('name', 'LIKE', "%{$search}%")
+                    ->orWhereHas('menuInfo', function ($q) use ($search) {
+                        $q->where('name', 'LIKE', "%{$search}%");
+            
+                    });       
+            });
+        }
+
+        $statusCategoryList = $query->paginate(10)->appends($request->query());
+
+        $menuList = Menu::all();
+        
+        $totalCategory = StatusCategory::count();
+        $menuCategory = StatusCategory::whereNot('menu_id',0)->count();
+        $nonMenu = StatusCategory::where('menu_id',0)->count();
+
 
         $statues = Status::paginate(10);
 
-        return view('content.crm.status', compact('statues'));
+        $statusCategorys = StatusCategory::all();
+
+        return view('content.crm.status', compact('statues','statusCategorys'));
 
     }
 
