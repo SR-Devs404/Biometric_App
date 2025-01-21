@@ -280,23 +280,18 @@
             <input type="text" class="form-control" id="name_edit" name="name" placeholder="Category Name" aria-label="Category Name" required />
           </div>
 
-          <div class="input-group input-group-merge mb-4">
-            <span id="input-group-text" class="input-group-text"><i class="mdi mdi-format-list-bulleted"></i></span>
-            <select id="type_edit" name="type" class="form-select text-capitalize" required>
-              <option value="" disabled selected>Select Type</option>
-                <option value="Common">Common</option>
-                <option value="Billing">Billing</option>
-            </select>
-          </div>
-
-          <div class="input-group input-group-merge mb-4">
-            <span id="input-group-text" class="input-group-text"><i class="mdi mdi-format-list-bulleted"></i></span>
-            <select id="menu_edit" name="menu" class="form-select text-capitalize">
-              <option value="0">Other</option>
-              @foreach($menuList as $menu)
-                <option value="{{ $menu->id }}">{{ $menu->name }}</option>
-              @endforeach
-            </select>
+          
+          <div class="mb-4">
+            <label for="menu" class="form-label">Menu Category</label>
+            <div class="input-group input-group-merge">
+              <span id="input-group-text" class="input-group-text"><i class="mdi mdi-format-list-bulleted"></i></span>
+              <select id="menu_edit" name="menu" class="form-select text-capitalize">
+                <option value="0">Non Menu</option>
+                @foreach($menuList as $menu)
+                  <option value="{{ $menu->id }}">{{ $menu->name }}</option>
+                @endforeach
+              </select>
+            </div>
           </div>
 
         </form>

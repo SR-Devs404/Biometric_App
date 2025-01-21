@@ -1206,5 +1206,36 @@ public function statusCategoryList(Request $request){
     return view('content.crm.statusCategory', compact('statusCategoryList','menuList','totalCategory','menuCategory','nonMenu','both'));
 
 }
+
+public function statusCategoryCreation(Request $request){
+
+    $request->validate([
+        'name' => 'required|string|unique:status_categories,name',
+    ]);
+  
+    try {
+        
+        DB::beginTransaction();
+
+        // Create new tenant entry in the tenants table
+        $statusCategory = StatusCategory::create([
+            'name' => $request->name,
+            'menu_id' => $request->menu,
+        ]);
+
+        
+        DB::commit();
+
+        return response()->json(['success' => true, 'message' => 'Category created successfully!'], 200);
+
+    } catch (\Exception $e) {
+        // Rollback the transaction on error
+        if (DB::transactionLevel() > 0) {
+            DB::rollBack();
+        }
+
+        return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 400);
+    }
+}
     
 }
