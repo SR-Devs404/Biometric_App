@@ -1203,7 +1203,7 @@ public function statusCategoryList(Request $request){
     
     
 
-    return view('content.crm.statusCategory', compact('statusCategoryList','menuList','totalCategory','menuCategory','nonMenu','nonMenunonMenunonMenunonMenunonMenunonMenunonMenunonMenu'));
+    return view('content.crm.statusCategory', compact('statusCategoryList','menuList','totalCategory','menuCategory','nonMenu','both'));
 
 }
     
