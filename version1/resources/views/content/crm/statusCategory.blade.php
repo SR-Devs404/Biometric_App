@@ -358,7 +358,7 @@
             document.getElementById('id').value = id;
             document.getElementById('menu_edit').value = menuID; 
             
-            var modal = new bootstrap.Modal(document.getElementById('productModal'), {});
+            var modal = new bootstrap.Modal(document.getElementById('categoryModal'), {});
             modal.show();
         });
     });
