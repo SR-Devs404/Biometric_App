@@ -59,7 +59,7 @@
       <div class="card-body">
         <div class="d-flex justify-content-between">
           <div class="me-1">
-            <p class="text-heading mb-1">Non Menu Category</p>
+            <p class="text-heading mb-1">Non Menu</p>
             <div class="d-flex align-items-center">
               <h4 class="mb-1 me-2">{{$nonMenu}}</h4>
             </div>
