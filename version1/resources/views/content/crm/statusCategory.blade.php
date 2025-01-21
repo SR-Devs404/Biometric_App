@@ -427,7 +427,7 @@ $(document).ready(function () {
 
 <script>
 $(document).ready(function () {
-    $('#product-form').on('submit', function (e) {
+    $('#category-form').on('submit', function (e) {
         e.preventDefault();
 
         const formData = $(this).serialize();
