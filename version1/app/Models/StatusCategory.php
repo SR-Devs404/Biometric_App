@@ -13,6 +13,6 @@ class StatusCategory extends Model
 
     public function menuInfo(){
 
-        return $this->belongsTo(User::class, 'menu_id', 'id');
+        return $this->belongsTo(Menu::class, 'menu_id', 'id');
     }
 }
