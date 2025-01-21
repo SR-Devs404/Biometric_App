@@ -402,7 +402,7 @@ $(document).ready(function () {
         const formData = $(this).serialize();
 
         $.ajax({
-            url: "{{ route('product-create') }}",
+            url: "{{ route('status-category-create') }}",
             type: 'POST',
             data: formData,
             success: function (response) {
@@ -411,7 +411,7 @@ $(document).ready(function () {
 
                   showAlert(response.message, 'alert-success', 'mdi mdi-check-circle-outline');
           setTimeout(() => {
-            window.location.href = "{{ route('product-list') }}";
+            window.location.href = "{{ route('status-category-list') }}";
           }, 3000);
         } else {
           $('#tenantRegistrationModal').modal('hide');
