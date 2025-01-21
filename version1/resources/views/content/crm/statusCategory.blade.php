@@ -317,16 +317,10 @@
 <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
 <script>
     function resetFilters() {
-        // Reset select fields
-        document.getElementById('category').value = "0";
-        document.getElementById('product').value = "0";
-        document.getElementById('FilterTransaction').value = "0";
-
-        // Reset input fields (Date Range and Search)
+        
         document.getElementById('filterDateRange').value = "";
         document.getElementById('searchInput').value = "";
 
-        // Submit the form after resetting
         document.getElementById('filterForm').submit();
     }
 </script>
