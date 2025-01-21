@@ -18,6 +18,7 @@ use App\Models\Gstpage;
 use App\Models\Productcategory;
 use App\Models\Productmaster;
 use App\Models\Headerpage;
+use App\Models\StatusCategory;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
@@ -1163,7 +1164,89 @@ public function headerUpdation(Request $request){
 
 public function statusCategoryList(Request $request){
 
+        // $category = $request->input('category', 0);  
+        // $product = $request->input('product', 0);  
+        // $statusId = $request->input('status_id', 0);  
+        // $filterDateRange = $request->input('filter_date_range'); 
+        // $search = $request->input('search');    
+
+        // $totalProductQuery = Productmaster::query();
+        // $commonProductQuery = Productmaster::query();
+        // $hsnPendingQuery = Productmaster::query();
+        // $ratePendingQuery = Productmaster::query();
+
+
+        $query = StatusCategory::with(['statusInfo','userInfo:id,name','updatedByInfo:id,name','categoryInfo:id,name','gstInfo:id,name'])->orderBy('id', 'desc');
+
+        // if ($category != 0) {
+
+        //     $query->where('categoryid', $category);
+
+        //     $totalProductQuery->where('categoryid', $category);
+        //     $hsnPendingQuery->where('categoryid', $category);
+        //     $ratePendingQuery->where('categoryid', $category);
+        // }
+     
+        // if ($product != 0) {
+        //     $query->where('id', $product);
+
+        // }
     
+        // if ($statusId != 0) {
+        //     $query->where('status', $statusId);
+        // }
+
+        // if (!empty($filterDateRange)) {
+
+        //     $dates = explode(' to ', $filterDateRange);
+        //     if (count($dates) == 2) {
+        //         $startDate = $dates[0];
+        //         $endDate = $dates[1];
+    
+        //         $query->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
+        //     }
+        // }
+       
+
+        // if (!empty($search)) {
+        //     $query->where(function ($query) use ($search) {
+        //         $query->where('name', 'LIKE', "%{$search}%")
+        //               ->orWhere('hsncode', 'LIKE', "%{$search}%")
+        //               ->orWhere('rate', 'LIKE', "%{$search}%")
+        //             ->orWhereHas('categoryInfo', function ($q) use ($search) {
+        //                 $q->where('name', 'LIKE', "%{$search}%");
+            
+        //             })
+
+        //               ->orWhereHas('statusInfo', function ($q) use ($search) {
+        //                   $q->where('name', 'LIKE', "%{$search}%");
+        //               });
+        //     });
+        // }
+
+        $productList = $query->paginate(10)->appends($request->query());
+
+        // $totalProduct = $totalProductQuery->count();
+        // $commonProduct = $commonProductQuery->where('categoryid',42)->count();
+        // $hsnPending = $hsnPendingQuery->whereNull('hsncode')->count();
+        // $ratePending = $ratePendingQuery->where('rate',0)->count();
+
+    $productCategory = Productcategory::all();
+    
+    // if($category != 0){
+    //     $products = Productmaster::where('categoryid',$category)->get();
+    // }
+    // else{
+    //     $products = Productmaster::all();
+    // }
+    
+
+    $productGst = Gstpage::all();
+
+    $statusList = Status::all();
+
+    return view('content.crm.productMaster', compact('totalProduct','commonProduct','hsnPending','ratePending','productList','productCategory','productGst','products','statusList'));
+
 }
     
 }

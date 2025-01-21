@@ -10,4 +10,9 @@ class StatusCategory extends Model
     use HasFactory;
 
     protected $fillable = ['name', 'type','menu_id'];
+
+    public function menuInfo(){
+
+        return $this->belongsTo(User::class, 'menu_id', 'id');
+    }
 }
