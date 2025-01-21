@@ -1163,6 +1163,7 @@ public function headerUpdation(Request $request){
 
 public function statusCategoryList(Request $request){
 
+    
 }
     
 }
