@@ -236,14 +236,17 @@
           </div>
 
           
-          <div class="input-group input-group-merge mb-4">
-            <span id="input-group-text" class="input-group-text"><i class="mdi mdi-format-list-bulleted"></i></span>
-            <select id="menu" name="menu" class="form-select text-capitalize">
-              <option value="" disabled selected>Select Menu</option>
-              @foreach($menuList as $menu)
-                <option value="{{ $menu->id }}">{{ $menu->name }}</option>
-              @endforeach
-            </select>
+          <div class="mb-4">
+            <label for="menu" class="form-label">Menu Category</label>
+            <div class="input-group input-group-merge">
+              <span id="input-group-text" class="input-group-text"><i class="mdi mdi-format-list-bulleted"></i></span>
+              <select id="menu" name="menu" class="form-select text-capitalize">
+                <option value="0">Non Menu</option>
+                @foreach($menuList as $menu)
+                  <option value="{{ $menu->id }}">{{ $menu->name }}</option>
+                @endforeach
+              </select>
+            </div>
           </div>
 
           
@@ -289,7 +292,7 @@
           <div class="input-group input-group-merge mb-4">
             <span id="input-group-text" class="input-group-text"><i class="mdi mdi-format-list-bulleted"></i></span>
             <select id="menu_edit" name="menu" class="form-select text-capitalize">
-              <option value="" disabled selected>Select Menu</option>
+              <option value="0">Other</option>
               @foreach($menuList as $menu)
                 <option value="{{ $menu->id }}">{{ $menu->name }}</option>
               @endforeach
