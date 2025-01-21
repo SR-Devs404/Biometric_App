@@ -161,7 +161,6 @@
             <tr class="clickable-row"
              data-id="{{ $statusCategory->id }}" 
             data-name="{{$statusCategory->name}}" 
-            data-type="{{$statusCategory->type}}" 
             data-menuID="{{$statusCategory->menu_id}}" 
             data-menuName="{{$statusCategory->menuInfo->name ?? ''}}">
             <td>
@@ -260,15 +259,15 @@
 
 
 
-<div class="modal fade" id="productModal" tabindex="-1" aria-labelledby="productModalLabel" aria-hidden="true">
+<div class="modal fade" id="categoryModal" tabindex="-1" aria-labelledby="categoryModalLabel" aria-hidden="true">
   <div class="modal-dialog">
     <div class="modal-content">
       <div class="modal-header">
-        <h5 class="modal-title" id="tenantRegistrationModalLabel">Product</h5>
+        <h5 class="modal-title" id="tenantRegistrationModalLabel">Category</h5>
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
       <div class="modal-body">
-        <form id="product-form">
+        <form id="category-form">
           @csrf
           <!-- Product Name -->
           <input type="hidden" class="form-control" id="id" name="id" value="" required />
@@ -351,37 +350,14 @@
         item.addEventListener('click', function () {
             let row = this.closest('tr');
 
-            // Get data from row attributes
-            let productName = row.getAttribute('data-name');
-            let hsncode = row.getAttribute('data-hsncode');
-            let cgst = row.getAttribute('data-cgst');
-            let sgst = row.getAttribute('data-sgst');
-            let price = row.getAttribute('data-price');
-            let categoryid = row.getAttribute('data-categoryid');
-            let gst = row.getAttribute('data-gst');
-            let cid = row.getAttribute('data-cid');
-          
-            let createdAt = row.getAttribute('data-created');
-            let updatedAt = row.getAttribute('data-updated');
-            let updatedBy = row.getAttribute('data-updatedby');
+            let name = row.getAttribute('data-name');
+            let menuID = row.getAttribute('data-menuID');
             let id = row.getAttribute('data-id');
-           
 
-
-
-            // Populate modal fields  Test
-           
-            document.getElementById('name_edit').value = productName;
+            document.getElementById('name_edit').value = name;
             document.getElementById('id').value = id;
-            document.getElementById('hsn_edit').value = hsncode; 
-            document.getElementById('sgst_edit').value = sgst;                     
-            document.getElementById('cgst_edit').value = cgst; 
-            document.getElementById('price_edit').value = price; 
-            document.getElementById('categoryid_edit').value = cid
+            document.getElementById('menu_edit').value = menuID; 
             
-
-
-            // Show the modal
             var modal = new bootstrap.Modal(document.getElementById('productModal'), {});
             modal.show();
         });
