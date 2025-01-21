@@ -186,33 +186,20 @@
                 <th style="width: 4px"></th>                
                 <th style="width: 18px; text-align: center;">S.NO</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Name</th>
-                <th style="min-width: 150px; max-width: 100%; text-align: center;">HSN Code</th>
-                <th style="min-width: 150px; max-width: 100%; text-align: center;">SGST</th>
-                <th style="min-width: 150px; max-width: 100%; text-align: center;">CGST</th>
-                <th style="min-width: 150px; max-width: 100%; text-align: center;">GST</th>
-                <th style="min-width: 150px; max-width: 100%; text-align: center;">Price</th>
-                <th style="min-width: 150px; max-width: 100%; text-align: center;">Category</th>
-                <th style="min-width: 150px; max-width: 100%; text-align: center;">Status</th>
-                <th style="min-width: 150px; max-width: 100%; text-align: center;">Created By</th>
+                <th style="min-width: 150px; max-width: 100%; text-align: center;">Type</th>
+                <th style="min-width: 150px; max-width: 100%; text-align: center;">Menu</th>
             </tr>
         </thead>
         <tbody>
-            @foreach($productList as $index => $productlt)
+            @foreach($statusCategoryList as $index => $statusCategory)
             <!-- Main row -->
           
             <tr class="clickable-row"
-             data-id="{{ $productlt->id }}" 
-            data-name="{{$productlt->name}}" 
-            data-hsncode="{{$productlt->hsncode}}" 
-            data-price="{{$productlt->rate}}" 
-            data-categoryid="{{$productlt->categoryInfo->name ?? ''}}" 
-            data-cid="{{$productlt->categoryInfo->id ?? ''}}"
-            data-sgst="{{$productlt->sgst}}"
-            data-cgst="{{$productlt->cgst}}"
-            data-gst="{{$productlt->gst}}"
-            data-created="{{ $productlt->created_at }}" 
-            data-updated="{{ $productlt->updated_at }}" 
-            data-updatedby="{{ $productlt->updatedByInfo->name ?? "" }}">
+             data-id="{{ $statusCategory->id }}" 
+            data-name="{{$statusCategory->name}}" 
+            data-type="{{$statusCategory->type}}" 
+            data-menuID="{{$productlt->menu_id}}" 
+            data-menuName="{{$productlt->menuInfo->name ?? ''}}">
             <td>
                     <div class="circle-btn">
                         <i class="mdi mdi-eye view-details" style="cursor:pointer;"></i>
@@ -222,20 +209,11 @@
                     </div>
                 </td> 
                 <td style="text-align: center;">
-                    {{ ($productList->currentPage() - 1) * $productList->perPage() + $index + 1 }} <!-- Pagination S.NO -->
+                    {{ ($statusCategoryList->currentPage() - 1) * $statusCategoryList->perPage() + $index + 1 }} <!-- Pagination S.NO -->
                 </td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $productlt->name }}</td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $productlt->hsncode }}</td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $productlt->sgst }}</td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $productlt->cgst }}</td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $productlt->gst }}</td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $productlt->rate }}</td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $productlt->categoryInfo->name ?? '' }}</td>
-                <td style=" min-width: 150px; max-width: 100%;">
-                    <span class="badge" style="background-color: {{ $productlt->statusInfo->color ?? '' }};">{{ $productlt->statusInfo->name ?? '' }}</span>
-                </td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $productlt->userInfo->name ?? '' }}</td>
-                
+                <td style="min-width: 150px; max-width: 100%;">{{ $statusCategory->name }}</td>
+                <td style="min-width: 150px; max-width: 100%;">{{ $statusCategory->type }}</td>
+                <td style="min-width: 150px; max-width: 100%;">{{ $statusCategory->menuInfo->name }}</td>
             </tr>
             @endforeach
         </tbody>
@@ -246,27 +224,27 @@
 <!-- Pagination -->
 <div class="card-footer d-flex justify-content-between align-items-center p-3 bg-light border-top">
     <div>
-        Showing <strong>{{ $productList->firstItem() }}</strong> to <strong>{{ $productList->lastItem() }}</strong> of <strong>{{ $productList->total() }}</strong> entries
+        Showing <strong>{{ $statusCategoryList->firstItem() }}</strong> to <strong>{{ $statusCategoryList->lastItem() }}</strong> of <strong>{{ $statusCategoryList->total() }}</strong> entries
     </div>
     <nav aria-label="Page navigation">
         <ul class="pagination mb-0">
             <!-- Previous Page Link -->
-            <li class="page-item {{ $productList->onFirstPage() ? 'disabled' : '' }}">
-                <a class="page-link" href="{{ $productList->previousPageUrl() }}" aria-label="Previous">
+            <li class="page-item {{ $statusCategoryList->onFirstPage() ? 'disabled' : '' }}">
+                <a class="page-link" href="{{ $statusCategoryList->previousPageUrl() }}" aria-label="Previous">
                     <span aria-hidden="true">&laquo;</span>
                 </a>
             </li>
 
             <!-- Pagination Links -->
-            @foreach ($productList->getUrlRange(1, $productList->lastPage()) as $page => $url)
-                <li class="page-item {{ $page == $productList->currentPage() ? 'active' : '' }}">
+            @foreach ($statusCategoryList->getUrlRange(1, $statusCategoryList->lastPage()) as $page => $url)
+                <li class="page-item {{ $page == $statusCategoryList->currentPage() ? 'active' : '' }}">
                     <a class="page-link" href="{{ $url }}">{{ $page }}</a>
                 </li>
             @endforeach
 
             <!-- Next Page Link -->
-            <li class="page-item {{ $productList->hasMorePages() ? '' : 'disabled' }}">
-                <a class="page-link" href="{{ $productList->nextPageUrl() }}" aria-label="Next">
+            <li class="page-item {{ $statusCategoryList->hasMorePages() ? '' : 'disabled' }}">
+                <a class="page-link" href="{{ $statusCategoryList->nextPageUrl() }}" aria-label="Next">
                     <span aria-hidden="true">&raquo;</span>
                 </a>
             </li>

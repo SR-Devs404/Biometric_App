@@ -1176,7 +1176,7 @@ public function statusCategoryList(Request $request){
         // $ratePendingQuery = Productmaster::query();
 
 
-        $query = StatusCategory::with(['statusInfo','userInfo:id,name','updatedByInfo:id,name','categoryInfo:id,name','gstInfo:id,name'])->orderBy('id', 'desc');
+        $query = StatusCategory::with(['menuInfo:id,name'])->orderBy('id', 'desc');
 
         // if ($category != 0) {
 
@@ -1224,7 +1224,7 @@ public function statusCategoryList(Request $request){
         //     });
         // }
 
-        $productList = $query->paginate(10)->appends($request->query());
+        $statusCategoryList = $query->paginate(10)->appends($request->query());
 
         // $totalProduct = $totalProductQuery->count();
         // $commonProduct = $commonProductQuery->where('categoryid',42)->count();
@@ -1241,11 +1241,7 @@ public function statusCategoryList(Request $request){
     // }
     
 
-    $productGst = Gstpage::all();
-
-    $statusList = Status::all();
-
-    return view('content.crm.productMaster', compact('totalProduct','commonProduct','hsnPending','ratePending','productList','productCategory','productGst','products','statusList'));
+    return view('content.crm.statusCategory', compact('statusCategory'));
 
 }
     
