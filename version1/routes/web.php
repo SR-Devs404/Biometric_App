@@ -92,6 +92,7 @@ Route::post('/gst-updation', [CRMController::class, 'gstUpdation'])->name('gst-u
 Route::get('/productCategory-list', [CRMController::class, 'productCategoryList'])->name('productCategory-list');
 Route::post('/productCategory-creation', [CRMController::class, 'productCategoryCreation'])->name('productCategory-create');
 Route::post('/productCategory-updation', [CRMController::class, 'productCategoryUpdation'])->name('productCategory-update');
+Route::get('/status-category-list', [CRMController::class, 'statusCategoryList'])->name('status-category-list');
 //productMaster
 Route::get('/product-list', [CRMController::class, 'productList'])->name('product-list');
 Route::post('/product-creation', [CRMController::class, 'productCreation'])->name('product-create');
