@@ -267,32 +267,9 @@
           <!-- Product Name -->
           <div class="input-group input-group-merge mb-4">
             <span id="input-group-text" class="input-group-text"><i class="mdi mdi-package-variant"></i></span>
-            <input type="text" class="form-control" id="product_name" name="product_name" placeholder="Product Name" aria-label="Product Name" required />
+            <input type="text" class="form-control" id="name" name="name" placeholder="Category Name" aria-label="Category Name" required />
           </div>
 
-          <!-- HSN Code -->
-          <div class="input-group input-group-merge mb-4">
-            <span id="input-group-text" class="input-group-text"><i class="mdi mdi-barcode"></i></span>
-            <input type="text" class="form-control" id="hsncode" name="hsncode" placeholder="HSN Code" aria-label="HSN Code" required />
-          </div>
-
-          <!-- SGST and CGST -->
-          <div class="row mb-4">
-            <div class="col-md-6">
-              <div class="input-group input-group-merge">
-                <span class="input-group-text"><i class="mdi mdi-percent"></i></span>
-                <input type="number" class="form-control" id="sgst" name="sgst" placeholder="SGST" aria-label="SGST" value="9" min="0" required />
-              </div>
-            </div>
-            <div class="col-md-6">
-              <div class="input-group input-group-merge">
-                <span class="input-group-text"><i class="mdi mdi-percent"></i></span>
-                <input type="number" class="form-control" id="cgst" name="cgst" placeholder="CGST" aria-label="CGST" value="9" min="0" required />
-              </div>
-            </div>
-          </div>
-
-          <!-- Category -->
           <div class="input-group input-group-merge mb-4">
             <span id="input-group-text" class="input-group-text"><i class="mdi mdi-format-list-bulleted"></i></span>
             <select id="categoryid" name="categoryid" class="form-select text-capitalize" required>
@@ -303,11 +280,17 @@
             </select>
           </div>
 
-          <!-- Price -->
           <div class="input-group input-group-merge mb-4">
-            <span id="input-group-text" class="input-group-text"><i class="mdi mdi-cash"></i></span>
-            <input type="number" class="form-control" id="price" name="price" placeholder="Price" aria-label="Price" min="0" step="0.01" required />
+            <span id="input-group-text" class="input-group-text"><i class="mdi mdi-format-list-bulleted"></i></span>
+            <select id="categoryid" name="categoryid" class="form-select text-capitalize" required>
+              <option value="" disabled selected>Select Type</option>
+              @foreach($productCategory as $pdtCategory)
+                <option value="{{ $pdtCategory->id }}">{{ $pdtCategory->name }}</option>
+              @endforeach
+            </select>
           </div>
+
+          
         </form>
       </div>
       <div class="modal-footer">
