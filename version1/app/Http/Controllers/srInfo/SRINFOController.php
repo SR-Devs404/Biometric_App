@@ -51,6 +51,8 @@ class SRINFOController extends Controller
     
     public function jobList(Request $request){
 
+        $menuID = $request->id;
+
         $service = $request->input('job_service', 0);  
         $brand = $request->input('job_brand', 0);  
         $statusId = $request->input('status_id', 0);  
@@ -128,7 +130,7 @@ class SRINFOController extends Controller
 
         $jobList = $query->paginate(10)->appends($request->query());
 
-        $menuCategory = StatusCategory::where('menu_id', 27)->first();
+        $menuCategory = StatusCategory::where('menu_id', $menuID)->first();
         $nonMenuCategory = StatusCategory::where('id', 4)->first();
 
         // Extract IDs
@@ -515,6 +517,8 @@ public function jobStatusUpdate(Request $request){
 
     public function selectList(Request $request){
 
+        $menuID = $request->id;
+
         $search = $request->search;
         $type = $request->input('type', 0);
 
@@ -640,6 +644,8 @@ public function jobStatusUpdate(Request $request){
 
     public function orderList(Request $request){
 
+        $menuID = $request->id;
+
         $dealer = $request->input('order_dealer', 0);  
         $product = $request->input('order_product', 0);  
         $statusId = $request->input('status_id', 0);  
@@ -733,7 +739,15 @@ public function jobStatusUpdate(Request $request){
 
         $orderList = $query->paginate(10)->appends($request->query());
 
-        $statusList = Status::all();
+        $menuCategory = StatusCategory::where('menu_id', $menuID)->first();
+        $nonMenuCategory = StatusCategory::where('id', 4)->first();
+
+        // Extract IDs
+        $statusCategoryIds = [$menuCategory->id, $nonMenuCategory->id];
+
+        // Query Status
+        $statusList = Status::whereIn('category', $statusCategoryIds)->get();
+
 
         $clientList = User::all();
 
@@ -1037,6 +1051,7 @@ public function jobStatusUpdate(Request $request){
 
     public function purchaseList(Request $request){
 
+        $menuID = $request->id;
         $dealer = $request->input('order_dealer', 0);  
         $inovice = $request->input('purchase_invoice', 0);  
         $statusId = $request->input('status_id', 0);  
@@ -1514,6 +1529,8 @@ public function jobStatusUpdate(Request $request){
 
     public function estimateList(Request $request){
 
+        $menuID = $request->id;
+
         $client = $request->input('estimate_client', 0);  
         $estimateNo = $request->input('estimate_no', 0);  
         $statusId = $request->input('status_id', 0);  
@@ -1848,6 +1865,8 @@ public function jobStatusUpdate(Request $request){
 
     public function salesList(Request $request){
 
+        $menuID = $request->id;
+        
         $client = $request->input('inovice_client', 0);  
         $estimateNo = $request->input('invoice_no', 0);  
         $statusId = $request->input('status_id', 0);  
@@ -2329,6 +2348,7 @@ public function jobStatusUpdate(Request $request){
 
     public function stockList(Request $request){
 
+        $menuID = $request->id;
         $category = $request->input('category', 0);  
         $stock_product = $request->input('stock_product', 0);  
         $statusId = $request->input('status_id', 0);  
@@ -2410,7 +2430,12 @@ public function jobStatusUpdate(Request $request){
 
         $stockList = $query->paginate(10)->appends($request->query());
 
-        $statusList = Status::all();
+        $menuCategory = StatusCategory::where('menu_id', $menuID)->first();
+
+        $statusCategoryIds = [$menuCategory->id];
+
+        $statusList = Status::whereIn('category', $statusCategoryIds)->get();
+
 
         $clientList = User::all();
 

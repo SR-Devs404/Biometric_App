@@ -45,12 +45,14 @@ class MenuServiceProvider extends ServiceProvider
           foreach ($groupedMenus as $menu) {
         
               $menuItem = (object)[
+                  'id' => $menu->id,
                   'url' => $menu->url,
                   'name' => $menu->name,
                   'icon' => $menu->icon,
                   'slug' => $menu->slug,
                   'submenu' => $menu->submenus->map(function ($submenu) {
                       return (object)[
+                          'id' => $submenu->id,
                           'url' => $submenu->url,
                           'name' => $submenu->name,
                           'icon' => $submenu->icon,

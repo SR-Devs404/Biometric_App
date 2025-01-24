@@ -151,6 +151,7 @@
                 <th style="width: 4px"></th>                
                 <th style="width: 18px; text-align: center;">S.NO</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Category ID</th>
+                <th style="min-width: 150px; max-width: 100%; text-align: center;">Menu ID</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Name</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Menu</th>
             </tr>
@@ -176,6 +177,7 @@
                     {{ ($statusCategoryList->currentPage() - 1) * $statusCategoryList->perPage() + $index + 1 }} <!-- Pagination S.NO -->
                 </td>
                 <td style="min-width: 150px; max-width: 100%;">{{ $statusCategory->id }}</td>
+                <td style="min-width: 150px; max-width: 100%;">{{ $statusCategory->menu_id }}</td>
                 <td style="min-width: 150px; max-width: 100%;">{{ $statusCategory->name }}</td>
                 <td style="min-width: 150px; max-width: 100%;">{{ $statusCategory->menuInfo->name ?? "Non Menu" }}</td>
             </tr>
