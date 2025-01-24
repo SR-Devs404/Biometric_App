@@ -137,7 +137,7 @@
             </div>
 
             <button type="button" class="btn btn-primary ms-2" data-bs-toggle="modal" data-bs-target="#tenantRegistrationModal">
-             Add Category
+             Add Status
            </button>
         </div>
     </div>
@@ -159,7 +159,7 @@
         </thead>
         <tbody>
             @foreach($statues as $index => $status)
-            <tr class="clickable-row" data-id="{{ $status->id }}" data-name="{{ $status->name }}" data-color="{{ $status->color }}" data-created="{{ $status->created_at }}" data-updated="{{ $status->updated_at }}" data-description="{{ $status->description }}" data-type="{{ $status->type }}">
+            <tr class="clickable-row" data-id="{{ $status->id }}" data-name="{{ $status->name }}" data-color="{{ $status->color }}" data-created="{{ $status->created_at }}" data-updated="{{ $status->updated_at }}" data-description="{{ $status->description }}" data-category="{{ $status->category }}">
                 <td>
                     <div class="circle-btn">
                         <i class="mdi mdi-eye view-details" style="cursor:pointer;"></i>
@@ -268,6 +268,8 @@
         <form id="status-form">
           @csrf
           <!-- Form fields here -->
+          <input type="hidden" class="form-control" id="id" name="id" value="0" required/>
+
           <div class="input-group input-group-merge mb-4">
             <span id="input-group-text" class="input-group-text"><i class="mdi mdi-cloud-outline"></i></span>
             <input type="text" class="form-control" id="name_edit" name="name" placeholder="Status Name" aria-label="Status Name" required />
@@ -293,7 +295,7 @@
       </div>
       <div class="modal-footer">
         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-        <button type="submit" class="btn btn-primary" form="tenant-form">Update</button>
+        <button type="submit" class="btn btn-primary" form="status-form">Update</button>
       </div>
     </div>
   </div>
@@ -316,19 +318,17 @@
 
             // Get data from row attributes
             let id =row.getAttribute('data-id')
-            let type =row.getAttribute('data-type')
+            let category =row.getAttribute('data-category')
             let statusName = row.getAttribute('data-name');
             let statusColor = row.getAttribute('data-color');
             let description = row.getAttribute('data-description');
-            let createdAt = row.getAttribute('data-created');
-            let updatedAt = row.getAttribute('data-updated');
 
 
             document.getElementById('id').value = id;
-            document.getElementById('name').value = statusName;
-            document.getElementById('hidden-status-color').value = statusColor;
-            document.getElementById('hidden-status-type').value = type;
-            document.getElementById('hidden-status-description').value = description;
+            document.getElementById('name_edit').value = statusName;
+            document.getElementById('status_color_edit').value = statusColor;
+            document.getElementById('category_edit').value = category;
+            document.getElementById('description_edit').value = description;
             // Show the modal
             var modal = new bootstrap.Modal(document.getElementById('statusModal'), {});
             modal.show();
@@ -396,7 +396,63 @@ $(document).ready(function () {
 });
 
 </script>
-  
+<script>
+$(document).ready(function () {
+    $('#status-form').on('submit', function (e) {
+        e.preventDefault();
+
+        const formData = $(this).serialize();
+
+        $.ajax({
+            url: "{{ route('status-update') }}",
+            type: 'POST',
+            data: formData,
+            success: function (response) {
+                if (response.success) {
+                  $('#statusModal').modal('hide');
+
+                  showAlert(response.message, 'alert-success', 'mdi mdi-check-circle-outline');
+          setTimeout(() => {
+            location.reload();
+          }, 3000);
+        } else {
+          $('#statusModal').modal('hide');
+          showAlert(response.message, 'alert-danger', 'mdi mdi-alert-outline');
+          setTimeout(() => {
+          // location.reload();
+          }, 3000);
+        }
+      },
+      error: function (xhr, status, error) {
+        $('#statusModal').modal('hide');
+        const message = xhr.responseJSON?.message || 'An unexpected error occurred.';
+        showAlert(message, 'alert-danger', 'mdi mdi-alert-outline');
+        setTimeout(() => {
+        // location.reload();
+        }, 3000);
+            }
+        });
+    });
+
+    function showAlert(message, alertType, iconClass) {
+    $('#alertMessage').text(message);
+    $('#alertContainer').removeClass('alert-success alert-danger').addClass(alertType);
+    $('#alertContainer').show();
+    $('#alertContainer .icon-left i').attr('class', iconClass);
+
+    $('.progress-bar').css('width', '100%');
+    setTimeout(() => {
+      $('.progress-bar').css('width', '0%');
+    }, 50);
+
+    setTimeout(() => {
+      $('#alertContainer').fadeOut();
+    }, 3000);
+  }
+});
+
+</script>
+
 
 <script>
     window.routes = {

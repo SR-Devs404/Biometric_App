@@ -531,7 +531,7 @@ public function techUpdate(Request $request)
 
         $totalStatus = Status::count();
         
-        $menuStatusCount = Status::whereHas('categoryInfo', function ($query) {
+        $menuStatus = Status::whereHas('categoryInfo', function ($query) {
             $query->whereNot('menu_id', 0);
         })->count();
         
@@ -544,7 +544,7 @@ public function techUpdate(Request $request)
 
         $statusCategorys = StatusCategory::all();
 
-        return view('content.crm.status', compact('statues','statusCategorys','totalStatus','menuStatusCount','billingStatus','nonCategory'));
+        return view('content.crm.status', compact('statues','statusCategorys','totalStatus','menuStatus','billingStatus','nonCategory'));
 
     }
 
@@ -594,29 +594,16 @@ public function techUpdate(Request $request)
             $status = Status::find($id);
     
             if ($status) {
-                $status->name = $request->name ?: $status->name;
-                $status->color = !empty($request->status_color) ? $request->status_color : $status->color;
+                $status->name = $request->name;
+                $status->color = $request->status_color;
                 $status->description = $request->description ?: $status->description;
-                $status->type = $request->type;
+                $status->category = $request->category;
                 $status->save();
     
                 DB::commit();
-        
-                $responseData = [
-                    'success' => true,
-                    'message' => 'Status updated successfully!',
-                    'data' => [
-                        'id' => $status->id,
-                        'name' => $status->name,
-                        'status_color' => $status->color,
-                        'description' => $status->description,
-                        'created_at' => $status->created_at,
-                        'updated_at' => $status->updated_at,
-                        'type' => $status->type,
-                    ]
-                ];
-            
-                return response()->json($responseData, 200);        
+
+                return response()->json(['success' => true, 'message' => 'Status updated successfully!'], 404);
+                        
             } else {
                 return response()->json(['success' => false, 'message' => 'Status not found!'], 404);
             }
