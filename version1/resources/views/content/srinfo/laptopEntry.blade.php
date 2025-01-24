@@ -481,32 +481,15 @@ function removeProductRow(button) {
 </script>
 <script>
     document.addEventListener('DOMContentLoaded', function () {
-    document.querySelectorAll('.view-details').forEach(item => {
+    document.querySelectorAll('.add-details').forEach(item => {
         item.addEventListener('click', function () {
             let row = this.closest('tr');
             
-            // Get data from row attributes
-            let entryName = row.getAttribute('data-name');           
-            let recived_date = row.getAttribute('data-recived_date');
-            let mft = row.getAttribute('data-mft');
-            let Adv_amt = row.getAttribute('data-Adv_amt');
-            let Adv_date = row.getAttribute('data-Adv_date');
-            let net_amt = row.getAttribute('data-net_amt');
-            let final_pay = row.getAttribute('data-final_pay');   
-            let note = row.getAttribute('data-note'); 
-            let createdBy = row.getAttribute('data-createdby');        
-            let createdAt = row.getAttribute('data-created');
-            let updatedAt = row.getAttribute('data-updated');
-            let updatedBy = row.getAttribute('data-updatedby');
-            let status_id=row.getAttribute('data-status');
-            let order_date =row.getAttribute('data-order_date');
             let id = row.getAttribute('data-id');
 
             document.getElementById('entry_id').value = id;
             
-
-            // Show the modal
-            var modal = new bootstrap.Modal(document.getElementById('productModal'), {});
+            var modal = new bootstrap.Modal(document.getElementById('laptopEntryModal'), {});
             modal.show();
         });
     });
@@ -518,7 +501,7 @@ function removeProductRow(button) {
 
 <script>
     document.addEventListener('DOMContentLoaded', function () {
-    document.querySelectorAll('.add-details').forEach(item => {
+    document.querySelectorAll('.view-details').forEach(item => {
         item.addEventListener('click', function () {
             let row = this.closest('tr');
             
@@ -560,7 +543,7 @@ function removeProductRow(button) {
 
 
             // Show the modal
-            var modal = new bootstrap.Modal(document.getElementById('laptopEntryModal'), {});
+            var modal = new bootstrap.Modal(document.getElementById('productModal'), {});
             modal.show();
         });
     });
