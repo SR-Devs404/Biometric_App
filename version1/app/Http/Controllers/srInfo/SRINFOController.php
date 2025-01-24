@@ -2125,6 +2125,9 @@ public function jobStatusUpdate(Request $request){
                         'bill_total_amt' => $request->amount[$key] ?? 0,
                         'bill_total_rate' => $request->totalRate[$key] ?? 0,
 
+                        'net_amount' => $request->netAmount[$key] ?? 0,
+                        'bill_net_amount' => $request->bill_netAmount[$key] ?? 0,
+
                         'type' => $request->type,
                     ]);
                 
@@ -2191,6 +2194,9 @@ public function jobStatusUpdate(Request $request){
                         'bill_total_amt' => $request->bill_amount[$key] ?? 0,
                         'bill_total_rate' => $request->bill_totalRate[$key] ?? 0,
 
+                        'net_amount' => $request->netAmount[$key] ?? 0,
+                        'bill_net_amount' => $request->bill_netAmount[$key] ?? 0,
+                        
                         'type' => $request->type,
                     ]);
                 

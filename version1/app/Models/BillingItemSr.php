@@ -36,6 +36,8 @@ class BillingItemSr extends Model
         'type',
         'crated_by',
         'updated_by',
+        'net_amount',
+        'bill_net_amount',
 
     ];
 

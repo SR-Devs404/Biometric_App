@@ -235,13 +235,13 @@
 
     <table class="table table-borderless floating-table" id="estimationTable">
     <thead style="background-color: #1a1a1a; color: {{ $theme->primaryColor}}; font-weight: 600; text-transform: uppercase;">
-        <tr>
+    <tr>
             <th style="width: 8%">#</th> <!-- Editable Serial Number Column -->
             <th style="width: 20%">Item Description</th> <!-- Category Column -->
             <th style="width: 30%">SNO</th>
             <th style="width: 6%">GST%</th>
             <th style="width: 9%">Qty</th>
-            <th style="width: 15%">Rate</th>
+            <th style="width: 15%">Net Amount</th>
             <th style="width: 16%">Amount</th>
             <th style="width: 1%">Actions</th>
         </tr>
@@ -267,9 +267,20 @@
             <textarea id="sno" name="sno[]" class="form-control sno-input" placeholder="SNO" required oninput="updateSnoDetails(this)">{{$item->sno}}</textarea>
             <input type="hidden" id="hsn" name="hsn[]" class="form-control hsn-input" placeholder="HSN Code" value="{{$item->hsn}}" required>
             </td>
-            <td style="padding-left: 1px;"><input type="number" class="form-control gst-input" name="gst[]" placeholder="%" value="{{$item->tax}}"></td>
+            <td style="padding-left: 1px;">
+                <input type="number" class="form-control gst-input" name="gst[]" placeholder="%" value="{{$item->tax}}">
+                <input type="hidden" class="form-control sgst-percent" name="sgstPercent[]" placeholder="%" value="{{$item->sgst}}">
+                <input type="hidden" class="form-control cgst-percent" name="cgstPercent[]" placeholder="%" value="{{$item->cgst}}">
+            </td>
             <td style="padding-left: 1px;"><input type="number" class="form-control qty-input" name="qty[]" placeholder="NOS" value="{{$item->qty}}"></td>
-            <td style="padding-left: 1px;"><input type="number" class="form-control rate-input" name="rate[]" placeholder="Rate" step="0.01" value="{{$item->rate}}"></td>
+            <td style="padding-left: 1px;">
+            <td style="padding-left: 1px;">
+                <input type="number" class="form-control net-amount-input" name="netAmount[]" placeholder="Net Amount" step="0.01">
+                <input type="hidden" class="form-control bill-net-amount-input" name="bill_netAmount[]" placeholder="Net Amount" value="">
+                <input type="hidden" class="form-control rate-input" name="rate[]" value="{{$item->rate}}">
+                <input type="hidden" class="form-control bill-rate-input" name="bill_rate[]" value="{{$item->bill_rate}}">
+            </td>
+            </td>
 
             <td style="padding-left: 1px; padding-right: 1px">
                 <input type="text" class="form-control amount-input" name="amount[]" placeholder="Amount" value="{{$item->total_amt}}">
@@ -277,6 +288,12 @@
                 <input type="hidden" class="form-control cgst-input" name="cgst[]" value="{{$item->cgst_amt}}">
                 <input type="hidden" class="form-control tax-input" name="tax[]" value="{{$item->tax_amt}}">
                 <input type="hidden" class="form-control total-rate-input" name="totalRate[]" value="{{$item->total_rate}}">
+
+                <input type="hidden" class="form-control bill-sgst-input" name="bill_sgst[]" value="{{$item->bill_sgst_amt}}">
+                <input type="hidden" class="form-control bill-cgst-input" name="bill_cgst[]" value="{{$item->bill_cgst_amt}}">
+                <input type="hidden" class="form-control bill-tax-input" name="bill_tax[]" value="{{$item->bill_tax_amt}}">
+                <input type="hidden" class="form-control bill-total-rate-input" name="bill_totalRate[]" value="{{$item->bill_total_rate}}">
+                <input type="hidden" class="form-control bill-amount-input" name="bill_amount[]" value="{{$item->bill_total_amt}}">
             </td>
             <td>
                 <button class="btn btn-glow add-row">+</button>
@@ -293,34 +310,40 @@
                 <div style="flex: 1; text-align: center;">
                     <label for="totalRate" style="font-weight: bold; color: {{ $theme->textColor}};">Total Rate:</label>
                     <input type="text" class="form-control" id="totalRate" name="total_rate" readonly>
+                    <input type="hidden" class="form-control" id="bill_totalRate" name="bill_total_rate">
                 </div>
                 <!-- SGST -->
                 <div style="flex: 1; text-align: center;">
                     <label for="sgst" style="font-weight: bold; color: {{ $theme->textColor}};">SGST Value:</label>
                     <input type="text" class="form-control" id="total_sgst" name="total_sgst" readonly>
+                    <input type="hidden" class="form-control" id="bill_total_sgst" name="bill_total_sgst">
                 </div>
                 <!-- CGST -->
                 <div style="flex: 1; text-align: center;">
                     <label for="cgst" style="font-weight: bold; color: {{ $theme->textColor}};">CGST Value:</label>
                     <input type="text" class="form-control" id="total_cgst" name="total_cgst" readonly>
+                    <input type="hidden" class="form-control" id="bill_total_cgst" name="bill_total_cgst">
                 </div>
                 <!-- Total Tax -->
                 <div style="flex: 1; text-align: center;">
                     <label for="totalTax" style="font-weight: bold; color: {{ $theme->textColor}};">Total Tax Value:</label>
                     <input type="text" class="form-control" id="totalTax" name="total_tax" readonly>
+                    <input type="hidden" class="form-control" id="bill_totalTax" name="bill_total_tax">
                 </div>
                 <div style="flex: 1; text-align: center;">
                     <label for="roundOff" style="font-weight: bold; color: {{ $theme->textColor}};">Round OFF:</label>
                     <input type="text" class="form-control" id="roundOff" name="roundOff" readonly>
+                    <input type="hidden" class="form-control" id="bill_roundOff" name="bill_roundOff">
                 </div>
                 <!-- Total Estimate -->
                 <div style="flex: 1; text-align: center;">
                     <label for="discount" style="font-weight: bold; color: {{ $theme->textColor}};">Discount:</label>
-                    <input type="text" class="form-control" id="discount" name="discount" value="{{$invoice->discount}}" oninput="updateGrandTotal()">
+                    <input type="text" class="form-control" id="discount" name="dicount" value="{{$invoice->discount}}" oninput="updateGrandTotal()">
                 </div>
                 <div style="flex: 1; text-align: center;">
                     <label for="totalAmount" style="font-weight: bold; color: {{ $theme->textColor}};">Total Amount:</label>
                     <input type="text" class="form-control" id="totalAmount" name="total_amount" readonly>
+                    <input type="hidden" class="form-control" id="bill_totalAmount" name="bill_total_amount">
                 </div>
             </div>
         </td>
