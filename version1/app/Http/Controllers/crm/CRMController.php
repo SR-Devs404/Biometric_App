@@ -602,7 +602,7 @@ public function techUpdate(Request $request)
     
                 DB::commit();
 
-                return response()->json(['success' => true, 'message' => 'Status updated successfully!'], 404);
+                return response()->json(['success' => true, 'message' => 'Status updated successfully!'], 200);
                         
             } else {
                 return response()->json(['success' => false, 'message' => 'Status not found!'], 404);
