@@ -2196,7 +2196,7 @@ public function jobStatusUpdate(Request $request){
 
                         'net_amount' => $request->netAmount[$key] ?? 0,
                         'bill_net_amount' => $request->bill_netAmount[$key] ?? 0,
-                        
+
                         'type' => $request->type,
                     ]);
                 

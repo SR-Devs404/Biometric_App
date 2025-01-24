@@ -274,13 +274,12 @@
             </td>
             <td style="padding-left: 1px;"><input type="number" class="form-control qty-input" name="qty[]" placeholder="NOS" value="{{$item->qty}}"></td>
             <td style="padding-left: 1px;">
-            <td style="padding-left: 1px;">
                 <input type="number" class="form-control net-amount-input" name="netAmount[]" placeholder="Net Amount" step="0.01" value="{{$item->net_amount}}">
                 <input type="hidden" class="form-control bill-net-amount-input" name="bill_netAmount[]" placeholder="Net Amount" value="{{$item->bill_net_amount}}">
                 <input type="hidden" class="form-control rate-input" name="rate[]" value="{{$item->rate}}">
                 <input type="hidden" class="form-control bill-rate-input" name="bill_rate[]" value="{{$item->bill_rate}}">
             </td>
-            </td>
+            
 
             <td style="padding-left: 1px; padding-right: 1px">
                 <input type="text" class="form-control amount-input" name="amount[]" placeholder="Amount" value="{{$item->total_amt}}">
