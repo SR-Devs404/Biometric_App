@@ -529,7 +529,7 @@ public function techUpdate(Request $request)
 
         $statues = $query->paginate(10)->appends($request->query());
 
-        $menuList = Menu::all();
+        $totalStatus = Status::count();
         
         $menuStatusCount = Status::whereHas('categoryInfo', function ($query) {
             $query->whereNot('menu_id', 0);
@@ -544,7 +544,7 @@ public function techUpdate(Request $request)
 
         $statusCategorys = StatusCategory::all();
 
-        return view('content.crm.status', compact('statues','statusCategorys'));
+        return view('content.crm.status', compact('statues','statusCategorys','totalStatus','menuStatusCount','billingStatus','nonCategory'));
 
     }
 
