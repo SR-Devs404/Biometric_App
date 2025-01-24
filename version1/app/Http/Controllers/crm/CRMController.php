@@ -26,9 +26,10 @@ use Illuminate\Support\Facades\Auth;
 class CRMController extends Controller
 {
      // Technology Module
-    public function technologyList()
+    public function technologyList(Request $request)
 {
 
+    $menuID = $request->id;
     $technologyList = Technology::withCount([
         'techRoles as roleCount' => function ($query) {
             $query->selectRaw('count(*)');
@@ -224,7 +225,9 @@ public function techUpdate(Request $request)
     }
 }
           //Role Module
-    public function roleList(){
+    public function roleList(Request $request){
+
+        $menuID = $request->id;
 
         $roleList = Role::addSelect([
             // Comma-separated menu names
@@ -276,8 +279,8 @@ public function techUpdate(Request $request)
     
     }
      // Option Module
-    public function optionList(){
-
+    public function optionList(Request $request){
+        $menuID = $request->id;
         $optionList = Options::paginate(10);
         return view('content.crm.option-list', compact('optionList'));
 
@@ -368,8 +371,10 @@ public function techUpdate(Request $request)
     }
 
 
-    public function menuList(){
+    public function menuList(Request $request){
         
+        $menuID = $request->id;
+
         $menus = Menu::whereNull('parent_id')->with('submenus:id,parent_id,name')->paginate(10);
 
         $menuHeaders = Menu::select('menuHeader')->where('is_active', 1)->distinct()->get();
@@ -380,7 +385,9 @@ public function techUpdate(Request $request)
     }
 
     
-    public function subMenuList(){
+    public function subMenuList(Request $request){
+
+        $menuID = $request->id;
 
         $menus = Menu::whereNotNull('parent_id')->with('parent:id,name,parent_id')->paginate(10);
 
@@ -471,7 +478,9 @@ public function techUpdate(Request $request)
     
     }
 
-    public function techRolelist(){
+    public function techRolelist(Request $request){
+
+        $menuID = $request->id;
 
         $techRoleList = TechnologyRole::with('tech:id,name')
         ->addSelect([
@@ -498,6 +507,8 @@ public function techUpdate(Request $request)
         //End
         // Status Module 
     public function statusList(Request $request){
+
+        $menuID = $request->id;
 
         $filterDateRange = $request->input('filter_date_range'); 
         $search = $request->input('search');    
@@ -620,7 +631,7 @@ public function techUpdate(Request $request)
     }
      //End
     // Group Name Module
-    public function groupList(){
+    public function groupList(Request $request){
 
         $groupList = Groupname::with('statusInfo')->with('userInfo:id,name')->with('commonInfo:id,name')->paginate(10);
 
@@ -713,7 +724,9 @@ public function techUpdate(Request $request)
     }
 
      // GST  Module
-     public function gstList(){
+     public function gstList(Request $request){
+
+        $menuID = $request->id;
 
         $gstList = Gstpage::with('statusInfo')->with('userInfo:id,name')->with('updatedByInfo:id,name')->paginate(10);
 
@@ -820,7 +833,9 @@ public function techUpdate(Request $request)
     }
 
      // Product Category  Module
-     public function productCategoryList(){
+     public function productCategoryList(Request $request){
+
+        $menuID = $request->id;
 
         $categoryList = Productcategory::with('statusInfo')->with('userInfo:id,name')->with('updatedByInfo:id,name')->paginate(10);
 
@@ -919,6 +934,8 @@ public function techUpdate(Request $request)
 
 // Product Master  Module
 public function productList(Request $request){
+
+        $menuID = $request->id;
 
         $category = $request->input('category', 0);  
         $product = $request->input('product', 0);  
@@ -1094,7 +1111,9 @@ public function productUpdation(Request $request){
 }
 
 // Header Master  Module
-public function headerList(){
+public function headerList(Request $request){
+
+    $menuID = $request->id;
 
     $headerList = Headerpage::with('statusInfo')->with('userInfo:id,name')->with('updatedByInfo:id,name')->paginate(10);
 
@@ -1193,6 +1212,8 @@ public function headerUpdation(Request $request){
 }
 
 public function statusCategoryList(Request $request){
+
+        $menuID = $request->id;
 
         $filterDateRange = $request->input('filter_date_range'); 
         $search = $request->input('search');    
