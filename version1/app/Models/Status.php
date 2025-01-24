@@ -9,6 +9,11 @@ class Status extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['name', 'color','description','type'];
+    protected $fillable = ['name', 'color','description','category'];
 
+
+    public function categoryInfo(){
+
+        return $this->belongsTo(StatusCategory::class, 'category', 'id');
+    }
 }
