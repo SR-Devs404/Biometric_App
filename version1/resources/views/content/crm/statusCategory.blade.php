@@ -175,7 +175,7 @@
                     {{ ($statusCategoryList->currentPage() - 1) * $statusCategoryList->perPage() + $index + 1 }} <!-- Pagination S.NO -->
                 </td>
                 <td style="min-width: 150px; max-width: 100%;">{{ $statusCategory->name }}</td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $statusCategory->menuInfo->name }}</td>
+                <td style="min-width: 150px; max-width: 100%;">{{ $statusCategory->menuInfo->name ?? "Non Menu" }}</td>
             </tr>
             @endforeach
         </tbody>
