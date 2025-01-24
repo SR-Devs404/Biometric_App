@@ -128,9 +128,15 @@ class SRINFOController extends Controller
 
         $jobList = $query->paginate(10)->appends($request->query());
 
-        $statusCategory = StatusCategory::where('menu_id',27)->first();
+        $menuCategory = StatusCategory::where('menu_id', 27)->first();
+        $nonMenuCategory = StatusCategory::where('id', 4)->first();
 
-        $statusList = Status::where('category',$statusCategory->id)->get();
+        // Extract IDs
+        $statusCategoryIds = [$menuCategory->id, $nonMenuCategory->id];
+
+        // Query Status
+        $statusList = Status::whereIn('category', $statusCategoryIds)->get();
+
 
         $totalJob = $totalJobQuery->count();
         $delivered = $deliverQuery->where('status',8)->count();
