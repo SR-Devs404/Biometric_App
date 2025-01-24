@@ -8,6 +8,9 @@
 .status-badge {
     cursor: pointer;
 }
+.modal-lg-custom {
+  max-width: 1150px; /* Adjust this value as needed */
+}
 
 </style>
 
@@ -91,7 +94,7 @@
             <td>
                     <div class="circle-btn">
                         <i class="mdi mdi-eye view-details" style="cursor:pointer;"></i>
-                        <i class="mdi mdi-plus-circle view-details" style="cursor:pointer;"></i>
+                        <i class="mdi mdi-plus-circle add-details" style="cursor:pointer;"></i>
                         @if (auth()->user()->id == 1)
                         <i class="hover-link mdi mdi-delete delete-icon" style="cursor:pointer;" title="Delete" data-id="{{ $entrylt->id }}" data-type="job"></i>
                         @endif
@@ -213,73 +216,6 @@
   </div>
 </div>
 
-<!-- Add Laptop Model -->
- 
-<div class="modal fade" id="laptopRegistrationModal" tabindex="-1" aria-labelledby="laptopRegistrationModalLabel" aria-hidden="true">
-<div class="modal fade" id="laptopRegistrationModal" tabindex="-1" aria-labelledby="Label" aria-hidden="true">
-  <div class="modal-dialog">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h5 class="modal-title" id="laptopRegistrationModalLabel">Laptop Entry</h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-      </div>
-      <div class="modal-body">
-        <form id="laptop-form">
-          @csrf
-          <!-- Product Name -->
-          <div class="input-group input-group-merge mb-4">
-            <span id="input-group-text" class="input-group-text"><i class="mdi mdi-package-variant"></i></span>
-            <input type="text" class="form-control" id="entry_name" name="entry_name" placeholder="Entry Name" aria-label="Entry Name" required />
-          </div>
-
-          <!-- Order Date -->
-          <div class="form-floating form-floating-outline mb-4">
-          <input class="form-control" type="date" id="order_date" name="order_date" />
-          <label for="html5-date-input">Date</label>
-        </div>          
-
-          <!-- Category -->
-          <div class="input-group input-group-merge mb-4">
-            <span id="input-group-text" class="input-group-text"><i class="mdi mdi-format-list-bulleted"></i></span>
-            <select id="categoryid" name="categoryid" class="form-select text-capitalize" required>
-              <option value="" disabled selected>Select Type</option>
-              @foreach($productCategory as $pdtCategory)
-                <option value="{{ $pdtCategory->name }}">{{ $pdtCategory->name }}</option>
-              @endforeach
-            </select>
-          </div>
-           <!-- Price -->
-          <div class="input-group input-group-merge mb-4">
-            <span id="input-group-text" class="input-group-text"><i class="mdi mdi-currency-inr"></i></span>
-            <input type="text" class="form-control" id="Adv_amt" name="Adv_amt" placeholder="Advance Amount" />
-          </div>
-
-          <!-- NOte -->
-          <div class="form-floating form-floating-outline mb-4">
-          <textarea class="form-control h-px-100" id="note" name="note" placeholder="Comments here..."></textarea>
-          <label for="exampleFormControlTextarea1"> textarea</label>
-        </div>
-
-           <!-- Status -->
-           <div class="input-group input-group-merge mb-4">
-            <span id="input-group-text" class="input-group-text"><i class="mdi mdi-format-list-bulleted"></i></span>
-            <select id="statusid" name="statuid" class="form-select text-capitalize" required>
-              <option value="" disabled selected>Select Type</option>
-              @foreach($statusList as $stList)
-                <option value="{{ $stList->id }}">{{ $stList->name }}</option>
-              @endforeach
-            </select>
-          </div>
-        </form>
-      </div>
-      <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-        <button type="submit" class="btn btn-primary" form="tenant-form">Submit</button>
-      </div>
-    </div>
-  </div>
-</div>
-</div>
 
 <!-- Update Model ---->
 <div class="modal fade" id="productModal" tabindex="-1" aria-labelledby="productModalLabel" aria-hidden="true">
@@ -440,6 +376,67 @@
 </div>
 </div>
 
+<!-- Add Laptop Model -->
+ 
+<div class="modal fade" id="laptopEntryModal" tabindex="-1" aria-labelledby="laptopEntryModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-lg-custom">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="laptopEntryModalLabel">New Laptop</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <form id="laptop-entry-form">
+          @csrf
+          <!-- Product Name -->
+          <input type="hidden" class="form-control" id="entry_id" name="id" value="0" required />
+
+        <div class="form-floating form-floating-outline mb-4">
+          <input class="form-control" type="date" id="order_date" name="order_date" />
+          <label for="html5-date-input">Date</label>
+        </div>
+
+         <div id="product-rows">
+            <div class="row mb-4 align-items-end">
+              <div class="col-md-2">
+              <label for="laptop_name_add" class="form-label">Laptop Name</label>
+                <input type="text" list="laptopSuggestions" id="laptop_name_add" name="name[]" class="form-control" placeholder="Laptop Name">
+                <input type="hidden" name="laptop_id_add[]" class="laptop-id-add">
+              </div>
+              <div class="col-md-3">
+              <label for="sno_add" class="form-label">Serial No</label>
+                <input type="text" class="form-control sno-add" id="sno_add" name="sno[]" placeholder="Serial No"/>
+              </div>
+              <div class="col-md-3">
+              <label for="configuration_add" class="form-label">Configuration</label>
+                <input type="number" class="form-control configuration-add" id="configuration_add" name="configuration[]" placeholder="Configuration"/>
+              </div>
+              <div class="col-md-3">
+              <label for="note_add" class="form-label">Note</label>
+                <input type="number" class="form-control note-add" id="note_add" name="note[]" placeholder="Note"/>
+                
+              </div>
+              
+              <div class="col-md-1 d-flex justify-content-between align-items-center"  style="padding-left: 6px;">
+                <button type="button" class="btn btn-outline-primary btn-lm me-1" onclick="addProductRow()">+</button>
+              </div>
+            </div>
+          </div>
+
+          <datalist id="laptopSuggestions">
+            @foreach($laptops as $latop)
+              <option data-id="{{ $product->id }}" value="{{ $latop->name }}"></option>
+            @endforeach
+          </datalist>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+        <button type="submit" class="btn btn-primary" form="tenant-form">Submit</button>
+      </div>
+    </div>
+  </div>
+</div>
 <!-- Alert container -->
 @include('content.alert.alert')
 
@@ -454,6 +451,43 @@
 <script>
     document.addEventListener('DOMContentLoaded', function () {
     document.querySelectorAll('.view-details').forEach(item => {
+        item.addEventListener('click', function () {
+            let row = this.closest('tr');
+            
+            // Get data from row attributes
+            let entryName = row.getAttribute('data-name');           
+            let recived_date = row.getAttribute('data-recived_date');
+            let mft = row.getAttribute('data-mft');
+            let Adv_amt = row.getAttribute('data-Adv_amt');
+            let Adv_date = row.getAttribute('data-Adv_date');
+            let net_amt = row.getAttribute('data-net_amt');
+            let final_pay = row.getAttribute('data-final_pay');   
+            let note = row.getAttribute('data-note'); 
+            let createdBy = row.getAttribute('data-createdby');        
+            let createdAt = row.getAttribute('data-created');
+            let updatedAt = row.getAttribute('data-updated');
+            let updatedBy = row.getAttribute('data-updatedby');
+            let status_id=row.getAttribute('data-status');
+            let order_date =row.getAttribute('data-order_date');
+            let id = row.getAttribute('data-id');
+
+            document.getElementById('entry_id').value = id;
+            
+
+            // Show the modal
+            var modal = new bootstrap.Modal(document.getElementById('productModal'), {});
+            modal.show();
+        });
+    });
+
+
+});
+
+</script>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+    document.querySelectorAll('.add-details').forEach(item => {
         item.addEventListener('click', function () {
             let row = this.closest('tr');
             
@@ -495,7 +529,7 @@
 
 
             // Show the modal
-            var modal = new bootstrap.Modal(document.getElementById('productModal'), {});
+            var modal = new bootstrap.Modal(document.getElementById('laptopEntryModal'), {});
             modal.show();
         });
     });
@@ -504,7 +538,6 @@
 });
 
 </script>
-
 
 <script>
 $(document).ready(function () {

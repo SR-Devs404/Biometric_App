@@ -22,10 +22,12 @@ class LaptopController extends Controller
 
     $productCategory = Productcategory::all();
     $statusList = Status::all();
+
+    $laptops = LaptopDetails::all();
    
 
 
-    return view('content.srinfo.laptopEntry', compact('entryList','productCategory','statusList'));
+    return view('content.srinfo.laptopEntry', compact('entryList','productCategory','statusList','laptops'));
 
     
     
