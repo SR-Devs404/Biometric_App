@@ -549,7 +549,7 @@ public function techUpdate(Request $request)
         $request->validate([
             'name' => 'required|string|unique:statuses,name',
             'status_color' => 'required|string',
-            'type' => 'required|integer'
+            'category' => 'required|integer'
         ]);
     
         try {
@@ -560,7 +560,7 @@ public function techUpdate(Request $request)
                 'name' => $request->name,
                 'color' => $request->status_color,
                 'description'=> $request->description,
-                'type' => $request->type
+                'category' => $request->category
             ]);
     
             
