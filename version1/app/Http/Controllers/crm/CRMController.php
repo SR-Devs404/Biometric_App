@@ -502,7 +502,7 @@ public function techUpdate(Request $request)
         $filterDateRange = $request->input('filter_date_range'); 
         $search = $request->input('search');    
 
-        $query = StatusCategory::with(['menuInfo:id,name'])->orderBy('id', 'desc');
+        $query = Status::with(['categoryInfo'])->orderBy('id', 'desc');
 
        
         if (!empty($filterDateRange)) {
@@ -520,23 +520,27 @@ public function techUpdate(Request $request)
         if (!empty($search)) {
             $query->where(function ($query) use ($search) {
                 $query->where('name', 'LIKE', "%{$search}%")
-                    ->orWhereHas('menuInfo', function ($q) use ($search) {
+                      ->orWhere('color', 'LIKE', "%{$search}%")
+                    ->orWhereHas('categoryInfo', function ($q) use ($search) {
                         $q->where('name', 'LIKE', "%{$search}%");
-            
                     });       
             });
         }
 
-        $statusCategoryList = $query->paginate(10)->appends($request->query());
+        $statues = $query->paginate(10)->appends($request->query());
 
         $menuList = Menu::all();
         
-        $totalCategory = StatusCategory::count();
-        $menuCategory = StatusCategory::whereNot('menu_id',0)->count();
-        $nonMenu = StatusCategory::where('menu_id',0)->count();
+        $menuStatusCount = Status::whereHas('categoryInfo', function ($query) {
+            $query->whereNot('menu_id', 0);
+        })->count();
+        
 
-
-        $statues = Status::paginate(10);
+        $billingStatus = Status::whereHas('categoryInfo', function ($query) {
+            $query->where('menu_id', 0);
+        })->count();
+        
+        $nonCategory = Status::where('category',0)->count();
 
         $statusCategorys = StatusCategory::all();
 

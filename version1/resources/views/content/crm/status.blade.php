@@ -21,7 +21,7 @@
           <div class="me-1">
             <p class="text-heading mb-1">Total Status</p>
             <div class="d-flex align-items-center">
-              <h4 class="mb-1 me-2">{{$totalCategory}}</h4>
+              <h4 class="mb-1 me-2">{{$totalStatus}}</h4>
             </div>
           </div>
           <div class="avatar">
@@ -39,9 +39,9 @@
       <div class="card-body">
         <div class="d-flex justify-content-between">
           <div class="me-1">
-            <p class="text-heading mb-1">Common Status</p>
+            <p class="text-heading mb-1">Menu Status</p>
             <div class="d-flex align-items-center">
-              <h4 class="mb-1 me-2">{{$menuCategory}}</h4>
+              <h4 class="mb-1 me-2">{{$menuStatus}}</h4>
             </div>
           </div>
           <div class="avatar">
@@ -61,7 +61,7 @@
           <div class="me-1">
             <p class="text-heading mb-1">Billing Status</p>
             <div class="d-flex align-items-center">
-              <h4 class="mb-1 me-2">{{$nonMenu}}</h4>
+              <h4 class="mb-1 me-2">{{$billingStatus}}</h4>
             </div>
           </div>
           <div class="avatar">
@@ -79,9 +79,9 @@
       <div class="card-body">
         <div class="d-flex justify-content-between">
           <div class="me-1">
-            <p class="text-heading mb-1">Both Category</p>
+            <p class="text-heading mb-1">Non Category</p>
             <div class="d-flex align-items-center">
-              <h4 class="mb-1 me-2">{{$both}}</h4>
+              <h4 class="mb-1 me-2">{{$nonCategory}}</h4>
             </div>
           </div>
           <div class="avatar">
