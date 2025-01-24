@@ -401,7 +401,6 @@
               <div class="col-md-2">
               <label for="laptop_name_add" class="form-label">Laptop Name</label>
                 <input type="text" list="laptopSuggestions" id="laptop_name_add" name="name[]" class="form-control" placeholder="Laptop Name">
-                <input type="hidden" name="laptop_id_add[]" class="laptop-id-add">
               </div>
               <div class="col-md-3">
               <label for="sno_add" class="form-label">Serial No</label>
@@ -447,6 +446,38 @@
   $('#editModal').draggable({
   handle: '.modal-header'
 });
+</script>
+<script>
+
+function addProductRow() {
+  const newRow = document.createElement('div');
+  newRow.classList.add('row', 'mb-4', 'align-items-end');
+  newRow.innerHTML = `
+      <div class="col-md-2">
+                <input type="text" list="laptopSuggestions" id="laptop_name_add" name="name[]" class="form-control" placeholder="Laptop Name">
+                <input type="hidden" name="laptop_id_add[]" class="laptop-id-add">
+              </div>
+              <div class="col-md-3">
+                <input type="text" class="form-control sno-add" id="sno_add" name="sno[]" placeholder="Serial No"/>
+              </div>
+              <div class="col-md-3">
+                <input type="number" class="form-control configuration-add" id="configuration_add" name="configuration[]" placeholder="Configuration"/>
+              </div>
+              <div class="col-md-3">
+                <input type="number" class="form-control note-add" id="note_add" name="note[]" placeholder="Note"/>
+                
+              </div>
+      
+      <div class="col-md-1 d-flex justify-content-between align-items-center"  style="padding-left: 6px;">
+                <button type="button" class="btn btn-outline-primary btn-sm me-1" onclick="addProductRow()">+</button>
+                <button type="button" class="btn btn-outline-danger btn-sm" onclick="removeProductRow(this)">-</button>
+      </div>
+  `;
+  document.getElementById('product-rows').appendChild(newRow);
+}
+function removeProductRow(button) {
+  button.closest('.row').remove();
+}
 </script>
 <script>
     document.addEventListener('DOMContentLoaded', function () {
