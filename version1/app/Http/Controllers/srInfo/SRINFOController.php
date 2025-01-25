@@ -2384,6 +2384,15 @@ public function jobStatusUpdate(Request $request){
 
                             ]);
                         }
+
+                        $serialNumbers = explode(',', $request->sno[$key] ?? '');
+                
+                        foreach ($serialNumbers as $sno) {
+                            $stock = StockSr::where('sno', $sno)->where('status', 17)->first();
+                            if ($stock) {
+                                $stock->update(['status' => 18,'sold_to' => $invoice->client_id,'sold_at' => Carbon::now() ]); // Update status to "sold"
+                            }
+                        }
                 }
             }
             else{
@@ -2477,6 +2486,15 @@ public function jobStatusUpdate(Request $request){
                                 'bill_net_amount' => $request->bill_netAmount[$key] ?? 0,
 
                             ]);
+                        }
+
+                        $serialNumbers = explode(',', $request->sno[$key] ?? '');
+                
+                        foreach ($serialNumbers as $sno) {
+                            $stock = StockSr::where('sno', $sno)->where('status', 17)->first();
+                            if ($stock) {
+                                $stock->update(['status' => 18,'sold_to' => $invoice->client_id,'sold_at' => Carbon::now() ]); // Update status to "sold"
+                            }
                         }
                 }
             }
