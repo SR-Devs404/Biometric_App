@@ -2239,7 +2239,7 @@ public function jobStatusUpdate(Request $request){
         
     }
 
-    public function salesView(Request $request,$id){
+    public function salesView(Request $request,$id,$menuID){
 
     
         $invoice = BillingSr::with(['statusInfo','updatedByInfo:id,name','createdByInfo:id,name','clientInfo:id,name,mobile_no','billingItemInfo'])->find($id);
@@ -2255,12 +2255,12 @@ public function jobStatusUpdate(Request $request){
         $grandTotalInWords = ucwords($grandTotalInWords);
     
     
-        return view('content.srinfo.salesView', compact('invoice','grandTotalInWords'));
+        return view('content.srinfo.salesView', compact('invoice','grandTotalInWords','menuID'));
     
     }
     
 
-    public function salesEdit(Request $request, $id){
+    public function salesEdit(Request $request, $id,$menuID){
         $settings = $this->settings;
         $user = Auth::user();
     
@@ -2276,7 +2276,7 @@ public function jobStatusUpdate(Request $request){
 
                 $invoice = BillingSr::find($id);    
 
-                return view('content.srinfo.salesEdit', compact('invoice','products','stocks'));
+                return view('content.srinfo.salesEdit', compact('invoice','products','stocks','menuID'));
 
             } catch (\Exception $e) {
                 // Rollback the transaction on error uiuoirewruwoerwe

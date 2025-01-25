@@ -224,7 +224,7 @@ $isNavbar = false;
 
              <!-- Action Buttons -->
              <div class="text-end">
-                <a href="{{ route('sales-edit-sr', ['id' => $invoice->id]) }}" title="Edit" class="btn-neon">
+                <a href="{{ route('sales-edit-sr', ['id' => $invoice->id,'menuID' => $menuID]) }}" title="Edit" class="btn-neon">
                     <i class="mdi mdi-pencil"></i> Edit
                 </a>
                 <a href="{{ route('sales-pdf-sr', ['id' => $invoice->id]) }}" title="Download" class="btn-neon">

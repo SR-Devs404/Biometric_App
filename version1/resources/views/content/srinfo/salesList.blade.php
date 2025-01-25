@@ -244,7 +244,7 @@
     >
       <td>
           <div class="circle-btn">
-              <a href="{{ route('sales-view-sr', ['id' => $invoice->id]) }}" title="View" class="hover-link">
+              <a href="{{ route('sales-view-sr', ['id' => $invoice->id,'menuID'=> $menuID]) }}" title="View" class="hover-link">
                   <i class="mdi mdi-eye" style="cursor:pointer;"></i>
               </a>
               @if ($loop->first)
@@ -267,7 +267,7 @@
         </td>
         
         <td style="min-width: 150px; max-width: 100%;">
-            <a href="#" onclick="handleClick(event, '{{ route('sales-view-sr', ['id' => $invoice->id]) }}')" title="View" class="hover-link">
+            <a href="#" onclick="handleClick(event, '{{ route('sales-view-sr', ['id' => $invoice->id,'menuID'=> $menuID]) }}')" title="View" class="hover-link">
                 {{ $invoice->invoice_no }}
             </a>
         </td>
