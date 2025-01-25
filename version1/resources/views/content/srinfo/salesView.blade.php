@@ -163,33 +163,7 @@ $isNavbar = false;
        color: {{ $theme->primaryColor}}; /* Maroon color for text */
    }
 
-   @media print {
-        /* Hide all unwanted elements */
-        .header,  /* Replace with your actual header class */
-        .breadcrumb,
-        #print-button, /* Hide the print button if necessary */
-        #other-elements, /* Any other elements you want to hide */
-        .sub-card, /* Hide sub-cards */
-        /* Add any additional classes or selectors here that should be hidden */
-        .another-element { /* Example of another element to hide */
-            display: none !important; /* Hide unwanted elements */
-        }
-
-        /* Make main card fill the entire print page */
-        .main-card {
-            margin: 0; /* Remove margins */
-            padding: 0; /* Remove padding */
-            width: 100%; /* Make it full width */
-            height: 100vh; /* Make it full height */
-            box-shadow: none; /* Remove any shadows */
-        }
-
-        /* Set the body to have no margin or padding for print */
-        body {
-            margin: 0; /* Remove body margin */
-            padding: 0; /* Remove body padding */
-        }
-    }
+   
 </style>
 
 <!-- Breadcrumb Navigation -->
