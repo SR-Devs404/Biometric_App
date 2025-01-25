@@ -213,13 +213,12 @@ $isNavbar = false;
              
              <!-- Estimate Number -->
              <div class="text-start">
-                <h5 class="client-title">Invoice No: {{ $invoice->invoice_no }}</h5>
+                <h5 class="client-title">{{ $invoice->invoice_no }}</h5>
              </div>
 
              <!-- Estimate Amount -->
              <div class="text-center flex-grow-1">
-                <h5 class="client-title">Invoice Amount</h5>
-                <h4 style="color:#611e19; font-weight:bold;">{{ \App\Helpers\NumberFormatter::formatIndian($invoice->total_amt) }}</h4>
+                <h4 style="color:#611e19; font-weight:bold;">{{ \App\Helpers\NumberFormatter::formatIndian($invoice->total_amt) }} - {{$invoice->statusInfo->name}}</h4>
              </div>
 
              <!-- Action Buttons -->
