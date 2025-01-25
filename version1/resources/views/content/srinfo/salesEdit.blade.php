@@ -211,8 +211,8 @@
         <!-- Left Side: Client Info -->
         <div class="card-left">
             <h4 class="client-title">Client Information</h4>
-            <p class="client-detail"><strong>Name:</strong> {{ $invoice->clientInfo->name }}</p>
-            <p class="client-detail"><strong>Mobile:</strong> {{ $invoice->clientInfo->mobile_no }}</p>
+            <p class="client-detail"><strong>Name:</strong> {{ $invoice->clientInfo->billing_name }}</p>
+            <p class="client-detail"><strong>Mobile:</strong> {{ $invoice->clientInfo->billing_mobile }}</p>
         </div>
         
         <!-- Center: Estimation Title -->
