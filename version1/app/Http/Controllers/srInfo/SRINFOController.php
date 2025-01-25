@@ -3072,7 +3072,7 @@ public function pdfSales(Request $request, $id)
             $pdf = App::make('dompdf.wrapper');
             $pdf->loadHTML($html);
         
-            $cleanedName = $this->cleaneName($invoice->clientInfo->name);
+            $cleanedName = $this->cleaneName($invoice->clientInfo->billing_name);
 
             $dateType = $settings->dateFormate;
 
