@@ -46,6 +46,8 @@ use App\Models\PurchaseItemSr;
 use App\Models\PurchaseSr;
 use App\Models\StockSr;
 
+use Illuminate\Support\Str;
+
 class SRINFOController extends Controller
 {
     
@@ -3289,7 +3291,9 @@ $html .= '</p>
                                 ' . $item->product . '<br>
                                 <ul>';
                 foreach (explode(',', $item->sno) as $sno) {
-                    $html .= '<li>' . $sno . '</li>';
+                    if(!Str::startsWith($sno, 'no-')){
+                        $html .= '<li>' . $sno . '</li>';
+                    }  
                 }
                 $html .= '</ul></td>
                             <td style="font-family: DejaVu Sans; font-size:13px;">' . $item->hsn . '</td>
