@@ -2490,13 +2490,29 @@ public function jobStatusUpdate(Request $request){
             // Start the transaction
             DB::beginTransaction();
 
+            if ($request->sno == "no") {
+                // Count all records where 'sno' starts with 'no'
+                $noCount = StockSr::where('sno', 'LIKE', 'no%')->count();
+            
+                // Append the count to the 'sno' value
+                $sno = $request->sno . '-' . ($noCount + 1); // Increment count for the new entry
+            } else {
+                $sno = $request->sno;
+            }
+            
+
             if($request->product_id == 0){
                 return response()->json(['success' => false, 'message' => 'Please Add the Product First!'], 400);
             }
             else{
+                $existSno = StockSr::where('sno', $sno)->first();
+                if ($existSno) {
+                    return response()->json(['success' => false, 'message' => 'The Serial No is already exists!'], 400);
+                }
+
                 $stock = StockSr::create([
                     'product_id' => $request->product_id,
-                    'sno' => $request->sno,
+                    'sno' => $sno,
                     'status' => 17,
                     'dealer_id' => $request->dealer,
                     'created_by' => $user->id,
