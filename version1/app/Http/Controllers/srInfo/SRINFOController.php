@@ -2268,7 +2268,6 @@ public function jobStatusUpdate(Request $request){
             // Start the transaction
             DB::beginTransaction();
     
-            
             $stocks = StockSr::all();
             $products = Productmaster::all();
                 
