@@ -1,6 +1,9 @@
 @php
 $isNavbar = false;
 @endphp
+@php
+use Illuminate\Support\Str;
+@endphp
 
 @extends('layouts/contentNavbarLayout')
 @section('title', 'Invoice')
@@ -264,9 +267,11 @@ $isNavbar = false;
                     <td>
                         {{ $item->product }}
                         <ul>
-                            @foreach(explode(',', $item->sno) as $sno)
+                        @foreach(explode(',', $item->sno) as $sno)
+                            @if(!Str::startsWith($sno, 'no-'))
                                 <li>{{ $sno }}</li>
-                            @endforeach
+                            @endif
+                        @endforeach
                         </ul>
                     </td>
 
