@@ -2145,6 +2145,12 @@ public function jobStatusUpdate(Request $request){
         
             }
             else{
+
+                $billTotalAmount = $request->bill_total_amount ?? 0;
+
+                if($billTotalAmount == 0){
+                    return response()->json(['success' => false, 'message' => 'Please Add the Purchase Entry for the Product!'], 400);
+                }
                 $sales = BillingSr::create([
                     'client_id' => $request->id,
                     'invoice_no'=> $request->inv_no,
