@@ -218,10 +218,10 @@ $isNavbar = false;
     <!-- Left Side: Client Info -->
     <div class="col-md-4 text-start">
         <p style="margin: 0; font-size: 16px; font-weight: bold;">
-            <span>Name:</span> {{ $invoice->clientInfo->name }}<br>
-            <span>Mobile:</span> {{ $invoice->clientInfo->mobile_no }}<br>
-            @if (!empty($invoice->clientInfo->address))
-            <span>Address:</span> {{ $invoice->clientInfo->address }}
+            <span>Name:</span> {{ $invoice->clientInfo->billing_name }}<br>
+            <span>Mobile:</span> {{ $invoice->clientInfo->billing_mobile }}<br>
+            @if (!empty($invoice->clientInfo->billing_address))
+            <span>Address:</span> {{ $invoice->clientInfo->billing_address }}
             @endif
         </p>
     </div>
