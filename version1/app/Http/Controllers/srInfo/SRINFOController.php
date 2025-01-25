@@ -3250,10 +3250,10 @@ private function salesPdf($invoice, $grandTotalInWords)
         <!-- Left Column (Client Details) -->
         <td style="vertical-align: top; width: 50%; padding: 10px; border-right: 2px solid #ddd;">
             <p style="margin: 0;">
-                <strong>Name:</strong> ' . $invoice->clientInfo->name . '</p>
-            <p style="margin: 0;"><strong>Mobile:</strong> ' . $invoice->clientInfo->mobile_no . '</p>';
-if (!empty($invoice->clientInfo->address)) {
-    $html .= '<p style="margin: 0;"><strong>Address:</strong> ' . $invoice->clientInfo->address;
+                <strong>Name:</strong> ' . $invoice->clientInfo->billing_name . '</p>
+            <p style="margin: 0;"><strong>Mobile:</strong> ' . $invoice->clientInfo->billing_mobile . '</p>';
+if (!empty($invoice->clientInfo->billing_address)) {
+    $html .= '<p style="margin: 0;"><strong>Address:</strong> ' . $invoice->clientInfo->billing_address;
 }
 $html .= '</p>
         </td>
