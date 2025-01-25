@@ -2052,6 +2052,7 @@ public function jobStatusUpdate(Request $request){
     }
 
     public function salesCreation(Request $request){
+    
         $request->validate([
             'id' => 'required|integer',
             'type' => 'required|integer',
