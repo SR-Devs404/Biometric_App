@@ -3113,7 +3113,7 @@ public function pdfSalesDownload($id)
         $pdf->loadHTML($html);
 
         // Clean the client's name for the file name
-        $cleanedName = $this->cleaneName($invoice->clientInfo->name);
+        $cleanedName = $this->cleaneName($invoice->clientInfo->billing_name);
 
         // Format the invoice creation date
         $dateType = "d-F-Y";
