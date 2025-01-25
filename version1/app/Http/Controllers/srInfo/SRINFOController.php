@@ -193,6 +193,8 @@ class SRINFOController extends Controller
             $client = User::create([
                 'name' => $request->client,
                 'mobile_no' => $request->mobile,
+                'billing_name' => $request->client,
+                'billing_mobile' => $request->mobile,
                 'created_by' => $user->id,
                 'password' => Hash::make("Welcome@123"),
                 'role_id' => 4,
@@ -1646,6 +1648,8 @@ public function jobStatusUpdate(Request $request){
                 $client = User::create([
                     'name' => $client,
                     'mobile_no' => $mobile,
+                    'billing_name' => $client,
+                    'billing_mobile' => $mobile,
                     'created_by' => $user->id,
                     'role_id' => 4,
                     'password' => Hash::make("Welcome@123"),
@@ -1992,6 +1996,8 @@ public function jobStatusUpdate(Request $request){
                     $newClient = User::create([
                         'name' => $client,
                         'mobile_no' => $mobile,
+                        'billing_name' => $client,
+                        'billing_mobile' => $mobile,
                         'created_by' => $user->id,
                         'role_id' => 4,
                         'password' => Hash::make("Welcome@123"),

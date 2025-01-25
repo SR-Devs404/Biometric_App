@@ -42,6 +42,9 @@ class User extends Authenticatable
         'zip_code',
         'mobile_no',
         'gst_no',
+        'billing_name',
+        'billing_address',
+        'billing_mobile',
     ];
 
     /**
