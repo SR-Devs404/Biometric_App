@@ -496,7 +496,7 @@
                 <!-- Bank Address -->
                 <div class="col-md-12">
                   <label for="billing_address" class="form-label">Bank Address</label>
-                  <textarea id="bank_address" name="billing_address" class="form-control" rows="3" placeholder="Enter Billing Address"></textarea>
+                  <textarea id="billing_address" name="billing_address" class="form-control" rows="3" placeholder="Enter Billing Address"></textarea>
                 </div>
               </div>
                 <!-- Back to Client Details Button -->
@@ -705,8 +705,8 @@
                 <div class="row mb-4">
                 <!-- Bank Address -->
                 <div class="col-md-12">
-                  <label for="billing_address" class="form-label">Bank Address</label>
-                  <textarea id="bank_address" name="billing_address_edit" class="form-control" rows="3" placeholder="Enter Billing Address"></textarea>
+                  <label for="billing_address_edit" class="form-label">Bank Address</label>
+                  <textarea id="billing_address_edit" name="billing_address" class="form-control" rows="3" placeholder="Enter Billing Address"></textarea>
                 </div>
               </div>
 
