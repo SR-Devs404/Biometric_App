@@ -215,6 +215,9 @@
             data-company="{{ $client->company }}"
             data-contact_person="{{ $client->contact_person }}"
             data-contact_no="{{ $client->contact_no }}"
+            data-billing_name="{{$client->billing_name}}"
+            data-billing_mobile="{{$client->billing_mobile}}"
+            data-billing_address="{{$client->billing_address}}"
 
             @foreach ( $client->bankInfo as $bank )
             data-bank-name = "{{ $bank->name }}"
@@ -473,7 +476,29 @@
                     </div>
                   </div>
                 </div>
-
+                <div class="row mb-4">
+                  <!-- Contact Person -->
+                  <div class="col-md-6">
+                    <div class="input-group input-group-merge">
+                      <span class="input-group-text"><i class="mdi mdi-account-outline"></i></span>
+                      <input type="text" class="form-control" id="billing_name" name="billing_name" placeholder="Billing Name" aria-label="Billing Name" />
+                    </div>
+                  </div>
+                  <!-- Contact Number -->
+                  <div class="col-md-6">
+                    <div class="input-group input-group-merge">
+                      <span class="input-group-text"><i class="mdi mdi-phone-outline"></i></span>
+                      <input type="text" class="form-control" id="billing_mobile" name="billing_mobile" placeholder="Billing Mobile" aria-label="Billing Mobile" />
+                    </div>
+                  </div>
+                </div>
+                <div class="row mb-4">
+                <!-- Bank Address -->
+                <div class="col-md-12">
+                  <label for="billing_address" class="form-label">Bank Address</label>
+                  <textarea id="bank_address" name="billing_address" class="form-control" rows="3" placeholder="Enter Billing Address"></textarea>
+                </div>
+              </div>
                 <!-- Back to Client Details Button -->
                 <button type="button" id="toggle-client-details1" class="btn btn-secondary w-100">Back to Client Details</button>
                    </form>
@@ -661,6 +686,29 @@
                     </div>
                   </div>
                 </div>
+                <div class="row mb-4">
+                  <!-- Contact Person -->
+                  <div class="col-md-6">
+                    <div class="input-group input-group-merge">
+                      <span class="input-group-text"><i class="mdi mdi-account-outline"></i></span>
+                      <input type="text" class="form-control" id="billing_name_edit" name="billing_name" placeholder="Billing Name" aria-label="Billing Name" />
+                    </div>
+                  </div>
+                  <!-- Contact Number -->
+                  <div class="col-md-6">
+                    <div class="input-group input-group-merge">
+                      <span class="input-group-text"><i class="mdi mdi-phone-outline"></i></span>
+                      <input type="text" class="form-control" id="billing_mobile_edit" name="billing_mobile" placeholder="Billing Mobile" aria-label="Billing Mobile" />
+                    </div>
+                  </div>
+                </div>
+                <div class="row mb-4">
+                <!-- Bank Address -->
+                <div class="col-md-12">
+                  <label for="billing_address" class="form-label">Bank Address</label>
+                  <textarea id="bank_address" name="billing_address_edit" class="form-control" rows="3" placeholder="Enter Billing Address"></textarea>
+                </div>
+              </div>
 
                 <!-- Back to Client Details Button -->
                 <button type="button" id="toggle-client-details1-edit" class="btn btn-secondary w-100">Back to Client Details</button>
@@ -798,6 +846,10 @@ $('#editModal2').draggable({
             let roleID = row.getAttribute('data-roleID');
             let mobile = row.getAttribute('data-mobileNo');
 
+            let billing_name = row.getAttribute('data-billing_name');
+            let billing_mobile = row.getAttribute('data-billing_mobile');
+            let billing_address = row.getAttribute('data-billing_address');
+
 
             let bank_name = row.getAttribute('data-bank-name');
             let ac_no = row.getAttribute('data-ac-no');
@@ -826,6 +878,11 @@ $('#editModal2').draggable({
             document.getElementById('company_edit').value = company;
             document.getElementById('contact_person_edit').value = contact_person;
             document.getElementById('contact_no_edit').value = contact_no;
+
+            document.getElementById('billing_name_edit').value = billing_name;
+            document.getElementById('billing_mobile_edit').value = billing_mobile;
+            document.getElementById('billing_address_edit').value = billing_address;
+
             
             
             var modal = new bootstrap.Modal(document.getElementById('clientModal'), {});
