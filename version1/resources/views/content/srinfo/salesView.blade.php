@@ -224,9 +224,11 @@ $isNavbar = false;
 
              <!-- Action Buttons -->
              <div class="text-end">
+                @if ($invoice->status != 3)
                 <a href="{{ route('sales-edit-sr', ['id' => $invoice->id,'menuID' => $menuID]) }}" title="Edit" class="btn-neon">
                     <i class="mdi mdi-pencil"></i> Edit
                 </a>
+                @endif
                 <a href="{{ route('sales-pdf-sr', ['id' => $invoice->id]) }}" title="Download" class="btn-neon">
                     <i class="mdi mdi-download"></i> Download
                 </a>
