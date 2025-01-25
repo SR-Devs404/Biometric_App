@@ -193,7 +193,7 @@ Route::get('/estimate-view/{id}', [SRINFOController::class, 'estimationView'])->
 Route::get('/estimate-edit/{id}', [SRINFOController::class, 'estimateEdit'])->name('estimate-edit-sr');
 Route::post('/estimate-update', [SRINFOController::class, 'estimateUpdate'])->name('estimate-update-sr');
 Route::get('/sales-list-sr', [SRINFOController::class, 'salesList'])->name('sales-list-sr');
-Route::get('/sales-new-sr/{clientId}/{temp}/{mobile}/{client}/{type}', [SRINFOController::class, 'newSales'])->name('sales-new-sr');
+Route::get('/sales-new-sr/{clientId}/{temp}/{mobile}/{client}/{type}/{menuID}', [SRINFOController::class, 'newSales'])->name('sales-new-sr');
 Route::post('/sales-create', [SRINFOController::class, 'salesCreation'])->name('sales-create-sr');
 Route::get('/stock-list-sr', [SRINFOController::class, 'stockList'])->name('stock-list-sr');
 Route::post('/stock-create', [SRINFOController::class, 'stockCreation'])->name('stock-create-sr');

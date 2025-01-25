@@ -606,7 +606,8 @@ $(document).ready(function () {
                             
                             showAlert(response.message, 'alert-success', 'mdi mdi-check-circle-outline');
                             setTimeout(() => {
-                                window.location.href = "{{ route('sales-list-sr') }}";
+                                var menuID = "{{ $menuID }}"; // Blade variable passed from the server
+                                window.location.href = "{{ route('sales-list-sr') }}?id=" + menuID;
                             }, 3000);
                         } else {
                             

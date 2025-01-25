@@ -1967,11 +1967,11 @@ public function jobStatusUpdate(Request $request){
 
         $estimationNo = EstimationSr::select('id','estimation_no','client_id')->whereNotNull('estimation_no')->orderBy('id', 'desc')->get();
 
-        return view('content.srinfo.salesList', compact('invoiceList','statusList','products','invoiceNo','clientList','saleAmount','purchaseAmount','paidAmount','dueAmount','estimationNo'));
+        return view('content.srinfo.salesList', compact('invoiceList','statusList','products','invoiceNo','clientList','saleAmount','purchaseAmount','paidAmount','dueAmount','estimationNo','menuID'));
 
     }
 
-    public function newSales(Request $request, $clientId,$temp,$mobile,$client,$type){
+    public function newSales(Request $request, $clientId,$temp,$mobile,$client,$type,$menuID){
         
         $settings = $this->settings;
         $user = Auth::user();
@@ -2016,24 +2016,24 @@ public function jobStatusUpdate(Request $request){
             if($temp != 0){
                 $estimateItemInfo = EstimationItemSr::where('estimation_id',$temp)->get();
 
-                return view('content.srinfo.salesTemp', compact('invoiceNo','client','products','stocks','estimateItemInfo','type'));
+                return view('content.srinfo.salesTemp', compact('invoiceNo','client','products','stocks','estimateItemInfo','type','menuID'));
 
             }
             else{
 
-                return view('content.srinfo.salesNew', compact('invoiceNo','client','products','stocks','type'));
+                return view('content.srinfo.salesNew', compact('invoiceNo','client','products','stocks','type','menuID'));
             }
         }
         else{
             if($temp != 0){
                 $estimateItemInfo = EstimationItemSr::where('estimation_id',$temp)->get();
 
-                return view('content.srinfo.salesTemp', compact('invoiceNo','client','products','stocks','estimateItemInfo','type'));
+                return view('content.srinfo.salesTemp', compact('invoiceNo','client','products','stocks','estimateItemInfo','type','menuID'));
 
         }
         else{
 
-            return view('content.srinfo.salesNew', compact('invoiceNo','client','products','stocks','type'));
+            return view('content.srinfo.salesNew', compact('invoiceNo','client','products','stocks','type','menuID'));
         }
         }
 

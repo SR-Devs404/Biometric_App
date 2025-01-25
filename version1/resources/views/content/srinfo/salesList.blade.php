@@ -542,6 +542,7 @@
   });
 </script>
 <script>
+  var menuID = "{{ $menuID }}";
 document.getElementById('submit-link').addEventListener('click', function(e) {
     e.preventDefault();
 
@@ -580,7 +581,7 @@ document.getElementById('submit-link').addEventListener('click', function(e) {
     }
 
     // Construct the URL with the client ID as a parameter and redirect
-    var url = "{{ url('sales-new-sr') }}/" + clientID + "/" + temp + "/" + mobile + "/" + client + "/" + type;
+    var url = "{{ url('sales-new-sr') }}/" + clientID + "/" + temp + "/" + mobile + "/" + client + "/" + type + "/" + menuID;
     window.location.href = url;
 
     function showAlert(message, alertType, iconClass) {
