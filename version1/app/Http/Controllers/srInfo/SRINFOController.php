@@ -46,6 +46,8 @@ use App\Models\PurchaseItemSr;
 use App\Models\PurchaseSr;
 use App\Models\StockSr;
 
+use Illuminate\Support\Str;
+
 class SRINFOController extends Controller
 {
     
@@ -193,6 +195,8 @@ class SRINFOController extends Controller
             $client = User::create([
                 'name' => $request->client,
                 'mobile_no' => $request->mobile,
+                'billing_name' => $request->client,
+                'billing_mobile' => $request->mobile,
                 'created_by' => $user->id,
                 'password' => Hash::make("Welcome@123"),
                 'role_id' => 4,
@@ -1629,11 +1633,11 @@ public function jobStatusUpdate(Request $request){
 
         $template = Template::all();
 
-        return view('content.srinfo.estimate', compact('estimationList','statusList','products','estimationNo','clientList','saleAmount','purchaseAmount','paidAmount','dueAmount','template'));
+        return view('content.srinfo.estimate', compact('estimationList','statusList','products','estimationNo','clientList','saleAmount','purchaseAmount','paidAmount','dueAmount','template','menuID'));
 
     }
 
-    public function newEstimate(Request $request, $clientId,$temp,$mobile,$client){
+    public function newEstimate(Request $request, $clientId,$temp,$mobile,$client,$menuID){
         
         $settings = $this->settings;
         $user = Auth::user();
@@ -1643,15 +1647,28 @@ public function jobStatusUpdate(Request $request){
             DB::beginTransaction();
     
             if ($clientId == 0) {
-                $client = User::create([
-                    'name' => $client,
-                    'mobile_no' => $mobile,
-                    'created_by' => $user->id,
-                    'role_id' => 4,
-                    'password' => Hash::make("Welcome@123"),
-                ]);
-                $clientId = $client->id;
-            }  
+                // Check if the mobile number already exists
+                $existingClient = User::where('mobile_no', $mobile)->first();
+            
+                if ($existingClient) {
+                    
+                    $clientId = $existingClient->id;
+                }
+                else{
+                    $newClient = User::create([
+                        'name' => $client,
+                        'mobile_no' => $mobile,
+                        'billing_name' => $client,
+                        'billing_mobile' => $mobile,
+                        'created_by' => $user->id,
+                        'role_id' => 4,
+                        'password' => Hash::make("Welcome@123"),
+                        'type' => 1
+                    ]);
+                    $clientId = $newClient->id;
+                }
+                
+            }
             
             $estimationCount = EstimationSr::count();
             $estimateNo = $settings->estimation_prefix. $settings->estimation_sufix . "/" . ($estimationCount + 1);
@@ -1659,11 +1676,11 @@ public function jobStatusUpdate(Request $request){
                 
         DB::commit();
         if($temp == 0){
-            return view('content.srinfo.estimatenew', compact('estimateNo','client','mobile','clientId','products'));
+            return view('content.srinfo.estimatenew', compact('estimateNo','client','mobile','clientId','products','menuID'));
         }
         else{
             $estimateItemInfo = EstimationItemSr::where('temp_id',$temp)->get();
-            return view('content.srinfo.estimateTemp', compact('estimateNo','client','mobile','clientId','products','estimateItemInfo'));
+            return view('content.srinfo.estimateTemp', compact('estimateNo','client','mobile','clientId','products','estimateItemInfo','menuID'));
 
         }
         
@@ -1734,6 +1751,9 @@ public function jobStatusUpdate(Request $request){
                 'hsn' => $request->hsn[$key] ?? null,
                 'qty' => $request->qty[$key] ?? 0,
                 'tax' => $request->gst[$key] ?? 0,
+                'sgst' => $request->sgstPercent[$key] ?? 0,
+                'cgst' => $request->cgstPercent[$key] ?? 0,
+                'net_amount' => $request->netAmount[$key] ?? 0,
                 'rate' => $request->rate[$key] ?? 0,
                 'sgst_amt' => $request->sgst[$key] ?? 0,
                 'cgst_amt' => $request->cgst[$key] ?? 0,
@@ -1992,6 +2012,8 @@ public function jobStatusUpdate(Request $request){
                     $newClient = User::create([
                         'name' => $client,
                         'mobile_no' => $mobile,
+                        'billing_name' => $client,
+                        'billing_mobile' => $mobile,
                         'created_by' => $user->id,
                         'role_id' => 4,
                         'password' => Hash::make("Welcome@123"),
@@ -2239,10 +2261,10 @@ public function jobStatusUpdate(Request $request){
         
     }
 
-    public function salesView(Request $request,$id){
+    public function salesView(Request $request,$id,$menuID){
 
     
-        $invoice = BillingSr::with(['statusInfo','updatedByInfo:id,name','createdByInfo:id,name','clientInfo:id,name,mobile_no','billingItemInfo'])->find($id);
+        $invoice = BillingSr::with(['statusInfo','updatedByInfo:id,name','createdByInfo:id,name','clientInfo:id,name,mobile_no,address,billing_name,billing_mobile,billing_address','billingItemInfo'])->find($id);
     
         $indianNumberTransformer = new IndianNumberTransformer();
     
@@ -2255,12 +2277,12 @@ public function jobStatusUpdate(Request $request){
         $grandTotalInWords = ucwords($grandTotalInWords);
     
     
-        return view('content.srinfo.salesView', compact('invoice','grandTotalInWords'));
+        return view('content.srinfo.salesView', compact('invoice','grandTotalInWords','menuID'));
     
     }
     
 
-    public function salesEdit(Request $request, $id){
+    public function salesEdit(Request $request, $id,$menuID){
         $settings = $this->settings;
         $user = Auth::user();
     
@@ -2268,7 +2290,6 @@ public function jobStatusUpdate(Request $request){
             // Start the transaction
             DB::beginTransaction();
     
-            
             $stocks = StockSr::all();
             $products = Productmaster::all();
                 
@@ -2276,7 +2297,7 @@ public function jobStatusUpdate(Request $request){
 
                 $invoice = BillingSr::find($id);    
 
-                return view('content.srinfo.salesEdit', compact('invoice','products','stocks'));
+                return view('content.srinfo.salesEdit', compact('invoice','products','stocks','menuID'));
 
             } catch (\Exception $e) {
                 // Rollback the transaction on error uiuoirewruwoerwe
@@ -2296,65 +2317,210 @@ public function jobStatusUpdate(Request $request){
     
             $user = Auth::user();
             $id = $request->id;
-    
+            $type = $request->type;
             // Find the estimate record
             $invoice = BillingSr::find($id);
+            if($type == 1){
+                if($invoice){
+                        $invoice->sgst_amt = $request->total_sgst;
+                        $invoice->cgst_amt = $request->total_cgst;
+                        $invoice->net_amt = $request->total_rate;
+                        $invoice->toatal_tax = $request->total_tax;
+                        $invoice->total_amt = $request->total_amount;
+                        $invoice->round_off = $request->roundOff ?? 0;
+                        $invoice->discount = $request->discount ?? 0; 
+
+                        $invoice->bill_total_amt = $request->total_amount;
+                        $invoice->bill_sgst_amt = $request->total_sgst;
+                        $invoice->bill_cgst_amt = $request->total_cgst;
+                        $invoice->bill_toatal_tax = $request->total_tax;
+                        $invoice->bill_net_amt = $request->total_rate;
+                        $invoice->bill_round_off = $request->roundOff ?? 0;
     
-            if($invoice){
-                    $invoice->sgst_amt = $request->total_sgst;
-                    $invoice->cgst_amt = $request->total_cgst;
-                    $invoice->net_amt = $request->total_rate;
-                    $invoice->toatal_tax = $request->total_tax;
-                    $invoice->total_amt = $request->total_amount;
-                    $invoice->round_off = $request->roundOff ?? 0;
-                    $invoice->discount = $request->discount ?? 0; 
-                    $invoice->save();
-            }
-            // Fetch existing service IDs related to the estimate
-            $itemIDs = $request->item_id;
-            $existingItemIds = $invoice->billingItemInfo()->pluck('id')->toArray();
-    
-            // Identify and force delete the services that are no longer needed
-            $deleteIDs = array_diff($existingItemIds, $itemIDs);
-            if (!empty($deleteIDs)) {
-                $invoice->billingItemInfo()->whereIn('id', $deleteIDs)->forceDelete();
-            }
-    
-            // Update existing services or create new ones
-            foreach ($request->item_id as $key => $itemID) {
-                if ($itemID != 0) {
-                    BillingItemSr::where('id', $itemID)->update([
-                        's_no' => $request->s_no[$key],
-                        'product' => $request->product[$key],
-                        'sno' => $request->sno[$key],
-                        'hsn' => $request->hsn[$key],
-                        'qty' => $request->qty[$key],
-                        'tax' => $request->gst[$key],
-                        'rate' => $request->rate[$key],
-                        'sgst_amt' => $request->sgst[$key],
-                        'cgst_amt' => $request->cgst[$key],
-                        'tax_amt' => $request->tax[$key],
-                        'total_amt' => $request->amount[$key],
-                        'total_rate' => $request->totalRate[$key],
-                    ]);
-                } else {
-                    BillingItemSr::create([
-                        's_no' => $request->s_no[$key],
-                        'invoice_id'=> $invoice->id,
-                        'product' => $request->product[$key],
-                        'sno' => $request->sno[$key],
-                        'hsn' => $request->hsn[$key],
-                        'qty' => $request->qty[$key],
-                        'tax' => $request->gst[$key],
-                        'rate' => $request->rate[$key],
-                        'sgst_amt' => $request->sgst[$key],
-                        'cgst_amt' => $request->cgst[$key],
-                        'tax_amt' => $request->tax[$key],
-                        'total_amt' => $request->amount[$key],
-                        'total_rate' => $request->totalRate[$key],                    
-                    ]);
+                        $invoice->save();
+                }
+                // Fetch existing service IDs related to the estimate
+                $itemIDs = $request->item_id;
+                $existingItemIds = $invoice->billingItemInfo()->pluck('id')->toArray();
+
+                // Identify and force delete the services that are no longer needed
+                $deleteIDs = array_diff($existingItemIds, $itemIDs);
+                if (!empty($deleteIDs)) {
+                    $invoice->billingItemInfo()->whereIn('id', $deleteIDs)->forceDelete();
+                }
+
+                // Update existing services or create new ones
+                foreach ($request->item_id as $key => $itemID) {
+                        if ($itemID != 0) {
+                            BillingItemSr::where('id', $itemID)->update([
+                                's_no' => $request->s_no[$key],
+                                'product' => $request->product[$key],
+                                'sno' => $request->sno[$key],
+                                'hsn' => $request->hsn[$key],
+                                'qty' => $request->qty[$key],
+                                'tax' => $request->gst[$key],
+                                'rate' => $request->rate[$key],
+                                'sgst_amt' => $request->sgst[$key],
+                                'cgst_amt' => $request->cgst[$key],
+                                'tax_amt' => $request->tax[$key],
+                                'total_amt' => $request->amount[$key],
+                                'total_rate' => $request->totalRate[$key],
+
+                                'bill_rate' => $request->rate[$key] ?? 0,
+                                'bill_sgst_amt' => $request->sgst[$key] ?? 0,
+                                'bill_cgst_amt' => $request->cgst[$key] ?? 0,
+                                'bill_tax_amt' => $request->tax[$key] ?? 0,
+                                'bill_total_amt' => $request->amount[$key] ?? 0,
+                                'bill_total_rate' => $request->totalRate[$key] ?? 0,
+
+                                'net_amount' => $request->netAmount[$key] ?? 0,
+                                'bill_net_amount' => $request->bill_netAmount[$key] ?? 0,
+
+                                
+                            ]);
+                        } else {
+                            BillingItemSr::create([
+                                's_no' => $request->s_no[$key],
+                                'invoice_id'=> $invoice->id,
+                                'product' => $request->product[$key],
+                                'sno' => $request->sno[$key],
+                                'hsn' => $request->hsn[$key],
+                                'qty' => $request->qty[$key],
+                                'tax' => $request->gst[$key],
+                                'rate' => $request->rate[$key],
+                                'sgst_amt' => $request->sgst[$key],
+                                'cgst_amt' => $request->cgst[$key],
+                                'tax_amt' => $request->tax[$key],
+                                'total_amt' => $request->amount[$key],
+                                'total_rate' => $request->totalRate[$key], 
+                                
+                                'bill_rate' => $request->rate[$key] ?? 0,
+                                'bill_sgst_amt' => $request->sgst[$key] ?? 0,
+                                'bill_cgst_amt' => $request->cgst[$key] ?? 0,
+                                'bill_tax_amt' => $request->tax[$key] ?? 0,
+                                'bill_total_amt' => $request->amount[$key] ?? 0,
+                                'bill_total_rate' => $request->totalRate[$key] ?? 0,
+
+                                'net_amount' => $request->netAmount[$key] ?? 0,
+                                'bill_net_amount' => $request->bill_netAmount[$key] ?? 0,
+
+                            ]);
+                        }
+
+                        $serialNumbers = explode(',', $request->sno[$key] ?? '');
+                
+                        foreach ($serialNumbers as $sno) {
+                            $stock = StockSr::where('sno', $sno)->where('status', 17)->first();
+                            if ($stock) {
+                                $stock->update(['status' => 18,'sold_to' => $invoice->client_id,'sold_at' => Carbon::now() ]); // Update status to "sold"
+                            }
+                        }
                 }
             }
+            else{
+                    if($invoice){
+                        $billTotalAmount = $request->bill_total_amount ?? 0;
+
+                        if($billTotalAmount == 0){
+                            return response()->json(['success' => false, 'message' => 'Please Add the Purchase Entry for the Product!'], 400);
+                        }
+                        $invoice->sgst_amt = $request->total_sgst;
+                        $invoice->cgst_amt = $request->total_cgst;
+                        $invoice->net_amt = $request->total_rate;
+                        $invoice->toatal_tax = $request->total_tax;
+                        $invoice->total_amt = $request->total_amount;
+                        $invoice->round_off = $request->roundOff ?? 0;
+                        $invoice->discount = $request->discount ?? 0; 
+
+                        $invoice->bill_total_amt = $request->bill_total_amount;
+                        $invoice->bill_sgst_amt = $request->bill_total_sgst;
+                        $invoice->bill_cgst_amt = $request->bill_total_cgst;
+                        $invoice->bill_toatal_tax = $request->bill_total_tax;
+                        $invoice->bill_net_amt = $request->bill_total_rate;
+                        $invoice->bill_round_off = $request->bill_roundOff ?? 0;
+
+                        
+                        $invoice->save();
+                }
+                // Fetch existing service IDs related to the estimate
+                $itemIDs = $request->item_id;
+                $existingItemIds = $invoice->billingItemInfo()->pluck('id')->toArray();
+
+                // Identify and force delete the services that are no longer needed
+                $deleteIDs = array_diff($existingItemIds, $itemIDs);
+                if (!empty($deleteIDs)) {
+                    $invoice->billingItemInfo()->whereIn('id', $deleteIDs)->forceDelete();
+                }
+
+                // Update existing services or create new ones
+                foreach ($request->item_id as $key => $itemID) {
+                        if ($itemID != 0) {
+                            BillingItemSr::where('id', $itemID)->update([
+                                's_no' => $request->s_no[$key],
+                                'product' => $request->product[$key],
+                                'sno' => $request->sno[$key],
+                                'hsn' => $request->hsn[$key],
+                                'qty' => $request->qty[$key],
+                                'tax' => $request->gst[$key],
+                                'rate' => $request->rate[$key],
+                                'sgst_amt' => $request->sgst[$key],
+                                'cgst_amt' => $request->cgst[$key],
+                                'tax_amt' => $request->tax[$key],
+                                'total_amt' => $request->amount[$key],
+                                'total_rate' => $request->totalRate[$key],
+
+                                'bill_rate' => $request->rate[$key] ?? 0,
+                                'bill_sgst_amt' => $request->sgst[$key] ?? 0,
+                                'bill_cgst_amt' => $request->cgst[$key] ?? 0,
+                                'bill_tax_amt' => $request->tax[$key] ?? 0,
+                                'bill_total_amt' => $request->amount[$key] ?? 0,
+                                'bill_total_rate' => $request->totalRate[$key] ?? 0,
+
+                                'net_amount' => $request->netAmount[$key] ?? 0,
+                                'bill_net_amount' => $request->bill_netAmount[$key] ?? 0,
+
+                                
+                            ]);
+                        } else {
+                            BillingItemSr::create([
+                                's_no' => $request->s_no[$key],
+                                'invoice_id'=> $invoice->id,
+                                'product' => $request->product[$key],
+                                'sno' => $request->sno[$key],
+                                'hsn' => $request->hsn[$key],
+                                'qty' => $request->qty[$key],
+                                'tax' => $request->gst[$key],
+                                'rate' => $request->rate[$key],
+                                'sgst_amt' => $request->sgst[$key],
+                                'cgst_amt' => $request->cgst[$key],
+                                'tax_amt' => $request->tax[$key],
+                                'total_amt' => $request->amount[$key],
+                                'total_rate' => $request->totalRate[$key], 
+                                
+                                'bill_rate' => $request->bill_rate[$key] ?? 0,
+                                'bill_sgst_amt' => $request->bill_sgst[$key] ?? 0,
+                                'bill_cgst_amt' => $request->bill_cgst[$key] ?? 0,
+                                'bill_tax_amt' => $request->bill_tax[$key] ?? 0,
+                                'bill_total_amt' => $request->bill_amount[$key] ?? 0,
+                                'bill_total_rate' => $request->bill_totalRate[$key] ?? 0,
+
+                                'net_amount' => $request->netAmount[$key] ?? 0,
+                                'bill_net_amount' => $request->bill_netAmount[$key] ?? 0,
+
+                            ]);
+                        }
+
+                        $serialNumbers = explode(',', $request->sno[$key] ?? '');
+                
+                        foreach ($serialNumbers as $sno) {
+                            $stock = StockSr::where('sno', $sno)->where('status', 17)->first();
+                            if ($stock) {
+                                $stock->update(['status' => 18,'sold_to' => $invoice->client_id,'sold_at' => Carbon::now() ]); // Update status to "sold"
+                            }
+                        }
+                }
+            }
+            
     
             // Commit transaction
             DB::commit();
@@ -2922,7 +3088,7 @@ public function pdfSales(Request $request, $id)
             $pdf = App::make('dompdf.wrapper');
             $pdf->loadHTML($html);
         
-            $cleanedName = $this->cleaneName($invoice->clientInfo->name);
+            $cleanedName = $this->cleaneName($invoice->clientInfo->billing_name);
 
             $dateType = $settings->dateFormate;
 
@@ -2963,7 +3129,7 @@ public function pdfSalesDownload($id)
         $pdf->loadHTML($html);
 
         // Clean the client's name for the file name
-        $cleanedName = $this->cleaneName($invoice->clientInfo->name);
+        $cleanedName = $this->cleaneName($invoice->clientInfo->billing_name);
 
         // Format the invoice creation date
         $dateType = "d-F-Y";
@@ -3100,10 +3266,10 @@ private function salesPdf($invoice, $grandTotalInWords)
         <!-- Left Column (Client Details) -->
         <td style="vertical-align: top; width: 50%; padding: 10px; border-right: 2px solid #ddd;">
             <p style="margin: 0;">
-                <strong>Name:</strong> ' . $invoice->clientInfo->name . '</p>
-            <p style="margin: 0;"><strong>Mobile:</strong> ' . $invoice->clientInfo->mobile_no . '</p>';
-if (!empty($invoice->clientInfo->address)) {
-    $html .= '<p style="margin: 0;"><strong>Address:</strong> ' . $invoice->clientInfo->address;
+                <strong>Name:</strong> ' . $invoice->clientInfo->billing_name . '</p>
+            <p style="margin: 0;"><strong>Mobile:</strong> ' . $invoice->clientInfo->billing_mobile . '</p>';
+if (!empty($invoice->clientInfo->billing_address)) {
+    $html .= '<p style="margin: 0;"><strong>Address:</strong> ' . $invoice->clientInfo->billing_address;
 }
 $html .= '</p>
         </td>
@@ -3139,7 +3305,9 @@ $html .= '</p>
                                 ' . $item->product . '<br>
                                 <ul>';
                 foreach (explode(',', $item->sno) as $sno) {
-                    $html .= '<li>' . $sno . '</li>';
+                    if(!Str::startsWith($sno, 'no-')){
+                        $html .= '<li>' . $sno . '</li>';
+                    }  
                 }
                 $html .= '</ul></td>
                             <td style="font-family: DejaVu Sans; font-size:13px;">' . $item->hsn . '</td>

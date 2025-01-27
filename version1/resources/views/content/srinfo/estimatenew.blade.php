@@ -241,7 +241,7 @@
             <th style="width: 15%">HSN/SAC</th>
             <th style="width: 9%">GST%</th>
             <th style="width: 11%">Qty</th>
-            <th style="width: 15%">Rate</th>
+            <th style="width: 15%">Net Amount</th>
             <th style="width: 16%">Amount</th>
             <th style="width: 1%">Actions</th>
         </tr>
@@ -262,11 +262,18 @@
              </datalist>
             </td>
             <td>
-            <input type="text" id="hsn" name="hsn[]" class="form-control hsn-input" placeholder="HSN Code" required>
+            <input type="text" id="hsn" name="hsn[]" class="form-control hsn-input" placeholder="HSN Code" required readonly>
             </td>
-            <td><input type="number" class="form-control gst-input" name="gst[]" placeholder="%"></td>
+            <td>
+                <input type="number" class="form-control gst-input" name="gst[]" placeholder="%" readonly>
+                <input type="hidden" class="form-control sgst-percent" name="sgstPercent[]" placeholder="%">
+                <input type="hidden" class="form-control cgst-percent" name="cgstPercent[]" placeholder="%">
+            </td>
             <td><input type="number" class="form-control qty-input" name="qty[]" placeholder="NOS"></td>
-            <td><input type="number" class="form-control rate-input" name="rate[]" placeholder="Rate" step="0.01"></td>
+            <td style="padding-left: 1px;">
+                <input type="number" class="form-control net-amount-input" name="netAmount[]" placeholder="Net Amount" step="0.01">
+                <input type="hidden" class="form-control rate-input" name="rate[]">
+            </td>
 
             <td>
                 <input type="text" class="form-control amount-input" name="amount[]" placeholder="Amount">
@@ -345,22 +352,28 @@
     // Function to calculate row totals
     function calculateRowTotals(row) {
         const qty = parseFloat(row.querySelector('.qty-input').value) || 0;
-        const rate = parseFloat(row.querySelector('.rate-input').value) || 0;
+        const netAmount = parseFloat(row.querySelector('.net-amount-input').value) || 0;
         const gstPercentage = parseFloat(row.querySelector('.gst-input').value) || 0;
+        const sgstPercentage = parseFloat(row.querySelector('.sgst-percent').value) || 0;
+        const cgstPercentage = parseFloat(row.querySelector('.cgst-percent').value) || 0;
+
+        const rate = netAmount / (1 + (gstPercentage / 100));
 
         // Calculate total rate and tax values
-        const totalRate = qty * rate;
-        const gstAmount = (totalRate * gstPercentage) / 100;
-        const sgstValue = gstAmount / 2;
-        const cgstValue = gstAmount / 2;
-        const totalAmount = totalRate + gstAmount;
+        const totalRate = rate * qty;
+        const sgstValue = (totalRate * sgstPercentage) / 100;
+        const cgstValue = (totalRate * cgstPercentage) / 100;
+        const gstAmount = sgstValue + cgstValue;
+        const totalAmount = qty * netAmount;
 
         // Update row values
+        row.querySelector('.rate-input').value = rate.toFixed(2);
         row.querySelector('.total-rate-input').value = totalRate.toFixed(2);
         row.querySelector('.tax-input').value = gstAmount.toFixed(2);
         row.querySelector('.sgst-input').value = sgstValue.toFixed(2);
         row.querySelector('.cgst-input').value = cgstValue.toFixed(2);
         row.querySelector('.amount-input').value = totalAmount.toFixed(2);
+        updateGrandTotal();
     }
 
     // Function to update the grand total and roundOff value
@@ -401,8 +414,10 @@
         if (selectedProduct) {
             row.querySelector('.hsn-input').value = selectedProduct.hsncode || '';
             row.querySelector('.gst-input').value = selectedProduct.gst || '';
+            row.querySelector('.sgst-percent').value = selectedProduct.sgst || '';
+            row.querySelector('.cgst-percent').value = selectedProduct.cgst || '';
             row.querySelector('.qty-input').value = 1;
-            row.querySelector('.rate-input').value = selectedProduct.rate || 0;
+            row.querySelector('.net-amount-input').value = selectedProduct.rate || 0;
             row.querySelector('.product-id').value = selectedProduct.id || 0;
 
             calculateRowTotals(row);

@@ -29,7 +29,10 @@ class EstimationItemSr extends Model
         'hsn',
         'temp_id',
         'tax',
-        's_no'
+        's_no',
+        'sgst',
+        'cgst',
+        'net_amount'
     ];
 
     public function productInfo(){

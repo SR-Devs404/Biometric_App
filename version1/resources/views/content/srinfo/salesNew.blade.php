@@ -211,8 +211,8 @@
         <!-- Left Side: Client Info -->
         <div class="card-left">
             <h4 class="client-title">Client Information</h4>
-            <p class="client-detail"><strong>Name:</strong> {{ $client->name }}</p>
-            <p class="client-detail"><strong>Mobile:</strong> {{ $client->mobile_no }}</p>
+            <p class="client-detail"><strong>Name:</strong> {{ $client->billing_name }}</p>
+            <p class="client-detail"><strong>Mobile:</strong> {{ $client->billing_mobile }}</p>
             @if ($type == 1)
             <p class="client-detail"><strong>GST NO:</strong> {{ $client->gst_no }}</p>
             @endif

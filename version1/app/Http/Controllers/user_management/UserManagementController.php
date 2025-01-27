@@ -386,6 +386,10 @@ class UserManagementController extends Controller
                 'profile_image' => $profileImagePath,
                 'gst_no' => $request->gst_no,
                 'address' => $request->address,
+
+                'billing_name' => $request->billing_name ?? trim($request->first_name . " " . $request->last_name),
+                'billing_mobile' => $request->billing_mobile ?? $request->mobile,
+                'billing_address' => $request->billing_address ?? $request->address,
             ]);
     
             if (!empty($request->bank_name) && 
@@ -466,6 +470,9 @@ class UserManagementController extends Controller
                 $client->contact_person = $request->contact_person;
                 $client->email = $request->email;
                 $client->gst_no = $request->gst_no;
+                $client->billing_name = $request->billing_name;
+                $client->billing_mobile = $request->billing_mobile;
+                $client->billing_address = $request->billing_address;
                 $client->save();
             }
 

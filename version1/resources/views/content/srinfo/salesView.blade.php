@@ -1,6 +1,9 @@
 @php
 $isNavbar = false;
 @endphp
+@php
+use Illuminate\Support\Str;
+@endphp
 
 @extends('layouts/contentNavbarLayout')
 @section('title', 'Invoice')
@@ -163,33 +166,7 @@ $isNavbar = false;
        color: {{ $theme->primaryColor}}; /* Maroon color for text */
    }
 
-   @media print {
-        /* Hide all unwanted elements */
-        .header,  /* Replace with your actual header class */
-        .breadcrumb,
-        #print-button, /* Hide the print button if necessary */
-        #other-elements, /* Any other elements you want to hide */
-        .sub-card, /* Hide sub-cards */
-        /* Add any additional classes or selectors here that should be hidden */
-        .another-element { /* Example of another element to hide */
-            display: none !important; /* Hide unwanted elements */
-        }
-
-        /* Make main card fill the entire print page */
-        .main-card {
-            margin: 0; /* Remove margins */
-            padding: 0; /* Remove padding */
-            width: 100%; /* Make it full width */
-            height: 100vh; /* Make it full height */
-            box-shadow: none; /* Remove any shadows */
-        }
-
-        /* Set the body to have no margin or padding for print */
-        body {
-            margin: 0; /* Remove body margin */
-            padding: 0; /* Remove body padding */
-        }
-    }
+   
 </style>
 
 <!-- Breadcrumb Navigation -->
@@ -213,20 +190,21 @@ $isNavbar = false;
              
              <!-- Estimate Number -->
              <div class="text-start">
-                <h5 class="client-title">Invoice No: {{ $invoice->invoice_no }}</h5>
+                <h5 class="client-title">{{ $invoice->invoice_no }}</h5>
              </div>
 
              <!-- Estimate Amount -->
              <div class="text-center flex-grow-1">
-                <h5 class="client-title">Invoice Amount</h5>
-                <h4 style="color:#611e19; font-weight:bold;">{{ \App\Helpers\NumberFormatter::formatIndian($invoice->total_amt) }}</h4>
+                <h4 style="color:#611e19; font-weight:bold;">{{ \App\Helpers\NumberFormatter::formatIndian($invoice->total_amt) }} - {{$invoice->statusInfo->name}}</h4>
              </div>
 
              <!-- Action Buttons -->
              <div class="text-end">
-                <a href="{{ route('sales-edit-sr', ['id' => $invoice->id]) }}" title="Edit" class="btn-neon">
+                @if ($invoice->status != 3)
+                <a href="{{ route('sales-edit-sr', ['id' => $invoice->id,'menuID' => $menuID]) }}" title="Edit" class="btn-neon">
                     <i class="mdi mdi-pencil"></i> Edit
                 </a>
+                @endif
                 <a href="{{ route('sales-pdf-sr', ['id' => $invoice->id]) }}" title="Download" class="btn-neon">
                     <i class="mdi mdi-download"></i> Download
                 </a>
@@ -243,10 +221,10 @@ $isNavbar = false;
     <!-- Left Side: Client Info -->
     <div class="col-md-4 text-start">
         <p style="margin: 0; font-size: 16px; font-weight: bold;">
-            <span>Name:</span> {{ $invoice->clientInfo->name }}<br>
-            <span>Mobile:</span> {{ $invoice->clientInfo->mobile_no }}<br>
-            @if (!empty($invoice->clientInfo->address))
-            <span>Address:</span> {{ $invoice->clientInfo->address }}
+            <span>Name:</span> {{ $invoice->clientInfo->billing_name }}<br>
+            <span>Mobile:</span> {{ $invoice->clientInfo->billing_mobile }}<br>
+            @if (!empty($invoice->clientInfo->billing_address))
+            <span>Address:</span> {{ $invoice->clientInfo->billing_address }}
             @endif
         </p>
     </div>
@@ -289,9 +267,11 @@ $isNavbar = false;
                     <td>
                         {{ $item->product }}
                         <ul>
-                            @foreach(explode(',', $item->sno) as $sno)
+                        @foreach(explode(',', $item->sno) as $sno)
+                            @if(!Str::startsWith($sno, 'no-'))
                                 <li>{{ $sno }}</li>
-                            @endforeach
+                            @endif
+                        @endforeach
                         </ul>
                     </td>
 

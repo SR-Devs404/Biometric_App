@@ -211,8 +211,8 @@
         <!-- Left Side: Client Info -->
         <div class="card-left">
             <h4 class="client-title">Client Information</h4>
-            <p class="client-detail"><strong>Name:</strong> {{ $invoice->clientInfo->name }}</p>
-            <p class="client-detail"><strong>Mobile:</strong> {{ $invoice->clientInfo->mobile_no }}</p>
+            <p class="client-detail"><strong>Name:</strong> {{ $invoice->clientInfo->billing_name }}</p>
+            <p class="client-detail"><strong>Mobile:</strong> {{ $invoice->clientInfo->billing_mobile }}</p>
         </div>
         
         <!-- Center: Estimation Title -->
@@ -598,7 +598,8 @@ $(document).ready(function () {
                 if (response.success) {
                     showAlert(response.message, 'alert-success', 'mdi mdi-check-circle-outline');
                     setTimeout(() => {
-                        window.location.href = "{{ route('sales-list-sr') }}";
+                        var menuID = "{{ $menuID }}"; // Blade variable passed from the server
+                        window.location.href = "{{ route('sales-list-sr') }}?id=" + menuID;
                     }, 3000);
                 } else {
                     showAlert(response.message, 'alert-danger', 'mdi mdi-alert-outline');
