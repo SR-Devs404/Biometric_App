@@ -241,7 +241,7 @@
             <th style="width: 15%">HSN/SAC</th>
             <th style="width: 9%">GST%</th>
             <th style="width: 11%">Qty</th>
-            <th style="width: 15%">Rate</th>
+            <th style="width: 15%">Net Amount</th>
             <th style="width: 16%">Amount</th>
             <th style="width: 1%">Actions</th>
         </tr>
