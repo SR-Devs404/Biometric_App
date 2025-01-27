@@ -521,6 +521,7 @@ $(document).ready(function () {
                         if (response.success) {
                             showAlert(response.message, 'alert-success', 'mdi mdi-check-circle-outline');
                             setTimeout(() => {
+                                var menuID = "{{ $menuID }}";
                                 window.location.href = "{{ route('estimate-list-sr') }}?id=" + menuID;
                             }, 3000);
                         } else {
