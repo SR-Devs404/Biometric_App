@@ -1647,17 +1647,28 @@ public function jobStatusUpdate(Request $request){
             DB::beginTransaction();
     
             if ($clientId == 0) {
-                $client = User::create([
-                    'name' => $client,
-                    'mobile_no' => $mobile,
-                    'billing_name' => $client,
-                    'billing_mobile' => $mobile,
-                    'created_by' => $user->id,
-                    'role_id' => 4,
-                    'password' => Hash::make("Welcome@123"),
-                ]);
-                $clientId = $client->id;
-            }  
+                // Check if the mobile number already exists
+                $existingClient = User::where('mobile_no', $mobile)->first();
+            
+                if ($existingClient) {
+                    
+                    $clientId = $existingClient->id;
+                }
+                else{
+                    $newClient = User::create([
+                        'name' => $client,
+                        'mobile_no' => $mobile,
+                        'billing_name' => $client,
+                        'billing_mobile' => $mobile,
+                        'created_by' => $user->id,
+                        'role_id' => 4,
+                        'password' => Hash::make("Welcome@123"),
+                        'type' => 1
+                    ]);
+                    $clientId = $newClient->id;
+                }
+                
+            }
             
             $estimationCount = EstimationSr::count();
             $estimateNo = $settings->estimation_prefix. $settings->estimation_sufix . "/" . ($estimationCount + 1);
