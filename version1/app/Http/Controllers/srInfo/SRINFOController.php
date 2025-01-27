@@ -1633,11 +1633,11 @@ public function jobStatusUpdate(Request $request){
 
         $template = Template::all();
 
-        return view('content.srinfo.estimate', compact('estimationList','statusList','products','estimationNo','clientList','saleAmount','purchaseAmount','paidAmount','dueAmount','template'));
+        return view('content.srinfo.estimate', compact('estimationList','statusList','products','estimationNo','clientList','saleAmount','purchaseAmount','paidAmount','dueAmount','template','menuID'));
 
     }
 
-    public function newEstimate(Request $request, $clientId,$temp,$mobile,$client){
+    public function newEstimate(Request $request, $clientId,$temp,$mobile,$client,$menuID){
         
         $settings = $this->settings;
         $user = Auth::user();
@@ -1676,11 +1676,11 @@ public function jobStatusUpdate(Request $request){
                 
         DB::commit();
         if($temp == 0){
-            return view('content.srinfo.estimatenew', compact('estimateNo','client','mobile','clientId','products'));
+            return view('content.srinfo.estimatenew', compact('estimateNo','client','mobile','clientId','products','menuID'));
         }
         else{
             $estimateItemInfo = EstimationItemSr::where('temp_id',$temp)->get();
-            return view('content.srinfo.estimateTemp', compact('estimateNo','client','mobile','clientId','products','estimateItemInfo'));
+            return view('content.srinfo.estimateTemp', compact('estimateNo','client','mobile','clientId','products','estimateItemInfo','menuID'));
 
         }
         
