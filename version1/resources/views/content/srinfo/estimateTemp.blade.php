@@ -247,7 +247,7 @@
     </thead>
     <tbody>
         <!-- Example Row -->
-        @foreach ( $estimate->estimateItemInfo as $item )
+        @foreach ( $estimateItemInfo as $item )
         <tr style="background-color: rgba(255, 255, 255, 0.05);">
             <td>
                 <input type="text" class="form-control serial-number" name="s_no[]" value="{{$item->s_no}}"/>
@@ -419,7 +419,6 @@
             row.querySelector('.cgst-percent').value = selectedProduct.cgst || '';
             row.querySelector('.qty-input').value = 1;
             row.querySelector('.net-amount-input').value = selectedProduct.rate || 0;
-            row.querySelector('.product-id').value = selectedProduct.id || 0;
 
             calculateRowTotals(row);
             updateGrandTotal();
