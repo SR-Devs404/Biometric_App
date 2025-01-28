@@ -418,7 +418,6 @@
             row.querySelector('.cgst-percent').value = selectedProduct.cgst || '';
             row.querySelector('.qty-input').value = 1;
             row.querySelector('.net-amount-input').value = selectedProduct.rate || 0;
-            row.querySelector('.product-id').value = selectedProduct.id || 0;
 
             calculateRowTotals(row);
             updateGrandTotal();
@@ -496,7 +495,8 @@ $(document).ready(function () {
                             
                             showAlert(response.message, 'alert-success', 'mdi mdi-check-circle-outline');
                             setTimeout(() => {
-                                window.location.href = "{{ route('estimate-list-sr') }}";
+                                var menuID = "{{ $menuID }}";
+                                window.location.href = "{{ route('estimate-list-sr') }}?id=" + menuID;
                             }, 3000);
                         } else {
                             
