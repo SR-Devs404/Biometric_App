@@ -1992,7 +1992,14 @@ public function jobStatusUpdate(Request $request){
 
         $products = Productmaster::all();
 
-        $invoiceNo = BillingSr::select('invoice_no')->whereNotNull('invoice_no')->get();
+        if ($client != 0) {
+            $invoiceNo = BillingSr::select('invoice_no')->whereNotNull('invoice_no')->where('client_id',$client)->get();
+
+        }
+        else{
+            $invoiceNo = BillingSr::select('invoice_no')->whereNotNull('invoice_no')->get();
+        }    
+
 
         $estimationNo = EstimationSr::select('id','estimation_no','client_id')->whereNotNull('estimation_no')->orderBy('id', 'desc')->get();
 
