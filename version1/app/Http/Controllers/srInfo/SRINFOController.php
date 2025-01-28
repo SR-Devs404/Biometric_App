@@ -797,8 +797,13 @@ public function jobStatusUpdate(Request $request){
             // Handle client creation
             
             $orderAmount = $request->total_amount_sale ?? 0;
-            $advanceAmount = $request->advance_amount ?? 0;
-            $balanceAmount = $orderAmount - $advanceAmount;
+            $advanceAmount = $request->adavance ?? 0;
+            if($orderAmount != 0){
+                $balanceAmount = $orderAmount - $advanceAmount;
+            }
+            else{
+                $balanceAmount = 0;
+            }
             $totalAmount = $orderAmount;
     
             if($jobId != 0){
