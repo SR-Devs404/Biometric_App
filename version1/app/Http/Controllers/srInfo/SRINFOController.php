@@ -1905,7 +1905,7 @@ public function jobStatusUpdate(Request $request){
 
         $menuID = $request->id;
 
-        $client = $request->input('inovice_client', 0);  
+        $client = $request->input('invoice_client', 0);  
         $invoiceNo = $request->input('invoice_no', 0);  
         $statusId = $request->input('status_id', 0);  
         $filterDateRange = $request->input('filter_date_range'); 
@@ -1973,7 +1973,7 @@ public function jobStatusUpdate(Request $request){
         }
         
         $saleAmount = $saleAmountQuery->sum('total_amt');
-        $todayAmount = $todayAmountQuery->sum('paid_amount');
+        $todayAmount = $todayAmountQuery->sum('total_amt');
         $paidAmount = $paidAmountQuery->where('status',3)->sum('total_amt');
         $dueAmount = $saleAmount - $paidAmount;
 
