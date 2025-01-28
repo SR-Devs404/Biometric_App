@@ -1953,6 +1953,10 @@ public function jobStatusUpdate(Request $request){
 
             }
         }
+        else{
+            $today = now()->toDateString(); // Laravel helper for today's date (YYYY-MM-DD)
+            $todayAmountQuery->whereDate('created_at', $today);
+        }
        
 
         if (!empty($search)) {
@@ -1968,9 +1972,9 @@ public function jobStatusUpdate(Request $request){
             });
         }
         
-        $saleAmount = $saleAmountQuery->sum('sale_amount');
+        $saleAmount = $saleAmountQuery->sum('total_amt');
         $todayAmount = $todayAmountQuery->sum('paid_amount');
-        $paidAmount = $paidAmountQuery->sum('total_amt');
+        $paidAmount = $paidAmountQuery->where('status',3)->sum('total_amt');
         $dueAmount = $saleAmount - $paidAmount;
 
         $paidAmount = 0;
