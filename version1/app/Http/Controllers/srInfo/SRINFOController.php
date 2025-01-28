@@ -1906,77 +1906,75 @@ public function jobStatusUpdate(Request $request){
         $menuID = $request->id;
 
         $client = $request->input('inovice_client', 0);  
-        $estimateNo = $request->input('invoice_no', 0);  
+        $invoiceNo = $request->input('invoice_no', 0);  
         $statusId = $request->input('status_id', 0);  
         $filterDateRange = $request->input('filter_date_range'); 
         $search = $request->input('search');    
 
-        // $paidAmountQuery = EstimationSr::query();
-        // $purchaseAmountQuery = EstimationSr::query();
-        // $saleAmountQuery = EstimationSr::query();
+        $saleAmountQuery = BillingSr::query();
+        $todayAmountQuery = BillingSr::query();
+        $paidAmountQuery = BillingSr::query();
+        $dueAmountQuery = BillingSr::query();
 
         $query = BillingSr::with(['statusInfo','updatedByInfo:id,name','createdByInfo:id,name','clientInfo:id,name,mobile_no','billingItemInfo'])->orderBy('id', 'desc');
 
-        // if ($dealer != 0) {
-        //     $query->where('supplier_id', $dealer); 
+        if ($client != 0) {
+            $query->where('client_id', $client); 
 
-        //     $paidAmountQuery->where('supplier_id', $dealer);
-        //     $purchaseAmountQuery->where('supplier_id', $dealer);
-        //     $saleAmountQuery->where('supplier_id', $dealer);
+            $saleAmountQuery->where('client_id', $client);
+            $todayAmountQuery->where('client_id', $client);
+            $paidAmountQuery->where('client_id', $client);
+            $dueAmountQuery->where('client_id', $client);
             
-        // }
+        }
      
-        // if ($inovice != 0) {
-        //     $query->where('invoice_no', $inovice);
-        // }
+        if ($invoiceNo != 0) {
+            $query->where('invoice_no', $invoiceNo);
+        }
     
-        // if ($statusId != 0) {
-        //     $query->where('status', $statusId);
-        // }
+        if ($statusId != 0) {
+            $query->where('status', $statusId);
+        }
 
-        // if (!empty($filterDateRange)) {
-        //     // Split the date range into start and end date
-        //     $dates = explode(' to ', $filterDateRange);
-        //     if (count($dates) == 2) {
-        //         $startDate = $dates[0];
-        //         $endDate = $dates[1];
+        if (!empty($filterDateRange)) {
+            // Split the date range into start and end date
+            $dates = explode(' to ', $filterDateRange);
+            if (count($dates) == 2) {
+                $startDate = $dates[0];
+                $endDate = $dates[1];
     
-        //         // Filter the query based on the date range
-        //         $query->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
+                // Filter the query based on the date range
+                $query->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
 
-        //         $paidAmountQuery->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
-        //         $purchaseAmountQuery->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
-        //         $saleAmountQuery->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
+                $saleAmountQuery->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
+                $todayAmountQuery->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
+                $paidAmountQuery->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
+                $dueAmountQuery->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
 
-        //     }
-        // }
+            }
+        }
        
 
-        // if (!empty($search)) {
-        //     $query->where(function ($query) use ($search) {
-        //         $query->where('purchase_no', 'LIKE', "%{$search}%")
-        //               ->orWhere('invoice_no', 'LIKE', "%{$search}%") // Changed to 'orWhere'
-        //               ->orWhereHas('clientInfo', function ($q) use ($search) {
-        //                   $q->where('mobile_no', 'LIKE', "%{$search}%")
-        //                     ->orWhere('name', 'LIKE', "%{$search}%"); // Combined these into one 'orWhere'
-        //               })
-        //               ->orWhereHas('dealerInfo', function ($q) use ($search) {
-        //                   $q->where('name', 'LIKE', "%{$search}%");
-        //               })
-        //               ->orWhereHas('statusInfo', function ($q) use ($search) {
-        //                   $q->where('name', 'LIKE', "%{$search}%");
-        //               });
-        //     });
-        // }
+        if (!empty($search)) {
+            $query->where(function ($query) use ($search) {
+                $query->where('invoice_no', 'LIKE', "%{$search}%")
+                      ->orWhereHas('clientInfo', function ($q) use ($search) {
+                          $q->where('mobile_no', 'LIKE', "%{$search}%")
+                            ->orWhere('name', 'LIKE', "%{$search}%"); // Combined these into one 'orWhere'
+                      })
+                      ->orWhereHas('statusInfo', function ($q) use ($search) {
+                          $q->where('name', 'LIKE', "%{$search}%");
+                      });
+            });
+        }
         
-
-        // $paidAmount = $paidAmountQuery->sum('paid_amount');
-        // $purchaseAmount = $purchaseAmountQuery->sum('total_amt');
-        // $saleAmount = $saleAmountQuery->sum('sale_amount');
-        // $dueAmount = $purchaseAmount - $paidAmount;
+        $saleAmount = $saleAmountQuery->sum('sale_amount');
+        $todayAmount = $todayAmountQuery->sum('paid_amount');
+        $paidAmount = $paidAmountQuery->sum('total_amt');
+        $dueAmount = $saleAmount - $paidAmount;
 
         $paidAmount = 0;
-        $purchaseAmount = 0;
+        $todayAmount = 0;
         $saleAmount = 0;
         $dueAmount = 0;
 
@@ -1998,7 +1996,7 @@ public function jobStatusUpdate(Request $request){
 
         $estimationNo = EstimationSr::select('id','estimation_no','client_id')->whereNotNull('estimation_no')->orderBy('id', 'desc')->get();
 
-        return view('content.srinfo.salesList', compact('invoiceList','statusList','products','invoiceNo','clientList','saleAmount','purchaseAmount','paidAmount','dueAmount','estimationNo','menuID'));
+        return view('content.srinfo.salesList', compact('invoiceList','statusList','products','invoiceNo','clientList','saleAmount','todayAmount','paidAmount','dueAmount','estimationNo','menuID'));
 
     }
 
