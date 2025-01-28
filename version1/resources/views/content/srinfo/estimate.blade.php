@@ -244,10 +244,10 @@
     >
         <td>
             <div class="circle-btn">
-            <a href="{{ route('estimate-view-sr', ['id' => $estimation->id]) }}" title="View" class="hover-link">
+            <a href="{{ route('estimate-view-sr', ['id' => $estimation->id,'menuID' => $menuID]) }}" title="View" class="hover-link">
                 <i class="mdi mdi-eye" style="cursor:pointer;"></i>
             </a>
-            <a href="{{ route('estimate-edit-sr', ['id' => $estimation->id]) }}" title="Edit" class="hover-link">
+            <a href="{{ route('estimate-edit-sr', ['id' => $estimation->id, 'menuID' => $menuID]) }}" title="Edit" class="hover-link">
                 <i class="mdi mdi-pencil" style="cursor:pointer;"></i>
             </a>
                 <!-- Delete icon -->
@@ -268,7 +268,7 @@
         </td>
         
         <td style="min-width: 150px; max-width: 100%;">
-            <a href="#" onclick="handleClick(event, '{{ route('estimate-view-sr', ['id' => $estimation->id]) }}')" title="View" class="hover-link">
+            <a href="#" onclick="handleClick(event, '{{ route('estimate-view-sr', ['id' => $estimation->id,'menuID' => $menuID]) }}')" title="View" class="hover-link">
                 {{ $estimation->estimation_no }}
             </a>
         </td>

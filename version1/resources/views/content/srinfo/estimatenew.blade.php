@@ -458,7 +458,7 @@
 
     // Event listener for input changes in qty, rate, or gst
     document.querySelector('#estimationTable tbody').addEventListener('input', function(event) {
-        if (event.target.matches('.qty-input, .rate-input, .gst-input')) {
+        if (event.target.matches('.qty-input, .net-amount-input, .gst-input')) {
             const row = event.target.closest('tr');
             calculateRowTotals(row);
             updateGrandTotal();

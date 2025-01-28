@@ -213,18 +213,17 @@ $isNavbar = false;
              
              <!-- Estimate Number -->
              <div class="text-start">
-                <h5 class="client-title">Estimate No.: Est-{{ $estimate->id }}</h5>
+                <h5 class="client-title">{{ $estimate->estimation_no }}</h5>
              </div>
 
              <!-- Estimate Amount -->
              <div class="text-center flex-grow-1">
-                <h5 class="client-title">Estimate Amount</h5>
-                <h4 style="color:#611e19; font-weight:bold;">{{ \App\Helpers\NumberFormatter::formatIndian($estimate->total_amt) }}</h4>
+                <h4 style="color:#611e19; font-weight:bold;">{{ \App\Helpers\NumberFormatter::formatIndian($estimate->total_amt) }} - {{$estimate->statusInfo->name}}</h4>
              </div>
 
              <!-- Action Buttons -->
              <div class="text-end">
-                <a href="{{ route('estimate-edit-sr', ['id' => $estimate->id]) }}" title="Edit" class="btn-neon">
+                <a href="{{ route('estimate-edit-sr', ['id' => $estimate->id,'menuID' => $menuID]) }}" title="Edit" class="btn-neon">
                     <i class="mdi mdi-pencil"></i> Edit
                 </a>
                 <a href="{{ route('estimate-pdf-sr', ['id' => $estimate->id]) }}" title="Download" class="btn-neon">

@@ -189,8 +189,8 @@ Route::post('/purchase-note-update', [SRINFOController::class, 'purchaseNoteUpda
 Route::get('/estimate-list-sr', [SRINFOController::class, 'estimateList'])->name('estimate-list-sr');
 Route::get('/estimate-new-sr/{clientId}/{temp}/{mobile}/{client}/{menuID}', [SRINFOController::class, 'newEstimate'])->name('estimate-new-sr');
 Route::post('/estimate-create', [SRINFOController::class, 'estimateCreation'])->name('estimate-create-sr');
-Route::get('/estimate-view/{id}', [SRINFOController::class, 'estimationView'])->name('estimate-view-sr');
-Route::get('/estimate-edit/{id}', [SRINFOController::class, 'estimateEdit'])->name('estimate-edit-sr');
+Route::get('/estimate-view/{id}/{menuID}', [SRINFOController::class, 'estimationView'])->name('estimate-view-sr');
+Route::get('/estimate-edit-sr/{id}/{menuID}', [SRINFOController::class, 'estimateEdit'])->name('estimate-edit-sr');
 Route::post('/estimate-update', [SRINFOController::class, 'estimateUpdate'])->name('estimate-update-sr');
 Route::get('/sales-list-sr', [SRINFOController::class, 'salesList'])->name('sales-list-sr');
 Route::get('/sales-new-sr/{clientId}/{temp}/{mobile}/{client}/{type}/{menuID}', [SRINFOController::class, 'newSales'])->name('sales-new-sr');

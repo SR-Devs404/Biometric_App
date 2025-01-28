@@ -1780,7 +1780,7 @@ public function jobStatusUpdate(Request $request){
     
     }
 
-    public function estimationView(Request $request,$id){
+    public function estimationView(Request $request,$id,$menuID){
 
         $estimate = EstimationSr::with(['statusInfo','updatedByInfo:id,name','createdByInfo:id,name','clientInfo','estimateItemInfo'])->find($id);
 
@@ -1795,18 +1795,18 @@ public function jobStatusUpdate(Request $request){
         $grandTotalInWords = ucwords($grandTotalInWords);
     
 
-        return view('content.srinfo.estimateView', compact('estimate','grandTotalInWords'));
+        return view('content.srinfo.estimateView', compact('estimate','grandTotalInWords','menuID'));
 
     }
     
-    public function estimateEdit(Request $request, $id){
+    public function estimateEdit(Request $request,$id,$menuID){
             
             $estimate = EstimationSr::with(['statusInfo','updatedByInfo:id,name','createdByInfo:id,name','clientInfo','estimateItemInfo'])->find($id);
 
             $products = Productmaster::all();
                 
         
-        return view('content.srinfo.estimateEdit', compact('estimate','products'));
+        return view('content.srinfo.estimateEdit', compact('estimate','products','menuID'));
 
     }
 
