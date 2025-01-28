@@ -231,7 +231,6 @@
     @csrf
     <input type="hidden" class="form-control" id="id" name="id" value="{{$clientId}}"/>
     <input type="hidden" class="form-control" id="est_no" name="est_no" value="{{$estimateNo}}"/>
-    <input type="hidden" class="form-control" id="tempType" name="tempType" value="1"/>
 
     <table class="table table-borderless floating-table" id="estimationTable">
     <thead style="background-color: #1a1a1a; color: {{ $theme->primaryColor}}; font-weight: 600; text-transform: uppercase;">
