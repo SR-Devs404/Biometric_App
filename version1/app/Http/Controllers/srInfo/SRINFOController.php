@@ -1977,12 +1977,6 @@ public function jobStatusUpdate(Request $request){
         $paidAmount = $paidAmountQuery->where('status',3)->sum('total_amt');
         $dueAmount = $saleAmount - $paidAmount;
 
-        $paidAmount = 0;
-        $todayAmount = 0;
-        $saleAmount = 0;
-        $dueAmount = 0;
-
-
         $invoiceList = $query->paginate(10)->appends($request->query());
 
         $menuCategory = StatusCategory::where('menu_id', $menuID)->first();
