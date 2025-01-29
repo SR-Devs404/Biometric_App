@@ -1566,7 +1566,7 @@ public function jobStatusUpdate(Request $request){
 
                 if ($purchase && $purchase->status != 3) {  // Check if the purchase exists and is not already marked as paid
                     // Update the payment details
-                    $note = $purchase->note . " " . $request->note;  // Append note
+                    $note = trim($purchase->note . " " . $request->note);  // Append note
                     $purchase->status = 3;  // Set status to "paid"
                     $purchase->paid_date = Carbon::now();
                     $purchase->paid_amount = $purchase->total_amt;  // Assuming full payment for each
