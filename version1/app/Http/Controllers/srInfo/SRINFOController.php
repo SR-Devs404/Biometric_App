@@ -1158,7 +1158,9 @@ public function jobStatusUpdate(Request $request){
 
         $productList = OrderSr::with('productInfo:id,name')->where('dealer',$dealer)->get();
 
-        return view('content.srinfo.purchase', compact('purchaseList','dealers','statusList','productList','products','invoiceNo','clientList','pending','purchaseAmount','paidAmount','dueAmount'));
+        $purchaseDue = PurchaseSr::where('status', 21)->get(['id', 'supplier_id', 'total_amt', 'invoice_no']);
+
+        return view('content.srinfo.purchase', compact('purchaseDue','purchaseList','dealers','statusList','productList','products','invoiceNo','clientList','pending','purchaseAmount','paidAmount','dueAmount'));
 
     }
 

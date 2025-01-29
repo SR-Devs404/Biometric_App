@@ -7,6 +7,9 @@
 .modal-lg-custom {
   max-width: 1150px; /* Adjust this value as needed */
 }
+.modal-lg-custom2 {
+  max-width: 800px; /* Adjust this value as needed */
+}
 .status-badge {
     cursor: pointer;
 }
@@ -186,6 +189,9 @@
 
 
         <div class="d-flex align-items-center">
+        <button type="button" class="btn btn-primary ms-2 sm" data-bs-toggle="modal" data-bs-target="#PayModal">
+       BulkPay    
+        </button>
             <!-- Single Date Field for Date Range -->
             <div class="ms-2">
                 <input type="text" id="filterDateRange" name="filter_date_range" value="{{ request('filter_date_range') }}" class="form-control" placeholder="Select Date Range">
@@ -639,6 +645,59 @@
   </div>
 </div>
 
+<div class="modal fade" id="PayModal" tabindex="-1" aria-labelledby="PayModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-lg-custom2">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="PayModalLabel">Bulk Payment</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <form id="pay-form">
+          @csrf
+
+          <div id="pay-details-section">
+            <!-- First Row -->
+            <div class="row mb-4">
+              <div class="col-md-4">
+                <label for="pay_dealer" class="form-label">Select Dealer</label>
+                <input type="text" list="pay_dealerSuggestions" id="pay_dealer" name="dealer" class="form-control" placeholder="Select Dealer" required>
+                <datalist id="pay_dealerSuggestions">
+                  @foreach($dealers as $dealer)
+                    <option data-id="{{ $dealer->id }}" value="{{ $dealer->name }}"></option>
+                  @endforeach
+                </datalist>
+              </div>
+              <div class="col-md-4">
+                <label for="pay_total_amount" class="form-label">Total Amount</label>
+                <input type="number" class="form-control" id="pay_total_amount" name="total_amount" placeholder="Total Amount" readonly/>
+              </div>
+              <div class="col-md-4">
+                <label for="payment_amount" class="form-label">Payment Amount</label>
+                <input type="number" class="form-control" id="payment_amount" name="payment_amount" placeholder="Payment Amount" readonly/>
+              </div>
+            </div>
+
+            <div id="pay-rows"></div> <!-- Checkboxes will be loaded here -->
+
+            <div id="summary">
+              <div class="mb-4">
+                <label for="pay_note" class="form-label">Note</label>
+                <textarea id="pay_note" name="note" class="form-control" rows="3" placeholder="Enter Note"></textarea>
+              </div>
+            </div>
+
+          </div>
+        </form>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+        <button type="submit" class="btn btn-primary" form="pay-form">Update</button>
+      </div>
+    </div>
+  </div>
+</div>
 
 @include('content.alert.alert')
 
@@ -1077,6 +1136,70 @@ document.addEventListener('input', (event) => {
     });
   });
 </script>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    const dealerInput = document.getElementById('pay_dealer');
+    const totalAmountInput = document.getElementById('pay_total_amount');
+    const paymentAmountInput = document.getElementById('payment_amount');
+    const payRows = document.getElementById('pay-rows');
+
+    // Ensure purchaseDue is correctly formatted as an array of objects
+    const purchaseDue = @json($purchaseDue);
+
+    dealerInput.addEventListener('input', function () {
+        const selectedDealer = dealerInput.value;
+        const selectedOption = document.querySelector(`#pay_dealerSuggestions option[value="${selectedDealer}"]`);
+
+        if (selectedOption) {
+            const dealerId = selectedOption.getAttribute('data-id');
+
+            // Filter purchases by supplier_id
+            const filteredPurchases = purchaseDue.filter(p => p.supplier_id == dealerId);
+
+            // Calculate total amount
+            const totalAmount = filteredPurchases.reduce((sum, p) => sum + parseFloat(p.total_amt), 0);
+            totalAmountInput.value = totalAmount;
+
+            // Reset payment amount
+            paymentAmountInput.value = 0;
+
+            // Generate checkboxes dynamically
+            payRows.innerHTML = ''; // Clear previous checkboxes
+            filteredPurchases.forEach(p => {
+              const checkboxHtml = `
+                <div class="form-check">
+                    <input class="form-check-input purchase-checkbox" type="checkbox" name="purchase_ids[]" value="${p.id}" data-amount="${p.total_amt}" id="purchase_${p.id}">
+                    <label class="form-check-label" for="purchase_${p.id}">
+                        ${p.invoice_no} - ₹${p.total_amt}
+                    </label>
+                </div>
+            `;
+                payRows.innerHTML += checkboxHtml;
+            });
+
+            // Attach event listeners to checkboxes
+            document.querySelectorAll('.purchase-checkbox').forEach(checkbox => {
+                checkbox.addEventListener('change', updatePaymentAmount);
+            });
+        } else {
+            totalAmountInput.value = '';
+            paymentAmountInput.value = '';
+            payRows.innerHTML = '';
+        }
+    });
+
+    function updatePaymentAmount() {
+        let paymentAmount = 0;
+        document.querySelectorAll('.purchase-checkbox:checked').forEach(checkbox => {
+            paymentAmount += parseFloat(checkbox.getAttribute('data-amount'));
+        });
+        paymentAmountInput.value = paymentAmount;
+    }
+  });
+</script>
+
+
 
 <script>
     document.addEventListener('DOMContentLoaded', function () {
