@@ -509,6 +509,7 @@
 
     const stocks = @json($stocks); // Load stocks from the server
     const products = @json($products); // Load products from the server
+    const gstPercentage = @json($settings->gst_percentage);
 
     const matchingStocks = serialNumbers.map(sno => stocks.find(stock => stock.sno === sno)).filter(Boolean);
 
