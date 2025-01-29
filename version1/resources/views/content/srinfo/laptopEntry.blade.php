@@ -408,11 +408,11 @@
               </div>
               <div class="col-md-3">
               <label for="configuration_add" class="form-label">Configuration</label>
-                <input type="number" class="form-control configuration-add" id="configuration_add" name="configuration[]" placeholder="Configuration"/>
+                <input type="text" class="form-control configuration-add" id="configuration_add" name="configuration[]" placeholder="Configuration"/>
               </div>
               <div class="col-md-3">
               <label for="note_add" class="form-label">Note</label>
-                <input type="number" class="form-control note-add" id="note_add" name="note[]" placeholder="Note"/>
+                <input type="text" class="form-control note-add" id="note_add" name="note[]" placeholder="Note"/>
                 
               </div>
               
@@ -423,8 +423,8 @@
           </div>
 
           <datalist id="laptopSuggestions">
-            @foreach($laptops as $latop)
-              <option data-id="{{ $product->id }}" value="{{ $latop->name }}"></option>
+            @foreach($laptops as $laptop)
+              <option  value="{{ $laptop->name }}"></option>
             @endforeach
           </datalist>
         </form>
@@ -461,10 +461,10 @@ function addProductRow() {
                 <input type="text" class="form-control sno-add" id="sno_add" name="sno[]" placeholder="Serial No"/>
               </div>
               <div class="col-md-3">
-                <input type="number" class="form-control configuration-add" id="configuration_add" name="configuration[]" placeholder="Configuration"/>
+                <input type="text" class="form-control configuration-add" id="configuration_add" name="configuration[]" placeholder="Configuration"/>
               </div>
               <div class="col-md-3">
-                <input type="number" class="form-control note-add" id="note_add" name="note[]" placeholder="Note"/>
+                <input type="text" class="form-control note-add" id="note_add" name="note[]" placeholder="Note"/>
                 
               </div>
       
@@ -579,7 +579,7 @@ $(document).ready(function () {
                 const formData = $(this).serialize();
 
                 $.ajax({
-                    url: "{{ route('purchase-update-sr') }}",
+                    url: "{{ route('laptop-add-sr') }}",
                     type: 'POST',
                     data: formData,
                     success: function (response) {

@@ -1,10 +1,24 @@
 @extends('layouts/contentNavbarLayout')
-@section('title', 'Header')
+@section('title', 'Product')
 @section('content')
+<style>/* Custom width for modal */
+.modal-Xg-custom {
+  max-width: 1100px; /* Adjust this value as needed */
+}
+.status-badge {
+    cursor: pointer;
+}
+.modal-lg-custom {
+  max-width: 1150px; /* Adjust this value as needed */
+}
+
+</style>
+
+
  <nav aria-label="breadcrumb">
       <ol class="breadcrumb">
         <li class="breadcrumb-item">
-          <a href="javascript:void(0);">Header</a>
+          <a href="javascript:void(0);">Product</a>
         </li>
         <li class="breadcrumb-item">
           <a href="javascript:void(0);">List</a>
@@ -17,38 +31,7 @@
 <hr class="my-4">
 
 <div class="card">
-<div class="card-header border-bottom">
-  <h6 class="card-title mb-0">Filters</h6>
-  <div class="d-flex justify-content-between align-items-center row pt-4 pb-2 gap-4 gap-md-0 gx-5">
-    <div class="col-md-4 user_role">
-      <select id="UserRole" class="form-select text-capitalize">
-        <option value=""> Select Role </option>
-        <option value="Admin">Admin</option>
-        <option value="Author">Author</option>
-        <option value="Editor">Editor</option>
-        <option value="Maintainer">Maintainer</option>
-        <option value="Subscriber">Subscriber</option>
-      </select>
-    </div>
-    <div class="col-md-4 user_plan">
-      <select id="UserPlan" class="form-select text-capitalize">
-        <option value=""> Select Plan </option>
-        <option value="Basic">Basic</option>
-        <option value="Company">Company</option>
-        <option value="Enterprise">Enterprise</option>
-        <option value="Team">Team</option>
-      </select>
-    </div>
-    <div class="col-md-4 user_status">
-      <select id="FilterTransaction" class="form-select text-capitalize">
-        <option value=""> Select Status </option>
-        <option value="Pending" class="text-capitalize">Pending</option>
-        <option value="Active" class="text-capitalize">Active</option>
-        <option value="Inactive" class="text-capitalize">Inactive</option>
-      </select>
-    </div>
-  </div>
-</div>
+
 
 <!-- Add margin to create space between the filters and the export/search/add section -->
 <div class="card">
@@ -65,9 +48,7 @@
       <div class="me-3">
         <input type="search" class="form-control" placeholder="Search User">
       </div>
-      <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#tenantRegistrationModal">
-        Create New Entry
-      </button>
+      
     
     </div>
   </div>
@@ -80,32 +61,57 @@
                 <th style="width: 4px"></th>                
                 <th style="width: 18px; text-align: center;">S.NO</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Name</th>
-                <th style="min-width: 150px; max-width: 100%; text-align: center;">Description</th>
+                <th style="min-width: 150px; max-width: 100%; text-align: center;">Recived Date</th>
+                <th style="min-width: 150px; max-width: 100%; text-align: center;">Serial Number</th>
+                <th style="min-width: 150px; max-width: 100%; text-align: center;">Configuration</th>
+                <th style="min-width: 150px; max-width: 100%; text-align: center;">Note</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Status</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Created By</th>
-               
             </tr>
         </thead>
         <tbody>
-            @foreach($entryList as $index => $entrylt)
+            @foreach($laptopList as $index => $entrylt)
             <!-- Main row -->
           
-            <tr class="clickable-row" data-id="{{ $entrylt->id }}" data-name="{{$entrylt->name}}"  data-description="{{$entrylt->description}}" data-created="{{ $entrylt->created_at }}" data-updated="{{ $entrylt->updated_at }}" data-updatedby="{{ $entrylt->updatedByInfo->name ?? "" }}">
+            <tr class="clickable-row"
+             data-id="{{ $entrylt->id }}" 
+            data-name="{{$entrylt->name}}" 
+            data-recived_date="{{$entrylt->recived_date}}" 
+            data-serial_no="{{$entrylt->serial_no}}" 
+            data-config="{{$entrylt->config}}"            
+            data-cost="{{$entrylt->cost}}"
+            data-selling_price="{{$entrylt->selling_price}}"
+            data-customer_name="{{$entrylt->customer_name}}"
+            data-mobile="{{$entrylt->mobile}}"
+            data-selling_date="{{$entrylt->selling_date}}"
+            data-note="{{$entrylt->note}}"
+            data-status="{{$entrylt->status }}"
+            data-createdby="{{ $entrylt->userInfo->name ?? "" }}" 
+            data-created="{{ $entrylt->created_at }}" 
+            data-updated="{{ $entrylt->updated_at }}" 
+            data-updatedby="{{ $entrylt->updatedByInfo->name ?? "" }}"
+            data-laptops ="$entrylt->laptops->name" >
             <td>
                     <div class="circle-btn">
                         <i class="mdi mdi-eye view-details" style="cursor:pointer;"></i>
+                        
+                        @if (auth()->user()->id == 1)
+                        <i class="hover-link mdi mdi-delete delete-icon" style="cursor:pointer;" title="Delete" data-id="{{ $entrylt->id }}" data-type="job"></i>
+                        @endif
                     </div>
                 </td> 
                 <td style="text-align: center;">
-                    {{ ($entryList->currentPage() - 1) * $entryList->perPage() + $index + 1 }} <!-- Pagination S.NO -->
+                    {{ ($laptopList->currentPage() - 1) * $laptopList->perPage() + $index + 1 }} <!-- Pagination S.NO -->
                 </td>
                 <td style="min-width: 150px; max-width: 100%;">{{ $entrylt->name }}</td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $entrylt->description }}</td>
-                
+                <td style="min-width: 150px; max-width: 100%;">{{ $entrylt->recived_date ? \Carbon\Carbon::parse($entrylt->recived_date)->format($settings->dateFormate) : '' }}  </td>
+                <td style="min-width: 150px; max-width: 100%;">{{ $entrylt->serial_no }}</td>
+                <td style="min-width: 150px; max-width: 100%;">{{ $entrylt->config }}</td>
+                <td style="min-width: 150px; max-width: 100%;">{{ $entrylt->note }}</td>
                 <td style=" min-width: 150px; max-width: 100%;">
-                    <span class="badge" style="background-color: {{ $entrylt->statusInfo->color }};">{{ $entrylt->statusInfo->name }}</span>
+                    <span class="badge" style="background-color: {{ $entrylt->statusInfo->color ?? '' }};">{{ $entrylt->statusInfo->name ?? '' }}</span>
                 </td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $entrylt->userInfo->name }}</td>
+                <td style="min-width: 150px; max-width: 100%;">{{ $entrylt->userInfo->name ?? '' }}</td>
                 
             </tr>
             @endforeach
@@ -114,32 +120,30 @@
 </div>
 
 
-</div>
-
 <!-- Pagination -->
 <div class="card-footer d-flex justify-content-between align-items-center p-3 bg-light border-top">
     <div>
-        Showing <strong>{{ $entryList->firstItem() }}</strong> to <strong>{{ $entryList->lastItem() }}</strong> of <strong>{{ $entryList->total() }}</strong> entries
+        Showing <strong>{{ $laptopList->firstItem() }}</strong> to <strong>{{ $laptopList->lastItem() }}</strong> of <strong>{{ $laptopList->total() }}</strong> entries
     </div>
     <nav aria-label="Page navigation">
         <ul class="pagination mb-0">
             <!-- Previous Page Link -->
-            <li class="page-item {{ $entryList->onFirstPage() ? 'disabled' : '' }}">
-                <a class="page-link" href="{{ $entryList->previousPageUrl() }}" aria-label="Previous">
+            <li class="page-item {{ $laptopList->onFirstPage() ? 'disabled' : '' }}">
+                <a class="page-link" href="{{ $laptopList->previousPageUrl() }}" aria-label="Previous">
                     <span aria-hidden="true">&laquo;</span>
                 </a>
             </li>
 
             <!-- Pagination Links -->
-            @foreach ($entryList->getUrlRange(1, $entryList->lastPage()) as $page => $url)
-                <li class="page-item {{ $page == $entryList->currentPage() ? 'active' : '' }}">
+            @foreach ($laptopList->getUrlRange(1, $laptopList->lastPage()) as $page => $url)
+                <li class="page-item {{ $page == $laptopList->currentPage() ? 'active' : '' }}">
                     <a class="page-link" href="{{ $url }}">{{ $page }}</a>
                 </li>
             @endforeach
 
             <!-- Next Page Link -->
-            <li class="page-item {{ $entryList->hasMorePages() ? '' : 'disabled' }}">
-                <a class="page-link" href="{{ $entryList->nextPageUrl() }}" aria-label="Next">
+            <li class="page-item {{ $laptopList->hasMorePages() ? '' : 'disabled' }}">
+                <a class="page-link" href="{{ $laptopList->nextPageUrl() }}" aria-label="Next">
                     <span aria-hidden="true">&raquo;</span>
                 </a>
             </li>
@@ -151,10 +155,165 @@
 
 
 
-<!-- Alert container -->
+<!-- Update Model ---->
+<div class="modal fade" id="productModal" tabindex="-1" aria-labelledby="productModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-Xg-custom">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="tenantRegistrationModalLabel">Laptop Details</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <form id="product-form">
+          @csrf
+          <!-- Product Name -->
+          <input type="hidden" class="form-control" id="id" name="id" value="" required />
+          
+          <div class="row mb-4">
+          <div class="col-md-4">
+            <div class="form-floating form-floating-outline ">             
+              <input type="text" class="form-control" id="name_edit" name="name" placeholder="Laptop Name" aria-label="Laptop Name" value="" />
+              <label for="name_edit" class="form-label">Name</label>
+            </div>
+          </div>
+
+          <div class="col-md-4">
+            <div class="form-floating form-floating-outline">
+            <input type="text" class="form-control" id="serial_no_edit" name="serial_no" placeholder="Entry Name" aria-label="Entry Name" value="" />
+            <label for="serial_no_edit" class="form-label">Serial Number</label>
+            </div>
+          </div>
+          <div class="col-md-4">
+              <div class="form-floating form-floating-outline">
+                             
+              <input type="text" class="form-control" id="config_edit" name="config" placeholder="Advance Amount" aria-label="Advance Amount" value="" min="0"  />
+              <label for="config_edit"><i class="mdi mdi-percent"></i> Configuration</label>
+              </div>
+            </div>
+        </div>
+
+          <div class="row mb-4">
+          <div class="col-md-4">
+              <div class="form-floating form-floating-outline">
+              <input type="number" class="form-control" id="cost_edit" name="cost" placeholder="Advance Date" aria-label="Advance Date" value=""  />
+              <label for="cost_edit"><i class="mdi mdi-calendar-check"></i>Cost</label>
+              </div>
+            </div>
+            <div class="col-md-4">
+              <div class="form-floating form-floating-outline">               
+                <input type="number" class="form-control" id="selling_price_edit" name="selling_price" placeholder="Advance Amount" aria-label="Advance Amount" value="" min="0"  />
+                <label for="selling_price_edit"><i class="mdi mdi-percent"></i>Selling Price</label>
+              </div>
+            </div>
+
+            <div class="col-md-4">
+              <div class="form-floating form-floating-outline">              
+                <input type="date" class="form-control" id="selling_date_edit" name="selling_date"   />
+                <label for="selling_date_edit"><i class="mdi mdi-calendar-check"></i>Selling Date</label>
+              </div>
+            </div>
+          </div>
+
+          <!-- Net Amount and Final Amount -->
+          <div class="row mb-4">
+            <div class="col-md-4">
+              <div class="form-floating form-floating-outline">
+               
+                <input type="text" class="form-control" id="customer_name_edit" name="customer_name" placeholder="Customer Name" value="" />
+                <label for="customer_name_edit"><i class="mdi mdi-cash"></i>Customer Name</label>
+              </div>
+            </div>
+
+            <div class="col-md-4">
+              <div class="form-floating form-floating-outline">
+              <input type="number" class="form-control" id="mobile_edit" name="mobile" placeholder="Mobile" aria-label="Final Date" value=""  />
+                <label for="mobile_edit"><i class="mdi mdi-calendar-check"></i>Mobile</label>             
+               
+              </div>
+            </div>
+            <div class="col-md-4">
+              <div class="form-floating form-floating-outline">
+              <select id="statusid_edit" name="statuid" class="form-select text-capitalize" required>
+              <option value="" disabled selected>Select Type</option>
+              @foreach($statusList as $stList)
+                <option value="{{ $stList->id }}">{{ $stList->name }}</option>
+              @endforeach
+               </select>
+                    <label for="statusid_edit">Status</label>
+              </div>
+            </div>
+          </div>
+
+          <!-- Created By and Created At -->
+          <div class="row mb-4">
+            <div class="col-md-6">
+              <div class="form-floating form-floating-outline">
+         
+                <input type="text" class="form-control" id="createdBy_edit" name="createdBy" placeholder="Created By" aria-label="Created By" readonly />
+                <label for="createdBy_edit"><i class="mdi mdi-account-circle"></i>Created By</label>
+              </div>
+            </div>
+
+            <div class="col-md-6">
+              <div class="form-floating form-floating-outline">
+               
+                <input type="text" class="form-control" id="createdAt_edit" name="createdAt" placeholder="Created At" aria-label="Created At" readonly />
+                <label for="createdAt_edit"><i class="mdi mdi-clock"></i>Created At</label>
+              </div>
+            </div>
+          </div>
+
+          <!-- Updated By and Updated At -->
+          <div class="row mb-4">
+            <div class="col-md-6">
+              <div class="form-floating form-floating-outline">
+                
+                <input type="text" class="form-control" id="updatedBy_edit" name="updatedBy" placeholder="Updated By" aria-label="Updated By" readonly />
+                <label for="updatedBy_edit"><i class="mdi mdi-account-edit"></i> Updated By</label>
+              </div>
+            </div>
+
+            <div class="col-md-6">
+              <div class="form-floating form-floating-outline">
+             
+                <input type="text" class="form-control" id="updatedAt_edit" name="updatedAt" placeholder="Updated At" aria-label="Updated At" readonly />
+                <label for="updatedAt_edit"><i class="mdi mdi-clock"></i> Updated At</label>
+              </div>
+            </div>
+          </div>
+
+          <!-- Notes -->
+          <div class="row mb-4">
+            <div class="col-md-6">
+              <div class="form-floating form-floating-outline">
+                <textarea class="form-control h-px-100" id="note_edit" name="note" placeholder="New Comments"></textarea>
+                <label for="note_edit">New Note</label>
+              </div>
+            </div>
+
+            <div class="col-md-6">
+              <div class="form-floating form-floating-outline">
+                <textarea class="form-control h-px-100" id="old_note_edit" name="old_note" placeholder="Old Comments" readonly></textarea>
+                <label for="old_note_edit">Old Note</label>
+              </div>
+            </div>
+          </div>        
+
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+        <button type="submit" class="btn btn-primary" form="product-form">Update</button>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+
 @include('content.alert.alert')
 
-@endsection
+@endsection 
 @section('page-script')
 <script src="https://code.jquery.com/ui/1.13.0/jquery-ui.min.js"></script>
 <script> 
@@ -163,141 +322,86 @@
 });
 </script>
 <script>
-$(document).ready(function () {
-    let $detailModal = $('#detailModal');
-    let $editModal = $('#editModal');
-    // Event listener for edit icons
-    $('.edit-icon').on('click', function (e) {
-        e.preventDefault();
-
-        let $editIcon = $(this);
-        let field = $editIcon.siblings('.modal-value').attr('id');
-        let label = $editIcon.siblings('.modal-label').text();
-        let currentValue = $editIcon.siblings('.modal-value').text();
-
-        // Hide all input fields first
-        $('#header_name').hide();
-        $('#description').hide();
-        
-
-        document.getElementById('id').value = $('#hidden-header-id').val();
-        document.getElementById('header_name').value = $('#hidden-header_name').val();
-        document.getElementById('description').value = $('#hidden-description').val();
-
-       
-        if (field === 'modal-header_name') {
-            // Show only the input for technology name
-            $('#header_name').show();
-       
-        } 
-        else if (field === 'modal-description') {
-            // Show only the multi-select for menus
-            $('#description').show();
-        } 
-
-        $('#editModalTitle').text(`Edit ${label}`);
-        // Show and center the secondary modal over the main modal
-        $editModal.modal('show');
-
-        // Center the secondary modal within the viewport
-        let $detailModalDialog = $detailModal.find('.modal-dialog');
-        let detailModalOffset = $detailModalDialog.offset();
-        let detailModalWidth = $detailModalDialog.outerWidth();
-        let detailModalHeight = $detailModalDialog.outerHeight();
-        let editModalWidth = $editModal.outerWidth();
-        let editModalHeight = $editModal.outerHeight();
-
-        let top = detailModalOffset.top + (detailModalHeight - editModalHeight);
-        let left = detailModalOffset.left + (detailModalWidth - editModalWidth) / 10;
-
-        $editModal.css({
-            top: "10%",
-            left: left,
-            position: 'absolute',
-            transform: 'none',
-            overflow: 'hidden',
-        });
-
-    });
-
-    // Ensure the main modal remains open when the secondary modal is closed
-    $editModal.on('hidden.bs.modal', function () {
-        // $detailModal.modal('show');
-    });
-});
-
-$('#editModal').on('show.bs.modal', function() {
-    $('body').addClass('modal-open');
-});
-
-$('#detailModal').on('hidden.bs.modal', function() {
-    $('#editModal').modal('hide'); // Hide edit modal if it's open
-});
-
-</script>
-<script>
     document.addEventListener('DOMContentLoaded', function () {
     document.querySelectorAll('.view-details').forEach(item => {
         item.addEventListener('click', function () {
             let row = this.closest('tr');
 
+
+            
             // Get data from row attributes
-            let headerName = row.getAttribute('data-name');
-            let description = row.getAttribute('data-description');
+            let entryName = row.getAttribute('data-name');           
+            let recived_date = row.getAttribute('data-recived_date');
+            let serial_no = row.getAttribute('data-serial_no');
+            let config = row.getAttribute('data-config');
+            let cost = row.getAttribute('data-cost');
+            let selling_price = row.getAttribute('data-selling_price');
+            let customer_name = row.getAttribute('data-customer_name');  
+            let mobile = row.getAttribute('data-mobile');   
+            let selling_date = row.getAttribute('data-selling_date');  
+            let note = row.getAttribute('data-note'); 
+            let createdBy = row.getAttribute('data-createdby');        
             let createdAt = row.getAttribute('data-created');
             let updatedAt = row.getAttribute('data-updated');
             let updatedBy = row.getAttribute('data-updatedby');
+            let status_id=row.getAttribute('data-status');          
             let id = row.getAttribute('data-id');
-           
-
-
 
             // Populate modal fields  Test
-            document.getElementById('modal-header_name').innerText = headerName;
-            document.getElementById('modal-description').innerText = description;                       
-            document.getElementById('modal-created').innerText = createdAt;
-            document.getElementById('modal-updatedby').innerText = updatedBy;
-            document.getElementById('modal-updated').innerText = updatedAt;
-
-            document.getElementById('hidden-header_name').value = headerName;
-            document.getElementById('hidden-header-id').value = id;
+          // alert(net_amt);
+            document.getElementById('name_edit').value = entryName;
+            document.getElementById('id').value = id;           
+            document.getElementById('serial_no_edit').value = serial_no;                     
+            document.getElementById('config_edit').value = config; 
+            document.getElementById('cost_edit').value = cost; 
+            document.getElementById('selling_price_edit').value = selling_price;
+            document.getElementById('selling_date_edit').value = selling_date;
+            document.getElementById('customer_name_edit').value = customer_name;
+            document.getElementById('mobile_edit').value = mobile;
+            document.getElementById('old_note_edit').value = note;
+            document.getElementById('createdBy_edit').value = createdBy;
+            document.getElementById('createdAt_edit').value = createdAt;
+            document.getElementById('updatedBy_edit').value = updatedBy;
+            document.getElementById('updatedAt_edit').value = updatedAt;
+            document.getElementById('statusid_edit').value=status_id;
+          
             
-            document.getElementById('hidden-description').value = description;
-            
-
 
             // Show the modal
-            var modal = new bootstrap.Modal(document.getElementById('detailModal'), {});
+            var modal = new bootstrap.Modal(document.getElementById('productModal'), {});
             modal.show();
         });
     });
-
 
 });
 
 </script>
 
+
+
+
+
 <script>
 $(document).ready(function () {
-    $('#tenant-form').on('submit', function (e) {
+    $('#product-form').on('submit', function (e) {
         e.preventDefault();
 
         const formData = $(this).serialize();
 
         $.ajax({
-            url: "{{ route('header-create') }}",
+            url: "{{ route('laptopList-update') }}",
             type: 'POST',
             data: formData,
             success: function (response) {
                 if (response.success) {
-                  $('#tenantRegistrationModal').modal('hide');
+                  $('#productModal').modal('hide');
 
                   showAlert(response.message, 'alert-success', 'mdi mdi-check-circle-outline');
           setTimeout(() => {
-            window.location.href = "{{ route('header-list') }}";
+            location.reload();
           }, 3000);
         } else {
-          $('#tenantRegistrationModal').modal('hide');
+          $('#productModal').modal('hide');
           showAlert(response.message, 'alert-danger', 'mdi mdi-alert-outline');
           setTimeout(() => {
           // location.reload();
@@ -306,74 +410,6 @@ $(document).ready(function () {
       },
       error: function (xhr, status, error) {
         $('#tenantRegistrationModal').modal('hide');
-        const message = xhr.responseJSON?.message || 'An unexpected error occurred.';
-        showAlert(message, 'alert-danger', 'mdi mdi-alert-outline');
-        setTimeout(() => {
-        // location.reload();
-        }, 3000);
-            }
-        });
-    });
-
-    function showAlert(message, alertType, iconClass) {
-    $('#alertMessage').text(message);
-    $('#alertContainer').removeClass('alert-success alert-danger').addClass(alertType);
-    $('#alertContainer').show();
-    $('#alertContainer .icon-left i').attr('class', iconClass);
-
-    $('.progress-bar').css('width', '100%');
-    setTimeout(() => {
-      $('.progress-bar').css('width', '0%');
-    }, 50);
-
-    setTimeout(() => {
-      $('#alertContainer').fadeOut();
-    }, 3000);
-  }
-});
-
-</script>
-  
-<script>
-$(document).ready(function () {
-    $('#tenant-form-name').on('submit', function (e) {
-        e.preventDefault();
-
-        const formData = $(this).serialize();
-
-        $.ajax({
-            url: "{{ route('header-update') }}",
-            type: 'POST',
-            data: formData,
-            success: function (response) {
-                if (response.success) {
-                  $('#editModal').modal('hide');
-                  showAlert(response.message, 'alert-success', 'mdi mdi-check-circle-outline');
-
-                  document.getElementById('modal-header_name').innerText = response.data.headerName;
-                  
-                  document.getElementById('modal-description').innerText = response.data.description;
-                  document.getElementById('modal-createdby').innerText = response.data.created_by;
-                  document.getElementById('modal-created').innerText = response.data.created_at;
-                  document.getElementById('modal-updatedby').innerText = response.data.updatedBy;
-                  document.getElementById('modal-updated').innerText = response.data.updated_at;
-                  document.getElementById('hidden-header_name').value = response.data.headerName;
-                  document.getElementById('hidden-description').value = response.data.description;
-                  
-          setTimeout(() => {
-            var modal = new bootstrap.Modal(document.getElementById('detailModal'), {});
-            modal.show();
-          }, 3000);
-        } else {
-          $('#editModal').modal('hide');
-          showAlert(response.message, 'alert-danger', 'mdi mdi-alert-outline');
-          setTimeout(() => {
-          // location.reload();
-          }, 3000);
-        }
-      },
-      error: function (xhr, status, error) {
-        $('#editModal').modal('hide');
         const message = xhr.responseJSON?.message || 'An unexpected error occurred.';
         showAlert(message, 'alert-danger', 'mdi mdi-alert-outline');
         setTimeout(() => {

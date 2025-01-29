@@ -11,6 +11,7 @@ class LaptopDetails extends Model
 
     protected $fillable = [
         'laptop_id',
+        'recived_date',
   'name',
   'serial_no',
   'config',
@@ -25,4 +26,20 @@ class LaptopDetails extends Model
   'note',
        
     ];
+    public function statusInfo()
+    {
+        return $this->belongsTo(Status::class, 'status', 'id');
+    }
+    public function userInfo()
+    {
+        return $this->belongsTo(User::class, 'created_by', 'id');
+    }
+    public function updatedByInfo()
+       {
+        return $this->belongsTo(User::class, 'updated_by', 'id');
+        }
+    public function EntryInfo()
+        {
+            return $this->belongsTo(LaptopSr::class, 'laptop_id', 'id');
+        }
 }

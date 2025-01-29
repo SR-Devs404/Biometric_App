@@ -21,6 +21,7 @@ class LaptopController extends Controller
         $entryList = LaptopSr::with(['statusInfo','userInfo:id,name','updatedByInfo:id,name'])->paginate(10);
 
     $productCategory = Productcategory::all();
+    
     $statusList = Status::all();
 
     $laptops = LaptopDetails::all();
@@ -115,4 +116,115 @@ class LaptopController extends Controller
           }     
      
      }
+
+
+      public function laptoplistAdd(Request $request){
+                $request->validate([
+                    'id' => 'required|integer',
+                    'order_date' => 'required',
+                    'name.*' => 'required|string',
+                    'sno.*' => 'nullable|string',
+                    'configuration.*' => 'nullable|string',
+                    'note.*' => 'nullable|string',
+                    
+                ]);
+            
+                $user = Auth::user();
+            
+                try {
+                    // Start the transaction
+                    DB::beginTransaction();
+                    $date = Carbon::now()->format('d-m-Y'); 
+        
+                foreach ($request->name as $key => $name) {
+                    LaptopDetails::create([
+                      
+                        'laptop_id'=> $request->id,
+                        'name' => $name,
+                        'serial_no' => $request->sno[$key] ?? null,
+                        'config' => $request->configuration[$key] ?? null,
+                        'note' => $request->gst[$key] ? $date . ':' . $request->gst[$key] : null,
+                        'recived_date' =>$request->order_date,
+                        'created_by' => $user->id,
+                        'status' => 16,
+                       
+                    ]);
+                }
+            
+                DB::commit();
+                
+                        return response()->json(['success' => true, 'message' => 'Created successfully!'], 200);
+                
+                    } catch (\Exception $e) {
+                        // Rollback the transaction on error uiuoirewruwoerwe
+                        if (DB::transactionLevel() > 0) {
+                            DB::rollBack();
+                        }
+                
+                        return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 400);
+                    }
+                
+            
+            }
+
+           
+    public function laptopList(){
+
+        $laptopList = LaptopDetails::with(['statusInfo','userInfo:id,name','updatedByInfo:id,name','EntryInfo:id,name'])->paginate(10);
+                    
+            $statusList = Status::all();
+        
+            $laptops = LaptopDetails::all();        
+        
+            return view('content.srinfo.laptopList', compact('laptopList','statusList','laptops'));
+                   
+            }
+
+
+            public function laptopListUpdation(Request $request){
+    
+                // dd($request);
+             
+                try {
+                     DB::beginTransaction();
+             
+                     $id = $request->id;
+                     $date = Carbon::now()->format('d-m-Y'); 
+                     $Entry = LaptopDetails::find($id);
+                     $updated_by = Auth::user()->id;
+                     $note_new =  $request->note ? $request->old_note . "\n" . $date .':'. $request->note : " ";
+                 
+                     if ($Entry) {
+                         $Entry->name = $request->name;
+                         $Entry->serial_no = $request->serial_no;
+                         $Entry->config = $request->config;
+                         $Entry->cost = $request->cost;
+                         $Entry->selling_price = $request->selling_price;
+                         $Entry->selling_date = $request->selling_date;
+                         $Entry->status = $request->statuid;
+                         $Entry->customer_name = $request->customer_name;
+                         $Entry->mobile = $request->mobile;                         
+                         $Entry->note = $note_new;
+                         $Entry->updated_by = $updated_by;
+                         $Entry->save();
+             
+                         DB::commit();
+                 
+                         return response()->json(['success' => true, 'message' => 'Entry Updated successfully!'], 200);
+                     } else {
+                         return response()->json(['success' => false, 'message' => 'Status not found!'], 404);
+                     }
+             
+                  } catch (\Exception $e) {
+                 //     // Rollback the transaction on error
+                      if (DB::transactionLevel() > 0) {
+                          DB::rollBack();
+                      }
+             
+                      return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 400);
+                  }     
+             
+             }
+
+
 }
