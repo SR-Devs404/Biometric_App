@@ -1545,6 +1545,33 @@ public function jobStatusUpdate(Request $request){
 
     }
 
+    public function purchaseBulkPay(Request $request){
+        $request->validate([
+            'purchase_ids' => 'required|array',
+            'purchase_ids.*' => 'exists:purchase_sr,id',
+            'note' => 'required|string',
+        ]);
+
+        $user = Auth::user();
+
+        foreach ($request->purchase_ids as $index => $id) {
+            if (!empty($id)) {
+                
+                $purchase = PurchaseSr::find($id);
+    
+                $note = $purchase->note." ".$request->note;
+
+                $purchase->status = 3;
+                $purchase->paid_date = Carbon::now();
+                $purchase->paid_amount = $purchase->total_amt;
+                $purchase->updated_by = $user->id;
+                $purchase->note = $note;
+                $purchase->save();
+        }
+    }
+
+}
+
     public function estimateList(Request $request){
 
         $menuID = $request->id;

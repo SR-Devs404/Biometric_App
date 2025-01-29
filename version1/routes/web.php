@@ -186,6 +186,7 @@ Route::post('/purchase-create', [SRINFOController::class, 'purchaseCreation'])->
 Route::post('/purchase-update', [SRINFOController::class, 'purchaserUpdation'])->name('purchase-update-sr');
 Route::post('/purchase-status-update', [SRINFOController::class, 'purchaseSatausUpdation'])->name('purchase-status-update-sr');
 Route::post('/purchase-note-update', [SRINFOController::class, 'purchaseNoteUpdation'])->name('purchase-note-update-sr');
+Route::post('/purchase-bulk-pay', [SRINFOController::class, 'purchaseBulkPay'])->name('purchase-bulk-pay-sr');
 Route::get('/estimate-list-sr', [SRINFOController::class, 'estimateList'])->name('estimate-list-sr');
 Route::get('/estimate-new-sr/{clientId}/{temp}/{mobile}/{client}/{menuID}', [SRINFOController::class, 'newEstimate'])->name('estimate-new-sr');
 Route::post('/estimate-create', [SRINFOController::class, 'estimateCreation'])->name('estimate-create-sr');
