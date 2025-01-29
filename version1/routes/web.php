@@ -252,7 +252,9 @@ Route::get('/laptopEntry-list', [LaptopController::class, 'laptopEntry'])->name(
 Route::post('/laptopList-creation', [LaptopController::class, 'laptopCreation'])->name('laptopList-create');
 Route::post('/laptopEntry-creation', [LaptopController::class, 'laptopEntryCreation'])->name('laptopEntry-create');
 Route::post('/laptopEntry-update', [LaptopController::class, 'laptopEntryUpdation'])->name('laptopEntry-update');
-
+Route::post('/laptop-add', [LaptopController::class, 'laptoplistAdd'])->name('laptop-add-sr');
+Route::get('/laptop-list', [LaptopController::class, 'laptopList'])->name('laptop-list');
+Route::post('/laptopList-update', [LaptopController::class, 'laptopListUpdation'])->name('laptopList-update');
 // cards
 Route::get('/cards/basic', [CardBasic::class, 'index'])->name('cards-basic');
 
