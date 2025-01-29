@@ -159,7 +159,7 @@ class SRINFOController extends Controller
 
         $brands = SelectSr::where('parent_id',$service)->where('type',4)->get();
 
-        return view('content.srinfo.joblist', compact('totalJob','delivered','pending','totalPending','jobList','statusList','clientList','selectList','dealers','products','brands'));
+        return view('content.srinfo.joblist', compact('totalJob','delivered','pending','totalPending','jobList','statusList','clientList','selectList','dealers','products','brands','menuID'));
 
     }
 
@@ -763,7 +763,7 @@ public function jobStatusUpdate(Request $request){
         
         $productList = OrderSr::with('productInfo:id,name')->where('dealer',$dealer)->get();
 
-        return view('content.srinfo.order', compact('orderList','dealers','statusList','products','clientList','productList','totalOrder','recived','return','notRecived','jobList'));
+        return view('content.srinfo.order', compact('orderList','dealers','statusList','products','clientList','productList','totalOrder','recived','return','notRecived','jobList','menuID'));
 
     }
 
@@ -1160,7 +1160,7 @@ public function jobStatusUpdate(Request $request){
 
         $purchaseDue = PurchaseSr::where('status', 21)->get(['id', 'supplier_id', 'total_amt', 'invoice_no']);
 
-        return view('content.srinfo.purchase', compact('purchaseDue','purchaseList','dealers','statusList','productList','products','invoiceNo','clientList','pending','purchaseAmount','paidAmount','dueAmount'));
+        return view('content.srinfo.purchase', compact('purchaseDue','purchaseList','dealers','statusList','productList','products','invoiceNo','clientList','pending','purchaseAmount','paidAmount','dueAmount','menuID'));
 
     }
 
@@ -2709,7 +2709,7 @@ public function jobStatusUpdate(Request $request){
 
         $orders = OrderSr::select('id','order_id')->get();
 
-        return view('content.srinfo.stock', compact('dealers','totalStock','inStock','soldOut','snoPending','stockList','statusList','products','clientList','orders','categorys','productFilter'));
+        return view('content.srinfo.stock', compact('menuID','dealers','totalStock','inStock','soldOut','snoPending','stockList','statusList','products','clientList','orders','categorys','productFilter'));
 
     }
 
@@ -2768,6 +2768,72 @@ public function jobStatusUpdate(Request $request){
                 return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 400);
             }
         
+    }
+
+    public function stockBulkAdd(Request $request, $menuID){
+
+        $products = Productmaster::all();
+
+        $dealers = User::whereIn('role_id',[5,6])->get();
+
+        return view('content.srinfo.stockBulkAdd', compact('menuID','dealers','products'));
+
+    }
+
+    public function stockBulkCreation(Request $request){
+
+        $user = Auth::user();
+        try {
+
+        foreach ($request->product_id as $key => $productID) {
+            
+            $serialNumbers = explode(',', $request->sno[$key] ?? '');
+        
+            foreach ($serialNumbers as $sno) {
+                
+                if ($sno == "no") {
+                    // Count all records where 'sno' starts with 'no'
+                    $noCount = StockSr::where('sno', 'LIKE', 'no%')->count();
+                
+                    // Append the count to the 'sno' value
+                    $sno = $sno . '-' . ($noCount + 1); // Increment count for the new entry
+                } 
+                
+                if($productID == 0){
+                    return response()->json(['success' => false, 'message' => 'Please Add the Product First!'], 400);
+                }
+                else{
+                    $existSno = StockSr::where('sno', $sno)->first();
+                    if ($existSno) {
+                        return response()->json(['success' => false, 'message' => 'The Serial No is already exists!'], 400);
+                    }
+    
+                    $stock = StockSr::create([
+                        'product_id' => $productID,
+                        'sno' => $sno,
+                        'status' => 17,
+                        'dealer_id' => $request->dealer_id[$key],
+                        'created_by' => $user->id,
+                    ]);
+                }
+    
+            }
+        }
+
+        DB::commit();
+        
+        return response()->json(['success' => true, 'message' => 'Stock Added successfully!'], 200);
+    
+        } catch (\Exception $e) {
+            // Rollback the transaction on error uiuoirewruwoerwe
+            if (DB::transactionLevel() > 0) {
+                DB::rollBack();
+            }
+    
+            return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 400);
+        }
+
+
     }
 
     public function stockSnoUpdation(Request $request){
