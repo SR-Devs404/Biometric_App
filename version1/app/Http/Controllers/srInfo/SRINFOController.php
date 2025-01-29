@@ -1545,32 +1545,53 @@ public function jobStatusUpdate(Request $request){
 
     }
 
-    public function purchaseBulkPay(Request $request){
-        $request->validate([
-            'purchase_ids' => 'required|array',
-            'purchase_ids.*' => 'exists:purchase_sr,id',
-            'note' => 'required|string',
-        ]);
+    public function purchaseBulkPay(Request $request)
+{
+    $request->validate([
+        'purchase_ids' => 'required|array',
+        'purchase_ids.*' => 'exists:purchase_srs,id', // Ensure each ID exists in the table
+        'note' => 'required|string',
+    ]);
 
-        $user = Auth::user();
+    $user = Auth::user();
 
-        foreach ($request->purchase_ids as $index => $id) {
+    try {
+        // Start the transaction
+        DB::beginTransaction();
+
+        // Loop through the selected purchase IDs
+        foreach ($request->purchase_ids as $id) {
             if (!empty($id)) {
-                
                 $purchase = PurchaseSr::find($id);
-    
-                $note = $purchase->note." ".$request->note;
 
-                $purchase->status = 3;
-                $purchase->paid_date = Carbon::now();
-                $purchase->paid_amount = $purchase->total_amt;
-                $purchase->updated_by = $user->id;
-                $purchase->note = $note;
-                $purchase->save();
+                if ($purchase && $purchase->status != 3) {  // Check if the purchase exists and is not already marked as paid
+                    // Update the payment details
+                    $note = $purchase->note . " " . $request->note;  // Append note
+                    $purchase->status = 3;  // Set status to "paid"
+                    $purchase->paid_date = Carbon::now();
+                    $purchase->paid_amount = $purchase->total_amt;  // Assuming full payment for each
+                    $purchase->updated_by = $user->id;
+                    $purchase->note = $note;
+                    $purchase->save();
+                }
+            }
         }
-    }
 
+        // Commit the transaction
+        DB::commit();
+
+        return response()->json(['success' => true, 'message' => 'Purchase updated successfully!'], 200);
+
+    } catch (\Exception $e) {
+        // Rollback the transaction on error
+        if (DB::transactionLevel() > 0) {
+            DB::rollBack();
+        }
+
+        return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 400);
+    }
 }
+
 
     public function estimateList(Request $request){
 
