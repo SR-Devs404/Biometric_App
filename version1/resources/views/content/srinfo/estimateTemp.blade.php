@@ -231,7 +231,6 @@
     @csrf
     <input type="hidden" class="form-control" id="id" name="id" value="{{$clientId}}"/>
     <input type="hidden" class="form-control" id="est_no" name="est_no" value="{{$estimateNo}}"/>
-    <input type="hidden" class="form-control" id="tempType" name="tempType" value="1"/>
 
     <table class="table table-borderless floating-table" id="estimationTable">
     <thead style="background-color: #1a1a1a; color: {{ $theme->primaryColor}}; font-weight: 600; text-transform: uppercase;">
@@ -241,7 +240,7 @@
             <th style="width: 15%">HSN/SAC</th>
             <th style="width: 9%">GST%</th>
             <th style="width: 11%">Qty</th>
-            <th style="width: 15%">Rate</th>
+            <th style="width: 15%">Net Amount</th>
             <th style="width: 16%">Amount</th>
             <th style="width: 1%">Actions</th>
         </tr>
@@ -263,11 +262,18 @@
              </datalist>
             </td>
             <td>
-            <input type="text" id="hsn" name="hsn[]" class="form-control hsn-input" placeholder="HSN Code" value="{{$item->hsn}}" required>
+            <input type="text" id="hsn" name="hsn[]" class="form-control hsn-input" placeholder="HSN Code" value="{{$item->hsn}}" required readonly>
             </td>
-            <td><input type="number" class="form-control gst-input" name="gst[]" placeholder="%" value="{{$item->tax}}"></td>
+            <td>
+                <input type="number" class="form-control gst-input" name="gst[]" placeholder="%" value="{{$item->tax}}" readonly>
+                <input type="hidden" class="form-control sgst-percent" name="sgstPercent[]" placeholder="%" value="{{$item->sgst}}">
+                <input type="hidden" class="form-control cgst-percent" name="cgstPercent[]" placeholder="%" value="{{$item->cgst}}">
+            </td>
             <td><input type="number" class="form-control qty-input" name="qty[]" placeholder="NOS" value="{{$item->qty}}"></td>
-            <td><input type="number" class="form-control rate-input" name="rate[]" placeholder="Rate" value="{{$item->rate}}" step="0.01"></td>
+            <td>
+                <input type="number" class="form-control net-amount-input" name="netAmount[]" placeholder="Net Amount" step="0.01" value="{{$item->net_amount}}">
+                <input type="hidden" class="form-control rate-input" name="rate[]" placeholder="Rate" value="{{$item->rate}}">
+            </td>
 
             <td>
                 <input type="text" class="form-control amount-input" name="amount[]" placeholder="Amount" value="{{$item->total_amt}}">
@@ -347,22 +353,28 @@
     // Function to calculate row totals
     function calculateRowTotals(row) {
         const qty = parseFloat(row.querySelector('.qty-input').value) || 0;
-        const rate = parseFloat(row.querySelector('.rate-input').value) || 0;
+        const netAmount = parseFloat(row.querySelector('.net-amount-input').value) || 0;
         const gstPercentage = parseFloat(row.querySelector('.gst-input').value) || 0;
+        const sgstPercentage = parseFloat(row.querySelector('.sgst-percent').value) || 0;
+        const cgstPercentage = parseFloat(row.querySelector('.cgst-percent').value) || 0;
+
+        const rate = netAmount / (1 + (gstPercentage / 100));
 
         // Calculate total rate and tax values
-        const totalRate = qty * rate;
-        const gstAmount = (totalRate * gstPercentage) / 100;
-        const sgstValue = gstAmount / 2;
-        const cgstValue = gstAmount / 2;
-        const totalAmount = totalRate + gstAmount;
+        const totalRate = rate * qty;
+        const sgstValue = (totalRate * sgstPercentage) / 100;
+        const cgstValue = (totalRate * cgstPercentage) / 100;
+        const gstAmount = sgstValue + cgstValue;
+        const totalAmount = qty * netAmount;
 
         // Update row values
+        row.querySelector('.rate-input').value = rate.toFixed(2);
         row.querySelector('.total-rate-input').value = totalRate.toFixed(2);
         row.querySelector('.tax-input').value = gstAmount.toFixed(2);
         row.querySelector('.sgst-input').value = sgstValue.toFixed(2);
         row.querySelector('.cgst-input').value = cgstValue.toFixed(2);
         row.querySelector('.amount-input').value = totalAmount.toFixed(2);
+        updateGrandTotal();
     }
 
     // Function to update the grand total and roundOff value
@@ -403,8 +415,10 @@
         if (selectedProduct) {
             row.querySelector('.hsn-input').value = selectedProduct.hsncode || '';
             row.querySelector('.gst-input').value = selectedProduct.gst || '';
+            row.querySelector('.sgst-percent').value = selectedProduct.sgst || '';
+            row.querySelector('.cgst-percent').value = selectedProduct.cgst || '';
             row.querySelector('.qty-input').value = 1;
-            row.querySelector('.rate-input').value = selectedProduct.rate || 0;
+            row.querySelector('.net-amount-input').value = selectedProduct.rate || 0;
 
             calculateRowTotals(row);
             updateGrandTotal();
@@ -421,7 +435,6 @@
             newRow.querySelectorAll('input').forEach(input => input.value = '');
             newRow.querySelector('.qty-input').value = 1; // Default quantity
             newRow.querySelector('.gst-input').value = 18;
-            newRow.querySelector('.item-id').value = 0;
 
             // Reset the add-row button style
             const addRowButton = newRow.querySelector('.add-row');
@@ -445,7 +458,7 @@
 
     // Event listener for input changes in qty, rate, or gst
     document.querySelector('#estimationTable tbody').addEventListener('input', function(event) {
-        if (event.target.matches('.qty-input, .rate-input, .gst-input')) {
+        if (event.target.matches('.qty-input, .net-amount-input, .gst-input')) {
             const row = event.target.closest('tr');
             calculateRowTotals(row);
             updateGrandTotal();
@@ -508,7 +521,8 @@ $(document).ready(function () {
                         if (response.success) {
                             showAlert(response.message, 'alert-success', 'mdi mdi-check-circle-outline');
                             setTimeout(() => {
-                                window.location.href = "{{ route('estimate-list-sr') }}";
+                                var menuID = "{{ $menuID }}";
+                                window.location.href = "{{ route('estimate-list-sr') }}?id=" + menuID;
                             }, 3000);
                         } else {
                             showAlert(response.message, 'alert-danger', 'mdi mdi-alert-outline');

@@ -458,7 +458,7 @@
 
     // Event listener for input changes in qty, rate, or gst
     document.querySelector('#estimationTable tbody').addEventListener('input', function(event) {
-        if (event.target.matches('.qty-input, .rate-input, .gst-input')) {
+        if (event.target.matches('.qty-input, .net-amount-input, .gst-input')) {
             const row = event.target.closest('tr');
             calculateRowTotals(row);
             updateGrandTotal();
@@ -521,7 +521,8 @@ $(document).ready(function () {
                         if (response.success) {
                             showAlert(response.message, 'alert-success', 'mdi mdi-check-circle-outline');
                             setTimeout(() => {
-                                window.location.href = "{{ route('estimate-list-sr') }}";
+                                var menuID = "{{ $menuID }}";
+                                window.location.href = "{{ route('estimate-list-sr') }}?id=" + menuID;
                             }, 3000);
                         } else {
                             showAlert(response.message, 'alert-danger', 'mdi mdi-alert-outline');

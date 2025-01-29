@@ -112,7 +112,7 @@
         </div>
         <form method="GET" action="{{ route('stock-list-sr') }}" id="filterForm">
             <div class="d-flex justify-content-between align-items-center row pt-4 pb-2 gap-4 gap-md-0 gx-5">
-
+            <input type="hidden" id="filter_menu_id" name="id" value="{{ $menuID }}">
             <div class="col-md-4 user_plan">
                 <select id="category" name="category" class="form-select text-capitalize" onchange="this.form.submit()">
                     <option value="0">Select Category</option>
@@ -168,6 +168,10 @@
 
         <div class="d-flex align-items-center">
             <!-- Single Date Field for Date Range -->
+            <a href="{{ route('stock-bulk-add-sr', ['menuID' => $menuID]) }}" title="Edit" class="btn btn-primary ms-2 sm">
+            Bulk Add
+            </a>
+
             <div class="ms-2">
                 <input type="text" id="filterDateRange" name="filter_date_range" value="{{ request('filter_date_range') }}" class="form-control" placeholder="Select Date Range">
             </div>
@@ -632,11 +636,12 @@ $(document).ready(function () {
 </script>
 
 <script>
-    window.routes = {
-        dataDelete: "{{ route('data-delete') }}",
-        clientList: "{{ route('stock-list-sr') }}"
-    };
-    csrfToken = "{{ csrf_token() }}";  // Corrected the variable name
+  var menuID = "{{ $menuID }}";
+  window.routes = {
+      dataDelete: "{{ route('data-delete') }}",
+      clientList: "{{ route('stock-list-sr') }}?id=" + menuID  // Corrected the concatenation
+  };
+  csrfToken = "{{ csrf_token() }}";  // Corrected the variable name
 </script>
 
 <script>

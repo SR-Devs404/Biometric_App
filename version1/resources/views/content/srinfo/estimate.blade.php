@@ -113,6 +113,7 @@
         <form method="GET" action="{{ route('purchase-list-sr') }}" id="filterForm">
             <div class="d-flex justify-content-between align-items-center row pt-4 pb-2 gap-4 gap-md-0 gx-5">
                 <!-- Client Filter -->
+                <input type="hidden" id="filter_menu_id" name="id" value="{{ $menuID }}">
                 <div class="col-md-4 user_role">
                 <select id="orderDealer" name="estimate_client" class="form-select text-capitalize" onchange="this.form.submit()">
                     <option value="0">Select Dealer</option>
@@ -244,14 +245,14 @@
     >
         <td>
             <div class="circle-btn">
-            <a href="{{ route('estimate-view-sr', ['id' => $estimation->id]) }}" title="View" class="hover-link">
+            <a href="{{ route('estimate-view-sr', ['id' => $estimation->id,'menuID' => $menuID]) }}" title="View" class="hover-link">
                 <i class="mdi mdi-eye" style="cursor:pointer;"></i>
             </a>
-            <a href="{{ route('estimate-edit-sr', ['id' => $estimation->id]) }}" title="Edit" class="hover-link">
+            <a href="{{ route('estimate-edit-sr', ['id' => $estimation->id, 'menuID' => $menuID]) }}" title="Edit" class="hover-link">
                 <i class="mdi mdi-pencil" style="cursor:pointer;"></i>
             </a>
                 <!-- Delete icon -->
-                <i class="hover-link mdi mdi-delete delete-icon" style="cursor:pointer;" title="Delete" data-id="{{ $estimation->id }}" data-type="job"></i>
+                <i class="hover-link mdi mdi-delete delete-icon" style="cursor:pointer;" title="Delete" data-id="{{ $estimation->id }}" data-type="estimate"></i>
             </div>
         </td>
         <td style="min-width: 150px; max-width: 100%;">
@@ -268,7 +269,7 @@
         </td>
         
         <td style="min-width: 150px; max-width: 100%;">
-            <a href="#" onclick="handleClick(event, '{{ route('estimate-view-sr', ['id' => $estimation->id]) }}')" title="View" class="hover-link">
+            <a href="#" onclick="handleClick(event, '{{ route('estimate-view-sr', ['id' => $estimation->id,'menuID' => $menuID]) }}')" title="View" class="hover-link">
                 {{ $estimation->estimation_no }}
             </a>
         </td>
@@ -621,9 +622,10 @@ $(document).ready(function () {
 </script>
 
 <script>
+  var menuID = "{{ $menuID }}";
     window.routes = {
         dataDelete: "{{ route('data-delete') }}",
-        clientList: "{{ route('client-list') }}"
+        clientList: "{{ route('estimate-list-sr') }}?id=" + menuID
     };
     csrfToken = "{{ csrf_token() }}";  // Corrected the variable name
 </script>

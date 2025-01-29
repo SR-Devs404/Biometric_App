@@ -43,9 +43,9 @@
       <div class="card-body">
         <div class="d-flex justify-content-between">
           <div class="me-1">
-            <p class="text-heading mb-1">Purchase Amount</p>
+            <p class="text-heading mb-1">Today Amount</p>
             <div class="d-flex align-items-center">
-              <h4 class="mb-1 me-2">{{$purchaseAmount}}</h4>
+              <h4 class="mb-1 me-2">{{$todayAmount}}</h4>
             </div>
           </div>
           <div class="avatar">
@@ -111,11 +111,12 @@
             <button type="button" class="btn btn-danger ms-2" onclick="resetFilters()">Reset Filters</button>
         </div>
         <form method="GET" action="{{ route('sales-list-sr') }}" id="filterForm">
+            <input type="hidden" id="filter_menu_id" name="id" value="{{ $menuID }}">
             <div class="d-flex justify-content-between align-items-center row pt-4 pb-2 gap-4 gap-md-0 gx-5">
                 <!-- Client Filter -->
                 <div class="col-md-4 user_role">
                 <select id="invoice_client" name="invoice_client" class="form-select text-capitalize" onchange="this.form.submit()">
-                    <option value="0">Select Dealer</option>
+                    <option value="0">Select Client</option>
                     @foreach($clientList as $client)
                             <option value="{{ $client->id }}" {{ request('invoice_client') == $client->id ? 'selected' : '' }}>
                                 {{ $client->name }}

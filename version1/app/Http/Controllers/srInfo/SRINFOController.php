@@ -159,7 +159,7 @@ class SRINFOController extends Controller
 
         $brands = SelectSr::where('parent_id',$service)->where('type',4)->get();
 
-        return view('content.srinfo.joblist', compact('totalJob','delivered','pending','totalPending','jobList','statusList','clientList','selectList','dealers','products','brands'));
+        return view('content.srinfo.joblist', compact('totalJob','delivered','pending','totalPending','jobList','statusList','clientList','selectList','dealers','products','brands','menuID'));
 
     }
 
@@ -763,7 +763,7 @@ public function jobStatusUpdate(Request $request){
         
         $productList = OrderSr::with('productInfo:id,name')->where('dealer',$dealer)->get();
 
-        return view('content.srinfo.order', compact('orderList','dealers','statusList','products','clientList','productList','totalOrder','recived','return','notRecived','jobList'));
+        return view('content.srinfo.order', compact('orderList','dealers','statusList','products','clientList','productList','totalOrder','recived','return','notRecived','jobList','menuID'));
 
     }
 
@@ -797,8 +797,13 @@ public function jobStatusUpdate(Request $request){
             // Handle client creation
             
             $orderAmount = $request->total_amount_sale ?? 0;
-            $advanceAmount = $request->advance_amount ?? 0;
-            $balanceAmount = $orderAmount - $advanceAmount;
+            $advanceAmount = $request->adavance ?? 0;
+            if($orderAmount != 0){
+                $balanceAmount = $orderAmount - $advanceAmount;
+            }
+            else{
+                $balanceAmount = 0;
+            }
             $totalAmount = $orderAmount;
     
             if($jobId != 0){
@@ -1153,7 +1158,9 @@ public function jobStatusUpdate(Request $request){
 
         $productList = OrderSr::with('productInfo:id,name')->where('dealer',$dealer)->get();
 
-        return view('content.srinfo.purchase', compact('purchaseList','dealers','statusList','productList','products','invoiceNo','clientList','pending','purchaseAmount','paidAmount','dueAmount'));
+        $purchaseDue = PurchaseSr::where('status', 21)->get(['id', 'supplier_id', 'total_amt', 'invoice_no']);
+
+        return view('content.srinfo.purchase', compact('purchaseDue','purchaseList','dealers','statusList','productList','products','invoiceNo','clientList','pending','purchaseAmount','paidAmount','dueAmount','menuID'));
 
     }
 
@@ -1538,6 +1545,54 @@ public function jobStatusUpdate(Request $request){
 
     }
 
+    public function purchaseBulkPay(Request $request)
+{
+    $request->validate([
+        'purchase_ids' => 'required|array',
+        'purchase_ids.*' => 'exists:purchase_srs,id', // Ensure each ID exists in the table
+        'note' => 'required|string',
+    ]);
+
+    $user = Auth::user();
+
+    try {
+        // Start the transaction
+        DB::beginTransaction();
+
+        // Loop through the selected purchase IDs
+        foreach ($request->purchase_ids as $id) {
+            if (!empty($id)) {
+                $purchase = PurchaseSr::find($id);
+
+                if ($purchase && $purchase->status != 3) {  // Check if the purchase exists and is not already marked as paid
+                    // Update the payment details
+                    $note = trim($purchase->note . " " . $request->note);  // Append note
+                    $purchase->status = 3;  // Set status to "paid"
+                    $purchase->paid_date = Carbon::now();
+                    $purchase->paid_amount = $purchase->total_amt;  // Assuming full payment for each
+                    $purchase->updated_by = $user->id;
+                    $purchase->note = $note;
+                    $purchase->save();
+                }
+            }
+        }
+
+        // Commit the transaction
+        DB::commit();
+
+        return response()->json(['success' => true, 'message' => 'Purchase updated successfully!'], 200);
+
+    } catch (\Exception $e) {
+        // Rollback the transaction on error
+        if (DB::transactionLevel() > 0) {
+            DB::rollBack();
+        }
+
+        return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 400);
+    }
+}
+
+
     public function estimateList(Request $request){
 
         $menuID = $request->id;
@@ -1780,7 +1835,7 @@ public function jobStatusUpdate(Request $request){
     
     }
 
-    public function estimationView(Request $request,$id){
+    public function estimationView(Request $request,$id,$menuID){
 
         $estimate = EstimationSr::with(['statusInfo','updatedByInfo:id,name','createdByInfo:id,name','clientInfo','estimateItemInfo'])->find($id);
 
@@ -1795,18 +1850,18 @@ public function jobStatusUpdate(Request $request){
         $grandTotalInWords = ucwords($grandTotalInWords);
     
 
-        return view('content.srinfo.estimateView', compact('estimate','grandTotalInWords'));
+        return view('content.srinfo.estimateView', compact('estimate','grandTotalInWords','menuID'));
 
     }
     
-    public function estimateEdit(Request $request, $id){
+    public function estimateEdit(Request $request,$id,$menuID){
             
             $estimate = EstimationSr::with(['statusInfo','updatedByInfo:id,name','createdByInfo:id,name','clientInfo','estimateItemInfo'])->find($id);
 
             $products = Productmaster::all();
                 
         
-        return view('content.srinfo.estimateEdit', compact('estimate','products'));
+        return view('content.srinfo.estimateEdit', compact('estimate','products','menuID'));
 
     }
 
@@ -1850,6 +1905,9 @@ public function jobStatusUpdate(Request $request){
                         'hsn' => $request->hsn[$key] ?? null,
                         'qty' => $request->qty[$key] ?? 0,
                         'tax' => $request->gst[$key] ?? 0,
+                        'sgst' => $request->sgstPercent[$key] ?? 0,
+                        'cgst' => $request->cgstPercent[$key] ?? 0,
+                        'net_amount' => $request->netAmount[$key] ?? 0,
                         'rate' => $request->rate[$key] ?? 0,
                         'sgst_amt' => $request->sgst[$key] ?? 0,
                         'cgst_amt' => $request->cgst[$key] ?? 0,
@@ -1865,6 +1923,9 @@ public function jobStatusUpdate(Request $request){
                         'hsn' => $request->hsn[$key] ?? null,
                         'qty' => $request->qty[$key] ?? 0,
                         'tax' => $request->gst[$key] ?? 0,
+                        'sgst' => $request->sgstPercent[$key] ?? 0,
+                        'cgst' => $request->cgstPercent[$key] ?? 0,
+                        'net_amount' => $request->netAmount[$key] ?? 0,
                         'rate' => $request->rate[$key] ?? 0,
                         'sgst_amt' => $request->sgst[$key] ?? 0,
                         'cgst_amt' => $request->cgst[$key] ?? 0,
@@ -1894,81 +1955,77 @@ public function jobStatusUpdate(Request $request){
 
         $menuID = $request->id;
 
-        $client = $request->input('inovice_client', 0);  
-        $estimateNo = $request->input('invoice_no', 0);  
+        $client = $request->input('invoice_client', 0);  
+        $invoiceNo = $request->input('invoice_no', 0);  
         $statusId = $request->input('status_id', 0);  
         $filterDateRange = $request->input('filter_date_range'); 
         $search = $request->input('search');    
 
-        // $paidAmountQuery = EstimationSr::query();
-        // $purchaseAmountQuery = EstimationSr::query();
-        // $saleAmountQuery = EstimationSr::query();
+        $saleAmountQuery = BillingSr::query();
+        $todayAmountQuery = BillingSr::query();
+        $paidAmountQuery = BillingSr::query();
+        $dueAmountQuery = BillingSr::query();
 
         $query = BillingSr::with(['statusInfo','updatedByInfo:id,name','createdByInfo:id,name','clientInfo:id,name,mobile_no','billingItemInfo'])->orderBy('id', 'desc');
 
-        // if ($dealer != 0) {
-        //     $query->where('supplier_id', $dealer); 
+        if ($client != 0) {
+            $query->where('client_id', $client); 
 
-        //     $paidAmountQuery->where('supplier_id', $dealer);
-        //     $purchaseAmountQuery->where('supplier_id', $dealer);
-        //     $saleAmountQuery->where('supplier_id', $dealer);
+            $saleAmountQuery->where('client_id', $client);
+            $todayAmountQuery->where('client_id', $client);
+            $paidAmountQuery->where('client_id', $client);
+            $dueAmountQuery->where('client_id', $client);
             
-        // }
+        }
      
-        // if ($inovice != 0) {
-        //     $query->where('invoice_no', $inovice);
-        // }
+        if ($invoiceNo != 0) {
+            $query->where('invoice_no', $invoiceNo);
+        }
     
-        // if ($statusId != 0) {
-        //     $query->where('status', $statusId);
-        // }
+        if ($statusId != 0) {
+            $query->where('status', $statusId);
+        }
 
-        // if (!empty($filterDateRange)) {
-        //     // Split the date range into start and end date
-        //     $dates = explode(' to ', $filterDateRange);
-        //     if (count($dates) == 2) {
-        //         $startDate = $dates[0];
-        //         $endDate = $dates[1];
+        if (!empty($filterDateRange)) {
+            // Split the date range into start and end date
+            $dates = explode(' to ', $filterDateRange);
+            if (count($dates) == 2) {
+                $startDate = $dates[0];
+                $endDate = $dates[1];
     
-        //         // Filter the query based on the date range
-        //         $query->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
+                // Filter the query based on the date range
+                $query->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
 
-        //         $paidAmountQuery->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
-        //         $purchaseAmountQuery->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
-        //         $saleAmountQuery->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
+                $saleAmountQuery->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
+                $todayAmountQuery->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
+                $paidAmountQuery->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
+                $dueAmountQuery->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
 
-        //     }
-        // }
+            }
+        }
+        else{
+            $today = now()->toDateString(); // Laravel helper for today's date (YYYY-MM-DD)
+            $todayAmountQuery->whereDate('created_at', $today);
+        }
        
 
-        // if (!empty($search)) {
-        //     $query->where(function ($query) use ($search) {
-        //         $query->where('purchase_no', 'LIKE', "%{$search}%")
-        //               ->orWhere('invoice_no', 'LIKE', "%{$search}%") // Changed to 'orWhere'
-        //               ->orWhereHas('clientInfo', function ($q) use ($search) {
-        //                   $q->where('mobile_no', 'LIKE', "%{$search}%")
-        //                     ->orWhere('name', 'LIKE', "%{$search}%"); // Combined these into one 'orWhere'
-        //               })
-        //               ->orWhereHas('dealerInfo', function ($q) use ($search) {
-        //                   $q->where('name', 'LIKE', "%{$search}%");
-        //               })
-        //               ->orWhereHas('statusInfo', function ($q) use ($search) {
-        //                   $q->where('name', 'LIKE', "%{$search}%");
-        //               });
-        //     });
-        // }
+        if (!empty($search)) {
+            $query->where(function ($query) use ($search) {
+                $query->where('invoice_no', 'LIKE', "%{$search}%")
+                      ->orWhereHas('clientInfo', function ($q) use ($search) {
+                          $q->where('mobile_no', 'LIKE', "%{$search}%")
+                            ->orWhere('name', 'LIKE', "%{$search}%"); // Combined these into one 'orWhere'
+                      })
+                      ->orWhereHas('statusInfo', function ($q) use ($search) {
+                          $q->where('name', 'LIKE', "%{$search}%");
+                      });
+            });
+        }
         
-
-        // $paidAmount = $paidAmountQuery->sum('paid_amount');
-        // $purchaseAmount = $purchaseAmountQuery->sum('total_amt');
-        // $saleAmount = $saleAmountQuery->sum('sale_amount');
-        // $dueAmount = $purchaseAmount - $paidAmount;
-
-        $paidAmount = 0;
-        $purchaseAmount = 0;
-        $saleAmount = 0;
-        $dueAmount = 0;
-
+        $saleAmount = $saleAmountQuery->sum('total_amt');
+        $todayAmount = $todayAmountQuery->sum('total_amt');
+        $paidAmount = $paidAmountQuery->where('status',3)->sum('total_amt');
+        $dueAmount = $saleAmount - $paidAmount;
 
         $invoiceList = $query->paginate(10)->appends($request->query());
 
@@ -1983,11 +2040,18 @@ public function jobStatusUpdate(Request $request){
 
         $products = Productmaster::all();
 
-        $invoiceNo = BillingSr::select('invoice_no')->whereNotNull('invoice_no')->get();
+        if ($client != 0) {
+            $invoiceNo = BillingSr::select('invoice_no')->whereNotNull('invoice_no')->where('client_id',$client)->get();
+
+        }
+        else{
+            $invoiceNo = BillingSr::select('invoice_no')->whereNotNull('invoice_no')->get();
+        }    
+
 
         $estimationNo = EstimationSr::select('id','estimation_no','client_id')->whereNotNull('estimation_no')->orderBy('id', 'desc')->get();
 
-        return view('content.srinfo.salesList', compact('invoiceList','statusList','products','invoiceNo','clientList','saleAmount','purchaseAmount','paidAmount','dueAmount','estimationNo','menuID'));
+        return view('content.srinfo.salesList', compact('invoiceList','statusList','products','invoiceNo','clientList','saleAmount','todayAmount','paidAmount','dueAmount','estimationNo','menuID'));
 
     }
 
@@ -2645,7 +2709,7 @@ public function jobStatusUpdate(Request $request){
 
         $orders = OrderSr::select('id','order_id')->get();
 
-        return view('content.srinfo.stock', compact('dealers','totalStock','inStock','soldOut','snoPending','stockList','statusList','products','clientList','orders','categorys','productFilter'));
+        return view('content.srinfo.stock', compact('menuID','dealers','totalStock','inStock','soldOut','snoPending','stockList','statusList','products','clientList','orders','categorys','productFilter'));
 
     }
 
@@ -2704,6 +2768,72 @@ public function jobStatusUpdate(Request $request){
                 return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 400);
             }
         
+    }
+
+    public function stockBulkAdd(Request $request, $menuID){
+
+        $products = Productmaster::all();
+
+        $dealers = User::whereIn('role_id',[5,6])->get();
+
+        return view('content.srinfo.stockBulkAdd', compact('menuID','dealers','products'));
+
+    }
+
+    public function stockBulkCreation(Request $request){
+
+        $user = Auth::user();
+        try {
+
+        foreach ($request->product_id as $key => $productID) {
+            
+            $serialNumbers = explode(',', $request->sno[$key] ?? '');
+        
+            foreach ($serialNumbers as $sno) {
+                
+                if ($sno == "no") {
+                    // Count all records where 'sno' starts with 'no'
+                    $noCount = StockSr::where('sno', 'LIKE', 'no%')->count();
+                
+                    // Append the count to the 'sno' value
+                    $sno = $sno . '-' . ($noCount + 1); // Increment count for the new entry
+                } 
+                
+                if($productID == 0){
+                    return response()->json(['success' => false, 'message' => 'Please Add the Product First!'], 400);
+                }
+                else{
+                    $existSno = StockSr::where('sno', $sno)->first();
+                    if ($existSno) {
+                        return response()->json(['success' => false, 'message' => 'The Serial No is already exists!'], 400);
+                    }
+    
+                    $stock = StockSr::create([
+                        'product_id' => $productID,
+                        'sno' => $sno,
+                        'status' => 17,
+                        'dealer_id' => $request->dealer_id[$key],
+                        'created_by' => $user->id,
+                    ]);
+                }
+    
+            }
+        }
+
+        DB::commit();
+        
+        return response()->json(['success' => true, 'message' => 'Stock Added successfully!'], 200);
+    
+        } catch (\Exception $e) {
+            // Rollback the transaction on error uiuoirewruwoerwe
+            if (DB::transactionLevel() > 0) {
+                DB::rollBack();
+            }
+    
+            return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 400);
+        }
+
+
     }
 
     public function stockSnoUpdation(Request $request){

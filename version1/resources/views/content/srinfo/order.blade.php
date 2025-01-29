@@ -113,6 +113,7 @@
         <form method="GET" action="{{ route('order-list-sr') }}" id="filterForm">
             <div class="d-flex justify-content-between align-items-center row pt-4 pb-2 gap-4 gap-md-0 gx-5">
                 <!-- Client Filter -->
+                <input type="hidden" id="filter_menu_id" name="id" value="{{ $menuID }}">
                 <div class="col-md-4 user_role">
                 <select id="orderDealer" name="order_dealer" class="form-select text-capitalize" onchange="this.form.submit()">
                     <option value="0">Select Dealer</option>
@@ -241,7 +242,7 @@
 
                 <i class="hover-link mdi mdi-pencil note-details" style="cursor:pointer;" title="Note"></i>
                 <!-- Delete icon -->
-                <i class="hover-link mdi mdi-delete delete-icon" style="cursor:pointer;" title="Delete" data-id="{{ $order->id }}" data-type="job"></i>
+                <i class="hover-link mdi mdi-delete delete-icon" style="cursor:pointer;" title="Delete" data-id="{{ $order->id }}" data-type="order"></i>
             </div>
         </td>
         <td style="text-align: center;">
@@ -977,9 +978,10 @@ $(document).ready(function () {
 </script>
 
 <script>
+  var menuID = "{{ $menuID }}";
     window.routes = {
         dataDelete: "{{ route('data-delete') }}",
-        clientList: "{{ route('client-list') }}"
+        clientList: "{{ route('order-list-sr') }}?id=" + menuID
     };
     csrfToken = "{{ csrf_token() }}";  // Corrected the variable name
 </script>
