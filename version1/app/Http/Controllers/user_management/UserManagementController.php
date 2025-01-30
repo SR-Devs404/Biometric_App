@@ -20,6 +20,8 @@ use App\Models\EstimateAkc;
 use App\Models\EstimateServiceAkc;
 use App\Models\JobListSr;
 use App\Models\StockSr;
+use App\Models\LaptopDetails;
+use App\Models\LaptopSr;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
@@ -838,6 +840,45 @@ public function generateRandomColorGD()
     
         }
     }
+    elseif($type == "laptopEntry"){
+        $job = LaptopSr::find($id);
+        if($job){
+           
+            $job->delete();   
+
+            DB::commit();
+    
+            return response()->json(['success' => true, 'message' => 'Deleted successfully!'], 200);
+
+        }
+        else{
+            return response()->json([
+                'success' => false,
+                'message' => 'Data Not Found',
+            ], 404);
+    
+        }
+    }
+    elseif($type == "laptopList"){
+        $job = LaptopDetails::find($id);
+        if($job){
+        
+            $job->delete();   
+
+            DB::commit();
+    
+            return response()->json(['success' => true, 'message' => 'Deleted successfully!'], 200);
+
+        }
+        else{
+            return response()->json([
+                'success' => false,
+                'message' => 'Data Not Found',
+            ], 404);
+    
+        }
+    }
+
 
     else {
         return response()->json([

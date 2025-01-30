@@ -96,7 +96,7 @@
                         <i class="mdi mdi-eye view-details" style="cursor:pointer;"></i>
                         
                         @if (auth()->user()->id == 1)
-                        <i class="hover-link mdi mdi-delete delete-icon" style="cursor:pointer;" title="Delete" data-id="{{ $entrylt->id }}" data-type="job"></i>
+                        <i class="hover-link mdi mdi-delete delete-icon" style="cursor:pointer;" title="Delete" data-id="{{ $entrylt->id }}" data-type="laptopList"></i>
                         @endif
                     </div>
                 </td> 
@@ -320,6 +320,14 @@
   $('#editModal').draggable({
   handle: '.modal-header'
 });
+</script>
+<script>
+  
+    window.routes = {
+        dataDelete: "{{ route('data-delete') }}",
+        clientList: "{{ route('laptop-list') }}",
+    };
+    csrfToken = "{{ csrf_token() }}";  // Corrected the variable name
 </script>
 <script>
     document.addEventListener('DOMContentLoaded', function () {

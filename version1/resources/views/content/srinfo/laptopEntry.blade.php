@@ -96,7 +96,7 @@
                         <i class="mdi mdi-eye view-details" style="cursor:pointer;"></i>
                         <i class="mdi mdi-plus-circle add-details" style="cursor:pointer;"></i>
                         @if (auth()->user()->id == 1)
-                        <i class="hover-link mdi mdi-delete delete-icon" style="cursor:pointer;" title="Delete" data-id="{{ $entrylt->id }}" data-type="job"></i>
+                        <i class="hover-link mdi mdi-delete delete-icon" style="cursor:pointer;" title="Delete" data-id="{{ $entrylt->id }}" data-type="laptopEntry"></i>
                         @endif
                     </div>
                 </td> 
@@ -551,6 +551,14 @@ function removeProductRow(button) {
 
 });
 
+</script>
+<script>
+  
+    window.routes = {
+        dataDelete: "{{ route('data-delete') }}",
+        clientList: "{{ route('laptopEntry-list') }}",
+    };
+    csrfToken = "{{ csrf_token() }}";  // Corrected the variable name
 </script>
 <script>
 $(document).ready(function () {
