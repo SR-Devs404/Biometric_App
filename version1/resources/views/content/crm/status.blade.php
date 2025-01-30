@@ -151,6 +151,7 @@
                 <th style="width: 4px"></th>                
                 <th style="width: 18px; text-align: center;">S.NO</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Status Name</th>
+                <th style="min-width: 150px; max-width: 100%; text-align: center;">Status ID</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Color</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Description</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Created At</th>
@@ -168,6 +169,7 @@
                 </td> 
                 <td style="text-align: center;">{{ ($statues->currentPage() - 1) * $statues->perPage() + $index + 1 }}</td>
                 <td style="min-width: 150px; max-width: 100%;">{{ $status->name }}</td>
+                <td style="min-width: 150px; max-width: 100%;">S-{{ $status->id }}</td>
                 <td style="min-width: 150px; max-width: 100%;"> 
                 <span class="badge" style="background-color: {{ $status->color }};">{{ $status->color }}</span>
                 </td>
