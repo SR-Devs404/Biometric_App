@@ -299,7 +299,7 @@
       </div>
       <div class="modal-footer">
         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-        <button type="submit" class="btn btn-primary" form="product-form">Update</button>
+        <button type="submit" class="btn btn-primary" form="category-form">Update</button>
       </div>
     </div>
   </div>
@@ -437,7 +437,7 @@ $(document).ready(function () {
         const formData = $(this).serialize();
 
         $.ajax({
-            url: "{{ route('product-update') }}",
+            url: "{{ route('status-category-update') }}",
             type: 'POST',
             data: formData,
             success: function (response) {

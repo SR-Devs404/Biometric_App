@@ -1597,6 +1597,7 @@ public function jobStatusUpdate(Request $request){
 
         $menuID = $request->id;
 
+
         $client = $request->input('estimate_client', 0);  
         $estimateNo = $request->input('estimate_no', 0);  
         $statusId = $request->input('status_id', 0);  
@@ -1678,7 +1679,13 @@ public function jobStatusUpdate(Request $request){
 
         $estimationList = $query->paginate(10)->appends($request->query());
 
-        $statusList = Status::all();
+        $menuCategory = StatusCategory::where('menu_id', $menuID)->first();
+
+
+        $statusCategoryIds = [$menuCategory->id];
+
+        $statusList = Status::whereIn('category', $statusCategoryIds)->get();
+
 
         $clientList = User::all();
 
@@ -1949,6 +1956,43 @@ public function jobStatusUpdate(Request $request){
     
             return response()->json(['success' => false, 'message' => 'An error occurred while updating the estimation.'], 400);
         }
+    }
+
+    public function estimateStatusUpdate(Request $request){
+        $request->validate([
+            'status' => 'required|numeric',
+            'estimate_id' => 'required|integer',
+        ]);
+    
+        $id = $request->estimate_id;
+        $status = $request->status;
+        $user = Auth::user();
+        try {
+            // Start the transaction
+            DB::beginTransaction();
+    
+                $estimate = EstimationSr::find($id);
+            
+            if($estimate){
+                $estimate->status = $status;
+                $estimate->updated_by = $user->id;
+                $estimate->save();
+            }
+                        
+        DB::commit();
+        
+            return response()->json(['success' => true, 'message' => 'Updated successfully!'], 200);
+        
+            } catch (\Exception $e) {
+                // Rollback the transaction on error uiuoirewruwoerwe
+                if (DB::transactionLevel() > 0) {
+                    DB::rollBack();
+                }
+        
+                return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 400);
+            }
+    
+
     }
 
     public function salesList(Request $request){

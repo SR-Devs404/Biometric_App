@@ -127,7 +127,7 @@
                 <!-- Bill Type Filter -->
                 <div class="col-md-4 user_plan">
                 <select id="estimate_no" name="estimate_no" class="form-select text-capitalize" onchange="this.form.submit()">
-                    <option value="0">Select Invoice</option>
+                    <option value="0">Select Estimation</option>
                     @foreach($estimationNo as $estimateNo)
                             <option value="{{ $estimateNo->estimation_no }}" {{ request('estimate_no') == $estimateNo->estimation_no ? 'selected' : '' }}>
                                 {{ $estimateNo->estimation_no }}
@@ -302,7 +302,7 @@
       <div class="modal-body">
         <form id="status-form">
           @csrf
-          <input type="hidden" class="form-label" name="purchase_id" id="purchase-id" value="0"> 
+          <input type="hidden" class="form-label" name="estimate_id" id="purchase-id" value="0"> 
           <div class="mb-4">
               <label for="role" class="form-label">Status</label>
               <select id="purchase-status" name="status" class="form-select text-capitalize w-100">
@@ -552,83 +552,6 @@ document.getElementById('submit-link').addEventListener('click', function(e) {
 });
 </script>  
 <script>
-$(document).ready(function () {
-    // Prevent form submission on Enter key press
-    $('#purchase-form').on('keydown', function (e) {
-        if (e.key === "Enter") {
-            e.preventDefault(); // Stop form submission
-        }
-    });
-
-    $('#purchase-form').on('submit', function (e) {
-        e.preventDefault();
-
-        // Show SweetAlert confirmation
-        $('#PurchaseModal').modal('hide');
-        Swal.fire({
-            title: 'Are you sure?',
-            text: "You won't be able to revert this!",
-            icon: 'warning',
-            showCancelButton: true,
-            confirmButtonColor: '#3085d6',
-            cancelButtonColor: '#d33',
-            confirmButtonText: 'Yes, submit it!',
-            reverseButtons: true,
-        }).then((result) => {
-            if (result.isConfirmed) {
-                const formData = $(this).serialize();
-
-                $.ajax({
-                    url: "{{ route('purchase-update-sr') }}",
-                    type: 'POST',
-                    data: formData,
-                    success: function (response) {
-                        if (response.success) {
-                          
-                            showAlert(response.message, 'alert-success', 'mdi mdi-check-circle-outline');
-                            setTimeout(() => {
-                                location.reload();
-                            }, 3000);
-                        } else {
-                        
-                            showAlert(response.message, 'alert-danger', 'mdi mdi-alert-outline');
-                            setTimeout(() => {
-                                // location.reload();
-                            }, 3000);
-                        }
-                    },
-                    error: function (xhr, status, error) {
-                      
-                        const message = xhr.responseJSON?.message || 'An unexpected error occurred.';
-                        showAlert(message, 'alert-danger', 'mdi mdi-alert-outline');
-                        setTimeout(() => {
-                            // location.reload();
-                        }, 3000);
-                    }
-                });
-            }
-        });
-    });
-
-    function showAlert(message, alertType, iconClass) {
-        $('#alertMessage').text(message);
-        $('#alertContainer').removeClass('alert-success alert-danger').addClass(alertType);
-        $('#alertContainer').show();
-        $('#alertContainer .icon-left i').attr('class', iconClass);
-
-        $('.progress-bar').css('width', '100%');
-        setTimeout(() => {
-            $('.progress-bar').css('width', '0%');
-        }, 50);
-
-        setTimeout(() => {
-            $('#alertContainer').fadeOut();
-        }, 3000);
-    }
-});
-</script>
-
-<script>
   var menuID = "{{ $menuID }}";
     window.routes = {
         dataDelete: "{{ route('data-delete') }}",
@@ -674,7 +597,6 @@ $(document).ready(function () {
         $('#statusModal').modal('hide');
         Swal.fire({
             title: 'Are you sure?',
-            text: "You won't be able to revert this!",
             icon: 'warning',
             showCancelButton: true,
             confirmButtonColor: '#3085d6',
@@ -686,7 +608,7 @@ $(document).ready(function () {
                 const formData = $(this).serialize();
 
                 $.ajax({
-                    url: "{{ route('order-status-update-sr') }}",
+                    url: "{{ route('estimate-status-update-sr') }}",
                     type: 'POST',
                     data: formData,
                     success: function (response) {

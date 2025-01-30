@@ -1288,5 +1288,41 @@ public function statusCategoryCreation(Request $request){
         return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 400);
     }
 }
+
+public function statusCategoryUpdation(Request $request){
+
+    $request->validate([
+        'name' => 'required|string|unique:status_categories,name,' . $request->id,
+        'id' => 'required|integer|exists:status_categories,id',
+    ]);
+
+    try {
+        
+        DB::beginTransaction();
+
+
+    $statusCategory = StatusCategory::find($request->id);
+
+    if($statusCategory){
+
+        $statusCategory->name = $request->name;
+        $statusCategory->menu_id = $request->menu;
+        $statusCategory->save();
+    }
+
+
+    DB::commit();
+
+    return response()->json(['success' => true, 'message' => 'Category Updated successfully!'], 200);
+
+    } catch (\Exception $e) {
+        // Rollback the transaction on error
+        if (DB::transactionLevel() > 0) {
+            DB::rollBack();
+        }
+
+        return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 400);
+    }
+}
     
 }
