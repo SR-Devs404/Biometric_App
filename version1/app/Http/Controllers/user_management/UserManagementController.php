@@ -885,6 +885,44 @@ public function generateRandomColorGD()
     
         }
     }
+    elseif($type == "laptopEntry"){
+        $purchase = LaptopSr::find($id);
+        if($purchase){
+        
+            $purchase->delete();   
+
+            DB::commit();
+    
+            return response()->json(['success' => true, 'message' => 'Deleted successfully!'], 200);
+
+        }
+        else{
+            return response()->json([
+                'success' => false,
+                'message' => 'Data Not Found',
+            ], 404);
+    
+        }
+    }
+    elseif($type == "laptopList"){
+        $purchase = LaptopDetails::find($id);
+        if($purchase){
+        
+            $purchase->delete();   
+
+            DB::commit();
+    
+            return response()->json(['success' => true, 'message' => 'Deleted successfully!'], 200);
+
+        }
+        else{
+            return response()->json([
+                'success' => false,
+                'message' => 'Data Not Found',
+            ], 404);
+    
+        }
+    }
     elseif($type == "estimate_sr"){
         $estimate = EstimationSr::find($id);
         if($estimate){
