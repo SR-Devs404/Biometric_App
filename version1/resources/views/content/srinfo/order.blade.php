@@ -347,6 +347,14 @@
 </div>
 
 <!-- Pagination -->
+<!-- Pagination -->
+@php
+    $currentPage = $orderList->currentPage();
+    $lastPage = $orderList->lastPage();
+    $start = max(1, $currentPage - 4); // Ensure the first page starts correctly
+    $end = min($lastPage, $start + 9); // Limit to 10 pages
+@endphp
+
 <div class="card-footer d-flex justify-content-between align-items-center p-3 bg-light border-top">
     <div>
         Showing <strong>{{ $orderList->firstItem() }}</strong> to <strong>{{ $orderList->lastItem() }}</strong> of <strong>{{ $orderList->total() }}</strong> entries
@@ -360,12 +368,12 @@
                 </a>
             </li>
 
-            <!-- Pagination Links -->
-            @foreach ($orderList->getUrlRange(1, $orderList->lastPage()) as $page => $url)
-                <li class="page-item {{ $page == $orderList->currentPage() ? 'active' : '' }}">
-                    <a class="page-link" href="{{ $url }}">{{ $page }}</a>
+            <!-- Pagination Links (Limited to 10) -->
+            @for ($page = $start; $page <= $end; $page++)
+                <li class="page-item {{ $page == $currentPage ? 'active' : '' }}">
+                    <a class="page-link" href="{{ $orderList->url($page) }}">{{ $page }}</a>
                 </li>
-            @endforeach
+            @endfor
 
             <!-- Next Page Link -->
             <li class="page-item {{ $orderList->hasMorePages() ? '' : 'disabled' }}">

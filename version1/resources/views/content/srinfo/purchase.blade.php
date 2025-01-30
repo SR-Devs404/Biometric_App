@@ -377,6 +377,14 @@
 
 
 <!-- Pagination -->
+<!-- Pagination -->
+@php
+    $currentPage = $purchaseList->currentPage();
+    $lastPage = $purchaseList->lastPage();
+    $start = max(1, $currentPage - 4); // Ensure the first page starts correctly
+    $end = min($lastPage, $start + 9); // Limit to 10 pages
+@endphp
+
 <div class="card-footer d-flex justify-content-between align-items-center p-3 bg-light border-top">
     <div>
         Showing <strong>{{ $purchaseList->firstItem() }}</strong> to <strong>{{ $purchaseList->lastItem() }}</strong> of <strong>{{ $purchaseList->total() }}</strong> entries
@@ -390,12 +398,12 @@
                 </a>
             </li>
 
-            <!-- Pagination Links -->
-            @foreach ($purchaseList->getUrlRange(1, $purchaseList->lastPage()) as $page => $url)
-                <li class="page-item {{ $page == $purchaseList->currentPage() ? 'active' : '' }}">
-                    <a class="page-link" href="{{ $url }}">{{ $page }}</a>
+            <!-- Pagination Links (Limited to 10) -->
+            @for ($page = $start; $page <= $end; $page++)
+                <li class="page-item {{ $page == $currentPage ? 'active' : '' }}">
+                    <a class="page-link" href="{{ $purchaseList->url($page) }}">{{ $page }}</a>
                 </li>
-            @endforeach
+            @endfor
 
             <!-- Next Page Link -->
             <li class="page-item {{ $purchaseList->hasMorePages() ? '' : 'disabled' }}">
