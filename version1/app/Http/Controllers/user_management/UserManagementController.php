@@ -18,7 +18,10 @@ use App\Models\BankDetails;
 use App\Models\BillingSr;
 use App\Models\EstimateAkc;
 use App\Models\EstimateServiceAkc;
+use App\Models\EstimationSr;
 use App\Models\JobListSr;
+use App\Models\OrderSr;
+use App\Models\PurchaseSr;
 use App\Models\StockSr;
 use App\Models\LaptopDetails;
 use App\Models\LaptopSr;
@@ -785,7 +788,8 @@ public function generateRandomColorGD()
     elseif($type == "stock"){
         $stock = StockSr::find($id);
         if($stock){
-            
+            $stock->deleted_by = $user->id;
+            $stock->save();
             $stock->delete();   
 
             DB::commit();
@@ -840,11 +844,12 @@ public function generateRandomColorGD()
     
         }
     }
-    elseif($type == "laptopEntry"){
-        $job = LaptopSr::find($id);
-        if($job){
-           
-            $job->delete();   
+    elseif($type == "order"){
+        $order = OrderSr::find($id);
+        if($order){
+            $order->deleted_by = $user->id;
+            $order->save();
+            $order->delete();   
 
             DB::commit();
     
@@ -859,11 +864,13 @@ public function generateRandomColorGD()
     
         }
     }
-    elseif($type == "laptopList"){
-        $job = LaptopDetails::find($id);
-        if($job){
-        
-            $job->delete();   
+    elseif($type == "purchase"){
+        $purchase = PurchaseSr::find($id);
+        if($purchase){
+            $purchase->deleted_by = $user->id;
+            $purchase->save();
+            $purchase->purchaseItemInfo()->forceDelete();
+            $purchase->delete();   
 
             DB::commit();
     
@@ -878,7 +885,27 @@ public function generateRandomColorGD()
     
         }
     }
+    elseif($type == "estimate_sr"){
+        $estimate = EstimationSr::find($id);
+        if($estimate){
+            $estimate->deleted_by = $user->id;
+            $estimate->save();
+            $estimate->estimateItemInfo()->forceDelete();
+            $estimate->delete();   
 
+            DB::commit();
+    
+            return response()->json(['success' => true, 'message' => 'Deleted successfully!'], 200);
+
+        }
+        else{
+            return response()->json([
+                'success' => false,
+                'message' => 'Data Not Found',
+            ], 404);
+    
+        }
+    }
 
     else {
         return response()->json([

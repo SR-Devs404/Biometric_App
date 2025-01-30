@@ -25,6 +25,7 @@ class OrderSr extends Model
         'received_date',
         'return_date',
         'hsncode',
+        'deleted_by'
     ];
 
     public function productInfo(){

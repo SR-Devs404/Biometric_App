@@ -271,7 +271,7 @@
 
                 <i class="hover-link mdi mdi-pencil note-details " style="cursor:pointer;" title="Note"></i>
                 <!-- Delete icon -->
-                <i class="hover-link mdi mdi-delete delete-icon" style="cursor:pointer;" title="Delete" data-id="{{ $purchase->id }}" data-type="job"></i>
+                <i class="hover-link mdi mdi-delete delete-icon" style="cursor:pointer;" title="Delete" data-id="{{ $purchase->id }}" data-type="purchase"></i>
             </div>
         </td>
         <td style="min-width: 150px; max-width: 100%;">
@@ -377,6 +377,14 @@
 
 
 <!-- Pagination -->
+<!-- Pagination -->
+@php
+    $currentPage = $purchaseList->currentPage();
+    $lastPage = $purchaseList->lastPage();
+    $start = max(1, $currentPage - 4); // Ensure the first page starts correctly
+    $end = min($lastPage, $start + 9); // Limit to 10 pages
+@endphp
+
 <div class="card-footer d-flex justify-content-between align-items-center p-3 bg-light border-top">
     <div>
         Showing <strong>{{ $purchaseList->firstItem() }}</strong> to <strong>{{ $purchaseList->lastItem() }}</strong> of <strong>{{ $purchaseList->total() }}</strong> entries
@@ -390,12 +398,12 @@
                 </a>
             </li>
 
-            <!-- Pagination Links -->
-            @foreach ($purchaseList->getUrlRange(1, $purchaseList->lastPage()) as $page => $url)
-                <li class="page-item {{ $page == $purchaseList->currentPage() ? 'active' : '' }}">
-                    <a class="page-link" href="{{ $url }}">{{ $page }}</a>
+            <!-- Pagination Links (Limited to 10) -->
+            @for ($page = $start; $page <= $end; $page++)
+                <li class="page-item {{ $page == $currentPage ? 'active' : '' }}">
+                    <a class="page-link" href="{{ $purchaseList->url($page) }}">{{ $page }}</a>
                 </li>
-            @endforeach
+            @endfor
 
             <!-- Next Page Link -->
             <li class="page-item {{ $purchaseList->hasMorePages() ? '' : 'disabled' }}">
@@ -1503,7 +1511,7 @@ $(document).ready(function () {
   var menuID = "{{ $menuID }}";
     window.routes = {
         dataDelete: "{{ route('data-delete') }}",
-        clientList: "{{ route('client-list') }}?id=" + menuID
+        clientList: "{{ route('purchase-list-sr') }}?id=" + menuID
     };
     csrfToken = "{{ csrf_token() }}";  // Corrected the variable name
 </script>

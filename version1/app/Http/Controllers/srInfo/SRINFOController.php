@@ -219,7 +219,7 @@ class SRINFOController extends Controller
         $clientUpdate = User::find($clientId);
 
         $jobCount = JobListSr::withTrashed()->count();
-        $jobID = $settings->job_prefix ."-". (2332 + $jobCount);
+        $jobID = $settings->job_prefix ."-". ($settings->job_count + $jobCount);
 
         $orderAmount = $request->total_amount_sale ?? 0;
         $advanceAmount = $request->adavance ?? 0;
@@ -342,11 +342,11 @@ class SRINFOController extends Controller
          
         $id = $job->id; // Assuming job ID is the case number
         $templateName = 'app_job_add';
-        $whatsAppResponse = $this->whatsAppMessage($id,$templateName);
+        // $whatsAppResponse = $this->whatsAppMessage($id,$templateName);
 
-        if ($whatsAppResponse['status'] === 'error') {
-            throw new \Exception($whatsAppResponse['message']);
-        }
+        // if ($whatsAppResponse['status'] === 'error') {
+        //     throw new \Exception($whatsAppResponse['message']);
+        // }
 
         DB::commit();
         return response()->json(['success' => true, 'message' => 'Job created successfully!'], 200);
@@ -471,36 +471,36 @@ public function jobStatusUpdate(Request $request){
             $job->save();
         }
         
-        if($status == 7){
+        // if($status == 7){
 
-            $templateName = "app_job_comp";
-            $whatsAppResponse = $this->whatsAppMessage($id,$templateName);
+        //     $templateName = "app_job_comp";
+        //     $whatsAppResponse = $this->whatsAppMessage($id,$templateName);
 
-            if ($whatsAppResponse['status'] === 'error') {
-                throw new \Exception($whatsAppResponse['message']);
-            }
-        }
-        elseif($status == 8){
-            $templateName = "app_job_deliver";
-            $whatsAppResponse = $this->whatsAppMessage($id,$templateName);
-            if ($whatsAppResponse['status'] === 'error') {
-                throw new \Exception($whatsAppResponse['message']);
-            }
-        }
-        elseif($status == 11){
-            $templateName = "return";
-            $whatsAppResponse = $this->whatsAppMessage($id,$templateName);
-            if ($whatsAppResponse['status'] === 'error') {
-                throw new \Exception($whatsAppResponse['message']);
-            }
-                }
-        elseif($status == 19){
-            $templateName = "review3";
-            $whatsAppResponse = $this->whatsAppMessage($id,$templateName);
-            if ($whatsAppResponse['status'] === 'error') {
-                throw new \Exception($whatsAppResponse['message']);
-            }
-        }
+        //     if ($whatsAppResponse['status'] === 'error') {
+        //         throw new \Exception($whatsAppResponse['message']);
+        //     }
+        // }
+        // elseif($status == 8){
+        //     $templateName = "app_job_deliver";
+        //     $whatsAppResponse = $this->whatsAppMessage($id,$templateName);
+        //     if ($whatsAppResponse['status'] === 'error') {
+        //         throw new \Exception($whatsAppResponse['message']);
+        //     }
+        // }
+        // elseif($status == 11){
+        //     $templateName = "return";
+        //     $whatsAppResponse = $this->whatsAppMessage($id,$templateName);
+        //     if ($whatsAppResponse['status'] === 'error') {
+        //         throw new \Exception($whatsAppResponse['message']);
+        //     }
+        //         }
+        // elseif($status == 19){
+        //     $templateName = "review3";
+        //     $whatsAppResponse = $this->whatsAppMessage($id,$templateName);
+        //     if ($whatsAppResponse['status'] === 'error') {
+        //         throw new \Exception($whatsAppResponse['message']);
+        //     }
+        // }
             
         
 
@@ -3785,15 +3785,15 @@ public function saleStatusUpdate(Request $request){
             $sale->save();
         }
         
-        if($status == 3){
+        // if($status == 3){
 
-            $templateName = "sr_link_invoice";
-            $whatsAppResponse = $this->whatsAppMessage($id,$templateName);
+        //     $templateName = "sr_link_invoice";
+        //     $whatsAppResponse = $this->whatsAppMessage($id,$templateName);
 
-            if ($whatsAppResponse['status'] === 'error') {
-                throw new \Exception($whatsAppResponse['message']);
-            }
-        }
+        //     if ($whatsAppResponse['status'] === 'error') {
+        //         throw new \Exception($whatsAppResponse['message']);
+        //     }
+        // }
         
     DB::commit();
     

@@ -252,7 +252,7 @@
                 <i class="mdi mdi-pencil" style="cursor:pointer;"></i>
             </a>
                 <!-- Delete icon -->
-                <i class="hover-link mdi mdi-delete delete-icon" style="cursor:pointer;" title="Delete" data-id="{{ $estimation->id }}" data-type="estimate"></i>
+                <i class="hover-link mdi mdi-delete delete-icon" style="cursor:pointer;" title="Delete" data-id="{{ $estimation->id }}" data-type="estimate_sr"></i>
             </div>
         </td>
         <td style="min-width: 150px; max-width: 100%;">
@@ -323,6 +323,13 @@
 </div>
 
 <!-- Pagination -->
+@php
+    $currentPage = $estimationList->currentPage();
+    $lastPage = $estimationList->lastPage();
+    $start = max(1, $currentPage - 4); // Ensure the first page starts correctly
+    $end = min($lastPage, $start + 9); // Limit to 10 pages
+@endphp
+
 <div class="card-footer d-flex justify-content-between align-items-center p-3 bg-light border-top">
     <div>
         Showing <strong>{{ $estimationList->firstItem() }}</strong> to <strong>{{ $estimationList->lastItem() }}</strong> of <strong>{{ $estimationList->total() }}</strong> entries
@@ -336,12 +343,12 @@
                 </a>
             </li>
 
-            <!-- Pagination Links -->
-            @foreach ($estimationList->getUrlRange(1, $estimationList->lastPage()) as $page => $url)
-                <li class="page-item {{ $page == $estimationList->currentPage() ? 'active' : '' }}">
-                    <a class="page-link" href="{{ $url }}">{{ $page }}</a>
+            <!-- Pagination Links (Limited to 10) -->
+            @for ($page = $start; $page <= $end; $page++)
+                <li class="page-item {{ $page == $currentPage ? 'active' : '' }}">
+                    <a class="page-link" href="{{ $estimationList->url($page) }}">{{ $page }}</a>
                 </li>
-            @endforeach
+            @endfor
 
             <!-- Next Page Link -->
             <li class="page-item {{ $estimationList->hasMorePages() ? '' : 'disabled' }}">

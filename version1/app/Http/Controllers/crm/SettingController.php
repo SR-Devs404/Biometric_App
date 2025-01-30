@@ -159,6 +159,8 @@ public function prefixSuffix(Request $request){
             'order_prefix' => $request->order_prefix,
             'job_prefix' => $request->job_prefix,
             'gst_percentage' => $request->gst_percentage,
+            'invoice_count' => $request->invoice_count,
+            'job_count' => $request->job_count,
 
         ];
 
