@@ -252,7 +252,7 @@
                 <i class="mdi mdi-pencil" style="cursor:pointer;"></i>
             </a>
                 <!-- Delete icon -->
-                <i class="hover-link mdi mdi-delete delete-icon" style="cursor:pointer;" title="Delete" data-id="{{ $estimation->id }}" data-type="estimate"></i>
+                <i class="hover-link mdi mdi-delete delete-icon" style="cursor:pointer;" title="Delete" data-id="{{ $estimation->id }}" data-type="estimate_sr"></i>
             </div>
         </td>
         <td style="min-width: 150px; max-width: 100%;">

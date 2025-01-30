@@ -612,9 +612,10 @@ document.getElementById('submit-link').addEventListener('click', function(e) {
 </script>  
 
 <script>
+  var menuID = "{{ $menuID }}";
     window.routes = {
         dataDelete: "{{ route('data-delete') }}",
-        clientList: "{{ route('sales-list-sr') }}"
+        clientList: "{{ route('sales-list-sr') }}?id=" + menuID
     };
     csrfToken = "{{ csrf_token() }}";  // Corrected the variable name
 </script>

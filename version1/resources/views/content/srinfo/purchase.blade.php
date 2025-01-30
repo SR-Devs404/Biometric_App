@@ -271,7 +271,7 @@
 
                 <i class="hover-link mdi mdi-pencil note-details " style="cursor:pointer;" title="Note"></i>
                 <!-- Delete icon -->
-                <i class="hover-link mdi mdi-delete delete-icon" style="cursor:pointer;" title="Delete" data-id="{{ $purchase->id }}" data-type="job"></i>
+                <i class="hover-link mdi mdi-delete delete-icon" style="cursor:pointer;" title="Delete" data-id="{{ $purchase->id }}" data-type="purchase"></i>
             </div>
         </td>
         <td style="min-width: 150px; max-width: 100%;">
@@ -1511,7 +1511,7 @@ $(document).ready(function () {
   var menuID = "{{ $menuID }}";
     window.routes = {
         dataDelete: "{{ route('data-delete') }}",
-        clientList: "{{ route('client-list') }}?id=" + menuID
+        clientList: "{{ route('purchase-list-sr') }}?id=" + menuID
     };
     csrfToken = "{{ csrf_token() }}";  // Corrected the variable name
 </script>
