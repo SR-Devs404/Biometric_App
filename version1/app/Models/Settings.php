@@ -30,7 +30,9 @@ class Settings extends Model
         'purchase_prefix',
         'order_prefix',
         'job_prefix',
-        'gst_percentage'
+        'gst_percentage',
+        'invoice_count',
+        'job_count'
     ];
     
     public function userInfo()

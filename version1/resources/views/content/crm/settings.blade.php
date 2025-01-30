@@ -198,6 +198,25 @@
               </div>
             </div>
           </div>
+          <div class="row mb-4">
+              <!-- Invoice Count -->
+              <label class="col-sm-2 col-form-label" for="invoice_count">Invoice Count</label>
+              <div class="col-sm-4">
+                  <div class="input-group input-group-merge">
+                      <span class="input-group-text"><i class="mdi mdi-file-document-outline"></i></span>
+                      <input type="text" class="form-control" id="invoice_count" name="invoice_count" value="{{ $settings->invoice_count ?? '' }}" placeholder="0" />
+                  </div>
+              </div>
+
+              <!-- Job Count -->
+              <label class="col-sm-2 col-form-label" for="job_count">Job Count</label>
+              <div class="col-sm-4">
+                  <div class="input-group input-group-merge">
+                      <span class="input-group-text"><i class="mdi mdi-briefcase-outline"></i></span>
+                      <input type="text" class="form-control" id="job_count" name="job_count" value="{{ $settings->job_count ?? '' }}" placeholder="0" />
+                  </div>
+              </div>
+          </div>
           <div class="row justify-content-end">
             <div class="col-sm-10">
               <button type="submit" class="btn btn-primary" form="prefix-suffix">Send</button>
