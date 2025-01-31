@@ -10,7 +10,7 @@ $(document).ready(function () {
     // Fallback: Hide loader if the page takes too long to load
     setTimeout(() => {
         $('#loadingOverlay').fadeOut();
-    }, 500); // Adjust this timeout if needed
+    }, 300); // Adjust this timeout if needed
 
     // Function to show loader (for AJAX requests)
     window.showLoader = function () {
