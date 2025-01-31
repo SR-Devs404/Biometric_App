@@ -110,12 +110,12 @@
             <!-- Reset Filters Button -->
             <button type="button" class="btn btn-danger ms-2" onclick="resetFilters()">Reset Filters</button>
         </div>
-        <form method="GET" action="{{ route('purchase-list-sr') }}" id="filterForm">
+        <form method="GET" action="{{ route('estimate-list-sr') }}" id="filterForm">
             <div class="d-flex justify-content-between align-items-center row pt-4 pb-2 gap-4 gap-md-0 gx-5">
                 <!-- Client Filter -->
                 <input type="hidden" id="filter_menu_id" name="id" value="{{ $menuID }}">
                 <div class="col-md-4 user_role">
-                <select id="orderDealer" name="estimate_client" class="form-select text-capitalize" onchange="this.form.submit()">
+                <select id="estimate_client" name="estimate_client" class="form-select text-capitalize" onchange="this.form.submit()">
                     <option value="0">Select Dealer</option>
                     @foreach($clientList as $client)
                             <option value="{{ $client->id }}" {{ request('estimate_client') == $client->id ? 'selected' : '' }}>
@@ -213,9 +213,9 @@
                 <th style="width: 18px; text-align: center;">S.NO</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Estimation No</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Client</th>
+                <th style="min-width: 150px; max-width: 100%; text-align: center;">Total Amount</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Net Amount</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Total Tax Amount</th>
-                <th style="min-width: 150px; max-width: 100%; text-align: center;">Total Amount</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Sgst</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Cgst</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Note</th>
@@ -269,14 +269,14 @@
         </td>
         
         <td style="min-width: 150px; max-width: 100%;">
-            <a href="#" onclick="handleClick(event, '{{ route('estimate-view-sr', ['id' => $estimation->id,'menuID' => $menuID]) }}')" title="View" class="hover-link">
+            <a href="{{ route('estimate-view-sr', ['id' => $estimation->id,'menuID' => $menuID]) }}" title="View" class="hover-link">
                 {{ $estimation->estimation_no }}
             </a>
         </td>
         <td style="min-width: 150px; max-width: 100%;">{{ $estimation->clientInfo->name ?? '' }}</td>
+        <td style="min-width: 150px; max-width: 100%;">{{ $estimation->total_amt }}</td>               
         <td style="min-width: 150px; max-width: 100%;">{{ $estimation->net_amt }}</td>
         <td style="min-width: 150px; max-width: 100%;">{{ $estimation->toatal_tax }}</td>
-        <td style="min-width: 150px; max-width: 100%;">{{ $estimation->total_amt }}</td>               
         <td style="min-width: 150px; max-width: 100%;">{{ $estimation->sgst_amt }}</td>
         <td style="min-width: 150px; max-width: 100%;">{{ $estimation->cgst_amt }}</td>
         <td style="min-width: 150px; max-width: 100%;">{{ $estimation->note }}</td>
@@ -425,8 +425,8 @@
 <script>
     function resetFilters() {
         // Reset select fields
-        document.getElementById('orderDealer').value = "0";
-        document.getElementById('purchase_invoice').value = "0";
+        document.getElementById('estimate_client').value = "0";
+        document.getElementById('estimate_no').value = "0";
         document.getElementById('FilterTransaction').value = "0";
 
         // Reset input fields (Date Range and Search)

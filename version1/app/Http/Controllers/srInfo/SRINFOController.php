@@ -1604,78 +1604,64 @@ public function jobStatusUpdate(Request $request){
         $filterDateRange = $request->input('filter_date_range'); 
         $search = $request->input('search');    
 
-        // $paidAmountQuery = EstimationSr::query();
-        // $purchaseAmountQuery = EstimationSr::query();
-        // $saleAmountQuery = EstimationSr::query();
+        $totalEstimationQuery = EstimationSr::query();
+        $generatedQuery = EstimationSr::query();
+        $approvedQuery = EstimationSr::query();
+        $declinedQuery = EstimationSr::query();
 
         $query = EstimationSr::with(['statusInfo','updatedByInfo:id,name','createdByInfo:id,name','clientInfo:id,name,mobile_no','estimateItemInfo' => function($query) {
             $query->with(['productInfo:id,name']);
             },
             ])->orderBy('id', 'desc');
 
-        // if ($dealer != 0) {
-        //     $query->where('supplier_id', $dealer); 
+        if ($client != 0) {
+            $query->where('client_id', $client); 
 
-        //     $paidAmountQuery->where('supplier_id', $dealer);
-        //     $purchaseAmountQuery->where('supplier_id', $dealer);
-        //     $saleAmountQuery->where('supplier_id', $dealer);
-            
-        // }
+            $totalEstimationQuery->where('client_id', $client);
+            $generatedQuery->where('client_id', $client);
+            $approvedQuery->where('client_id', $client);
+            $declinedQuery->where('client_id', $client);
+        }
      
-        // if ($inovice != 0) {
-        //     $query->where('invoice_no', $inovice);
-        // }
+        if ($estimateNo != 0) {
+            $query->where('estimation_no', $estimateNo);
+        }
     
-        // if ($statusId != 0) {
-        //     $query->where('status', $statusId);
-        // }
+        if ($statusId != 0) {
+            $query->where('status', $statusId);
+        }
 
-        // if (!empty($filterDateRange)) {
-        //     // Split the date range into start and end date
-        //     $dates = explode(' to ', $filterDateRange);
-        //     if (count($dates) == 2) {
-        //         $startDate = $dates[0];
-        //         $endDate = $dates[1];
+        if (!empty($filterDateRange)) {
+            // Split the date range into start and end date
+            $dates = explode(' to ', $filterDateRange);
+            if (count($dates) == 2) {
+                $startDate = $dates[0];
+                $endDate = $dates[1];
     
-        //         // Filter the query based on the date range
-        //         $query->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
-
-        //         $paidAmountQuery->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
-        //         $purchaseAmountQuery->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
-        //         $saleAmountQuery->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
-
-        //     }
-        // }
+                // Filter the query based on the date range
+                $query->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
+            }
+        }
        
 
-        // if (!empty($search)) {
-        //     $query->where(function ($query) use ($search) {
-        //         $query->where('purchase_no', 'LIKE', "%{$search}%")
-        //               ->orWhere('invoice_no', 'LIKE', "%{$search}%") // Changed to 'orWhere'
-        //               ->orWhereHas('clientInfo', function ($q) use ($search) {
-        //                   $q->where('mobile_no', 'LIKE', "%{$search}%")
-        //                     ->orWhere('name', 'LIKE', "%{$search}%"); // Combined these into one 'orWhere'
-        //               })
-        //               ->orWhereHas('dealerInfo', function ($q) use ($search) {
-        //                   $q->where('name', 'LIKE', "%{$search}%");
-        //               })
-        //               ->orWhereHas('statusInfo', function ($q) use ($search) {
-        //                   $q->where('name', 'LIKE', "%{$search}%");
-        //               });
-        //     });
-        // }
+        if (!empty($search)) {
+            $query->where(function ($query) use ($search) {
+                $query->where('estimation_no', 'LIKE', "%{$search}%")
+                      ->orWhereHas('clientInfo', function ($q) use ($search) {
+                          $q->where('mobile_no', 'LIKE', "%{$search}%")
+                            ->orWhere('name', 'LIKE', "%{$search}%"); // Combined these into one 'orWhere'
+                      })
+                      ->orWhereHas('statusInfo', function ($q) use ($search) {
+                          $q->where('name', 'LIKE', "%{$search}%");
+                      });
+            });
+        }
         
 
-        // $paidAmount = $paidAmountQuery->sum('paid_amount');
-        // $purchaseAmount = $purchaseAmountQuery->sum('total_amt');
-        // $saleAmount = $saleAmountQuery->sum('sale_amount');
-        // $dueAmount = $purchaseAmount - $paidAmount;
-
-        $paidAmount = 0;
-        $purchaseAmount = 0;
-        $saleAmount = 0;
-        $dueAmount = 0;
-
+       $totalEstimation = $totalEstimationQuery->count();
+       $generated =  $generatedQuery->count();
+       $approved =  $approvedQuery->count();
+       $declined = $declinedQuery->count();
 
         $estimationList = $query->paginate(10)->appends($request->query());
 
@@ -1691,11 +1677,16 @@ public function jobStatusUpdate(Request $request){
 
         $products = Productmaster::all();
 
-        $estimationNo = EstimationSr::select('estimation_no')->whereNotNull('estimation_no')->get();
+        if($client != 0){
+            $estimationNo = EstimationSr::select('estimation_no')->where('client_id',$client)->whereNotNull('estimation_no')->get();
+        }
+        else{
+            $estimationNo = EstimationSr::select('estimation_no')->whereNotNull('estimation_no')->get();
+        }
 
         $template = Template::all();
 
-        return view('content.srinfo.estimate', compact('estimationList','statusList','products','estimationNo','clientList','saleAmount','purchaseAmount','paidAmount','dueAmount','template','menuID'));
+        return view('content.srinfo.estimate', compact('totalEstimation','generated','approved','declined','estimationList','statusList','products','estimationNo','clientList','template','menuID'));
 
     }
 
