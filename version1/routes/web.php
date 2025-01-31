@@ -195,6 +195,8 @@ Route::get('/estimate-view/{id}/{menuID}', [SRINFOController::class, 'estimation
 Route::get('/estimate-edit-sr/{id}/{menuID}', [SRINFOController::class, 'estimateEdit'])->name('estimate-edit-sr');
 Route::post('/estimate-update', [SRINFOController::class, 'estimateUpdate'])->name('estimate-update-sr');
 Route::post('/estimate-status-update', [SRINFOController::class, 'estimateStatusUpdate'])->name('estimate-status-update-sr');
+Route::post('/estimate-note-update', [SRINFOController::class, 'estimateNoteUpdation'])->name('estimate-note-update-sr');
+Route::post('/estimate-send-sr', [SRINFOController::class, 'estimateSend'])->name('estimate-send-sr');
 Route::get('/sales-list-sr', [SRINFOController::class, 'salesList'])->name('sales-list-sr');
 Route::get('/sales-new-sr/{clientId}/{temp}/{mobile}/{client}/{type}/{menuID}', [SRINFOController::class, 'newSales'])->name('sales-new-sr');
 Route::post('/sales-create', [SRINFOController::class, 'salesCreation'])->name('sales-create-sr');
@@ -250,6 +252,7 @@ Route::get('/auth/register-basic', [RegisterBasic::class, 'index'])->name('auth-
 Route::post('/auth/register', [RegisterBasic::class, 'register'])->name('register');
 Route::get('/auth/forgot-password-basic', [ForgotPasswordBasic::class, 'index'])->name('auth-reset-password-basic');
 Route::get('/salespdfdownloadsr/{id}', [SRINFOController::class, 'pdfSalesDownload'])->name('sales-pdf-download-sr');
+Route::get('/estimatepdfdownloadsr/{id}', [SRINFOController::class, 'pdfEstimateDownload'])->name('sales-pdf-download-sr');
 });
 
 //Laptop List

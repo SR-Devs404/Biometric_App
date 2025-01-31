@@ -1659,9 +1659,9 @@ public function jobStatusUpdate(Request $request){
         
 
        $totalEstimation = $totalEstimationQuery->count();
-       $generated =  $generatedQuery->count();
-       $approved =  $approvedQuery->count();
-       $declined = $declinedQuery->count();
+       $generated =  $generatedQuery->where('status',12)->count();
+       $approved =  $approvedQuery->where('status',22)->count();
+       $declined = $declinedQuery->where('status',23)->count();
 
         $estimationList = $query->paginate(10)->appends($request->query());
 
@@ -1985,6 +1985,80 @@ public function jobStatusUpdate(Request $request){
     
 
     }
+
+    public function estimateNoteUpdation(Request $request){
+        $request->validate([
+            'note' => 'nullable|string',
+            'id' => 'required|integer',
+        ]);
+    
+        $id = $request->id;
+        $user = Auth::user();
+        $note = $request->note;
+        try {
+            // Start the transaction
+            DB::beginTransaction();
+    
+                $estimate = EstimationSr::find($id);
+            
+                if ($estimate) {
+                    $estimate->note = $note;
+                    $estimate->updated_by = $user->id;
+                    $estimate->save();
+                }
+                     
+        DB::commit();
+        
+            return response()->json(['success' => true, 'message' => 'Note Updated successfully!'], 200);
+        
+            } catch (\Exception $e) {
+                // Rollback the transaction on error uiuoirewruwoerwe
+                if (DB::transactionLevel() > 0) {
+                    DB::rollBack();
+                }
+        
+                return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 400);
+            }
+
+    }
+
+    public function estimateSend(Request $request){
+
+        $id = $request->id;
+
+        try {
+       
+                $estimate = EstimationSr::find($id);
+
+                if($estimate){
+                    $templateName = "sr_link_est";
+                    $whatsAppResponse = $this->whatsAppMessage($id,$templateName);
+            
+                        if ($whatsAppResponse['status'] === 'error') {
+                            throw new \Exception($whatsAppResponse['message']);
+                        }
+                    
+                    return response()->json(['success' => true, 'message' => 'Estimation Sent successfully!'], 200);
+    
+                }
+                else{
+
+                    return response()->json(['success' => false, 'message' => 'Something went wrong!'], 400);
+
+                }
+
+        } catch (\Exception $e) {
+            // Rollback the transaction on error uiuoirewruwoerwe
+            if (DB::transactionLevel() > 0) {
+                DB::rollBack();
+            }
+
+            return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 400);
+        }
+
+        
+    }
+
 
     public function salesList(Request $request){
 
@@ -3312,6 +3386,51 @@ public function pdfSalesDownload($id)
     }
 }
 
+public function pdfEstimateDownload($id)
+{
+    
+    try {
+        
+
+        $estimate = EstimationSr::findOrFail($id);
+    
+        $indianNumberTransformer = new IndianNumberTransformer();
+    
+        $grandTotalInWords = $indianNumberTransformer->toWords($estimate->total_amt);
+    
+        if (substr($estimate->total_amt, -1) == '0') {
+            $grandTotalInWords = rtrim($grandTotalInWords, ' zero');
+        }
+    
+        $grandTotalInWords = ucwords($grandTotalInWords);
+    
+        
+            $html = $this->estimatePdf($estimate,$grandTotalInWords);
+    
+        
+
+        $pdf = App::make('dompdf.wrapper');
+        $pdf->loadHTML($html);
+    
+        $cleanedName = $this->cleaneName($estimate->clientInfo->name);
+
+        $dateType = "d-F-Y";
+
+        $date = $this->dateFormat($estimate->created_at,$dateType);
+
+        $fileName = sprintf('SR-%s-%s.pdf', $cleanedName, $date);
+
+        return $pdf->download($fileName);
+    } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
+        // Handle case where the invoice is not found
+        return response()->json(['error' => 'Estimation not found'], 404);
+    } catch (\Exception $e) {
+        // Handle other exceptions
+        return response()->json(['error' => 'An error occurred: ' . $e->getMessage()], 500);
+    }
+}
+
+
 
 private function salesPdf($invoice, $grandTotalInWords)
 {
@@ -3766,6 +3885,41 @@ public function whatsAppData($id,$templateName){
                             "type" => "text",
                             "text" => $billing->invoice_no
                         ],
+                        [
+                            "type" => "text",
+                            "text" => $url
+                        ],
+                        
+                    ]
+                ]
+            ]
+        ]
+    ];
+}
+
+elseif ($templateName == "sr_link_est") {
+    $estimate = EstimationSr::find($id);
+
+    $url = "https://app.srinfosolutions.com/estimatepdfdownloadsr/".$id;
+
+    $data = [
+        "to" => '91'.$estimate->clientInfo->mobile_no,
+        "type" => "template",
+        "template" => [
+            "language" => [
+                "policy" => "deterministic",
+                "code" => "en"
+            ],
+            "name" => $templateName,
+            "components" => [
+                [
+                    "type" => "body",
+                    "parameters" => [
+                        [
+                            "type" => "text",
+                            "text" => $estimate->clientInfo->name
+                        ],
+                        
                         [
                             "type" => "text",
                             "text" => $url
