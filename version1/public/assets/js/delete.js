@@ -13,6 +13,7 @@ $(document).ready(function () {
         }).then((result) => {
             if (result.isConfirmed) {
                 // Send AJAX request to server for deletion
+                showLoader();
                 $.ajax({
                     url: window.routes.dataDelete, // Use the dynamically passed route
                     type: 'POST', // Method type as per your route
@@ -24,6 +25,7 @@ $(document).ready(function () {
                     },
                     success: function (response) {
                         if (response.success) {
+                            hideLoader();
                             showAlert(response.message, 'alert-success', 'mdi mdi-check-circle-outline');
 
                             // Optionally hide the modal if applicable
@@ -31,6 +33,7 @@ $(document).ready(function () {
                                 window.location.href = window.routes.clientList; // Redirect after success
                             }, 3000);
                         } else {
+                            hideLoader();
                             showAlert(response.message, 'alert-danger', 'mdi mdi-alert-outline');
 
                             // Optionally reload the page after some time
@@ -41,6 +44,7 @@ $(document).ready(function () {
                     },
                     error: function (xhr, status, error) {
                         const message = xhr.responseJSON?.message || 'An unexpected error occurred.';
+                        hideLoader();
                         showAlert(message, 'alert-danger', 'mdi mdi-alert-outline');
 
                         // Optionally reload the page after error
@@ -52,6 +56,15 @@ $(document).ready(function () {
             }
         });
     }
+
+    function showLoader() {
+        $('#loadingOverlay').fadeIn();
+    }
+
+    function hideLoader() {
+        $('#loadingOverlay').fadeOut();
+    }
+
 
     // Function to show alerts
     function showAlert(message, alertType, iconClass) {

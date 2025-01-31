@@ -407,7 +407,7 @@ $(document).ready(function () {
         e.preventDefault();
 
         const formData = $(this).serialize();
-
+        showLoader();
         $.ajax({
             url: "{{ route('productCategory-create') }}",
             type: 'POST',
@@ -415,6 +415,7 @@ $(document).ready(function () {
             success: function (response) {
                 if (response.success) {
                   $('#tenantRegistrationModal').modal('hide');
+                  hideLoader();
 
                   showAlert(response.message, 'alert-success', 'mdi mdi-check-circle-outline');
           setTimeout(() => {
@@ -422,6 +423,7 @@ $(document).ready(function () {
           }, 3000);
         } else {
           $('#tenantRegistrationModal').modal('hide');
+          hideLoader();
           showAlert(response.message, 'alert-danger', 'mdi mdi-alert-outline');
           setTimeout(() => {
           // location.reload();
@@ -430,6 +432,7 @@ $(document).ready(function () {
       },
       error: function (xhr, status, error) {
         $('#tenantRegistrationModal').modal('hide');
+        hideLoader();
         const message = xhr.responseJSON?.message || 'An unexpected error occurred.';
         showAlert(message, 'alert-danger', 'mdi mdi-alert-outline');
         setTimeout(() => {
@@ -438,6 +441,14 @@ $(document).ready(function () {
             }
         });
     });
+
+    function showLoader() {
+        $('#loadingOverlay').fadeIn();
+    }
+
+    function hideLoader() {
+        $('#loadingOverlay').fadeOut();
+    }
 
     function showAlert(message, alertType, iconClass) {
     $('#alertMessage').text(message);
@@ -464,7 +475,7 @@ $(document).ready(function () {
         e.preventDefault();
 
         const formData = $(this).serialize();
-
+        showLoader();
         $.ajax({
             url: "{{ route('productCategory-update') }}",
             type: 'POST',
@@ -472,6 +483,7 @@ $(document).ready(function () {
             success: function (response) {
                 if (response.success) {
                   $('#editModal').modal('hide');
+                  hideLoader();
                   showAlert(response.message, 'alert-success', 'mdi mdi-check-circle-outline');
 
                   document.getElementById('modal-category_name').innerText = response.data.categoryName;
@@ -490,6 +502,7 @@ $(document).ready(function () {
           }, 3000);
         } else {
           $('#editModal').modal('hide');
+          hideLoader();
           showAlert(response.message, 'alert-danger', 'mdi mdi-alert-outline');
           setTimeout(() => {
           // location.reload();
@@ -498,6 +511,7 @@ $(document).ready(function () {
       },
       error: function (xhr, status, error) {
         $('#editModal').modal('hide');
+        hideLoader();
         const message = xhr.responseJSON?.message || 'An unexpected error occurred.';
         showAlert(message, 'alert-danger', 'mdi mdi-alert-outline');
         setTimeout(() => {

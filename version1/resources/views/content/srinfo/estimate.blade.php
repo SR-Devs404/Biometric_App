@@ -726,6 +726,7 @@ $(document).ready(function () {
 
         // Show SweetAlert confirmation
         $('#noteModal').modal('hide');
+        
         Swal.fire({
             title: 'Are you sure?',
             icon: 'warning',
@@ -736,6 +737,7 @@ $(document).ready(function () {
             reverseButtons: true,
         }).then((result) => {
             if (result.isConfirmed) {
+              showLoader();
                 const formData = $(this).serialize();
 
                 $.ajax({
@@ -744,13 +746,13 @@ $(document).ready(function () {
                     data: formData,
                     success: function (response) {
                         if (response.success) {
-                            
+                          hideLoader()
                             showAlert(response.message, 'alert-success', 'mdi mdi-check-circle-outline');
                             setTimeout(() => {
                                 location.reload();
                             }, 3000);
                         } else {
-                            
+                          hideLoader()
                             showAlert(response.message, 'alert-danger', 'mdi mdi-alert-outline');
                             setTimeout(() => {
                                 location.reload();
@@ -769,6 +771,14 @@ $(document).ready(function () {
             }
         });
     });
+
+    function showLoader() {
+        $('#loadingOverlay').fadeIn();
+    }
+
+    function hideLoader() {
+        $('#loadingOverlay').fadeOut();
+    }
 
     function showAlert(message, alertType, iconClass) {
         $('#alertMessage').text(message);
@@ -791,6 +801,7 @@ $(document).ready(function () {
 $(document).ready(function () {
     $('.send-icon').on('click', function () {
         let estimationId = $(this).data('id');
+        showLoader();
 
         $.ajax({
             url: "{{ route('estimate-send-sr') }}",
@@ -805,13 +816,23 @@ $(document).ready(function () {
                 } else {
                     showAlert(response.message, 'alert-danger', 'mdi mdi-alert-outline');
                 }
+                hideLoader();
             },
             error: function (xhr) {
                 let message = xhr.responseJSON?.message || 'An unexpected error occurred.';
                 showAlert(message, 'alert-danger', 'mdi mdi-alert-outline');
+                hideLoader();
             }
         });
     });
+
+    function showLoader() {
+        $('#loadingOverlay').fadeIn();
+    }
+
+    function hideLoader() {
+        $('#loadingOverlay').fadeOut();
+    }
 
     function showAlert(message, alertType, iconClass) {
         $('#alertMessage').text(message);

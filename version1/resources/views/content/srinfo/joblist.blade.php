@@ -1215,7 +1215,6 @@ $(document).ready(function () {
         $('#tenantRegistrationModal').modal('hide');
         Swal.fire({
             title: 'Are you sure?',
-            text: "You won't be able to revert this!",
             icon: 'warning',
             showCancelButton: true,
             confirmButtonColor: '#3085d6',
@@ -1224,6 +1223,7 @@ $(document).ready(function () {
             reverseButtons: true,
         }).then((result) => {
             if (result.isConfirmed) {
+              showLoader();
                 const formData = $(this).serialize();
 
                 $.ajax({
@@ -1233,12 +1233,14 @@ $(document).ready(function () {
                     success: function (response) {
                         if (response.success) {
                             $('#tenantRegistrationModal').modal('hide');
+                            hideLoader();
                             showAlert(response.message, 'alert-success', 'mdi mdi-check-circle-outline');
                             setTimeout(() => {
                                 location.reload();
                             }, 3000);
                         } else {
                             $('#tenantRegistrationModal').modal('hide');
+                            hideLoader();
                             showAlert(response.message, 'alert-danger', 'mdi mdi-alert-outline');
                             setTimeout(() => {
                                 location.reload();
@@ -1247,6 +1249,7 @@ $(document).ready(function () {
                     },
                     error: function (xhr, status, error) {
                         $('#tenantRegistrationModal').modal('hide');
+                        hideLoader();
                         const message = xhr.responseJSON?.message || 'An unexpected error occurred.';
                         showAlert(message, 'alert-danger', 'mdi mdi-alert-outline');
                         setTimeout(() => {
@@ -1257,6 +1260,14 @@ $(document).ready(function () {
             }
         });
     });
+
+    function showLoader() {
+        $('#loadingOverlay').fadeIn();
+    }
+
+    function hideLoader() {
+        $('#loadingOverlay').fadeOut();
+    }
 
     function showAlert(message, alertType, iconClass) {
         $('#alertMessage').text(message);
@@ -1284,7 +1295,6 @@ $(document).ready(function () {
         $('#jobDeatilsModel').modal('hide');
         Swal.fire({
             title: 'Are you sure?',
-            text: "You won't be able to revert this!",
             icon: 'warning',
             showCancelButton: true,
             confirmButtonColor: '#3085d6',
@@ -1293,6 +1303,7 @@ $(document).ready(function () {
             reverseButtons: true,
         }).then((result) => {
             if (result.isConfirmed) {
+              showLoader();
                 const formData = $(this).serialize();
 
                 $.ajax({
@@ -1302,12 +1313,14 @@ $(document).ready(function () {
                     success: function (response) {
                         if (response.success) {
                             $('#jobDeatilsModel').modal('hide');
+                            hideLoader();
                             showAlert(response.message, 'alert-success', 'mdi mdi-check-circle-outline');
                             setTimeout(() => {
                                 location.reload();
                             }, 3000);
                         } else {
                             $('#jobDeatilsModel').modal('hide');
+                            hideLoader();
                             showAlert(response.message, 'alert-danger', 'mdi mdi-alert-outline');
                             setTimeout(() => {
                                 //location.reload();
@@ -1316,6 +1329,7 @@ $(document).ready(function () {
                     },
                     error: function (xhr, status, error) {
                         $('#jobDeatilsModel').modal('hide');
+                        hideLoader();
                         const message = xhr.responseJSON?.message || 'An unexpected error occurred.';
                         showAlert(message, 'alert-danger', 'mdi mdi-alert-outline');
                         setTimeout(() => {
@@ -1326,6 +1340,15 @@ $(document).ready(function () {
             }
         });
     });
+
+    function showLoader() {
+        $('#loadingOverlay').fadeIn();
+    }
+
+    function hideLoader() {
+        $('#loadingOverlay').fadeOut();
+    }
+
 
     function showAlert(message, alertType, iconClass) {
         $('#alertMessage').text(message);
@@ -1392,7 +1415,6 @@ $(document).ready(function () {
         $('#statusModal').modal('hide');
         Swal.fire({
             title: 'Are you sure?',
-            text: "You won't be able to revert this!",
             icon: 'warning',
             showCancelButton: true,
             confirmButtonColor: '#3085d6',
@@ -1401,6 +1423,7 @@ $(document).ready(function () {
             reverseButtons: true,
         }).then((result) => {
             if (result.isConfirmed) {
+              showLoader();
                 const formData = $(this).serialize();
 
                 $.ajax({
@@ -1409,13 +1432,13 @@ $(document).ready(function () {
                     data: formData,
                     success: function (response) {
                         if (response.success) {
-                            
+                          hideLoader();
                             showAlert(response.message, 'alert-success', 'mdi mdi-check-circle-outline');
                             setTimeout(() => {
                                 location.reload();
                             }, 3000);
                         } else {
-                            
+                          hideLoader();
                             showAlert(response.message, 'alert-danger', 'mdi mdi-alert-outline');
                             setTimeout(() => {
                                // location.reload();
@@ -1423,7 +1446,7 @@ $(document).ready(function () {
                         }
                     },
                     error: function (xhr, status, error) {
-                        
+                      hideLoader();
                         const message = xhr.responseJSON?.message || 'An unexpected error occurred.';
                         showAlert(message, 'alert-danger', 'mdi mdi-alert-outline');
                         setTimeout(() => {
@@ -1435,6 +1458,13 @@ $(document).ready(function () {
         });
     });
 
+    function showLoader() {
+        $('#loadingOverlay').fadeIn();
+    }
+
+    function hideLoader() {
+        $('#loadingOverlay').fadeOut();
+    }
     function showAlert(message, alertType, iconClass) {
         $('#alertMessage').text(message);
         $('#alertContainer').removeClass('alert-success alert-danger').addClass(alertType);
