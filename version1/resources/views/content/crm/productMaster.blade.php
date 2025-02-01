@@ -217,7 +217,7 @@
                     <div class="circle-btn">
                         <i class="mdi mdi-eye view-details" style="cursor:pointer;"></i>
                         @if (auth()->user()->id == 1)
-                        <i class="hover-link mdi mdi-delete delete-icon" style="cursor:pointer;" title="Delete" data-id="{{ $productlt->id }}" data-type="job"></i>
+                        <i class="hover-link mdi mdi-delete delete-icon" style="cursor:pointer;" title="Delete" data-id="{{ $productlt->id }}" data-type="product"></i>
                         @endif
                     </div>
                 </td> 
@@ -645,6 +645,15 @@ $(document).ready(function () {
 });
 
 </script>
+
+<script>
+    window.routes = {
+        dataDelete: "{{ route('data-delete') }}",
+        clientList: "{{ route('product-list') }}"
+    };
+    csrfToken = "{{ csrf_token() }}";  // Corrected the variable name
+</script>
+
 
 @endsection
 
