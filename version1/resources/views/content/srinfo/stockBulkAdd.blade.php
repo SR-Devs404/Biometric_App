@@ -280,6 +280,15 @@
 <script>
     // Function to update serial numbers in rows
 
+    function updateSerialNumbers() {
+        const rows = document.querySelectorAll('#estimationTable tbody tr');
+        rows.forEach((row, index) => {
+            const serialInput = row.querySelector('.serial-number');
+            serialInput.value = `${index + 1}`;
+        });
+    }
+
+
     function updateProductDetails(inputElement) {
         const row = inputElement.closest('tr');
         const productId = inputElement.value;
