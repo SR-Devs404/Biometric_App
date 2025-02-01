@@ -223,10 +223,10 @@
     <thead style="background-color: #1a1a1a; color: {{ $theme->primaryColor}}; font-weight: 600; text-transform: uppercase;">
         <tr>
             <th style="width: 8%">#</th> <!-- Editable Serial Number Column -->
-            <th style="width: 30%">Item Description</th> <!-- Category Column -->
-            <th style="width: 20%">Dealer</th>
-            <th style="width: 30%">SNO</th>
-            <th style="width: 10%">QTY</th>
+            <th style="width: 28%">Item Description</th> <!-- Category Column -->
+            <th style="width: 18%">Dealer</th>
+            <th style="width: 36%">SNO</th>
+            <th style="width: 8%">QTY</th>
             <th style="width: 1%">Actions</th>
         </tr>
     </thead>
