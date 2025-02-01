@@ -1115,7 +1115,37 @@ public function headerList(Request $request){
 
     $menuID = $request->id;
 
-    $headerList = Headerpage::with('statusInfo')->with('userInfo:id,name')->with('updatedByInfo:id,name')->paginate(10);
+    $filterDateRange = $request->input('filter_date_range'); 
+    $search = $request->input('search');  
+   
+
+    $query = Headerpage::with('statusInfo')->with('userInfo:id,name')->with('updatedByInfo:id,name')->orderBy('id', 'desc');
+
+    if (!empty($filterDateRange)) {
+        // Split the date range into start and end date
+        $dates = explode(' to ', $filterDateRange);
+        if (count($dates) == 2) {
+            $startDate = $dates[0];
+            $endDate = $dates[1];
+
+            // Filter the query based on the date range
+            $query->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
+
+        }
+    }
+    
+
+    if (!empty($search)) {
+        $query->where(function ($query) use ($search) {
+            $query->where('name', 'LIKE', "%{$search}%")
+                  ->orWhereHas('userInfo', function ($q) use ($search) {
+                      $q->where('name', 'LIKE', "%{$search}%");  
+                  });
+                  
+        });
+    }
+
+    $headerList = $query->paginate(10)->appends($request->query());
 
 
     return view('content.crm.headerPage', compact('headerList'));

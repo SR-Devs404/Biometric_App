@@ -53,6 +53,7 @@ use App\Http\Controllers\billing\InvoiceController;
 use App\Http\Controllers\srInfo\SRINFOController;
 use App\Http\Controllers\srInfo\LaptopController;
 use App\Exports\EstimatesExportAkc;
+use App\Exports\HeaderExport;
 use App\Exports\InvoiceExportAkc;
 use App\Exports\JobExportSr;
 use App\Exports\OrderExportSr;
@@ -166,6 +167,11 @@ Route::get('/export-stock-sr', function () {
     $filters = request()->only(['category', 'stock_product', 'status_id','filter_date_range','search']); // Get the filters from the request
     return Excel::download(new StockExportSr($filters), 'Sr_Stock_List.xlsx');
 })->name('export-stock-sr');
+
+Route::get('/export-header', function () {
+    $filters = request()->only(['filter_date_range','search']); // Get the filters from the request
+    return Excel::download(new HeaderExport($filters), 'Sr_Header_List.xlsx');
+})->name('export-header');
 //deletion
 Route::post('/delete', [UserManagementController::class, 'dataDeletion'])->name('data-delete');
 
