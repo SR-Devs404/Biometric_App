@@ -4016,9 +4016,11 @@ public function saleStatusUpdate(Request $request){
 
                 }
                 elseif($mop == "Both"){
+                    $recivedAmount = $request->cash_amount ?? 0;
+                    $given = $request->both_given_amount ?? 0;
+                    $casAmount = $recivedAmount - $given;
                     $sale->gpay = $request->gpay_amount ?? 0;
-                    $sale->cash = $request->cash_amount ?? 0;
-                    $sale->received = $request->both_recived_amount ?? 0;
+                    $sale->cash = $casAmount ?? 0;
                     $sale->given = $request->both_given_amount ?? 0;
                 }
                 else{

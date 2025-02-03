@@ -338,10 +338,10 @@
             </select>
           </div>
           <div class="mb-4 d-none" id="cash-amount-group">
-            <label for="recived-amount" class="form-label">Recived Amount</label>
+            <label for="recived-amount" class="form-label">Cash Amount</label>
             <input type="number" id="recived-amount" name="recived_amount" class="form-control" placeholder="Enter Recived Amount">
 
-            <label for="given-amount" class="form-label">Given Amount</label>
+            <label for="given-amount" class="form-label">Change Amount</label>
             <input type="number" id="given-amount" name="given_amount" class="form-control" placeholder="Enter given Amount">
           </div>
           <div class="mb-4 d-none" id="both-amount-group">
@@ -351,10 +351,7 @@
             <label for="cash-amount" class="form-label">Cash Amount</label>
             <input type="number" id="cash-amount" name="cash_amount" class="form-control" placeholder="Enter Cash Amount">
 
-            <label for="both-recived-amount" class="form-label">Recived Amount</label>
-            <input type="number" id="both-recived-amount" name="both_recived_amount" class="form-control" placeholder="Enter Recived Amount">
-
-            <label for="both-given-amount" class="form-label">Given Amount</label>
+            <label for="both-given-amount" class="form-label">Change Amount</label>
             <input type="number" id="both-given-amount" name="both_given_amount" class="form-control" placeholder="Enter given Amount">
 
           </div>    
