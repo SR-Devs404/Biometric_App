@@ -2074,6 +2074,12 @@ public function jobStatusUpdate(Request $request){
         $todayAmountQuery = BillingSr::query();
         $paidAmountQuery = BillingSr::query();
         $dueAmountQuery = BillingSr::query();
+        $gpayQuery = BillingSr::query();
+        $cashQuery = BillingSr::query();
+        $todayGpayQuery = BillingSr::query();
+        $todayCashQuery = BillingSr::query();
+
+        $today = now()->toDateString();
 
         $query = BillingSr::with(['statusInfo','updatedByInfo:id,name','createdByInfo:id,name','clientInfo:id,name,mobile_no','billingItemInfo'])->orderBy('id', 'desc');
 
@@ -2084,11 +2090,23 @@ public function jobStatusUpdate(Request $request){
             $todayAmountQuery->where('client_id', $client);
             $paidAmountQuery->where('client_id', $client);
             $dueAmountQuery->where('client_id', $client);
+
+            $gpayQuery->where('client_id', $client);
+            $cashQuery->where('client_id', $client);
+            $todayGpayQuery->where('client_id', $client);
+            $todayCashQuery->where('client_id', $client);
+
             
         }
      
         if ($invoiceNo != 0) {
             $query->where('invoice_no', $invoiceNo);
+
+            $gpayQuery->where('invoice_no', $invoiceNo);
+            $cashQuery->where('invoice_no', $invoiceNo);
+            $todayGpayQuery->where('invoice_no', $invoiceNo);
+            $todayCashQuery->where('invoice_no', $invoiceNo);
+
         }
     
         if ($statusId != 0) {
@@ -2110,10 +2128,14 @@ public function jobStatusUpdate(Request $request){
                 $paidAmountQuery->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
                 $dueAmountQuery->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
 
+                $gpayQuery->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
+                $cashQuery->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
+                
+
             }
         }
         else{
-            $today = now()->toDateString(); // Laravel helper for today's date (YYYY-MM-DD)
+             // Laravel helper for today's date (YYYY-MM-DD)
             $todayAmountQuery->whereDate('created_at', $today);
         }
        
@@ -2135,6 +2157,12 @@ public function jobStatusUpdate(Request $request){
         $todayAmount = $todayAmountQuery->sum('total_amt');
         $paidAmount = $paidAmountQuery->where('status',3)->sum('total_amt');
         $dueAmount = $saleAmount - $paidAmount;
+
+        $todayGpay = $todayGpayQuery->whereDate('created_at', $today)->sum('g_pay');
+        $todayCash = $todayCashQuery->whereDate('created_at', $today)->sum('cash');
+
+        $gpay = $gpayQuery->sum('g_pay');
+        $cash = $cashQuery->sum('cash');
 
         $invoiceList = $query->paginate(10)->appends($request->query());
 
@@ -2160,7 +2188,7 @@ public function jobStatusUpdate(Request $request){
 
         $estimationNo = EstimationSr::select('id','estimation_no','client_id')->whereNotNull('estimation_no')->orderBy('id', 'desc')->get();
 
-        return view('content.srinfo.salesList', compact('invoiceList','statusList','products','invoiceNo','clientList','saleAmount','todayAmount','paidAmount','dueAmount','estimationNo','menuID'));
+        return view('content.srinfo.salesList', compact('gpay','cash','todayGpay','todayCash','invoiceList','statusList','products','invoiceNo','clientList','saleAmount','todayAmount','paidAmount','dueAmount','estimationNo','menuID'));
 
     }
 
@@ -3957,23 +3985,45 @@ public function saleStatusUpdate(Request $request){
             if($status == 25){
                 $sale->status = 21;
             }
+            elseif($status == 24){
+                $sale->status = 3;
+            }
             else{
                 $sale->status = $status;
             }
             
             $sale->updated_by = $user->id;
-            if($status == 3){
+            if($status == 3 || $status == 24){
                 $request->validate([
                     'paid_amount' => 'required|numeric',
                     'mode_of_payment' => 'required|string',
                 ]);
-                $recivedAmount = $request->paid_amount;
+                $mop = $request->mode_of_payment;
+                $paidAmount = $request->paid_amount;
 
-                $balanceAmount = $sale->total_amt - $recivedAmount;
+                $balanceAmount = $sale->total_amt - $paidAmount;
             
-                $sale->recived_amt = $recivedAmount;
+                $sale->paid_amt = $paidAmount;
                 $sale->balance_amt = $balanceAmount;
                 $sale->mfp = $request->mode_of_payment;
+                $sale->paid_date = Carbon::now();
+
+                if($mop == "Cash"){
+
+                    $sale->cash = $paidAmount;
+                    $sale->received = $request->recived_amount ?? 0;
+                    $sale->given = $request->given_amount ?? 0;
+
+                }
+                elseif($mop == "Both"){
+                    $sale->gpay = $request->gpay_amount ?? 0;
+                    $sale->cash = $request->cash_amount ?? 0;
+                    $sale->received = $request->both_recived_amount ?? 0;
+                    $sale->given = $request->both_given_amount ?? 0;
+                }
+                else{
+                    $sale->gpay = $paidAmount;
+                }
                 
             }
             

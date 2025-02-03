@@ -34,7 +34,7 @@ class BillingSr extends Model
         'bill_net_amt',
         'bill_round_off',
 
-        'recived_amt',
+        'paid_amt',
         'balance_amt',
         'type',
         'note',
@@ -42,6 +42,11 @@ class BillingSr extends Model
         'created_by',
         'updated_by',
         'deleted_by',
+        'gpay',
+        'cash',
+        'received',
+        'given',
+        'paid_date'
     
     ];
 
