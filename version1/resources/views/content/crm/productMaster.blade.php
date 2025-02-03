@@ -217,7 +217,7 @@
                     <div class="circle-btn">
                         <i class="mdi mdi-eye view-details" style="cursor:pointer;"></i>
                         @if (auth()->user()->id == 1)
-                        <i class="hover-link mdi mdi-delete delete-icon" style="cursor:pointer;" title="Delete" data-id="{{ $productlt->id }}" data-type="job"></i>
+                        <i class="hover-link mdi mdi-delete delete-icon" style="cursor:pointer;" title="Delete" data-id="{{ $productlt->id }}" data-type="product"></i>
                         @endif
                     </div>
                 </td> 
@@ -517,7 +517,7 @@ $(document).ready(function () {
         e.preventDefault();
 
         const formData = $(this).serialize();
-
+        showLoader();
         $.ajax({
             url: "{{ route('product-create') }}",
             type: 'POST',
@@ -525,13 +525,14 @@ $(document).ready(function () {
             success: function (response) {
                 if (response.success) {
                   $('#tenantRegistrationModal').modal('hide');
-
+                  hideLoader();
                   showAlert(response.message, 'alert-success', 'mdi mdi-check-circle-outline');
           setTimeout(() => {
             window.location.href = "{{ route('product-list') }}";
           }, 3000);
         } else {
           $('#tenantRegistrationModal').modal('hide');
+          hideLoader();
           showAlert(response.message, 'alert-danger', 'mdi mdi-alert-outline');
           setTimeout(() => {
           // location.reload();
@@ -540,6 +541,7 @@ $(document).ready(function () {
       },
       error: function (xhr, status, error) {
         $('#tenantRegistrationModal').modal('hide');
+        hideLoader();
         const message = xhr.responseJSON?.message || 'An unexpected error occurred.';
         showAlert(message, 'alert-danger', 'mdi mdi-alert-outline');
         setTimeout(() => {
@@ -548,6 +550,14 @@ $(document).ready(function () {
             }
         });
     });
+
+    function showLoader() {
+        $('#loadingOverlay').fadeIn();
+    }
+
+    function hideLoader() {
+        $('#loadingOverlay').fadeOut();
+    }
 
     function showAlert(message, alertType, iconClass) {
     $('#alertMessage').text(message);
@@ -574,6 +584,7 @@ $(document).ready(function () {
         e.preventDefault();
 
         const formData = $(this).serialize();
+        showLoader();
 
         $.ajax({
             url: "{{ route('product-update') }}",
@@ -582,13 +593,14 @@ $(document).ready(function () {
             success: function (response) {
                 if (response.success) {
                   $('#productModal').modal('hide');
-
+                  hideLoader();
                   showAlert(response.message, 'alert-success', 'mdi mdi-check-circle-outline');
           setTimeout(() => {
             location.reload();
           }, 3000);
         } else {
           $('#productModal').modal('hide');
+          hideLoader();
           showAlert(response.message, 'alert-danger', 'mdi mdi-alert-outline');
           setTimeout(() => {
           // location.reload();
@@ -597,6 +609,7 @@ $(document).ready(function () {
       },
       error: function (xhr, status, error) {
         $('#tenantRegistrationModal').modal('hide');
+        hideLoader();
         const message = xhr.responseJSON?.message || 'An unexpected error occurred.';
         showAlert(message, 'alert-danger', 'mdi mdi-alert-outline');
         setTimeout(() => {
@@ -606,6 +619,14 @@ $(document).ready(function () {
         });
     });
 
+    function showLoader() {
+        $('#loadingOverlay').fadeIn();
+    }
+
+    function hideLoader() {
+        $('#loadingOverlay').fadeOut();
+    }
+    
     function showAlert(message, alertType, iconClass) {
     $('#alertMessage').text(message);
     $('#alertContainer').removeClass('alert-success alert-danger').addClass(alertType);
@@ -624,6 +645,15 @@ $(document).ready(function () {
 });
 
 </script>
+
+<script>
+    window.routes = {
+        dataDelete: "{{ route('data-delete') }}",
+        clientList: "{{ route('product-list') }}"
+    };
+    csrfToken = "{{ csrf_token() }}";  // Corrected the variable name
+</script>
+
 
 @endsection
 

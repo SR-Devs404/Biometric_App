@@ -503,6 +503,7 @@
     }
 
     function updateSnoDetails(textareaElement) {
+        const gstPercentage = @json($settings->gst_percentage);
     const row = textareaElement.closest('tr');
     const snoInput = textareaElement.value.trim(); // Get the serial numbers entered
     const serialNumbers = snoInput.split(',').map(sno => sno.trim()); // Split by commas and trim spaces
@@ -588,7 +589,7 @@ $(document).ready(function () {
 
         // Serialize the form data
         const formData = $(this).serialize();
-
+        showLoader();
         // Make the AJAX request
         $.ajax({
             url: "{{ route('sales-update-sr') }}",
@@ -596,12 +597,14 @@ $(document).ready(function () {
             data: formData,
             success: function (response) {
                 if (response.success) {
+                    hideLoader();
                     showAlert(response.message, 'alert-success', 'mdi mdi-check-circle-outline');
                     setTimeout(() => {
                         var menuID = "{{ $menuID }}"; // Blade variable passed from the server
                         window.location.href = "{{ route('sales-list-sr') }}?id=" + menuID;
                     }, 3000);
                 } else {
+                    hideLoader();
                     showAlert(response.message, 'alert-danger', 'mdi mdi-alert-outline');
                     setTimeout(() => {
                         //location.reload();
@@ -609,6 +612,7 @@ $(document).ready(function () {
                 }
             },
             error: function (xhr, status, error) {
+                hideLoader();
                 const message = xhr.responseJSON?.message || 'An unexpected error occurred.';
                 showAlert(message, 'alert-danger', 'mdi mdi-alert-outline');
                 setTimeout(() => {
@@ -617,6 +621,15 @@ $(document).ready(function () {
             }
         });
     });
+
+    function showLoader() {
+        $('#loadingOverlay').fadeIn();
+    }
+
+    function hideLoader() {
+        $('#loadingOverlay').fadeOut();
+    }
+
 
     // Function to display alerts
     function showAlert(message, alertType, iconClass) {

@@ -23,14 +23,14 @@
       <div class="card-body">
         <div class="d-flex justify-content-between">
           <div class="me-1">
-            <p class="text-heading mb-1">Sale Amount</p>
+            <p class="text-heading mb-1">Total Estimation</p>
             <div class="d-flex align-items-center">
-              <h4 class="mb-1 me-2">{{$saleAmount}}</h4>
+              <h4 class="mb-1 me-2">{{$totalEstimation}}</h4>
             </div>
           </div>
           <div class="avatar">
             <div class="avatar-initial bg-label-primary rounded">
-              <div class="mdi mdi-sale mdi-36px"></div>
+              <div class="mdi mdi-calculator mdi-36px"></div>
             </div>
           </div>
         </div>
@@ -43,14 +43,14 @@
       <div class="card-body">
         <div class="d-flex justify-content-between">
           <div class="me-1">
-            <p class="text-heading mb-1">Purchase Amount</p>
+            <p class="text-heading mb-1">Generated</p>
             <div class="d-flex align-items-center">
-              <h4 class="mb-1 me-2">{{$purchaseAmount}}</h4>
+              <h4 class="mb-1 me-2">{{$generated}}</h4>
             </div>
           </div>
           <div class="avatar">
             <div class="avatar-initial bg-label-warning rounded">
-              <div class="mdi mdi-hand-coin mdi-36px scaleX-n1"></div>
+              <div class="mdi mdi-file-document-outline mdi-36px scaleX-n1"></div>
             </div>
           </div>
         </div>
@@ -63,9 +63,9 @@
       <div class="card-body">
         <div class="d-flex justify-content-between">
           <div class="me-1">
-            <p class="text-heading mb-1">Paid Amount</p>
+            <p class="text-heading mb-1">Approved</p>
             <div class="d-flex align-items-center">
-              <h4 class="mb-1 me-2">{{$paidAmount}}</h4>
+              <h4 class="mb-1 me-2">{{$approved}}</h4>
             </div>
           </div>
           <div class="avatar">
@@ -83,14 +83,14 @@
       <div class="card-body">
         <div class="d-flex justify-content-between">
           <div class="me-1">
-            <p class="text-heading mb-1">Due Amount</p>
+            <p class="text-heading mb-1">Declined</p>
             <div class="d-flex align-items-center">
-              <h4 class="mb-1 me-2">{{$dueAmount}}</h4>
+              <h4 class="mb-1 me-2">{{$declined}}</h4>
             </div>
           </div>
           <div class="avatar">
             <div class="avatar-initial bg-label-danger rounded">
-              <div class="mdi mdi-alert-decagram mdi-36px"></div>
+              <div class="mdi mdi-close-circle-outline mdi-36px"></div>
             </div>
           </div>
         </div>
@@ -110,12 +110,12 @@
             <!-- Reset Filters Button -->
             <button type="button" class="btn btn-danger ms-2" onclick="resetFilters()">Reset Filters</button>
         </div>
-        <form method="GET" action="{{ route('purchase-list-sr') }}" id="filterForm">
+        <form method="GET" action="{{ route('estimate-list-sr') }}" id="filterForm">
             <div class="d-flex justify-content-between align-items-center row pt-4 pb-2 gap-4 gap-md-0 gx-5">
                 <!-- Client Filter -->
                 <input type="hidden" id="filter_menu_id" name="id" value="{{ $menuID }}">
                 <div class="col-md-4 user_role">
-                <select id="orderDealer" name="estimate_client" class="form-select text-capitalize" onchange="this.form.submit()">
+                <select id="estimate_client" name="estimate_client" class="form-select text-capitalize" onchange="this.form.submit()">
                     <option value="0">Select Dealer</option>
                     @foreach($clientList as $client)
                             <option value="{{ $client->id }}" {{ request('estimate_client') == $client->id ? 'selected' : '' }}>
@@ -127,7 +127,7 @@
                 <!-- Bill Type Filter -->
                 <div class="col-md-4 user_plan">
                 <select id="estimate_no" name="estimate_no" class="form-select text-capitalize" onchange="this.form.submit()">
-                    <option value="0">Select Invoice</option>
+                    <option value="0">Select Estimation</option>
                     @foreach($estimationNo as $estimateNo)
                             <option value="{{ $estimateNo->estimation_no }}" {{ request('estimate_no') == $estimateNo->estimation_no ? 'selected' : '' }}>
                                 {{ $estimateNo->estimation_no }}
@@ -213,9 +213,9 @@
                 <th style="width: 18px; text-align: center;">S.NO</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Estimation No</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Client</th>
+                <th style="min-width: 150px; max-width: 100%; text-align: center;">Total Amount</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Net Amount</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Total Tax Amount</th>
-                <th style="min-width: 150px; max-width: 100%; text-align: center;">Total Amount</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Sgst</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Cgst</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Note</th>
@@ -242,17 +242,19 @@
         data-client="{{$estimation->clientInfo->name ?? ''}}"
         data-mobile="{{$estimation->clientInfo->mobile_no ?? ''}}"
         data-estimateItemInfo="{{ json_encode($estimation->estimateItemInfo) }}"
+        data-note="{{$estimation->note}}"
     >
         <td>
             <div class="circle-btn">
             <a href="{{ route('estimate-view-sr', ['id' => $estimation->id,'menuID' => $menuID]) }}" title="View" class="hover-link">
                 <i class="mdi mdi-eye" style="cursor:pointer;"></i>
             </a>
-            <a href="{{ route('estimate-edit-sr', ['id' => $estimation->id, 'menuID' => $menuID]) }}" title="Edit" class="hover-link">
-                <i class="mdi mdi-pencil" style="cursor:pointer;"></i>
-            </a>
+               <i class="hover-link mdi mdi-pencil note-details" style="cursor:pointer;" title="Note"></i>
                 <!-- Delete icon -->
                 <i class="hover-link mdi mdi-delete delete-icon" style="cursor:pointer;" title="Delete" data-id="{{ $estimation->id }}" data-type="estimate_sr"></i>
+
+                <i class="hover-link mdi mdi-send send-icon" style="cursor:pointer;" title="Send" data-id="{{ $estimation->id }}"></i>
+
             </div>
         </td>
         <td style="min-width: 150px; max-width: 100%;">
@@ -269,14 +271,14 @@
         </td>
         
         <td style="min-width: 150px; max-width: 100%;">
-            <a href="#" onclick="handleClick(event, '{{ route('estimate-view-sr', ['id' => $estimation->id,'menuID' => $menuID]) }}')" title="View" class="hover-link">
+            <a href="{{ route('estimate-view-sr', ['id' => $estimation->id,'menuID' => $menuID]) }}" title="View" class="hover-link">
                 {{ $estimation->estimation_no }}
             </a>
         </td>
         <td style="min-width: 150px; max-width: 100%;">{{ $estimation->clientInfo->name ?? '' }}</td>
+        <td style="min-width: 150px; max-width: 100%;">{{ $estimation->total_amt }}</td>               
         <td style="min-width: 150px; max-width: 100%;">{{ $estimation->net_amt }}</td>
         <td style="min-width: 150px; max-width: 100%;">{{ $estimation->toatal_tax }}</td>
-        <td style="min-width: 150px; max-width: 100%;">{{ $estimation->total_amt }}</td>               
         <td style="min-width: 150px; max-width: 100%;">{{ $estimation->sgst_amt }}</td>
         <td style="min-width: 150px; max-width: 100%;">{{ $estimation->cgst_amt }}</td>
         <td style="min-width: 150px; max-width: 100%;">{{ $estimation->note }}</td>
@@ -302,7 +304,7 @@
       <div class="modal-body">
         <form id="status-form">
           @csrf
-          <input type="hidden" class="form-label" name="purchase_id" id="purchase-id" value="0"> 
+          <input type="hidden" class="form-label" name="estimate_id" id="purchase-id" value="0"> 
           <div class="mb-4">
               <label for="role" class="form-label">Status</label>
               <select id="purchase-status" name="status" class="form-select text-capitalize w-100">
@@ -321,6 +323,32 @@
     </div>
   </div>
 </div>
+
+<div class="modal fade" id="noteModal" tabindex="-1" aria-labelledby="noteModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="noteModalLabel">Note</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <form id="note-form">
+          @csrf
+          <input type="hidden" class="form-label" name="id" id="note_id" value="0">
+          <div class="mb-4">
+            <label for="role" class="form-label">Note</label>
+            <textarea id="note" name="note" class="form-control" rows="3" placeholder="Enter Note"></textarea>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+        <button type="submit" class="btn btn-primary" form="note-form">Update</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 
 <!-- Pagination -->
 @php
@@ -425,8 +453,8 @@
 <script>
     function resetFilters() {
         // Reset select fields
-        document.getElementById('orderDealer').value = "0";
-        document.getElementById('purchase_invoice').value = "0";
+        document.getElementById('estimate_client').value = "0";
+        document.getElementById('estimate_no').value = "0";
         document.getElementById('FilterTransaction').value = "0";
 
         // Reset input fields (Date Range and Search)
@@ -552,83 +580,6 @@ document.getElementById('submit-link').addEventListener('click', function(e) {
 });
 </script>  
 <script>
-$(document).ready(function () {
-    // Prevent form submission on Enter key press
-    $('#purchase-form').on('keydown', function (e) {
-        if (e.key === "Enter") {
-            e.preventDefault(); // Stop form submission
-        }
-    });
-
-    $('#purchase-form').on('submit', function (e) {
-        e.preventDefault();
-
-        // Show SweetAlert confirmation
-        $('#PurchaseModal').modal('hide');
-        Swal.fire({
-            title: 'Are you sure?',
-            text: "You won't be able to revert this!",
-            icon: 'warning',
-            showCancelButton: true,
-            confirmButtonColor: '#3085d6',
-            cancelButtonColor: '#d33',
-            confirmButtonText: 'Yes, submit it!',
-            reverseButtons: true,
-        }).then((result) => {
-            if (result.isConfirmed) {
-                const formData = $(this).serialize();
-
-                $.ajax({
-                    url: "{{ route('purchase-update-sr') }}",
-                    type: 'POST',
-                    data: formData,
-                    success: function (response) {
-                        if (response.success) {
-                          
-                            showAlert(response.message, 'alert-success', 'mdi mdi-check-circle-outline');
-                            setTimeout(() => {
-                                location.reload();
-                            }, 3000);
-                        } else {
-                        
-                            showAlert(response.message, 'alert-danger', 'mdi mdi-alert-outline');
-                            setTimeout(() => {
-                                // location.reload();
-                            }, 3000);
-                        }
-                    },
-                    error: function (xhr, status, error) {
-                      
-                        const message = xhr.responseJSON?.message || 'An unexpected error occurred.';
-                        showAlert(message, 'alert-danger', 'mdi mdi-alert-outline');
-                        setTimeout(() => {
-                            // location.reload();
-                        }, 3000);
-                    }
-                });
-            }
-        });
-    });
-
-    function showAlert(message, alertType, iconClass) {
-        $('#alertMessage').text(message);
-        $('#alertContainer').removeClass('alert-success alert-danger').addClass(alertType);
-        $('#alertContainer').show();
-        $('#alertContainer .icon-left i').attr('class', iconClass);
-
-        $('.progress-bar').css('width', '100%');
-        setTimeout(() => {
-            $('.progress-bar').css('width', '0%');
-        }, 50);
-
-        setTimeout(() => {
-            $('#alertContainer').fadeOut();
-        }, 3000);
-    }
-});
-</script>
-
-<script>
   var menuID = "{{ $menuID }}";
     window.routes = {
         dataDelete: "{{ route('data-delete') }}",
@@ -674,7 +625,6 @@ $(document).ready(function () {
         $('#statusModal').modal('hide');
         Swal.fire({
             title: 'Are you sure?',
-            text: "You won't be able to revert this!",
             icon: 'warning',
             showCancelButton: true,
             confirmButtonColor: '#3085d6',
@@ -686,7 +636,7 @@ $(document).ready(function () {
                 const formData = $(this).serialize();
 
                 $.ajax({
-                    url: "{{ route('order-status-update-sr') }}",
+                    url: "{{ route('estimate-status-update-sr') }}",
                     type: 'POST',
                     data: formData,
                     success: function (response) {
@@ -743,6 +693,162 @@ $(document).ready(function () {
     $('#PurchaseModal').on('hidden.bs.modal', function () {
         $(this).html(originalModal);
     });
+});
+</script>
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+    document.querySelectorAll('.note-details').forEach(item => {
+        item.addEventListener('click', function () {
+            let row = this.closest('tr');
+
+          
+            let id = row.getAttribute('data-id');
+            let note = row.getAttribute('data-note');
+            
+            document.getElementById('note_id').value = id;
+            document.getElementById('note').value = note;
+            
+
+
+            
+            var modal = new bootstrap.Modal(document.getElementById('noteModal'), {});
+            modal.show();
+        });
+    });
+});
+
+</script>
+
+<script>
+$(document).ready(function () {
+    $('#note-form').on('submit', function (e) {
+        e.preventDefault();
+
+        // Show SweetAlert confirmation
+        $('#noteModal').modal('hide');
+        
+        Swal.fire({
+            title: 'Are you sure?',
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#3085d6',
+            cancelButtonColor: '#d33',
+            confirmButtonText: 'Yes, submit it!',
+            reverseButtons: true,
+        }).then((result) => {
+            if (result.isConfirmed) {
+              showLoader();
+                const formData = $(this).serialize();
+
+                $.ajax({
+                    url: "{{ route('estimate-note-update-sr') }}",
+                    type: 'POST',
+                    data: formData,
+                    success: function (response) {
+                        if (response.success) {
+                          hideLoader()
+                            showAlert(response.message, 'alert-success', 'mdi mdi-check-circle-outline');
+                            setTimeout(() => {
+                                location.reload();
+                            }, 3000);
+                        } else {
+                          hideLoader()
+                            showAlert(response.message, 'alert-danger', 'mdi mdi-alert-outline');
+                            setTimeout(() => {
+                                location.reload();
+                            }, 3000);
+                        }
+                    },
+                    error: function (xhr, status, error) {
+                        
+                        const message = xhr.responseJSON?.message || 'An unexpected error occurred.';
+                        showAlert(message, 'alert-danger', 'mdi mdi-alert-outline');
+                        setTimeout(() => {
+                            location.reload();
+                        }, 3000);
+                    }
+                });
+            }
+        });
+    });
+
+    function showLoader() {
+        $('#loadingOverlay').fadeIn();
+    }
+
+    function hideLoader() {
+        $('#loadingOverlay').fadeOut();
+    }
+
+    function showAlert(message, alertType, iconClass) {
+        $('#alertMessage').text(message);
+        $('#alertContainer').removeClass('alert-success alert-danger').addClass(alertType);
+        $('#alertContainer').show();
+        $('#alertContainer .icon-left i').attr('class', iconClass);
+
+        $('.progress-bar').css('width', '100%');
+        setTimeout(() => {
+            $('.progress-bar').css('width', '0%');
+        }, 50);
+
+        setTimeout(() => {
+            $('#alertContainer').fadeOut();
+        }, 3000);
+    }
+});
+</script>
+<script>
+$(document).ready(function () {
+    $('.send-icon').on('click', function () {
+        let estimationId = $(this).data('id');
+        showLoader();
+
+        $.ajax({
+            url: "{{ route('estimate-send-sr') }}",
+            type: 'POST',
+            data: {
+                id: estimationId,
+                _token: "{{ csrf_token() }}"
+            },
+            success: function (response) {
+                if (response.success) {
+                    showAlert(response.message, 'alert-success', 'mdi mdi-check-circle-outline');
+                } else {
+                    showAlert(response.message, 'alert-danger', 'mdi mdi-alert-outline');
+                }
+                hideLoader();
+            },
+            error: function (xhr) {
+                let message = xhr.responseJSON?.message || 'An unexpected error occurred.';
+                showAlert(message, 'alert-danger', 'mdi mdi-alert-outline');
+                hideLoader();
+            }
+        });
+    });
+
+    function showLoader() {
+        $('#loadingOverlay').fadeIn();
+    }
+
+    function hideLoader() {
+        $('#loadingOverlay').fadeOut();
+    }
+
+    function showAlert(message, alertType, iconClass) {
+        $('#alertMessage').text(message);
+        $('#alertContainer').removeClass('alert-success alert-danger').addClass(alertType);
+        $('#alertContainer').show();
+        $('#alertContainer .icon-left i').attr('class', iconClass);
+
+        $('.progress-bar').css('width', '100%');
+        setTimeout(() => {
+            $('.progress-bar').css('width', '0%');
+        }, 50);
+
+        setTimeout(() => {
+            $('#alertContainer').fadeOut();
+        }, 3000);
+    }
 });
 </script>
 @endsection

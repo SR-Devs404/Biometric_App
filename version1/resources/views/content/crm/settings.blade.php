@@ -306,6 +306,7 @@ $(document).ready(function () {
                 
                 // Serialize the form data and append the temp and templateName
                 const formData = $(this).serialize();
+                showLoader();
 
                 // Make the AJAX request
                 $.ajax({
@@ -314,11 +315,13 @@ $(document).ready(function () {
                     data: formData,
                     success: function (response) {
                         if (response.success) {
+                          hideLoader();
                             showAlert(response.message, 'alert-success', 'mdi mdi-check-circle-outline');
                             setTimeout(() => {
                                 window.location.href = "{{ route('app-settings') }}"; // Redirect after 3 seconds
                             }, 3000);
                         } else {
+                          hideLoader()
                             showAlert(response.message, 'alert-danger', 'mdi mdi-alert-outline');
                             setTimeout(() => {
                                 location.reload(); // Redirect after 3 seconds
@@ -326,6 +329,7 @@ $(document).ready(function () {
                         }
                     },
                     error: function (xhr, status, error) {
+                      hideLoader();
                         const message = xhr.responseJSON?.message || 'An unexpected error occurred.';
                         showAlert(message, 'alert-danger', 'mdi mdi-alert-outline');
                         setTimeout(() => {
@@ -336,6 +340,14 @@ $(document).ready(function () {
             }
         });
     });
+
+    function showLoader() {
+        $('#loadingOverlay').fadeIn();
+    }
+
+    function hideLoader() {
+        $('#loadingOverlay').fadeOut();
+    }
 
     // Show alert function
     function showAlert(message, alertType, iconClass) {
@@ -379,7 +391,7 @@ $(document).ready(function () {
                 
                 // Prepare FormData for submission
                 let formData = new FormData($('#profile-form')[0]); // FormData includes the file and hidden user_id field
-
+                showLoader();
                 // Perform AJAX request
                 $.ajax({
                     url: "{{ route('settings-profile-update') }}",
@@ -389,24 +401,36 @@ $(document).ready(function () {
                     contentType: false,  // Important for FormData
                     success: function (response) {
                         if (response.success) {
+                          hideLoader();
                             showAlert(response.message, 'alert-success', 'mdi mdi-check-circle-outline');
                             setTimeout(() => {
                                 location.reload();
                             }, 3000);
                         } else {
+                          hideLoader();
                             showAlert(response.message, 'alert-danger', 'mdi mdi-alert-outline');
                         }
                     },
                     error: function (xhr, status, error) {
+                      hideLoader();
                         const message = xhr.responseJSON?.message || 'An unexpected error occurred.';
                         showAlert(message, 'alert-danger', 'mdi mdi-alert-outline');
                     }
                 });
             } else {
+              hideLoader();
                 showAlert('Please select a valid image file (JPEG, PNG).', 'alert-danger', 'mdi mdi-alert-outline');
             }
         }
     });
+
+    function showLoader() {
+        $('#loadingOverlay').fadeIn();
+    }
+
+    function hideLoader() {
+        $('#loadingOverlay').fadeOut();
+    }
 
     function showAlert(message, alertType, iconClass) {
         $('#alertMessage').text(message);
@@ -443,6 +467,7 @@ $(document).ready(function () {
                 // Serialize the form data and append the temp and templateName
                 const formData = $(this).serialize();
 
+                showLoader();
                 // Make the AJAX request
                 $.ajax({
                     url: "{{ route('theme-update') }}",  // Make sure this route is correct
@@ -450,15 +475,18 @@ $(document).ready(function () {
                     data: formData,
                     success: function (response) {
                         if (response.success) {
+                          hideLoader();
                             showAlert(response.message, 'alert-success', 'mdi mdi-check-circle-outline');
                             setTimeout(() => {
                                 window.location.href = "{{ route('app-settings') }}"; // Redirect after 3 seconds
                             }, 3000);
                         } else {
+                          hideLoader();
                             showAlert(response.message, 'alert-danger', 'mdi mdi-alert-outline');
                         }
                     },
                     error: function (xhr, status, error) {
+                      hideLoader();
                         const message = xhr.responseJSON?.message || 'An unexpected error occurred.';
                         showAlert(message, 'alert-danger', 'mdi mdi-alert-outline');
                     }
@@ -466,6 +494,14 @@ $(document).ready(function () {
             }
         });
     });
+
+    function showLoader() {
+        $('#loadingOverlay').fadeIn();
+    }
+
+    function hideLoader() {
+        $('#loadingOverlay').fadeOut();
+    }
 
     // Show alert function
     function showAlert(message, alertType, iconClass) {
@@ -505,6 +541,7 @@ $(document).ready(function () {
                 // Serialize the form data and append the temp and templateName
                 const formData = $(this).serialize();
 
+                showLoader();
                 // Make the AJAX request
                 $.ajax({
                     url: "{{ route('prefix-suffix-update') }}",  // Make sure this route is correct
@@ -512,11 +549,13 @@ $(document).ready(function () {
                     data: formData,
                     success: function (response) {
                         if (response.success) {
+                          hideLoader();
                             showAlert(response.message, 'alert-success', 'mdi mdi-check-circle-outline');
                             setTimeout(() => {
                                 window.location.href = "{{ route('app-settings') }}"; // Redirect after 3 seconds
                             }, 3000);
                         } else {
+                          hideLoader();
                             showAlert(response.message, 'alert-danger', 'mdi mdi-alert-outline');
                             setTimeout(() => {
                                 location.reload(); // Redirect after 3 seconds
@@ -524,6 +563,7 @@ $(document).ready(function () {
                         }
                     },
                     error: function (xhr, status, error) {
+                      hideLoader();
                         const message = xhr.responseJSON?.message || 'An unexpected error occurred.';
                         showAlert(message, 'alert-danger', 'mdi mdi-alert-outline');
                         setTimeout(() => {
@@ -535,6 +575,13 @@ $(document).ready(function () {
         });
     });
 
+    function showLoader() {
+        $('#loadingOverlay').fadeIn();
+    }
+
+    function hideLoader() {
+        $('#loadingOverlay').fadeOut();
+    }
     // Show alert function
     function showAlert(message, alertType, iconClass) {
         $('#alertMessage').text(message);

@@ -53,6 +53,7 @@ use App\Http\Controllers\billing\InvoiceController;
 use App\Http\Controllers\srInfo\SRINFOController;
 use App\Http\Controllers\srInfo\LaptopController;
 use App\Exports\EstimatesExportAkc;
+use App\Exports\HeaderExport;
 use App\Exports\InvoiceExportAkc;
 use App\Exports\JobExportSr;
 use App\Exports\OrderExportSr;
@@ -94,6 +95,7 @@ Route::post('/productCategory-creation', [CRMController::class, 'productCategory
 Route::post('/productCategory-updation', [CRMController::class, 'productCategoryUpdation'])->name('productCategory-update');
 Route::get('/status-category-list', [CRMController::class, 'statusCategoryList'])->name('status-category-list');
 Route::post('/status-category-create', [CRMController::class, 'statusCategoryCreation'])->name('status-category-create');
+Route::post('/status-category-update', [CRMController::class, 'statusCategoryUpdation'])->name('status-category-update');
 //productMaster
 Route::get('/product-list', [CRMController::class, 'productList'])->name('product-list');
 Route::post('/product-creation', [CRMController::class, 'productCreation'])->name('product-create');
@@ -165,6 +167,11 @@ Route::get('/export-stock-sr', function () {
     $filters = request()->only(['category', 'stock_product', 'status_id','filter_date_range','search']); // Get the filters from the request
     return Excel::download(new StockExportSr($filters), 'Sr_Stock_List.xlsx');
 })->name('export-stock-sr');
+
+Route::get('/export-header', function () {
+    $filters = request()->only(['filter_date_range','search']); // Get the filters from the request
+    return Excel::download(new HeaderExport($filters), 'Sr_Header_List.xlsx');
+})->name('export-header');
 //deletion
 Route::post('/delete', [UserManagementController::class, 'dataDeletion'])->name('data-delete');
 
@@ -193,6 +200,9 @@ Route::post('/estimate-create', [SRINFOController::class, 'estimateCreation'])->
 Route::get('/estimate-view/{id}/{menuID}', [SRINFOController::class, 'estimationView'])->name('estimate-view-sr');
 Route::get('/estimate-edit-sr/{id}/{menuID}', [SRINFOController::class, 'estimateEdit'])->name('estimate-edit-sr');
 Route::post('/estimate-update', [SRINFOController::class, 'estimateUpdate'])->name('estimate-update-sr');
+Route::post('/estimate-status-update', [SRINFOController::class, 'estimateStatusUpdate'])->name('estimate-status-update-sr');
+Route::post('/estimate-note-update', [SRINFOController::class, 'estimateNoteUpdation'])->name('estimate-note-update-sr');
+Route::post('/estimate-send-sr', [SRINFOController::class, 'estimateSend'])->name('estimate-send-sr');
 Route::get('/sales-list-sr', [SRINFOController::class, 'salesList'])->name('sales-list-sr');
 Route::get('/sales-new-sr/{clientId}/{temp}/{mobile}/{client}/{type}/{menuID}', [SRINFOController::class, 'newSales'])->name('sales-new-sr');
 Route::post('/sales-create', [SRINFOController::class, 'salesCreation'])->name('sales-create-sr');
@@ -248,6 +258,7 @@ Route::get('/auth/register-basic', [RegisterBasic::class, 'index'])->name('auth-
 Route::post('/auth/register', [RegisterBasic::class, 'register'])->name('register');
 Route::get('/auth/forgot-password-basic', [ForgotPasswordBasic::class, 'index'])->name('auth-reset-password-basic');
 Route::get('/salespdfdownloadsr/{id}', [SRINFOController::class, 'pdfSalesDownload'])->name('sales-pdf-download-sr');
+Route::get('/estimatepdfdownloadsr/{id}', [SRINFOController::class, 'pdfEstimateDownload'])->name('sales-pdf-download-sr');
 });
 
 //Laptop List

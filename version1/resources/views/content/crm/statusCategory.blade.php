@@ -299,7 +299,7 @@
       </div>
       <div class="modal-footer">
         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-        <button type="submit" class="btn btn-primary" form="product-form">Update</button>
+        <button type="submit" class="btn btn-primary" form="category-form">Update</button>
       </div>
     </div>
   </div>
@@ -378,13 +378,14 @@ $(document).ready(function () {
         e.preventDefault();
 
         const formData = $(this).serialize();
-
+        showLoader();
         $.ajax({
             url: "{{ route('status-category-create') }}",
             type: 'POST',
             data: formData,
             success: function (response) {
                 if (response.success) {
+                  hideLoader();
                   $('#tenantRegistrationModal').modal('hide');
 
                   showAlert(response.message, 'alert-success', 'mdi mdi-check-circle-outline');
@@ -393,6 +394,7 @@ $(document).ready(function () {
           }, 3000);
         } else {
           $('#tenantRegistrationModal').modal('hide');
+          hideLoader();
           showAlert(response.message, 'alert-danger', 'mdi mdi-alert-outline');
           setTimeout(() => {
           // location.reload();
@@ -401,6 +403,7 @@ $(document).ready(function () {
       },
       error: function (xhr, status, error) {
         $('#tenantRegistrationModal').modal('hide');
+        hideLoader();
         const message = xhr.responseJSON?.message || 'An unexpected error occurred.';
         showAlert(message, 'alert-danger', 'mdi mdi-alert-outline');
         setTimeout(() => {
@@ -409,6 +412,14 @@ $(document).ready(function () {
             }
         });
     });
+
+    function showLoader() {
+        $('#loadingOverlay').fadeIn();
+    }
+
+    function hideLoader() {
+        $('#loadingOverlay').fadeOut();
+    }
 
     function showAlert(message, alertType, iconClass) {
     $('#alertMessage').text(message);
@@ -435,21 +446,22 @@ $(document).ready(function () {
         e.preventDefault();
 
         const formData = $(this).serialize();
-
+        showLoader();
         $.ajax({
-            url: "{{ route('product-update') }}",
+            url: "{{ route('status-category-update') }}",
             type: 'POST',
             data: formData,
             success: function (response) {
                 if (response.success) {
                   $('#productModal').modal('hide');
-
+                  hideLoader();
                   showAlert(response.message, 'alert-success', 'mdi mdi-check-circle-outline');
           setTimeout(() => {
             location.reload();
           }, 3000);
         } else {
           $('#productModal').modal('hide');
+          hideLoader();
           showAlert(response.message, 'alert-danger', 'mdi mdi-alert-outline');
           setTimeout(() => {
           // location.reload();
@@ -458,6 +470,7 @@ $(document).ready(function () {
       },
       error: function (xhr, status, error) {
         $('#tenantRegistrationModal').modal('hide');
+        hideLoader();
         const message = xhr.responseJSON?.message || 'An unexpected error occurred.';
         showAlert(message, 'alert-danger', 'mdi mdi-alert-outline');
         setTimeout(() => {
@@ -467,6 +480,14 @@ $(document).ready(function () {
         });
     });
 
+    function showLoader() {
+        $('#loadingOverlay').fadeIn();
+    }
+
+    function hideLoader() {
+        $('#loadingOverlay').fadeOut();
+    }
+    
     function showAlert(message, alertType, iconClass) {
     $('#alertMessage').text(message);
     $('#alertContainer').removeClass('alert-success alert-danger').addClass(alertType);

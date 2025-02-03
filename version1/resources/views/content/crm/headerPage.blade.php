@@ -1,6 +1,7 @@
 @extends('layouts/contentNavbarLayout')
 @section('title', 'Header')
 @section('content')
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
  <nav aria-label="breadcrumb">
       <ol class="breadcrumb">
         <li class="breadcrumb-item">
@@ -17,60 +18,46 @@
 <hr class="my-4">
 
 <div class="card">
-<div class="card-header border-bottom">
-  <h6 class="card-title mb-0">Filters</h6>
-  <div class="d-flex justify-content-between align-items-center row pt-4 pb-2 gap-4 gap-md-0 gx-5">
-    <div class="col-md-4 user_role">
-      <select id="UserRole" class="form-select text-capitalize">
-        <option value=""> Select Role </option>
-        <option value="Admin">Admin</option>
-        <option value="Author">Author</option>
-        <option value="Editor">Editor</option>
-        <option value="Maintainer">Maintainer</option>
-        <option value="Subscriber">Subscriber</option>
-      </select>
+    <div class="card-header border-bottom">
+        <div class="d-flex justify-content-between align-items-center">
+            <!-- Filters Heading -->
+            <h6 class="card-title mb-0">Filters</h6>
+
+            <!-- Reset Filters Button -->
+            <button type="button" class="btn btn-danger ms-2" onclick="resetFilters()">Reset Filters</button>
+        </div>
+        <form method="GET" action="{{ route('header-list') }}" id="filterForm">
+            
     </div>
-    <div class="col-md-4 user_plan">
-      <select id="UserPlan" class="form-select text-capitalize">
-        <option value=""> Select Plan </option>
-        <option value="Basic">Basic</option>
-        <option value="Company">Company</option>
-        <option value="Enterprise">Enterprise</option>
-        <option value="Team">Team</option>
-      </select>
-    </div>
-    <div class="col-md-4 user_status">
-      <select id="FilterTransaction" class="form-select text-capitalize">
-        <option value=""> Select Status </option>
-        <option value="Pending" class="text-capitalize">Pending</option>
-        <option value="Active" class="text-capitalize">Active</option>
-        <option value="Inactive" class="text-capitalize">Inactive</option>
-      </select>
-    </div>
-  </div>
 </div>
 
-<!-- Add margin to create space between the filters and the export/search/add section -->
 <div class="card">
-  <div class="card-header d-flex justify-content-between align-items-center">
-    <!-- Export button -->
+    <div class="card-header d-flex justify-content-between align-items-center">
     <div>
-      <button class="btn btn-secondary dropdown-toggle">
-        <i class="mdi mdi-download"></i> Export
-      </button>
-    </div>
+    <a href="{{ route('export-header', [
+                'filter_date_range' => request('filter_date_range'),
+                'search' => request('search')
+            ]) }}" class="btn btn-secondary">
+                <i class="mdi mdi-file-excel-outline"></i> Export
+            </a>
+</div>
 
-    <!-- Search bar and Add New User -->
-    <div class="d-flex align-items-center">
-      <div class="me-3">
-        <input type="search" class="form-control" placeholder="Search User">
-      </div>
-      <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#tenantRegistrationModal">
-        Create New Header
-      </button>
-    
+        <div class="d-flex align-items-center">
+            <!-- Single Date Field for Date Range -->
+            <div class="ms-2">
+                <input type="text" id="filterDateRange" name="filter_date_range" value="{{ request('filter_date_range') }}" class="form-control" placeholder="Select Date Range">
+            </div>
+            <!-- Search Field -->
+            <div class="ms-2">
+                <input type="search" name="search" value="{{ request('search') }}" class="form-control" placeholder="Search" id="searchInput">
+            </div>
+
+            <button type="button" class="btn btn-primary ms-2" data-bs-toggle="modal" data-bs-target="#tenantRegistrationModal">
+             Add Header
+           </button>
+        </div>
     </div>
-  </div>
+    </form>
 
   <!-- Scrollable table -->
   <div class="card-datatable table-responsive" style="max-height: 500px; overflow-y: hidden; overflow-x: auto;">
@@ -105,7 +92,7 @@
                 <td style=" min-width: 150px; max-width: 100%;">
                     <span class="badge" style="background-color: {{ $headerlt->statusInfo->color }};">{{ $headerlt->statusInfo->name }}</span>
                 </td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $headerlt->userInfo->name }}</td>
+                <td style="min-width: 150px; max-width: 100%;">{{ $headerlt->userInfo->name ?? '' }}</td>
                 
             </tr>
             @endforeach
@@ -272,10 +259,45 @@
 @endsection
 @section('page-script')
 <script src="https://code.jquery.com/ui/1.13.0/jquery-ui.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
 <script> 
   $('#editModal').draggable({
   handle: '.modal-header'
 });
+</script>
+<script>
+    function resetFilters() {
+        
+        document.getElementById('filterDateRange').value = "";
+        document.getElementById('searchInput').value = "";
+
+        document.getElementById('filterForm').submit();
+    }
+</script>
+<script>
+    flatpickr("#filterDateRange", {
+    mode: "range", // Enable date range selection
+    dateFormat: "Y-m-d", // Format the selected dates
+    onClose: function(selectedDates, dateStr, instance) {
+        // Submit the form when the date range selection is complete
+        document.getElementById('filterForm').submit();
+    }
+});
+
+</script>
+<script>
+    let debounceTimer;
+
+    // Debounce function to delay search submission
+    function debounceSearch() {
+        clearTimeout(debounceTimer);
+        debounceTimer = setTimeout(function() {
+            document.getElementById('filterForm').submit(); 
+        }, 1000); 
+    }
+
+    // Attach the debounce function to the search input
+    document.getElementById('searchInput').addEventListener('input', debounceSearch);
 </script>
 <script>
 $(document).ready(function () {

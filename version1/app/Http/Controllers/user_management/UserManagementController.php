@@ -4,6 +4,7 @@ namespace App\Http\Controllers\user_management;
 
 use App\Http\Controllers\Controller;
 use App\Models\CommonData;
+use App\Models\Productmaster;
 use Illuminate\Http\Request;
 use App\Models\Menu;
 use App\Models\Role;
@@ -25,6 +26,7 @@ use App\Models\PurchaseSr;
 use App\Models\StockSr;
 use App\Models\LaptopDetails;
 use App\Models\LaptopSr;
+use App\Models\StatusCategory;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
@@ -36,6 +38,8 @@ use Illuminate\Support\Facades\File;
 class UserManagementController extends Controller
 {
     public function userList(Request $request){
+
+        $menuID = $request->id;
 
         $role = $request->input('user_role', 0);  
         $statusId = $request->input('status_id', 0);  
@@ -115,7 +119,14 @@ class UserManagementController extends Controller
 
         $roles = Role::where('type',2)->get();
 
-        $statusList = Status::all();
+        $nonMenuCategory = StatusCategory::where('id', 9)->first();
+
+        // Extract IDs
+        $statusCategoryIds = [$nonMenuCategory->id];
+
+        // Query Status
+        $statusList = Status::whereIn('category', $statusCategoryIds)->get();
+
 
 
         return view('content.user-management.user-list', compact('totalCount','adminCount','managerCount','employeeCount','userList','options','roles','menus','subMenus','statusList'));
@@ -930,6 +941,24 @@ public function generateRandomColorGD()
             $estimate->save();
             $estimate->estimateItemInfo()->forceDelete();
             $estimate->delete();   
+
+            DB::commit();
+    
+            return response()->json(['success' => true, 'message' => 'Deleted successfully!'], 200);
+
+        }
+        else{
+            return response()->json([
+                'success' => false,
+                'message' => 'Data Not Found',
+            ], 404);
+    
+        }
+    }
+    elseif($type == "product"){
+        $product = Productmaster::find($id);
+        if($product){
+            $product->delete();   
 
             DB::commit();
     

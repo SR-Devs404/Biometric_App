@@ -22,6 +22,7 @@
   @include('layouts/sections/styles')
   <!-- <link rel="stylesheet" href="{{ asset('assets/css/table.css') }}"> -->
 <link rel="stylesheet" href="{{ asset('assets/css/alert.css') }}">
+<link rel="stylesheet" href="{{ asset('assets/css/loader.css') }}">
 <link rel="stylesheet" href="{{ asset('assets/css/select.css') }}">
 <link rel="stylesheet" href="{{ asset('assets/css/modal.css') }}">
 <link rel="stylesheet" href="{{ asset('assets/demo.css') }}">
@@ -34,6 +35,8 @@
 <script src="https://code.jquery.com/ui/1.13.0/jquery-ui.min.js"></script>
 <script src="{{ asset('assets/js/select.js') }}"></script>
 <script src="{{ asset('assets/js/delete.js') }}"></script>
+<script src="{{ asset('assets/js/loader.js') }}"></script>
+
 @stack('scripts')
 
 </head>
@@ -71,8 +74,7 @@
 </style>
   <!--/ Layout Content -->
 
-  
-
+ 
   <!-- Include Scripts -->
   @include('layouts/sections/scripts')
   <!-- Scripts -->

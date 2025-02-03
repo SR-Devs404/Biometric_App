@@ -9,3 +9,5 @@
     <div class="progress-bar"></div>
   </div>
 </div>
+
+@include('content.alert.loader')

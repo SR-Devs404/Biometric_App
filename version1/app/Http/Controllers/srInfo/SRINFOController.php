@@ -1597,98 +1597,96 @@ public function jobStatusUpdate(Request $request){
 
         $menuID = $request->id;
 
+
         $client = $request->input('estimate_client', 0);  
         $estimateNo = $request->input('estimate_no', 0);  
         $statusId = $request->input('status_id', 0);  
         $filterDateRange = $request->input('filter_date_range'); 
         $search = $request->input('search');    
 
-        // $paidAmountQuery = EstimationSr::query();
-        // $purchaseAmountQuery = EstimationSr::query();
-        // $saleAmountQuery = EstimationSr::query();
+        $totalEstimationQuery = EstimationSr::query();
+        $generatedQuery = EstimationSr::query();
+        $approvedQuery = EstimationSr::query();
+        $declinedQuery = EstimationSr::query();
 
         $query = EstimationSr::with(['statusInfo','updatedByInfo:id,name','createdByInfo:id,name','clientInfo:id,name,mobile_no','estimateItemInfo' => function($query) {
             $query->with(['productInfo:id,name']);
             },
             ])->orderBy('id', 'desc');
 
-        // if ($dealer != 0) {
-        //     $query->where('supplier_id', $dealer); 
+        if ($client != 0) {
+            $query->where('client_id', $client); 
 
-        //     $paidAmountQuery->where('supplier_id', $dealer);
-        //     $purchaseAmountQuery->where('supplier_id', $dealer);
-        //     $saleAmountQuery->where('supplier_id', $dealer);
-            
-        // }
+            $totalEstimationQuery->where('client_id', $client);
+            $generatedQuery->where('client_id', $client);
+            $approvedQuery->where('client_id', $client);
+            $declinedQuery->where('client_id', $client);
+        }
      
-        // if ($inovice != 0) {
-        //     $query->where('invoice_no', $inovice);
-        // }
+        if ($estimateNo != 0) {
+            $query->where('estimation_no', $estimateNo);
+        }
     
-        // if ($statusId != 0) {
-        //     $query->where('status', $statusId);
-        // }
+        if ($statusId != 0) {
+            $query->where('status', $statusId);
+        }
 
-        // if (!empty($filterDateRange)) {
-        //     // Split the date range into start and end date
-        //     $dates = explode(' to ', $filterDateRange);
-        //     if (count($dates) == 2) {
-        //         $startDate = $dates[0];
-        //         $endDate = $dates[1];
+        if (!empty($filterDateRange)) {
+            // Split the date range into start and end date
+            $dates = explode(' to ', $filterDateRange);
+            if (count($dates) == 2) {
+                $startDate = $dates[0];
+                $endDate = $dates[1];
     
-        //         // Filter the query based on the date range
-        //         $query->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
-
-        //         $paidAmountQuery->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
-        //         $purchaseAmountQuery->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
-        //         $saleAmountQuery->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
-
-        //     }
-        // }
+                // Filter the query based on the date range
+                $query->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
+            }
+        }
        
 
-        // if (!empty($search)) {
-        //     $query->where(function ($query) use ($search) {
-        //         $query->where('purchase_no', 'LIKE', "%{$search}%")
-        //               ->orWhere('invoice_no', 'LIKE', "%{$search}%") // Changed to 'orWhere'
-        //               ->orWhereHas('clientInfo', function ($q) use ($search) {
-        //                   $q->where('mobile_no', 'LIKE', "%{$search}%")
-        //                     ->orWhere('name', 'LIKE', "%{$search}%"); // Combined these into one 'orWhere'
-        //               })
-        //               ->orWhereHas('dealerInfo', function ($q) use ($search) {
-        //                   $q->where('name', 'LIKE', "%{$search}%");
-        //               })
-        //               ->orWhereHas('statusInfo', function ($q) use ($search) {
-        //                   $q->where('name', 'LIKE', "%{$search}%");
-        //               });
-        //     });
-        // }
+        if (!empty($search)) {
+            $query->where(function ($query) use ($search) {
+                $query->where('estimation_no', 'LIKE', "%{$search}%")
+                      ->orWhereHas('clientInfo', function ($q) use ($search) {
+                          $q->where('mobile_no', 'LIKE', "%{$search}%")
+                            ->orWhere('name', 'LIKE', "%{$search}%"); // Combined these into one 'orWhere'
+                      })
+                      ->orWhereHas('statusInfo', function ($q) use ($search) {
+                          $q->where('name', 'LIKE', "%{$search}%");
+                      });
+            });
+        }
         
 
-        // $paidAmount = $paidAmountQuery->sum('paid_amount');
-        // $purchaseAmount = $purchaseAmountQuery->sum('total_amt');
-        // $saleAmount = $saleAmountQuery->sum('sale_amount');
-        // $dueAmount = $purchaseAmount - $paidAmount;
-
-        $paidAmount = 0;
-        $purchaseAmount = 0;
-        $saleAmount = 0;
-        $dueAmount = 0;
-
+       $totalEstimation = $totalEstimationQuery->count();
+       $generated =  $generatedQuery->where('status',12)->count();
+       $approved =  $approvedQuery->where('status',22)->count();
+       $declined = $declinedQuery->where('status',23)->count();
 
         $estimationList = $query->paginate(10)->appends($request->query());
 
-        $statusList = Status::all();
+        $menuCategory = StatusCategory::where('menu_id', $menuID)->first();
+
+
+        $statusCategoryIds = [$menuCategory->id];
+
+        $statusList = Status::whereIn('category', $statusCategoryIds)->get();
+
 
         $clientList = User::all();
 
         $products = Productmaster::all();
 
-        $estimationNo = EstimationSr::select('estimation_no')->whereNotNull('estimation_no')->get();
+        if($client != 0){
+            $estimationNo = EstimationSr::select('estimation_no')->where('client_id',$client)->whereNotNull('estimation_no')->get();
+        }
+        else{
+            $estimationNo = EstimationSr::select('estimation_no')->whereNotNull('estimation_no')->get();
+        }
 
         $template = Template::all();
 
-        return view('content.srinfo.estimate', compact('estimationList','statusList','products','estimationNo','clientList','saleAmount','purchaseAmount','paidAmount','dueAmount','template','menuID'));
+        return view('content.srinfo.estimate', compact('totalEstimation','generated','approved','declined','estimationList','statusList','products','estimationNo','clientList','template','menuID'));
 
     }
 
@@ -1951,6 +1949,117 @@ public function jobStatusUpdate(Request $request){
         }
     }
 
+    public function estimateStatusUpdate(Request $request){
+        $request->validate([
+            'status' => 'required|numeric',
+            'estimate_id' => 'required|integer',
+        ]);
+    
+        $id = $request->estimate_id;
+        $status = $request->status;
+        $user = Auth::user();
+        try {
+            // Start the transaction
+            DB::beginTransaction();
+    
+                $estimate = EstimationSr::find($id);
+            
+            if($estimate){
+                $estimate->status = $status;
+                $estimate->updated_by = $user->id;
+                $estimate->save();
+            }
+                        
+        DB::commit();
+        
+            return response()->json(['success' => true, 'message' => 'Updated successfully!'], 200);
+        
+            } catch (\Exception $e) {
+                // Rollback the transaction on error uiuoirewruwoerwe
+                if (DB::transactionLevel() > 0) {
+                    DB::rollBack();
+                }
+        
+                return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 400);
+            }
+    
+
+    }
+
+    public function estimateNoteUpdation(Request $request){
+        $request->validate([
+            'note' => 'nullable|string',
+            'id' => 'required|integer',
+        ]);
+    
+        $id = $request->id;
+        $user = Auth::user();
+        $note = $request->note;
+        try {
+            // Start the transaction
+            DB::beginTransaction();
+    
+                $estimate = EstimationSr::find($id);
+            
+                if ($estimate) {
+                    $estimate->note = $note;
+                    $estimate->updated_by = $user->id;
+                    $estimate->save();
+                }
+                     
+        DB::commit();
+        
+            return response()->json(['success' => true, 'message' => 'Note Updated successfully!'], 200);
+        
+            } catch (\Exception $e) {
+                // Rollback the transaction on error uiuoirewruwoerwe
+                if (DB::transactionLevel() > 0) {
+                    DB::rollBack();
+                }
+        
+                return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 400);
+            }
+
+    }
+
+    public function estimateSend(Request $request){
+
+        $id = $request->id;
+
+        try {
+       
+                $estimate = EstimationSr::find($id);
+
+                if($estimate){
+                    $templateName = "sr_link_est";
+                    $whatsAppResponse = $this->whatsAppMessage($id,$templateName);
+            
+                        if ($whatsAppResponse['status'] === 'error') {
+                            throw new \Exception($whatsAppResponse['message']);
+                        }
+                    
+                    return response()->json(['success' => true, 'message' => 'Estimation Sent successfully!'], 200);
+    
+                }
+                else{
+
+                    return response()->json(['success' => false, 'message' => 'Something went wrong!'], 400);
+
+                }
+
+        } catch (\Exception $e) {
+            // Rollback the transaction on error uiuoirewruwoerwe
+            if (DB::transactionLevel() > 0) {
+                DB::rollBack();
+            }
+
+            return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 400);
+        }
+
+        
+    }
+
+
     public function salesList(Request $request){
 
         $menuID = $request->id;
@@ -1965,6 +2074,12 @@ public function jobStatusUpdate(Request $request){
         $todayAmountQuery = BillingSr::query();
         $paidAmountQuery = BillingSr::query();
         $dueAmountQuery = BillingSr::query();
+        $gpayQuery = BillingSr::query();
+        $cashQuery = BillingSr::query();
+        $todayGpayQuery = BillingSr::query();
+        $todayCashQuery = BillingSr::query();
+
+        $today = now()->toDateString();
 
         $query = BillingSr::with(['statusInfo','updatedByInfo:id,name','createdByInfo:id,name','clientInfo:id,name,mobile_no','billingItemInfo'])->orderBy('id', 'desc');
 
@@ -1975,11 +2090,23 @@ public function jobStatusUpdate(Request $request){
             $todayAmountQuery->where('client_id', $client);
             $paidAmountQuery->where('client_id', $client);
             $dueAmountQuery->where('client_id', $client);
+
+            $gpayQuery->where('client_id', $client);
+            $cashQuery->where('client_id', $client);
+            $todayGpayQuery->where('client_id', $client);
+            $todayCashQuery->where('client_id', $client);
+
             
         }
      
         if ($invoiceNo != 0) {
             $query->where('invoice_no', $invoiceNo);
+
+            $gpayQuery->where('invoice_no', $invoiceNo);
+            $cashQuery->where('invoice_no', $invoiceNo);
+            $todayGpayQuery->where('invoice_no', $invoiceNo);
+            $todayCashQuery->where('invoice_no', $invoiceNo);
+
         }
     
         if ($statusId != 0) {
@@ -2001,10 +2128,14 @@ public function jobStatusUpdate(Request $request){
                 $paidAmountQuery->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
                 $dueAmountQuery->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
 
+                $gpayQuery->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
+                $cashQuery->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
+                
+
             }
         }
         else{
-            $today = now()->toDateString(); // Laravel helper for today's date (YYYY-MM-DD)
+             // Laravel helper for today's date (YYYY-MM-DD)
             $todayAmountQuery->whereDate('created_at', $today);
         }
        
@@ -2026,6 +2157,12 @@ public function jobStatusUpdate(Request $request){
         $todayAmount = $todayAmountQuery->sum('total_amt');
         $paidAmount = $paidAmountQuery->where('status',3)->sum('total_amt');
         $dueAmount = $saleAmount - $paidAmount;
+
+        $todayGpay = $todayGpayQuery->whereDate('created_at', $today)->sum('g_pay');
+        $todayCash = $todayCashQuery->whereDate('created_at', $today)->sum('cash');
+
+        $gpay = $gpayQuery->sum('g_pay');
+        $cash = $cashQuery->sum('cash');
 
         $invoiceList = $query->paginate(10)->appends($request->query());
 
@@ -2051,7 +2188,7 @@ public function jobStatusUpdate(Request $request){
 
         $estimationNo = EstimationSr::select('id','estimation_no','client_id')->whereNotNull('estimation_no')->orderBy('id', 'desc')->get();
 
-        return view('content.srinfo.salesList', compact('invoiceList','statusList','products','invoiceNo','clientList','saleAmount','todayAmount','paidAmount','dueAmount','estimationNo','menuID'));
+        return view('content.srinfo.salesList', compact('gpay','cash','todayGpay','todayCash','invoiceList','statusList','products','invoiceNo','clientList','saleAmount','todayAmount','paidAmount','dueAmount','estimationNo','menuID'));
 
     }
 
@@ -3277,6 +3414,51 @@ public function pdfSalesDownload($id)
     }
 }
 
+public function pdfEstimateDownload($id)
+{
+    
+    try {
+        
+
+        $estimate = EstimationSr::findOrFail($id);
+    
+        $indianNumberTransformer = new IndianNumberTransformer();
+    
+        $grandTotalInWords = $indianNumberTransformer->toWords($estimate->total_amt);
+    
+        if (substr($estimate->total_amt, -1) == '0') {
+            $grandTotalInWords = rtrim($grandTotalInWords, ' zero');
+        }
+    
+        $grandTotalInWords = ucwords($grandTotalInWords);
+    
+        
+            $html = $this->estimatePdf($estimate,$grandTotalInWords);
+    
+        
+
+        $pdf = App::make('dompdf.wrapper');
+        $pdf->loadHTML($html);
+    
+        $cleanedName = $this->cleaneName($estimate->clientInfo->name);
+
+        $dateType = "d-F-Y";
+
+        $date = $this->dateFormat($estimate->created_at,$dateType);
+
+        $fileName = sprintf('SR-%s-%s.pdf', $cleanedName, $date);
+
+        return $pdf->download($fileName);
+    } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
+        // Handle case where the invoice is not found
+        return response()->json(['error' => 'Estimation not found'], 404);
+    } catch (\Exception $e) {
+        // Handle other exceptions
+        return response()->json(['error' => 'An error occurred: ' . $e->getMessage()], 500);
+    }
+}
+
+
 
 private function salesPdf($invoice, $grandTotalInWords)
 {
@@ -3705,7 +3887,7 @@ public function whatsAppData($id,$templateName){
     ];
  }
 
- elseif ($templateName == "sr_link_invoice") {
+ elseif ($templateName == "sr_link_inv") {
     $billing = BillingSr::find($id);
 
     $url = "https://app.srinfosolutions.com/salespdfdownloadsr/".$id;
@@ -3743,6 +3925,41 @@ public function whatsAppData($id,$templateName){
     ];
 }
 
+elseif ($templateName == "sr_link_est") {
+    $estimate = EstimationSr::find($id);
+
+    $url = "https://app.srinfosolutions.com/estimatepdfdownloadsr/".$id;
+
+    $data = [
+        "to" => '91'.$estimate->clientInfo->mobile_no,
+        "type" => "template",
+        "template" => [
+            "language" => [
+                "policy" => "deterministic",
+                "code" => "en"
+            ],
+            "name" => $templateName,
+            "components" => [
+                [
+                    "type" => "body",
+                    "parameters" => [
+                        [
+                            "type" => "text",
+                            "text" => $estimate->clientInfo->name
+                        ],
+                        
+                        [
+                            "type" => "text",
+                            "text" => $url
+                        ],
+                        
+                    ]
+                ]
+            ]
+        ]
+    ];
+}
+
  
 return $data;
 
@@ -3765,29 +3982,60 @@ public function saleStatusUpdate(Request $request){
             $sale = BillingSr::find($id);
         
         if($sale){
-            $sale->status = $status;
+            if($status == 25){
+                $sale->status = 21;
+            }
+            elseif($status == 24){
+                $sale->status = 3;
+            }
+            else{
+                $sale->status = $status;
+            }
+            
             $sale->updated_by = $user->id;
-            if($status == 3){
+            if($status == 3 || $status == 24){
                 $request->validate([
                     'paid_amount' => 'required|numeric',
                     'mode_of_payment' => 'required|string',
                 ]);
-                $recivedAmount = $request->paid_amount;
+                $mop = $request->mode_of_payment;
+                $paidAmount = $request->paid_amount;
 
-                $balanceAmount = $sale->total_amt - $recivedAmount;
+                $balanceAmount = $sale->total_amt - $paidAmount;
             
-                $sale->recived_amt = $recivedAmount;
+                $sale->paid_amt = $paidAmount;
                 $sale->balance_amt = $balanceAmount;
                 $sale->mfp = $request->mode_of_payment;
+                $sale->paid_date = Carbon::now();
+
+                if($mop == "Cash"){
+
+                    $sale->cash = $paidAmount;
+                    $sale->received = $request->recived_amount ?? 0;
+                    $sale->given = $request->given_amount ?? 0;
+
+                }
+                elseif($mop == "Both"){
+                    $recivedAmount = $request->cash_amount ?? 0;
+                    $given = $request->both_given_amount ?? 0;
+                    $casAmount = $recivedAmount - $given;
+                    $sale->gpay = $request->gpay_amount ?? 0;
+                    $sale->cash = $casAmount ?? 0;
+                    $sale->given = $request->both_given_amount ?? 0;
+                }
+                else{
+                    $sale->gpay = $paidAmount;
+                }
                 
             }
+            
             
             $sale->save();
         }
         
-        if($status == 3){
+        if($status == 24 || $status == 25){
 
-            $templateName = "sr_link_invoice";
+            $templateName = "sr_link_inv";
             $whatsAppResponse = $this->whatsAppMessage($id,$templateName);
 
             if ($whatsAppResponse['status'] === 'error') {

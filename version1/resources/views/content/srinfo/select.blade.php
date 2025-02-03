@@ -662,7 +662,7 @@ $(document).ready(function () {
         e.preventDefault();
 
         const formData = $(this).serialize();
-
+        showLoader();
         $.ajax({
             url: "{{ route('select-create-sr') }}",
             type: 'POST',
@@ -670,13 +670,14 @@ $(document).ready(function () {
             success: function (response) {
                 if (response.success) {
                   $('#tenantRegistrationModal').modal('hide');
-
+                  hideLoader();
                   showAlert(response.message, 'alert-success', 'mdi mdi-check-circle-outline');
           setTimeout(() => {
             location.reload();
           }, 3000);
         } else {
           $('#tenantRegistrationModal').modal('hide');
+          hideLoader();
           showAlert(response.message, 'alert-danger', 'mdi mdi-alert-outline');
           setTimeout(() => {
           // location.reload();
@@ -685,6 +686,7 @@ $(document).ready(function () {
       },
       error: function (xhr, status, error) {
         $('#tenantRegistrationModal').modal('hide');
+        hideLoader();
         const message = xhr.responseJSON?.message || 'An unexpected error occurred.';
         showAlert(message, 'alert-danger', 'mdi mdi-alert-outline');
         setTimeout(() => {
@@ -693,6 +695,14 @@ $(document).ready(function () {
             }
         });
     });
+
+    function showLoader() {
+        $('#loadingOverlay').fadeIn();
+    }
+
+    function hideLoader() {
+        $('#loadingOverlay').fadeOut();
+    }
 
     function showAlert(message, alertType, iconClass) {
     $('#alertMessage').text(message);
@@ -752,6 +762,7 @@ $(document).ready(function () {
           }, 3000);
         } else {
           $('#editModal').modal('hide');
+          hideLoader();
           showAlert(response.message, 'alert-danger', 'mdi mdi-alert-outline');
           setTimeout(() => {
           // location.reload();
@@ -760,6 +771,7 @@ $(document).ready(function () {
       },
       error: function (xhr, status, error) {
         $('#editModal').modal('hide');
+        hideLoader();
         const message = xhr.responseJSON?.message || 'An unexpected error occurred.';
         showAlert(message, 'alert-danger', 'mdi mdi-alert-outline');
         setTimeout(() => {
@@ -768,6 +780,15 @@ $(document).ready(function () {
             }
         });
     });
+
+    function showLoader() {
+        $('#loadingOverlay').fadeIn();
+    }
+
+    function hideLoader() {
+        $('#loadingOverlay').fadeOut();
+    }
+
 
     function showAlert(message, alertType, iconClass) {
     $('#alertMessage').text(message);
@@ -815,7 +836,7 @@ $(document).ready(function () {
         e.preventDefault();
 
         const formData = $(this).serialize();
-
+        showLoader();
         $.ajax({
             url: "{{ route('select-create-sr') }}",
             type: 'POST',
@@ -823,13 +844,14 @@ $(document).ready(function () {
             success: function (response) {
                 if (response.success) {
                   $('#brandModal').modal('hide');
-
+                  hideLoader();
                   showAlert(response.message, 'alert-success', 'mdi mdi-check-circle-outline');
           setTimeout(() => {
             location.reload();
           }, 3000);
         } else {
           $('#brandModal').modal('hide');
+          hideLoader();
           showAlert(response.message, 'alert-danger', 'mdi mdi-alert-outline');
           setTimeout(() => {
           // location.reload();
@@ -838,6 +860,7 @@ $(document).ready(function () {
       },
       error: function (xhr, status, error) {
         $('#brandModal').modal('hide');
+        hideLoader();
         const message = xhr.responseJSON?.message || 'An unexpected error occurred.';
         showAlert(message, 'alert-danger', 'mdi mdi-alert-outline');
         setTimeout(() => {
@@ -846,6 +869,14 @@ $(document).ready(function () {
             }
         });
     });
+
+    function showLoader() {
+        $('#loadingOverlay').fadeIn();
+    }
+
+    function hideLoader() {
+        $('#loadingOverlay').fadeOut();
+    }
 
     function showAlert(message, alertType, iconClass) {
     $('#alertMessage').text(message);
@@ -872,7 +903,7 @@ $(document).ready(function () {
         e.preventDefault();
 
         const formData = $(this).serialize();
-
+        showLoader();
         $.ajax({
             url: "{{ route('select-create-sr') }}",
             type: 'POST',
@@ -880,13 +911,14 @@ $(document).ready(function () {
             success: function (response) {
                 if (response.success) {
                   $('#modleModal').modal('hide');
-
+                  hideLoader();
                   showAlert(response.message, 'alert-success', 'mdi mdi-check-circle-outline');
           setTimeout(() => {
             location.reload();
           }, 3000);
         } else {
           $('#modelModal').modal('hide');
+          hideLoader();
           showAlert(response.message, 'alert-danger', 'mdi mdi-alert-outline');
           setTimeout(() => {
           // location.reload();
@@ -895,6 +927,7 @@ $(document).ready(function () {
       },
       error: function (xhr, status, error) {
         $('#modelModal').modal('hide');
+        hideLoader();
         const message = xhr.responseJSON?.message || 'An unexpected error occurred.';
         showAlert(message, 'alert-danger', 'mdi mdi-alert-outline');
         setTimeout(() => {
@@ -903,6 +936,14 @@ $(document).ready(function () {
             }
         });
     });
+
+    function showLoader() {
+        $('#loadingOverlay').fadeIn();
+    }
+
+    function hideLoader() {
+        $('#loadingOverlay').fadeOut();
+    }
 
     function showAlert(message, alertType, iconClass) {
     $('#alertMessage').text(message);
@@ -928,7 +969,7 @@ $(document).ready(function () {
         e.preventDefault();
 
         const formData = $(this).serialize();
-
+        showLoader();
         $.ajax({
             url: "{{ route('select-update-sr') }}",
             type: 'POST',
@@ -936,13 +977,14 @@ $(document).ready(function () {
             success: function (response) {
                 if (response.success) {
                   $('#serviceEdit').modal('hide');
-
+                  hideLoader();
                   showAlert(response.message, 'alert-success', 'mdi mdi-check-circle-outline');
           setTimeout(() => {
             location.reload();
           }, 3000);
         } else {
           $('#serviceEdit').modal('hide');
+          hideLoader();
           showAlert(response.message, 'alert-danger', 'mdi mdi-alert-outline');
           setTimeout(() => {
           // location.reload();
@@ -951,6 +993,7 @@ $(document).ready(function () {
       },
       error: function (xhr, status, error) {
         $('#serviceEdit').modal('hide');
+        hideLoader();
         const message = xhr.responseJSON?.message || 'An unexpected error occurred.';
         showAlert(message, 'alert-danger', 'mdi mdi-alert-outline');
         setTimeout(() => {
@@ -959,6 +1002,14 @@ $(document).ready(function () {
             }
         });
     });
+
+    function showLoader() {
+        $('#loadingOverlay').fadeIn();
+    }
+
+    function hideLoader() {
+        $('#loadingOverlay').fadeOut();
+    }
 
     function showAlert(message, alertType, iconClass) {
     $('#alertMessage').text(message);
@@ -984,7 +1035,7 @@ $(document).ready(function () {
         e.preventDefault();
 
         const formData = $(this).serialize();
-
+        showLoader();
         $.ajax({
             url: "{{ route('select-update-sr') }}",
             type: 'POST',
@@ -992,13 +1043,14 @@ $(document).ready(function () {
             success: function (response) {
                 if (response.success) {
                   $('#brandEdit').modal('hide');
-
+                  hideLoader();
                   showAlert(response.message, 'alert-success', 'mdi mdi-check-circle-outline');
           setTimeout(() => {
             location.reload();
           }, 3000);
         } else {
           $('#brandEdit').modal('hide');
+          hideLoader();
           showAlert(response.message, 'alert-danger', 'mdi mdi-alert-outline');
           setTimeout(() => {
           // location.reload();
@@ -1007,6 +1059,7 @@ $(document).ready(function () {
       },
       error: function (xhr, status, error) {
         $('#brandEdit').modal('hide');
+        hideLoader();
         const message = xhr.responseJSON?.message || 'An unexpected error occurred.';
         showAlert(message, 'alert-danger', 'mdi mdi-alert-outline');
         setTimeout(() => {
@@ -1015,6 +1068,14 @@ $(document).ready(function () {
             }
         });
     });
+
+    function showLoader() {
+        $('#loadingOverlay').fadeIn();
+    }
+
+    function hideLoader() {
+        $('#loadingOverlay').fadeOut();
+    }
 
     function showAlert(message, alertType, iconClass) {
     $('#alertMessage').text(message);
@@ -1040,7 +1101,7 @@ $(document).ready(function () {
         e.preventDefault();
 
         const formData = $(this).serialize();
-
+        showLoader();
         $.ajax({
             url: "{{ route('select-update-sr') }}",
             type: 'POST',
@@ -1048,13 +1109,14 @@ $(document).ready(function () {
             success: function (response) {
                 if (response.success) {
                   $('#modelEdit').modal('hide');
-
+                  hideLoader();
                   showAlert(response.message, 'alert-success', 'mdi mdi-check-circle-outline');
           setTimeout(() => {
             location.reload();
           }, 3000);
         } else {
           $('#modelEdit').modal('hide');
+          hideLoader();
           showAlert(response.message, 'alert-danger', 'mdi mdi-alert-outline');
           setTimeout(() => {
           // location.reload();
@@ -1063,6 +1125,7 @@ $(document).ready(function () {
       },
       error: function (xhr, status, error) {
         $('#modelEdit').modal('hide');
+        hideLoader();
         const message = xhr.responseJSON?.message || 'An unexpected error occurred.';
         showAlert(message, 'alert-danger', 'mdi mdi-alert-outline');
         setTimeout(() => {
@@ -1071,6 +1134,14 @@ $(document).ready(function () {
             }
         });
     });
+
+    function showLoader() {
+        $('#loadingOverlay').fadeIn();
+    }
+
+    function hideLoader() {
+        $('#loadingOverlay').fadeOut();
+    }
 
     function showAlert(message, alertType, iconClass) {
     $('#alertMessage').text(message);

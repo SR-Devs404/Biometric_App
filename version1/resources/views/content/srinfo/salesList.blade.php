@@ -47,6 +47,12 @@
             <div class="d-flex align-items-center">
               <h4 class="mb-1 me-2">{{$todayAmount}}</h4>
             </div>
+            <div class="d-flex align-items-center">
+            <p class="mb-1">
+            <span class="text-success">G-Pay:</span> <span class="text-dark">{{$todayGpay}}</span> | 
+            <span class="text-danger">Cash:</span> <span class="text-dark">{{$todayCash}}</span>
+            </p>
+            </div>
           </div>
           <div class="avatar">
             <div class="avatar-initial bg-label-warning rounded">
@@ -66,6 +72,12 @@
             <p class="text-heading mb-1">Paid Amount</p>
             <div class="d-flex align-items-center">
               <h4 class="mb-1 me-2">{{$paidAmount}}</h4>
+            </div>
+            <div class="d-flex align-items-center">
+            <p class="mb-1">
+              <span class="text-success">G-Pay:</span> <span class="text-dark">{{$gpay}}</span> | 
+              <span class="text-danger">Cash:</span> <span class="text-dark">{{$cash}}</span>
+            </p>
             </div>
           </div>
           <div class="avatar">
@@ -98,6 +110,7 @@
     </div>
   </div>
 </div>
+
 
 <!-- Divider -->
 <hr class="my-4">
@@ -321,8 +334,27 @@
               <option value="" selected disabled>Select Payment Mode</option>
               <option value="G-Pay">G-Pay</option>
               <option value="Cash">Cash</option>
+              <option value="Both">Both</option>
             </select>
           </div>
+          <div class="mb-4 d-none" id="cash-amount-group">
+            <label for="recived-amount" class="form-label">Cash Amount</label>
+            <input type="number" id="recived-amount" name="recived_amount" class="form-control" placeholder="Enter Recived Amount">
+
+            <label for="given-amount" class="form-label">Change Amount</label>
+            <input type="number" id="given-amount" name="given_amount" class="form-control" placeholder="Enter given Amount">
+          </div>
+          <div class="mb-4 d-none" id="both-amount-group">
+            <label for="gpay-amount" class="form-label">G-Pay Amount</label>
+            <input type="number" id="gpay-amount" name="gpay_amount" class="form-control" placeholder="Enter G-Pay Amount">
+
+            <label for="cash-amount" class="form-label">Cash Amount</label>
+            <input type="number" id="cash-amount" name="cash_amount" class="form-control" placeholder="Enter Cash Amount">
+
+            <label for="both-given-amount" class="form-label">Change Amount</label>
+            <input type="number" id="both-given-amount" name="both_given_amount" class="form-control" placeholder="Enter given Amount">
+
+          </div>    
         </form>
       </div>
       <div class="modal-footer">
@@ -447,11 +479,33 @@
     const paidAmountGroup = document.getElementById('paid-amount-group');
 
     purchaseStatus.addEventListener('change', function () {
-      if (this.value === '3') { // Show Paid Amount input if status value is 3
+      if (this.value === '3' || this.value === '24') { // Show Paid Amount input if status value is 3
         paidAmountGroup.classList.remove('d-none');
       } 
       else { // Hide Paid Amount input for other status values
         paidAmountGroup.classList.add('d-none');
+      }
+    });
+  });
+</script>
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    const mop = document.getElementById('mode-of-payment');
+    const cashAmountGroup = document.getElementById('cash-amount-group');
+    const bothAmountGroup = document.getElementById('both-amount-group');
+
+    mop.addEventListener('change', function () {
+      if (this.value === 'Cash') { // Show Paid Amount input if status value is 3
+        cashAmountGroup.classList.remove('d-none');
+        bothAmountGroup.classList.add('d-none');
+      }
+     else if (this.value === 'Both') { // Show Paid Amount input if status value is 3
+        bothAmountGroup.classList.remove('d-none');
+        cashAmountGroup.classList.add('d-none');
+      } 
+      else { // Hide Paid Amount input for other status values
+        cashAmountGroup.classList.add('d-none');
+        bothAmountGroup.classList.add('d-none');
       }
     });
   });
@@ -667,20 +721,20 @@ $(document).ready(function () {
         }).then((result) => {
             if (result.isConfirmed) {
                 const formData = $(this).serialize();
-
+                showLoader();
                 $.ajax({
                     url: "{{ route('sales-status-update-sr') }}",
                     type: 'POST',
                     data: formData,
                     success: function (response) {
                         if (response.success) {
-                            
+                          hideLoader();
                             showAlert(response.message, 'alert-success', 'mdi mdi-check-circle-outline');
                             setTimeout(() => {
                                 location.reload();
                             }, 3000);
                         } else {
-                            
+                          hideLoader();
                             showAlert(response.message, 'alert-danger', 'mdi mdi-alert-outline');
                             setTimeout(() => {
                                 // location.reload();
@@ -688,7 +742,7 @@ $(document).ready(function () {
                         }
                     },
                     error: function (xhr, status, error) {
-                        
+                      hideLoader();
                         const message = xhr.responseJSON?.message || 'An unexpected error occurred.';
                         showAlert(message, 'alert-danger', 'mdi mdi-alert-outline');
                         setTimeout(() => {
@@ -699,6 +753,14 @@ $(document).ready(function () {
             }
         });
     });
+
+    function showLoader() {
+        $('#loadingOverlay').fadeIn();
+    }
+
+    function hideLoader() {
+        $('#loadingOverlay').fadeOut();
+    }
 
     function showAlert(message, alertType, iconClass) {
         $('#alertMessage').text(message);

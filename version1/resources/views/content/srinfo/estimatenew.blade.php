@@ -511,7 +511,7 @@ $(document).ready(function () {
 
                 // Serialize the form data and append the temp and templateName
                 const formData = $(this).serialize() + '&temp=' + temp + '&tempName=' + templateName ;
-
+                showLoader();
                 // Make the AJAX request
                 $.ajax({
                     url: "{{ route('estimate-create-sr') }}",
@@ -519,12 +519,14 @@ $(document).ready(function () {
                     data: formData,
                     success: function (response) {
                         if (response.success) {
+                            hideLoader();
                             showAlert(response.message, 'alert-success', 'mdi mdi-check-circle-outline');
                             setTimeout(() => {
                                 var menuID = "{{ $menuID }}";
                                 window.location.href = "{{ route('estimate-list-sr') }}?id=" + menuID;
                             }, 3000);
                         } else {
+                            hideLoader();
                             showAlert(response.message, 'alert-danger', 'mdi mdi-alert-outline');
                             setTimeout(() => {
                                 //location.reload();
@@ -532,7 +534,7 @@ $(document).ready(function () {
                         }
                     },
                     error: function (xhr, status, error) {
-                        $('#tenantRegistrationModal').modal('hide');
+                        hideLoader();
                         const message = xhr.responseJSON?.message || 'An unexpected error occurred.';
                         showAlert(message, 'alert-danger', 'mdi mdi-alert-outline');
                         setTimeout(() => {
@@ -553,6 +555,14 @@ $(document).ready(function () {
             }
         });
     });
+
+    function showLoader() {
+        $('#loadingOverlay').fadeIn();
+    }
+
+    function hideLoader() {
+        $('#loadingOverlay').fadeOut();
+    }
 
     // Function to display alerts
     function showAlert(message, alertType, iconClass) {

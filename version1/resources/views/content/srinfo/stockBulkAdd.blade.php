@@ -223,10 +223,10 @@
     <thead style="background-color: #1a1a1a; color: {{ $theme->primaryColor}}; font-weight: 600; text-transform: uppercase;">
         <tr>
             <th style="width: 8%">#</th> <!-- Editable Serial Number Column -->
-            <th style="width: 30%">Item Description</th> <!-- Category Column -->
-            <th style="width: 20%">Dealer</th>
-            <th style="width: 30%">SNO</th>
-            <th style="width: 10%">QTY</th>
+            <th style="width: 28%">Item Description</th> <!-- Category Column -->
+            <th style="width: 18%">Dealer</th>
+            <th style="width: 36%">SNO</th>
+            <th style="width: 8%">QTY</th>
             <th style="width: 1%">Actions</th>
         </tr>
     </thead>
@@ -279,6 +279,15 @@
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 <script>
     // Function to update serial numbers in rows
+
+    function updateSerialNumbers() {
+        const rows = document.querySelectorAll('#estimationTable tbody tr');
+        rows.forEach((row, index) => {
+            const serialInput = row.querySelector('.serial-number');
+            serialInput.value = `${index + 1}`;
+        });
+    }
+
 
     function updateProductDetails(inputElement) {
         const row = inputElement.closest('tr');
@@ -369,21 +378,21 @@ $(document).ready(function () {
         }).then((result) => {
             if (result.isConfirmed) {
                 const formData = $(this).serialize();
-
+                showLoader();
                 $.ajax({
                     url: "{{ route('stock-bulk-creation-sr') }}",
                     type: 'POST',
                     data: formData,
                     success: function (response) {
                         if (response.success) {
-                            
+                            hideLoader();
                             showAlert(response.message, 'alert-success', 'mdi mdi-check-circle-outline');
                             setTimeout(() => {
                                 var menuID = "{{ $menuID }}"; // Blade variable passed from the server
                                 window.location.href = "{{ route('stock-list-sr') }}?id=" + menuID;
                             }, 3000);
                         } else {
-                            
+                            hideLoader();
                             showAlert(response.message, 'alert-danger', 'mdi mdi-alert-outline');
                             setTimeout(() => {
                                // location.reload();
@@ -391,7 +400,7 @@ $(document).ready(function () {
                         }
                     },
                     error: function (xhr, status, error) {
-                        
+                        hideLoader();
                         const message = xhr.responseJSON?.message || 'An unexpected error occurred.';
                         showAlert(message, 'alert-danger', 'mdi mdi-alert-outline');
                         setTimeout(() => {
@@ -402,6 +411,14 @@ $(document).ready(function () {
             }
         });
     });
+
+    function showLoader() {
+        $('#loadingOverlay').fadeIn();
+    }
+
+    function hideLoader() {
+        $('#loadingOverlay').fadeOut();
+    }
 
     function showAlert(message, alertType, iconClass) {
         $('#alertMessage').text(message);
