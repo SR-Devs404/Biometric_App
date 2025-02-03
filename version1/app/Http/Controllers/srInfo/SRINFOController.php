@@ -3859,7 +3859,7 @@ public function whatsAppData($id,$templateName){
     ];
  }
 
- elseif ($templateName == "sr_link_invoice") {
+ elseif ($templateName == "sr_link_inv") {
     $billing = BillingSr::find($id);
 
     $url = "https://app.srinfosolutions.com/salespdfdownloadsr/".$id;
@@ -3954,7 +3954,13 @@ public function saleStatusUpdate(Request $request){
             $sale = BillingSr::find($id);
         
         if($sale){
-            $sale->status = $status;
+            if($status == 25){
+                $sale->status = 21;
+            }
+            else{
+                $sale->status = $status;
+            }
+            
             $sale->updated_by = $user->id;
             if($status == 3){
                 $request->validate([
@@ -3971,12 +3977,13 @@ public function saleStatusUpdate(Request $request){
                 
             }
             
+            
             $sale->save();
         }
         
-        if($status == 3){
+        if($status == 24 || $status == 25){
 
-            $templateName = "sr_link_invoice";
+            $templateName = "sr_link_inv";
             $whatsAppResponse = $this->whatsAppMessage($id,$templateName);
 
             if ($whatsAppResponse['status'] === 'error') {
