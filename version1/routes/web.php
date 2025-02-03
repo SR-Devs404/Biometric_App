@@ -258,6 +258,7 @@ Route::post('/laptopEntry-update', [LaptopController::class, 'laptopEntryUpdatio
 Route::post('/laptop-add', [LaptopController::class, 'laptoplistAdd'])->name('laptop-add-sr');
 Route::get('/laptop-list', [LaptopController::class, 'laptopList'])->name('laptop-list');
 Route::post('/laptopList-update', [LaptopController::class, 'laptopListUpdation'])->name('laptopList-update');
+Route::post('/bankEntry-add', [LaptopController::class, 'bankEntryAdd'])->name('bank-add-sr');
 // cards
 Route::get('/cards/basic', [CardBasic::class, 'index'])->name('cards-basic');
 

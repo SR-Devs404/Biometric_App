@@ -95,6 +95,7 @@
                     <div class="circle-btn">
                         <i class="mdi mdi-eye view-details" style="cursor:pointer;"></i>
                         <i class="mdi mdi-plus-circle add-details" style="cursor:pointer;"></i>
+                        <i class="mdi mdi-plus-circle addBank-details" style="cursor:pointer;"></i>
                         @if (auth()->user()->id == 1)
                         <i class="hover-link mdi mdi-delete delete-icon" style="cursor:pointer;" title="Delete" data-id="{{ $entrylt->id }}" data-type="laptopEntry"></i>
                         @endif
@@ -436,6 +437,69 @@
     </div>
   </div>
 </div>
+
+<!-- Add Bank Details Model -->
+ 
+<div class="modal fade" id="EntryBankModal" tabindex="-1" aria-labelledby="EntryBankModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-lg-custom">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="EntryBankModalLabel">Account Debit Details</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <form id="bank-entry-form">
+          @csrf
+          <!-- Product Name -->
+          <input type="hidden" class="form-control" id="entry_id" name="id" value="0" required />
+          <input type="hidden" class="form-control" id="accountMode" name="accountMode" value="Debit" required />
+          <input type="hidden" class="form-control" id="type" name="type" value="1" required />
+       
+         <div id="bank-rows">
+            <div class="row mb-4 align-items-end">
+              <div class="col-md-2">
+              <label for="payDate" class="form-label">Date</label>
+              <input class="form-control" type="date" id="payDate-add" name="payDate[]" />
+                  </div>
+              <div class="col-md-2">
+              <label for="laptop_name_add" class="form-label">User</label>
+                <input type="text" list="laptopSuggestions" id="payUser-add" name="payUser[]" class="form-control" placeholder="User">
+             
+               </div>
+              <div class="col-md-2">
+              <label for="payMode" class="form-label">Payment Mode</label>
+                <input type="text" class="form-control payMode-add" id="payMode-add" name="payMode[]" placeholder="Payment Mode"/>
+              </div>
+              <div class="col-md-2">
+              <label for="amount" class="form-label">Amount</label>
+                <input type="text" class="form-control amount-add" id="amount-add" name="amount[]" placeholder="Amount"/>
+              </div>
+              <div class="col-md-2">
+              <label for="note_add" class="form-label">Note</label>
+                <input type="text" class="form-control note-add" id="note_add" name="note[]" placeholder="Note"/>
+                
+              </div>
+              
+              <div class="col-md-1 d-flex justify-content-between align-items-center"  style="padding-left: 6px;">
+                <button type="button" class="btn btn-outline-primary btn-lm me-1" onclick="addbankRow()">+</button>
+              </div>
+            </div>
+          </div>
+
+          <datalist id="laptopSuggestions">
+            @foreach($laptops as $laptop)
+              <option  value="{{ $laptop->name }}"></option>
+            @endforeach
+          </datalist>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+        <button type="submit" class="btn btn-primary" form="bank-entry-form">Update</button>
+      </div>
+    </div>
+  </div>
+</div>
 <!-- Alert container -->
 @include('content.alert.alert')
 
@@ -480,6 +544,41 @@ function removeProductRow(button) {
 }
 </script>
 <script>
+
+function addbankRow() {
+  const newRow = document.createElement('div');
+  newRow.classList.add('row', 'mb-4', 'align-items-end');
+  newRow.innerHTML = `
+      <div class="col-md-2">
+                <input class="form-control" type="date" id="payDate-add" name="payDate[]" />
+                 <input type="hidden" name="bank_id_add[]" class="bank-id-add">
+              </div>
+              <div class="col-md-2">
+                <input type="text" list="laptopSuggestions" id="payUser-add" name="payUser[]" class="form-control" placeholder="User">
+             </div>
+              <div class="col-md-2">
+                <input type="text" class="form-control payMode-add" id="payMode-add" name="payMode[]" placeholder="Payment Mode"/>
+            </div>
+            <div class="col-md-2">
+            <input type="text" class="form-control amount-add" id="amount-add" name="amount[]" placeholder="Amount"/>
+             </div>
+              <div class="col-md-2">
+                <input type="text" class="form-control note-add" id="note_add" name="note[]" placeholder="Note"/>
+                
+              </div>
+      
+      <div class="col-md-1 d-flex justify-content-between align-items-center"  style="padding-left: 6px;">
+                <button type="button" class="btn btn-outline-primary btn-sm me-1" onclick="addbankRow()">+</button>
+                <button type="button" class="btn btn-outline-danger btn-sm" onclick="removeProductRow(this)">-</button>
+      </div>
+  `;
+  document.getElementById('bank-rows').appendChild(newRow);
+}
+function removeProductRow(button) {
+  button.closest('.row').remove();
+}
+</script>
+<script>
     document.addEventListener('DOMContentLoaded', function () {
     document.querySelectorAll('.add-details').forEach(item => {
         item.addEventListener('click', function () {
@@ -490,6 +589,25 @@ function removeProductRow(button) {
             document.getElementById('entry_id').value = id;
             
             var modal = new bootstrap.Modal(document.getElementById('laptopEntryModal'), {});
+            modal.show();
+        });
+    });
+
+
+});
+
+</script>
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+    document.querySelectorAll('.addBank-details').forEach(item => {
+        item.addEventListener('click', function () {
+            let row = this.closest('tr');
+            
+            let id = row.getAttribute('data-id');
+
+            document.getElementById('entry_id').value = id;
+            
+            var modal = new bootstrap.Modal(document.getElementById('EntryBankModal'), {});
             modal.show();
         });
     });
@@ -806,6 +924,83 @@ $(document).ready(function () {
 });
 
 </script>
+
+<script>
+$(document).ready(function () {
+    // Prevent form submission on Enter key press
+    $('#bank-entry-form').on('keydown', function (e) {
+        if (e.key === "Enter") {
+            e.preventDefault(); // Stop form submission
+        }
+    });
+
+    $('#bank-entry-form').on('submit', function (e) {
+        e.preventDefault();
+
+        // Show SweetAlert confirmation
+        $('#EntryBankModal').modal('hide');
+        Swal.fire({
+            title: 'Are you sure?',
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#3085d6',
+            cancelButtonColor: '#d33',
+            confirmButtonText: 'Yes, submit it!',
+            reverseButtons: true,
+        }).then((result) => {
+            if (result.isConfirmed) {
+                const formData = $(this).serialize();
+
+                $.ajax({
+                    url: "{{ route('bank-add-sr') }}",
+                    type: 'POST',
+                    data: formData,
+                    success: function (response) {
+                        if (response.success) {
+                          
+                            showAlert(response.message, 'alert-success', 'mdi mdi-check-circle-outline');
+                            setTimeout(() => {
+                                location.reload();
+                            }, 3000);
+                        } else {
+                        
+                            showAlert(response.message, 'alert-danger', 'mdi mdi-alert-outline');
+                            setTimeout(() => {
+                                // location.reload();
+                            }, 3000);
+                        }
+                    },
+                    error: function (xhr, status, error) {
+                      
+                        const message = xhr.responseJSON?.message || 'An unexpected error occurred.';
+                        showAlert(message, 'alert-danger', 'mdi mdi-alert-outline');
+                        setTimeout(() => {
+                            // location.reload();
+                        }, 3000);
+                    }
+                });
+            }
+        });
+    });
+
+    function showAlert(message, alertType, iconClass) {
+        $('#alertMessage').text(message);
+        $('#alertContainer').removeClass('alert-success alert-danger').addClass(alertType);
+        $('#alertContainer').show();
+        $('#alertContainer .icon-left i').attr('class', iconClass);
+
+        $('.progress-bar').css('width', '100%');
+        setTimeout(() => {
+            $('.progress-bar').css('width', '0%');
+        }, 50);
+
+        setTimeout(() => {
+            $('#alertContainer').fadeOut();
+        }, 3000);
+    }
+});
+</script>
+
 
 @endsection
 

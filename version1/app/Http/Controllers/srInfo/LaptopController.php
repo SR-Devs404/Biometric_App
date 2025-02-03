@@ -4,6 +4,7 @@ namespace App\Http\Controllers\srinfo;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\LaptopDetails;
+use App\Models\AccountDetails;
 use App\Models\LaptopSr;
 use App\Models\Status;
 use App\Models\Productcategory;
@@ -143,7 +144,7 @@ class LaptopController extends Controller
                         'name' => $name,
                         'serial_no' => $request->sno[$key] ?? null,
                         'config' => $request->configuration[$key] ?? null,
-                        'note' => $request->gst[$key] ? $date . ':' . $request->gst[$key] : null,
+                        'note' => $request->note[$key] ? $date . ':' . $request->note[$key] : null,
                         'recived_date' =>$request->order_date,
                         'created_by' => $user->id,
                         'status' => 16,
@@ -225,6 +226,55 @@ class LaptopController extends Controller
                   }     
              
              }
+
+
+             
+
+      public function bankEntryAdd(Request $request){
+        $request->validate([
+            'id' => 'required|integer',           
+            
+        ]);
+    
+        $user = Auth::user();
+    
+        try {
+            // Start the transaction
+            DB::beginTransaction();
+            $date = Carbon::now()->format('d-m-Y'); 
+
+        foreach ($request->payUser as $key => $name) {
+            AccountDetails::create([
+              
+                'entryid'=> $request->id,
+                'accountMode' => $request->accountMode,
+                'type' => $request->type,
+                'payUser' => $name,
+                'payDate' => $request->payDate[$key] ?? null, 
+                'payMode'=>  $request->payMode[$key] ?? null,
+                'amount' => $request->amount[$key] ?? null,              
+                'note' => $request->note[$key] ? $date . ':' . $request->note[$key] : null,               
+                'created_by' => $user->id,
+             
+               
+            ]);
+        }
+    
+        DB::commit();
+        
+                return response()->json(['success' => true, 'message' => 'Created successfully!'], 200);
+        
+            } catch (\Exception $e) {
+                // Rollback the transaction on error uiuoirewruwoerwe
+                if (DB::transactionLevel() > 0) {
+                    DB::rollBack();
+                }
+        
+                return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 400);
+            }
+        
+    
+    }
 
 
 }
