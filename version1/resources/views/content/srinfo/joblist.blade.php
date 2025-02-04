@@ -1252,8 +1252,8 @@ $(document).ready(function () {
                 <label for="paymentMethod" class="form-label mt-3">Payment Method</label>
                    <select id="paymentMethod" class="form-select">
                         <option value="">Select Payment Method</option>
-                        <option value="gpay">GPay</option>
-                        <option value="cash">Cash</option>
+                        <option value="G-Pay">GPay</option>
+                        <option value="Cash">Cash</option>
                     </select>
               
                     

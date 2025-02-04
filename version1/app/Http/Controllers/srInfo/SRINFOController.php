@@ -249,7 +249,33 @@ class SRINFOController extends Controller
             'balance_amount' => $balanceAmount,
             'total_amount' => $totalAmount,
         ]);
-        
+
+        if($request->directDelivery == 1){
+            $jobData = JobListSr::find($job->id);
+
+            $request->validate([
+                'serviceAmount' => 'required|numeric',
+                'paidAmount' => 'required|numeric',
+                'paymentMethod' => 'required|string',
+            ]);
+
+            $jobData->service_amount = $request->serviceAmount;
+            $jobData->paid_amount = $request->paidAmount;
+            $jobData->status = 8;
+
+            if($request->paymentMethod == "Cash"){
+
+                $request->validate([
+                    'receivedAmount' => 'required|numeric',
+                    'givenAmount' => 'required|numeric',
+                ]);
+
+                $jobData->received_amount = $request->receivedAmount;
+                $jobData->given_amount = $request->givenAmount;
+            }
+
+            $jobData->save();
+        }
 
         // Create orders if products are provided
         if ($request->has('product') && is_array($request->product)) {
@@ -341,7 +367,16 @@ class SRINFOController extends Controller
         }
          
         $id = $job->id; // Assuming job ID is the case number
-        $templateName = 'app_job_add';
+        $status = JobListSr::select('status')->where('id',$id)->first();
+        if($status == 5){
+            $templateName = 'app_job_add';
+        }
+        else{
+            $templateName = 'app_job_deliver';
+        }
+        
+
+
         if($settings->live == 1){
             $whatsAppResponse = $this->whatsAppMessage($id,$templateName);
 
