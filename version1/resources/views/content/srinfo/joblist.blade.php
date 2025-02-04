@@ -1213,51 +1213,115 @@ orders.forEach(order => {
 $(document).ready(function () {
     $('#tenant-form').on('submit', function (e) {
         e.preventDefault();
-
-        // Show SweetAlert confirmation
+        
         $('#tenantRegistrationModal').modal('hide');
+        
         Swal.fire({
             title: 'Are you sure?',
             icon: 'warning',
             showCancelButton: true,
-            confirmButtonColor: '#3085d6',
-            cancelButtonColor: '#d33',
-            confirmButtonText: 'Yes, submit it!',
+            confirmButtonText: 'Submit',
+            cancelButtonText: 'Cancel',
             reverseButtons: true,
+            customClass: {
+                popup: 'modern-alert',
+                confirmButton: 'modern-confirm',
+                cancelButton: 'modern-cancel'
+            },
+            html: `
+                <style>
+                    #paymentDetails {
+                        margin-top: 10px;
+                    }
+                    #cashDetails {
+                        margin-top: 10px;
+                    }
+                </style>
+                <div>
+                    <input type="checkbox" id="directDelivery" value="1">
+                    <label for="directDelivery"> Direct Delivery</label>
+                </div>
+                <div class="mb-4" id="paymentDetails" style="display: none;">
+                
+                    <label for="serviceAmount" class="form-label mt-3">Service Amount</label>
+                    <input type="number" id="serviceAmount" class="form-control" placeholder="Enter service amount">
+          
+                    <label for="paidAmount" class="form-label mt-3">Paid Amount</label>
+                    <input type="number" id="paidAmount" class="form-control" placeholder="Enter paid amount">
+          
+                <label for="paymentMethod" class="form-label mt-3">Payment Method</label>
+                   <select id="paymentMethod" class="form-select">
+                        <option value="">Select Payment Method</option>
+                        <option value="gpay">GPay</option>
+                        <option value="cash">Cash</option>
+                    </select>
+              
+                    
+                    <div class="mb-4" id="cashDetails" style="display: none;">
+                      
+                     <label for="receivedAmount" class="form-label mt-3">Received Amount</label>
+                        <input type="number" id="receivedAmount" class="form-control" placeholder="Enter received amount">
+            
+                       <label for="givenAmount" class="form-label mt-3">Given Amount</label>
+                        <input type="number" id="givenAmount" class="form-control" placeholder="Enter given amount">
+
+                    </div>
+                </div>
+            `,
+            didOpen: () => {
+                $('#directDelivery').on('change', function () {
+                    if ($(this).is(':checked')) {
+                        $('#paymentDetails').slideDown();
+                    } else {
+                        $('#paymentDetails').slideUp();
+                        $('#cashDetails').slideUp();
+                    }
+                });
+
+                $('#paymentMethod').on('change', function () {
+                    if ($(this).val() === 'cash') {
+                        $('#cashDetails').slideDown();
+                    } else {
+                        $('#cashDetails').slideUp();
+                    }
+                });
+            }
         }).then((result) => {
             if (result.isConfirmed) {
-              showLoader();
-                const formData = $(this).serialize();
+                showLoader();
+
+                let directDelivery = $('#directDelivery').is(':checked') ? 1 : 0;
+                let serviceAmount = $('#serviceAmount').val();
+                let paidAmount = $('#paidAmount').val();
+                let paymentMethod = $('#paymentMethod').val();
+                let receivedAmount = $('#receivedAmount').val();
+                let givenAmount = $('#givenAmount').val();
+                
+                const formData = $(this).serialize() +
+                    `&directDelivery=${directDelivery}` +
+                    `&serviceAmount=${serviceAmount}` +
+                    `&paidAmount=${paidAmount}` +
+                    `&paymentMethod=${paymentMethod}` +
+                    `&receivedAmount=${receivedAmount}` +
+                    `&givenAmount=${givenAmount}`;
 
                 $.ajax({
                     url: "{{ route('job-create-sr') }}",
                     type: 'POST',
                     data: formData,
                     success: function (response) {
+                        hideLoader();
                         if (response.success) {
-                            $('#tenantRegistrationModal').modal('hide');
-                            hideLoader();
                             showAlert(response.message, 'alert-success', 'mdi mdi-check-circle-outline');
-                            setTimeout(() => {
-                                location.reload();
-                            }, 3000);
                         } else {
-                            $('#tenantRegistrationModal').modal('hide');
-                            hideLoader();
                             showAlert(response.message, 'alert-danger', 'mdi mdi-alert-outline');
-                            setTimeout(() => {
-                                location.reload();
-                            }, 3000);
                         }
+                        setTimeout(() => location.reload(), 3000);
                     },
-                    error: function (xhr, status, error) {
-                        $('#tenantRegistrationModal').modal('hide');
+                    error: function (xhr) {
                         hideLoader();
                         const message = xhr.responseJSON?.message || 'An unexpected error occurred.';
                         showAlert(message, 'alert-danger', 'mdi mdi-alert-outline');
-                        setTimeout(() => {
-                            // location.reload();
-                        }, 3000);
                     }
                 });
             }
@@ -1277,17 +1341,12 @@ $(document).ready(function () {
         $('#alertContainer').removeClass('alert-success alert-danger').addClass(alertType);
         $('#alertContainer').show();
         $('#alertContainer .icon-left i').attr('class', iconClass);
-
         $('.progress-bar').css('width', '100%');
-        setTimeout(() => {
-            $('.progress-bar').css('width', '0%');
-        }, 50);
-
-        setTimeout(() => {
-            $('#alertContainer').fadeOut();
-        }, 3000);
+        setTimeout(() => $('.progress-bar').css('width', '0%'), 50);
+        setTimeout(() => $('#alertContainer').fadeOut(), 3000);
     }
 });
+
 </script>  
 <script>
 $(document).ready(function () {
