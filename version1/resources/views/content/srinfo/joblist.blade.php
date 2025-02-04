@@ -256,7 +256,7 @@
                       <span 
                           class="badge status-badge" 
                           style="background-color: {{ $job->statusInfo->color }};" 
-                          onclick="openStatusModal('{{ $job->id }}','{{$job->status}}','{{$job->remarks}}')">
+                          onclick="openStatusModal('{{ $job->id }}','{{$job->status}}','{{$job->remarks}}','{{$job->service_amount}}')">
                           {{ $job->statusInfo->name }}
                       </span>
                   </td>
@@ -311,6 +311,9 @@
             </select>
           </div>
           <div class="mb-4 d-none" id="paid-amount-group">
+          <label for="d-service-amount" class="form-label">Service Amount</label>
+            <input type="number" id="d-service-amount" name="service_amount" class="form-control" placeholder="Enter Service Amount">
+
             <label for="paid-amount" class="form-label">Paid Amount</label>
             <input type="number" id="paid-amount" name="paid_amount" class="form-control" placeholder="Enter Paid Amount">
 
@@ -1397,9 +1400,10 @@ $(document).ready(function () {
     }
 </script>
 <script>
-  function openStatusModal(jobId,status,remarks) {
+  function openStatusModal(jobId,status,remarks,service_amount) {
     document.getElementById('job-id').value = jobId;
     document.getElementById('return_remark').value = remarks;
+    document.getElementById('d-service-amount').value = service_amount;
     $('#job-status').val(status);
     var modal = new bootstrap.Modal(document.getElementById('statusModal'), {});
     modal.show();

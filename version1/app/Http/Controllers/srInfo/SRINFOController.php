@@ -433,6 +433,7 @@ public function jobStatusUpdate(Request $request){
 
                 $request->validate([
                     'paid_amount' => 'required|numeric',
+                    'service_amount' => 'required|numeric',
                     'discount' => 'nullable|numeric',
                     'mode_of_payment' => 'required|string',
                 ]);
@@ -444,6 +445,7 @@ public function jobStatusUpdate(Request $request){
                 $balance = $balanceAmount - $totalAmount;
 
                 $job->paid_amount = $paidAmount;
+                $job->service_amount = $request->service_amount;
                 $job->discount = $discount;
                 $job->balance_amount = $balance;
                 $job->mop = $request->mode_of_payment;
@@ -4019,12 +4021,12 @@ public function saleStatusUpdate(Request $request){
                     $recivedAmount = $request->cash_amount ?? 0;
                     $given = $request->both_given_amount ?? 0;
                     $casAmount = $recivedAmount - $given;
-                    $sale->gpay = $request->gpay_amount ?? 0;
+                    $sale->g_pay = $request->gpay_amount ?? 0;
                     $sale->cash = $casAmount ?? 0;
                     $sale->given = $request->both_given_amount ?? 0;
                 }
                 else{
-                    $sale->gpay = $paidAmount;
+                    $sale->g_pay = $paidAmount;
                 }
                 
             }

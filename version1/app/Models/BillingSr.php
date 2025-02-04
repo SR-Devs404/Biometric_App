@@ -42,7 +42,7 @@ class BillingSr extends Model
         'created_by',
         'updated_by',
         'deleted_by',
-        'gpay',
+        'g_pay',
         'cash',
         'received',
         'given',
