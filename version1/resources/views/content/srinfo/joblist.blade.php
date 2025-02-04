@@ -312,7 +312,7 @@
           </div>
           <div class="mb-4 d-none" id="paid-amount-group">
           <label for="d-service-amount" class="form-label">Service Amount</label>
-            <input type="number" id="d-service-amount" name="service_amount" class="form-control" placeholder="Enter Service Amount">
+            <input type="number" id="d-service-amount" name="d_service_amount" class="form-control" placeholder="Enter Service Amount">
 
             <label for="paid-amount" class="form-label">Paid Amount</label>
             <input type="number" id="paid-amount" name="paid_amount" class="form-control" placeholder="Enter Paid Amount">
@@ -326,11 +326,16 @@
               <option value="" selected disabled>Select Payment Mode</option>
               <option value="G-Pay">G-Pay</option>
               <option value="Cash">Cash</option>
+              <option value="Both">Both</option>
             </select>
             
             <!-- Conditional Fields for Cash -->
             <div id="cash-fields" class="mt-3 d-none">
-              <label for="received-amount" class="form-label">Received Amount</label>
+              <div id="both-fields" class="d-none">
+              <label for="gpay" class="form-label">G-Pay Amount</label>
+              <input type="number" id="gpay" name="gpay" class="form-control" placeholder="Enter G-Pay Amount">
+              </div>
+              <label for="received-amount" class="form-label mt-3">Cash Amount</label>
               <input type="number" id="received-amount" name="received_amount" class="form-control" placeholder="Enter Received Amount">
 
               <label for="given-amount" class="form-label mt-3">Given Amount</label>
@@ -870,12 +875,21 @@
   document.addEventListener("DOMContentLoaded", function () {
   const modeOfPayment = document.getElementById("mode-of-payment");
   const cashFields = document.getElementById("cash-fields");
+  const bothFields = document.getElementById("both-fields");
 
   modeOfPayment.addEventListener("change", function () {
     if (this.value === "Cash") {
       cashFields.classList.remove("d-none");
-    } else {
+      bothFields.classList.add("d-none");
+    } 
+    else if(this.value === "Both"){
+      cashFields.classList.remove("d-none");
+      bothFields.classList.remove("d-none");
+
+    }
+    else {
       cashFields.classList.add("d-none");
+      bothFields.classList.add("d-none");
     }
   });
 });
@@ -1254,12 +1268,18 @@ $(document).ready(function () {
                         <option value="">Select Payment Method</option>
                         <option value="G-Pay">GPay</option>
                         <option value="Cash">Cash</option>
+                        <option value="Both">Both</option>
                     </select>
               
                     
                     <div class="mb-4" id="cashDetails" style="display: none;">
                       
-                     <label for="receivedAmount" class="form-label mt-3">Received Amount</label>
+                        <div id="bothDetails" style="display: none;">
+                        <label for="gpayAmount" class="form-label mt-3">G-Pay Amount</label>
+                        <input type="number" id="gpayAmount" class="form-control" placeholder="Enter received amount">
+                        </div>
+            
+                     <label for="receivedAmount" class="form-label mt-3">Cash Amount</label>
                         <input type="number" id="receivedAmount" class="form-control" placeholder="Enter received amount">
             
                        <label for="givenAmount" class="form-label mt-3">Given Amount</label>
@@ -1275,14 +1295,22 @@ $(document).ready(function () {
                     } else {
                         $('#paymentDetails').slideUp();
                         $('#cashDetails').slideUp();
+                        $('#bothDetails').slideUp();
                     }
                 });
 
                 $('#paymentMethod').on('change', function () {
-                    if ($(this).val() === 'cash') {
+                    if ($(this).val() === 'Cash') {
                         $('#cashDetails').slideDown();
-                    } else {
+                        $('#bothDetails').slideUp();
+                    } 
+                    else if($(this).val() === 'Both'){
+                      $('#cashDetails').slideDown();
+                      $('#bothDetails').slideDown();
+                    }
+                    else {
                         $('#cashDetails').slideUp();
+                        $('#bothDetails').slideUp();
                     }
                 });
             }
@@ -1296,6 +1324,7 @@ $(document).ready(function () {
                 let paymentMethod = $('#paymentMethod').val();
                 let receivedAmount = $('#receivedAmount').val();
                 let givenAmount = $('#givenAmount').val();
+                let gpayAmount = $('#gpayAmount').val();
                 
                 const formData = $(this).serialize() +
                     `&directDelivery=${directDelivery}` +
@@ -1303,7 +1332,8 @@ $(document).ready(function () {
                     `&paidAmount=${paidAmount}` +
                     `&paymentMethod=${paymentMethod}` +
                     `&receivedAmount=${receivedAmount}` +
-                    `&givenAmount=${givenAmount}`;
+                    `&givenAmount=${givenAmount}` +
+                    `&gpayAmount=${gpayAmount}`;
 
                 $.ajax({
                     url: "{{ route('job-create-sr') }}",

@@ -272,6 +272,24 @@ class SRINFOController extends Controller
 
                 $jobData->received_amount = $request->receivedAmount;
                 $jobData->given_amount = $request->givenAmount;
+                $jobData->cash = $request->paidAmount;
+            }
+            elseif($request->paymentMethod == "Both"){
+
+                $request->validate([
+                    'receivedAmount' => 'required|numeric',
+                    'givenAmount' => 'required|numeric',
+                    'gpayAmount' => 'required|numeric'
+                ]);
+
+                $jobData->received_amount = $request->receivedAmount;
+                $jobData->given_amount = $request->givenAmount;
+                $jobData->cash = $request->receivedAmount - $request->givenAmount;
+                $jobData->g_pay = $request->gpayAmount;
+
+            }
+            else{
+                $jobData->g_pay = $request->paidAmount;
             }
 
             $jobData->save();
@@ -367,15 +385,13 @@ class SRINFOController extends Controller
         }
          
         $id = $job->id; // Assuming job ID is the case number
-        $status = JobListSr::select('status')->where('id',$id)->first();
-        if($status == 5){
+        $status = JobListSr::select('status')->where('id', $id)->first();
+
+        if ($status && $status->status == 5) {
             $templateName = 'app_job_add';
-        }
-        else{
+        } else {
             $templateName = 'app_job_deliver';
         }
-        
-
 
         if($settings->live == 1){
             $whatsAppResponse = $this->whatsAppMessage($id,$templateName);
@@ -472,7 +488,7 @@ public function jobStatusUpdate(Request $request){
 
                 $request->validate([
                     'paid_amount' => 'required|numeric',
-                    'service_amount' => 'required|numeric',
+                    'd_service_amount' => 'required|numeric',
                     'discount' => 'nullable|numeric',
                     'mode_of_payment' => 'required|string',
                 ]);
@@ -484,7 +500,7 @@ public function jobStatusUpdate(Request $request){
                 $balance = $balanceAmount - $totalAmount;
 
                 $job->paid_amount = $paidAmount;
-                $job->service_amount = $request->service_amount;
+                $job->service_amount = $request->d_service_amount;
                 $job->discount = $discount;
                 $job->balance_amount = $balance;
                 $job->mop = $request->mode_of_payment;
@@ -497,7 +513,23 @@ public function jobStatusUpdate(Request $request){
                     ]);
                 $job->received_amount = $request->received_amount;
                 $job->given_amount = $request->given_amount;
+                $job->cash = $paidAmount;
 
+                }
+                elseif($request->mode_of_payment == "Both"){
+                    $request->validate([
+                        'received_amount' => 'required|numeric',
+                        'given_amount' => 'required|numeric',
+                        'gpay' => 'required|numeric',
+                    ]);
+
+                    $job->received_amount = $request->received_amount;
+                    $job->given_amount = $request->given_amount;
+                    $job->cash = $request->received_amount - $request->given_amount;
+                    $job->g_pay = $request->gpay;
+                }
+                else{
+                    $job->g_pay = $paidAmount;
                 }
 
             }
