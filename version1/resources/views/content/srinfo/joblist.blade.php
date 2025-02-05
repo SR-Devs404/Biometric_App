@@ -1124,6 +1124,8 @@ function addProductRow() {
 let orders = JSON.parse(orderInfos);
 let orderDetailsContainer = document.getElementById('order-details-container');
 
+document.getElementById('order-details-container').innerHTML = '';
+
 orders.forEach(order => {
     // Create a container for each order
     let orderRow = document.createElement('div');
