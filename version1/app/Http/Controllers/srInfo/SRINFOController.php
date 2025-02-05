@@ -842,7 +842,7 @@ public function jobStatusUpdate(Request $request){
     }
 
     public function orderCreation(Request $request){
-    
+
         $request->validate([
             'client' => 'nullable|string|max:300',
             'client_id' => 'nullable|integer',
@@ -852,7 +852,7 @@ public function jobStatusUpdate(Request $request){
             'product' => 'required|array',
             'dealer' => 'required|array',
             'sale_amount' => 'required|array',
-            'total_amount_sale' => 'required|numeric|min:0',
+            'total_amount_sale' => 'required|numeric',
             'advance_amount' => 'nullable|numeric',
         ]);
         
@@ -888,7 +888,7 @@ public function jobStatusUpdate(Request $request){
                     $job->advance_amount = $advanceAmount;
                     $job->balance_amount = $balanceAmount;
                     $job->total_amount = $totalAmount;
-                    
+                    $job->save();   
                 }
             }
             
