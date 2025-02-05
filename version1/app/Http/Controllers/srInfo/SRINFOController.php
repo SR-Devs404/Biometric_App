@@ -472,8 +472,9 @@ public function jobStatusUpdate(Request $request){
             if($status == 7){
                 $request->validate([
                     'service_amount' => 'required|numeric',
+                    'order_amount' => 'required|numeric',
                 ]);
-                $orderAmount = $job->order_amount;
+                $orderAmount = $request->order_amount;
                 $serviceAmount = $request->service_amount;
                 $advanceAmount = $job->advance_amount;
                 $totalAmount = $serviceAmount + $orderAmount;
@@ -3891,7 +3892,7 @@ public function whatsAppData($id,$templateName){
                         ],
                         [
                             "type" => "text",
-                            "text" => $job->service_amount
+                            "text" => $job->total_amount
                         ]
                     ]
                 ]

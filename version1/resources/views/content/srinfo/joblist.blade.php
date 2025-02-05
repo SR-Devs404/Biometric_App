@@ -256,7 +256,7 @@
                       <span 
                           class="badge status-badge" 
                           style="background-color: {{ $job->statusInfo->color }};" 
-                          onclick="openStatusModal('{{ $job->id }}','{{$job->status}}','{{$job->remarks}}','{{$job->service_amount}}')">
+                          onclick="openStatusModal('{{ $job->id }}','{{$job->status}}','{{$job->remarks}}','{{$job->service_amount}}','{{$job->order_amount}}')">
                           {{ $job->statusInfo->name }}
                       </span>
                   </td>
@@ -345,8 +345,11 @@
           </div>
 
           <div class="mb-4 d-none" id="service-amount-group">
-            <label for="paid-amount" class="form-label">Service Amount</label>
+            <label for="service-amount" class="form-label">Service Amount</label>
             <input type="number" id="service-amount" name="service_amount" class="form-control" placeholder="Enter Service Amount">
+
+            <label for="order-amount" class="form-label mt-3">Product Amount</label>
+            <input type="number" id="order-amount" name="order_amount" class="form-control" placeholder="Enter Product Amount">
           </div>
           <div class="mb-4 d-none" id="return-note-group">
             <label for="remark" class="form-label">Remark</label>
@@ -1494,15 +1497,24 @@ $(document).ready(function () {
     }
 </script>
 <script>
-  function openStatusModal(jobId,status,remarks,service_amount) {
+  function openStatusModal(jobId, status, remarks, service_amount, order_amount) {
+    // Hide all conditional sections
+    document.getElementById('paid-amount-group').classList.add('d-none');
+    document.getElementById('service-amount-group').classList.add('d-none');
+    document.getElementById('return-note-group').classList.add('d-none');
+
+    // Clear previous values
     document.getElementById('job-id').value = jobId;
-    document.getElementById('return_remark').value = remarks;
-    document.getElementById('d-service-amount').value = service_amount;
-    $('#job-status').val(status);
+    document.getElementById('return_remark').value = remarks || '';
+    document.getElementById('d-service-amount').value = service_amount || '';
+    document.getElementById('order-amount').value = order_amount || '';
+
+    $('#job-status').val(status).trigger('change');
+
+    // Show the modal
     var modal = new bootstrap.Modal(document.getElementById('statusModal'), {});
     modal.show();
 }
-
 </script>
 <script>
 $(document).ready(function () {
