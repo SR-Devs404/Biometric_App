@@ -67,7 +67,7 @@ class SRINFOController extends Controller
         $totalPendingQuery = JobListSr::query();
 
         $query = JobListSr::with(['serviceTypeInfo','brandInfo','modelInfo','statusInfo','clientInfo','orderInfo' => function($query) {
-            $query->with(['productInfo:id,name', 'dealerInfo:id,name']);
+            $query->with(['productInfo:id,name', 'dealerInfo:id,name','statusInfo']);
         }
         ])->orderBy('id', 'desc');
 

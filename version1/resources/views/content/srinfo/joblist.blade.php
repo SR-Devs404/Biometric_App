@@ -1150,18 +1150,21 @@ orders.forEach(order => {
     `;
 
     // Amount field
-    let amountField = `
+    let statusField = `
         <div class="col-md-3">
-            <label for="amount" class="form-label">Amount</label>
+            <label class="form-label">Status</label>
             <div class="input-group input-group-merge">
-                <span class="input-group-text"><i class="mdi mdi-currency-inr"></i></span>
-                <input type="text" class="form-control order-amount" name="amount[]" placeholder="Order Amount" value="${order.sale_amount || ''}" oninput="calculateTotalAmount()" readonly>
+                <span 
+                    class="badge status-badge" 
+                      style="background-color: ${order.status_info ? order.status_info.color : ''};">
+                          ${order.status_info ? order.status_info.name : ''}
+                </span>
             </div>
         </div>
     `;
 
     // Append fields to the orderRow div
-    orderRow.innerHTML = productField + dealerField + amountField;
+    orderRow.innerHTML = productField + dealerField + statusField;
     
     // Append the orderRow to the orderDetailsContainer
     orderDetailsContainer.appendChild(orderRow);
