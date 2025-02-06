@@ -314,6 +314,7 @@
 
           <label for="type" class="form-label">Bill Type</label>
                 <select id="type" name="type" class="form-select">
+                <option value="" selected disabled>Select Bill Type</option>
                   <option value="1">GST</option>
                   <option value="2">Non GST</option>
                   <option value="3">Service</option>
@@ -912,20 +913,22 @@
 </script>
 <script>
   document.addEventListener("DOMContentLoaded", function () {
-  const type = document.getElementById("type");
-  const serviceGroup = document.getElementById("service-group");
+    const type = document.getElementById("type");
+    const serviceGroup = document.getElementById("service-group");
+    const jobID = document.getElementById("job-id");
 
-  type.addEventListener("change", function () {
-    if (this.value === "3") {
-      serviceGroup.classList.remove("d-none");
-    } 
-    
-    else {
-      serviceGroup.classList.add("d-none");
-    }
+    type.addEventListener("change", function () {
+      if (this.value === "3") {
+        serviceGroup.classList.remove("d-none");
+      } else {
+        var jobIdValue = jobID.value; // Get the job ID value
+        var typeValue = this.value;   // Get the selected type value
+
+        var url = "{{ url('job-sales-sr') }}/" + jobIdValue + "/" + typeValue;
+        window.location.href = url;
+      }
+    });
   });
-});
-
 </script>
 <script>
 function addProductRow() {

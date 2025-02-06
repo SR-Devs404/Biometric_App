@@ -2376,6 +2376,68 @@ public function jobStatusUpdate(Request $request){
 
     }
 
+    public function jobSales(Request $request, $id,$type){
+
+        dd($id);
+        
+        $settings = $this->settings;
+        $user = Auth::user();
+        $menuID = 31;
+    
+        try {
+        
+            DB::beginTransaction();
+    
+          
+
+            $client = User::find($clientId);
+            
+            $billCount = BillingSr::count();
+            $invoiceNo = $settings->invoice_prefix. $settings->invoice_sufix . "/" . ($settings->invoice_count + $billCount);
+            $stocks = StockSr::where('status',17)->get();
+            $products = Productmaster::all();
+                
+        DB::commit();
+
+        if($type == 1){
+            if($temp != 0){
+                $estimateItemInfo = EstimationItemSr::where('estimation_id',$temp)->get();
+
+                return view('content.srinfo.salesTemp', compact('invoiceNo','client','products','stocks','estimateItemInfo','type','menuID'));
+
+            }
+            else{
+
+                return view('content.srinfo.salesNew', compact('invoiceNo','client','products','stocks','type','menuID'));
+            }
+        }
+        else{
+            if($temp != 0){
+                $estimateItemInfo = EstimationItemSr::where('estimation_id',$temp)->get();
+
+                return view('content.srinfo.salesTemp', compact('invoiceNo','client','products','stocks','estimateItemInfo','type','menuID'));
+
+        }
+        else{
+
+            return view('content.srinfo.salesNew', compact('invoiceNo','client','products','stocks','type','menuID'));
+        }
+        }
+
+       
+                
+            } catch (\Exception $e) {
+                // Rollback the transaction on error uiuoirewruwoerwe
+                if (DB::transactionLevel() > 0) {
+                    DB::rollBack();
+                }
+        
+                return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 400);
+            }
+
+
+    }
+
     public function salesCreation(Request $request){
     
         $request->validate([
