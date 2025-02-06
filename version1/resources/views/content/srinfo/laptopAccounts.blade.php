@@ -86,8 +86,8 @@
             data-createdby="{{ $entrylt->userInfo->name ?? "" }}" 
             data-created="{{ $entrylt->created_at }}" 
             data-updated="{{ $entrylt->updated_at }}" 
-            data-updatedby="{{ $entrylt->updatedByInfo->name ?? "" }}"
-            data-laptops ="$entrylt->laptops->name" >
+            data-updatedby="{{ $entrylt->updatedByInfo->name ?? "" }}" >
+           
             <td>
                     <div class="circle-btn">
                         <i class="mdi mdi-eye view-details" style="cursor:pointer;"></i>
@@ -100,16 +100,14 @@
                 <td style="text-align: center;">
                     {{ ($laptopList->currentPage() - 1) * $laptopList->perPage() + $index + 1 }} <!-- Pagination S.NO -->
                 </td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $entrylt->name }}</td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $entrylt->recived_date ? \Carbon\Carbon::parse($entrylt->recived_date)->format($settings->dateFormate) : '' }}  </td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $entrylt->serial_no }}</td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $entrylt->config }}</td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $entrylt->note }}</td>
-                <td style=" min-width: 150px; max-width: 100%;">
-                    <span class="badge" style="background-color: {{ $entrylt->statusInfo->color ?? '' }};">{{ $entrylt->statusInfo->name ?? '' }}</span>
-                </td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $entrylt->userInfo->name ?? '' }}</td>
-                
+             
+                <td style="min-width: 150px; max-width: 100%;">{{ $entrylt->payDate ? \Carbon\Carbon::parse($entrylt->payDate)->format($settings->dateFormate) : '' }}  </td>
+                <td style="min-width: 150px; max-width: 100%;">{{ $entrylt->payUser }}</td>
+                <td style="min-width: 150px; max-width: 100%;">{{ $entrylt->amount }}</td>
+                <td style="min-width: 150px; max-width: 100%;">{{ $entrylt->accountMode }}</td>
+                <td style="min-width: 150px; max-width: 100%;">{{ $entrylt->payMode }}</td>
+                <td style="min-width: 150px; max-width: 100%;">{{ $entrylt->note }}</td>                
+                <td style="min-width: 150px; max-width: 100%;">{{ $entrylt->userInfo->name ?? '' }}</td>                
             </tr>
             @endforeach
         </tbody>
