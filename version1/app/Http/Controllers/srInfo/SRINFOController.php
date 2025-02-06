@@ -1816,7 +1816,7 @@ public function jobStatusUpdate(Request $request){
             }
             
             $estimationCount = EstimationSr::count();
-            $estimateNo = $settings->estimation_prefix. $settings->estimation_sufix . "/" . ($estimationCount + 1);
+            $estimateNo = $settings->estimation_prefix. $settings->estimation_sufix . "/" . (500 + $estimationCount);
             $products = Productmaster::all();
                 
         DB::commit();
