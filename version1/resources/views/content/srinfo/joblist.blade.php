@@ -1274,103 +1274,12 @@ $(document).ready(function () {
             confirmButtonText: 'Submit',
             cancelButtonText: 'Cancel',
             reverseButtons: true,
-            customClass: {
-                popup: 'modern-alert',
-                confirmButton: 'modern-confirm',
-                cancelButton: 'modern-cancel'
-            },
-            html: `
-                <style>
-                    #paymentDetails {
-                        margin-top: 10px;
-                    }
-                    #cashDetails {
-                        margin-top: 10px;
-                    }
-                </style>
-                <div>
-                    <input type="checkbox" id="directDelivery" value="1">
-                    <label for="directDelivery"> Direct Delivery</label>
-                </div>
-                <div class="mb-4" id="paymentDetails" style="display: none;">
-                
-                    <label for="serviceAmount" class="form-label mt-3">Service Amount</label>
-                    <input type="number" id="serviceAmount" class="form-control" placeholder="Enter service amount">
-          
-                    <label for="paidAmount" class="form-label mt-3">Paid Amount</label>
-                    <input type="number" id="paidAmount" class="form-control" placeholder="Enter paid amount">
-          
-                <label for="paymentMethod" class="form-label mt-3">Payment Method</label>
-                   <select id="paymentMethod" class="form-select">
-                        <option value="">Select Payment Method</option>
-                        <option value="G-Pay">GPay</option>
-                        <option value="Cash">Cash</option>
-                        <option value="Both">Both</option>
-                    </select>
-              
-                    
-                    <div class="mb-4" id="cashDetails" style="display: none;">
-                      
-                        <div id="bothDetails" style="display: none;">
-                        <label for="gpayAmount" class="form-label mt-3">G-Pay Amount</label>
-                        <input type="number" id="gpayAmount" class="form-control" placeholder="Enter received amount">
-                        </div>
             
-                     <label for="receivedAmount" class="form-label mt-3">Cash Amount</label>
-                        <input type="number" id="receivedAmount" class="form-control" placeholder="Enter received amount">
-            
-                       <label for="givenAmount" class="form-label mt-3">Given Amount</label>
-                        <input type="number" id="givenAmount" class="form-control" placeholder="Enter given amount">
-
-                    </div>
-                </div>
-            `,
-            didOpen: () => {
-                $('#directDelivery').on('change', function () {
-                    if ($(this).is(':checked')) {
-                        $('#paymentDetails').slideDown();
-                    } else {
-                        $('#paymentDetails').slideUp();
-                        $('#cashDetails').slideUp();
-                        $('#bothDetails').slideUp();
-                    }
-                });
-
-                $('#paymentMethod').on('change', function () {
-                    if ($(this).val() === 'Cash') {
-                        $('#cashDetails').slideDown();
-                        $('#bothDetails').slideUp();
-                    } 
-                    else if($(this).val() === 'Both'){
-                      $('#cashDetails').slideDown();
-                      $('#bothDetails').slideDown();
-                    }
-                    else {
-                        $('#cashDetails').slideUp();
-                        $('#bothDetails').slideUp();
-                    }
-                });
-            }
         }).then((result) => {
             if (result.isConfirmed) {
                 showLoader();
 
-                let directDelivery = $('#directDelivery').is(':checked') ? 1 : 0;
-                let serviceAmount = $('#serviceAmount').val();
-                let paidAmount = $('#paidAmount').val();
-                let paymentMethod = $('#paymentMethod').val();
-                let receivedAmount = $('#receivedAmount').val();
-                let givenAmount = $('#givenAmount').val();
-                let gpayAmount = $('#gpayAmount').val();
-                
-                const formData = $(this).serialize() +
-                    `&directDelivery=${directDelivery}` +
-                    `&serviceAmount=${serviceAmount}` +
-                    `&paidAmount=${paidAmount}` +
-                    `&paymentMethod=${paymentMethod}` +
-                    `&receivedAmount=${receivedAmount}` +
-                    `&givenAmount=${givenAmount}` +
-                    `&gpayAmount=${gpayAmount}`;
+                const formData = $(this).serialize();
 
                 $.ajax({
                     url: "{{ route('job-create-sr') }}",
