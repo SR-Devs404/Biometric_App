@@ -1062,10 +1062,26 @@ public function jobStatusUpdate(Request $request){
                             $order->received_date = Carbon::now();
                             $order->s_no = $request->sno;
 
+                            if ($request->sno == "no") {
+                                // Count all records where 'sno' starts with 'no'
+                                $noCount = StockSr::where('sno', 'LIKE', 'no%')->count();
+                            
+                                // Append the count to the 'sno' value
+                                $sno = $request->sno . '-' . ($noCount + 1); // Increment count for the new entry
+                            } else {
+                                $sno = $request->sno;
+                            }
+                            
+                                $existSno = StockSr::where('sno', $sno)->first();
+                                if ($existSno) {
+                                    return response()->json(['success' => false, 'message' => 'The Serial No is already exists!'], 400);
+                                }
+                
+
                             $stock = StockSr::create([
                                 'product_id' => $order->product,
                                 'order_id' => $order->id,
-                                'sno' => $request->sno,
+                                'sno' => $sno,
                                 'status' => 17,
                             ]);
 
@@ -3217,6 +3233,7 @@ public function jobStatusUpdate(Request $request){
 {
     $headerPath = public_path('assets/img/icons/brands/SR_PDF_HEADER.png');
     $footerPath = public_path('assets/img/icons/brands/SR_PDF_FOOTER.png');
+    $watermarkPath = public_path('assets/img/icons/brands/watermark.png');
 
     $theme = $this->theme;
 
@@ -3226,12 +3243,26 @@ public function jobStatusUpdate(Request $request){
     <head>
         <title>Estimate PDF</title>
         <style>
+            @page {
+                margin-bottom: 50px;
+            }
             body {
                 font-family: Arial, sans-serif;
                 margin: 0;
                 padding: 0;
                 position: relative;
                 min-height: 100vh;
+                padding-bottom: 150px; /* Ensure space for footer */
+            }
+             .watermark {
+                position: fixed;
+                top: 55%;
+                left: 40%;
+                width: 50%;
+                opacity: 0.2;
+                transform: translate(-50%, -50%);
+                z-index: -1;
+
             }
             .header {
                 text-align: center;
@@ -3240,22 +3271,6 @@ public function jobStatusUpdate(Request $request){
             .header img {
                 max-width: 100%;
                 height: auto;
-            }
-            .row {
-                display: flex;
-                margin: 15px 0;
-                padding: 15px;
-                border: 1px solid #ccc;
-            }
-            .row .col {
-                margin: 0 10px;
-            }
-            .client-title {
-                font-weight: bold;
-                font-size: 1.5rem;
-                color: ' . $theme->primaryColor . ';
-                text-align: center;
-                margin-bottom: 10px;
             }
             table {
                 width: 100%;
@@ -3280,23 +3295,16 @@ public function jobStatusUpdate(Request $request){
                 background-color: #f9f9f9;
             }
             .footer {
-                position: absolute;
+                position: fixed; /* Keep footer at bottom of every page */
                 bottom: 0;
+                left: 0;
                 width: 100%;
                 text-align: center;
+                background: white;
             }
             .footer img {
-                max-width: 100%;
+                width: 100%;
                 height: auto;
-            }
-            .amount-summary {
-                display: flex;
-                font-size: 14px;
-                margin: 10px 0;
-            }
-            .amount-summary span {
-                font-weight: bold;
-                color: red;
             }
             .net-value {
                 text-align: center;
@@ -3307,61 +3315,59 @@ public function jobStatusUpdate(Request $request){
             .net-value span {
                 color: black;
             }
-            .amount-in-words {
-                text-align: center;
-                font-weight: bold;
-                margin-top: 5px;
-                font-size: 14px;
-            }
-            .amount-in-words span {
+            .page-number {
+                position: fixed;
+                bottom: 10px;
+                right: 10px;
+                font-size: 12px;
                 color: black;
             }
         </style>
     </head>
     <body>
+    <div class="watermark">
+        <img src="' . $watermarkPath . '" alt="Watermark">
+    </div>
         <div class="header">
             <img src="' . $headerPath . '" alt="Header Image">
         </div>
-<!-- Title -->
-<h3 style="text-align: center; color: ' . $theme->primaryColor . '; margin: 5px 0;">Estimation</h4>
 
-<!-- Table -->
-<table style="width: 100%; border-collapse: collapse; border: 1px solid #ddd;">
-    <tr>
-        <!-- Left Column (Client Details) -->
-        <td style="vertical-align: top; width: 50%; padding: 10px; border-right: 2px solid #ddd;">
-            <p style="margin: 0;">
-                <strong>Name:</strong> ' . $estimate->clientInfo->name . '</p>
-            <p style="margin: 0;"><strong>Mobile:</strong> ' . $estimate->clientInfo->mobile_no . '</p>';
-if (!empty($estimate->clientInfo->address)) {
-    $html .= '<p style="margin: 0;"><strong>Address:</strong> ' . $estimate->clientInfo->address;
-}
-$html .= '</p>
-        </td>
+        <!-- Title -->
+        <h3 style="text-align: center; color: ' . $theme->primaryColor . '; margin: 5px 0;">Estimation</h3>
 
-        <!-- Right Column (Estimation Details) -->
-        <td style="vertical-align: top; width: 50%;  text-align: center;">
-            <p style="margin: 0;">
-                <strong>Estimation No:</strong> ' . $estimate->estimation_no . '</p><br>
-            <p style="margin: 0;"><strong>Estimation Date:</strong> ' . Carbon::parse($estimate->date)->format('d-m-Y') . '
-            </p>
-        </td>
-    </tr>
-</table>
+        <!-- Table -->
+        <table style="width: 100%; border-collapse: collapse; border: 1px solid #ddd;">
+            <tr>
+                <!-- Left Column (Client Details) -->
+                <td style="vertical-align: top; width: 50%; padding: 10px; border-right: 2px solid #ddd;">
+                    <p style="margin: 0;"><strong>Name:</strong> ' . $estimate->clientInfo->name . '</p>
+                    <p style="margin: 0;"><strong>Mobile:</strong> ' . $estimate->clientInfo->mobile_no . '</p>';
+    if (!empty($estimate->clientInfo->address)) {
+        $html .= '<p style="margin: 0;"><strong>Address:</strong> ' . $estimate->clientInfo->address . '</p>';
+    }
+    $html .= '
+                </td>
+
+                <!-- Right Column (Estimation Details) -->
+                <td style="vertical-align: top; width: 50%; text-align: center;">
+                    <p style="margin: 0;"><strong>Estimation No:</strong> ' . $estimate->estimation_no . '</p><br>
+                    <p style="margin: 0;"><strong>Estimation Date:</strong> ' . Carbon::parse($estimate->date)->format('d-m-Y') . '</p>
+                </td>
+            </tr>
+        </table>
 
         <table>
-           <thead>
-    <tr>
-        <th>#</th>
-        <th style="width: 30%;">Item Description</th>
-        <th style="width: 18%;">HSN/SAC</th>
-        <th style="width: 7%;">GST %</th>
-        <th style="width: 7%;">Qty</th>
-        <th style="width: 15%;">Rate</th>
-        <th style="width: 18%;">Amount</th>
-    </tr>
-</thead>
-
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th style="width: 30%;">Item Description</th>
+                    <th style="width: 18%;">HSN/SAC</th>
+                    <th style="width: 7%;">GST %</th>
+                    <th style="width: 7%;">Qty</th>
+                    <th style="width: 15%;">Rate</th>
+                    <th style="width: 18%;">Amount</th>
+                </tr>
+            </thead>
             <tbody>';
     foreach ($estimate->estimateItemInfo as $item) {
         $html .= '<tr>
@@ -3376,39 +3382,6 @@ $html .= '</p>
     }
     $html .= '</tbody>
             <tfoot>
-               <tr>
-    <td colspan="7">
-        <div class="amount-summary" style="text-align: center;">
-            <table style="width: 100%; border-collapse: collapse; border: none; margin: 0; padding: 0;">
-                <tr>
-                    <td style="text-align: center; border: none; padding:0;font-family: DejaVu Sans; font-size:13px;">
-                        <strong style="color: red;">Total Amount:</strong> 
-                        <span style="color: black;">' . NumberFormatter::formatIndian($estimate->total_amt) . '</span>
-                    </td>
-                    <td style="text-align: center; border: none; padding: 0;font-family: DejaVu Sans; font-size:13px;">
-                        <strong style="color: red;">Total Taxable:</strong> 
-                        <span style="color: black;">' . NumberFormatter::formatIndian($estimate->toatal_tax) . '</span>
-                    </td>
-                    <td style="text-align: center; border: none; padding: 0;font-family: DejaVu Sans; font-size:13px;">
-                        <strong style="color: red;">CGST:</strong> 
-                        <span style="color: black;">' . NumberFormatter::formatIndian($estimate->cgst_amt) . '</span>
-                    </td>
-                    <td style="text-align: center; border: none; padding: 0;font-family: DejaVu Sans; font-size:13px;">
-                        <strong style="color: red;">SGST:</strong> 
-                        <span style="color: black;">' . NumberFormatter::formatIndian($estimate->sgst_amt) . '</span>
-                    </td>
-                    <td style="text-align: center; border: none; padding: 0;font-family: DejaVu Sans; font-size:13px;">
-                        <strong style="color: red;">Round Off:</strong> 
-                        <span style="color: black;">' . NumberFormatter::formatIndian($estimate->round_off) . '</span>
-                    </td>
-                </tr>
-            </table>
-        </div>
-    </td>
-</tr>
-
-
-
                 <tr>
                     <td colspan="7" class="net-value" style="padding: 0;font-family: DejaVu Sans; font-size:13px;">
                         <p>Net Quotation Value: <span>' . NumberFormatter::formatIndian($estimate->total_amt) . '</span></p>
@@ -3417,13 +3390,28 @@ $html .= '</p>
                 </tr>
             </tfoot>
         </table>
+
+        <!-- Footer: Fixed at the bottom of every page -->
         <div class="footer">
             <img src="' . $footerPath . '" alt="Footer Image">
         </div>
+
+        <!-- Page Number -->
+        <script type="text/php">
+            if (isset($pdf)) {
+                $pdf->page_script(\'if (isset($pdf)) {
+                    $font = $fontMetrics->get_font("Arial, sans-serif", "normal");
+                    $pdf->text(520, 820, "Page " . $PAGE_NUM . " of " . $PAGE_COUNT, $font, 10);
+                }\');
+            }
+        </script>
     </body>
     </html>';
+    
     return $html;
 }
+
+
 
 
 public function pdfSales(Request $request, $id)
@@ -3561,6 +3549,7 @@ private function salesPdf($invoice, $grandTotalInWords)
 {
     $headerPath = public_path('assets/img/icons/brands/SR_PDF_HEADER.png');
     $footerPath = public_path('assets/img/icons/brands/SR_PDF_FOOTER.png');
+    $watermarkPath = public_path('assets/img/icons/brands/watermark.png');
 
     $theme = $this->theme;
 
@@ -3568,14 +3557,27 @@ private function salesPdf($invoice, $grandTotalInWords)
     <!DOCTYPE html>
     <html>
     <head>
-        <title>Estimate PDF</title>
+        <title>Sales PDF</title>
         <style>
+            @page {
+                margin-bottom: 50px;
+            }
             body {
                 font-family: Arial, sans-serif;
                 margin: 0;
                 padding: 0;
                 position: relative;
                 min-height: 100vh;
+                padding-bottom: 150px;
+            }
+            .watermark {
+                position: fixed;
+                top: 55%;
+                left: 40%;
+                width: 50%;
+                opacity: 0.2;
+                transform: translate(-50%, -50%);
+                z-index: -1;
             }
             .header {
                 text-align: center;
@@ -3584,22 +3586,6 @@ private function salesPdf($invoice, $grandTotalInWords)
             .header img {
                 max-width: 100%;
                 height: auto;
-            }
-            .row {
-                display: flex;
-                margin: 15px 0;
-                padding: 15px;
-                border: 1px solid #ccc;
-            }
-            .row .col {
-                margin: 0 10px;
-            }
-            .client-title {
-                font-weight: bold;
-                font-size: 1.5rem;
-                color: ' . $theme->primaryColor . ';
-                text-align: center;
-                margin-bottom: 10px;
             }
             table {
                 width: 100%;
@@ -3624,23 +3610,16 @@ private function salesPdf($invoice, $grandTotalInWords)
                 background-color: #f9f9f9;
             }
             .footer {
-                position: absolute;
+                position: fixed;
                 bottom: 0;
+                left: 0;
                 width: 100%;
                 text-align: center;
+                background: white;
             }
             .footer img {
-                max-width: 100%;
+                width: 100%;
                 height: auto;
-            }
-            .amount-summary {
-                display: flex;
-                font-size: 14px;
-                margin: 10px 0;
-            }
-            .amount-summary span {
-                font-weight: bold;
-                color: red;
             }
             .net-value {
                 text-align: center;
@@ -3651,18 +3630,19 @@ private function salesPdf($invoice, $grandTotalInWords)
             .net-value span {
                 color: black;
             }
-            .amount-in-words {
-                text-align: center;
-                font-weight: bold;
-                margin-top: 5px;
-                font-size: 14px;
-            }
-            .amount-in-words span {
+            .page-number {
+                position: fixed;
+                bottom: 10px;
+                right: 10px;
+                font-size: 12px;
                 color: black;
             }
         </style>
     </head>
     <body>
+    <div class="watermark">
+        <img src="' . $watermarkPath . '" alt="Watermark">
+    </div>
         <div class="header">
             <img src="' . $headerPath . '" alt="Header Image">
         </div>
@@ -3776,6 +3756,15 @@ $html .= '</p>
         <div class="footer">
             <img src="' . $footerPath . '" alt="Footer Image">
         </div>
+         <!-- Page Number -->
+        <script type="text/php">
+            if (isset($pdf)) {
+                $pdf->page_script(\'if (isset($pdf)) {
+                    $font = $fontMetrics->get_font("Arial, sans-serif", "normal");
+                    $pdf->text(520, 820, "Page " . $PAGE_NUM . " of " . $PAGE_COUNT, $font, 10);
+                }\');
+            }
+        </script>
     </body>
     </html>';
     return $html;

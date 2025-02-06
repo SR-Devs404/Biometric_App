@@ -311,37 +311,49 @@
             </select>
           </div>
           <div class="mb-4 d-none" id="paid-amount-group">
-          <label for="d-service-amount" class="form-label">Service Amount</label>
-            <input type="number" id="d-service-amount" name="d_service_amount" class="form-control" placeholder="Enter Service Amount">
 
-            <label for="paid-amount" class="form-label">Paid Amount</label>
-            <input type="number" id="paid-amount" name="paid_amount" class="form-control" placeholder="Enter Paid Amount">
+          <label for="type" class="form-label">Bill Type</label>
+                <select id="type" name="type" class="form-select">
+                  <option value="1">GST</option>
+                  <option value="2">Non GST</option>
+                  <option value="3">Service</option>
+                </select>
 
-            <label for="discount" class="form-label mt-3">Discount</label>
-            <input type="number" id="discount" name="discount" class="form-control" placeholder="Enter Discount">
+                <div class="mb-4 d-none" id="service-group">
 
-            <!-- Mode of Payment -->
-            <label for="mode-of-payment" class="form-label mt-3">Mode of Payment</label>
-            <select id="mode-of-payment" name="mode_of_payment" class="form-select">
-              <option value="" selected disabled>Select Payment Mode</option>
-              <option value="G-Pay">G-Pay</option>
-              <option value="Cash">Cash</option>
-              <option value="Both">Both</option>
-            </select>
-            
-            <!-- Conditional Fields for Cash -->
-            <div id="cash-fields" class="mt-3 d-none">
-              <div id="both-fields" class="d-none">
-              <label for="gpay" class="form-label">G-Pay Amount</label>
-              <input type="number" id="gpay" name="gpay" class="form-control" placeholder="Enter G-Pay Amount">
-              </div>
-              <label for="received-amount" class="form-label mt-3">Cash Amount</label>
-              <input type="number" id="received-amount" name="received_amount" class="form-control" placeholder="Enter Received Amount">
+                <label for="d-service-amount" class="form-label">Service Amount</label>
+                  <input type="number" id="d-service-amount" name="d_service_amount" class="form-control" placeholder="Enter Service Amount">
 
-              <label for="given-amount" class="form-label mt-3">Given Amount</label>
-              <input type="number" id="given-amount" name="given_amount" class="form-control" placeholder="Enter Given Amount">
-            </div>
+                  <label for="paid-amount" class="form-label">Paid Amount</label>
+                  <input type="number" id="paid-amount" name="paid_amount" class="form-control" placeholder="Enter Paid Amount">
 
+                  <label for="discount" class="form-label mt-3">Discount</label>
+                  <input type="number" id="discount" name="discount" class="form-control" placeholder="Enter Discount">
+
+                  <!-- Mode of Payment -->
+                  <label for="mode-of-payment" class="form-label mt-3">Mode of Payment</label>
+                  <select id="mode-of-payment" name="mode_of_payment" class="form-select">
+                    <option value="" selected disabled>Select Payment Mode</option>
+                    <option value="G-Pay">G-Pay</option>
+                    <option value="Cash">Cash</option>
+                    <option value="Both">Both</option>
+                  </select>
+                  
+                  <!-- Conditional Fields for Cash -->
+                  <div id="cash-fields" class="mt-3 d-none">
+                    <div id="both-fields" class="d-none">
+                    <label for="gpay" class="form-label">G-Pay Amount</label>
+                    <input type="number" id="gpay" name="gpay" class="form-control" placeholder="Enter G-Pay Amount">
+                    </div>
+                    <label for="received-amount" class="form-label mt-3">Cash Amount</label>
+                    <input type="number" id="received-amount" name="received_amount" class="form-control" placeholder="Enter Received Amount">
+
+                    <label for="given-amount" class="form-label mt-3">Given Amount</label>
+                    <input type="number" id="given-amount" name="given_amount" class="form-control" placeholder="Enter Given Amount">
+                  </div>
+                </div>
+                
+          
           </div>
 
           <div class="mb-4 d-none" id="service-amount-group">
@@ -893,6 +905,23 @@
     else {
       cashFields.classList.add("d-none");
       bothFields.classList.add("d-none");
+    }
+  });
+});
+
+</script>
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+  const type = document.getElementById("type");
+  const serviceGroup = document.getElementById("service-group");
+
+  type.addEventListener("change", function () {
+    if (this.value === "3") {
+      serviceGroup.classList.remove("d-none");
+    } 
+    
+    else {
+      serviceGroup.classList.add("d-none");
     }
   });
 });
