@@ -503,14 +503,11 @@ public function jobStatusUpdate(Request $request){
 
                 $paidAmount = $request->paid_amount;
                 $discount = $request->discount ?? 0;
-                $balanceAmount = $job->balance_amount;
                 $totalAmount = $paidAmount + $discount;
-                $balance = $balanceAmount - $totalAmount;
+        
 
                 $job->paid_amount = $paidAmount;
-                $job->service_amount = $request->d_service_amount;
                 $job->discount = $discount;
-                $job->balance_amount = $balance;
                 $job->mop = $request->mode_of_payment;
 
                 if($request->mode_of_payment == "Cash"){
@@ -2775,12 +2772,12 @@ public function jobStatusUpdate(Request $request){
                                 'total_amt' => $request->amount[$key],
                                 'total_rate' => $request->totalRate[$key],
 
-                                'bill_rate' => $request->rate[$key] ?? 0,
-                                'bill_sgst_amt' => $request->sgst[$key] ?? 0,
-                                'bill_cgst_amt' => $request->cgst[$key] ?? 0,
-                                'bill_tax_amt' => $request->tax[$key] ?? 0,
-                                'bill_total_amt' => $request->amount[$key] ?? 0,
-                                'bill_total_rate' => $request->totalRate[$key] ?? 0,
+                                'bill_rate' => $request->bill_rate[$key] ?? 0,
+                                'bill_sgst_amt' => $request->bill_sgst[$key] ?? 0,
+                                'bill_cgst_amt' => $request->bill_cgst[$key] ?? 0,
+                                'bill_tax_amt' => $request->bill_tax[$key] ?? 0,
+                                'bill_total_amt' => $request->bill_amount[$key] ?? 0,
+                                'bill_total_rate' => $request->bill_totalRate[$key] ?? 0,
 
                                 'net_amount' => $request->netAmount[$key] ?? 0,
                                 'bill_net_amount' => $request->bill_netAmount[$key] ?? 0,
