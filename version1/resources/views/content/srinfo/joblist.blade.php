@@ -321,10 +321,10 @@
 
                 <div class="mb-4 d-none" id="service-group">
 
-                <label for="d-service-amount" class="form-label">Service Amount</label>
+                <label for="d-service-amount" class="form-label mt-3">Service Amount</label>
                   <input type="number" id="d-service-amount" name="d_service_amount" class="form-control" placeholder="Enter Service Amount">
 
-                  <label for="paid-amount" class="form-label">Paid Amount</label>
+                  <label for="paid-amount" class="form-label mt-3">Paid Amount</label>
                   <input type="number" id="paid-amount" name="paid_amount" class="form-control" placeholder="Enter Paid Amount">
 
                   <label for="discount" class="form-label mt-3">Discount</label>

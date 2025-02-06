@@ -494,6 +494,13 @@ public function jobStatusUpdate(Request $request){
                     'mode_of_payment' => 'required|string',
                 ]);
 
+                $serviceAmount = $request->d_service_amount;
+                $advanceAmount = $job->advance_amount;
+                $totalAmount = $serviceAmount;
+
+                $job->service_amount = $serviceAmount;
+                $job->total_amount = $totalAmount;
+
                 $paidAmount = $request->paid_amount;
                 $discount = $request->discount ?? 0;
                 $balanceAmount = $job->balance_amount;
