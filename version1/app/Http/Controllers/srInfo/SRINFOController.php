@@ -67,7 +67,7 @@ class SRINFOController extends Controller
         $totalPendingQuery = JobListSr::query();
 
         $query = JobListSr::with(['serviceTypeInfo','brandInfo','modelInfo','statusInfo','clientInfo','orderInfo' => function($query) {
-            $query->with(['productInfo:id,name', 'dealerInfo:id,name']);
+            $query->with(['productInfo:id,name', 'dealerInfo:id,name','statusInfo']);
         }
         ])->orderBy('id', 'desc');
 
@@ -249,7 +249,51 @@ class SRINFOController extends Controller
             'balance_amount' => $balanceAmount,
             'total_amount' => $totalAmount,
         ]);
-        
+
+        if($request->directDelivery == 1){
+            $jobData = JobListSr::find($job->id);
+
+            $request->validate([
+                'serviceAmount' => 'required|numeric',
+                'paidAmount' => 'required|numeric',
+                'paymentMethod' => 'required|string',
+            ]);
+
+            $jobData->service_amount = $request->serviceAmount;
+            $jobData->paid_amount = $request->paidAmount;
+            $jobData->status = 8;
+
+            if($request->paymentMethod == "Cash"){
+
+                $request->validate([
+                    'receivedAmount' => 'required|numeric',
+                    'givenAmount' => 'required|numeric',
+                ]);
+
+                $jobData->received_amount = $request->receivedAmount;
+                $jobData->given_amount = $request->givenAmount;
+                $jobData->cash = $request->paidAmount;
+            }
+            elseif($request->paymentMethod == "Both"){
+
+                $request->validate([
+                    'receivedAmount' => 'required|numeric',
+                    'givenAmount' => 'required|numeric',
+                    'gpayAmount' => 'required|numeric'
+                ]);
+
+                $jobData->received_amount = $request->receivedAmount;
+                $jobData->given_amount = $request->givenAmount;
+                $jobData->cash = $request->receivedAmount - $request->givenAmount;
+                $jobData->g_pay = $request->gpayAmount;
+
+            }
+            else{
+                $jobData->g_pay = $request->paidAmount;
+            }
+
+            $jobData->save();
+        }
 
         // Create orders if products are provided
         if ($request->has('product') && is_array($request->product)) {
@@ -285,7 +329,7 @@ class SRINFOController extends Controller
 
                         $today = now()->toDateString();
 
-                        $existingPurchase = PurchaseSr::where('supplier_id', $dealerID)->whereDate('created_at', $today)->first();
+                        $existingPurchase = PurchaseSr::where('supplier_id', $dealerID)->whereDate('created_at', $today)->where('direct',0)->first();
 
                         if ($existingPurchase) {
                             $purchase = $existingPurchase;
@@ -341,12 +385,22 @@ class SRINFOController extends Controller
         }
          
         $id = $job->id; // Assuming job ID is the case number
-        $templateName = 'app_job_add';
-        $whatsAppResponse = $this->whatsAppMessage($id,$templateName);
+        $status = JobListSr::select('status')->where('id', $id)->first();
 
-        if ($whatsAppResponse['status'] === 'error') {
-            throw new \Exception($whatsAppResponse['message']);
+        if ($status && $status->status == 5) {
+            $templateName = 'app_job_add';
+        } else {
+            $templateName = 'app_job_deliver';
         }
+
+        if($settings->live == 1){
+            $whatsAppResponse = $this->whatsAppMessage($id,$templateName);
+
+            if ($whatsAppResponse['status'] === 'error') {
+                throw new \Exception($whatsAppResponse['message']);
+            }
+        }
+        
 
         DB::commit();
         return response()->json(['success' => true, 'message' => 'Job created successfully!'], 200);
@@ -405,6 +459,7 @@ public function jobStatusUpdate(Request $request){
     $id = $request->job_id;
     $status = $request->status;
     $user = Auth::user();
+    $settings = $this->settings;
     try {
         // Start the transaction
         DB::beginTransaction();
@@ -417,8 +472,9 @@ public function jobStatusUpdate(Request $request){
             if($status == 7){
                 $request->validate([
                     'service_amount' => 'required|numeric',
+                    'order_amount' => 'required|numeric',
                 ]);
-                $orderAmount = $job->order_amount;
+                $orderAmount = $request->order_amount;
                 $serviceAmount = $request->service_amount;
                 $advanceAmount = $job->advance_amount;
                 $totalAmount = $serviceAmount + $orderAmount;
@@ -433,6 +489,7 @@ public function jobStatusUpdate(Request $request){
 
                 $request->validate([
                     'paid_amount' => 'required|numeric',
+                    'd_service_amount' => 'required|numeric',
                     'discount' => 'nullable|numeric',
                     'mode_of_payment' => 'required|string',
                 ]);
@@ -444,6 +501,7 @@ public function jobStatusUpdate(Request $request){
                 $balance = $balanceAmount - $totalAmount;
 
                 $job->paid_amount = $paidAmount;
+                $job->service_amount = $request->d_service_amount;
                 $job->discount = $discount;
                 $job->balance_amount = $balance;
                 $job->mop = $request->mode_of_payment;
@@ -456,7 +514,23 @@ public function jobStatusUpdate(Request $request){
                     ]);
                 $job->received_amount = $request->received_amount;
                 $job->given_amount = $request->given_amount;
+                $job->cash = $paidAmount;
 
+                }
+                elseif($request->mode_of_payment == "Both"){
+                    $request->validate([
+                        'received_amount' => 'required|numeric',
+                        'given_amount' => 'required|numeric',
+                        'gpay' => 'required|numeric',
+                    ]);
+
+                    $job->received_amount = $request->received_amount;
+                    $job->given_amount = $request->given_amount;
+                    $job->cash = $request->received_amount - $request->given_amount;
+                    $job->g_pay = $request->gpay;
+                }
+                else{
+                    $job->g_pay = $paidAmount;
                 }
 
             }
@@ -471,39 +545,40 @@ public function jobStatusUpdate(Request $request){
             $job->save();
         }
         
-        if($status == 7){
+        if($settings->live == 1){
+            if($status == 7){
 
-            $templateName = "app_job_comp";
-            $whatsAppResponse = $this->whatsAppMessage($id,$templateName);
-
-            if ($whatsAppResponse['status'] === 'error') {
-                throw new \Exception($whatsAppResponse['message']);
-            }
-        }
-        elseif($status == 8){
-            $templateName = "app_job_deliver";
-            $whatsAppResponse = $this->whatsAppMessage($id,$templateName);
-            if ($whatsAppResponse['status'] === 'error') {
-                throw new \Exception($whatsAppResponse['message']);
-            }
-        }
-        elseif($status == 11){
-            $templateName = "return";
-            $whatsAppResponse = $this->whatsAppMessage($id,$templateName);
-            if ($whatsAppResponse['status'] === 'error') {
-                throw new \Exception($whatsAppResponse['message']);
-            }
-                }
-        elseif($status == 19){
-            $templateName = "review3";
-            $whatsAppResponse = $this->whatsAppMessage($id,$templateName);
-            if ($whatsAppResponse['status'] === 'error') {
-                throw new \Exception($whatsAppResponse['message']);
-            }
-        }
-            
+                $templateName = "app_job_comp";
+                
+                    $whatsAppResponse = $this->whatsAppMessage($id,$templateName);
         
-
+                    if ($whatsAppResponse['status'] === 'error') {
+                        throw new \Exception($whatsAppResponse['message']);
+                    }
+            }
+            elseif($status == 8){
+                $templateName = "app_job_deliver";
+                $whatsAppResponse = $this->whatsAppMessage($id,$templateName);
+                if ($whatsAppResponse['status'] === 'error') {
+                    throw new \Exception($whatsAppResponse['message']);
+                }
+            }
+            elseif($status == 11){
+                $templateName = "return";
+                $whatsAppResponse = $this->whatsAppMessage($id,$templateName);
+                if ($whatsAppResponse['status'] === 'error') {
+                    throw new \Exception($whatsAppResponse['message']);
+                }
+                    }
+            elseif($status == 19){
+                $templateName = "review3";
+                $whatsAppResponse = $this->whatsAppMessage($id,$templateName);
+                if ($whatsAppResponse['status'] === 'error') {
+                    throw new \Exception($whatsAppResponse['message']);
+                }
+            }
+        }
+        
     DB::commit();
     
         return response()->json(['success' => true, 'message' => 'Updated successfully!'], 200);
@@ -768,7 +843,7 @@ public function jobStatusUpdate(Request $request){
     }
 
     public function orderCreation(Request $request){
-    
+
         $request->validate([
             'client' => 'nullable|string|max:300',
             'client_id' => 'nullable|integer',
@@ -778,7 +853,7 @@ public function jobStatusUpdate(Request $request){
             'product' => 'required|array',
             'dealer' => 'required|array',
             'sale_amount' => 'required|array',
-            'total_amount_sale' => 'required|numeric|min:0',
+            'total_amount_sale' => 'required|numeric',
             'advance_amount' => 'nullable|numeric',
         ]);
         
@@ -814,7 +889,7 @@ public function jobStatusUpdate(Request $request){
                     $job->advance_amount = $advanceAmount;
                     $job->balance_amount = $balanceAmount;
                     $job->total_amount = $totalAmount;
-                    
+                    $job->save();   
                 }
             }
             
@@ -987,10 +1062,26 @@ public function jobStatusUpdate(Request $request){
                             $order->received_date = Carbon::now();
                             $order->s_no = $request->sno;
 
+                            if ($request->sno == "no") {
+                                // Count all records where 'sno' starts with 'no'
+                                $noCount = StockSr::where('sno', 'LIKE', 'no%')->count();
+                            
+                                // Append the count to the 'sno' value
+                                $sno = $request->sno . '-' . ($noCount + 1); // Increment count for the new entry
+                            } else {
+                                $sno = $request->sno;
+                            }
+                            
+                                $existSno = StockSr::where('sno', $sno)->first();
+                                if ($existSno) {
+                                    return response()->json(['success' => false, 'message' => 'The Serial No is already exists!'], 400);
+                                }
+                
+
                             $stock = StockSr::create([
                                 'product_id' => $order->product,
                                 'order_id' => $order->id,
-                                'sno' => $request->sno,
+                                'sno' => $sno,
                                 'status' => 17,
                             ]);
 
@@ -1221,6 +1312,7 @@ public function jobStatusUpdate(Request $request){
                         'status' => $status,
                         'courier_amount' => $request->courier,
                         'courier_gst' => $request->courier_gst,
+                        'direct' => 1,
             ]);
             // Create orders if products are provided
             if ($request->has('product') && is_array($request->product)) {
@@ -1724,7 +1816,7 @@ public function jobStatusUpdate(Request $request){
             }
             
             $estimationCount = EstimationSr::count();
-            $estimateNo = $settings->estimation_prefix. $settings->estimation_sufix . "/" . ($estimationCount + 1);
+            $estimateNo = $settings->estimation_prefix. $settings->estimation_sufix . "/" . (500 + $estimationCount);
             $products = Productmaster::all();
                 
         DB::commit();
@@ -2026,17 +2118,23 @@ public function jobStatusUpdate(Request $request){
 
         $id = $request->id;
 
+        $settings = $this->settings;
+
         try {
        
                 $estimate = EstimationSr::find($id);
 
                 if($estimate){
                     $templateName = "sr_link_est";
-                    $whatsAppResponse = $this->whatsAppMessage($id,$templateName);
+
+                    if($settings->live == 1){
+                        $whatsAppResponse = $this->whatsAppMessage($id,$templateName);
             
                         if ($whatsAppResponse['status'] === 'error') {
                             throw new \Exception($whatsAppResponse['message']);
                         }
+                    }
+                   
                     
                     return response()->json(['success' => true, 'message' => 'Estimation Sent successfully!'], 200);
     
@@ -2989,7 +3087,22 @@ public function jobStatusUpdate(Request $request){
                 $stock = StockSr::find($id);
             
             if($stock){
-                $stock->sno = $request->sno;
+                if ($request->sno == "no") {
+                    // Count all records where 'sno' starts with 'no'
+                    $noCount = StockSr::where('sno', 'LIKE', 'no%')->count();
+                
+                    // Append the count to the 'sno' value
+                    $sno = $request->sno . '-' . ($noCount + 1); // Increment count for the new entry
+                } else {
+                    $sno = $request->sno;
+                }
+                
+                    $existSno = StockSr::where('sno', $sno)->first();
+                    if ($existSno) {
+                        return response()->json(['success' => false, 'message' => 'The Serial No is already exists!'], 400);
+                    }
+
+                $stock->sno = $sno;
                 $stock->dealer_id = $request->dealer;
                 $stock->updated_by = $user->id;
                 $stock->save();
@@ -3120,6 +3233,7 @@ public function jobStatusUpdate(Request $request){
 {
     $headerPath = public_path('assets/img/icons/brands/SR_PDF_HEADER.png');
     $footerPath = public_path('assets/img/icons/brands/SR_PDF_FOOTER.png');
+    $watermarkPath = public_path('assets/img/icons/brands/watermark.png');
 
     $theme = $this->theme;
 
@@ -3129,12 +3243,26 @@ public function jobStatusUpdate(Request $request){
     <head>
         <title>Estimate PDF</title>
         <style>
+            @page {
+                margin-bottom: 50px;
+            }
             body {
                 font-family: Arial, sans-serif;
                 margin: 0;
                 padding: 0;
                 position: relative;
                 min-height: 100vh;
+                padding-bottom: 150px; /* Ensure space for footer */
+            }
+             .watermark {
+                position: fixed;
+                top: 55%;
+                left: 40%;
+                width: 50%;
+                opacity: 0.2;
+                transform: translate(-50%, -50%);
+                z-index: -1;
+
             }
             .header {
                 text-align: center;
@@ -3143,22 +3271,6 @@ public function jobStatusUpdate(Request $request){
             .header img {
                 max-width: 100%;
                 height: auto;
-            }
-            .row {
-                display: flex;
-                margin: 15px 0;
-                padding: 15px;
-                border: 1px solid #ccc;
-            }
-            .row .col {
-                margin: 0 10px;
-            }
-            .client-title {
-                font-weight: bold;
-                font-size: 1.5rem;
-                color: ' . $theme->primaryColor . ';
-                text-align: center;
-                margin-bottom: 10px;
             }
             table {
                 width: 100%;
@@ -3183,23 +3295,16 @@ public function jobStatusUpdate(Request $request){
                 background-color: #f9f9f9;
             }
             .footer {
-                position: absolute;
+                position: fixed; /* Keep footer at bottom of every page */
                 bottom: 0;
+                left: 0;
                 width: 100%;
                 text-align: center;
+                background: white;
             }
             .footer img {
-                max-width: 100%;
+                width: 100%;
                 height: auto;
-            }
-            .amount-summary {
-                display: flex;
-                font-size: 14px;
-                margin: 10px 0;
-            }
-            .amount-summary span {
-                font-weight: bold;
-                color: red;
             }
             .net-value {
                 text-align: center;
@@ -3210,61 +3315,59 @@ public function jobStatusUpdate(Request $request){
             .net-value span {
                 color: black;
             }
-            .amount-in-words {
-                text-align: center;
-                font-weight: bold;
-                margin-top: 5px;
-                font-size: 14px;
-            }
-            .amount-in-words span {
+            .page-number {
+                position: fixed;
+                bottom: 10px;
+                right: 10px;
+                font-size: 12px;
                 color: black;
             }
         </style>
     </head>
     <body>
+    <div class="watermark">
+        <img src="' . $watermarkPath . '" alt="Watermark">
+    </div>
         <div class="header">
             <img src="' . $headerPath . '" alt="Header Image">
         </div>
-<!-- Title -->
-<h3 style="text-align: center; color: ' . $theme->primaryColor . '; margin: 5px 0;">Estimation</h4>
 
-<!-- Table -->
-<table style="width: 100%; border-collapse: collapse; border: 1px solid #ddd;">
-    <tr>
-        <!-- Left Column (Client Details) -->
-        <td style="vertical-align: top; width: 50%; padding: 10px; border-right: 2px solid #ddd;">
-            <p style="margin: 0;">
-                <strong>Name:</strong> ' . $estimate->clientInfo->name . '</p>
-            <p style="margin: 0;"><strong>Mobile:</strong> ' . $estimate->clientInfo->mobile_no . '</p>';
-if (!empty($estimate->clientInfo->address)) {
-    $html .= '<p style="margin: 0;"><strong>Address:</strong> ' . $estimate->clientInfo->address;
-}
-$html .= '</p>
-        </td>
+        <!-- Title -->
+        <h3 style="text-align: center; color: ' . $theme->primaryColor . '; margin: 5px 0;">Estimation</h3>
 
-        <!-- Right Column (Estimation Details) -->
-        <td style="vertical-align: top; width: 50%;  text-align: center;">
-            <p style="margin: 0;">
-                <strong>Estimation No:</strong> ' . $estimate->estimation_no . '</p><br>
-            <p style="margin: 0;"><strong>Estimation Date:</strong> ' . Carbon::parse($estimate->date)->format('d-m-Y') . '
-            </p>
-        </td>
-    </tr>
-</table>
+        <!-- Table -->
+        <table style="width: 100%; border-collapse: collapse; border: 1px solid #ddd;">
+            <tr>
+                <!-- Left Column (Client Details) -->
+                <td style="vertical-align: top; width: 50%; padding: 10px; border-right: 2px solid #ddd;">
+                    <p style="margin: 0;"><strong>Name:</strong> ' . $estimate->clientInfo->name . '</p>
+                    <p style="margin: 0;"><strong>Mobile:</strong> ' . $estimate->clientInfo->mobile_no . '</p>';
+    if (!empty($estimate->clientInfo->address)) {
+        $html .= '<p style="margin: 0;"><strong>Address:</strong> ' . $estimate->clientInfo->address . '</p>';
+    }
+    $html .= '
+                </td>
+
+                <!-- Right Column (Estimation Details) -->
+                <td style="vertical-align: top; width: 50%; text-align: center;">
+                    <p style="margin: 0;"><strong>Estimation No:</strong> ' . $estimate->estimation_no . '</p><br>
+                    <p style="margin: 0;"><strong>Estimation Date:</strong> ' . Carbon::parse($estimate->date)->format('d-m-Y') . '</p>
+                </td>
+            </tr>
+        </table>
 
         <table>
-           <thead>
-    <tr>
-        <th>#</th>
-        <th style="width: 30%;">Item Description</th>
-        <th style="width: 18%;">HSN/SAC</th>
-        <th style="width: 7%;">GST %</th>
-        <th style="width: 7%;">Qty</th>
-        <th style="width: 15%;">Rate</th>
-        <th style="width: 18%;">Amount</th>
-    </tr>
-</thead>
-
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th style="width: 30%;">Item Description</th>
+                    <th style="width: 18%;">HSN/SAC</th>
+                    <th style="width: 7%;">GST %</th>
+                    <th style="width: 7%;">Qty</th>
+                    <th style="width: 15%;">Rate</th>
+                    <th style="width: 18%;">Amount</th>
+                </tr>
+            </thead>
             <tbody>';
     foreach ($estimate->estimateItemInfo as $item) {
         $html .= '<tr>
@@ -3279,39 +3382,6 @@ $html .= '</p>
     }
     $html .= '</tbody>
             <tfoot>
-               <tr>
-    <td colspan="7">
-        <div class="amount-summary" style="text-align: center;">
-            <table style="width: 100%; border-collapse: collapse; border: none; margin: 0; padding: 0;">
-                <tr>
-                    <td style="text-align: center; border: none; padding:0;font-family: DejaVu Sans; font-size:13px;">
-                        <strong style="color: red;">Total Amount:</strong> 
-                        <span style="color: black;">' . NumberFormatter::formatIndian($estimate->total_amt) . '</span>
-                    </td>
-                    <td style="text-align: center; border: none; padding: 0;font-family: DejaVu Sans; font-size:13px;">
-                        <strong style="color: red;">Total Taxable:</strong> 
-                        <span style="color: black;">' . NumberFormatter::formatIndian($estimate->toatal_tax) . '</span>
-                    </td>
-                    <td style="text-align: center; border: none; padding: 0;font-family: DejaVu Sans; font-size:13px;">
-                        <strong style="color: red;">CGST:</strong> 
-                        <span style="color: black;">' . NumberFormatter::formatIndian($estimate->cgst_amt) . '</span>
-                    </td>
-                    <td style="text-align: center; border: none; padding: 0;font-family: DejaVu Sans; font-size:13px;">
-                        <strong style="color: red;">SGST:</strong> 
-                        <span style="color: black;">' . NumberFormatter::formatIndian($estimate->sgst_amt) . '</span>
-                    </td>
-                    <td style="text-align: center; border: none; padding: 0;font-family: DejaVu Sans; font-size:13px;">
-                        <strong style="color: red;">Round Off:</strong> 
-                        <span style="color: black;">' . NumberFormatter::formatIndian($estimate->round_off) . '</span>
-                    </td>
-                </tr>
-            </table>
-        </div>
-    </td>
-</tr>
-
-
-
                 <tr>
                     <td colspan="7" class="net-value" style="padding: 0;font-family: DejaVu Sans; font-size:13px;">
                         <p>Net Quotation Value: <span>' . NumberFormatter::formatIndian($estimate->total_amt) . '</span></p>
@@ -3320,13 +3390,28 @@ $html .= '</p>
                 </tr>
             </tfoot>
         </table>
+
+        <!-- Footer: Fixed at the bottom of every page -->
         <div class="footer">
             <img src="' . $footerPath . '" alt="Footer Image">
         </div>
+
+        <!-- Page Number -->
+        <script type="text/php">
+            if (isset($pdf)) {
+                $pdf->page_script(\'if (isset($pdf)) {
+                    $font = $fontMetrics->get_font("Arial, sans-serif", "normal");
+                    $pdf->text(520, 820, "Page " . $PAGE_NUM . " of " . $PAGE_COUNT, $font, 10);
+                }\');
+            }
+        </script>
     </body>
     </html>';
+    
     return $html;
 }
+
+
 
 
 public function pdfSales(Request $request, $id)
@@ -3464,6 +3549,7 @@ private function salesPdf($invoice, $grandTotalInWords)
 {
     $headerPath = public_path('assets/img/icons/brands/SR_PDF_HEADER.png');
     $footerPath = public_path('assets/img/icons/brands/SR_PDF_FOOTER.png');
+    $watermarkPath = public_path('assets/img/icons/brands/watermark.png');
 
     $theme = $this->theme;
 
@@ -3471,14 +3557,27 @@ private function salesPdf($invoice, $grandTotalInWords)
     <!DOCTYPE html>
     <html>
     <head>
-        <title>Estimate PDF</title>
+        <title>Sales PDF</title>
         <style>
+            @page {
+                margin-bottom: 50px;
+            }
             body {
                 font-family: Arial, sans-serif;
                 margin: 0;
                 padding: 0;
                 position: relative;
                 min-height: 100vh;
+                padding-bottom: 150px;
+            }
+            .watermark {
+                position: fixed;
+                top: 55%;
+                left: 40%;
+                width: 50%;
+                opacity: 0.2;
+                transform: translate(-50%, -50%);
+                z-index: -1;
             }
             .header {
                 text-align: center;
@@ -3487,22 +3586,6 @@ private function salesPdf($invoice, $grandTotalInWords)
             .header img {
                 max-width: 100%;
                 height: auto;
-            }
-            .row {
-                display: flex;
-                margin: 15px 0;
-                padding: 15px;
-                border: 1px solid #ccc;
-            }
-            .row .col {
-                margin: 0 10px;
-            }
-            .client-title {
-                font-weight: bold;
-                font-size: 1.5rem;
-                color: ' . $theme->primaryColor . ';
-                text-align: center;
-                margin-bottom: 10px;
             }
             table {
                 width: 100%;
@@ -3527,23 +3610,16 @@ private function salesPdf($invoice, $grandTotalInWords)
                 background-color: #f9f9f9;
             }
             .footer {
-                position: absolute;
+                position: fixed;
                 bottom: 0;
+                left: 0;
                 width: 100%;
                 text-align: center;
+                background: white;
             }
             .footer img {
-                max-width: 100%;
+                width: 100%;
                 height: auto;
-            }
-            .amount-summary {
-                display: flex;
-                font-size: 14px;
-                margin: 10px 0;
-            }
-            .amount-summary span {
-                font-weight: bold;
-                color: red;
             }
             .net-value {
                 text-align: center;
@@ -3554,18 +3630,19 @@ private function salesPdf($invoice, $grandTotalInWords)
             .net-value span {
                 color: black;
             }
-            .amount-in-words {
-                text-align: center;
-                font-weight: bold;
-                margin-top: 5px;
-                font-size: 14px;
-            }
-            .amount-in-words span {
+            .page-number {
+                position: fixed;
+                bottom: 10px;
+                right: 10px;
+                font-size: 12px;
                 color: black;
             }
         </style>
     </head>
     <body>
+    <div class="watermark">
+        <img src="' . $watermarkPath . '" alt="Watermark">
+    </div>
         <div class="header">
             <img src="' . $headerPath . '" alt="Header Image">
         </div>
@@ -3679,6 +3756,15 @@ $html .= '</p>
         <div class="footer">
             <img src="' . $footerPath . '" alt="Footer Image">
         </div>
+         <!-- Page Number -->
+        <script type="text/php">
+            if (isset($pdf)) {
+                $pdf->page_script(\'if (isset($pdf)) {
+                    $font = $fontMetrics->get_font("Arial, sans-serif", "normal");
+                    $pdf->text(520, 820, "Page " . $PAGE_NUM . " of " . $PAGE_COUNT, $font, 10);
+                }\');
+            }
+        </script>
     </body>
     </html>';
     return $html;
@@ -3795,7 +3881,7 @@ public function whatsAppData($id,$templateName){
                         ],
                         [
                             "type" => "text",
-                            "text" => $job->service_amount
+                            "text" => $job->total_amount
                         ]
                     ]
                 ]
@@ -3974,6 +4060,7 @@ public function saleStatusUpdate(Request $request){
 
     $id = $request->sale_id;
     $status = $request->status;
+    $settings = $this->settings;
     $user = Auth::user();
     try {
         // Start the transaction
@@ -4019,12 +4106,12 @@ public function saleStatusUpdate(Request $request){
                     $recivedAmount = $request->cash_amount ?? 0;
                     $given = $request->both_given_amount ?? 0;
                     $casAmount = $recivedAmount - $given;
-                    $sale->gpay = $request->gpay_amount ?? 0;
+                    $sale->g_pay = $request->gpay_amount ?? 0;
                     $sale->cash = $casAmount ?? 0;
                     $sale->given = $request->both_given_amount ?? 0;
                 }
                 else{
-                    $sale->gpay = $paidAmount;
+                    $sale->g_pay = $paidAmount;
                 }
                 
             }
@@ -4033,15 +4120,18 @@ public function saleStatusUpdate(Request $request){
             $sale->save();
         }
         
-        if($status == 24 || $status == 25){
+        if($settings->live == 1){
+            if($status == 24 || $status == 25){
 
-            $templateName = "sr_link_inv";
-            $whatsAppResponse = $this->whatsAppMessage($id,$templateName);
-
-            if ($whatsAppResponse['status'] === 'error') {
-                throw new \Exception($whatsAppResponse['message']);
+                $templateName = "sr_link_inv";
+                $whatsAppResponse = $this->whatsAppMessage($id,$templateName);
+    
+                if ($whatsAppResponse['status'] === 'error') {
+                    throw new \Exception($whatsAppResponse['message']);
+                }
             }
         }
+        
         
     DB::commit();
     

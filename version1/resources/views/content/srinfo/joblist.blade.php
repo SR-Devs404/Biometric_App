@@ -256,7 +256,7 @@
                       <span 
                           class="badge status-badge" 
                           style="background-color: {{ $job->statusInfo->color }};" 
-                          onclick="openStatusModal('{{ $job->id }}','{{$job->status}}','{{$job->remarks}}')">
+                          onclick="openStatusModal('{{ $job->id }}','{{$job->status}}','{{$job->remarks}}','{{$job->service_amount}}','{{$job->order_amount}}')">
                           {{ $job->statusInfo->name }}
                       </span>
                   </td>
@@ -311,34 +311,57 @@
             </select>
           </div>
           <div class="mb-4 d-none" id="paid-amount-group">
-            <label for="paid-amount" class="form-label">Paid Amount</label>
-            <input type="number" id="paid-amount" name="paid_amount" class="form-control" placeholder="Enter Paid Amount">
 
-            <label for="discount" class="form-label mt-3">Discount</label>
-            <input type="number" id="discount" name="discount" class="form-control" placeholder="Enter Discount">
+          <label for="type" class="form-label">Bill Type</label>
+                <select id="type" name="type" class="form-select">
+                  <option value="1">GST</option>
+                  <option value="2">Non GST</option>
+                  <option value="3">Service</option>
+                </select>
 
-            <!-- Mode of Payment -->
-            <label for="mode-of-payment" class="form-label mt-3">Mode of Payment</label>
-            <select id="mode-of-payment" name="mode_of_payment" class="form-select">
-              <option value="" selected disabled>Select Payment Mode</option>
-              <option value="G-Pay">G-Pay</option>
-              <option value="Cash">Cash</option>
-            </select>
-            
-            <!-- Conditional Fields for Cash -->
-            <div id="cash-fields" class="mt-3 d-none">
-              <label for="received-amount" class="form-label">Received Amount</label>
-              <input type="number" id="received-amount" name="received_amount" class="form-control" placeholder="Enter Received Amount">
+                <div class="mb-4 d-none" id="service-group">
 
-              <label for="given-amount" class="form-label mt-3">Given Amount</label>
-              <input type="number" id="given-amount" name="given_amount" class="form-control" placeholder="Enter Given Amount">
-            </div>
+                <label for="d-service-amount" class="form-label">Service Amount</label>
+                  <input type="number" id="d-service-amount" name="d_service_amount" class="form-control" placeholder="Enter Service Amount">
 
+                  <label for="paid-amount" class="form-label">Paid Amount</label>
+                  <input type="number" id="paid-amount" name="paid_amount" class="form-control" placeholder="Enter Paid Amount">
+
+                  <label for="discount" class="form-label mt-3">Discount</label>
+                  <input type="number" id="discount" name="discount" class="form-control" placeholder="Enter Discount">
+
+                  <!-- Mode of Payment -->
+                  <label for="mode-of-payment" class="form-label mt-3">Mode of Payment</label>
+                  <select id="mode-of-payment" name="mode_of_payment" class="form-select">
+                    <option value="" selected disabled>Select Payment Mode</option>
+                    <option value="G-Pay">G-Pay</option>
+                    <option value="Cash">Cash</option>
+                    <option value="Both">Both</option>
+                  </select>
+                  
+                  <!-- Conditional Fields for Cash -->
+                  <div id="cash-fields" class="mt-3 d-none">
+                    <div id="both-fields" class="d-none">
+                    <label for="gpay" class="form-label">G-Pay Amount</label>
+                    <input type="number" id="gpay" name="gpay" class="form-control" placeholder="Enter G-Pay Amount">
+                    </div>
+                    <label for="received-amount" class="form-label mt-3">Cash Amount</label>
+                    <input type="number" id="received-amount" name="received_amount" class="form-control" placeholder="Enter Received Amount">
+
+                    <label for="given-amount" class="form-label mt-3">Given Amount</label>
+                    <input type="number" id="given-amount" name="given_amount" class="form-control" placeholder="Enter Given Amount">
+                  </div>
+                </div>
+                
+          
           </div>
 
           <div class="mb-4 d-none" id="service-amount-group">
-            <label for="paid-amount" class="form-label">Service Amount</label>
+            <label for="service-amount" class="form-label">Service Amount</label>
             <input type="number" id="service-amount" name="service_amount" class="form-control" placeholder="Enter Service Amount">
+
+            <label for="order-amount" class="form-label mt-3">Product Amount</label>
+            <input type="number" id="order-amount" name="order_amount" class="form-control" placeholder="Enter Product Amount">
           </div>
           <div class="mb-4 d-none" id="return-note-group">
             <label for="remark" class="form-label">Remark</label>
@@ -867,12 +890,38 @@
   document.addEventListener("DOMContentLoaded", function () {
   const modeOfPayment = document.getElementById("mode-of-payment");
   const cashFields = document.getElementById("cash-fields");
+  const bothFields = document.getElementById("both-fields");
 
   modeOfPayment.addEventListener("change", function () {
     if (this.value === "Cash") {
       cashFields.classList.remove("d-none");
-    } else {
+      bothFields.classList.add("d-none");
+    } 
+    else if(this.value === "Both"){
+      cashFields.classList.remove("d-none");
+      bothFields.classList.remove("d-none");
+
+    }
+    else {
       cashFields.classList.add("d-none");
+      bothFields.classList.add("d-none");
+    }
+  });
+});
+
+</script>
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+  const type = document.getElementById("type");
+  const serviceGroup = document.getElementById("service-group");
+
+  type.addEventListener("change", function () {
+    if (this.value === "3") {
+      serviceGroup.classList.remove("d-none");
+    } 
+    
+    else {
+      serviceGroup.classList.add("d-none");
     }
   });
 });
@@ -1107,6 +1156,8 @@ function addProductRow() {
 let orders = JSON.parse(orderInfos);
 let orderDetailsContainer = document.getElementById('order-details-container');
 
+document.getElementById('order-details-container').innerHTML = '';
+
 orders.forEach(order => {
     // Create a container for each order
     let orderRow = document.createElement('div');
@@ -1131,18 +1182,21 @@ orders.forEach(order => {
     `;
 
     // Amount field
-    let amountField = `
+    let statusField = `
         <div class="col-md-3">
-            <label for="amount" class="form-label">Amount</label>
+            <label class="form-label">Status</label>
             <div class="input-group input-group-merge">
-                <span class="input-group-text"><i class="mdi mdi-currency-inr"></i></span>
-                <input type="text" class="form-control order-amount" name="amount[]" placeholder="Order Amount" value="${order.sale_amount || ''}" oninput="calculateTotalAmount()" readonly>
+                <span 
+                    class="badge status-badge" 
+                      style="background-color: ${order.status_info ? order.status_info.color : ''};">
+                          ${order.status_info ? order.status_info.name : ''}
+                </span>
             </div>
         </div>
     `;
 
     // Append fields to the orderRow div
-    orderRow.innerHTML = productField + dealerField + amountField;
+    orderRow.innerHTML = productField + dealerField + statusField;
     
     // Append the orderRow to the orderDetailsContainer
     orderDetailsContainer.appendChild(orderRow);
@@ -1210,51 +1264,131 @@ orders.forEach(order => {
 $(document).ready(function () {
     $('#tenant-form').on('submit', function (e) {
         e.preventDefault();
-
-        // Show SweetAlert confirmation
+        
         $('#tenantRegistrationModal').modal('hide');
+        
         Swal.fire({
             title: 'Are you sure?',
             icon: 'warning',
             showCancelButton: true,
-            confirmButtonColor: '#3085d6',
-            cancelButtonColor: '#d33',
-            confirmButtonText: 'Yes, submit it!',
+            confirmButtonText: 'Submit',
+            cancelButtonText: 'Cancel',
             reverseButtons: true,
+            customClass: {
+                popup: 'modern-alert',
+                confirmButton: 'modern-confirm',
+                cancelButton: 'modern-cancel'
+            },
+            html: `
+                <style>
+                    #paymentDetails {
+                        margin-top: 10px;
+                    }
+                    #cashDetails {
+                        margin-top: 10px;
+                    }
+                </style>
+                <div>
+                    <input type="checkbox" id="directDelivery" value="1">
+                    <label for="directDelivery"> Direct Delivery</label>
+                </div>
+                <div class="mb-4" id="paymentDetails" style="display: none;">
+                
+                    <label for="serviceAmount" class="form-label mt-3">Service Amount</label>
+                    <input type="number" id="serviceAmount" class="form-control" placeholder="Enter service amount">
+          
+                    <label for="paidAmount" class="form-label mt-3">Paid Amount</label>
+                    <input type="number" id="paidAmount" class="form-control" placeholder="Enter paid amount">
+          
+                <label for="paymentMethod" class="form-label mt-3">Payment Method</label>
+                   <select id="paymentMethod" class="form-select">
+                        <option value="">Select Payment Method</option>
+                        <option value="G-Pay">GPay</option>
+                        <option value="Cash">Cash</option>
+                        <option value="Both">Both</option>
+                    </select>
+              
+                    
+                    <div class="mb-4" id="cashDetails" style="display: none;">
+                      
+                        <div id="bothDetails" style="display: none;">
+                        <label for="gpayAmount" class="form-label mt-3">G-Pay Amount</label>
+                        <input type="number" id="gpayAmount" class="form-control" placeholder="Enter received amount">
+                        </div>
+            
+                     <label for="receivedAmount" class="form-label mt-3">Cash Amount</label>
+                        <input type="number" id="receivedAmount" class="form-control" placeholder="Enter received amount">
+            
+                       <label for="givenAmount" class="form-label mt-3">Given Amount</label>
+                        <input type="number" id="givenAmount" class="form-control" placeholder="Enter given amount">
+
+                    </div>
+                </div>
+            `,
+            didOpen: () => {
+                $('#directDelivery').on('change', function () {
+                    if ($(this).is(':checked')) {
+                        $('#paymentDetails').slideDown();
+                    } else {
+                        $('#paymentDetails').slideUp();
+                        $('#cashDetails').slideUp();
+                        $('#bothDetails').slideUp();
+                    }
+                });
+
+                $('#paymentMethod').on('change', function () {
+                    if ($(this).val() === 'Cash') {
+                        $('#cashDetails').slideDown();
+                        $('#bothDetails').slideUp();
+                    } 
+                    else if($(this).val() === 'Both'){
+                      $('#cashDetails').slideDown();
+                      $('#bothDetails').slideDown();
+                    }
+                    else {
+                        $('#cashDetails').slideUp();
+                        $('#bothDetails').slideUp();
+                    }
+                });
+            }
         }).then((result) => {
             if (result.isConfirmed) {
-              showLoader();
-                const formData = $(this).serialize();
+                showLoader();
+
+                let directDelivery = $('#directDelivery').is(':checked') ? 1 : 0;
+                let serviceAmount = $('#serviceAmount').val();
+                let paidAmount = $('#paidAmount').val();
+                let paymentMethod = $('#paymentMethod').val();
+                let receivedAmount = $('#receivedAmount').val();
+                let givenAmount = $('#givenAmount').val();
+                let gpayAmount = $('#gpayAmount').val();
+                
+                const formData = $(this).serialize() +
+                    `&directDelivery=${directDelivery}` +
+                    `&serviceAmount=${serviceAmount}` +
+                    `&paidAmount=${paidAmount}` +
+                    `&paymentMethod=${paymentMethod}` +
+                    `&receivedAmount=${receivedAmount}` +
+                    `&givenAmount=${givenAmount}` +
+                    `&gpayAmount=${gpayAmount}`;
 
                 $.ajax({
                     url: "{{ route('job-create-sr') }}",
                     type: 'POST',
                     data: formData,
                     success: function (response) {
+                        hideLoader();
                         if (response.success) {
-                            $('#tenantRegistrationModal').modal('hide');
-                            hideLoader();
                             showAlert(response.message, 'alert-success', 'mdi mdi-check-circle-outline');
-                            setTimeout(() => {
-                                location.reload();
-                            }, 3000);
                         } else {
-                            $('#tenantRegistrationModal').modal('hide');
-                            hideLoader();
                             showAlert(response.message, 'alert-danger', 'mdi mdi-alert-outline');
-                            setTimeout(() => {
-                                location.reload();
-                            }, 3000);
                         }
+                        setTimeout(() => location.reload(), 3000);
                     },
-                    error: function (xhr, status, error) {
-                        $('#tenantRegistrationModal').modal('hide');
+                    error: function (xhr) {
                         hideLoader();
                         const message = xhr.responseJSON?.message || 'An unexpected error occurred.';
                         showAlert(message, 'alert-danger', 'mdi mdi-alert-outline');
-                        setTimeout(() => {
-                            // location.reload();
-                        }, 3000);
                     }
                 });
             }
@@ -1274,17 +1408,12 @@ $(document).ready(function () {
         $('#alertContainer').removeClass('alert-success alert-danger').addClass(alertType);
         $('#alertContainer').show();
         $('#alertContainer .icon-left i').attr('class', iconClass);
-
         $('.progress-bar').css('width', '100%');
-        setTimeout(() => {
-            $('.progress-bar').css('width', '0%');
-        }, 50);
-
-        setTimeout(() => {
-            $('#alertContainer').fadeOut();
-        }, 3000);
+        setTimeout(() => $('.progress-bar').css('width', '0%'), 50);
+        setTimeout(() => $('#alertContainer').fadeOut(), 3000);
     }
 });
+
 </script>  
 <script>
 $(document).ready(function () {
@@ -1397,14 +1526,24 @@ $(document).ready(function () {
     }
 </script>
 <script>
-  function openStatusModal(jobId,status,remarks) {
+  function openStatusModal(jobId, status, remarks, service_amount, order_amount) {
+    // Hide all conditional sections
+    document.getElementById('paid-amount-group').classList.add('d-none');
+    document.getElementById('service-amount-group').classList.add('d-none');
+    document.getElementById('return-note-group').classList.add('d-none');
+
+    // Clear previous values
     document.getElementById('job-id').value = jobId;
-    document.getElementById('return_remark').value = remarks;
-    $('#job-status').val(status);
+    document.getElementById('return_remark').value = remarks || '';
+    document.getElementById('d-service-amount').value = service_amount || '';
+    document.getElementById('order-amount').value = order_amount || '';
+
+    $('#job-status').val(status).trigger('change');
+
+    // Show the modal
     var modal = new bootstrap.Modal(document.getElementById('statusModal'), {});
     modal.show();
 }
-
 </script>
 <script>
 $(document).ready(function () {

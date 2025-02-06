@@ -32,7 +32,8 @@ class Settings extends Model
         'job_prefix',
         'gst_percentage',
         'invoice_count',
-        'job_count'
+        'job_count',
+        'live'
     ];
     
     public function userInfo()

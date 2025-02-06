@@ -36,7 +36,9 @@ class JobListSr extends Model
         'mop',
         'received_amount',
         'given_amount',
-        'deleted_by'
+        'deleted_by',
+        'g_pay',
+        'cash'
     ];
 
     public function serviceTypeInfo()

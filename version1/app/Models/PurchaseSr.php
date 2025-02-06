@@ -31,7 +31,8 @@ class PurchaseSr extends Model
         'paid_date',
         'courier_amount',
         'courier_gst',
-        'deleted_by'
+        'deleted_by',
+        'direct'
     ];
 
     public function statusInfo(){
