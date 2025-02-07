@@ -2294,11 +2294,11 @@ public function jobStatusUpdate(Request $request){
 
     }
 
-    public function newSales(Request $request, $clientId,$temp,$mobile,$client,$type,$menuID){
+    public function newSales(Request $request, $clientId,$temp,$mobile,$client,$type,$menuID,$redirect){
         
         $settings = $this->settings;
         $user = Auth::user();
-    
+        $jobID = 0;
         try {
             // Start the transaction
             DB::beginTransaction();
@@ -2310,6 +2310,7 @@ public function jobStatusUpdate(Request $request){
                 if ($existingClient) {
                     
                     $clientId = $existingClient->id;
+
                 }
                 else{
                     $newClient = User::create([
@@ -2327,6 +2328,15 @@ public function jobStatusUpdate(Request $request){
                 
             }
               
+            $job = JobListSr::where('user_id', $clientId)->whereIn('status', [5, 7])->exists(); 
+
+            if ($job) {
+             return response()->json(['success' => false, 'message' => 'Please deliver the job first'], 400);
+            }
+            if($redirect == 1){
+                return response()->json(['success' => true, 'message' => 'Redirecting To the Billing'], 200);
+
+            }
 
             $client = User::find($clientId);
             
@@ -2346,7 +2356,7 @@ public function jobStatusUpdate(Request $request){
             }
             else{
 
-                return view('content.srinfo.salesNew', compact('invoiceNo','client','products','stocks','type','menuID'));
+                return view('content.srinfo.salesNew', compact('invoiceNo','client','products','stocks','type','menuID','jobID'));
             }
         }
         else{
@@ -2358,7 +2368,7 @@ public function jobStatusUpdate(Request $request){
         }
         else{
 
-            return view('content.srinfo.salesNew', compact('invoiceNo','client','products','stocks','type','menuID'));
+            return view('content.srinfo.salesNew', compact('invoiceNo','client','products','stocks','type','menuID','jobID'));
         }
         }
 
@@ -2376,9 +2386,7 @@ public function jobStatusUpdate(Request $request){
 
     }
 
-    public function jobSales(Request $request, $id,$type){
-
-        dd($id);
+    public function jobSales(Request $request, $jobID,$type){
         
         $settings = $this->settings;
         $user = Auth::user();
@@ -2388,41 +2396,29 @@ public function jobStatusUpdate(Request $request){
         
             DB::beginTransaction();
     
-          
+            $job = JobListSr::find($jobID);
 
-            $client = User::find($clientId);
+            $client = User::find($job->user_id);
             
             $billCount = BillingSr::count();
             $invoiceNo = $settings->invoice_prefix. $settings->invoice_sufix . "/" . ($settings->invoice_count + $billCount);
             $stocks = StockSr::where('status',17)->get();
             $products = Productmaster::all();
                 
-        DB::commit();
+            $orderCount = OrderSr::where('job_id')->count();
+    
+            // if($orderCount != 0){
+                
+            //     $orderData = OrderSr::where('job_id',$id)
 
-        if($type == 1){
-            if($temp != 0){
-                $estimateItemInfo = EstimationItemSr::where('estimation_id',$temp)->get();
+            //     return view('content.srinfo.salesTemp', compact('invoiceNo','client','products','stocks','estimateItemInfo','type','menuID'));
 
-                return view('content.srinfo.salesTemp', compact('invoiceNo','client','products','stocks','estimateItemInfo','type','menuID'));
+            // }
+            // else{
 
-            }
-            else{
-
-                return view('content.srinfo.salesNew', compact('invoiceNo','client','products','stocks','type','menuID'));
-            }
-        }
-        else{
-            if($temp != 0){
-                $estimateItemInfo = EstimationItemSr::where('estimation_id',$temp)->get();
-
-                return view('content.srinfo.salesTemp', compact('invoiceNo','client','products','stocks','estimateItemInfo','type','menuID'));
-
-        }
-        else{
-
-            return view('content.srinfo.salesNew', compact('invoiceNo','client','products','stocks','type','menuID'));
-        }
-        }
+                return view('content.srinfo.salesNew', compact('invoiceNo','client','products','stocks','type','menuID','jobID'));
+            // }
+        
 
        
                 
@@ -2464,6 +2460,7 @@ public function jobStatusUpdate(Request $request){
     
             if($type == 1){
                 $sales = BillingSr::create([
+                    'job_id' => $request->job_id,
                     'client_id' => $request->id,
                     'invoice_no'=> $request->inv_no,
                     'total_amt'=> $request->total_amount,
@@ -2539,6 +2536,7 @@ public function jobStatusUpdate(Request $request){
                     return response()->json(['success' => false, 'message' => 'Please Add the Purchase Entry for the Product!'], 400);
                 }
                 $sales = BillingSr::create([
+                    'job_id' => $request->job_id,
                     'client_id' => $request->id,
                     'invoice_no'=> $request->inv_no,
                     'total_amt'=> $request->total_amount,

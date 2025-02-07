@@ -46,7 +46,8 @@ class BillingSr extends Model
         'cash',
         'received',
         'given',
-        'paid_date'
+        'paid_date',
+        'job_id'
     
     ];
 
@@ -70,6 +71,11 @@ class BillingSr extends Model
     public function billingItemInfo()
     {
             return $this->hasMany(BillingItemSr::class, 'invoice_id', 'id');
+    }
+
+    public function jobItemInfo()
+    {
+            return $this->hasMany(JobListSr::class, 'job_id', 'id');
     }
 
 }

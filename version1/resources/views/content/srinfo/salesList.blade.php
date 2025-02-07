@@ -315,6 +315,7 @@
         <form id="status-form">
           @csrf
           <input type="hidden" class="form-label" name="sale_id" id="sale-id" value="0">
+          <input type="hidden" class="form-label" name="job_id" id="job-id" value="0">
           <div class="mb-4">
             <label for="role" class="form-label">Status</label>
             <select id="sale-status" name="status" class="form-select text-capitalize w-100">
@@ -325,7 +326,11 @@
             </select>
           </div>
           <div class="mb-4 d-none" id="paid-amount-group">
-            <label for="paid-amount" class="form-label">Paid Amount</label>
+
+            <label for="service-amount" class="form-label mt-3">Service Amount</label>
+            <input type="number" id="service-amount" name="service_amount" class="form-control" placeholder="Enter Service Amount" value="0">
+
+            <label for="paid-amount" class="form-label mt-3">Paid Amount</label>
             <input type="number" id="paid-amount" name="paid_amount" class="form-control" placeholder="Enter Paid Amount">
 
             <!-- Mode of Payment -->
@@ -605,11 +610,9 @@
   });
 </script>
 <script>
-  var menuID = "{{ $menuID }}";
-document.getElementById('submit-link').addEventListener('click', function(e) {
+  document.getElementById('submit-link').addEventListener('click', function(e) {
     e.preventDefault();
 
-    // Get the selected client ID
     var clientSelect = document.getElementById('client');
     var tempSelect = document.getElementById('temp');
     var mobileSelect = document.getElementById('mobile');
@@ -617,52 +620,82 @@ document.getElementById('submit-link').addEventListener('click', function(e) {
     var typeSelect = document.getElementById('type');
 
     var client = clientSelect.value;
-
     var temp = tempSelect.value;
-
     var mobile = mobileSelect.value;
-
     var clientID = clientIdSelect.value;
-
     var type = typeSelect.value;
+    var menuID = "{{ $menuID }}";
 
-    // Check if a client is selected
     if (!client) {
-      const message = 'Please Enter Client';
-        showAlert(message, 'alert-danger', 'mdi mdi-alert-outline');
-        setTimeout(() => {
-        }, 3000);
+        showAlert('Please Enter Client', 'alert-danger', 'mdi mdi-alert-outline');
         return;
     }
 
     if (!mobile) {
-      const message = 'Please Enter Mobile Number';
-        showAlert(message, 'alert-danger', 'mdi mdi-alert-outline');
-        setTimeout(() => {
-        }, 3000);
+        showAlert('Please Enter Mobile Number', 'alert-danger', 'mdi mdi-alert-outline');
         return;
     }
 
-    // Construct the URL with the client ID as a parameter and redirect
-    var url = "{{ url('sales-new-sr') }}/" + clientID + "/" + temp + "/" + mobile + "/" + client + "/" + type + "/" + menuID;
-    window.location.href = url;
+    // Construct the request URL
+    var url = "{{ url('sales-new-sr') }}/" + clientID + "/" + temp + "/" + mobile + "/" + client + "/" + type + "/" + menuID + "/" + 1;
+
+    // Send AJAX request
+    showLoader();
+    $.ajax({
+        url: url,
+        type: "GET",
+        success: function(response) {
+            if (response.success) {
+              hideLoader();
+              var redirect = "{{ url('sales-new-sr') }}/" + clientID + "/" + temp + "/" + mobile + "/" + client + "/" + type + "/" + menuID + "/" + 0;
+              window.location.href = redirect;
+                
+            } else {
+              hideLoader();
+                showAlert(response.message, 'alert-danger', 'mdi mdi-alert-outline');
+                setTimeout(() => {
+                  var menuID = "27"; // Blade variable passed from the server
+                  window.location.href = "{{ route('job-list-sr') }}?id=" + menuID;
+                }, 3000);
+            }
+        },
+        error: function(xhr) {
+          hideLoader();
+            var errorMessage = xhr.responseJSON ? xhr.responseJSON.message : "Something went wrong!";
+            showAlert(errorMessage, 'alert-danger', 'mdi mdi-alert-outline');
+            setTimeout(() => {
+              var menuID = "27"; // Blade variable passed from the server
+              window.location.href = "{{ route('job-list-sr') }}?id=" + menuID;
+                }, 3000);
+        }
+    });
+
+    function showLoader() {
+        $('#loadingOverlay').fadeIn();
+    }
+
+    function hideLoader() {
+        $('#loadingOverlay').fadeOut();
+    }
 
     function showAlert(message, alertType, iconClass) {
-    $('#alertMessage').text(message);
-    $('#alertContainer').removeClass('alert-success alert-danger').addClass(alertType);
-    $('#alertContainer').show();
-    $('#alertContainer .icon-left i').attr('class', iconClass);
+        $('#alertMessage').text(message);
+        $('#alertContainer').removeClass('alert-success alert-danger').addClass(alertType);
+        $('#alertContainer').show();
+        $('#alertContainer .icon-left i').attr('class', iconClass);
 
-    $('.progress-bar').css('width', '100%');
-    setTimeout(() => {
-      $('.progress-bar').css('width', '0%');
-    }, 50);
+        $('.progress-bar').css('width', '100%');
+        setTimeout(() => {
+            $('.progress-bar').css('width', '0%');
+        }, 50);
 
-    setTimeout(() => {
-      $('#alertContainer').fadeOut();
-    }, 3000);
-  }
+        setTimeout(() => {
+            $('#alertContainer').fadeOut();
+        }, 3000);
+    }
 });
+
+
 </script>  
 
 <script>

@@ -234,6 +234,7 @@
     <form id="estimationForm">
     @csrf
     <input type="hidden" class="form-control" id="id" name="id" value="{{$client->id}}"/>
+    <input type="hidden" class="form-control" id="job_id" name="job_id" value="{{$jobID}}"/>
     <input type="hidden" class="form-control" id="inv_no" name="inv_no" value="{{$invoiceNo}}"/>
     <input type="hidden" class="form-control" id="type" name="type" value="{{$type}}"/>
 
