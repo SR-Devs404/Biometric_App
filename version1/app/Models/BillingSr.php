@@ -73,9 +73,9 @@ class BillingSr extends Model
             return $this->hasMany(BillingItemSr::class, 'invoice_id', 'id');
     }
 
-    public function jobItemInfo()
+    public function jobInfo()
     {
-            return $this->hasMany(JobListSr::class, 'job_id', 'id');
+            return $this->belongsTo(JobListSr::class, 'job_id', 'id');
     }
 
 }

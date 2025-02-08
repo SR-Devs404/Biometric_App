@@ -2183,7 +2183,7 @@ public function jobStatusUpdate(Request $request){
 
         $today = now()->toDateString();
 
-        $query = BillingSr::with(['statusInfo','updatedByInfo:id,name','createdByInfo:id,name','clientInfo:id,name,mobile_no','billingItemInfo'])->orderBy('id', 'desc');
+        $query = BillingSr::with(['statusInfo','updatedByInfo:id,name','createdByInfo:id,name','clientInfo:id,name,mobile_no','billingItemInfo','jobInfo'])->orderBy('id', 'desc');
 
         if ($client != 0) {
             $query->where('client_id', $client); 
@@ -2459,6 +2459,10 @@ public function jobStatusUpdate(Request $request){
             DB::beginTransaction();
     
             if($type == 1){
+                if ($job = JobListSr::find($request->job_id)) {
+                    $job->update(['gst' => 1]);
+                }
+                
                 $sales = BillingSr::create([
                     'job_id' => $request->job_id,
                     'client_id' => $request->id,
@@ -2899,6 +2903,140 @@ public function jobStatusUpdate(Request $request){
             return response()->json(['success' => false, 'message' => 'An error occurred while updating the estimation.'], 400);
         }
     }
+
+    public function saleStatusUpdate(Request $request){
+        $request->validate([
+            'status' => 'required|numeric',
+            'sale_id' => 'required|integer',
+        ]);
+    
+        $id = $request->sale_id;
+        $status = $request->status;
+        $settings = $this->settings;
+        $user = Auth::user();
+        try {
+            // Start the transaction
+            DB::beginTransaction();
+    
+                $sale = BillingSr::find($id);
+            
+            if($sale){
+                if($status == 25){
+                    $sale->status = 21;
+                }
+                elseif($status == 24){
+                    $sale->status = 3;
+                }
+                else{
+                    $sale->status = $status;
+                }
+                
+                $sale->updated_by = $user->id;
+                if($status == 3 || $status == 24){
+                    $request->validate([
+                        'paid_amount' => 'required|numeric',
+                        'mode_of_payment' => 'required|string',
+                    ]);
+                    if ($job = JobListSr::find($request->job_id)) {
+                        $toalAmount = $request->service_amount + $request->bill_amount;
+                        $balanceAmount = $toalAmount - $request->paid_amount;
+                        $job->update([
+                            'service_amount' => $request->service_amount,
+                            'paid_amount' => $request->paid_amount,
+                            'mop' =>  $request->mode_of_payment,
+                            'total_amount' => $toalAmount,
+                            'balance_amount' => $balanceAmount,
+                            'order_amount' => $request->bill_amount,
+                            'status' => 8,
+                            'updated_by' => $user->id,
+                        ]);
+                    }
+                    
+                    $mop = $request->mode_of_payment;
+                    $paidAmount = $request->paid_amount;
+    
+                    $balanceAmount = $sale->total_amt - $paidAmount;
+                
+                    $sale->paid_amt = $paidAmount;
+                    $sale->balance_amt = $balanceAmount;
+                    $sale->mfp = $request->mode_of_payment;
+                    $sale->paid_date = Carbon::now();
+    
+                    if($mop == "Cash"){
+    
+                        $sale->cash = $paidAmount;
+                        $sale->received = $request->recived_amount ?? 0;
+                        $sale->given = $request->given_amount ?? 0;
+
+                        if ($job = JobListSr::find($request->job_id)) {
+                            $job->update([
+                                'cash' => $paidAmount,
+                                'received_amount' => $request->recived_amount ?? 0,
+                                'given_amount' =>  $request->given_amount ?? 0,
+                            ]);
+                        }
+    
+                    }
+                    elseif($mop == "Both"){
+                        $recivedAmount = $request->cash_amount ?? 0;
+                        $given = $request->both_given_amount ?? 0;
+                        $casAmount = $recivedAmount - $given;
+                        $sale->g_pay = $request->gpay_amount ?? 0;
+                        $sale->cash = $casAmount ?? 0;
+                        $sale->given = $request->both_given_amount ?? 0;
+
+                        if ($job = JobListSr::find($request->job_id)) {
+                            $job->update([
+                                'cash' => $casAmount,
+                                'received_amount' => $$recivedAmount ?? 0,
+                                'given_amount' =>  $given ?? 0,
+                                'g_pay' => $request->gpay_amount ?? 0,
+                            ]);
+                        }
+                    }
+                    else{
+                        $sale->g_pay = $paidAmount;
+                        if ($job = JobListSr::find($request->job_id)) {
+                            $job->update([
+                                'g_pay' => $paidAmount ?? 0,
+                            ]);
+                        }
+                    }
+                    
+                }
+                
+                
+                $sale->save();
+            }
+            
+            if($settings->live == 1){
+                if($status == 24 || $status == 25){
+    
+                    $templateName = "sr_link_inv";
+                    $whatsAppResponse = $this->whatsAppMessage($id,$templateName);
+        
+                    if ($whatsAppResponse['status'] === 'error') {
+                        throw new \Exception($whatsAppResponse['message']);
+                    }
+                }
+            }
+            
+            
+        DB::commit();
+        
+            return response()->json(['success' => true, 'message' => 'Updated successfully!'], 200);
+        
+            } catch (\Exception $e) {
+                // Rollback the transaction on error uiuoirewruwoerwe
+                if (DB::transactionLevel() > 0) {
+                    DB::rollBack();
+                }
+        
+                return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 400);
+            }
+    
+    }
+    
 
     public function stockList(Request $request){
 
@@ -4116,100 +4254,5 @@ return $data;
 }
 
 
-public function saleStatusUpdate(Request $request){
-    $request->validate([
-        'status' => 'required|numeric',
-        'sale_id' => 'required|integer',
-    ]);
-
-    $id = $request->sale_id;
-    $status = $request->status;
-    $settings = $this->settings;
-    $user = Auth::user();
-    try {
-        // Start the transaction
-        DB::beginTransaction();
-
-            $sale = BillingSr::find($id);
-        
-        if($sale){
-            if($status == 25){
-                $sale->status = 21;
-            }
-            elseif($status == 24){
-                $sale->status = 3;
-            }
-            else{
-                $sale->status = $status;
-            }
-            
-            $sale->updated_by = $user->id;
-            if($status == 3 || $status == 24){
-                $request->validate([
-                    'paid_amount' => 'required|numeric',
-                    'mode_of_payment' => 'required|string',
-                ]);
-                $mop = $request->mode_of_payment;
-                $paidAmount = $request->paid_amount;
-
-                $balanceAmount = $sale->total_amt - $paidAmount;
-            
-                $sale->paid_amt = $paidAmount;
-                $sale->balance_amt = $balanceAmount;
-                $sale->mfp = $request->mode_of_payment;
-                $sale->paid_date = Carbon::now();
-
-                if($mop == "Cash"){
-
-                    $sale->cash = $paidAmount;
-                    $sale->received = $request->recived_amount ?? 0;
-                    $sale->given = $request->given_amount ?? 0;
-
-                }
-                elseif($mop == "Both"){
-                    $recivedAmount = $request->cash_amount ?? 0;
-                    $given = $request->both_given_amount ?? 0;
-                    $casAmount = $recivedAmount - $given;
-                    $sale->g_pay = $request->gpay_amount ?? 0;
-                    $sale->cash = $casAmount ?? 0;
-                    $sale->given = $request->both_given_amount ?? 0;
-                }
-                else{
-                    $sale->g_pay = $paidAmount;
-                }
-                
-            }
-            
-            
-            $sale->save();
-        }
-        
-        if($settings->live == 1){
-            if($status == 24 || $status == 25){
-
-                $templateName = "sr_link_inv";
-                $whatsAppResponse = $this->whatsAppMessage($id,$templateName);
-    
-                if ($whatsAppResponse['status'] === 'error') {
-                    throw new \Exception($whatsAppResponse['message']);
-                }
-            }
-        }
-        
-        
-    DB::commit();
-    
-        return response()->json(['success' => true, 'message' => 'Updated successfully!'], 200);
-    
-        } catch (\Exception $e) {
-            // Rollback the transaction on error uiuoirewruwoerwe
-            if (DB::transactionLevel() > 0) {
-                DB::rollBack();
-            }
-    
-            return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 400);
-        }
-
-}
 
 }

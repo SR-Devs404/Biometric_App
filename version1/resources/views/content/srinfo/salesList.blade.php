@@ -328,7 +328,11 @@
           <div class="mb-4 d-none" id="paid-amount-group">
 
             <label for="service-amount" class="form-label">Service Amount</label>
-            <input type="number" id="service-amount" name="service_amount" class="form-control" placeholder="Enter Service Amount" value="0">
+            <input type="number" id="service-amount" name="service_amount" class="form-control" placeholder="Enter Service Amount">
+
+            <label for="bill-amount" class="form-label mt-3">Bill Amount</label>
+            <input type="number" id="bill-amount" name="bill_amount" class="form-control" placeholder="Enter Bill Amount">
+
 
             <label for="paid-amount" class="form-label mt-3">Paid Amount</label>
             <input type="number" id="paid-amount" name="paid_amount" class="form-control" placeholder="Enter Paid Amount">
@@ -732,10 +736,13 @@
     document.getElementById('both-amount-group').classList.add('d-none');
     document.getElementById('paid-amount-group').classList.add('d-none');
 
+    const total = parseFloat(billAmount) + parseFloat(serviceAmount);
+
     document.getElementById('sale-id').value = orderId;
     document.getElementById('job-id').value = jobID;
     document.getElementById('service-amount').value = serviceAmount;
-    document.getElementById('paid-amount').value = billAmount;
+    document.getElementById('paid-amount').value = total;
+    document.getElementById('bill-amount').value = billAmount;
 
     $('#sale-status').val(status);
     var modal = new bootstrap.Modal(document.getElementById('statusModal'), {});
