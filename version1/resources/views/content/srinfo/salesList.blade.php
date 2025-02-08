@@ -271,7 +271,7 @@
               <span 
                   class="badge status-badge" 
                   style="background-color: {{ $invoice->statusInfo->color }};" 
-                  onclick="openStatusModal('{{ $invoice->id }}','{{$invoice->status}}')">
+                  onclick="openStatusModal('{{ $invoice->id }}','{{$invoice->status}}','{{$invoice->job_id}}','{{$invoice->jobInfo->service_amount ?? 0}}','{{$invoice->total_amt}}')">
                   {{ $invoice->statusInfo->name }}
               </span>
           </td>
@@ -327,7 +327,7 @@
           </div>
           <div class="mb-4 d-none" id="paid-amount-group">
 
-            <label for="service-amount" class="form-label mt-3">Service Amount</label>
+            <label for="service-amount" class="form-label">Service Amount</label>
             <input type="number" id="service-amount" name="service_amount" class="form-control" placeholder="Enter Service Amount" value="0">
 
             <label for="paid-amount" class="form-label mt-3">Paid Amount</label>
@@ -727,8 +727,16 @@
     }
 </script>
 <script>
-  function openStatusModal(orderId,status) {
+  function openStatusModal(orderId,status,jobID,serviceAmount,billAmount) {
+    document.getElementById('cash-amount-group').classList.add('d-none');
+    document.getElementById('both-amount-group').classList.add('d-none');
+    document.getElementById('paid-amount-group').classList.add('d-none');
+
     document.getElementById('sale-id').value = orderId;
+    document.getElementById('job-id').value = jobID;
+    document.getElementById('service-amount').value = serviceAmount;
+    document.getElementById('paid-amount').value = billAmount;
+
     $('#sale-status').val(status);
     var modal = new bootstrap.Modal(document.getElementById('statusModal'), {});
     modal.show();
