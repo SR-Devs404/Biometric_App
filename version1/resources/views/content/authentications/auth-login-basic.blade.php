@@ -88,7 +88,7 @@
 
         <div class="card-body mt-2">
           <h4 class="mb-2">Welcome to Your Next Adventure 🚀</h4>
-          <p class="mb-4">"Your Space, Your Possibilities—Sign in to begin."</p>
+          <p class="mb-4">"Your Space, Your Possibilities—Sign in to begin."😊</p>
 
           <!-- AJAX Form Submission -->
           <form id="formAuthentication" class="mb-3">
