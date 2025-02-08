@@ -78,21 +78,24 @@
         <!-- Logo -->
         <div class="app-brand justify-content-center mt-5">
           <a href="{{ url('/') }}" class="app-brand-link gap-2">
-            <span class="app-brand-logo demo">@include('_partials.macros', ["height" => 20, "withbg" => 'fill: #fff;'])</span>
+          <span class="app-brand-logo demo">
+              <img src="{{ asset('profile_images/' . $settings->icon_path) }}" alt="Logo" height="50">
+          </span>
+
             <span class="app-brand-text demo text-heading fw-semibold">{{ config('variables.templateName') }}</span>
           </a>
         </div>
 
         <div class="card-body mt-2">
-          <h4 class="mb-2">Welcome to {{ config('variables.templateName') }}! 👋</h4>
-          <p class="mb-4">Please sign-in to your account and start the adventure</p>
+          <h4 class="mb-2">Welcome to Your Next Adventure 🚀</h4>
+          <p class="mb-4">"Your Space, Your Possibilities—Sign in to begin." 😊</p>
 
           <!-- AJAX Form Submission -->
           <form id="formAuthentication" class="mb-3">
             @csrf
             <div class="form-floating form-floating-outline mb-3">
               <input type="text" class="form-control" id="email-username" name="email-username" placeholder="Enter your email or username" autofocus>
-              <label for="email-username">Email or Username</label>
+              <label for="email-username">Email or Mobile No</label>
             </div>
             <div class="mb-3">
               <div class="form-password-toggle">
@@ -142,7 +145,7 @@
       event.preventDefault(); // Prevent default form submission
 
       const formData = new FormData(loginForm);
-      
+      showLoader();
       fetch('{{ route('login') }}', {
         method: 'POST',
         headers: {
@@ -153,10 +156,12 @@
       .then(response => response.json())
       .then(data => {
         if (data.success) {
+          hideLoader();
           showAlert(data.message, 'alert-success', 'mdi mdi-bell-ring-outline');
 
           // Redirect to dashboard after the alert
           setTimeout(() => {
+            showLoader();
             window.location.href = '{{ route('dashboard-analytics') }}';
           }, 3000); // Delay for the alert
         } else {
@@ -170,6 +175,14 @@
         showAlert('An error occurred.', 'alert-danger', 'mdi mdi-bell-ring-outline');
       });
     });
+
+    function showLoader() {
+        $('#loadingOverlay').fadeIn();
+    }
+
+    function hideLoader() {
+        $('#loadingOverlay').fadeOut();
+    }
 
     function showAlert(message, alertType, iconClass) {
       alertMessage.textContent = message;
