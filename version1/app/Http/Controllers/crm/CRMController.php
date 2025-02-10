@@ -1016,7 +1016,14 @@ public function productList(Request $request){
 
     $productGst = Gstpage::all();
 
-    $statusList = Status::all();
+    $menuCategory = StatusCategory::where('menu_id', $menuID)->first();
+$nonMenuCategory = StatusCategory::whereIn('id', [9, 10])->pluck('id')->toArray();
+
+// Ensure menu category ID exists before merging
+$statusCategoryIds = array_merge($menuCategory ? [$menuCategory->id] : [], $nonMenuCategory);
+        // Query Status
+    $statusList = Status::whereIn('category', $statusCategoryIds)->get();
+
 
     return view('content.crm.productMaster', compact('totalProduct','commonProduct','hsnPending','ratePending','productList','productCategory','productGst','products','statusList'));
 
