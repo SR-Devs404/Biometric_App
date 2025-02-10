@@ -1235,10 +1235,10 @@ public function jobStatusUpdate(Request $request){
         $purchaseList = $query->paginate(10)->appends($request->query());
 
         $menuCategory = StatusCategory::where('menu_id', $menuID)->first();
-        $nonMenuCategory = StatusCategory::where('id', 7)->first();
+        $nonMenuCategory = StatusCategory::whereIn('id', [7, 10])->pluck('id')->toArray();
 
-        // Extract IDs
-        $statusCategoryIds = [$menuCategory->id, $nonMenuCategory->id];
+// Ensure menu category ID exists before merging
+        $statusCategoryIds = array_merge($menuCategory ? [$menuCategory->id] : [], $nonMenuCategory);
 
         // Query Status
         $statusList = Status::whereIn('category', $statusCategoryIds)->get();
