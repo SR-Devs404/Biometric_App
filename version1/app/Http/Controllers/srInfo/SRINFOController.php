@@ -3964,12 +3964,11 @@ $html .= '</td>
             if (isset($pdf)) {
                 $pdf->page_script(\'if (isset($pdf)) {
                     $font = $fontMetrics->get_font("Arial, sans-serif", "normal");
-                    $pdf->text(30, 820, \'Company Name | Address | Contact\', $font, 10);
-
                     $pdf->text(520, 820, "Page " . $PAGE_NUM . " of " . $PAGE_COUNT, $font, 10);
                 }\');
             }
         </script>
+
     </body>
     </html>';
     return $html;
