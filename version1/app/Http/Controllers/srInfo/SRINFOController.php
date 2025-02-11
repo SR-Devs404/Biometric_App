@@ -3897,7 +3897,7 @@ $html .= '</td>
                                 ' . $item->product . '<br>
                                 <ul>';
                 foreach (explode(',', $item->sno) as $sno) {
-                    if(!Str::startsWith($sno, 'no-')){
+                    if(!Str::startsWith($sno, 'no-') && !Str::startsWith($sno, 'nill')){
                         $html .= '<li>' . $sno . '</li>';
                     }  
                 }
