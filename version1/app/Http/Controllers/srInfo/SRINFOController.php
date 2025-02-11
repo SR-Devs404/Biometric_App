@@ -3859,11 +3859,17 @@ private function salesPdf($invoice, $grandTotalInWords)
             <p style="margin: 0;">
                 <strong>Name:</strong> ' . $invoice->clientInfo->billing_name . '</p>
             <p style="margin: 0;"><strong>Mobile:</strong> ' . $invoice->clientInfo->billing_mobile . '</p>';
+
 if (!empty($invoice->clientInfo->billing_address)) {
-    $html .= '<p style="margin: 0;"><strong>Address:</strong> ' . $invoice->clientInfo->billing_address;
+    $html .= '<p style="margin: 0;"><strong>Address:</strong> ' . $invoice->clientInfo->billing_address . '</p>';
 }
-$html .= '</p>
-        </td>
+
+// Condition to check if type is 1 and GST number is available
+if ($invoice->type == 1 && !empty($invoice->clientInfo->gst_no)) {
+    $html .= '<p style="margin: 0;"><strong>GST:</strong> ' . $invoice->clientInfo->gst_no . '</p>';
+}
+
+$html .= '</td>
 
         <!-- Right Column (Estimation Details) -->
         <td style="vertical-align: top; width: 50%;  text-align: center;">
