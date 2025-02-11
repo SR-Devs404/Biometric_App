@@ -205,7 +205,7 @@ use Illuminate\Support\Str;
                     <i class="mdi mdi-pencil"></i> Edit
                 </a>
                 @endif
-                <a href="{{ route('sales-pdf-sr', ['id' => $invoice->id]) }}" title="Download" class="btn-neon">
+                <a href="{{ route('sales-pdf-sr', ['id' => $invoice->id]) }}" title="Download" class="btn-neon" target="_blank">
                     <i class="mdi mdi-download"></i> Download
                 </a>
              </div>

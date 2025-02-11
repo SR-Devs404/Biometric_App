@@ -652,7 +652,7 @@
             if (response.success) {
               hideLoader();
               var redirect = "{{ url('sales-new-sr') }}/" + clientID + "/" + temp + "/" + mobile + "/" + client + "/" + type + "/" + menuID + "/" + 0;
-              window.location.href = redirect;
+              window.open(redirect, '_blank');
                 
             } else {
               hideLoader();
