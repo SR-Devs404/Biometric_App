@@ -3809,7 +3809,7 @@ private function salesPdf($invoice, $grandTotalInWords)
             tfoot td {
                 font-weight: bold;
                 color: ' . $theme->primaryColor . ';
-                background-color: #f9f9f9;
+                
             }
             .footer {
                 position: absolute;
