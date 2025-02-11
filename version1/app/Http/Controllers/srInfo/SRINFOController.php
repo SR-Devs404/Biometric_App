@@ -3777,7 +3777,7 @@ private function salesPdf($invoice, $grandTotalInWords)
                 top: 55%;
                 left: 40%;
                 width: 50%;
-                opacity: 0.1;
+                opacity: 1;
                 transform: translate(-50%, -50%);
                 z-index: -1;
             }
