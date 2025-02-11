@@ -3762,7 +3762,7 @@ private function salesPdf($invoice, $grandTotalInWords)
         <title>Sales PDF</title>
         <style>
             @page {
-                margin-bottom: 50px;
+                margin-bottom: 100px;
             }
             body {
                 font-family: Arial, sans-serif;
@@ -3812,7 +3812,7 @@ private function salesPdf($invoice, $grandTotalInWords)
                 background-color: #f9f9f9;
             }
             .footer {
-                position: fixed;
+                position: absolute;
                 bottom: 0;
                 left: 0;
                 width: 100%;
@@ -3820,8 +3820,9 @@ private function salesPdf($invoice, $grandTotalInWords)
                 background: white;
             }
             .footer img {
-                width: 100%;
+                max-width: 100%;
                 height: auto;
+                display: block;
             }
             .net-value {
                 text-align: center;
@@ -3832,14 +3833,8 @@ private function salesPdf($invoice, $grandTotalInWords)
             .net-value span {
                 color: black;
             }
-            .page-number {
-                position: fixed;
-                bottom: 10px;
-                right: 10px;
-                font-size: 12px;
-                color: black;
-            }
         </style>
+
     </head>
     <body>
     <div class="watermark">
@@ -3962,17 +3957,18 @@ $html .= '</td>
             </tfoot>
         </table>
         <div class="footer">
-            <img src="' . $footerPath . '" alt="Footer Image">
-        </div>
-         <!-- Page Number -->
-        <script type="text/php">
-            if (isset($pdf)) {
-                $pdf->page_script(\'if (isset($pdf)) {
-                    $font = $fontMetrics->get_font("Arial, sans-serif", "normal");
-                    $pdf->text(520, 820, "Page " . $PAGE_NUM . " of " . $PAGE_COUNT, $font, 10);
-                }\');
-            }
-        </script>
+    <img src="' . $footerPath . '" alt="Footer Image">
+</div>
+
+<script type="text/php">
+    if (isset($pdf)) {
+        $pdf->page_script("
+            $font = $fontMetrics->get_font(\'Arial, sans-serif\', \'normal\');
+            $pdf->text(30, 820, \'Company Name | Address | Contact\', $font, 10);
+            $pdf->text(520, 820, \'Page \' . $PAGE_NUM . \' of \' . $PAGE_COUNT, $font, 10);
+        ");
+    }
+</script>
     </body>
     </html>';
     return $html;
