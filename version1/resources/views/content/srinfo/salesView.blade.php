@@ -287,7 +287,7 @@ use Illuminate\Support\Str;
     <tr>
         <td colspan="7" class="text-end">
             <div style="display: flex; justify-content: space-between; align-items: center; font-size: 14px;">
-                <span style="color: red;">Total Amount  :  <span style="color: black;">{{ \App\Helpers\NumberFormatter::formatIndian($invoice->total_amt) }}</span></span>
+                <span style="color: red;">Total Amount  :  <span style="color: black;">{{ \App\Helpers\NumberFormatter::formatIndian($invoice->net_amt) }}</span></span>
                 <span style="color: red;">Total Taxable  : <span style="color: black;">{{ \App\Helpers\NumberFormatter::formatIndian($invoice->toatal_tax) }}</span></span>
                 <span style="color: red;">CGST Value  : <span style="color: black;">{{ \App\Helpers\NumberFormatter::formatIndian($invoice->cgst_amt) }}</span></span>    
                 <span style="color: red;">SGST Value  : <span style="color: black;">{{ \App\Helpers\NumberFormatter::formatIndian($invoice->sgst_amt) }}</span></span>
