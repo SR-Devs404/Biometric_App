@@ -3918,7 +3918,7 @@ $html .= '</td>
                 <tr>
                     <td style="text-align: center; border: none; padding:0;font-family: DejaVu Sans; font-size:13px;">
                         <strong style="color: red;">Total Amount:</strong> 
-                        <span style="color: black;">' . NumberFormatter::formatIndian($invoice->total_amt) . '</span>
+                        <span style="color: black;">' . NumberFormatter::formatIndian($invoice->net_amt) . '</span>
                     </td>
                     <td style="text-align: center; border: none; padding: 0;font-family: DejaVu Sans; font-size:13px;">
                         <strong style="color: red;">Total Taxable:</strong> 
