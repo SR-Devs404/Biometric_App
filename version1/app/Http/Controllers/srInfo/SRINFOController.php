@@ -1769,7 +1769,7 @@ public function jobStatusUpdate(Request $request){
         $statusList = Status::whereIn('category', $statusCategoryIds)->get();
 
 
-        $clientList = User::all();
+        $clientList = User::orderBy('id', 'desc')->get();
 
         $products = Productmaster::all();
 
@@ -2275,7 +2275,7 @@ public function jobStatusUpdate(Request $request){
 
         $statusList = Status::whereIn('category', $statusCategoryIds)->get();
 
-        $clientList = User::all();
+        $clientList = User::orderBy('id', 'desc')->get();
 
         $products = Productmaster::all();
 
