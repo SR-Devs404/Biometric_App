@@ -201,7 +201,7 @@ use Illuminate\Support\Str;
              <!-- Action Buttons -->
              <div class="text-end">
                 @if ($invoice->status != 3)
-                <a href="{{ route('sales-edit-sr', ['id' => $invoice->id,'menuID' => $menuID]) }}" title="Edit" class="btn-neon">
+                <a href="{{ route('sales-edit-sr', ['id' => $invoice->id,'menuID' => $menuID]) }}" title="Edit" class="btn-neon" target="_blank">
                     <i class="mdi mdi-pencil"></i> Edit
                 </a>
                 @endif
