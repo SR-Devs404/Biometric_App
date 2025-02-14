@@ -36,6 +36,47 @@
 <script src="{{ asset('assets/js/select.js') }}"></script>
 <script src="{{ asset('assets/js/delete.js') }}"></script>
 <script src="{{ asset('assets/js/loader.js') }}"></script>
+<script>
+let idleTime = 0;
+let sessionCheckInterval = 60000; // Check session every 60 seconds (1 minute)
+
+$(document).ready(function () {
+    // Reset idle timer when user interacts
+    $(document).on('mousemove keydown click scroll', function () {
+        idleTime = 0;
+    });
+
+    // Start idle timer
+    setInterval(() => {
+        idleTime++;
+
+        if (idleTime >= 60) { // 60 minutes = 1 hour
+            logoutUser();
+        }
+    }, 60000); // Runs every minute
+
+    // Function to check session and log out
+    function logoutUser() {
+        $.ajax({
+            url: "{{ route('session-check') }}",
+            type: 'GET',
+            success: function (response) {
+                if (!response.active) {
+                    Swal.fire({
+                        title: 'Session Expired',
+                        text: 'Your session has expired. Please log in again.',
+                        icon: 'warning',
+                        confirmButtonText: 'OK'
+                    }).then(() => {
+                        window.location.href = "{{ route('logout') }}";
+                    });
+                }
+            }
+        });
+    }
+});
+</script>
+
 
 @stack('scripts')
 

@@ -314,3 +314,7 @@ Route::get('/form/layouts-horizontal', [HorizontalForm::class, 'index'])->name('
 // tables
 Route::get('/tables/basic', [TablesBasic::class, 'index'])->name('tables-basic');
 Route::get('logout', [LoginBasic::class, 'logout'])->name('logout');
+Route::get('/session-check', function () {
+    return response()->json(['active' => auth()->check()]);
+})->name('session-check');
+
