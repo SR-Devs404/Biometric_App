@@ -2924,15 +2924,14 @@ public function jobStatusUpdate(Request $request){
                 if($status == 25){
                     $sale->status = 21;
                 }
-                elseif($status == 24){
-                    $sale->status = 3;
-                }
                 else{
-                    $sale->status = $status;
+                    if($status != 24){
+                        $sale->status = $status;
+                    }
                 }
                 
                 $sale->updated_by = $user->id;
-                if($status == 3 || $status == 24){
+                if($status == 3){
                     $request->validate([
                         'paid_amount' => 'required|numeric',
                         'mode_of_payment' => 'required|string',
@@ -3010,7 +3009,7 @@ public function jobStatusUpdate(Request $request){
             }
             
             if($settings->live == 1){
-                if($status == 24 || $status == 25){
+                if($status == 24 || $status == 25 || $status == 3){
     
                     $templateName = "sr_link_inv";
                     $whatsAppResponse = $this->whatsAppMessage($id,$templateName);
@@ -3844,7 +3843,7 @@ private function salesPdf($invoice, $grandTotalInWords)
             <img src="' . $headerPath . '" alt="Header Image">
         </div>
 <!-- Title -->
-<h3 style="text-align: center; color: ' . $theme->primaryColor . '; margin: 5px 0;">Invoice</h4>
+<h3 style="text-align: center; color: ' . $theme->primaryColor . '; margin: 5px 0;">Invoice-'.$invoice->statusInfo->name.'</h4>
 
 <!-- Table -->
 <table style="width: 100%; border-collapse: collapse; border: 1px solid #ddd;">
@@ -3955,12 +3954,15 @@ $html .= '</td>
                     </td>
                 </tr>
             </tfoot>
-        </table>
-        <div class="footer">
-    <img src="' . $footerPath . '" alt="Footer Image">
-</div>
-
-<script type="text/php">
+        </table>';
+        if($invoice->status != 21 && $invoice->status != 13){
+           $html.= '<div class="footer">
+            <img src="' . $footerPath . '" alt="Footer Image">
+                </div>';
+        
+        }
+        
+$html.='<script type="text/php">
             if (isset($pdf)) {
                 $pdf->page_script(\'if (isset($pdf)) {
                     $font = $fontMetrics->get_font("Arial, sans-serif", "normal");
@@ -4180,7 +4182,7 @@ public function whatsAppData($id,$templateName){
  elseif ($templateName == "sr_link_inv") {
     $billing = BillingSr::find($id);
 
-    $url = "https://app.srinfosolutions.com/salespdfdownloadsr/".$id;
+    $url = env('BILL_URL').$id;
 
     $data = [
         "to" => '91'.$billing->clientInfo->mobile_no,
@@ -4218,7 +4220,7 @@ public function whatsAppData($id,$templateName){
 elseif ($templateName == "sr_link_est") {
     $estimate = EstimationSr::find($id);
 
-    $url = "https://app.srinfosolutions.com/estimatepdfdownloadsr/".$id;
+    $url = env('EST_URL').$id;
 
     $data = [
         "to" => '91'.$estimate->clientInfo->mobile_no,

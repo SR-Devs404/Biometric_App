@@ -488,7 +488,7 @@
     const paidAmountGroup = document.getElementById('paid-amount-group');
 
     purchaseStatus.addEventListener('change', function () {
-      if (this.value === '3' || this.value === '24') { // Show Paid Amount input if status value is 3
+      if (this.value === '3') { // Show Paid Amount input if status value is 3
         paidAmountGroup.classList.remove('d-none');
       } 
       else { // Hide Paid Amount input for other status values
