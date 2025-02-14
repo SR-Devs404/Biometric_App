@@ -235,6 +235,7 @@ Route::post('/basicInfo-update', [SettingController::class, 'basicInfo'])->name(
 Route::post('/settings-profile-update', [SettingController::class, 'updateProfile'])->name('settings-profile-update');
 Route::post('/prefix-suffix-update', [SettingController::class, 'prefixSuffix'])->name('prefix-suffix-update');
 Route::post('/theme-update', [SettingController::class, 'themeUpdate'])->name('theme-update');
+Route::post('/live', [SettingController::class, 'live'])->name('live');
 
 });
 // layout

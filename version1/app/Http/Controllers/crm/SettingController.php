@@ -230,4 +230,44 @@ public function prefixSuffix(Request $request){
         }
 
     }
+
+    public function live(Request $request){
+
+        $request->validate([
+            'live' => 'required|integer',
+        ]);
+    
+        DB::beginTransaction();
+    
+        $user = Auth::user();
+        $id = $request->id;
+    
+        try {
+            // Prepare the data to be saved or updated
+
+            $settings = Settings::first();
+
+            if($settings){
+                $settings->live = $request->live;
+                $settings->updated_by = $user->id;
+                $settings->save();
+            }
+            
+    
+            DB::commit();
+
+            if($request->live == 1){
+                return response()->json(['success' => true, 'message' => 'Changed to Live'], 200);
+            }
+            else{
+                return response()->json(['success' => true, 'message' => 'Changed to Offline'], 200);
+            }
+    
+        } catch (\Exception $e) {
+            DB::rollBack();
+    
+            return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 400);
+        }
+
+    }
 }

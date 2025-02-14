@@ -49,24 +49,43 @@ $navbarDetached = ($navbarDetached ?? '');
 
         <!-- Place this tag where you want the button to render. -->
         <li class="nav-item lh-1 me-3">
-            <a class="github-button" href="https://github.com/themeselection/materio-bootstrap-html-laravel-admin-template-free" data-icon="octicon-star" data-size="large" data-show-count="true" aria-label="Star themeselection/materio-bootstrap-html-laravel-admin-template-free on GitHub">Star</a>
-        </li>
+    <div class="form-check form-switch">
+
+        <input class="form-check-input" type="checkbox" id="liveToggle" {{ $settings->live == 1 ? 'checked' : '' }}>
+        <label class="form-check-label" for="liveToggle">Live</label>
+    </div>
+</li>
 
         <!-- User -->
         <li class="nav-item navbar-dropdown dropdown-user dropdown">
             <a class="nav-link dropdown-toggle hide-arrow p-0" href="javascript:void(0);" data-bs-toggle="dropdown">
-                <div class="avatar avatar-online">
-                    <img src="{{ asset('profile_images/' . auth()->user()->profile_image ) }}" alt class="w-px-40 h-auto rounded-circle">
-                </div>
+            @if ($settings->live == 1)
+                                <div class="avatar avatar-online">
+                                    <img src="{{ asset('profile_images/' . auth()->user()->profile_image) }}" alt class="w-px-40 h-auto rounded-circle">
+                                </div>
+                            @else
+                                <div class="avatar avatar-offline">
+                                    <img src="{{ asset('profile_images/' . auth()->user()->profile_image) }}" alt class="w-px-40 h-auto rounded-circle">
+                                </div>
+                            @endif
+
             </a>
             <ul class="dropdown-menu dropdown-menu-end mt-3 py-2">
                 <li>
                     <a class="dropdown-item pb-2 mb-1" href="javascript:void(0);">
                         <div class="d-flex align-items-center">
                             <div class="flex-shrink-0 me-2 pe-1">
+                            @if ($settings->live == 1)
                                 <div class="avatar avatar-online">
-                                    <img src="{{ asset('profile_images/' . auth()->user()->profile_image ) }}" alt class="w-px-40 h-auto rounded-circle">
+                                    <img src="{{ asset('profile_images/' . auth()->user()->profile_image) }}" alt class="w-px-40 h-auto rounded-circle">
                                 </div>
+                            @else
+                                <div class="avatar avatar-offline">
+                                    <img src="{{ asset('profile_images/' . auth()->user()->profile_image) }}" alt class="w-px-40 h-auto rounded-circle">
+                                </div>
+                            @endif
+
+                                
                             </div>
                             <div class="flex-grow-1">
                                 <h6 class="mb-0">{{ auth()->user()->name }}</h6> <!-- Display user's name -->
@@ -115,3 +134,69 @@ $navbarDetached = ($navbarDetached ?? '');
 @endif
 </nav>
 <!-- / Navbar -->
+<script>
+    $(document).ready(function () {
+    $('#liveToggle').change(function () {
+        let liveStatus = $(this).is(':checked') ? 1 : 0;
+
+        showLoader();
+
+        $.ajax({
+            url: "{{ route('live') }}", // Make sure this route is defined in your Laravel routes
+            type: 'POST',
+            data: {
+                live: liveStatus,
+                _token: "{{ csrf_token() }}" // CSRF token for security
+            },
+            success: function (response) {
+                hideLoader();
+                if (response.success) {
+                    showAlert(response.message, 'alert-success', 'mdi mdi-check-circle-outline');
+                    setTimeout(() => {
+                                location.reload();
+                            }, 3000);
+                } else {
+                    showAlert(response.message, 'alert-danger', 'mdi mdi-alert-outline');
+                    setTimeout(() => {
+                                location.reload();
+                            }, 3000);
+                }
+            },
+            error: function (xhr) {
+                hideLoader();
+                const message = xhr.responseJSON?.message || 'An unexpected error occurred.';
+                showAlert(message, 'alert-danger', 'mdi mdi-alert-outline');
+                setTimeout(() => {
+                                location.reload();
+                            }, 3000);
+            }
+        });
+    });
+
+    function showLoader() {
+        $('#loadingOverlay').fadeIn();
+    }
+
+    function hideLoader() {
+        $('#loadingOverlay').fadeOut();
+    }
+
+    function showAlert(message, alertType, iconClass) {
+        $('#alertMessage').text(message);
+        $('#alertContainer').removeClass('alert-success alert-danger').addClass(alertType);
+        $('#alertContainer').show();
+        $('#alertContainer .icon-left i').attr('class', iconClass);
+
+        $('.progress-bar').css('width', '100%');
+        setTimeout(() => {
+            $('.progress-bar').css('width', '0%');
+        }, 50);
+
+        setTimeout(() => {
+            $('#alertContainer').fadeOut();
+        }, 3000);
+    }
+});
+
+
+</script>
