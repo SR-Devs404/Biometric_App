@@ -651,6 +651,7 @@
         success: function(response) {
             if (response.success) {
               hideLoader();
+              $('#tenantRegistrationModal').modal('hide');
               var redirect = "{{ url('sales-new-sr') }}/" + clientID + "/" + temp + "/" + mobile + "/" + client + "/" + type + "/" + menuID + "/" + 0;
               window.open(redirect, '_blank');
                 

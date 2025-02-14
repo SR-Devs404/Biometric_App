@@ -609,7 +609,12 @@ $(document).ready(function () {
                             showAlert(response.message, 'alert-success', 'mdi mdi-check-circle-outline');
                             setTimeout(() => {
                                 var menuID = "{{ $menuID }}"; // Blade variable passed from the server
-                                window.location.href = "{{ route('sales-list-sr') }}?id=" + menuID;
+                                if (window.opener) {
+                                    window.opener.location.reload(); // Reload the parent tab
+                                    window.close(); // Close the current tab
+                                } else {
+                                    window.location.href = "{{ route('sales-list-sr') }}?id=" + menuID;
+                                }
                             }, 3000);
                         } else {
                             hideLoader();
