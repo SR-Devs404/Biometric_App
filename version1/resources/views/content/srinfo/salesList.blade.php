@@ -185,16 +185,16 @@
         </li>
         @if (auth()->user()->id == 1)
         <li>
-            <a class="dropdown-item" href="{{ route('export-sales', [
-                    'invoice_client' => request('invoice_client'),
-                    'invoice_no' => request('invoice_no'),
-                    'status_id' => request('status_id'),
-                    'filter_date_range' => request('filter_date_range'),
-                    'search' => request('search'),
-                    'type' => 0 // Self Export
-                ]) }}">
-                Self Export
-            </a>
+        <a class="dropdown-item" href="{{ route('export-sales', [
+              'invoice_client' => request('invoice_client') ?? 0,
+              'invoice_no' => request('invoice_no') ?? 0,
+              'status_id' => request('status_id') ?? 0,
+              'filter_date_range' => request('filter_date_range') ?? "",
+              'search' => request('search') ?? "",
+              'type' => 1 // Dealer Export
+          ]) }}">
+              Audit Export
+        </a>
         </li>
         @endif
         
