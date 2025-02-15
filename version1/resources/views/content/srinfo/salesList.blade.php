@@ -173,20 +173,20 @@
     <ul class="dropdown-menu" aria-labelledby="exportDropdown">
         <li>
             <a class="dropdown-item" href="{{ route('export-order-sr', [
-                    'order_dealer' => request('order_dealer'),
-                    'order_product' => request('order_product'),
+                    'invoice_client' => request('invoice_client'),
+                    'invoice_no' => request('invoice_no'),
                     'status_id' => request('status_id'),
                     'filter_date_range' => request('filter_date_range'),
                     'search' => request('search'),
                     'type' => 1 // Dealer Export
                 ]) }}">
-                Dealer Export
+                Audit Export
             </a>
         </li>
         <li>
             <a class="dropdown-item" href="{{ route('export-order-sr', [
-                    'order_dealer' => request('order_dealer'),
-                    'order_product' => request('order_product'),
+                    'invoice_client' => request('invoice_client'),
+                    'invoice_no' => request('invoice_no'),
                     'status_id' => request('status_id'),
                     'filter_date_range' => request('filter_date_range'),
                     'search' => request('search'),
