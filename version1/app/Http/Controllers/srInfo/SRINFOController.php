@@ -2931,17 +2931,27 @@ public function jobStatusUpdate(Request $request){
                 }
                 
                 $sale->updated_by = $user->id;
-                if($status == 3){
-                    $request->validate([
-                        'paid_amount' => 'required|numeric',
-                        'mode_of_payment' => 'required|string',
-                    ]);
-                    if ($job = JobListSr::find($request->job_id)) {
+                if($status == 3 || $status == 14){
+                    if($status == 3){
+                        $request->validate([
+                            'paid_amount' => 'required|numeric',
+                            'mode_of_payment' => 'required|string',
+                        ]);
+                    }
+                    else{
+                        $request->validate([
+                            'partial_amount' => 'required|numeric',
+                            'mode_of_payment_p' => 'required|string',
+                        ]);
+                    }
+                    
+                    if ($status != 14 && ($job = JobListSr::find($request->job_id))) {
                         $toalAmount = $request->service_amount + $request->bill_amount;
                         $balanceAmount = $toalAmount - $request->paid_amount;
+                        $jobPaidAmount = $job->paid_amount + $request->paid_amount;
                         $job->update([
                             'service_amount' => $request->service_amount,
-                            'paid_amount' => $request->paid_amount,
+                            'paid_amount' => $jobPaidAmount,
                             'mop' =>  $request->mode_of_payment,
                             'total_amount' => $toalAmount,
                             'balance_amount' => $balanceAmount,
@@ -2951,55 +2961,67 @@ public function jobStatusUpdate(Request $request){
                         ]);
                     }
                     
-                    $mop = $request->mode_of_payment;
-                    $paidAmount = $request->paid_amount;
-    
+                    if($status == 3){
+                        $mop = $request->mode_of_payment;
+                        $paidAmount = $request->paid_amount;
+                    }
+                    else{
+                        $mop = $request->mode_of_payment_p;
+                        $paidAmount = $request->partial_amount;
+                    }
+                    
                     $balanceAmount = $sale->total_amt - $paidAmount;
                 
-                    $sale->paid_amt = $paidAmount;
+                    $sale->paid_amt += $paidAmount;
                     $sale->balance_amt = $balanceAmount;
                     $sale->mfp = $request->mode_of_payment;
                     $sale->paid_date = Carbon::now();
     
                     if($mop == "Cash"){
     
-                        $sale->cash = $paidAmount;
-                        $sale->received = $request->recived_amount ?? 0;
-                        $sale->given = $request->given_amount ?? 0;
-
-                        if ($job = JobListSr::find($request->job_id)) {
+                        if ($status != 14 && ($job = JobListSr::find($request->job_id))) {
                             $job->update([
-                                'cash' => $paidAmount,
-                                'received_amount' => $request->recived_amount ?? 0,
-                                'given_amount' =>  $request->given_amount ?? 0,
+                                'cash' => $sale->cash + $paidAmount,
+                                'received_amount' => $sale->received + $request->recived_amount ?? 0,
+                                'given_amount' =>  $sale->given + $request->given_amount ?? 0,
                             ]);
                         }
+
+                        $sale->cash += $paidAmount;
+                        $sale->received += $request->recived_amount ?? 0;
+                        $sale->given += $request->given_amount ?? 0;
     
                     }
                     elseif($mop == "Both"){
                         $recivedAmount = $request->cash_amount ?? 0;
                         $given = $request->both_given_amount ?? 0;
                         $casAmount = $recivedAmount - $given;
-                        $sale->g_pay = $request->gpay_amount ?? 0;
-                        $sale->cash = $casAmount ?? 0;
-                        $sale->given = $request->both_given_amount ?? 0;
 
-                        if ($job = JobListSr::find($request->job_id)) {
+                        if ($status != 14 && ($job = JobListSr::find($request->job_id))) {
                             $job->update([
-                                'cash' => $casAmount,
-                                'received_amount' => $$recivedAmount ?? 0,
-                                'given_amount' =>  $given ?? 0,
-                                'g_pay' => $request->gpay_amount ?? 0,
+                                'cash' => $sale->cash + $casAmount,
+                                'received_amount' => $sale->received + $recivedAmount ?? 0,
+                                'given_amount' =>  $sale->given + $given ?? 0,
+                                'g_pay' => $sale->g_pay + $request->gpay_amount ?? 0,
                             ]);
                         }
+
+                        $sale->g_pay += $request->gpay_amount ?? 0;
+                        $sale->cash += $casAmount ?? 0;
+                        $sale->received += $recivedAmount;
+                        $sale->given += $request->both_given_amount ?? 0;
+
+                        
                     }
                     else{
-                        $sale->g_pay = $paidAmount;
-                        if ($job = JobListSr::find($request->job_id)) {
+                        if ($status != 14 && ($job = JobListSr::find($request->job_id))) {
                             $job->update([
-                                'g_pay' => $paidAmount ?? 0,
+                                'g_pay' => $sale->g_pay + $paidAmount ?? 0,
                             ]);
                         }
+
+                        $sale->g_pay += $paidAmount;
+                        
                     }
                     
                 }
@@ -3009,7 +3031,7 @@ public function jobStatusUpdate(Request $request){
             }
             
             if($settings->live == 1){
-                if($status == 24 || $status == 25 || $status == 3){
+                if($status == 24 || $status == 25 || $status == 3 || $status == 14){
     
                     $templateName = "sr_link_inv";
                     $whatsAppResponse = $this->whatsAppMessage($id,$templateName);
@@ -3843,8 +3865,12 @@ private function salesPdf($invoice, $grandTotalInWords)
             <img src="' . $headerPath . '" alt="Header Image">
         </div>
 <!-- Title -->
-<h3 style="text-align: center; color: ' . $theme->primaryColor . '; margin: 5px 0;">Invoice-'.$invoice->statusInfo->name.'</h4>
+<h3 style="text-align: center; color: ' . $theme->primaryColor . '; margin: 5px 0;">Invoice - '.$invoice->statusInfo->name.'</h3>';
+if($invoice->status == 14){
+$html.= '<h3 style="text-align: center; color: ' . $theme->hoverColor . '; margin: 5px 0; font-family: DejaVu Sans;">Balance - ₹'.$invoice->balance_amt.'</h3>';
 
+}
+$html.='
 <!-- Table -->
 <table style="width: 100%; border-collapse: collapse; border: 1px solid #ddd;">
     <tr>
@@ -3891,8 +3917,8 @@ $html .= '</td>
             <tbody>';
             foreach ($invoice->billingItemInfo as $item) {
                 $html .= '<tr>
-                            <td style="font-family: DejaVu Sans; font-size:13px;">' . $item->s_no . '</td>
-                            <td style="font-family: DejaVu Sans; font-size:13px;">
+                            <td style="font-family: DejaVu Sans; font-size: 13px; font-weight: bold;">' . $item->s_no . '</td>
+                            <td style="font-family: DejaVu Sans; font-size: 13px; font-weight: bold;">
                                 ' . $item->product . '<br>
                                 <ul>';
                 foreach (explode(',', $item->sno) as $sno) {
@@ -3901,11 +3927,11 @@ $html .= '</td>
                     }  
                 }
                 $html .= '</ul></td>
-                            <td style="font-family: DejaVu Sans; font-size:13px;">' . $item->hsn . '</td>
-                            <td style="font-family: DejaVu Sans; font-size:13px;">' . $item->tax . '</td>
-                            <td style="font-family: DejaVu Sans; font-size:13px;">' . $item->qty . '</td>
-                            <td style="font-family: DejaVu Sans; font-size:13px;">' . NumberFormatter::formatIndian($item->rate) . '</td>
-                            <td style="font-family: DejaVu Sans; font-size:13px;">' . NumberFormatter::formatIndian($item->total_amt) . '</td>
+                            <td style="font-family: DejaVu Sans; font-size: 13px; font-weight: bold;">' . $item->hsn . '</td>
+                            <td style="font-family: DejaVu Sans; font-size: 13px; font-weight: bold;">' . $item->tax . '</td>
+                            <td style="font-family: DejaVu Sans; font-size: 13px; font-weight: bold;">' . $item->qty . '</td>
+                            <td style="font-family: DejaVu Sans; font-size: 13px; font-weight: bold;">' . NumberFormatter::formatIndian($item->rate) . '</td>
+                            <td style="font-family: DejaVu Sans; font-size: 13px; font-weight: bold;">' . NumberFormatter::formatIndian($item->total_amt) . '</td>
                         </tr>';
             }
     $html .= '</tbody>
@@ -3955,7 +3981,7 @@ $html .= '</td>
                 </tr>
             </tfoot>
         </table>';
-        if($invoice->status != 21 && $invoice->status != 13){
+        if($invoice->status != 21 && $invoice->status != 13 && $invoice->status != 14){
            $html.= '<div class="footer">
             <img src="' . $footerPath . '" alt="Footer Image">
                 </div>';
