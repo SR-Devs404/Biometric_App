@@ -103,7 +103,7 @@ class SalesExport implements FromCollection, WithHeadings, WithColumnWidths
                     'Total Amount' => $sales->total_amt,
                     'Discount' => $sales->discount,
                     'Status' => optional($sales->statusInfo)->name,
-                    'Paid Date' => $sales->paid_date->format('d-m-Y'),
+                    'Paid Date' => $sales->paid_date,
                     'Paid Amount' => $sales->paid_amt,
                     'Balance Amount' => $sales->balance_amt,
                     'Mode Of Payment' => $sales->mfp,
