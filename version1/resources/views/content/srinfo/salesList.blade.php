@@ -183,6 +183,7 @@
               Audit Export
         </a>
         </li>
+        @if (auth()->user()->id == 1)
         <li>
             <a class="dropdown-item" href="{{ route('export-sales', [
                     'invoice_client' => request('invoice_client'),
@@ -195,6 +196,8 @@
                 Self Export
             </a>
         </li>
+        @endif
+        
     </ul>
 </div>
 
