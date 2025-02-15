@@ -191,7 +191,7 @@
               'status_id' => request('status_id') ?? 0,
               'filter_date_range' => request('filter_date_range') ?? "",
               'search' => request('search') ?? "",
-              'type' => 0 // Dealer Export
+              'type' => 0
           ]) }}">
               Self Export
         </a>
