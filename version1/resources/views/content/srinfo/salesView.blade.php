@@ -201,9 +201,9 @@ use Illuminate\Support\Str;
              <!-- Action Buttons -->
              <div class="text-end">
                 
-                <a href="{{ route('sales-edit-sr', ['id' => $invoice->id,'menuID' => $menuID]) }}" title="Edit" class="btn-neon" target="_blank">
-                    <i class="mdi mdi-pencil"></i> Edit
-                </a>
+             <a href="javascript:void(0);" onclick="openEditPage('{{ route('sales-edit-sr', ['id' => $invoice->id, 'menuID' => $menuID]) }}')" title="Edit" class="btn-neon">
+                <i class="mdi mdi-pencil"></i> Edit
+            </a>
                 
                 <a href="{{ route('sales-pdf-sr', ['id' => $invoice->id]) }}" title="Download" class="btn-neon" target="_blank">
                     <i class="mdi mdi-download"></i> Download
@@ -351,5 +351,11 @@ use Illuminate\Support\Str;
      </form>
 
 </div>
+
+<script>
+function openEditPage(url) {
+    window.open(url, '_blank');
+}
+</script>
 
 @endsection

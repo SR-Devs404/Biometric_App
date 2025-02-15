@@ -325,6 +325,18 @@
               @endforeach
             </select>
           </div>
+          <div class="mb-4 d-none" id="partial-amount-group">
+          <label for="partial-amount" class="form-label">Paid Amount</label>
+            <input type="number" id="partial-amount" name="partial_amount" class="form-control" placeholder="Enter Paid Amount">
+
+            <label for="mode-of-payment-p" class="form-label mt-3">Mode of Payment</label>
+            <select id="mode-of-payment-p" name="mode_of_payment_p" class="form-select">
+              <option value="" selected disabled>Select Payment Mode</option>
+              <option value="G-Pay">G-Pay</option>
+              <option value="Cash">Cash</option>
+              <option value="Both">Both</option>
+            </select>
+          </div>
           <div class="mb-4 d-none" id="paid-amount-group">
 
             <label for="service-amount" class="form-label">Service Amount</label>
@@ -486,13 +498,20 @@
   document.addEventListener('DOMContentLoaded', function () {
     const purchaseStatus = document.getElementById('sale-status');
     const paidAmountGroup = document.getElementById('paid-amount-group');
+    const partialAmountGroup = document.getElementById('partial-amount-group');
 
     purchaseStatus.addEventListener('change', function () {
       if (this.value === '3') { // Show Paid Amount input if status value is 3
         paidAmountGroup.classList.remove('d-none');
-      } 
+        partialAmountGroup.classList.add('d-none');
+      }
+      else if (this.value === '14') {
+        partialAmountGroup.classList.remove('d-none');
+        paidAmountGroup.classList.add('d-none');
+      }
       else { // Hide Paid Amount input for other status values
         paidAmountGroup.classList.add('d-none');
+        partialAmountGroup.classList.add('d-none');
       }
     });
   });
@@ -500,6 +519,28 @@
 <script>
   document.addEventListener('DOMContentLoaded', function () {
     const mop = document.getElementById('mode-of-payment');
+    const cashAmountGroup = document.getElementById('cash-amount-group');
+    const bothAmountGroup = document.getElementById('both-amount-group');
+
+    mop.addEventListener('change', function () {
+      if (this.value === 'Cash') { // Show Paid Amount input if status value is 3
+        cashAmountGroup.classList.remove('d-none');
+        bothAmountGroup.classList.add('d-none');
+      }
+     else if (this.value === 'Both') { // Show Paid Amount input if status value is 3
+        bothAmountGroup.classList.remove('d-none');
+        cashAmountGroup.classList.add('d-none');
+      } 
+      else { // Hide Paid Amount input for other status values
+        cashAmountGroup.classList.add('d-none');
+        bothAmountGroup.classList.add('d-none');
+      }
+    });
+  });
+</script>
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    const mop = document.getElementById('mode-of-payment-p');
     const cashAmountGroup = document.getElementById('cash-amount-group');
     const bothAmountGroup = document.getElementById('both-amount-group');
 
@@ -736,6 +777,7 @@
     document.getElementById('cash-amount-group').classList.add('d-none');
     document.getElementById('both-amount-group').classList.add('d-none');
     document.getElementById('paid-amount-group').classList.add('d-none');
+    document.getElementById('partial-amount-group').classList.add('d-none');
 
     const total = parseFloat(billAmount) + parseFloat(serviceAmount);
 
