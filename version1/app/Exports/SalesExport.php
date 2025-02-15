@@ -27,7 +27,7 @@ class SalesExport implements FromCollection, WithHeadings, WithColumnWidths
     {
         $query = BillingSr::query();
 
-        $query->with(['statusInfo','updatedByInfo:id,name','createdByInfo:id,name','clientInfo:id,name,mobile_no','billingItemInfo','jobInfo']);
+        $query->with(['statusInfo','updatedByInfo:id,name','createdByInfo:id,name','clientInfo:id,name,mobile_no,gst_no','billingItemInfo','jobInfo']);
 
         if (!empty($this->filters['invoice_client']) && $this->filters['invoice_client'] != 0) {
             $query->where('client_id', $this->filters['invoice_client']); 
@@ -74,15 +74,15 @@ class SalesExport implements FromCollection, WithHeadings, WithColumnWidths
                 return [
                     'Sno' => $index + 1, // Auto-incrementing serial number
                     'Invoice NO' => $sales->invoice_no,
-                    'Invoice Date' => $sales->invoice_date->format('d-m-Y'),
+                    'Invoice Date' => $sales->created_at->format('d-m-Y'),
                     'Customer' => $sales->clientInfo->name,
-                    'GST NO' => $sales->clientInfo->gst_no,
+                    'GST NO' => optional($sales->clientInfo)->gst_no,
                     'SGST Amount' => $sales->bill_sgst_amt,
                     'CGST Amount' => $sales->bill_cgst_amt,
                     'GST Amount' => $sales->bill_toatal_tax,
                     'Net Amount' => $sales->bill_net_amt,
                     'Round Off' => $sales->bill_round_off,
-                    'Total Amount' => $sales->bill_total_amount,
+                    'Total Amount' => $sales->bill_total_amt,
                 ];
             });
         }
@@ -91,10 +91,10 @@ class SalesExport implements FromCollection, WithHeadings, WithColumnWidths
                 return [
                     'Sno' => $index + 1, // Auto-incrementing serial number
                     'Invoice NO' => $sales->invoice_no,
-                    'Invoice Date' => $sales->invoice_date->format('d-m-Y'),
+                    'Invoice Date' => $sales->created_at->format('d-m-Y'),
                     'Customer' => $sales->clientInfo->name,
                     'Mobile No' => $sales->clientInfo->mobile_no,
-                    'GST NO' => $sales->clientInfo->gst_no,
+                    'GST NO' => optional($sales->clientInfo)->gst_no,
                     'SGST Amount' => $sales->sgst_amt,
                     'CGST Amount' => $sales->cgst_amt,
                     'GST Amount' => $sales->toatal_tax,
