@@ -93,9 +93,9 @@
             data-updatedby="{{ $entrylt->updatedByInfo->name ?? "" }}">
             <td>
                     <div class="circle-btn">
-                        <i class="mdi mdi-eye view-details" style="cursor:pointer;"></i>
-                        <i class="mdi mdi-plus-circle add-details" style="cursor:pointer;"></i>
-                        <i class="mdi mdi-plus-circle addBank-details" style="cursor:pointer;"></i>
+                        <i class="mdi mdi-eye view-details" style="cursor:pointer;" title="View"></i>
+                        <i class="mdi mdi-plus-circle add-details" style="cursor:pointer;" title="Add Laptop"></i>
+                        <i class="mdi mdi-plus-circle addBank-details" style="cursor:pointer;" title="Add Account Details"></i>
                         @if (auth()->user()->id == 1)
                         <i class="hover-link mdi mdi-delete delete-icon" style="cursor:pointer;" title="Delete" data-id="{{ $entrylt->id }}" data-type="laptopEntry"></i>
                         @endif

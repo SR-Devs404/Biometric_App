@@ -71,8 +71,7 @@
         </thead>
         <tbody>
             @foreach($laptopAccountList as $index => $entrylt)
-            <!-- Main row -->
-          
+            <!-- Main row -->          
             <tr class="clickable-row"
              data-id="{{ $entrylt->id }}" 
             data-payDate="{{$entrylt->payDate}}" 
@@ -90,15 +89,15 @@
            
             <td>
                     <div class="circle-btn">
-                        <i class="mdi mdi-eye view-details" style="cursor:pointer;"></i>
-                        <i class="mdi mdi-plus-circle addBank-details" style="cursor:pointer;"></i>
+                        <i class="mdi mdi-eye view-details" style="cursor:pointer;" title="View"></i>
+                        
                         @if (auth()->user()->id == 1)
-                        <i class="hover-link mdi mdi-delete delete-icon" style="cursor:pointer;" title="Delete" data-id="{{ $entrylt->id }}" data-type="laptopList"></i>
+                        <i class="hover-link mdi mdi-delete delete-icon" style="cursor:pointer;" title="Delete" data-id="{{ $entrylt->id }}" data-type="laptopAccountList"></i>
                         @endif
                     </div>
                 </td> 
                 <td style="text-align: center;">
-                    {{ ($laptopList->currentPage() - 1) * $laptopList->perPage() + $index + 1 }} <!-- Pagination S.NO -->
+                    {{ ($laptopAccountList->currentPage() - 1) * $laptopAccountList->perPage() + $index + 1 }} <!-- Pagination S.NO -->
                 </td>
              
                 <td style="min-width: 150px; max-width: 100%;">{{ $entrylt->payDate ? \Carbon\Carbon::parse($entrylt->payDate)->format($settings->dateFormate) : '' }}  </td>
@@ -118,27 +117,27 @@
 <!-- Pagination -->
 <div class="card-footer d-flex justify-content-between align-items-center p-3 bg-light border-top">
     <div>
-        Showing <strong>{{ $laptopList->firstItem() }}</strong> to <strong>{{ $laptopList->lastItem() }}</strong> of <strong>{{ $laptopList->total() }}</strong> entries
+        Showing <strong>{{ $laptopAccountList->firstItem() }}</strong> to <strong>{{ $laptopAccountList->lastItem() }}</strong> of <strong>{{ $laptopAccountList->total() }}</strong> entries
     </div>
     <nav aria-label="Page navigation">
         <ul class="pagination mb-0">
             <!-- Previous Page Link -->
-            <li class="page-item {{ $laptopList->onFirstPage() ? 'disabled' : '' }}">
-                <a class="page-link" href="{{ $laptopList->previousPageUrl() }}" aria-label="Previous">
+            <li class="page-item {{ $laptopAccountList->onFirstPage() ? 'disabled' : '' }}">
+                <a class="page-link" href="{{ $laptopAccountList->previousPageUrl() }}" aria-label="Previous">
                     <span aria-hidden="true">&laquo;</span>
                 </a>
             </li>
 
             <!-- Pagination Links -->
-            @foreach ($laptopList->getUrlRange(1, $laptopList->lastPage()) as $page => $url)
-                <li class="page-item {{ $page == $laptopList->currentPage() ? 'active' : '' }}">
+            @foreach ($laptopAccountList->getUrlRange(1, $laptopAccountList->lastPage()) as $page => $url)
+                <li class="page-item {{ $page == $laptopAccountList->currentPage() ? 'active' : '' }}">
                     <a class="page-link" href="{{ $url }}">{{ $page }}</a>
                 </li>
             @endforeach
 
             <!-- Next Page Link -->
-            <li class="page-item {{ $laptopList->hasMorePages() ? '' : 'disabled' }}">
-                <a class="page-link" href="{{ $laptopList->nextPageUrl() }}" aria-label="Next">
+            <li class="page-item {{ $laptopAccountList->hasMorePages() ? '' : 'disabled' }}">
+                <a class="page-link" href="{{ $laptopAccountList->nextPageUrl() }}" aria-label="Next">
                     <span aria-hidden="true">&raquo;</span>
                 </a>
             </li>
@@ -149,68 +148,6 @@
 </div>
 
 
-<!-- Add Bank Details Model -->
- 
-<div class="modal fade" id="EntryBankModal" tabindex="-1" aria-labelledby="EntryBankModalLabel" aria-hidden="true">
-  <div class="modal-dialog modal-lg-custom">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h5 class="modal-title" id="EntryBankModalLabel">Account Credit Details</h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-      </div>
-      <div class="modal-body">
-        <form id="bank-entry-form">
-          @csrf
-          <!-- Product Name -->
-          <input type="hidden" class="form-control" id="entry_id" name="id" value="0" required />
-          <input type="hidden" class="form-control" id="accountMode" name="accountMode" value="Credit" required />
-          <input type="hidden" class="form-control" id="type" name="type" value="2" required />
-       
-         <div id="bank-rows">
-            <div class="row mb-4 align-items-end">
-              <div class="col-md-2">
-              <label for="payDate" class="form-label">Date</label>
-              <input class="form-control" type="date" id="payDate-add" name="payDate[]" />
-                  </div>
-              <div class="col-md-2">
-              <label for="laptop_name_add" class="form-label">User</label>
-                <input type="text" list="laptopSuggestions" id="payUser-add" name="payUser[]" class="form-control" placeholder="User">
-             
-               </div>
-              <div class="col-md-2">
-              <label for="payMode" class="form-label">Payment Mode</label>
-                <input type="text" class="form-control payMode-add" id="payMode-add" name="payMode[]" placeholder="Payment Mode"/>
-              </div>
-              <div class="col-md-2">
-              <label for="amount" class="form-label">Amount</label>
-                <input type="text" class="form-control amount-add" id="amount-add" name="amount[]" placeholder="Amount"/>
-              </div>
-              <div class="col-md-2">
-              <label for="note_add" class="form-label">Note</label>
-                <input type="text" class="form-control note-add" id="note_add" name="note[]" placeholder="Note"/>
-                
-              </div>
-              
-              <div class="col-md-1 d-flex justify-content-between align-items-center"  style="padding-left: 6px;">
-                <button type="button" class="btn btn-outline-primary btn-lm me-1" onclick="addbankRow()">+</button>
-              </div>
-            </div>
-          </div>
-
-          <datalist id="laptopSuggestions">
-            @foreach($laptops as $laptop)
-              <option  value="{{ $laptop->name }}"></option>
-            @endforeach
-          </datalist>
-        </form>
-      </div>
-      <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-        <button type="submit" class="btn btn-primary" form="bank-entry-form">Update</button>
-      </div>
-    </div>
-  </div>
-</div>
 
 
 <!-- Update Model ---->
@@ -218,7 +155,7 @@
   <div class="modal-dialog modal-Xg-custom">
     <div class="modal-content">
       <div class="modal-header">
-        <h5 class="modal-title" id="tenantRegistrationModalLabel">Laptop Details</h5>
+        <h5 class="modal-title" id="tenantRegistrationModalLabel">Laptop Account Details</h5>
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
       <div class="modal-body">

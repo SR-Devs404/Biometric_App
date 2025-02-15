@@ -277,4 +277,23 @@ class LaptopController extends Controller
     }
 
 
+    public function laptopAccount(){
+
+        $laptopAccountList = AccountDetails::with(['userInfo:id,name','updatedByInfo:id,name'])->paginate(10);
+
+      
+    $statusList = Status::all();
+
+    $laptops = LaptopDetails::all();
+   
+
+
+    return view('content.srinfo.laptopAccounts', compact('laptopAccountList','statusList','laptops'));
+
+    
+    
+    }
+
+
+
 }
