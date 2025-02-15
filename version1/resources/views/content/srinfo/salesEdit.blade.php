@@ -602,12 +602,11 @@ $(document).ready(function () {
                     setTimeout(() => {
                         var menuID = "{{ $menuID }}"; // Blade variable passed from the server
                         if (window.opener) {
-                            window.opener.location.reload(); // Reload the parent tab
-                            self.close(); // Close the current tab
+                                    window.opener.location.reload(); // Reload the parent tab
+                                    window.close(); // Close the current tab
                         } else {
                             window.location.href = "{{ route('sales-list-sr') }}?id=" + menuID;
                         }
-
                     }, 3000);
                 } else {
                     hideLoader();
