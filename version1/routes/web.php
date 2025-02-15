@@ -58,6 +58,7 @@ use App\Exports\InvoiceExportAkc;
 use App\Exports\JobExportSr;
 use App\Exports\OrderExportSr;
 use App\Exports\StockExportSr;
+use App\Exports\SalesExport;
 use Maatwebsite\Excel\Facades\Excel;
 
 
@@ -172,6 +173,10 @@ Route::get('/export-header', function () {
     $filters = request()->only(['filter_date_range','search']); // Get the filters from the request
     return Excel::download(new HeaderExport($filters), 'Sr_Header_List.xlsx');
 })->name('export-header');
+Route::get('/export-sales', function () {
+    $filters = request()->only(['invoice_client','invoice_no','status_id','filter_date_range','search','type']); // Get the filters from the request
+    return Excel::download(new SalesExport($filters), 'SR_Sales_Report.xlsx');
+})->name('export-sales');
 //deletion
 Route::post('/delete', [UserManagementController::class, 'dataDeletion'])->name('data-delete');
 

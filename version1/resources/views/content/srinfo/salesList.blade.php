@@ -172,7 +172,7 @@
     </button>
     <ul class="dropdown-menu" aria-labelledby="exportDropdown">
         <li>
-            <a class="dropdown-item" href="{{ route('export-order-sr', [
+            <a class="dropdown-item" href="{{ route('export-sales', [
                     'invoice_client' => request('invoice_client'),
                     'invoice_no' => request('invoice_no'),
                     'status_id' => request('status_id'),
@@ -184,7 +184,7 @@
             </a>
         </li>
         <li>
-            <a class="dropdown-item" href="{{ route('export-order-sr', [
+            <a class="dropdown-item" href="{{ route('export-sales', [
                     'invoice_client' => request('invoice_client'),
                     'invoice_no' => request('invoice_no'),
                     'status_id' => request('status_id'),
