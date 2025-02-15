@@ -193,7 +193,7 @@
               'search' => request('search') ?? "",
               'type' => 1 // Dealer Export
           ]) }}">
-              Audit Export
+              Self Export
         </a>
         </li>
         @endif
