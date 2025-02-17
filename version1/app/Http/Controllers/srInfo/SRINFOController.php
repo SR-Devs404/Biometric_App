@@ -2258,6 +2258,7 @@ public function jobStatusUpdate(Request $request){
         $todayAmount = $todayAmountQuery->sum('total_amt');
         $paidAmount = $paidAmountQuery->where('status',3)->sum('total_amt');
         $partialAmount = $partialAmountQuery->where('status', 14)->sum('paid_amt');
+        $paidAmount += $partialAmount;
         $dueAmount = $saleAmount - $paidAmount;
         $dueAmount -= $partialAmount;
 
