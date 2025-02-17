@@ -2260,7 +2260,6 @@ public function jobStatusUpdate(Request $request){
         $partialAmount = $partialAmountQuery->where('status', 14)->sum('paid_amt');
         $paidAmount += $partialAmount;
         $dueAmount = $saleAmount - $paidAmount;
-        $dueAmount -= $partialAmount;
 
         $todayGpay = $todayGpayQuery->whereDate('created_at', $today)->sum('g_pay');
         $todayCash = $todayCashQuery->whereDate('created_at', $today)->sum('cash');
