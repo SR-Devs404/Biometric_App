@@ -1046,6 +1046,10 @@ public function productCreation(Request $request){
 
         $gst = $request->sgst + $request->cgst;
         // Create new tenant entry in the tenants table
+        $status = 1;
+        if($request->price == 0){
+            $status = 20;
+        }
         $productData = Productmaster::create([
             'name' => $request->product_name,
             'hsncode' => $request->hsncode,
@@ -1055,7 +1059,7 @@ public function productCreation(Request $request){
             'cgst' => $request->cgst,
             'gst' => $gst,
             'created_by' => $created_by,
-            'status' =>1,
+            'status' => $status,
           
         ]);
 
@@ -1087,6 +1091,10 @@ public function productUpdation(Request $request){
         $product = Productmaster::find($id);
         $updated_by = Auth::user()->id;
         $gst = $request->sgst + $request->cgst;
+        $status = $product->status;
+        if($request->price == 0){
+            $status = 20;
+        }
         if ($product) {
             $product->name = $request->name ?: $product->name;
             $product->hsncode = $request->hsn ?: $product->hsncode;
@@ -1095,7 +1103,7 @@ public function productUpdation(Request $request){
             $product->sgst = $request->sgst ?: $product->sgst;
             $product->cgst = $request->cgst ?: $product->cgst;
             $product->rate = $request->price ?: 0;
-
+            $product->status = $status;
             $product->updated_by = $updated_by;
             $product->save();
 
