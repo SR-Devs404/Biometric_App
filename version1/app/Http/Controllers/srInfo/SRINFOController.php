@@ -1213,10 +1213,6 @@ public function jobStatusUpdate(Request $request){
             $query->where(function ($query) use ($search) {
                 $query->where('purchase_no', 'LIKE', "%{$search}%")
                       ->orWhere('invoice_no', 'LIKE', "%{$search}%") // Changed to 'orWhere'
-                      ->orWhereHas('clientInfo', function ($q) use ($search) {
-                          $q->where('mobile_no', 'LIKE', "%{$search}%")
-                            ->orWhere('name', 'LIKE', "%{$search}%"); // Combined these into one 'orWhere'
-                      })
                       ->orWhereHas('dealerInfo', function ($q) use ($search) {
                           $q->where('name', 'LIKE', "%{$search}%");
                       })
