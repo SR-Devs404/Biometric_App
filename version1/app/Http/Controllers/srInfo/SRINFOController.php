@@ -2171,6 +2171,7 @@ public function jobStatusUpdate(Request $request){
         $saleAmountQuery = BillingSr::query();
         $todayAmountQuery = BillingSr::query();
         $paidAmountQuery = BillingSr::query();
+        $partialAmountQuery = BillingSr::query();
         $dueAmountQuery = BillingSr::query();
         $gpayQuery = BillingSr::query();
         $cashQuery = BillingSr::query();
@@ -2187,6 +2188,7 @@ public function jobStatusUpdate(Request $request){
             $saleAmountQuery->where('client_id', $client);
             $todayAmountQuery->where('client_id', $client);
             $paidAmountQuery->where('client_id', $client);
+            $partialAmountQuery->where('client_id', $client);
             $dueAmountQuery->where('client_id', $client);
 
             $gpayQuery->where('client_id', $client);
@@ -2224,6 +2226,7 @@ public function jobStatusUpdate(Request $request){
                 $saleAmountQuery->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
                 $todayAmountQuery->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
                 $paidAmountQuery->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
+                $partialAmountQuery->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
                 $dueAmountQuery->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
 
                 $gpayQuery->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
@@ -2254,7 +2257,9 @@ public function jobStatusUpdate(Request $request){
         $saleAmount = $saleAmountQuery->sum('total_amt');
         $todayAmount = $todayAmountQuery->sum('total_amt');
         $paidAmount = $paidAmountQuery->where('status',3)->sum('total_amt');
+        $partialAmount = $partialAmountQuery->where('status', 14)->sum('paid_amt');
         $dueAmount = $saleAmount - $paidAmount;
+        $dueAmount -= $partialAmount;
 
         $todayGpay = $todayGpayQuery->whereDate('created_at', $today)->sum('g_pay');
         $todayCash = $todayCashQuery->whereDate('created_at', $today)->sum('cash');
