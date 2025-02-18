@@ -311,7 +311,7 @@ class SRINFOController extends Controller
                             'cgst' => 9,
                             'gst' => 18,
                             'categoryid' => 42,
-                            'status' => 1,
+                            'status' => 20,
                         ]);
                         $productID = $product->id;
                     }
@@ -915,7 +915,7 @@ public function jobStatusUpdate(Request $request){
                                 'cgst' => 9,
                                 'gst' => 18,
                                 'categoryid' => 42,
-                                'status' => 1,
+                                'status' => 20,
                             ]);
                             $productID = $product->id;
                         }
@@ -1331,6 +1331,7 @@ public function jobStatusUpdate(Request $request){
                                 $productData->hsncode = $request->hsn_code[$index] ?? '';
                                 $productData->rate = $request->product_rate[$index] ?? 0;
                                 $productData->updated_by = $user->id;
+                                $productData->status = 20;
                                 $productData->save();
                             }
                         }
@@ -1463,6 +1464,7 @@ public function jobStatusUpdate(Request $request){
                                     $productData->hsncode = $request->hsn_code[$index] ?? '';
                                     if($request->product_rate[$index] != 0 || !empty($request->product_rate[$index])){
                                         $productData->rate = $request->product_rate[$index];
+                                        $productData->status = 20;
                                     }
                                     $productData->updated_by = $user->id;
                                     $productData->save();
@@ -1496,6 +1498,7 @@ public function jobStatusUpdate(Request $request){
                                     $productData->hsncode = $request->hsn_code[$index] ?? '';
                                     if($request->product_rate[$index] != 0 || !empty($request->product_rate[$index])){
                                         $productData->rate = $request->product_rate[$index];
+                                        $productData->status = 20;
                                     }
                                     $productData->updated_by = $user->id;
                                     $productData->save();
