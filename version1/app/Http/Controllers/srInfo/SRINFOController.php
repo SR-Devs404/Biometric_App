@@ -1331,7 +1331,7 @@ public function jobStatusUpdate(Request $request){
                                 $productData->hsncode = $request->hsn_code[$index] ?? '';
                                 $productData->rate = $request->product_rate[$index] ?? 0;
                                 $productData->updated_by = $user->id;
-                                $productData->status = 20;
+                                $productData->status = 1;
                                 $productData->save();
                             }
                         }
@@ -1464,7 +1464,7 @@ public function jobStatusUpdate(Request $request){
                                     $productData->hsncode = $request->hsn_code[$index] ?? '';
                                     if($request->product_rate[$index] != 0 || !empty($request->product_rate[$index])){
                                         $productData->rate = $request->product_rate[$index];
-                                        $productData->status = 20;
+                                        $productData->status = 1;
                                     }
                                     $productData->updated_by = $user->id;
                                     $productData->save();
@@ -1498,7 +1498,7 @@ public function jobStatusUpdate(Request $request){
                                     $productData->hsncode = $request->hsn_code[$index] ?? '';
                                     if($request->product_rate[$index] != 0 || !empty($request->product_rate[$index])){
                                         $productData->rate = $request->product_rate[$index];
-                                        $productData->status = 20;
+                                        $productData->status = 1;
                                     }
                                     $productData->updated_by = $user->id;
                                     $productData->save();
