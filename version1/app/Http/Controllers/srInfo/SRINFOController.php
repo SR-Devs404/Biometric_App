@@ -1085,6 +1085,7 @@ public function jobStatusUpdate(Request $request){
                             $stock = StockSr::create([
                                 'product_id' => $order->product,
                                 'order_id' => $order->id,
+                                'dealer_id' => $order->dealer,
                                 'sno' => $sno,
                                 'status' => 17,
                             ]);
@@ -3325,7 +3326,8 @@ public function jobStatusUpdate(Request $request){
                     $sno = $request->sno;
                 }
                 
-                    $existSno = StockSr::where('sno', $sno)->first();
+                $existSno = StockSr::where('sno', $sno)->where('id', '!=', $id)->first();
+            
                     if ($existSno) {
                         return response()->json(['success' => false, 'message' => 'The Serial No is already exists!'], 400);
                     }
