@@ -235,10 +235,12 @@
         <td style="min-width: 150px; max-width: 100%;">
               <span 
                   class="badge status-badge" 
-                  style="background-color: {{ $stock->statusInfo->color }};">
+                  style="background-color: {{ $stock->statusInfo->color }};" 
+                  onclick="openStatusModal('{{ $stock->id }}','{{$stock->status}}')">
                   {{ $stock->statusInfo->name }}
               </span>
           </td>
+
 
         <td style="text-align: center;">
             {{ ($stockList->currentPage() - 1) * $stockList->perPage() + $index + 1 }} <!-- Pagination S.NO -->
@@ -276,10 +278,10 @@
       <div class="modal-body">
         <form id="status-form">
           @csrf
-          <input type="hidden" class="form-label" name="purchase_id" id="purchase-id" value="0"> 
+          <input type="hidden" class="form-label" name="stock_id" id="stock-id" value="0"> 
           <div class="mb-4">
               <label for="role" class="form-label">Status</label>
-              <select id="purchase-status" name="status" class="form-select text-capitalize w-100">
+              <select id="stock-status" name="status" class="form-select text-capitalize w-100">
                 <option value="" disabled selected>Select Status</option>
                 @foreach($statusList as $status)
                   <option value="{{ $status->id }}">{{ $status->name }}</option>
@@ -680,11 +682,14 @@ $(document).ready(function () {
     }
 </script>
 <script>
-  function openStatusModal(orderId,status) {
-    document.getElementById('purchase-id').value = orderId;
-    $('#purchase-status').val(status);
-    var modal = new bootstrap.Modal(document.getElementById('statusModal'), {});
-    modal.show();
+  function openStatusModal(stockId,status) {
+    document.getElementById('stock-id').value = stockId;
+    $('#stock-status').val(status);
+    if (status == 18){
+      var modal = new bootstrap.Modal(document.getElementById('statusModal'), {});
+      modal.show();
+
+    }
 }
 
 </script>
@@ -710,7 +715,7 @@ $(document).ready(function () {
                 const formData = $(this).serialize();
                 showLoader();
                 $.ajax({
-                    url: "{{ route('order-status-update-sr') }}",
+                    url: "{{ route('stock-status-update-sr') }}",
                     type: 'POST',
                     data: formData,
                     success: function (response) {
@@ -860,5 +865,6 @@ $(document).ready(function () {
     });
 });
 </script>
+
 @endsection
 

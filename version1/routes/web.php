@@ -217,6 +217,7 @@ Route::get('/stock-bulk-add-sr/{menuID}', [SRINFOController::class, 'stockBulkAd
 Route::post('/stock-bulk-creation-sr', [SRINFOController::class, 'stockBulkCreation'])->name('stock-bulk-creation-sr');
 Route::post('/stock-create', [SRINFOController::class, 'stockCreation'])->name('stock-create-sr');
 Route::post('/stock-sno-update', [SRINFOController::class, 'stockSnoUpdation'])->name('stock-sno-update-sr');
+Route::post('/stock-status-update', [SRINFOController::class, 'stockStatusUpdation'])->name('stock-status-update-sr');
 Route::get('/estimate-pdf-sr/{id}', [SRINFOController::class, 'pdfEstimate'])->name('estimate-pdf-sr');
 Route::get('/sales-view/{id}/{menuID}', [SRINFOController::class, 'salesView'])->name('sales-view-sr');
 Route::get('/sales-edit/{id}/{menuID}', [SRINFOController::class, 'salesEdit'])->name('sales-edit-sr');

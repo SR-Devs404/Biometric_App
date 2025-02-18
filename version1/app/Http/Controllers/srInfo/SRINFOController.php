@@ -1094,6 +1094,11 @@ public function jobStatusUpdate(Request $request){
                         case 11:
                             $order->return_date = Carbon::now();
                             $order->remark = $request->remark;
+
+                            $stock = StockSr::where('order_id',$order->id)->first();
+                            if($stock){
+                                $stock->forceDelete();
+                            }
                             break;
                         
                     }
@@ -3355,6 +3360,47 @@ public function jobStatusUpdate(Request $request){
                 return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 400);
             }
         
+    }
+
+    public function stockStatusUpdation(Request $request){
+
+        $request->validate([
+            'status' => 'required|numeric',
+            'stock_id' => 'required|integer',
+        ]);
+    
+        $id = $request->stock_id;
+        $user = Auth::user();
+        $status = $request->status;
+        try {
+            // Start the transaction
+            DB::beginTransaction();
+    
+                $stock = StockSr::find($id);
+            
+                if ($stock) {
+                    $stock->status = $status;
+                    $stock->sold_to = 0;
+                    $stock->sold_at = NULL;
+                    $stock->updated_by = $user->id;
+                    $stock->save();
+                }
+                    
+                
+        DB::commit();
+        
+            return response()->json(['success' => true, 'message' => 'Updated successfully!'], 200);
+        
+            } catch (\Exception $e) {
+                // Rollback the transaction on error uiuoirewruwoerwe
+                if (DB::transactionLevel() > 0) {
+                    DB::rollBack();
+                }
+        
+                return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 400);
+            }
+
+
     }
 
     public function pdfEstimate(Request $request, $id)
