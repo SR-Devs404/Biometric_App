@@ -765,20 +765,13 @@
         clearTimeout(debounceTimer);
         debounceTimer = setTimeout(function() {
             document.getElementById('filterForm').submit(); 
-        }, 600); 
+        }, 1000); 
     }
 
     // Attach the debounce function to the search input
     document.getElementById('searchInput').addEventListener('input', debounceSearch);
 </script>
-<script> 
-  $('#editModal').draggable({
-  handle: '.modal-header'
-});
-$('#editModal2').draggable({
-  handle: '.modal-header'
-});
-</script>
+
 <script>
   document.getElementById('toggle-bank-details').addEventListener('click', function() {
     document.getElementById('client-details-section').style.display = 'none';

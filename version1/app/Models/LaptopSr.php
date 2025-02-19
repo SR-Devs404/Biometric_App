@@ -41,6 +41,6 @@ class LaptopSr extends Model
         }
     public function categoryInfo()
         {
-            return $this->belongsTo(Productcategory::class, 'categoryid', 'id');
+            return $this->belongsTo(Productcategory::class, 'category', 'id');
         }
 }

@@ -823,10 +823,12 @@ public function jobStatusUpdate(Request $request){
         $orderList = $query->paginate(10)->appends($request->query());
 
         $menuCategory = StatusCategory::where('menu_id', $menuID)->first();
-        $nonMenuCategory = StatusCategory::where('id', 4)->first();
 
-        // Extract IDs
-        $statusCategoryIds = [$menuCategory->id, $nonMenuCategory->id];
+        $nonMenuCategory = StatusCategory::whereIn('id', [4, 11])->pluck('id')->toArray();
+
+        // Ensure menu category ID exists before merging
+        $statusCategoryIds = array_merge($menuCategory ? [$menuCategory->id] : [], $nonMenuCategory);
+
 
         // Query Status
         $statusList = Status::whereIn('category', $statusCategoryIds)->get();

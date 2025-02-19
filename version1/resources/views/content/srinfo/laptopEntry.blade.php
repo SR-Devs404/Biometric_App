@@ -1,6 +1,7 @@
 @extends('layouts/contentNavbarLayout')
 @section('title', 'Product')
 @section('content')
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
 <style>/* Custom width for modal */
 .modal-Xg-custom {
   max-width: 1100px; /* Adjust this value as needed */
@@ -35,25 +36,76 @@
 
 <!-- Add margin to create space between the filters and the export/search/add section -->
 <div class="card">
-  <div class="card-header d-flex justify-content-between align-items-center">
-    <!-- Export button -->
-    <div>
-      <button class="btn btn-secondary dropdown-toggle">
-        <i class="mdi mdi-download"></i> Export
-      </button>
-    </div>
+    <div class="card-header border-bottom">
+        <div class="d-flex justify-content-between align-items-center">
+            <!-- Filters Heading -->
+            <h6 class="card-title mb-0">Filters</h6>
+        </div>
+        <form method="GET" action="{{ route('laptopEntry-list') }}" id="filterForm">
+            <div class="d-flex justify-content-between align-items-center row pt-4 pb-2 gap-4 gap-md-0 gx-5">
+            <input type="hidden" id="filter_menu_id" name="id" value="{{ $menuID }}">
+            <div class="col-md-5 user_plan">
+                <select id="entryName" name="entryName" class="form-select text-capitalize" onchange="this.form.submit()">
+                    <option value="0">Select Name</option>
+                    @foreach($entryList as $entry)
+                            <option value="{{ $entry->id }}" {{ request('entryName') == $entry->id ? 'selected' : '' }}>
+                                {{ $entry->name }}
+                            </option>
+                    @endforeach
+                </select>
+                </div>
+                <!-- Client Filter -->
+                <div class="col-md-4 user_status">
+                <select id="FilterTransaction" name="status_id" class="form-select text-capitalize" onchange="this.form.submit()">
+                        <option value="0">Select Status</option>
+                        @foreach($statusList as $status)
+                            <option value="{{ $status->id }}" {{ request('status_id') == $status->id ? 'selected' : '' }}>
+                                {{ $status->name }}
+                            </option>
+                        @endforeach
+                    </select>
+                </div>
+                
+                <!-- Status Filter -->
+                <div class="col-md-3 filter_reset">
+                <button type="button" class="btn btn-danger ms-1" onclick="resetFilters()">Reset Filters</button>
 
-    <!-- Search bar and Add New User -->
-    <div class="d-flex align-items-center">
-      <div class="me-3">
-        <input type="search" class="form-control" placeholder="Search User">
-      </div>
-      <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#tenantRegistrationModal">
-        New Entry
+                </div>
+  
+            </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <div>
+          <a href="{{ route('export-stock-sr', [
+                    'entryName' => request('entryName'),
+                    'status_id' => request('status_id'),
+                    'filter_date_range' => request('filter_date_range'),
+                    'search' => request('search')
+                ]) }}" class="btn btn-secondary">
+                    <i class="mdi mdi-file-excel-outline"></i> Export
+            </a>
+         </div>
+
+
+        <div class="d-flex align-items-center">
+            <!-- Single Date Field for Date Range -->
+            <div class="ms-2">
+                <input type="text" id="filterDateRange" name="filter_date_range" value="{{ request('filter_date_range') }}" class="form-control" placeholder="Select Date Range">
+            </div>
+            <!-- Search Field -->
+            <div class="ms-2">
+                <input type="search" name="search" value="{{ request('search') }}" class="form-control" placeholder="Search" id="searchInput">
+            </div>
+
+      <button type="button" class="btn btn-primary ms-2" data-bs-toggle="modal" data-bs-target="#tenantRegistrationModal">
+             New Entry
       </button>
-    
     </div>
   </div>
+  </form>
 
   <!-- Scrollable table -->
   <div class="card-datatable table-responsive" style="max-height: 500px; overflow-y: hidden; overflow-x: auto;">
@@ -506,11 +558,48 @@
 @endsection 
 @section('page-script')
 <script src="https://code.jquery.com/ui/1.13.0/jquery-ui.min.js"></script>
-<script> 
-  $('#editModal').draggable({
-  handle: '.modal-header'
-});
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+<script>
+    function resetFilters() {
+        // Reset select fields
+        document.getElementById('entryName').value = "0";
+        document.getElementById('FilterTransaction').value = "0";
+
+        // Reset input fields (Date Range and Search)
+        document.getElementById('filterDateRange').value = "";
+        document.getElementById('searchInput').value = "";
+
+        // Submit the form after resetting
+        document.getElementById('filterForm').submit();
+    }
 </script>
+<script>
+    flatpickr("#filterDateRange", {
+    mode: "range", // Enable date range selection
+    dateFormat: "Y-m-d", // Format the selected dates
+    onClose: function(selectedDates, dateStr, instance) {
+        // Submit the form when the date range selection is complete
+        document.getElementById('filterForm').submit();
+    }
+});
+
+</script>
+<script>
+    let debounceTimer;
+
+    // Debounce function to delay search submission
+    function debounceSearch() {
+        clearTimeout(debounceTimer);
+        debounceTimer = setTimeout(function() {
+            document.getElementById('filterForm').submit(); 
+        }, 1000); 
+    }
+
+    // Attach the debounce function to the search input
+    document.getElementById('searchInput').addEventListener('input', debounceSearch);
+</script>
+
+
 <script>
 
 function addProductRow() {

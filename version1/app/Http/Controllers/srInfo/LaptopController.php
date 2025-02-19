@@ -7,6 +7,7 @@ use App\Models\LaptopDetails;
 use App\Models\AccountDetails;
 use App\Models\LaptopSr;
 use App\Models\Status;
+use App\Models\StatusCategory;
 use App\Models\Productcategory;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
@@ -17,19 +18,73 @@ use Carbon\Carbon;
 class LaptopController extends Controller
 {
     //
-    public function laptopEntry(){
+    public function laptopEntry(Request $request){
 
-        $entryList = LaptopSr::with(['statusInfo','userInfo:id,name','updatedByInfo:id,name'])->paginate(10);
 
-    $productCategory = Productcategory::all();
+        $menuID = $request->id;
+        $entryName = $request->input('entryName', 0);  
+        $statusId = $request->input('status_id', 0);  
+        $filterDateRange = $request->input('filter_date_range'); 
+        $search = $request->input('search');    
+
+        $query = LaptopSr::with(['statusInfo','userInfo:id,name','updatedByInfo:id,name','categoryInfo'])->orderBy('id', 'desc');
+
+        $productCategory = Productcategory::all();
+
+        if ($entryName != 0) {
+            $query->where('id', $entryName);
+        }
     
-    $statusList = Status::all();
+        if ($statusId != 0) {
+            $query->where('status', $statusId);
+        }
 
-    $laptops = LaptopDetails::all();
+        if (!empty($filterDateRange)) {
+
+            $dates = explode(' to ', $filterDateRange);
+            if (count($dates) == 2) {
+                $startDate = $dates[0];
+                $endDate = $dates[1];
+    
+                $query->whereBetween(DB::raw('DATE(recived_date)'), [$startDate, $endDate]);
+            }
+        }
+       
+
+        if (!empty($search)) {
+            $query->where(function ($query) use ($search) {
+                $query->where('name', 'LIKE', "%{$search}%")
+                      ->orWhereHas('userInfo', function ($q) use ($search) {
+                          $q->where('name', 'LIKE', "%{$search}%")
+                          ->orWhere('mobile_no', 'LIKE', "%{$search}%");
+                      })
+                      ->orWhereHas('categoryInfo', function ($q) use ($search) {
+                        $q->where('name', 'LIKE', "%{$search}%");
+                    })
+                      
+                      ->orWhereHas('statusInfo', function ($q) use ($search) {
+                          $q->where('name', 'LIKE', "%{$search}%");
+                      });
+            });
+        }
+
+        $entryList = $query->paginate(10)->appends($request->query());
+
+        $menuCategory = StatusCategory::where('menu_id', $menuID)->first();
+        $nonMenuCategory = StatusCategory::whereIn('id', [4, 11])->pluck('id')->toArray();
+
+        // Ensure menu category ID exists before merging
+        $statusCategoryIds = array_merge($menuCategory ? [$menuCategory->id] : [], $nonMenuCategory);
+
+        // Query Status
+        $statusList = Status::whereIn('category', $statusCategoryIds)->get();
+
+
+        $laptops = LaptopDetails::all();
    
 
 
-    return view('content.srinfo.laptopEntry', compact('entryList','productCategory','statusList','laptops'));
+    return view('content.srinfo.laptopEntry', compact('entryList','productCategory','statusList','laptops','menuID'));
 
     
     
