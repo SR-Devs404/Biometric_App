@@ -71,7 +71,7 @@ class LaptopController extends Controller
         $entryList = $query->paginate(10)->appends($request->query());
 
         $menuCategory = StatusCategory::where('menu_id', $menuID)->first();
-        $nonMenuCategory = StatusCategory::whereIn('id', [4, 11])->pluck('id')->toArray();
+        $nonMenuCategory = StatusCategory::whereIn('id', [4, 11,7])->pluck('id')->toArray();
 
         // Ensure menu category ID exists before merging
         $statusCategoryIds = array_merge($menuCategory ? [$menuCategory->id] : [], $nonMenuCategory);
