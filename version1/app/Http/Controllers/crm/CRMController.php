@@ -1091,7 +1091,7 @@ public function productUpdation(Request $request){
         $product = Productmaster::find($id);
         $updated_by = Auth::user()->id;
         $gst = $request->sgst + $request->cgst;
-        $status = $product->status;
+        $status = 1;
         if($request->price == 0){
             $status = 20;
         }
