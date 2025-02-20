@@ -301,12 +301,12 @@
         <td style="min-width: 150px; max-width: 100%;">{{ $purchase->toatal_tax }}</td>
         <td style="min-width: 150px; max-width: 100%;">{{ $purchase->net_amt }}</td>
         <td style="min-width: 150px; max-width: 100%;">{{ $purchase->paid_amount}}</td>
-        <td style="min-width: 150px; max-width: 100%;">{{ $purchase->paid_date ? \Carbon\Carbon::parse($purchase->invoice_date)->format($settings->dateFormate) : '' }}</td>
+        <td style="min-width: 150px; max-width: 100%;">{{ $purchase->paid_date ? \Carbon\Carbon::parse($purchase->paid_date)->format($settings->dateFormate) : '' }}</td>
         <td style="min-width: 150px; max-width: 100%;">{{ $purchase->note }}</td>
         <td style="min-width: 150px; max-width: 100%;">{{ $purchase->createdByInfo->name }}</td>
         <td style="min-width: 150px; max-width: 100%;">{{ $purchase->updatedByInfo->name ?? '' }}</td>
-        <td style="min-width: 150px; max-width: 100%;">{{ $purchase->created_at ? \Carbon\Carbon::parse($purchase->invoice_date)->format($settings->dateFormate) : '' }}</td>
-        <td style="min-width: 150px; max-width: 100%;">{{ $purchase->updated_at ? \Carbon\Carbon::parse($purchase->invoice_date)->format($settings->dateFormate) : '' }}</td>
+        <td style="min-width: 150px; max-width: 100%;">{{ $purchase->created_at ? \Carbon\Carbon::parse($purchase->created_at)->format($settings->dateFormate) : '' }}</td>
+        <td style="min-width: 150px; max-width: 100%;">{{ $purchase->updated_at ? \Carbon\Carbon::parse($purchase->updated_at)->format($settings->dateFormate) : '' }}</td>
     </tr>
     @endforeach
 </tbody>
