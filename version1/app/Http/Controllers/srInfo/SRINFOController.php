@@ -3522,7 +3522,7 @@ public function jobStatusUpdate(Request $request){
         <title>Estimate PDF</title>
         <style>
             @page {
-                margin-bottom: 50px;
+                margin-bottom: 100px;
             }
             body {
                 font-family: Arial, sans-serif;
@@ -3530,17 +3530,16 @@ public function jobStatusUpdate(Request $request){
                 padding: 0;
                 position: relative;
                 min-height: 100vh;
-                padding-bottom: 150px; /* Ensure space for footer */
+                padding-bottom: 150px;
             }
-             .watermark {
+            .watermark {
                 position: fixed;
                 top: 55%;
                 left: 40%;
                 width: 50%;
-                opacity: 0.2;
+                opacity: 0.1;
                 transform: translate(-50%, -50%);
                 z-index: -1;
-
             }
             .header {
                 text-align: center;
@@ -3570,10 +3569,10 @@ public function jobStatusUpdate(Request $request){
             tfoot td {
                 font-weight: bold;
                 color: ' . $theme->primaryColor . ';
-                background-color: #f9f9f9;
+                
             }
             .footer {
-                position: fixed; /* Keep footer at bottom of every page */
+                position: absolute;
                 bottom: 0;
                 left: 0;
                 width: 100%;
@@ -3581,8 +3580,9 @@ public function jobStatusUpdate(Request $request){
                 background: white;
             }
             .footer img {
-                width: 100%;
+                max-width: 100%;
                 height: auto;
+                display: block;
             }
             .net-value {
                 text-align: center;
@@ -3593,14 +3593,8 @@ public function jobStatusUpdate(Request $request){
             .net-value span {
                 color: black;
             }
-            .page-number {
-                position: fixed;
-                bottom: 10px;
-                right: 10px;
-                font-size: 12px;
-                color: black;
-            }
         </style>
+
     </head>
     <body>
     <div class="watermark">
