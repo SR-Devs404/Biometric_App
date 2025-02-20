@@ -87,7 +87,7 @@
             data-updated="{{ $entrylt->updated_at }}" 
             data-updatedby="{{ $entrylt->updatedByInfo->name ?? "" }}" >
            
-            <td>
+           <!-- <td>
                     <div class="circle-btn">
                         <i class="mdi mdi-eye view-details" style="cursor:pointer;" title="View"></i>
                         
@@ -95,7 +95,7 @@
                         <i class="hover-link mdi mdi-delete delete-icon" style="cursor:pointer;" title="Delete" data-id="{{ $entrylt->id }}" data-type="laptopAccountList"></i>
                         @endif
                     </div>
-                </td> 
+                </td> -->
                 <td style="text-align: center;">
                     {{ ($laptopAccountList->currentPage() - 1) * $laptopAccountList->perPage() + $index + 1 }} <!-- Pagination S.NO -->
                 </td>
