@@ -60,6 +60,7 @@
             <tr>
                 <th style="width: 4px"></th>                
                 <th style="width: 18px; text-align: center;">S.NO</th>
+                <th style="min-width: 150px; max-width: 100%; text-align: center;">Segment</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Name</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Recived Date</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Serial Number</th>
@@ -103,6 +104,7 @@
                 <td style="text-align: center;">
                     {{ ($laptopList->currentPage() - 1) * $laptopList->perPage() + $index + 1 }} <!-- Pagination S.NO -->
                 </td>
+                <td style="min-width: 150px; max-width: 100%;">{{ $entrylt->EntryInfo->name }}</td>
                 <td style="min-width: 150px; max-width: 100%;">{{ $entrylt->name }}</td>
                 <td style="min-width: 150px; max-width: 100%;">{{ $entrylt->recived_date ? \Carbon\Carbon::parse($entrylt->recived_date)->format($settings->dateFormate) : '' }}  </td>
                 <td style="min-width: 150px; max-width: 100%;">{{ $entrylt->serial_no }}</td>
