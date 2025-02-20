@@ -3643,13 +3643,13 @@ public function jobStatusUpdate(Request $request){
             <tbody>';
     foreach ($estimate->estimateItemInfo as $item) {
         $html .= '<tr>
-                    <td style="font-family: DejaVu Sans; font-size:13px;">' . $item->s_no . '</td>
-                    <td style="font-family: DejaVu Sans; font-size:13px;">' . $item->product . '</td>
-                    <td style="font-family: DejaVu Sans; font-size:13px;">' . $item->hsn . '</td>
-                    <td style="font-family: DejaVu Sans; font-size:13px;">' . $item->tax . '</td>
-                    <td style="font-family: DejaVu Sans; font-size:13px;">' . $item->qty . '</td>
-                    <td style="font-family: DejaVu Sans; font-size:13px;">' . NumberFormatter::formatIndian($item->rate) . '</td>
-                    <td style="font-family: DejaVu Sans; font-size:13px;">' . NumberFormatter::formatIndian($item->total_amt) . '</td>
+                    <td style="font-family: DejaVu Sans; font-size: 13px; font-weight: bold;">' . $item->s_no . '</td>
+                    <td style="font-family: DejaVu Sans; font-size: 13px; font-weight: bold;">' . $item->product . '</td>
+                    <td style="font-family: DejaVu Sans; font-size: 13px; font-weight: bold;">' . $item->hsn . '</td>
+                    <td style="font-family: DejaVu Sans; font-size: 13px; font-weight: bold;">' . $item->tax . '</td>
+                    <td style="font-family: DejaVu Sans; font-size: 13px; font-weight: bold;">' . $item->qty . '</td>
+                    <td style="font-family: DejaVu Sans; font-size: 13px; font-weight: bold;">' . NumberFormatter::formatIndian($item->rate) . '</td>
+                    <td style="font-family: DejaVu Sans; font-size: 13px; font-weight: bold;">' . NumberFormatter::formatIndian($item->total_amt) . '</td>
                 </tr>';
     }
     $html .= '</tbody>
