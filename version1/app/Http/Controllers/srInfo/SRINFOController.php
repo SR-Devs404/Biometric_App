@@ -3594,7 +3594,6 @@ public function jobStatusUpdate(Request $request){
                 color: black;
             }
         </style>
-
     </head>
     <body>
     <div class="watermark">
