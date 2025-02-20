@@ -59,7 +59,8 @@
         <thead>
             <tr>
                 <th style="width: 4px"></th>                
-                <th style="width: 18px; text-align: center;">S.NO</th>               
+                <th style="width: 18px; text-align: center;">S.NO</th>     
+                <th style="min-width: 150px; max-width: 100%; text-align: center;">Name</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Recived Date</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Pay User</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Amount</th>
@@ -99,8 +100,17 @@
                 <td style="text-align: center;">
                     {{ ($laptopAccountList->currentPage() - 1) * $laptopAccountList->perPage() + $index + 1 }} <!-- Pagination S.NO -->
                 </td>
-             
-                <td style="min-width: 150px; max-width: 100%;">{{ $entrylt->payDate ? \Carbon\Carbon::parse($entrylt->payDate)->format($settings->dateFormate) : '' }}  </td>
+             <?php
+             if($entrylt->type == 1){
+                       ?>
+                 <td style="min-width: 150px; max-width: 100%;">{{ $entrylt->EntryInfo->name }}</td>
+                 <?php
+                      } else{
+                       ?>
+                           <td style="min-width: 150px; max-width: 100%;">{{ $entrylt->laptopInfo->name }}</td>
+                           <?php  } ?>
+                  
+               <td style="min-width: 150px; max-width: 100%;">{{ $entrylt->payDate ? \Carbon\Carbon::parse($entrylt->payDate)->format($settings->dateFormate) : '' }}  </td>
                 <td style="min-width: 150px; max-width: 100%;">{{ $entrylt->payUser }}</td>
                 <td style="min-width: 150px; max-width: 100%;">{{ $entrylt->amount }}</td>
                 <td style="min-width: 150px; max-width: 100%;">{{ $entrylt->accountMode }}</td>
