@@ -2725,6 +2725,25 @@ public function jobStatusUpdate(Request $request){
                 // Identify and force delete the services that are no longer needed
                 $deleteIDs = array_diff($existingItemIds, $itemIDs);
                 if (!empty($deleteIDs)) {
+                    $snosUpdate = BillingItemSr::whereIn('id', $deleteIDs)->pluck('sno')->toArray();
+
+                        $serialNumbersUpdate = [];
+                        foreach ($snosUpdate as $snoUpdate) {
+                            if (!empty($snoUpdate)) {
+                                $serialNumbersUpdate = array_merge($serialNumbersUpdate, explode(',', $snoUpdate));
+                            }
+                        }
+
+                        $serialNumbersUpdate = array_filter($serialNumbersUpdate); // Remove empty values
+
+                        if (!empty($serialNumbersUpdate)) {
+                            StockSr::whereIn('sno', $serialNumbersUpdate)->update([
+                                'status' => 17,
+                                'sold_to' => 0,
+                                'sold_at' => null,
+                            ]);
+                        }
+
                     $invoice->billingItemInfo()->whereIn('id', $deleteIDs)->forceDelete();
                 }
 
@@ -2828,6 +2847,25 @@ public function jobStatusUpdate(Request $request){
                 // Identify and force delete the services that are no longer needed
                 $deleteIDs = array_diff($existingItemIds, $itemIDs);
                 if (!empty($deleteIDs)) {
+                    $snosUpdate = BillingItemSr::whereIn('id', $deleteIDs)->pluck('sno')->toArray();
+
+                    $serialNumbersUpdate = [];
+                    foreach ($snosUpdate as $snoUpdate) {
+                        if (!empty($snoUpdate)) {
+                            $serialNumbersUpdate = array_merge($serialNumbersUpdate, explode(',', $snoUpdate));
+                        }
+                    }
+
+                    $serialNumbersUpdate = array_filter($serialNumbersUpdate); // Remove empty values
+
+                    if (!empty($serialNumbersUpdate)) {
+                        StockSr::whereIn('sno', $serialNumbersUpdate)->update([
+                            'status' => 17,
+                            'sold_to' => 0,
+                            'sold_at' => null,
+                        ]);
+                    }
+
                     $invoice->billingItemInfo()->whereIn('id', $deleteIDs)->forceDelete();
                 }
 
