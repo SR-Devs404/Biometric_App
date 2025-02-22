@@ -1541,43 +1541,6 @@ $(document).ready(function () {
 });
 </script>  
 
-<script>
-    $(document).ready(function () {
-        // Trigger the phone call when the icon is clicked
-        $('#callClientButton').on('click', function (e) {
-            e.preventDefault();
 
-            // Get the phone number from the data-phone attribute
-            var phoneNumber = $(this).data('phone');
-alert(phoneNumber);
-            // Trigger the phone call function
-            triggerPhoneCall(phoneNumber);
-        });
-
-        function triggerPhoneCall(phoneNumber) {
-            // Construct the URL to trigger the call
-            const phoneCallUrl = `http://localhost/call_api.php?phoneNumber=${phoneNumber}`;
-
-            // Send an AJAX request to the API to initiate the call
-            $.get(phoneCallUrl, function(response) {
-                // Handle the successful response
-                console.log("Call triggered successfully to " + phoneNumber);
-                Swal.fire({
-                    title: `Calling ${phoneNumber}`,
-                    icon: 'success',
-                    confirmButtonText: 'Okay'
-                });
-            }).fail(function(xhr, status, error) {
-                // Handle AJAX error
-                console.log("Call triggered successfully to " + phoneNumber);
-                Swal.fire({
-                    title: `Calling ${phoneNumber}`,
-                    icon: 'success',
-                    confirmButtonText: 'Okay'
-                });
-            });
-        }
-    });
-</script>
 @endsection
 
