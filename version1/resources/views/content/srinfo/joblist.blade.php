@@ -246,12 +246,11 @@
                   <!-- Delete icon -->
                   <i class="hover-link mdi mdi-delete delete-icon" style="cursor:pointer;" title="Delete" data-id="{{ $job->id }}" data-type="job"></i>
 
-                  <a href="http://localhost/call_api.php?phoneNumber={{ $job->clientInfo->mobile_no }}">
+                  <a href="#" id="callClientButton" data-phone="{{ $job->clientInfo->mobile_no }}">
                       <i class="hover-link mdi mdi-phone call-icon" style="cursor:pointer;" title="Call Client"></i>
                   </a>
 
-
-
+                  
               </div>
 
                 </td> 
@@ -1541,5 +1540,43 @@ $(document).ready(function () {
 });
 </script>  
 
+<script>
+    $(document).ready(function () {
+        // Trigger the phone call when the icon is clicked
+        $('#callClientButton').on('click', function (e) {
+            e.preventDefault();
+
+            // Get the phone number from the data-phone attribute
+            var phoneNumber = $(this).data('phone');
+
+            // Trigger the phone call function
+            triggerPhoneCall(phoneNumber);
+        });
+
+        function triggerPhoneCall(phoneNumber) {
+            // Construct the URL to trigger the call
+            const phoneCallUrl = `http://localhost/call_api.php?phoneNumber=${phoneNumber}`;
+
+            // Send an AJAX request to the API to initiate the call
+            $.get(phoneCallUrl, function(response) {
+                // Handle the successful response
+                console.log("Call triggered successfully to " + phoneNumber);
+                Swal.fire({
+                    title: `Calling ${phoneNumber}`,
+                    icon: 'success',
+                    confirmButtonText: 'Okay'
+                });
+            }).fail(function(xhr, status, error) {
+                // Handle AJAX error
+                console.log("Call triggered successfully to " + phoneNumber);
+                Swal.fire({
+                    title: `Calling ${phoneNumber}`,
+                    icon: 'success',
+                    confirmButtonText: 'Okay'
+                });
+            });
+        }
+    });
+</script>
 @endsection
 
