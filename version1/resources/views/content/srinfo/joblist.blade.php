@@ -1548,7 +1548,7 @@ $(document).ready(function () {
 
             // Get the phone number from the data-phone attribute
             var phoneNumber = $(this).data('phone');
-
+alert(phoneNumber);
             // Trigger the phone call function
             triggerPhoneCall(phoneNumber);
         });
