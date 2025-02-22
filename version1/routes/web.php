@@ -65,7 +65,7 @@ use App\Http\Controllers\Srinfo\CallController;
 
 // Main Page Route
 Route::middleware(['auth'])->group(function () {
-Route::get('/call/{phone}', [CallController::class, 'makeCall']);    
+    Route::get('/call/{phone}', [CallController::class, 'makeCall'])->name('call.makeCall');    
 Route::get('/dashboard', [Analytics::class, 'index'])->name('dashboard-analytics');
 Route::get('/tenant-registration', [TenantController::class, 'index'])->name('tenant-registration');
 Route::get('/tenant-list', [TenantController::class, 'tenantList'])->name('tenant-list');
