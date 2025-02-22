@@ -250,8 +250,6 @@
                       <i class="hover-link mdi mdi-phone call-icon" style="cursor:pointer;" title="Call Client"></i>
                   </a>
 
-
-                  
               </div>
 
                 </td> 
