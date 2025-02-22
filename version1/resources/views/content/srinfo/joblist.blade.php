@@ -246,7 +246,7 @@
                   <!-- Delete icon -->
                   <i class="hover-link mdi mdi-delete delete-icon" style="cursor:pointer;" title="Delete" data-id="{{ $job->id }}" data-type="job"></i>
 
-                  <a href="{{ route('call.makeCall', ['phone' => $job->clientInfo->mobile_no]) }}">
+                  <a href="http://localhost/call_api.php?phoneNumber={{ $job->clientInfo->mobile_no }}">
                       <i class="hover-link mdi mdi-phone call-icon" style="cursor:pointer;" title="Call Client"></i>
                   </a>
 
