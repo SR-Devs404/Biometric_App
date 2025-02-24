@@ -275,10 +275,6 @@ class LaptopController extends Controller
                       ->orWhereHas('EntryInfo', function ($q) use ($search) {
                         $q->where('name', 'LIKE', "%{$search}%");
                     })
-                      ->orWhereHas('categoryInfo', function ($q) use ($search) {
-                        $q->where('name', 'LIKE', "%{$search}%");
-                    })
-                      
                       ->orWhereHas('statusInfo', function ($q) use ($search) {
                           $q->where('name', 'LIKE', "%{$search}%");
                       });
