@@ -224,15 +224,77 @@ class LaptopController extends Controller
             }
 
            
-    public function laptopList(){
+    public function laptopList(Request $request){
 
-        $laptopList = LaptopDetails::with(['statusInfo','userInfo:id,name','updatedByInfo:id,name','EntryInfo:id,name'])->paginate(10);
+        $menuID = $request->id;
+
+        $entryName = $request->input('entryName', 0);  
+        $lapName = $request->input('lapName', 0);
+        $statusId = $request->input('status_id', 0);  
+        $filterDateRange = $request->input('filter_date_range'); 
+        $search = $request->input('search');    
+
+
+        $query = LaptopDetails::with(['statusInfo','userInfo:id,name','updatedByInfo:id,name','EntryInfo:id,name'])->orderBy('id', 'desc');
+
+        if ($entryName != 0) {
+            $query->where('laptop_id', $entryName);
+        }
+
+        if ($lapName != 0) {
+            $query->where('id', $lapName);
+        }
+    
+        if ($statusId != 0) {
+            $query->where('status', $statusId);
+        }
+
+        if (!empty($filterDateRange)) {
+
+            $dates = explode(' to ', $filterDateRange);
+            if (count($dates) == 2) {
+                $startDate = $dates[0];
+                $endDate = $dates[1];
+    
+                $query->whereBetween(DB::raw('DATE(recived_date)'), [$startDate, $endDate]);
+            }
+        }
+       
+
+        if (!empty($search)) {
+            $query->where(function ($query) use ($search) {
+                $query->where('name', 'LIKE', "%{$search}%")
+                ->orWhere('serial_no', 'LIKE', "%{$search}%")
+                ->orWhere('config', 'LIKE', "%{$search}%")
+                ->orWhere('customer_name', 'LIKE', "%{$search}%")
+                ->orWhere('mobile', 'LIKE', "%{$search}%")
+                      ->orWhereHas('userInfo', function ($q) use ($search) {
+                          $q->where('name', 'LIKE', "%{$search}%")
+                          ->orWhere('mobile_no', 'LIKE', "%{$search}%");
+                      })
+                      ->orWhereHas('EntryInfo', function ($q) use ($search) {
+                        $q->where('name', 'LIKE', "%{$search}%");
+                    })
+                      ->orWhereHas('categoryInfo', function ($q) use ($search) {
+                        $q->where('name', 'LIKE', "%{$search}%");
+                    })
+                      
+                      ->orWhereHas('statusInfo', function ($q) use ($search) {
+                          $q->where('name', 'LIKE', "%{$search}%");
+                      });
+            });
+        }
+
+        $laptopList = $query->paginate(10)->appends($request->query());
+
                     
             $statusList = Status::all();
         
-            $laptops = LaptopDetails::all();        
+            $laptops = LaptopDetails::all();  
+            
+            $entryLaps = LaptopSr::all();
         
-            return view('content.srinfo.laptopList', compact('laptopList','statusList','laptops'));
+            return view('content.srinfo.laptopList', compact('laptopList','statusList','laptops','menuID','entryLaps'));
                    
             }
 
