@@ -60,7 +60,7 @@
             <tr>            
                 <th style="width: 18px; text-align: center;">S.NO</th>     
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Name</th>
-                <th style="min-width: 150px; max-width: 100%; text-align: center;">Recived Date</th>
+                <th style="min-width: 150px; max-width: 100%; text-align: center;">Paid Date</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Pay User</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Amount</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Account Mode</th>                
