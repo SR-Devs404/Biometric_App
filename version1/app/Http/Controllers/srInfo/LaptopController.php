@@ -284,7 +284,15 @@ class LaptopController extends Controller
         $laptopList = $query->paginate(10)->appends($request->query());
 
                     
-            $statusList = Status::all();
+        $menuCategory = StatusCategory::where('menu_id', $menuID)->first();
+        $nonMenuCategory = StatusCategory::whereIn('id', [11,7])->pluck('id')->toArray();
+
+        // Ensure menu category ID exists before merging
+        $statusCategoryIds = array_merge($menuCategory ? [$menuCategory->id] : [], $nonMenuCategory);
+
+        // Query Status
+        $statusList = Status::whereIn('category', $statusCategoryIds)->get();
+
         
             $laptops = LaptopDetails::all();  
             
