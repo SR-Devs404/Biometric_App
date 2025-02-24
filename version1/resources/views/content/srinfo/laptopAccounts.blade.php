@@ -57,13 +57,13 @@
   <div class="card-datatable table-responsive" style="max-height: 500px; overflow-y: hidden; overflow-x: auto;">
     <table class="table table-hover">
         <thead>
-            <tr>
-                <th style="width: 4px"></th>                
+            <tr>            
                 <th style="width: 18px; text-align: center;">S.NO</th>     
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Name</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Recived Date</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Pay User</th>
-                <th style="min-width: 150px; max-width: 100%; text-align: center;">Amount</th>                
+                <th style="min-width: 150px; max-width: 100%; text-align: center;">Amount</th>
+                <th style="min-width: 150px; max-width: 100%; text-align: center;">Account Mode</th>                
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Mode of Payment</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Note</th>                
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Created By</th>
