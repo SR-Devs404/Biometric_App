@@ -4396,15 +4396,16 @@ public function getProductDetails(Request $request)
         // Find the product by name
         $product = Productmaster::where('name', $productName)->first();
 
+        $snos = StockSr::where('product_id',$product->id)->where('status',17)->get();
+
         if (!$product) {
             return response()->json(['success' => false, 'message' => 'Product not found'], 404);
         }
 
-
-
         return response()->json([
             'success' => true,
             'product' => $product,
+            'snos' => $snos,
         ]);
     }
 

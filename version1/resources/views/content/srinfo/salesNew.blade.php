@@ -191,6 +191,7 @@
     .suggestions-container .suggestion-item:hover {
         background-color: #1a1a1a;
     }
+    
 </style>
 <style>
     #saveDescription:hover {
@@ -198,6 +199,27 @@
         color: {{ $theme->primaryColor}};
         border: 2px solid {{ $theme->primaryColor}};
     }
+</style>
+<style> 
+.sno-suggestions {
+    background-color: #fff;
+    border: 1px solid #ddd;
+    max-height: 150px;
+    overflow-y: auto;
+    position: absolute;
+    width: 20%;
+    z-index: 1000;
+}
+
+.sno-option {
+    padding: 8px;
+    cursor: pointer;
+}
+
+.sno-option:hover {
+    background-color: #f0f0f0;
+}
+
 </style>
 
 <div class="container-fluid p-4">
@@ -269,7 +291,7 @@
             <td style="padding-left: 1px;">
             <textarea id="sno" name="sno[]" class="form-control sno-input" placeholder="SNO" required oninput="updateSnoDetails(this)"></textarea>
             <input type="hidden" id="hsn" name="hsn[]" class="form-control hsn-input" placeholder="HSN Code" required>
-            </td>
+            <div class="sno-suggestions" style="display:none; position: absolute; background: #fff; border: 1px solid #ddd; z-index: 1000; max-height: 150px; overflow-y: auto;"></div>
             <td style="padding-left: 1px;">
                 <input type="number" class="form-control gst-input" name="gst[]" placeholder="%" readonly>
                 <input type="hidden" class="form-control sgst-percent" name="sgstPercent[]" placeholder="%">
@@ -504,11 +526,16 @@ function showLoader() {
         $('#loadingOverlay').fadeOut();
     }
 
+    // Update product details function
 function updateProductDetails(inputElement) {
     const row = inputElement.closest('tr');
     const productName = inputElement.value.trim();
 
-    if (!productName) return;
+    // If the product name is empty, hide the suggestion list and exit
+    if (!productName) {
+        row.querySelector('.sno-suggestions').style.display = 'none';
+        return;
+    }
     showLoader();
     $.ajax({
         url: '/get-product-details',
@@ -519,7 +546,20 @@ function updateProductDetails(inputElement) {
                 hideLoader();
                 const selectedProduct = response.product;
                 const gstPercentage = @json($settings->gst_percentage);
+                const snos = response.snos;
 
+                // Generate the options for the custom suggestion list
+                let snoOptions = '';
+                snos.forEach(sno => {
+                    snoOptions += `<li class="sno-option" data-id="${sno.id}" data-sno="${sno.sno}">${sno.sno}</li>`;
+                });
+
+                // Insert the generated options into the suggestion list
+                const snoSuggestions = row.querySelector('.sno-suggestions');
+                snoSuggestions.innerHTML = snoOptions;
+                snoSuggestions.style.display = snoOptions ? 'block' : 'none'; // Show or hide the suggestion list
+
+                // Update product details in the row
                 row.querySelector('.hsn-input').value = selectedProduct.hsncode || '';
                 row.querySelector('.gst-input').value = selectedProduct.gst || '';
                 row.querySelector('.sgst-percent').value = selectedProduct.sgst || '';
@@ -541,6 +581,116 @@ function updateProductDetails(inputElement) {
         }
     });
 }
+
+// Handle input and suggestions display for SNO
+function updateSnoSuggestions(inputElement) {
+    const row = inputElement.closest('tr');
+    const snoInput = inputElement;
+    const snoSuggestions = row.querySelector('.sno-suggestions');
+    const snoText = snoInput.value.trim();
+    const selectedSnos = snoInput.value.split(',').map(sno => sno.trim()); // Get list of selected SNOs
+
+    if (!snoText) {
+        snoSuggestions.style.display = 'none'; // Hide suggestion list if no input
+        return;
+    }
+
+    // Filter out selected SNOs from the suggestions list
+    const availableSnos = row.querySelectorAll('.sno-option');
+    availableSnos.forEach(option => {
+        const sno = option.getAttribute('data-sno');
+        if (selectedSnos.includes(sno)) {
+            option.style.display = 'none'; // Hide selected SNOs from the suggestion list
+        } else {
+            option.style.display = 'block'; // Show remaining SNOs
+        }
+    });
+
+    snoSuggestions.style.display = snoSuggestions.children.length > 0 ? 'block' : 'none'; // Show/hide based on available options
+}
+
+// Handle selection of a suggestion
+$(document).on('click', '.sno-option', function () {
+    const snoText = $(this).data('sno');
+    const row = $(this).closest('tr');
+    const textarea = row.find('.sno-input');
+
+    // Append the selected SNO to the textarea (comma-separated)
+    let currentText = textarea.val();
+    if (currentText) {
+        currentText += ',' + snoText;
+    } else {
+        currentText = snoText;
+    }
+
+    textarea.val(currentText); // Set the new value
+    row.find('.sno-suggestions').hide(); // Hide the suggestion list after selection
+
+    // Re-trigger suggestion list display if comma is added
+    updateSnoSuggestions(textarea[0]);
+});
+
+// Hide suggestions if the product input is cleared
+$(document).on('input', '.product-input', function () {
+    const row = $(this).closest('tr');
+    const productName = $(this).val().trim();
+
+    if (!productName) {
+        row.find('.sno-suggestions').hide(); // Hide suggestions if the product name is empty
+    }
+});
+
+$(document).on('keydown', '.sno-input', function (event) {
+    if (event.key === 'Tab') {
+        const row = $(this).closest('tr');
+        row.find('.sno-suggestions').hide(); // Hide suggestions when tab key is pressed
+    }
+});
+
+// Show suggestions when the SNO textarea is clicked
+$(document).on('click', '.sno-input', function () {
+    const row = $(this).closest('tr');
+    const snoText = $(this).val().trim();
+
+    if (snoText) {
+        row.find('.sno-suggestions').show(); // Show suggestions if there's input
+    }
+});
+
+// Show suggestions when input is cleared or updated
+$(document).on('input', '.sno-input', function () {
+    const row = $(this).closest('tr');
+    const snoInput = $(this)[0];
+
+    // Show suggestions only when there is text in the input
+    if (snoInput.value.trim()) {
+        updateSnoSuggestions(snoInput); // Display suggestions
+    } else {
+        row.find('.sno-suggestions').hide(); // Hide suggestions if input is empty
+    }
+});
+
+// Handle input changes (comma separated) in the SNO field
+$(document).on('input', '.sno-input', function () {
+    const row = $(this).closest('tr');
+    const snoText = $(this).val().trim();
+    const selectedSnos = snoText.split(',').map(sno => sno.trim());
+
+    // Re-show suggestion if comma is used and input is not empty
+    if (snoText && selectedSnos[selectedSnos.length - 1]) {
+        row.find('.sno-suggestions').show(); // Show suggestions when typing
+    } else {
+        row.find('.sno-suggestions').hide(); // Hide suggestions if no valid input
+    }
+});
+
+// This function will run when the SNO field is empty, ensuring suggestions show again
+function resetSnoSuggestions(inputElement) {
+    const row = inputElement.closest('tr');
+    const snoSuggestions = row.querySelector('.sno-suggestions');
+    snoSuggestions.style.display = 'block'; // Show suggestions when input is cleared
+}
+
 
     function updateSnoDetails(textareaElement) {
     const row = textareaElement.closest('tr');
