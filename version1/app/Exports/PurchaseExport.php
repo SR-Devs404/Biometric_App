@@ -56,7 +56,7 @@ class PurchaseExport implements FromCollection, WithHeadings, WithColumnWidths
                 $endDate = $dates[1];
     
                 // Filter the query based on the date range
-                $query->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
+                $query->whereBetween(DB::raw('DATE(invoice_date)'), [$startDate, $endDate]);
             }
         }
         
