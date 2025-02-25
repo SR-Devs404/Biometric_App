@@ -86,7 +86,7 @@ class PurchaseExport implements FromCollection, WithHeadings, WithColumnWidths
                     'CGST Amount' => $purchase->cgst_amt,
                     'GST Amount' => $purchase->toatal_tax,
                     'Net Amount' => $purchase->net_amt,
-                    'Courier Amount' => $purchase->courier_amount + ($purchase->courier_amount * $purchase->courier_gst / 100),
+                    'Courier Amount' => round($purchase->courier_amount + ($purchase->courier_amount * $purchase->courier_gst / 100)),
                     'Total Amount' => $purchase->total_amt,
                 ];
             });
