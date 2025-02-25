@@ -480,28 +480,67 @@
     }
 
     // Function to handle product selection
-    function updateProductDetails(inputElement) {
-        const row = inputElement.closest('tr');
-        const productId = inputElement.value;
+    function showAlert(message, alertType, iconClass) {
+    $('#alertMessage').text(message);
+    $('#alertContainer').removeClass('alert-success alert-danger').addClass(alertType);
+    $('#alertContainer').show();
+    $('#alertContainer .icon-left i').attr('class', iconClass);
 
-        const selectedProduct = @json($products).find(product => product.name === productId);
+    $('.progress-bar').css('width', '100%');
+    setTimeout(() => {
+        $('.progress-bar').css('width', '0%');
+    }, 50);
 
-        const gstPercentage = @json($settings->gst_percentage);
+    setTimeout(() => {
+        $('#alertContainer').fadeOut();
+    }, 3000);
+}
 
-        if (selectedProduct) {
-            row.querySelector('.hsn-input').value = selectedProduct.hsncode || '';
-            row.querySelector('.gst-input').value = selectedProduct.gst || '';
-            row.querySelector('.sgst-percent').value = selectedProduct.sgst || '';
-            row.querySelector('.cgst-percent').value = selectedProduct.cgst || '';
-            row.querySelector('.qty-input').value = 1;
-            row.querySelector('.net-amount-input').value = selectedProduct.rate || 0;
-            row.querySelector('.bill-net-amount-input').value = ((selectedProduct.rate || 0) * (1 + (gstPercentage || 0) / 100)).toFixed(2);
-            row.querySelector('.product-id').value = selectedProduct.id || 0;
-
-            calculateRowTotals(row);
-            updateGrandTotal();
-        }
+function showLoader() {
+        $('#loadingOverlay').fadeIn();
     }
+
+    function hideLoader() {
+        $('#loadingOverlay').fadeOut();
+    }
+
+function updateProductDetails(inputElement) {
+    const row = inputElement.closest('tr');
+    const productName = inputElement.value.trim();
+
+    if (!productName) return;
+    showLoader();
+    $.ajax({
+        url: '/get-product-details',
+        method: 'GET',
+        data: { name: productName },
+        success: function (response) {
+            if (response.success) {
+                hideLoader();
+                const selectedProduct = response.product;
+                const gstPercentage = @json($settings->gst_percentage);
+
+                row.querySelector('.hsn-input').value = selectedProduct.hsncode || '';
+                row.querySelector('.gst-input').value = selectedProduct.gst || '';
+                row.querySelector('.sgst-percent').value = selectedProduct.sgst || '';
+                row.querySelector('.cgst-percent').value = selectedProduct.cgst || '';
+                row.querySelector('.qty-input').value = 1;
+                row.querySelector('.net-amount-input').value = selectedProduct.rate || 0;
+                row.querySelector('.bill-net-amount-input').value = ((selectedProduct.rate || 0) * (1 + (gstPercentage || 0) / 100)).toFixed(2);
+                row.querySelector('.product-id').value = selectedProduct.id || 0;
+
+                calculateRowTotals(row);
+                updateGrandTotal();
+            } else {
+                hideLoader();
+                showAlert(response.message, 'alert-danger', 'mdi mdi-alert-outline');
+            }
+        },
+        error: function (xhr) {
+            hideLoader();
+        }
+    });
+}
 
     function updateSnoDetails(textareaElement) {
     const row = textareaElement.closest('tr');

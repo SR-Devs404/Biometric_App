@@ -4385,4 +4385,27 @@ public function fetchProductStock(Request $request)
     ]);
 }
 
+public function getProductDetails(Request $request)
+    {
+        $productName = $request->query('name'); // Get product name from query string
+
+        if (!$productName) {
+            return response()->json(['success' => false, 'message' => 'Product name is required'], 400);
+        }
+
+        // Find the product by name
+        $product = Productmaster::where('name', $productName)->first();
+
+        if (!$product) {
+            return response()->json(['success' => false, 'message' => 'Product not found'], 404);
+        }
+
+
+
+        return response()->json([
+            'success' => true,
+            'product' => $product,
+        ]);
+    }
+
 }
