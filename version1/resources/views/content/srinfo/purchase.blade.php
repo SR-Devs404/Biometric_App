@@ -156,38 +156,17 @@
 
 <div class="card">
     <div class="card-header d-flex justify-content-between align-items-center">
-    <div class="dropdown">
-    <button class="btn btn-secondary dropdown-toggle" type="button" id="exportDropdown" data-bs-toggle="dropdown" aria-expanded="false">
-        <i class="mdi mdi-file-excel-outline"></i> Export
-    </button>
-    <ul class="dropdown-menu" aria-labelledby="exportDropdown">
-        <li>
-            <a class="dropdown-item" href="{{ route('export-order-sr', [
-                    'order_dealer' => request('order_dealer'),
-                    'order_product' => request('order_product'),
-                    'status_id' => request('status_id'),
-                    'filter_date_range' => request('filter_date_range'),
-                    'search' => request('search'),
-                    'type' => 1 // Dealer Export
-                ]) }}">
-                Dealer Export
+    <div>
+    <a href="{{ route('export-purchase', [
+                'order_dealer' => request('order_dealer'),
+                'purchase_invoice' => request('purchase_invoice'),
+                'status_id' => request('status_id'),
+                'filter_date_range' => request('filter_date_range'),
+                'search' => request('search'),
+            ]) }}" class="btn btn-secondary">
+                <i class="mdi mdi-file-excel-outline"></i> Export
             </a>
-        </li>
-        <li>
-            <a class="dropdown-item" href="{{ route('export-order-sr', [
-                    'order_dealer' => request('order_dealer'),
-                    'order_product' => request('order_product'),
-                    'status_id' => request('status_id'),
-                    'filter_date_range' => request('filter_date_range'),
-                    'search' => request('search'),
-                    'type' => 0 // Self Export
-                ]) }}">
-                Self Export
-            </a>
-        </li>
-    </ul>
 </div>
-
 
         <div class="d-flex align-items-center">
         <button type="button" class="btn btn-primary ms-2 sm" data-bs-toggle="modal" data-bs-target="#PayModal">
