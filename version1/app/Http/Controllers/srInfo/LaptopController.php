@@ -398,18 +398,70 @@ class LaptopController extends Controller
     }
 
 
-    public function laptopAccount(){
+    public function laptopAccount(Request $request){
 
-        $laptopAccountList = AccountDetails::with(['userInfo:id,name','updatedByInfo:id,name','EntryInfo:id,name','laptopInfo:id,name'])->paginate(10);
+        $menuID = $request->id;
+
+        $statusId = $request->input('status_id', 0);  
+        $filterDateRange = $request->input('filter_date_range'); 
+        $search = $request->input('search');    
+
+
+        $query = AccountDetails::with(['userInfo:id,name','updatedByInfo:id,name','EntryInfo:id,name','laptopInfo:id,name,mobile,customer_name'])->orderBy('id', 'desc');
+
+
+        if ($statusId != 0) {
+            $query->where('accountMode', $statusId);
+        }
+
+        if (!empty($filterDateRange)) {
+
+            $dates = explode(' to ', $filterDateRange);
+            if (count($dates) == 2) {
+                $startDate = $dates[0];
+                $endDate = $dates[1];
+    
+                $query->whereBetween(DB::raw('DATE(payDate)'), [$startDate, $endDate]);
+            }
+        }
+       
+
+        if (!empty($search)) {
+            $query->where(function ($query) use ($search) {
+                $query->where('payUser', 'LIKE', "%{$search}%")
+                ->orWhere('payMode', 'LIKE', "%{$search}%")
+                ->orWhere('note', 'LIKE', "%{$search}%")
+                ->orWhere('accountMode', 'LIKE', "%{$search}%")
+                      ->orWhereHas('laptopInfo', function ($q) use ($search) {
+                          $q->where('name', 'LIKE', "%{$search}%")
+                          ->orWhere('mobile', 'LIKE', "%{$search}%")
+                          ->orWhere('customer_name', 'LIKE', "%{$search}%");
+                      })
+                      ->orWhereHas('EntryInfo', function ($q) use ($search) {
+                        $q->where('name', 'LIKE', "%{$search}%");
+                    })
+                      ->orWhereHas('statusInfo', function ($q) use ($search) {
+                          $q->where('name', 'LIKE', "%{$search}%");
+                      });
+            });
+        }
+
+        $laptopAccountList = $query->paginate(10)->appends($request->query());
 
       
-    $statusList = Status::all();
+        $menuCategory = StatusCategory::where('menu_id', $menuID)->first();
 
-    $laptops = LaptopDetails::all();
+        $statusCategoryIds = [$menuCategory->id];
+
+        // Query Status
+        $statusList = Status::whereIn('category', $statusCategoryIds)->get();
+
+
+        $laptops = LaptopDetails::all();
    
 
 
-    return view('content.srinfo.laptopAccounts', compact('laptopAccountList','statusList','laptops'));
+    return view('content.srinfo.laptopAccounts', compact('laptopAccountList','statusList','laptops','menuID'));
 
     
     
