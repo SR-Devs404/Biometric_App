@@ -1,6 +1,7 @@
 @extends('layouts/contentNavbarLayout')
 @section('title', 'Product')
 @section('content')
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
 <style>/* Custom width for modal */
 .modal-Xg-custom {
   max-width: 1100px; /* Adjust this value as needed */
@@ -36,7 +37,7 @@
             <!-- Filters Heading -->
             <h6 class="card-title mb-0">Filters</h6>
         </div>
-        <form method="GET" action="{{ route('laptopEntry-list') }}" id="filterForm">
+        <form method="GET" action="{{ route('laptopAccount-list') }}" id="filterForm">
             <div class="d-flex justify-content-between align-items-center row pt-4 pb-2 gap-4 gap-md-0 gx-5">
             <input type="hidden" id="filter_menu_id" name="id" value="{{ $menuID }}"> 
             </div>
@@ -72,7 +73,7 @@
                     <select id="FilterTransaction" name="status_id" class="form-select text-capitalize" onchange="this.form.submit()">
                         <option value="0">Select Status</option>
                         @foreach($statusList as $status)
-                            <option value="{{ $status->name }}" {{ request('status_id') == $status->id ? 'selected' : '' }}>
+                            <option value="{{ $status->name }}" {{ request('status_id') == $status->name ? 'selected' : '' }}>
                                 {{ $status->name }}
                             </option>
                         @endforeach
@@ -353,11 +354,45 @@
 @endsection 
 @section('page-script')
 <script src="https://code.jquery.com/ui/1.13.0/jquery-ui.min.js"></script>
-<script> 
-  $('#editModal').draggable({
-  handle: '.modal-header'
-});
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+<script>
+    function resetFilters() {
+        document.getElementById('FilterTransaction').value = "0";
+
+        // Reset input fields (Date Range and Search)
+        document.getElementById('filterDateRange').value = "";
+        document.getElementById('searchInput').value = "";
+
+        // Submit the form after resetting
+        document.getElementById('filterForm').submit();
+    }
 </script>
+<script>
+    flatpickr("#filterDateRange", {
+    mode: "range", // Enable date range selection
+    dateFormat: "Y-m-d", // Format the selected dates
+    onClose: function(selectedDates, dateStr, instance) {
+        // Submit the form when the date range selection is complete
+        document.getElementById('filterForm').submit();
+    }
+});
+
+</script>
+<script>
+    let debounceTimer;
+
+    // Debounce function to delay search submission
+    function debounceSearch() {
+        clearTimeout(debounceTimer);
+        debounceTimer = setTimeout(function() {
+            document.getElementById('filterForm').submit(); 
+        }, 1000); 
+    }
+
+    // Attach the debounce function to the search input
+    document.getElementById('searchInput').addEventListener('input', debounceSearch);
+</script>
+
 <script>
   
     window.routes = {
