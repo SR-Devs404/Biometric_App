@@ -4374,6 +4374,15 @@ return $data;
 
 }
 
+public function fetchProductStock(Request $request)
+{
+    $stocks = StockSr::where('status',17)->get();
+    $products = Productmaster::all();
 
+    return response()->json([
+        'stocks' => $stocks,
+        'products' => $products,
+    ]);
+}
 
 }

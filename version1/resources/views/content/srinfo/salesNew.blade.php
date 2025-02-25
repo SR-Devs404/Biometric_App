@@ -505,35 +505,42 @@
 
     function updateSnoDetails(textareaElement) {
     const row = textareaElement.closest('tr');
-    const snoInput = textareaElement.value.trim(); // Get the serial numbers entered
-    const serialNumbers = snoInput.split(',').map(sno => sno.trim()); // Split by commas and trim spaces
+    const snoInput = textareaElement.value.trim();
+    const serialNumbers = snoInput.split(',').map(sno => sno.trim());
 
-    const stocks = @json($stocks); // Load stocks from the server
-    const products = @json($products); // Load products from the server
-    const gstPercentage = @json($settings->gst_percentage);
+    // Fetch latest products and stocks from the server
+    fetch("{{ route('fetch-product-stock') }}")
+        .then(response => response.json())
+        .then(data => {
+            const { stocks, products} = data;
+            const gst_percentage  = @json($settings->gst_percentage);
 
-    const matchingStocks = serialNumbers.map(sno => stocks.find(stock => stock.sno === sno)).filter(Boolean);
+            // Find matching stocks
+            const matchingStocks = serialNumbers.map(sno => stocks.find(stock => stock.sno === sno)).filter(Boolean);
 
+            if (matchingStocks.length > 0) {
+                const productId = matchingStocks[0].product_id; // Assume all SNOs belong to the same product
+                const selectedProduct = products.find(product => product.id === productId);
 
-        const productId = matchingStocks[0].product_id; // Assuming all SNOs belong to the same product
-        const selectedProduct = products.find(product => product.id === productId);
+                if (selectedProduct) {
+                    row.querySelector('.product-input').value = selectedProduct.name || '';
+                    row.querySelector('.hsn-input').value = selectedProduct.hsncode || '';
+                    row.querySelector('.gst-input').value = selectedProduct.gst || '';
+                    row.querySelector('.sgst-percent').value = selectedProduct.sgst || '';
+                    row.querySelector('.cgst-percent').value = selectedProduct.cgst || '';
+                    row.querySelector('.qty-input').value = serialNumbers.length;
+                    row.querySelector('.net-amount-input').value = selectedProduct.rate || 0;
+                    row.querySelector('.bill-net-amount-input').value = ((selectedProduct.rate || 0) * (1 + (gst_percentage || 0) / 100)).toFixed(2);
+                    row.querySelector('.product-id').value = selectedProduct.id || 0;
 
-        if (selectedProduct) {
-            row.querySelector('.product-input').value = selectedProduct.name || '';
-            row.querySelector('.hsn-input').value = selectedProduct.hsncode || '';
-            row.querySelector('.gst-input').value = selectedProduct.gst || '';
-            row.querySelector('.sgst-percent').value = selectedProduct.sgst || '';
-            row.querySelector('.cgst-percent').value = selectedProduct.cgst || '';
-            row.querySelector('.qty-input').value = serialNumbers.length;
-            row.querySelector('.net-amount-input').value = selectedProduct.rate || 0;
-            row.querySelector('.bill-net-amount-input').value = ((selectedProduct.rate || 0) * (1 + (gstPercentage || 0) / 100)).toFixed(2);
-            row.querySelector('.product-id').value = selectedProduct.id || 0;
-
-            calculateRowTotals(row);
-            updateGrandTotal();
-        }
-    
+                    calculateRowTotals(row);
+                    updateGrandTotal();
+                }
+            }
+        })
+        .catch(error => console.error('Error fetching product and stock data:', error));
 }
+
 
     // Event listener for adding and removing rows
     document.querySelector('#estimationTable tbody').addEventListener('click', function(event) {

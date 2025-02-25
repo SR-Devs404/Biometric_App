@@ -232,6 +232,8 @@ Route::post('/sales-update', [SRINFOController::class, 'salesUpdation'])->name('
 Route::get('/sales-pdf-sr/{id}', [SRINFOController::class, 'pdfSales'])->name('sales-pdf-sr');
 Route::post('/sales-create-ngst', [SRINFOController::class, 'salesNGSTCreation'])->name('sales-create-ngst-sr');
 Route::post('/sales-status-update', [SRINFOController::class, 'saleStatusUpdate'])->name('sales-status-update-sr');
+Route::get('/fetch-product-stock', [SRINFOController::class, 'fetchProductStock'])->name('fetch-product-stock');
+
 
 
 
