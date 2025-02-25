@@ -102,11 +102,11 @@
              <?php
              if($entrylt->type == 1){
                        ?>
-                 <td style="min-width: 150px; max-width: 100%;">{{ $entrylt->EntryInfo->name }}</td>
+                 <td style="min-width: 150px; max-width: 100%;">{{ $entrylt->EntryInfo->name ?? '' }}</td>
                  <?php
                       } else{
                        ?>
-                           <td style="min-width: 150px; max-width: 100%;">{{ $entrylt->laptopInfo->name }}</td>
+                           <td style="min-width: 150px; max-width: 100%;">{{ $entrylt->laptopInfo->name ?? '' }}</td>
                            <?php  } ?>
                   
                <td style="min-width: 150px; max-width: 100%;">{{ $entrylt->payDate ? \Carbon\Carbon::parse($entrylt->payDate)->format($settings->dateFormate) : '' }}  </td>
