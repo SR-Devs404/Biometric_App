@@ -564,7 +564,7 @@ function updateProductDetails(inputElement) {
                 row.querySelector('.gst-input').value = selectedProduct.gst || '';
                 row.querySelector('.sgst-percent').value = selectedProduct.sgst || '';
                 row.querySelector('.cgst-percent').value = selectedProduct.cgst || '';
-                row.querySelector('.qty-input').value = 0;
+                row.querySelector('.qty-input').value = 1;
                 row.querySelector('.net-amount-input').value = selectedProduct.rate || 0;
                 row.querySelector('.bill-net-amount-input').value = ((selectedProduct.rate || 0) * (1 + (gstPercentage || 0) / 100)).toFixed(2);
                 row.querySelector('.product-id').value = selectedProduct.id || 0;
@@ -626,11 +626,18 @@ $(document).on('click', '.sno-option', function () {
 
     textarea.val(currentText); // Set the new value
 
-    // Increase quantity count each time an SNO is selected
-    let currentQty = parseInt(qtyInput.val()) || 0;
-    qtyInput.val(currentQty + 1); // Increase by 1
+    // Calculate quantity based on the number of serial numbers
+    const serialNumbers = textarea.val().split(',')
+        .map(sno => sno.trim())
+        .filter(sno => sno !== ''); // Remove empty values
+
+    qtyInput.val(serialNumbers.length); // Update quantity based on serial numbers
 
     row.find('.sno-suggestions').hide(); // Hide the suggestion list after selection
+
+    // Call functions to update totals
+    calculateRowTotals(row);
+    updateGrandTotal();
 
     // Re-trigger suggestion list display if comma is added
     updateSnoSuggestions(textarea[0]);
