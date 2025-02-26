@@ -614,16 +614,22 @@ $(document).on('click', '.sno-option', function () {
     const snoText = $(this).data('sno');
     const row = $(this).closest('tr');
     const textarea = row.find('.sno-input');
+    const qtyInput = row.find('.qty-input'); // Get the quantity input field
 
     // Append the selected SNO to the textarea (comma-separated)
     let currentText = textarea.val();
     if (currentText) {
-        currentText += ',' + snoText;
+        currentText += ', ' + snoText;
     } else {
         currentText = snoText;
     }
 
     textarea.val(currentText); // Set the new value
+
+    // Increase quantity count each time an SNO is selected
+    let currentQty = parseInt(qtyInput.val()) || 0;
+    qtyInput.val(currentQty + 1); // Increase by 1
+
     row.find('.sno-suggestions').hide(); // Hide the suggestion list after selection
 
     // Re-trigger suggestion list display if comma is added
