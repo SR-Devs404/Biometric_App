@@ -564,7 +564,7 @@ function updateProductDetails(inputElement) {
                 row.querySelector('.gst-input').value = selectedProduct.gst || '';
                 row.querySelector('.sgst-percent').value = selectedProduct.sgst || '';
                 row.querySelector('.cgst-percent').value = selectedProduct.cgst || '';
-                row.querySelector('.qty-input').value = 1;
+                row.querySelector('.qty-input').value = 0;
                 row.querySelector('.net-amount-input').value = selectedProduct.rate || 0;
                 row.querySelector('.bill-net-amount-input').value = ((selectedProduct.rate || 0) * (1 + (gstPercentage || 0) / 100)).toFixed(2);
                 row.querySelector('.product-id').value = selectedProduct.id || 0;
