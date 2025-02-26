@@ -633,8 +633,6 @@ $(document).on('click', '.sno-option', function () {
 
     qtyInput.val(serialNumbers.length); // Update quantity based on serial numbers
 
-    row.find('.sno-suggestions').hide(); // Hide the suggestion list after selection
-
     // Call functions to update totals
     calculateRowTotals(row);
     updateGrandTotal();
