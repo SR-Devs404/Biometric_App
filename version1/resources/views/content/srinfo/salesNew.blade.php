@@ -619,7 +619,7 @@ $(document).on('click', '.sno-option', function () {
     // Append the selected SNO to the textarea (comma-separated)
     let currentText = textarea.val();
     if (currentText) {
-        currentText += ', ' + snoText;
+        currentText += ',' + snoText;
     } else {
         currentText = snoText;
     }
