@@ -2476,7 +2476,7 @@ public function jobStatusUpdate(Request $request){
                 }
                 
                 $sales = BillingSr::create([
-                    'job_id' => $request->job_id,
+                    'job_id' => $request->job_id ?? 0,
                     'client_id' => $request->id,
                     'invoice_no'=> $request->inv_no,
                     'total_amt'=> $request->total_amount,
@@ -2552,7 +2552,7 @@ public function jobStatusUpdate(Request $request){
                     return response()->json(['success' => false, 'message' => 'Please Add the Purchase Entry for the Product!'], 400);
                 }
                 $sales = BillingSr::create([
-                    'job_id' => $request->job_id,
+                    'job_id' => $request->job_id ?? 0,
                     'client_id' => $request->id,
                     'invoice_no'=> $request->inv_no,
                     'total_amt'=> $request->total_amount,
