@@ -689,6 +689,13 @@ $(document).on('keydown', '.sno-input', function (event) {
     }
 });
 
+$(document).on('focusout', '.sno-input', function () {
+    const row = $(this).closest('tr');
+    setTimeout(() => {
+        row.find('.sno-suggestions').hide();
+    }, 200); // Delay to allow clicks on suggestion items before hiding
+});
+
 // Show suggestions when the SNO textarea is clicked
 $(document).on('click', '.sno-input', function () {
     const row = $(this).closest('tr');
