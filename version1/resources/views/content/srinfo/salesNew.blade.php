@@ -207,7 +207,7 @@
     max-height: 150px;
     overflow-y: auto;
     position: absolute;
-    width: 20%;
+    width: 25%;
     z-index: 1000;
 }
 
