@@ -630,12 +630,11 @@ $(document).on('click', '.sno-option', function () {
     const serialNumbers = textarea.val().split(',').map(sno => sno.trim()).filter(sno => sno !== '');
     qtyInput.val(serialNumbers.length);
     
+    calculateRowTotals(row[0]);
 
     // Re-trigger suggestion list display if comma is added
     updateSnoSuggestions(textarea[0]);
 
-    calculateRowTotals(row);
-    updateGrandTotal();
 });
 
 // Hide suggestions if the product input is cleared
