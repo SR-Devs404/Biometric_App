@@ -202,7 +202,7 @@
 </style>
 <style> 
 .sno-suggestions {
-    background-color: #000;
+    background-color: #000; /* Black background */
     border: 1px solid #ddd;
     max-height: 150px;
     overflow-y: auto;
@@ -214,10 +214,12 @@
 .sno-option {
     padding: 8px;
     cursor: pointer;
+    color: #fff; /* White text */
+    background-color: #000; /* Ensure background remains black */
 }
 
 .sno-option:hover {
-    background-color: #f0f0f0;
+    background-color: #444; /* Dark gray for hover effect */
 }
 
 </style>
