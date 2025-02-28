@@ -202,7 +202,7 @@
 </style>
 <style> 
 .sno-suggestions {
-    background-color: #fff;
+    background-color: #000;
     border: 1px solid #ddd;
     max-height: 150px;
     overflow-y: auto;
