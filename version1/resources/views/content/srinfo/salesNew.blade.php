@@ -291,7 +291,7 @@
             <td style="padding-left: 1px;">
             <textarea id="sno" name="sno[]" class="form-control sno-input" placeholder="SNO" required oninput="updateSnoDetails(this)"></textarea>
             <input type="hidden" id="hsn" name="hsn[]" class="form-control hsn-input" placeholder="HSN Code" required>
-            <div class="sno-suggestions" style="display:none; position: absolute; background: #fff; border: 1px solid #ddd; z-index: 1000; max-height: 150px; overflow-y: auto;"></div>
+            <div class="sno-suggestions" style="display:none; position: absolute; background: #000; border: 1px solid #ddd; z-index: 1000; max-height: 150px; overflow-y: auto;"></div>
             <td style="padding-left: 1px;">
                 <input type="number" class="form-control gst-input" name="gst[]" placeholder="%" readonly>
                 <input type="hidden" class="form-control sgst-percent" name="sgstPercent[]" placeholder="%">
