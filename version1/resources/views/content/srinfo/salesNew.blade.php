@@ -538,14 +538,14 @@ function updateProductDetails(inputElement) {
         row.querySelector('.sno-suggestions').style.display = 'none';
         return;
     }
-    showLoader();
+    //showLoader();
     $.ajax({
         url: '/get-product-details',
         method: 'GET',
         data: { name: productName },
         success: function (response) {
             if (response.success) {
-                hideLoader();
+                //hideLoader();
                 const selectedProduct = response.product;
                 const gstPercentage = @json($settings->gst_percentage);
                 const snos = response.snos;
@@ -574,12 +574,12 @@ function updateProductDetails(inputElement) {
                 calculateRowTotals(row);
                 updateGrandTotal();
             } else {
-                hideLoader();
+                //hideLoader();
                 showAlert(response.message, 'alert-danger', 'mdi mdi-alert-outline');
             }
         },
         error: function (xhr) {
-            hideLoader();
+            //hideLoader();
         }
     });
 }
