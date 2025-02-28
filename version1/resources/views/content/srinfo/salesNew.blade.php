@@ -695,12 +695,9 @@ $(document).on('focusout', '.sno-input', function () {
 });
 
 // Show suggestions when the SNO textarea is clicked
-$(document).on('click', '.sno-input', function () {
-    const row = $(this).closest('tr');
-    const snoText = $(this).val().trim();
-
-    if (snoText) {
-        row.find('.sno-suggestions').show(); // Show suggestions if there's input
+$(document).on('focusin', 'input', function () {
+    if (!$(this).hasClass('sno-input')) {
+        $('.sno-suggestions').hide();
     }
 });
 
