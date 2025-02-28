@@ -614,28 +614,17 @@ $(document).on('click', '.sno-option', function () {
     const snoText = $(this).data('sno');
     const row = $(this).closest('tr');
     const textarea = row.find('.sno-input');
-    const qtyInput = row.find('.qty-input'); // Get the quantity input field
 
     // Append the selected SNO to the textarea (comma-separated)
     let currentText = textarea.val();
     if (currentText) {
-        currentText += ',' + snoText;
+        currentText += ', ' + snoText;
     } else {
         currentText = snoText;
     }
 
     textarea.val(currentText); // Set the new value
-
-    // Calculate quantity based on the number of serial numbers
-    const serialNumbers = textarea.val().split(',')
-        .map(sno => sno.trim())
-        .filter(sno => sno !== ''); // Remove empty values
-
-    qtyInput.val(serialNumbers.length); // Update quantity based on serial numbers
-
-    // Call functions to update totals
-    calculateRowTotals(row);
-    updateGrandTotal();
+    row.find('.sno-suggestions').hide(); // Hide the suggestion list after selection
 
     // Re-trigger suggestion list display if comma is added
     updateSnoSuggestions(textarea[0]);
@@ -648,23 +637,6 @@ $(document).on('input', '.product-input', function () {
 
     if (!productName) {
         row.find('.sno-suggestions').hide(); // Hide suggestions if the product name is empty
-    }
-});
-
-$(document).on('keydown', '.sno-input', function (event) {
-    if (event.key === 'Tab') {
-        const row = $(this).closest('tr');
-        row.find('.sno-suggestions').hide(); // Hide suggestions when tab key is pressed
-    }
-});
-
-// Show suggestions when the SNO textarea is clicked
-$(document).on('click', '.sno-input', function () {
-    const row = $(this).closest('tr');
-    const snoText = $(this).val().trim();
-
-    if (snoText) {
-        row.find('.sno-suggestions').show(); // Show suggestions if there's input
     }
 });
 
@@ -702,6 +674,23 @@ function resetSnoSuggestions(inputElement) {
     snoSuggestions.style.display = 'block'; // Show suggestions when input is cleared
 }
 
+// Hide suggestions when the Tab key is pressed
+$(document).on('keydown', '.sno-input', function (event) {
+    if (event.key === 'Tab') {
+        const row = $(this).closest('tr');
+        row.find('.sno-suggestions').hide(); // Hide suggestions when tab key is pressed
+    }
+});
+
+// Show suggestions when the SNO textarea is clicked
+$(document).on('click', '.sno-input', function () {
+    const row = $(this).closest('tr');
+    const snoText = $(this).val().trim();
+
+    if (snoText) {
+        row.find('.sno-suggestions').show(); // Show suggestions if there's input
+    }
+});
 
     function updateSnoDetails(textareaElement) {
     const row = textareaElement.closest('tr');
