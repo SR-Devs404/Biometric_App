@@ -27,7 +27,6 @@ package-lock.log
 /public/css
 /public/js
 /public/mix-manifest.json
-/public/profile_images/
 # But not these files...
 !/public/assets/*
 /public/assets/vendor
