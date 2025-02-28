@@ -614,20 +614,28 @@ $(document).on('click', '.sno-option', function () {
     const snoText = $(this).data('sno');
     const row = $(this).closest('tr');
     const textarea = row.find('.sno-input');
+    const qtyInput = row.find('.qty-input');
 
     // Append the selected SNO to the textarea (comma-separated)
     let currentText = textarea.val();
     if (currentText) {
-        currentText += ', ' + snoText;
+        currentText += ',' + snoText;
     } else {
         currentText = snoText;
     }
 
+    
     textarea.val(currentText); // Set the new value
     row.find('.sno-suggestions').hide(); // Hide the suggestion list after selection
+    const serialNumbers = textarea.val().split(',').map(sno => sno.trim()).filter(sno => sno !== '');
+    qtyInput.val(serialNumbers.length);
+    
 
     // Re-trigger suggestion list display if comma is added
     updateSnoSuggestions(textarea[0]);
+
+    calculateRowTotals(row);
+    updateGrandTotal();
 });
 
 // Hide suggestions if the product input is cleared
