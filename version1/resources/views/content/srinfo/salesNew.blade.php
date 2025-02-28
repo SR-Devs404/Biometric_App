@@ -689,15 +689,20 @@ $(document).on('keydown', '.sno-input', function (event) {
     }
 });
 
-$(document).on('focusout', '.sno-input', function () {
-    const row = $(this).closest('tr');
-        row.find('.sno-suggestions').hide();
-});
-
 // Show suggestions when the SNO textarea is clicked
 $(document).on('focusin', 'input', function () {
     if (!$(this).hasClass('sno-input')) {
         $('.sno-suggestions').hide();
+    }
+});
+
+(document).on('click', '.sno-input', function () {
+    const row = $(this).closest('tr');
+    const snoText = $(this).val().trim();
+
+    // Show suggestions only if there is input
+    if (snoText) {
+        row.find('.sno-suggestions').show();
     }
 });
 
