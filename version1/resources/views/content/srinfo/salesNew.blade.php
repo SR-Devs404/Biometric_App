@@ -698,12 +698,8 @@ $(document).on('focusin', 'input', function () {
 
 (document).on('click', '.sno-input', function () {
     const row = $(this).closest('tr');
-    const snoText = $(this).val().trim();
-
-    // Show suggestions only if there is input
-    if (snoText) {
         row.find('.sno-suggestions').show();
-    }
+    
 });
 
     function updateSnoDetails(textareaElement) {
