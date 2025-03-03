@@ -61,6 +61,14 @@ public function expenseList(Request $request){
         $thisMonthQuery->where('status', $statusId);
         $thisYearQuery->where('status', $statusId);
     }
+    else{
+         
+        $query->where('status', 29);
+        $todayQuery->where('status', 29);
+        $thisWeekQuery->where('status', 29);
+        $thisMonthQuery->where('status', 29);
+        $thisYearQuery->where('status', 29); 
+    }
 
     if (!empty($filterDateRange)) {
         // Split the date range into start and end date
