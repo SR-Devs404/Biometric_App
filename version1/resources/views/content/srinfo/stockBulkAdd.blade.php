@@ -395,7 +395,7 @@ $(document).ready(function () {
                             hideLoader();
                             showAlert(response.message, 'alert-danger', 'mdi mdi-alert-outline');
                             setTimeout(() => {
-                               // location.reload();
+                               location.reload();
                             }, 3000);
                         }
                     },

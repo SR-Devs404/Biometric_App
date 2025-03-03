@@ -372,6 +372,7 @@ $(document).ready(function () {
             reverseButtons: true,
         }).then((result) => {
             if (result.isConfirmed) {
+                showLoader();
                 const formData = $(this).serialize() ;
                 // Make the AJAX request
                 $.ajax({
@@ -380,19 +381,22 @@ $(document).ready(function () {
                     data: formData,
                     success: function (response) {
                         if (response.success) {
+                            hideLoader();
                             showAlert(response.message, 'alert-success', 'mdi mdi-check-circle-outline');
                             setTimeout(() => {
-                                window.location.href = "{{ route('expense-list') }}";
+                                var menuID = "{{ $menuID }}";
+                                window.location.href = "{{ route('expense-list') }}?id=" + menuID;
                             }, 3000);
                         } else {
+                            hideLoader();
                             showAlert(response.message, 'alert-danger', 'mdi mdi-alert-outline');
                             setTimeout(() => {
-                                //location.reload();
+                                location.reload();
                             }, 3000);
                         }
                     },
                     error: function (xhr, status, error) {
-                        $('#tenantRegistrationModal').modal('hide');
+                        hideLoader();
                         const message = xhr.responseJSON?.message || 'An unexpected error occurred.';
                         showAlert(message, 'alert-danger', 'mdi mdi-alert-outline');
                         setTimeout(() => {
@@ -403,6 +407,14 @@ $(document).ready(function () {
             }
         });
     });
+
+    function showLoader() {
+        $('#loadingOverlay').fadeIn();
+    }
+
+    function hideLoader() {
+        $('#loadingOverlay').fadeOut();
+    }
 
     function showAlert(message, alertType, iconClass) {
         $('#alertMessage').text(message);

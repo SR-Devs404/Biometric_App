@@ -1,87 +1,200 @@
 @extends('layouts/contentNavbarLayout')
-
+@section('title', 'Expense')
 @section('content')
- <nav aria-label="breadcrumb">
-      <ol class="breadcrumb">
-        <li class="breadcrumb-item">
-          <a href="javascript:void(0);">Expense</a>
-        </li>
-        <li class="breadcrumb-item">
-          <a href="javascript:void(0);">List</a>
-        </li>
-        
-      </ol>
-    </nav>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+
+<style>/* Custom width for modal */
+.modal-lg-custom {
+  max-width: 1150px; /* Adjust this value as needed */
+}
+.status-badge {
+    cursor: pointer;
+}
+</style>
+<style>
+/* Ensure SweetAlert modal appears on top */
+.swal2-popup {
+    z-index: 9999999 !important; /* High z-index to make it appear on top */
+}
+</style>
+<div class="row g-4 mb-6">
+  <div class="col-sm-6 col-xl-3 mb-4">
+    <div class="card">
+      <div class="card-body">
+        <div class="d-flex justify-content-between">
+          <div class="me-1">
+            <p class="text-heading mb-1">Today</p>
+            <div class="d-flex align-items-center">
+              <h4 class="mb-1 me-2">{{$today}}</h4>
+            </div>
+          </div>
+          <div class="avatar">
+            <div class="avatar-initial bg-label-primary rounded">
+              <div class="mdi mdi-sale mdi-36px"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-sm-6 col-xl-3 mb-4">
+    <div class="card">
+      <div class="card-body">
+        <div class="d-flex justify-content-between">
+          <div class="me-1">
+            <p class="text-heading mb-1">This Week</p>
+            <div class="d-flex align-items-center">
+              <h4 class="mb-1 me-2">{{$thisWeek}}</h4>
+            </div>
+          </div>
+          <div class="avatar">
+            <div class="avatar-initial bg-label-warning rounded">
+              <div class="mdi mdi-hand-coin mdi-36px scaleX-n1"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-sm-6 col-xl-3 mb-4">
+    <div class="card">
+      <div class="card-body">
+        <div class="d-flex justify-content-between">
+          <div class="me-1">
+            <p class="text-heading mb-1">This Month</p>
+            <div class="d-flex align-items-center">
+              <h4 class="mb-1 me-2">{{$thisMonth}}</h4>
+            </div>
+          </div>
+          <div class="avatar">
+            <div class="avatar-initial bg-label-success rounded">
+              <div class="mdi mdi-check-decagram mdi-36px"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-sm-6 col-xl-3 mb-4">
+    <div class="card">
+      <div class="card-body">
+        <div class="d-flex justify-content-between">
+          <div class="me-1">
+            <p class="text-heading mb-1">This Year</p>
+            <div class="d-flex align-items-center"> 
+              <h4 class="mb-1 me-2">{{$thisYear}}</h4>
+            </div>
+          </div>
+          <div class="avatar">
+            <div class="avatar-initial bg-label-danger rounded">
+              <div class="mdi mdi-alert-decagram mdi-36px"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
 
 <!-- Divider -->
 <hr class="my-4">
 
 <div class="card">
-<div class="card-header border-bottom">
-  <h6 class="card-title mb-0">Filters</h6>
-  <div class="d-flex justify-content-between align-items-center row pt-4 pb-2 gap-4 gap-md-0 gx-5">
-    <div class="col-md-4 user_role">
-      <select id="UserRole" class="form-select text-capitalize">
-        <option value=""> Select Role </option>
-        <option value="Admin">Admin</option>
-        <option value="Author">Author</option>
-        <option value="Editor">Editor</option>
-        <option value="Maintainer">Maintainer</option>
-        <option value="Subscriber">Subscriber</option>
-      </select>
+    <div class="card-header border-bottom">
+        <div class="d-flex justify-content-between align-items-center">
+            <!-- Filters Heading -->
+            <h6 class="card-title mb-0">Filters</h6>
+
+            <!-- Reset Filters Button -->
+            <button type="button" class="btn btn-danger ms-2" onclick="resetFilters()">Reset Filters</button>
+        </div>
+        <form method="GET" action="{{ route('expense-list') }}" id="filterForm">
+            <div class="d-flex justify-content-between align-items-center row pt-4 pb-2 gap-4 gap-md-0 gx-5">
+            <input type="hidden" id="filter_menu_id" name="id" value="{{ $menuID }}">
+            <div class="col-md-4 user_plan">
+                <select id="header" name="header" class="form-select text-capitalize" onchange="this.form.submit()">
+                    <option value="0">Select Header</option>
+                    @foreach($headerList as $header)
+                            <option value="{{ $header->id }}" {{ request('header') == $header->id ? 'selected' : '' }}>
+                                {{ $header->name }}
+                            </option>
+                    @endforeach
+                </select>
+                </div>
+                <!-- Client Filter -->
+                <div class="col-md-4 user_role">
+                <select id="employee" name="employee" class="form-select text-capitalize" onchange="this.form.submit()">
+                    <option value="0">Select Employee</option>
+                    @foreach($employees as $employee)
+                            <option value="{{ $employee->id }}" {{ request('employee') == $employee->id ? 'selected' : '' }}>
+                                {{ $employee->name }}
+                            </option>
+                    @endforeach
+                </select>
+                </div>
+                
+                <!-- Status Filter -->
+                <div class="col-md-4 user_status">
+                    <select id="FilterTransaction" name="status_id" class="form-select text-capitalize" onchange="this.form.submit()">
+                        <option value="0">Select Status</option>
+                        @foreach($statusList as $status)
+                            <option value="{{ $status->id }}" {{ request('status_id') == $status->id ? 'selected' : '' }}>
+                                {{ $status->name }}
+                            </option>
+                        @endforeach
+                    </select>
+                </div>
+                <div class="col-md-4"></div>
+            </div>
     </div>
-    <div class="col-md-4 user_plan">
-      <select id="UserPlan" class="form-select text-capitalize">
-        <option value=""> Select Plan </option>
-        <option value="Basic">Basic</option>
-        <option value="Company">Company</option>
-        <option value="Enterprise">Enterprise</option>
-        <option value="Team">Team</option>
-      </select>
-    </div>
-    <div class="col-md-4 user_status">
-      <select id="FilterTransaction" class="form-select text-capitalize">
-        <option value=""> Select Status </option>
-        <option value="Pending" class="text-capitalize">Pending</option>
-        <option value="Active" class="text-capitalize">Active</option>
-        <option value="Inactive" class="text-capitalize">Inactive</option>
-      </select>
-    </div>
-  </div>
 </div>
 
-<!-- Add margin to create space between the filters and the export/search/add section -->
 <div class="card">
-  <div class="card-header d-flex justify-content-between align-items-center">
-    <!-- Export button -->
-    <div>
-      <button class="btn btn-secondary dropdown-toggle">
-        <i class="mdi mdi-download"></i> Export
-      </button>
-    </div>
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <div>
+          <a href="{{ route('export-stock-sr', [
+                    'header' => request('header'),
+                    'employee' => request('employee'),
+                    'status_id' => request('status_id'),
+                    'filter_date_range' => request('filter_date_range'),
+                    'search' => request('search')
+                ]) }}" class="btn btn-secondary">
+                    <i class="mdi mdi-file-excel-outline"></i> Export
+            </a>
+         </div>
 
-    <!-- Search bar and Add New User -->
-    <div class="d-flex align-items-center">
-      <div class="me-3">
-        <input type="search" class="form-control" placeholder="Search User">
-      </div>
-      <a href="{{ route('expense-add') }}" class="btn btn-primary">
-      Create Bulk Entry
-      </a>
-      
-      <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#tenantRegistrationModal">
-        Create New Expense
-      </button>
-    
+
+        <div class="d-flex align-items-center">
+            <!-- Single Date Field for Date Range -->
+            <a href="{{ route('expense-add', ['menuID' => $menuID]) }}" title="Edit" class="btn btn-primary ms-2 sm">
+            Bulk Entry
+            </a>
+
+            <div class="ms-2">
+                <input type="text" id="filterDateRange" name="filter_date_range" value="{{ request('filter_date_range') }}" class="form-control" placeholder="Select Date Range">
+            </div>
+            <!-- Search Field -->
+            <div class="ms-2">
+                <input type="search" name="search" value="{{ request('search') }}" class="form-control" placeholder="Search" id="searchInput">
+            </div>
+
+            <button type="button" class="btn btn-primary ms-2" data-bs-toggle="modal" data-bs-target="#tenantRegistrationModal">
+             New Expense
+           </button>
+        </div>
     </div>
-  </div>
+    </form>
 
   <!-- Scrollable table -->
   <div class="card-datatable table-responsive" style="max-height: 500px; overflow-y: hidden; overflow-x: auto;">
     <table class="table table-hover">
         <thead>
             <tr>
-                <th style="width: 4px"></th>                
+                <th style="width: 4px"></th>
+                <th style="min-width: 150px; max-width: 100%; text-align: center;">Status</th>                
                 <th style="width: 18px; text-align: center;">S.NO</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Date</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Name</th>
@@ -106,10 +219,22 @@
              data-updatedby="{{ $expenselt->updatedByInfo->name ?? "" }}"
              data-createdBy="{{$expenselt->userInfo->name}}" >
             <td>
-                    <div class="circle-btn">
-                        <i class="mdi mdi-eye view-details" style="cursor:pointer;"></i>
-                    </div>
+            <div class="circle-btn">
+                <i class="mdi mdi-eye view-details" style="cursor:pointer;"></i>
+                @if (auth()->user()->id == 1)
+                  <i class="hover-link mdi mdi-delete delete-icon" style="cursor:pointer;" title="Delete" data-id="{{ $expenselt->id }}" data-type="stock"></i>
+                @endif
+            </div>
                 </td> 
+                <td style="min-width: 150px; max-width: 100%;">
+              <span 
+                  class="badge status-badge" 
+                  style="background-color: {{ $expenselt->statusInfo->color }};" 
+                  onclick="openStatusModal('{{ $expenselt->id }}','{{$expenselt->status}}')">
+                  {{ $expenselt->statusInfo->name }}
+              </span>
+          </td>
+
                 <td style="text-align: center;">
                     {{ ($expenseList->currentPage() - 1) * $expenseList->perPage() + $index + 1 }} <!-- Pagination S.NO -->
                 </td>
@@ -211,11 +336,47 @@
   </div>
 </div>
 
+<div class="modal fade" id="statusModal" tabindex="-1" aria-labelledby="statusModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="statusModalLabel">Staus Updations</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <form id="status-form">
+          @csrf
+          <input type="hidden" class="form-label" name="expense_id" id="expense-id" value="0"> 
+          <div class="mb-4">
+              <label for="role" class="form-label">Status</label>
+              <select id="expense-status" name="status" class="form-select text-capitalize w-100">
+                <option value="" disabled selected>Select Status</option>
+                @foreach($statusList as $status)
+                  <option value="{{ $status->id }}">{{ $status->name }}</option>
+                @endforeach
+              </select>
+            </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+        <button type="submit" class="btn btn-primary" form="status-form">Update</button>
+      </div>
+    </div>
+  </div>
+</div>
 
 
 
 
 <!-- Pagination -->
+@php
+    $currentPage = $expenseList->currentPage();
+    $lastPage = $expenseList->lastPage();
+    $start = max(1, $currentPage - 4); // Ensure the first page starts correctly
+    $end = min($lastPage, $start + 9); // Limit to 10 pages
+@endphp
+
 <div class="card-footer d-flex justify-content-between align-items-center p-3 bg-light border-top">
     <div>
         Showing <strong>{{ $expenseList->firstItem() }}</strong> to <strong>{{ $expenseList->lastItem() }}</strong> of <strong>{{ $expenseList->total() }}</strong> entries
@@ -229,12 +390,12 @@
                 </a>
             </li>
 
-            <!-- Pagination Links -->
-            @foreach ($expenseList->getUrlRange(1, $expenseList->lastPage()) as $page => $url)
-                <li class="page-item {{ $page == $expenseList->currentPage() ? 'active' : '' }}">
-                    <a class="page-link" href="{{ $url }}">{{ $page }}</a>
+            <!-- Pagination Links (Limited to 10) -->
+            @for ($page = $start; $page <= $end; $page++)
+                <li class="page-item {{ $page == $currentPage ? 'active' : '' }}">
+                    <a class="page-link" href="{{ $expenseList->url($page) }}">{{ $page }}</a>
                 </li>
-            @endforeach
+            @endfor
 
             <!-- Next Page Link -->
             <li class="page-item {{ $expenseList->hasMorePages() ? '' : 'disabled' }}">
@@ -315,10 +476,46 @@
 @endsection
 @section('page-script')
 <script src="https://code.jquery.com/ui/1.13.0/jquery-ui.min.js"></script>
-<script> 
-  $('#editModal').draggable({
-  handle: '.modal-header'
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+<script>
+    function resetFilters() {
+        // Reset select fields
+        document.getElementById('header').value = "0";
+        document.getElementById('employee').value = "0";
+        document.getElementById('FilterTransaction').value = "0";
+
+        // Reset input fields (Date Range and Search)
+        document.getElementById('filterDateRange').value = "";
+        document.getElementById('searchInput').value = "";
+
+        // Submit the form after resetting
+        document.getElementById('filterForm').submit();
+    }
+</script>
+<script>
+    flatpickr("#filterDateRange", {
+    mode: "range", // Enable date range selection
+    dateFormat: "Y-m-d", // Format the selected dates
+    onClose: function(selectedDates, dateStr, instance) {
+        // Submit the form when the date range selection is complete
+        document.getElementById('filterForm').submit();
+    }
 });
+
+</script>
+<script>
+    let debounceTimer;
+
+    // Debounce function to delay search submission
+    function debounceSearch() {
+        clearTimeout(debounceTimer);
+        debounceTimer = setTimeout(function() {
+            document.getElementById('filterForm').submit(); 
+        }, 1000); 
+    }
+
+    // Attach the debounce function to the search input
+    document.getElementById('searchInput').addEventListener('input', debounceSearch);
 </script>
 
 <script>
@@ -365,21 +562,22 @@ $(document).ready(function () {
         e.preventDefault();
 
         const formData = $(this).serialize();
-
+        $('#productModal').modal('hide');
+        showLoader();
         $.ajax({
             url: "{{ route('expense-update') }}",
             type: 'POST',
             data: formData,
             success: function (response) {
                 if (response.success) {
-                  $('#productModal').modal('hide');
-
+                  hideLoader();
                   showAlert(response.message, 'alert-success', 'mdi mdi-check-circle-outline');
           setTimeout(() => {
             location.reload();
           }, 3000);
         } else {
           $('#productModal').modal('hide');
+          hideLoader();
           showAlert(response.message, 'alert-danger', 'mdi mdi-alert-outline');
           setTimeout(() => {
           // location.reload();
@@ -387,7 +585,8 @@ $(document).ready(function () {
         }
       },
       error: function (xhr, status, error) {
-        $('#tenantRegistrationModal').modal('hide');
+        $('#productModal').modal('hide');
+        hideLoader();
         const message = xhr.responseJSON?.message || 'An unexpected error occurred.';
         showAlert(message, 'alert-danger', 'mdi mdi-alert-outline');
         setTimeout(() => {
@@ -396,6 +595,14 @@ $(document).ready(function () {
             }
         });
     });
+
+    function showLoader() {
+        $('#loadingOverlay').fadeIn();
+    }
+
+    function hideLoader() {
+        $('#loadingOverlay').fadeOut();
+    }
 
     function showAlert(message, alertType, iconClass) {
     $('#alertMessage').text(message);
@@ -422,20 +629,21 @@ $(document).ready(function () {
         e.preventDefault();
 
         const formData = $(this).serialize();
-
+        $('#tenantRegistrationModal').modal('hide');
+        showLoader();
         $.ajax({
             url: "{{ route('expense-create') }}",
             type: 'POST',
             data: formData,
             success: function (response) {
                 if (response.success) {
-                  $('#tenantRegistrationModal').modal('hide');
-
+                  hideLoader();
                   showAlert(response.message, 'alert-success', 'mdi mdi-check-circle-outline');
           setTimeout(() => {
             window.location.href = "{{ route('expense-list') }}";
           }, 3000);
         } else {
+          hideLoader();
           $('#tenantRegistrationModal').modal('hide');
           showAlert(response.message, 'alert-danger', 'mdi mdi-alert-outline');
           setTimeout(() => {
@@ -444,6 +652,7 @@ $(document).ready(function () {
         }
       },
       error: function (xhr, status, error) {
+        hideLoader();
         $('#tenantRegistrationModal').modal('hide');
         const message = xhr.responseJSON?.message || 'An unexpected error occurred.';
         showAlert(message, 'alert-danger', 'mdi mdi-alert-outline');
@@ -453,6 +662,15 @@ $(document).ready(function () {
             }
         });
     });
+
+    function showLoader() {
+        $('#loadingOverlay').fadeIn();
+    }
+
+    function hideLoader() {
+        $('#loadingOverlay').fadeOut();
+    }
+
 
     function showAlert(message, alertType, iconClass) {
     $('#alertMessage').text(message);
@@ -473,73 +691,96 @@ $(document).ready(function () {
 
 </script>
   
+
+
+<script>
+  function openStatusModal(expenseID,status) {
+    document.getElementById('expense-id').value = expenseID;
+    $('#expense-status').val(status);
+    var modal = new bootstrap.Modal(document.getElementById('statusModal'), {});
+      modal.show();
+}
+
+</script>
+
 <script>
 $(document).ready(function () {
-    $('#tenant-form-name').on('submit', function (e) {
+    $('#status-form').on('submit', function (e) {
         e.preventDefault();
 
-        const formData = $(this).serialize();
-
-        $.ajax({
-            url: "{{ route('expense-update') }}",
-            type: 'POST',
-            data: formData,
-            success: function (response) {
-                if (response.success) {
-                  $('#editModal').modal('hide');
-                  showAlert(response.message, 'alert-success', 'mdi mdi-check-circle-outline');
-
-                  document.getElementById('modal-expense_name').innerText = response.data.expenseName;      
-                  document.getElementById('modal-amount').innerText = response.data.amount;              
-                  document.getElementById('modal-description').innerText = response.data.description;
-                  document.getElementById('modal-createdby').innerText = response.data.created_by;
-                  document.getElementById('modal-created').innerText = response.data.created_at;
-                  document.getElementById('modal-updatedby').innerText = response.data.updatedBy;
-                  document.getElementById('modal-updated').innerText = response.data.updated_at;
-               
-                  
-                  
-          setTimeout(() => {
-            var modal = new bootstrap.Modal(document.getElementById('detailModal'), {});
-            modal.show();
-          }, 3000);
-        } else {
-          $('#editModal').modal('hide');
-          showAlert(response.message, 'alert-danger', 'mdi mdi-alert-outline');
-          setTimeout(() => {
-          // location.reload();
-          }, 3000);
-        }
-      },
-      error: function (xhr, status, error) {
-        $('#editModal').modal('hide');
-        const message = xhr.responseJSON?.message || 'An unexpected error occurred.';
-        showAlert(message, 'alert-danger', 'mdi mdi-alert-outline');
-        setTimeout(() => {
-        // location.reload();
-        }, 3000);
+        // Show SweetAlert confirmation
+        $('#statusModal').modal('hide');
+        Swal.fire({
+            title: 'Are you sure?',
+            text: "You won't be able to revert this!",
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#3085d6',
+            cancelButtonColor: '#d33',
+            confirmButtonText: 'Yes, submit it!',
+            reverseButtons: true,
+        }).then((result) => {
+            if (result.isConfirmed) {
+                const formData = $(this).serialize();
+                showLoader();
+                $.ajax({
+                    url: "{{ route('expense-status-update') }}",
+                    type: 'POST',
+                    data: formData,
+                    success: function (response) {
+                        if (response.success) {
+                          hideLoader();
+                            showAlert(response.message, 'alert-success', 'mdi mdi-check-circle-outline');
+                            setTimeout(() => {
+                                location.reload();
+                            }, 3000);
+                        } else {
+                          hideLoader();
+                            showAlert(response.message, 'alert-danger', 'mdi mdi-alert-outline');
+                            setTimeout(() => {
+                                // location.reload();
+                            }, 3000);
+                        }
+                    },
+                    error: function (xhr, status, error) {
+                      hideLoader();
+                        const message = xhr.responseJSON?.message || 'An unexpected error occurred.';
+                        showAlert(message, 'alert-danger', 'mdi mdi-alert-outline');
+                        setTimeout(() => {
+                            // location.reload();
+                        }, 3000);
+                    }
+                });
             }
         });
     });
 
+    function showLoader() {
+        $('#loadingOverlay').fadeIn();
+    }
+
+    function hideLoader() {
+        $('#loadingOverlay').fadeOut();
+    }
+
     function showAlert(message, alertType, iconClass) {
-    $('#alertMessage').text(message);
-    $('#alertContainer').removeClass('alert-success alert-danger').addClass(alertType);
-    $('#alertContainer').show();
-    $('#alertContainer .icon-left i').attr('class', iconClass);
+        $('#alertMessage').text(message);
+        $('#alertContainer').removeClass('alert-success alert-danger').addClass(alertType);
+        $('#alertContainer').show();
+        $('#alertContainer .icon-left i').attr('class', iconClass);
 
-    $('.progress-bar').css('width', '100%');
-    setTimeout(() => {
-      $('.progress-bar').css('width', '0%');
-    }, 50);
+        $('.progress-bar').css('width', '100%');
+        setTimeout(() => {
+            $('.progress-bar').css('width', '0%');
+        }, 50);
 
-    setTimeout(() => {
-      $('#alertContainer').fadeOut();
-    }, 3000);
-  }
+        setTimeout(() => {
+            $('#alertContainer').fadeOut();
+        }, 3000);
+    }
 });
-
 </script>
+
 
 @endsection
 

@@ -242,8 +242,10 @@ Route::get('/get-product-details', [SRINFOController::class, 'getProductDetails'
 Route::get('/expense-list', [LegerController::class, 'expenseList'])->name('expense-list');
 Route::post('/expense-creation', [LegerController::class, 'expenseCreation'])->name('expense-create');
 Route::post('/expense-updation', [LegerController::class, 'expenseUpdation'])->name('expense-update');
-Route::get('/expense-add', [LegerController::class, 'expenseAdd'])->name('expense-add');
+Route::get('/expense-add/{menuID}', [LegerController::class, 'expenseAdd'])->name('expense-add');
 Route::post('/expense-bulk', [LegerController::class, 'expenseBulkadd'])->name('expense-create-bulk');
+Route::post('/expense-status-update', [LegerController::class, 'expenseStatusUpdation'])->name('expense-status-update');
+
 
 //Settings
 Route::get('/app-settings', [SettingController::class, 'appSettings'])->name('app-settings');
