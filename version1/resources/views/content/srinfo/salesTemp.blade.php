@@ -859,10 +859,13 @@ $(document).ready(function () {
     $('.product-input').each(function () {
         if ($(this).val().trim() !== '') {
             updateProductDetails(this); // Call function for each prefilled input
-            $('.sno-suggestions').hide();
+
+            // Hide the sno-suggestions after loading the details
+            $(this).closest('tr').find('.sno-suggestions').hide();
         }
     });
 });
+
 </script>
 
 @endsection
