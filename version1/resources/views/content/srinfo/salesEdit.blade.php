@@ -480,59 +480,218 @@
 
     // Function to handle product selection
     function updateProductDetails(inputElement) {
-        const row = inputElement.closest('tr');
-        const productId = inputElement.value;
+    const row = inputElement.closest('tr');
+    const productName = inputElement.value.trim();
 
-        const selectedProduct = @json($products).find(product => product.name === productId);
+    // If the product name is empty, hide the suggestion list and exit
+    if (!productName) {
+        row.querySelector('.sno-suggestions').style.display = 'none';
+        return;
+    }
+    //showLoader();
+    $.ajax({
+        url: '/get-product-details',
+        method: 'GET',
+        data: { name: productName },
+        success: function (response) {
+            if (response.success) {
+                //hideLoader();
+                const selectedProduct = response.product;
+                const gstPercentage = @json($settings->gst_percentage);
+                const snos = response.snos;
 
-        const gstPercentage = @json($settings->gst_percentage);
+                // Generate the options for the custom suggestion list
+                let snoOptions = '';
+                snos.forEach(sno => {
+                    snoOptions += `<li class="sno-option" data-id="${sno.id}" data-sno="${sno.sno}">${sno.sno}</li>`;
+                });
 
-        if (selectedProduct) {
-            row.querySelector('.hsn-input').value = selectedProduct.hsncode || '';
-            row.querySelector('.gst-input').value = selectedProduct.gst || '';
-            row.querySelector('.sgst-percent').value = selectedProduct.sgst || '';
-            row.querySelector('.cgst-percent').value = selectedProduct.cgst || '';
-            row.querySelector('.qty-input').value = 1;
-            row.querySelector('.net-amount-input').value = selectedProduct.rate || 0;
-            row.querySelector('.bill-net-amount-input').value = ((selectedProduct.rate || 0) * (1 + (gstPercentage || 0) / 100)).toFixed(2);
-            row.querySelector('.product-id').value = selectedProduct.id || 0;
+                // Insert the generated options into the suggestion list
+                const snoSuggestions = row.querySelector('.sno-suggestions');
+                snoSuggestions.innerHTML = snoOptions;
+                snoSuggestions.style.display = snoOptions ? 'block' : 'none'; // Show or hide the suggestion list
 
-            calculateRowTotals(row);
-            updateGrandTotal();
+                // Update product details in the row
+                row.querySelector('.hsn-input').value = selectedProduct.hsncode || '';
+                row.querySelector('.gst-input').value = selectedProduct.gst || '';
+                row.querySelector('.sgst-percent').value = selectedProduct.sgst || '';
+                row.querySelector('.cgst-percent').value = selectedProduct.cgst || '';
+                row.querySelector('.qty-input').value = 1;
+                row.querySelector('.net-amount-input').value = selectedProduct.rate || 0;
+                row.querySelector('.bill-net-amount-input').value = ((selectedProduct.rate || 0) * (1 + (gstPercentage || 0) / 100)).toFixed(2);
+                row.querySelector('.product-id').value = selectedProduct.id || 0;
+
+                calculateRowTotals(row);
+                updateGrandTotal();
+            } else {
+                //hideLoader();
+                showAlert(response.message, 'alert-danger', 'mdi mdi-alert-outline');
+            }
+        },
+        error: function (xhr) {
+            //hideLoader();
         }
+    });
+}
+
+// Handle input and suggestions display for SNO
+function updateSnoSuggestions(inputElement) {
+    const row = inputElement.closest('tr');
+    const snoInput = inputElement;
+    const snoSuggestions = row.querySelector('.sno-suggestions');
+    const snoText = snoInput.value.trim();
+    const selectedSnos = snoInput.value.split(',').map(sno => sno.trim()); // Get list of selected SNOs
+
+    if (!snoText) {
+        snoSuggestions.style.display = 'none'; // Hide suggestion list if no input
+        return;
     }
 
-    function updateSnoDetails(textareaElement) {
-        const gstPercentage = @json($settings->gst_percentage);
-    const row = textareaElement.closest('tr');
-    const snoInput = textareaElement.value.trim(); // Get the serial numbers entered
-    const serialNumbers = snoInput.split(',').map(sno => sno.trim()); // Split by commas and trim spaces
-
-    const stocks = @json($stocks); // Load stocks from the server
-    const products = @json($products); // Load products from the server
-
-    const matchingStocks = serialNumbers.map(sno => stocks.find(stock => stock.sno === sno)).filter(Boolean);
-
-
-        const productId = matchingStocks[0].product_id; // Assuming all SNOs belong to the same product
-        const selectedProduct = products.find(product => product.id === productId);
-
-        if (selectedProduct) {
-            row.querySelector('.product-input').value = selectedProduct.name || '';
-            row.querySelector('.hsn-input').value = selectedProduct.hsncode || '';
-            row.querySelector('.gst-input').value = selectedProduct.gst || '';
-            row.querySelector('.sgst-percent').value = selectedProduct.sgst || '';
-            row.querySelector('.cgst-percent').value = selectedProduct.cgst || '';
-            row.querySelector('.qty-input').value = serialNumbers.length;
-            row.querySelector('.net-amount-input').value = selectedProduct.rate || 0;
-            row.querySelector('.bill-net-amount-input').value = ((selectedProduct.rate || 0) * (1 + (gstPercentage || 0) / 100)).toFixed(2);
-            row.querySelector('.product-id').value = selectedProduct.id || 0;
-
-            calculateRowTotals(row);
-            updateGrandTotal();
+    // Filter out selected SNOs from the suggestions list
+    const availableSnos = row.querySelectorAll('.sno-option');
+    availableSnos.forEach(option => {
+        const sno = option.getAttribute('data-sno');
+        if (selectedSnos.includes(sno)) {
+            option.style.display = 'none'; // Hide selected SNOs from the suggestion list
+        } else {
+            option.style.display = 'block'; // Show remaining SNOs
         }
-    
+    });
+
+    snoSuggestions.style.display = snoSuggestions.children.length > 0 ? 'block' : 'none'; // Show/hide based on available options
 }
+
+// Handle selection of a suggestion
+$(document).on('click', '.sno-option', function () {
+    const snoText = $(this).data('sno');
+    const row = $(this).closest('tr');
+    const textarea = row.find('.sno-input');
+    const qtyInput = row.find('.qty-input');
+
+    // Append the selected SNO to the textarea (comma-separated)
+    let currentText = textarea.val();
+    if (currentText) {
+        currentText += ',' + snoText;
+    } else {
+        currentText = snoText;
+    }
+
+    
+    textarea.val(currentText); // Set the new value
+    row.find('.sno-suggestions').hide(); // Hide the suggestion list after selection
+    const serialNumbers = textarea.val().split(',').map(sno => sno.trim()).filter(sno => sno !== '');
+    qtyInput.val(serialNumbers.length);
+    
+    calculateRowTotals(row[0]);
+
+    // Re-trigger suggestion list display if comma is added
+    updateSnoSuggestions(textarea[0]);
+
+});
+
+// Hide suggestions if the product input is cleared
+$(document).on('input', '.product-input', function () {
+    const row = $(this).closest('tr');
+    const productName = $(this).val().trim();
+
+    if (!productName) {
+        row.find('.sno-suggestions').hide(); // Hide suggestions if the product name is empty
+    }
+});
+
+// Show suggestions when input is cleared or updated
+$(document).on('input', '.sno-input', function () {
+    const row = $(this).closest('tr');
+    const snoInput = $(this)[0];
+
+    // Show suggestions only when there is text in the input
+    if (snoInput.value.trim()) {
+        updateSnoSuggestions(snoInput); // Display suggestions
+    } else {
+        row.find('.sno-suggestions').hide(); // Hide suggestions if input is empty
+    }
+});
+
+// Handle input changes (comma separated) in the SNO field
+$(document).on('input', '.sno-input', function () {
+    const row = $(this).closest('tr');
+    const snoText = $(this).val().trim();
+    const selectedSnos = snoText.split(',').map(sno => sno.trim());
+
+    // Re-show suggestion if comma is used and input is not empty
+    if (snoText && selectedSnos[selectedSnos.length - 1]) {
+        row.find('.sno-suggestions').show(); // Show suggestions when typing
+    } else {
+        row.find('.sno-suggestions').hide(); // Hide suggestions if no valid input
+    }
+});
+
+// This function will run when the SNO field is empty, ensuring suggestions show again
+function resetSnoSuggestions(inputElement) {
+    const row = inputElement.closest('tr');
+    const snoSuggestions = row.querySelector('.sno-suggestions');
+    snoSuggestions.style.display = 'block'; // Show suggestions when input is cleared
+}
+
+// Hide suggestions when the Tab key is pressed
+$(document).on('keydown', '.sno-input', function (event) {
+    if (event.key === 'Tab') {
+        const row = $(this).closest('tr');
+        row.find('.sno-suggestions').hide(); // Hide suggestions when tab key is pressed
+    }
+});
+
+// Show suggestions when the SNO textarea is clicked
+$(document).on('focusin', 'input', function () {
+    if (!$(this).hasClass('sno-input')) {
+        $('.sno-suggestions').hide();
+    }
+});
+
+$(document).on('click', '.sno-input', function () {
+    const row = $(this).closest('tr');
+        row.find('.sno-suggestions').show();
+    
+});
+
+    function updateSnoDetails(textareaElement) {
+    const row = textareaElement.closest('tr');
+    const snoInput = textareaElement.value.trim();
+    const serialNumbers = snoInput.split(',').map(sno => sno.trim());
+
+    // Fetch latest products and stocks from the server
+    fetch("{{ route('fetch-product-stock') }}")
+        .then(response => response.json())
+        .then(data => {
+            const { stocks, products} = data;
+            const gst_percentage  = @json($settings->gst_percentage);
+
+            // Find matching stocks
+            const matchingStocks = serialNumbers.map(sno => stocks.find(stock => stock.sno === sno)).filter(Boolean);
+
+            if (matchingStocks.length > 0) {
+                const productId = matchingStocks[0].product_id; // Assume all SNOs belong to the same product
+                const selectedProduct = products.find(product => product.id === productId);
+
+                if (selectedProduct) {
+                    row.querySelector('.product-input').value = selectedProduct.name || '';
+                    row.querySelector('.hsn-input').value = selectedProduct.hsncode || '';
+                    row.querySelector('.gst-input').value = selectedProduct.gst || '';
+                    row.querySelector('.sgst-percent').value = selectedProduct.sgst || '';
+                    row.querySelector('.cgst-percent').value = selectedProduct.cgst || '';
+                    row.querySelector('.qty-input').value = serialNumbers.length;
+                    row.querySelector('.net-amount-input').value = selectedProduct.rate || 0;
+                    row.querySelector('.bill-net-amount-input').value = ((selectedProduct.rate || 0) * (1 + (gst_percentage || 0) / 100)).toFixed(2);
+                    row.querySelector('.product-id').value = selectedProduct.id || 0;
+
+                    calculateRowTotals(row);
+                    updateGrandTotal();
+                }
+            }
+        })
+        .catch(error => console.error('Error fetching product and stock data:', error));
+}
+
 
     // Event listener for adding and removing rows
     document.querySelector('#estimationTable tbody').addEventListener('click', function(event) {
