@@ -9,7 +9,7 @@
     .back-arrow {
         background-color: transparent;
         border: none;
-        color: #611e19; /* Maroon color */
+        color: {{ $theme->primaryColor}}; /* Maroon color */
         font-size: 2rem; /* Increased font size */
         cursor: pointer;
         margin: 1px; /* Add some spacing around */
@@ -55,7 +55,7 @@
     .estimation-title {
         font-size: 2rem; /* Large font */
         font-weight: bold;
-        color: #611e19; /* Maroon color */
+        color: {{ $theme->primaryColor}}; /* Maroon color */
         letter-spacing: 1.5px; /* Wide letter-spacing */
         margin: 0;
     }
@@ -74,7 +74,7 @@
     /* Table Header */
     thead th {
         font-weight: 700 !important;
-        background-color: #611e19 !important; /* Dark grey for a modern look */
+        background-color: {{ $theme->primaryColor}} !important; /* Dark grey for a modern look */
         color: white !important;
         border-bottom: 2px solid #495057; /* Subtle separation for the header */
     }
@@ -97,8 +97,8 @@
 
     /* Neon Buttons */
     .btn-neon {
-        background-color: #611e19; /* Maroon button */
-        border: 2px solid #611e19; /* Matching border */
+        background-color: {{ $theme->primaryColor}}; /* Maroon button */
+        border: 2px solid {{ $theme->primaryColor}}; /* Matching border */
         color: #ffffff; /* White text */
         transition: all 0.3s ease;
         padding: 6px 28px;
@@ -110,22 +110,22 @@
 
     .btn-neon:hover {
         background-color: #ffffff; /* White on hover */
-        color: #611e19; /* Maroon text on hover */
+        color: {{ $theme->primaryColor}}; /* Maroon text on hover */
         box-shadow: 0px 0px 30px rgba(97, 30, 25, 0.8); /* Glow effect */
     }
 
     /* Glowing Remove Button */
     .btn-glow {
-        background-color: #ff4d4d; /* Red background */
+        background-color: {{ $theme->hoverColor}}; /* Red background */
         color: #ffffff; /* White text */
         border: none;
-        text-shadow: 0px 0px 12px #ff4d4d; /* Glowing effect */
+        text-shadow: 0px 0px 12px {{ $theme->hoverColor}}; /* Glowing effect */
         transition: background-color 0.3s ease;
     }
 
     .btn-glow:hover {
-        background-color: #d90429; /* Darker red on hover */
-        text-shadow: 0px 0px 18px #d90429; /* Stronger glow on hover */
+        background-color: {{ $theme->focusColor}}; /* Darker red on hover */
+        text-shadow: 0px 0px 18px {{ $theme->focusColor}}; /* Stronger glow on hover */
     }
 
     /* Inputs */
@@ -138,7 +138,7 @@
     }
 
     .form-control:focus {
-        border-color: #611e19 !important; /* Maroon border on focus */
+        border-color: {{ $theme->primaryColor}} !important; /* Maroon border on focus */
         box-shadow: 0 0 12px rgba(97, 30, 25, 0.75); /* Maroon glow on focus */
     }
 
@@ -151,7 +151,7 @@
     #grandTotal {
         font-weight: bold; /* Bold text */
         color: #333333; /* Dark text */
-        border-color: #611e19; /* Maroon border */
+        border-color: {{ $theme->primaryColor}}; /* Maroon border */
     }
 
     .description-textarea {
@@ -195,10 +195,11 @@
 <style>
     #saveDescription:hover {
         background-color: #ffffff;
-        color: #611e19;
-        border: 2px solid #611e19;
+        color: {{ $theme->primaryColor}};
+        border: 2px solid {{ $theme->primaryColor}};
     }
 </style>
+
 <div class="container-fluid p-4">
     <!-- Back Arrow Above the Card -->
     <button class="back-arrow" onclick="window.history.back();">
@@ -224,7 +225,7 @@
     
 
     <table class="table table-borderless floating-table" id="estimationTable">
-    <thead style="background-color: #1a1a1a; color: #800000; font-weight: 600; text-transform: uppercase;">
+    <thead style="background-color: #1a1a1a; color: {{ $theme->primaryColor}}; font-weight: 600; text-transform: uppercase;">
         <tr>
             <th style="width: 8%">#</th> <!-- Editable Serial Number Column -->
             <th style="width: 15%">Date</th> <!-- Category Column -->

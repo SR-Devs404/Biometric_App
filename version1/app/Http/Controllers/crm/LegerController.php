@@ -63,7 +63,6 @@ public function expenseList(Request $request){
     }
     else{
          
-        $query->where('status', 29);
         $todayQuery->where('status', 29);
         $thisWeekQuery->where('status', 29);
         $thisMonthQuery->where('status', 29);
