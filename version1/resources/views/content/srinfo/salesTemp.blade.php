@@ -538,7 +538,7 @@
                 // Insert the generated options into the suggestion list
                 const snoSuggestions = row.querySelector('.sno-suggestions');
                 snoSuggestions.innerHTML = snoOptions;
-                snoSuggestions.style.display = snoOptions ? 'block' : 'none'; // Show or hide the suggestion list
+                snoSuggestions.style.display = 'none' // Show or hide the suggestion list
 
                 // Update product details in the row
                 row.querySelector('.hsn-input').value = selectedProduct.hsncode || '';
