@@ -199,6 +199,30 @@
         border: 2px solid {{ $theme->primaryColor}};
     }
 </style>
+<style> 
+.sno-suggestions {
+    background-color: #000; /* Black background */
+    border: 1px solid #ddd;
+    max-height: 150px;
+    overflow-y: auto;
+    position: absolute;
+    width: 23%;
+    z-index: 1000;
+}
+
+.sno-option {
+    padding: 8px;
+    cursor: pointer;
+    color: #fff; /* White text */
+    background-color: #000; /* Ensure background remains black */
+}
+
+.sno-option:hover {
+    background-color: #444; /* Dark gray for hover effect */
+}
+
+</style>
+
 
 <div class="container-fluid p-4">
     <!-- Back Arrow Above the Card -->
@@ -266,6 +290,7 @@
             <td style="padding-left: 1px;">
             <textarea id="sno" name="sno[]" class="form-control sno-input" placeholder="SNO" required oninput="updateSnoDetails(this)">{{$item->sno}}</textarea>
             <input type="hidden" id="hsn" name="hsn[]" class="form-control hsn-input" placeholder="HSN Code" value="{{$item->hsn}}" required>
+            <div class="sno-suggestions" style="display:none; position: absolute; background: #000; border: 1px solid #ddd; z-index: 1000; max-height: 150px; overflow-y: auto;"></div>
             </td>
             <td style="padding-left: 1px;">
                 <input type="number" class="form-control gst-input" name="gst[]" placeholder="%" value="{{$item->tax}}">
