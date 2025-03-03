@@ -698,7 +698,7 @@ $(document).on('focusin', 'input', function () {
     }
 });
 
-(document).on('click', '.sno-input', function () {
+$(document).on('click', '.sno-input', function () {
     const row = $(this).closest('tr');
         row.find('.sno-suggestions').show();
     
