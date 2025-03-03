@@ -854,5 +854,14 @@ $(document).ready(function () {
         updateGrandTotal();
     };
 </script>
+<script>
+$(document).ready(function () {
+    $('.product-input').each(function () {
+        if ($(this).val().trim() !== '') {
+            updateProductDetails(this); // Call function for each prefilled input
+        }
+    });
+});
+</script>
 
 @endsection
