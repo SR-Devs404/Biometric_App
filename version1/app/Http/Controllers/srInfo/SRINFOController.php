@@ -1069,11 +1069,17 @@ public function jobStatusUpdate(Request $request){
                             $order->s_no = $request->sno;
 
                             if ($request->sno == "no") {
-                                // Count all records where 'sno' starts with 'no'
-                                $noCount = StockSr::where('sno', 'LIKE', 'no%')->count();
+                                // Get the highest existing number from sno values
+                                $lastSno = StockSr::where('sno', 'LIKE', 'no-%')
+                                            ->orderByRaw("CAST(SUBSTRING_INDEX(sno, '-', -1) AS UNSIGNED) DESC")
+                                            ->value('sno');
                             
-                                // Append the count to the 'sno' value
-                                $sno = $request->sno . '-' . ($noCount + 1); // Increment count for the new entry
+                                // Extract last number and increment
+                                $lastNumber = $lastSno ? (int) explode('-', $lastSno)[1] : 0;
+                                $newNumber = $lastNumber + 1;
+                            
+                                // Generate new sno
+                                $sno = $request->sno . '-' . $newNumber;
                             } else {
                                 $sno = $request->sno;
                             }
@@ -3241,11 +3247,17 @@ public function jobStatusUpdate(Request $request){
             DB::beginTransaction();
 
             if ($request->sno == "no") {
-                // Count all records where 'sno' starts with 'no'
-                $noCount = StockSr::where('sno', 'LIKE', 'no%')->count();
+                // Get the highest existing number from sno values
+                $lastSno = StockSr::where('sno', 'LIKE', 'no-%')
+                            ->orderByRaw("CAST(SUBSTRING_INDEX(sno, '-', -1) AS UNSIGNED) DESC")
+                            ->value('sno');
             
-                // Append the count to the 'sno' value
-                $sno = $request->sno . '-' . ($noCount + 1); // Increment count for the new entry
+                // Extract last number and increment
+                $lastNumber = $lastSno ? (int) explode('-', $lastSno)[1] : 0;
+                $newNumber = $lastNumber + 1;
+            
+                // Generate new sno
+                $sno = $request->sno . '-' . $newNumber;
             } else {
                 $sno = $request->sno;
             }
@@ -3305,12 +3317,18 @@ public function jobStatusUpdate(Request $request){
         
             foreach ($serialNumbers as $sno) {
                 
-                if ($sno == "no") {
-                    // Count all records where 'sno' starts with 'no'
-                    $noCount = StockSr::where('sno', 'LIKE', 'no%')->count();
+                if ($request->sno == "no") {
+                    // Get the highest existing number from sno values
+                    $lastSno = StockSr::where('sno', 'LIKE', 'no-%')
+                                ->orderByRaw("CAST(SUBSTRING_INDEX(sno, '-', -1) AS UNSIGNED) DESC")
+                                ->value('sno');
                 
-                    // Append the count to the 'sno' value
-                    $sno = $sno . '-' . ($noCount + 1); // Increment count for the new entry
+                    // Extract last number and increment
+                    $lastNumber = $lastSno ? (int) explode('-', $lastSno)[1] : 0;
+                    $newNumber = $lastNumber + 1;
+                
+                    // Generate new sno
+                    $sno = $request->sno . '-' . $newNumber;
                 } 
                 
                 if($productID == 0){
@@ -3367,11 +3385,17 @@ public function jobStatusUpdate(Request $request){
             
             if($stock){
                 if ($request->sno == "no") {
-                    // Count all records where 'sno' starts with 'no'
-                    $noCount = StockSr::where('sno', 'LIKE', 'no%')->count();
+                    // Get the highest existing number from sno values
+                    $lastSno = StockSr::where('sno', 'LIKE', 'no-%')
+                                ->orderByRaw("CAST(SUBSTRING_INDEX(sno, '-', -1) AS UNSIGNED) DESC")
+                                ->value('sno');
                 
-                    // Append the count to the 'sno' value
-                    $sno = $request->sno . '-' . ($noCount + 1); // Increment count for the new entry
+                    // Extract last number and increment
+                    $lastNumber = $lastSno ? (int) explode('-', $lastSno)[1] : 0;
+                    $newNumber = $lastNumber + 1;
+                
+                    // Generate new sno
+                    $sno = $request->sno . '-' . $newNumber;
                 } else {
                     $sno = $request->sno;
                 }
