@@ -60,6 +60,7 @@ use App\Exports\OrderExportSr;
 use App\Exports\PurchaseExport;
 use App\Exports\StockExportSr;
 use App\Exports\SalesExport;
+use App\Exports\ExpenseExport;
 use Maatwebsite\Excel\Facades\Excel;
 use App\Http\Controllers\srInfo\CallController;
 
@@ -181,9 +182,15 @@ Route::get('/export-sales', function () {
     return Excel::download(new SalesExport($filters), 'SR_Sales_Report_' . date('d-M-Y') . '.xlsx');
 })->name('export-sales');
 Route::get('/export-purchase', function () {
-    $filters = request()->only(['order_dealer','purchase_invoice','status_id','filter_date_range','search','type']); // Get the filters from the request
+    $filters = request()->only(['order_dealer','purchase_invoice','status_id','filter_date_range','search']); // Get the filters from the request
     return Excel::download(new PurchaseExport($filters), 'SR_Purchase_Report_' . date('d-M-Y') . '.xlsx');
 })->name('export-purchase');
+
+Route::get('/export-expense', function () {
+    $filters = request()->only(['header','employee','status_id','filter_date_range','search']); // Get the filters from the request
+    return Excel::download(new ExpenseExport($filters), 'SR_Expense_Report_' . date('d-M-Y') . '.xlsx');
+})->name('export-expense');
+
 //deletion
 Route::post('/delete', [UserManagementController::class, 'dataDeletion'])->name('data-delete');
 

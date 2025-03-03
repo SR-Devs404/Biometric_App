@@ -155,7 +155,7 @@
 <div class="card">
     <div class="card-header d-flex justify-content-between align-items-center">
         <div>
-          <a href="{{ route('export-stock-sr', [
+          <a href="{{ route('export-expense', [
                     'header' => request('header'),
                     'employee' => request('employee'),
                     'status_id' => request('status_id'),
@@ -650,7 +650,7 @@ $(document).ready(function () {
                   hideLoader();
                   showAlert(response.message, 'alert-success', 'mdi mdi-check-circle-outline');
           setTimeout(() => {
-            window.location.href = "{{ route('expense-list') }}";
+            location.reload();
           }, 3000);
         } else {
           hideLoader();
