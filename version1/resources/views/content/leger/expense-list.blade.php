@@ -222,7 +222,7 @@
             <div class="circle-btn">
                 <i class="mdi mdi-eye view-details" style="cursor:pointer;"></i>
                 @if (auth()->user()->id == 1)
-                  <i class="hover-link mdi mdi-delete delete-icon" style="cursor:pointer;" title="Delete" data-id="{{ $expenselt->id }}" data-type="stock"></i>
+                  <i class="hover-link mdi mdi-delete delete-icon" style="cursor:pointer;" title="Delete" data-id="{{ $expenselt->id }}" data-type="expense"></i>
                 @endif
             </div>
                 </td> 
@@ -517,6 +517,16 @@
     // Attach the debounce function to the search input
     document.getElementById('searchInput').addEventListener('input', debounceSearch);
 </script>
+
+<script>
+  var menuID = "{{ $menuID }}";
+  window.routes = {
+      dataDelete: "{{ route('data-delete') }}",
+      clientList: "{{ route('expense-list') }}?id=" + menuID  // Corrected the concatenation
+  };
+  csrfToken = "{{ csrf_token() }}";  // Corrected the variable name
+</script>
+
 
 <script>
     document.addEventListener('DOMContentLoaded', function () {

@@ -20,6 +20,7 @@ use App\Models\BillingSr;
 use App\Models\EstimateAkc;
 use App\Models\EstimateServiceAkc;
 use App\Models\EstimationSr;
+use App\Models\Expense;
 use App\Models\JobListSr;
 use App\Models\OrderSr;
 use App\Models\PurchaseSr;
@@ -712,7 +713,122 @@ public function generateRandomColorGD()
         }
     }
 
-    public function dataDeletion(Request $request)
+    
+
+public function accountSettings(Request $request,$id){
+
+    $data = User::find($id);
+    
+    if($data->type == 1){
+        $roles = Role::where('type',1)->get();
+
+    }
+    else{
+        $roles = Role::where('type',2)->get();
+
+    }
+    
+    return view('content.pages.pages-account-settings-account',compact('roles','data'));
+
+}
+
+public function accountUpdate(Request $request){
+    $request->validate([
+        'firstName' => 'required|string',
+        'lastName' => 'required|string',
+        'email' => 'required|string|unique:users,email,' . $request->id,
+        'mobile' => 'required|string|unique:users,mobile_no,' . $request->id,
+        'role' => 'required',
+    ]);
+    try {
+        DB::beginTransaction();
+
+        $id = $request->id;
+
+       $user = Auth::user();
+
+        $userData = User::find($id);
+
+        $roleData = Role::find($request->role);
+
+        if ($userData) {
+            $userData->first_name = $request->firstName;
+            $userData->last_name =  $request->lastName;
+            $userData->name = trim($request->firstName . " " . $request->lastName);
+            $userData->menu = $roleData->menu;
+            $userData->sub_menu = $roleData->menu;
+            $userData->option = $roleData->option;
+            $userData->role_id = $request->role;
+            $userData->mobile_no = $request->mobile;
+            $userData->address = $request->address;
+            $userData->updated_by = $user->id;
+            $userData->save();
+
+            DB::commit();
+       
+            return response()->json(['success' => true, 'message' => 'Account Data update successfully'], 200);
+        } else {
+            return response()->json(['success' => false, 'message' => 'Bank Data not found!'], 404);
+        }
+
+    } catch (\Exception $e) {
+        // Rollback the transaction on error
+        if (DB::transactionLevel() > 0) {
+            DB::rollBack();
+        }
+
+        return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 400);
+    }
+}
+
+public function updateProfile(Request $request)
+{
+    $request->validate([
+        'profile_image' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048', // 2MB max size
+    ]);
+
+    try {
+        DB::beginTransaction();
+
+        $user = User::find($request->id); // Retrieve the user by ID
+        $profileImageName = $user->profile_image; // Get the current profile image name
+
+        if ($request->hasFile('profile_image')) {
+            // Delete the old image if it exists
+            if ($profileImageName && Storage::disk('profile_images')->exists($profileImageName)) {
+                Storage::disk('profile_images')->delete($profileImageName);
+            }
+
+            // Store the new image using the profile_images disk
+            $newProfileImage = $request->file('profile_image');
+            $profileImageName = time() . '.' . $newProfileImage->getClientOriginalExtension();
+            $newProfileImage->storeAs('', $profileImageName, 'profile_images');
+
+            // Update the user data
+            $user->profile_image = $profileImageName;
+            $user->save();
+        }
+
+        DB::commit();
+
+        return response()->json(['success' => true, 'message' => 'Profile updated successfully'], 200);
+    } catch (\Exception $e) {
+        DB::rollBack();
+        return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 400);
+    }
+}
+
+public function bankDetails(Request $request,$id){
+
+    $data = BankDetails::where('user_id',$id)->first();
+
+    return view('content.pages.pages-bank-details',compact('data','id'));
+
+
+}
+
+
+public function dataDeletion(Request $request)
 {
     $request->validate([
         'id' => 'required',
@@ -973,6 +1089,24 @@ public function generateRandomColorGD()
     
         }
     }
+    elseif($type == "expense"){
+        $expense = Expense::find($id);
+        if($expense){
+            $expense->delete();   
+
+            DB::commit();
+    
+            return response()->json(['success' => true, 'message' => 'Deleted successfully!'], 200);
+
+        }
+        else{
+            return response()->json([
+                'success' => false,
+                'message' => 'Data Not Found',
+            ], 404);
+    
+        }
+    }
 
     else {
         return response()->json([
@@ -990,118 +1124,6 @@ public function generateRandomColorGD()
 
         return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 400);
     }
-}
-
-public function accountSettings(Request $request,$id){
-
-    $data = User::find($id);
-    
-    if($data->type == 1){
-        $roles = Role::where('type',1)->get();
-
-    }
-    else{
-        $roles = Role::where('type',2)->get();
-
-    }
-    
-    return view('content.pages.pages-account-settings-account',compact('roles','data'));
-
-}
-
-public function accountUpdate(Request $request){
-    $request->validate([
-        'firstName' => 'required|string',
-        'lastName' => 'required|string',
-        'email' => 'required|string|unique:users,email,' . $request->id,
-        'mobile' => 'required|string|unique:users,mobile_no,' . $request->id,
-        'role' => 'required',
-    ]);
-    try {
-        DB::beginTransaction();
-
-        $id = $request->id;
-
-       $user = Auth::user();
-
-        $userData = User::find($id);
-
-        $roleData = Role::find($request->role);
-
-        if ($userData) {
-            $userData->first_name = $request->firstName;
-            $userData->last_name =  $request->lastName;
-            $userData->name = trim($request->firstName . " " . $request->lastName);
-            $userData->menu = $roleData->menu;
-            $userData->sub_menu = $roleData->menu;
-            $userData->option = $roleData->option;
-            $userData->role_id = $request->role;
-            $userData->mobile_no = $request->mobile;
-            $userData->address = $request->address;
-            $userData->updated_by = $user->id;
-            $userData->save();
-
-            DB::commit();
-       
-            return response()->json(['success' => true, 'message' => 'Account Data update successfully'], 200);
-        } else {
-            return response()->json(['success' => false, 'message' => 'Bank Data not found!'], 404);
-        }
-
-    } catch (\Exception $e) {
-        // Rollback the transaction on error
-        if (DB::transactionLevel() > 0) {
-            DB::rollBack();
-        }
-
-        return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 400);
-    }
-}
-
-public function updateProfile(Request $request)
-{
-    $request->validate([
-        'profile_image' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048', // 2MB max size
-    ]);
-
-    try {
-        DB::beginTransaction();
-
-        $user = User::find($request->id); // Retrieve the user by ID
-        $profileImageName = $user->profile_image; // Get the current profile image name
-
-        if ($request->hasFile('profile_image')) {
-            // Delete the old image if it exists
-            if ($profileImageName && Storage::disk('profile_images')->exists($profileImageName)) {
-                Storage::disk('profile_images')->delete($profileImageName);
-            }
-
-            // Store the new image using the profile_images disk
-            $newProfileImage = $request->file('profile_image');
-            $profileImageName = time() . '.' . $newProfileImage->getClientOriginalExtension();
-            $newProfileImage->storeAs('', $profileImageName, 'profile_images');
-
-            // Update the user data
-            $user->profile_image = $profileImageName;
-            $user->save();
-        }
-
-        DB::commit();
-
-        return response()->json(['success' => true, 'message' => 'Profile updated successfully'], 200);
-    } catch (\Exception $e) {
-        DB::rollBack();
-        return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 400);
-    }
-}
-
-public function bankDetails(Request $request,$id){
-
-    $data = BankDetails::where('user_id',$id)->first();
-
-    return view('content.pages.pages-bank-details',compact('data','id'));
-
-
 }
     
 }
