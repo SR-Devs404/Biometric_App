@@ -3026,7 +3026,8 @@ public function jobStatusUpdate(Request $request){
                         $paidAmount = $request->partial_amount;
                     }
                     
-                    $balanceAmount = $sale->total_amt - $paidAmount;
+                    $sale_total_amt = $sale->total_amt;
+                    $balanceAmount = $sale_total_amt - $paidAmount;
                     $balanceAmount -= $request->service_amount;
                 
                     $sale->paid_amt += $paidAmount;
