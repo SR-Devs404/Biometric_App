@@ -231,7 +231,7 @@ use Illuminate\Support\Str;
             <span>Address:</span> {{ $invoice->clientInfo->billing_address }}
             @endif
             @if ($invoice->type == 1 && !empty($invoice->clientInfo->gst_no))
-            <span>GST NO:</span> {{ $invoice->clientInfo->billing_address }}
+            <span>GST NO:</span> {{ $invoice->clientInfo->gst_no }}
             @endif
         </p>
     </div>
