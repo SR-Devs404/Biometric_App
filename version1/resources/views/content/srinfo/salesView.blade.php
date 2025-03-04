@@ -276,7 +276,7 @@ use Illuminate\Support\Str;
                         {{ $item->product }}
                         <ul>
                             @foreach(explode(',', $item->sno) as $sno)
-                                @if(!Str::startsWith($sno, 'no-'))
+                                @if(!Str::startsWith($sno, 'no-')&& !Str::startsWith($sno, 'nill'))
                                     <li>{{ $sno }}</li>
                                 @endif
                             @endforeach
