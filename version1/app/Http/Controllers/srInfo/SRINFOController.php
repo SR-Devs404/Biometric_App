@@ -1238,7 +1238,7 @@ public function jobStatusUpdate(Request $request){
         
 
         $paidAmount = $paidAmountQuery->sum('paid_amount');
-        $purchaseAmount = $purchaseAmountQuery->sum('total_amt');
+        $purchaseAmount = $purchaseAmountQuery->where('status',19)->sum('total_amt');
         $pending = $pendingQuery->whereNull('invoice_no')->count();
         $dueAmount = $purchaseAmount - $paidAmount;
 
