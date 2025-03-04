@@ -264,6 +264,9 @@
               <a href="{{ route('sales-view-sr', ['id' => $invoice->id,'menuID'=> $menuID]) }}" title="View" class="hover-link">
                   <i class="mdi mdi-eye" style="cursor:pointer;"></i>
               </a>
+              <a href="{{ route('sales-edit-sr', ['id' => $invoice->id,'menuID'=> $menuID]) }}" title="View" class="hover-link">
+                  <i class="mdi mdi-pencil" style="cursor:pointer;"></i>
+              </a>
               @if ($loop->first)
                   <!-- Delete icon only in the first row -->
                   <i class="hover-link mdi mdi-delete delete-icon" style="cursor:pointer;" title="Delete" data-id="{{ $invoice->id }}" data-type="sales"></i>
