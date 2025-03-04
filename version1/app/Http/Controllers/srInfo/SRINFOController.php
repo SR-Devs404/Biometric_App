@@ -4010,7 +4010,7 @@ $html .= '</td>
         <td style="vertical-align: top; width: 50%;  text-align: center;">
             <p style="margin: 0;">
                 <strong>Invoice No:</strong> ' . $invoice->invoice_no . '</p><br>
-            <p style="margin: 0;"><strong>Invoice Date:</strong> ' . Carbon::parse($invoice->date)->format('d-m-Y') . '
+            <p style="margin: 0;"><strong>Invoice Date:</strong> ' . Carbon::parse($invoice->created_at)->format('d-m-Y') . '
             </p>
         </td>
     </tr>

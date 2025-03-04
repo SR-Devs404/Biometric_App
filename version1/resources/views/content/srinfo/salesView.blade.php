@@ -238,7 +238,7 @@ use Illuminate\Support\Str;
     <div class="col-md-4 text-end">
         <p style="margin: 0; font-size: 16px; font-weight: bold; line-height: 1.5;">
             <span>Invoice No:</span> {{ $invoice->invoice_no }}<br>
-            <span style="padding-left: 25px;">Invoice Date:</span>{{ \Carbon\Carbon::parse($invoice->date)->format('d-m-Y') }}<br>
+            <span style="padding-left: 25px;">Invoice Date:</span>{{ \Carbon\Carbon::parse($invoice->created_at)->format('d-m-Y') }}<br>
         </p>
     </div>
 </div>
