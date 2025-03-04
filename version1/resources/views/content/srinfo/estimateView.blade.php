@@ -190,7 +190,15 @@ $isNavbar = false;
             padding: 0; /* Remove body padding */
         }
     }
+    .text-wrapper {
+    word-wrap: break-word; /* Breaks long words */
+    overflow-wrap: break-word;
+    white-space: normal; /* Ensures text wraps */
+    max-width: 500px; /* Adjust as needed */
+}
+
 </style>
+
 
 <!-- Breadcrumb Navigation -->
 <nav aria-label="breadcrumb">
@@ -285,7 +293,7 @@ $isNavbar = false;
         @foreach($estimate->estimateItemInfo as $item)
         <tr>
                     <td>{{ $item->s_no }}</td>
-                    <td>{{ $item->product }}</td>
+                    <td><div class="text-wrapper">{{ $item->product }}</div></td>
                     <td>{{ $item->hsn }}</td>
                     <td>{{ $item->tax }}</td>
                     <td>{{ $item->qty }}</td>

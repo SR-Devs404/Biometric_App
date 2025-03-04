@@ -165,8 +165,12 @@ use Illuminate\Support\Str;
        font-weight: bold; /* Optional: bold text */
        color: {{ $theme->primaryColor}}; /* Maroon color for text */
    }
-
-   
+   .text-wrapper {
+    word-wrap: break-word; /* Breaks long words */
+    overflow-wrap: break-word;
+    white-space: normal; /* Ensures text wraps */
+    max-width: 500px; /* Adjust as needed */
+}  
 </style>
 
 <!-- Breadcrumb Navigation -->
@@ -226,6 +230,9 @@ use Illuminate\Support\Str;
             @if (!empty($invoice->clientInfo->billing_address))
             <span>Address:</span> {{ $invoice->clientInfo->billing_address }}
             @endif
+            @if ($invoice->type == 1 && !empty($invoice->clientInfo->gst_no))
+            <span>GST NO:</span> {{ $invoice->clientInfo->billing_address }}
+            @endif
         </p>
     </div>
 
@@ -265,15 +272,17 @@ use Illuminate\Support\Str;
         <tr>
                     <td>{{ $item->s_no }}</td>
                     <td>
+                    <div class="text-wrapper">
                         {{ $item->product }}
                         <ul>
-                        @foreach(explode(',', $item->sno) as $sno)
-                            @if(!Str::startsWith($sno, 'no-'))
-                                <li>{{ $sno }}</li>
-                            @endif
-                        @endforeach
+                            @foreach(explode(',', $item->sno) as $sno)
+                                @if(!Str::startsWith($sno, 'no-'))
+                                    <li>{{ $sno }}</li>
+                                @endif
+                            @endforeach
                         </ul>
-                    </td>
+                    </div>
+                </td>
 
                     <td>{{ $item->hsn }}</td>
                     <td>{{ $item->tax }}</td>
