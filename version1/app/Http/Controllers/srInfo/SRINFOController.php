@@ -2649,7 +2649,7 @@ public function jobStatusUpdate(Request $request){
     public function salesView(Request $request,$id,$menuID){
 
     
-        $invoice = BillingSr::with(['statusInfo','updatedByInfo:id,name','createdByInfo:id,name','clientInfo:id,name,mobile_no,address,billing_name,billing_mobile,billing_address','billingItemInfo'])->find($id);
+        $invoice = BillingSr::with(['statusInfo','updatedByInfo:id,name','createdByInfo:id,name,gst_no','clientInfo:id,name,mobile_no,address,billing_name,billing_mobile,billing_address','billingItemInfo'])->find($id);
     
         $indianNumberTransformer = new IndianNumberTransformer();
     
