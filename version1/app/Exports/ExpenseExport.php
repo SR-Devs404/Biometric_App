@@ -50,7 +50,7 @@ class ExpenseExport implements FromCollection, WithHeadings, WithColumnWidths
                 $endDate = $dates[1];
     
                 // Filter the query based on the date range
-                $query->whereBetween(DB::raw('DATE(created_by)'), [$startDate, $endDate]);
+                $query->whereBetween(DB::raw('DATE(in_date)'), [$startDate, $endDate]);
             }
         }
         

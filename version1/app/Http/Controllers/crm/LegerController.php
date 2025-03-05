@@ -77,7 +77,7 @@ public function expenseList(Request $request){
             $endDate = Carbon::parse($dates[1])->toDateString();
     
             // Main query filtering
-            $query->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
+            $query->whereBetween(DB::raw('DATE(in_date)'), [$startDate, $endDate]);
     
             // Get the start of the week, month, and year based on the selected start date
             $startOfWeek = Carbon::parse($startDate)->startOfWeek()->toDateString();
@@ -90,10 +90,10 @@ public function expenseList(Request $request){
             $endOfYear = Carbon::parse($startDate)->endOfYear()->toDateString();
     
             // Filter queries based on the calculated week, month, and year
-            $todayQuery->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]); 
-            $thisWeekQuery->whereBetween(DB::raw('DATE(created_at)'), [$startOfWeek, $endOfWeek]);
-            $thisMonthQuery->whereBetween(DB::raw('DATE(created_at)'), [$startOfMonth, $endOfMonth]);
-            $thisYearQuery->whereBetween(DB::raw('DATE(created_at)'), [$startOfYear, $endOfYear]);
+            $todayQuery->whereBetween(DB::raw('DATE(in_date)'), [$startDate, $endDate]); 
+            $thisWeekQuery->whereBetween(DB::raw('DATE(in_date)'), [$startOfWeek, $endOfWeek]);
+            $thisMonthQuery->whereBetween(DB::raw('DATE(in_date)'), [$startOfMonth, $endOfMonth]);
+            $thisYearQuery->whereBetween(DB::raw('DATE(in_date)'), [$startOfYear, $endOfYear]);
         }
     } else {
         // Default: Get today, this week, this month, and this year dynamically
@@ -108,10 +108,10 @@ public function expenseList(Request $request){
         $startOfYear = Carbon::now()->startOfYear()->toDateString();
         $endOfYear = Carbon::now()->endOfYear()->toDateString();
     
-        $todayQuery->whereDate('created_at', $today);
-        $thisWeekQuery->whereBetween(DB::raw('DATE(created_at)'), [$startOfWeek, $endOfWeek]);
-        $thisMonthQuery->whereBetween(DB::raw('DATE(created_at)'), [$startOfMonth, $endOfMonth]);
-        $thisYearQuery->whereBetween(DB::raw('DATE(created_at)'), [$startOfYear, $endOfYear]);
+        $todayQuery->whereDate('in_date', $today);
+        $thisWeekQuery->whereBetween(DB::raw('DATE(in_date)'), [$startOfWeek, $endOfWeek]);
+        $thisMonthQuery->whereBetween(DB::raw('DATE(in_date)'), [$startOfMonth, $endOfMonth]);
+        $thisYearQuery->whereBetween(DB::raw('DATE(in_date)'), [$startOfYear, $endOfYear]);
     }
     
     if (!empty($search)) {
