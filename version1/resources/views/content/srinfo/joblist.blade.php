@@ -246,9 +246,9 @@
                   <!-- Delete icon -->
                   <i class="hover-link mdi mdi-delete delete-icon" style="cursor:pointer;" title="Delete" data-id="{{ $job->id }}" data-type="job"></i>
 
-                  <a href="http://localhost/call_api.php?phoneNumber={{ $job->clientInfo->mobile_no }}" target="_blank">
+                  <!-- <a href="http://localhost/call_api.php?phoneNumber={{ $job->clientInfo->mobile_no }}" target="_blank">
                       <i class="hover-link mdi mdi-phone call-icon" style="cursor:pointer;" title="Call Client"></i>
-                  </a>
+                  </a> -->
 
               </div>
 
@@ -267,12 +267,10 @@
                   </td>
 
                 <td style="min-width: 150px; max-width: 100%;">
-                    <a href="#" 
-                      onclick="handleClick(event, '{{ route('account-settings', ['id' => $job->id]) }}')" 
-                      title="Edit" 
-                      class="hover-link">
-                        {{ $job->job_id }}
-                    </a>
+
+                <i class="hover-link view-details" style="cursor:pointer;" title="View">
+                  {{ $job->job_id }}
+                </i>
                 </td>               
                  <td style="min-width: 150px; max-width: 100%;">{{ $job->clientInfo->name }}</td>
                 <td style="min-width: 150px; max-width: 100%;">{{ $job->clientInfo->mobile_no }}</td>
