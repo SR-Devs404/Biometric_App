@@ -707,8 +707,12 @@ $(document).ready(function () {
   function openStatusModal(expenseID,status) {
     document.getElementById('expense-id').value = expenseID;
     $('#expense-status').val(status);
-    var modal = new bootstrap.Modal(document.getElementById('statusModal'), {});
+    var authUserId = {{ auth()->id() }};
+    if (authUserId == 1){
+      var modal = new bootstrap.Modal(document.getElementById('statusModal'), {});
       modal.show();
+
+    }
 }
 
 </script>
