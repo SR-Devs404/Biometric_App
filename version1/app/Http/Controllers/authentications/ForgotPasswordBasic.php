@@ -125,10 +125,10 @@ public function whatsAppData($id,$templateName){
   
   if($templateName == "app_job_add"){
  
-     $job = JobListSr::find($id);
+     $user = User::find($id);
  
      $data = [
-         "to" => '91'.$job->clientInfo->mobile_no,
+         "to" => '91'.$user->mobile_no,
          "type" => "template",
          "template" => [
              "language" => [
@@ -142,11 +142,11 @@ public function whatsAppData($id,$templateName){
                      "parameters" => [
                          [
                              "type" => "text",
-                             "text" => $job->clientInfo->name
+                             "text" => $user->name
                          ],
                          [
                              "type" => "text",
-                             "text" => $job->job_id
+                             "text" => $user->otp
                          ]
                      ]
                  ]
