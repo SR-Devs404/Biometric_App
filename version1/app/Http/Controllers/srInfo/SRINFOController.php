@@ -2306,7 +2306,7 @@ public function jobStatusUpdate(Request $request){
         }    
 
 
-        $estimationNo = EstimationSr::select('id','estimation_no','client_id')->whereNotNull('estimation_no')->orderBy('id', 'desc')->get();
+        $estimationNo = EstimationSr::select('id','estimation_no','client_id')->whereNotNull('estimation_no')->where('status',22)->orderBy('id', 'desc')->get();
 
         return view('content.srinfo.salesList', compact('gpay','cash','todayGpay','todayCash','invoiceList','statusList','products','invoiceNo','clientList','saleAmount','todayAmount','paidAmount','dueAmount','estimationNo','menuID'));
 
@@ -2367,7 +2367,7 @@ public function jobStatusUpdate(Request $request){
 
         if($type == 1){
             if($temp != 0){
-                $estimateItemInfo = EstimationItemSr::where('estimation_id',$temp)->where('status',22)->get();
+                $estimateItemInfo = EstimationItemSr::where('estimation_id',$temp)->get();
 
                 return view('content.srinfo.salesTemp', compact('invoiceNo','client','products','stocks','estimateItemInfo','type','menuID'));
 
@@ -2379,7 +2379,7 @@ public function jobStatusUpdate(Request $request){
         }
         else{
             if($temp != 0){
-                $estimateItemInfo = EstimationItemSr::where('estimation_id',$temp)->where('status',22)->get();
+                $estimateItemInfo = EstimationItemSr::where('estimation_id',$temp)->get();
 
                 return view('content.srinfo.salesTemp', compact('invoiceNo','client','products','stocks','estimateItemInfo','type','menuID'));
 
