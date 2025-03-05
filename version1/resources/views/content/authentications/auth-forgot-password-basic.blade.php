@@ -8,6 +8,22 @@
 @endsection
 
 @section('content')
+<style>
+  .otp-input {
+    width: 40px;
+    height: 40px;
+    text-align: center;
+    font-size: 18px;
+    margin-right: 10px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+  }
+
+  .otp-input:focus {
+    outline: none;
+    border-color: #007bff;
+  }
+</style>
 <div class="position-relative">
   <div class="authentication-wrapper authentication-basic container-p-y">
     <div class="authentication-inner py-4">
@@ -17,28 +33,42 @@
         <!-- Logo -->
         <div class="app-brand justify-content-center mt-5">
           <a href="{{url('/')}}" class="app-brand-link gap-2">
-            <span class="app-brand-logo demo">@include('_partials.macros',["height"=>20])</span>
+          <span class="app-brand-logo demo">
+              <img src="{{ asset('profile_images/' . $settings->icon_path) }}" alt="Logo" height="50">
+          </span>
             <span class="app-brand-text demo text-heading fw-semibold">{{ config('variables.templateName') }}</span>
           </a>
         </div>
         <!-- /Logo -->
         <div class="card-body mt-2">
-          <h4 class="mb-2">Forgot Password? 🔒</h4>
-          <p class="mb-4">Enter your email and we'll send you instructions to reset your password</p>
-          <form id="formAuthentication" class="mb-3" action="{{url('/')}}" method="GET">
-            <div class="form-floating form-floating-outline mb-3">
-              <input type="text" class="form-control" id="email" name="email" placeholder="Enter your email" autofocus>
-              <label>Email</label>
+        <h4 class="mb-2" style="text-align: center;">Enter OTP 🔐</h4>
+
+          <p class="mb-4">Sent to your mobile number to verify your identity.</p>
+          
+          <form id="formAuthentication" class="mb-3" action="{{url('/otp-submission')}}" method="POST">
+            @csrf
+            <div class="mb-3">
+            <input type="hidden"  id="user_id" name="user_id" />
+              <div class="d-flex justify-content-between">
+                <input type="text" class="otp-input" maxlength="1" id="otp1" name="otp1" />
+                <input type="text" class="otp-input" maxlength="1" id="otp2" name="otp2" />
+                <input type="text" class="otp-input" maxlength="1" id="otp3" name="otp3" />
+                <input type="text" class="otp-input" maxlength="1" id="otp4" name="otp4" />
+                <input type="text" class="otp-input" maxlength="1" id="otp5" name="otp5" />
+              </div>
             </div>
-            <button class="btn btn-primary d-grid w-100">Send Reset Link</button>
+
+            <button class="btn btn-primary d-grid w-100">Submit OTP</button>
           </form>
+
           <div class="text-center">
-            <a href="{{url('auth/login-basic')}}" class="d-flex align-items-center justify-content-center">
-              <i class="mdi mdi-chevron-left scaleX-n1-rtl mdi-24px"></i>
-              Back to login
+            <a href="{{url('auth/resend-otp')}}" class="d-flex align-items-center justify-content-center">
+              <i class="mdi mdi-refresh mdi-24px"></i> Resend OTP
             </a>
           </div>
-        </div>
+
+          </div>
+
       </div>
       <!-- /Forgot Password -->
       <img src="{{asset('assets/img/illustrations/tree-3.png')}}" alt="auth-tree" class="authentication-image-object-left d-none d-lg-block">
@@ -47,4 +77,15 @@
     </div>
   </div>
 </div>
+<script>
+  const otpInputs = document.querySelectorAll('.otp-input');
+  
+  otpInputs.forEach((input, index) => {
+    input.addEventListener('input', (e) => {
+      if (e.target.value.length === 1 && index < otpInputs.length - 1) {
+        otpInputs[index + 1].focus();
+      }
+    });
+  });
+</script>
 @endsection

@@ -114,9 +114,9 @@
           </form>
 
           <p class="text-center">
-            <span>New on our platform?</span>
-            <a href="{{ url('auth/register-basic') }}">
-              <span>Create an account</span>
+            <span>For Got Your Password?</span>
+            <a href="{{ url('auth/forgot-password-basic') }}">
+              <span>Change Password</span>
             </a>
           </p>
         </div>
