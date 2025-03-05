@@ -53,6 +53,7 @@
     </div>
   </div>
 </div>
+@include('content.alert.alert')
 
 <!-- JavaScript to Enforce 10 Digits -->
 <script>
@@ -85,15 +86,16 @@ $(document).ready(function () {
             hideLoader();
           showAlert(response.message, 'alert-danger', 'mdi mdi-alert-outline');
           setTimeout(() => {
-          location.reload();
+          //location.reload();
           }, 3000);
         }
       },
       error: function (xhr, status, error) {
+        hideLoader();
         const message = xhr.responseJSON?.message || 'An unexpected error occurred.';
         showAlert(message, 'alert-danger', 'mdi mdi-alert-outline');
         setTimeout(() => {
-        location.reload();
+        //location.reload();
         }, 3000);
             }
         });
