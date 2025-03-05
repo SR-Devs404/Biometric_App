@@ -640,22 +640,22 @@
     const tempSelect = document.getElementById('temp');
     const clientIdInput = document.getElementById('client_id');
 
-    const templateData = @json($template); // Fetch the template data from Laravel
+    const estimationData = @json($estimationNo); // Fetch the template data from Laravel
 
     function populateTemplates(clientId) {
         tempSelect.innerHTML = '<option value="0">New Temp</option>'; // Reset options
 
-        const filteredTemplates = templateData.filter(temp => temp.client_id == clientId);
+        const clientEstimations = estimationData.filter(estimation => estimation.client_id == clientId);
 
-        filteredTemplates.forEach(temp => {
+        clientEstimations.forEach(estimation => {
             const option = document.createElement('option');
-            option.value = temp.id;
-            option.textContent = temp.name;
+            option.value = estimation.id;
+            option.textContent = estimation.estimation_no;
             tempSelect.appendChild(option);
         });
     }
 
-    // Listen for click event on the temp select dropdown
+    // Listen for changes in the temp select dropdown
     tempSelect.addEventListener('click', function () {
         const clientId = clientIdInput.value;
 
