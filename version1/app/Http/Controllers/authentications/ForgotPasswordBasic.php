@@ -35,12 +35,20 @@ class ForgotPasswordBasic extends Controller
       $user->otp_expires_at = now()->addMinutes(5);
       $user->save();
 
+      $id = $user->id;
+      $templateName ="OTP";
+      $whatsAppResponse = $this->whatsAppMessage($id,$templateName);
+
+      if ($whatsAppResponse['status'] === 'error') {
+          throw new \Exception($whatsAppResponse['message']);
+      }
+
       DB::commit();
 
       return response()->json([
           'success' => true,
           'message' => 'OTP sent successfully!',
-          'user_id' => $user->id
+          'user_id' => $id
       ], 200);
 
     }
@@ -58,4 +66,98 @@ class ForgotPasswordBasic extends Controller
 
 
   }
+
+  public function whatsAppMessage($id,$templateName)
+{
+    try {
+        $url = 'https://api.dovesoft.io/REST/directApi/message';
+        $wabaNumber = '917904347400';  // WhatsApp Business Account number
+        $apiKey = '388b3515daXX';      // API Key
+
+       $data = $this->whatsAppData($id,$templateName);
+
+        $jsonData = json_encode($data);
+
+        // Initialize cURL session
+        $ch = curl_init($url);
+
+        // Set cURL options
+        curl_setopt($ch, CURLOPT_POST, true);
+        curl_setopt($ch, CURLOPT_POSTFIELDS, $jsonData);
+        curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+        curl_setopt($ch, CURLOPT_HTTPHEADER, [
+            'Content-Type: application/json',
+            'wabaNumber: ' . $wabaNumber,
+            'Key: ' . $apiKey
+        ]);
+
+        $apiResponse = curl_exec($ch);
+        $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+
+        // Check for cURL errors
+        if ($apiResponse === false) {
+            throw new \Exception('Request failed: ' . curl_error($ch));
+        }
+
+        if ($httpCode >= 200 && $httpCode < 300) {
+            return [
+                'status' => 'success',
+                'message' => 'Message sent successfully.',
+                'response' => json_decode($apiResponse, true)
+            ];
+        } else {
+            throw new \Exception('Failed to send message. API Response: ' . $apiResponse);
+        }
+    } catch (\Exception $e) {
+        return [
+            'status' => 'error',
+            'message' => $e->getMessage()
+        ];
+    } finally {
+        if (isset($ch)) {
+            curl_close($ch);
+        }
+    }
+}
+
+public function whatsAppData($id,$templateName){
+  // Prepare the JSON data
+  
+  if($templateName == "app_job_add"){
+ 
+     $job = JobListSr::find($id);
+ 
+     $data = [
+         "to" => '91'.$job->clientInfo->mobile_no,
+         "type" => "template",
+         "template" => [
+             "language" => [
+                 "policy" => "deterministic",
+                 "code" => "en"
+             ],
+             "name" => $templateName,
+             "components" => [
+                 [
+                     "type" => "body",
+                     "parameters" => [
+                         [
+                             "type" => "text",
+                             "text" => $job->clientInfo->name
+                         ],
+                         [
+                             "type" => "text",
+                             "text" => $job->job_id
+                         ]
+                     ]
+                 ]
+             ]
+         ]
+     ];
+  }
+
+ return $data;
+ 
+ }
+ 
+
 }
