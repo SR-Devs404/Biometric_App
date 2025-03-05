@@ -402,9 +402,9 @@
         const qty = parseFloat(row.querySelector('.qty-input').value) || 0;
         const netAmount = parseFloat(row.querySelector('.net-amount-input').value) || 0;
         const billnetAmount = parseFloat(row.querySelector('.bill-net-amount-input').value) || 0;
-        const gstPercentage = parseFloat(row.querySelector('.gst-input').value) || 0;
-        const sgstPercentage = parseFloat(row.querySelector('.sgst-percent').value) || 0;
-        const cgstPercentage = parseFloat(row.querySelector('.cgst-percent').value) || 0;
+        const gstPercentage = parseFloat(row.querySelector('.gst-input').value) || 18;
+        const sgstPercentage = parseFloat(row.querySelector('.sgst-percent').value) || 9;
+        const cgstPercentage = parseFloat(row.querySelector('.cgst-percent').value) || 9;
 
         // Calculate rate excluding GST
         const rate = netAmount / (1 + (gstPercentage / 100));
@@ -563,9 +563,9 @@ function updateProductDetails(inputElement) {
 
                 // Update product details in the row
                 row.querySelector('.hsn-input').value = selectedProduct.hsncode || '';
-                row.querySelector('.gst-input').value = selectedProduct.gst || '';
-                row.querySelector('.sgst-percent').value = selectedProduct.sgst || '';
-                row.querySelector('.cgst-percent').value = selectedProduct.cgst || '';
+                row.querySelector('.gst-input').value = selectedProduct.gst || 18;
+                row.querySelector('.sgst-percent').value = selectedProduct.sgst || 9;
+                row.querySelector('.cgst-percent').value = selectedProduct.cgst || 9;
                 row.querySelector('.qty-input').value = 1;
                 row.querySelector('.net-amount-input').value = selectedProduct.rate || 0;
                 row.querySelector('.bill-net-amount-input').value = ((selectedProduct.rate || 0) * (1 + (gstPercentage || 0) / 100)).toFixed(2);
@@ -726,9 +726,9 @@ $(document).on('click', '.sno-input', function () {
                 if (selectedProduct) {
                     row.querySelector('.product-input').value = selectedProduct.name || '';
                     row.querySelector('.hsn-input').value = selectedProduct.hsncode || '';
-                    row.querySelector('.gst-input').value = selectedProduct.gst || '';
-                    row.querySelector('.sgst-percent').value = selectedProduct.sgst || '';
-                    row.querySelector('.cgst-percent').value = selectedProduct.cgst || '';
+                    row.querySelector('.gst-input').value = selectedProduct.gst || 18;
+                    row.querySelector('.sgst-percent').value = selectedProduct.sgst || 9;
+                    row.querySelector('.cgst-percent').value = selectedProduct.cgst || 9;
                     row.querySelector('.qty-input').value = serialNumbers.length;
                     row.querySelector('.net-amount-input').value = selectedProduct.rate || 0;
                     row.querySelector('.bill-net-amount-input').value = ((selectedProduct.rate || 0) * (1 + (gst_percentage || 0) / 100)).toFixed(2);
@@ -753,6 +753,8 @@ $(document).on('click', '.sno-input', function () {
             newRow.querySelectorAll('input').forEach(input => input.value = '');
             newRow.querySelector('.qty-input').value = 1; // Default quantity
             newRow.querySelector('.gst-input').value = 18;
+            newRow.querySelector('.sgst-percent').value = 9;
+            newRow.querySelector('.cgst-percent').value = 9;
             newRow.querySelector('.sno-input').value = '';
 
             const addRowButton = newRow.querySelector('.add-row');
