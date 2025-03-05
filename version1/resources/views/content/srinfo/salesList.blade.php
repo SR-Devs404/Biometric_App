@@ -611,26 +611,42 @@
   document.addEventListener('DOMContentLoaded', function () {
     const mobileInput = document.getElementById('mobile');
     const clientInput = document.getElementById('client');
-    const tempSelect = document.getElementById('temp');
     const clientIdInput = document.getElementById('client_id');
 
+    // Create a mapping of mobile numbers to client details (name and id)
     const clientList = {
         @foreach($clientList as $client)
             "{{ $client->mobile_no }}": { name: "{{ $client->name }}", id: "{{ $client->id }}" },
         @endforeach
     };
 
-    const estimationData = @json($estimationNo);
+    // Listen for changes in the mobile input
+    mobileInput.addEventListener('input', function () {
+        const selectedMobile = mobileInput.value;
 
-    // Function to populate the template select options based on the client ID
-    function populateEstimationOptions(clientId) {
-        // Clear existing options except for the default
-        tempSelect.innerHTML = '<option value="0">New Temp</option>';
+        if (clientList[selectedMobile]) {
+            clientInput.value = clientList[selectedMobile].name;
+            clientIdInput.value = clientList[selectedMobile].id;
+        } else {
+            clientInput.value = '';
+            clientIdInput.value = 0;
+        }
+    });
+  });
+</script>
 
-        // Filter the estimations for the selected client
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    const tempSelect = document.getElementById('temp');
+    const clientIdInput = document.getElementById('client_id');
+
+    const estimationData = @json($estimationNo); // Fetch the template data from Laravel
+
+    function populateTemplates(clientId) {
+        tempSelect.innerHTML = '<option value="0">New Temp</option>'; // Reset options
+
         const clientEstimations = estimationData.filter(estimation => estimation.client_id == clientId);
 
-        // Add the filtered estimations as options
         clientEstimations.forEach(estimation => {
             const option = document.createElement('option');
             option.value = estimation.id;
@@ -639,27 +655,17 @@
         });
     }
 
-    // Listen for changes in the mobile input
-    mobileInput.addEventListener('input', function () {
-        const selectedMobile = mobileInput.value;
+    // Listen for changes in the temp select dropdown
+    tempSelect.addEventListener('change', function () {
+        const clientId = clientIdInput.value;
 
-        // Check if the mobile number exists in the client list
-        if (clientList[selectedMobile]) {
-            const clientDetails = clientList[selectedMobile];
-            clientInput.value = clientDetails.name;
-            clientIdInput.value = clientList[selectedMobile].id;
-
-            // Populate the estimation numbers for the selected client
-            populateEstimationOptions(clientDetails.id);
-        } else {
-            // Clear the client name and template options if no match is found
-            clientInput.value = '';
-            clientIdInput.value = 0;
-            populateEstimationOptions(null);
+        if (clientId) {
+            populateTemplates(clientId);
         }
     });
   });
 </script>
+
 <script>
   document.getElementById('submit-link').addEventListener('click', function(e) {
     e.preventDefault();
