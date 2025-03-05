@@ -473,6 +473,9 @@
             <label for="temp" class="form-label">Select Template</label>
                 <select id="temp" name="temp" class="form-select">
                 <option value="0">New Temp</option>
+                @foreach ($estimationNo as $estimate )
+                <option value="{{$estimate->id}}">{{$estimate->estimation_no}}</option>
+                @endforeach
                 </select>            
             </div>
 
