@@ -13,7 +13,9 @@ class ForgotPasswordBasic extends Controller
 {
   public function index()
   {
-    return view('content.authentications.auth-mobile-number');
+    //return view('content.authentications.auth-mobile-number');
+    return view('content.authentications.auth-forgot-password-basic');
+
   }
 
   public function sendOTP(Request $request){
@@ -69,7 +71,12 @@ class ForgotPasswordBasic extends Controller
 
   public function authOTP(Request $request,$userID,$otp){
 
-    dd($otp);
+    if($otp == "no"){
+
+    }
+    else{
+
+    }
 
   }
 
