@@ -80,7 +80,7 @@ $(document).ready(function () {
                     hideLoader();
                   showAlert(response.message, 'alert-success', 'mdi mdi-check-circle-outline');
           setTimeout(() => {
-            window.location.href = "{{ route('auth-otp') }}" + "?user_id=" + response.user_id + "&otp=0";
+            window.location.href = "{{ route('auth-otp') }}" + "?userID=" + response.user_id + "&otp=0";
           }, 3000);
         } else {
             hideLoader();
