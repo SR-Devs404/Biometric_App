@@ -70,6 +70,7 @@ class SalesExport implements FromCollection, WithHeadings, WithColumnWidths
             });
         }
 
+
         if($this->filters['type'] == 1){
             return $query->get()->map(function ($sales, $index) {
                 return [
@@ -78,6 +79,9 @@ class SalesExport implements FromCollection, WithHeadings, WithColumnWidths
                     'Invoice Date' => $sales->created_at->format('d-m-Y'),
                     'Customer' => $sales->clientInfo->name,
                     'GST NO' => optional($sales->clientInfo)->gst_no,
+                    'SGST' => $sales->billingItemInfo->pluck('sgst')->unique()->implode(','),
+                    'CGST' => $sales->billingItemInfo->pluck('cgst')->unique()->implode(','),
+                    'GST' => $sales->billingItemInfo->pluck('tax')->unique()->implode(','),
                     'SGST Amount' => $sales->bill_sgst_amt,
                     'CGST Amount' => $sales->bill_cgst_amt,
                     'GST Amount' => $sales->bill_toatal_tax,
@@ -96,6 +100,9 @@ class SalesExport implements FromCollection, WithHeadings, WithColumnWidths
                     'Customer' => $sales->clientInfo->name,
                     'Mobile No' => $sales->clientInfo->mobile_no,
                     'GST NO' => optional($sales->clientInfo)->gst_no,
+                    'SGST' => $sales->billingItemInfo->pluck('sgst')->unique()->implode(','),
+                    'CGST' => $sales->billingItemInfo->pluck('cgst')->unique()->implode(','),
+                    'GST' => $sales->billingItemInfo->pluck('tax')->unique()->implode(','),
                     'SGST Amount' => $sales->sgst_amt,
                     'CGST Amount' => $sales->cgst_amt,
                     'GST Amount' => $sales->toatal_tax,
@@ -132,6 +139,9 @@ class SalesExport implements FromCollection, WithHeadings, WithColumnWidths
             'Invoice Date',
             'Customer',
             'GST NO',
+            'SGST',
+            'CGST',
+            'GST',
             'SGST Amount',
             'CGST Amount',
             'GST Amount',
@@ -147,6 +157,9 @@ class SalesExport implements FromCollection, WithHeadings, WithColumnWidths
             'Customer',
             'Mobile No',
             'GST NO',
+            'SGST',
+            'CGST',
+            'GST',
             'SGST Amount',
             'CGST Amount',
             'GST Amount',
@@ -185,8 +198,12 @@ public function columnWidths(): array
             'G' => 20,
             'H' => 20,
             'I' => 20,
-            'J' => 15,
+            'J' => 20,
             'K' => 20,
+            'L' => 20,
+            'M' => 20,
+            'N' => 20,
+            'O' => 20,
         ];
     } else {
         return [
@@ -199,7 +216,7 @@ public function columnWidths(): array
             'G' => 20,
             'H' => 20,
             'I' => 20,
-            'J' => 15,
+            'J' => 20,
             'K' => 20,
             'L' => 20,
             'M' => 20,
@@ -215,6 +232,9 @@ public function columnWidths(): array
             'W' => 20,
             'X' => 20,
             'Y' => 20,
+            'Z' => 20,
+            'AA' => 20,
+            'AB' => 20,
         ];
     }
 }
