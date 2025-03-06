@@ -287,6 +287,7 @@ Route::get('/auth/forgot-password-basic', [ForgotPasswordBasic::class, 'index'])
 Route::get('/salespdfdownloadsr/{id}', [SRINFOController::class, 'pdfSalesDownload'])->name('sales-pdf-download-sr');
 Route::get('/estimatepdfdownloadsr/{id}', [SRINFOController::class, 'pdfEstimateDownload'])->name('sales-pdf-download-sr');
 Route::post('/auth/send-otp', [ForgotPasswordBasic::class, 'sendOTP'])->name('sendOTP');
+Route::get('/auth-otp/{userID}/{otp}', [ForgotPasswordBasic::class, 'authOTP'])->name('auth-otp');
 
 });
 

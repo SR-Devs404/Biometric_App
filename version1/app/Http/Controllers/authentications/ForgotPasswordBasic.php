@@ -36,7 +36,7 @@ class ForgotPasswordBasic extends Controller
       $user->save();
 
       $id = $user->id;
-      $templateName ="OTP";
+      $templateName ="auth_send";
       $whatsAppResponse = $this->whatsAppMessage($id,$templateName);
 
       if ($whatsAppResponse['status'] === 'error') {
@@ -64,6 +64,12 @@ class ForgotPasswordBasic extends Controller
     return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 400);
 }
 
+
+  }
+
+  public function authOTP(Request $request,$userID,$otp){
+
+    dd($otp);
 
   }
 
@@ -123,9 +129,11 @@ class ForgotPasswordBasic extends Controller
 public function whatsAppData($id,$templateName){
   // Prepare the JSON data
   
-  if($templateName == "app_job_add"){
+  if($templateName == "auth_send"){
  
      $user = User::find($id);
+
+     $link = env('OTP_URL').$id."/".$user->otp;
  
      $data = [
          "to" => '91'.$user->mobile_no,
@@ -147,7 +155,11 @@ public function whatsAppData($id,$templateName){
                          [
                              "type" => "text",
                              "text" => $user->otp
-                         ]
+                         ],
+                         [
+                            "type" => "text",
+                            "text" => $link
+                        ]
                      ]
                  ]
              ]
