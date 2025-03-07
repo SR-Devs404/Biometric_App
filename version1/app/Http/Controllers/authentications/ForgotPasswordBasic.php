@@ -66,16 +66,64 @@ class ForgotPasswordBasic extends Controller
 }
 
 
+}
+
+public function resendOTP(Request $request){
+    $request->validate([
+        'user_id' => 'required|integer',
+    ]);
+  
+    try {
+      DB::beginTransaction();
+  
+      $userID = $request->user_id;
+  
+      $user = User::find($userID);
+  
+      if($user){
+        $otp = random_int(10000, 99999);
+        $user->otp = $otp;
+        $user->otp_expires_at = now()->addMinutes(5);
+        $user->save();
+  
+        $id = $user->id;
+        $templateName ="auth_send";
+        $whatsAppResponse = $this->whatsAppMessage($id,$templateName);
+  
+        if ($whatsAppResponse['status'] === 'error') {
+            throw new \Exception($whatsAppResponse['message']);
+        }
+  
+        DB::commit();
+  
+        return response()->json([
+            'success' => true,
+            'message' => 'OTP sent successfully!',
+            'user_id' => $id
+        ], 200);
+  
+      }
+      else{
+        return response()->json(['success' => false, 'message' => 'Something went wrong'], 400);
+  
+      }
+  
+    } catch (\Exception $e) {
+      if (DB::transactionLevel() > 0) {
+          DB::rollBack();
+      }
+      return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 400);
   }
+}
 
   public function authOTP(Request $request,$userID,$otp){
 
     if ($otp === "no") {
         $otp1 = $otp2 = $otp3 = $otp4 = $otp5 = null;
+
     } else {
         // Convert numeric OTP to a string and split into an array
         $digits = str_split((string) $otp);
-
         // Assign each digit to a variable
         $otp1 = $digits[0] ?? null;
         $otp2 = $digits[1] ?? null;
@@ -84,7 +132,9 @@ class ForgotPasswordBasic extends Controller
         $otp5 = $digits[4] ?? null;
     }
 
-    return view('content.authentications.auth-forgot-password-basic',compact('userID','otp1','otp2','otp3','otp4','otp5'));
+    $shouldCloseTab = request()->fullUrl() === env('OTP_URL') . $userID;
+
+    return view('content.authentications.auth-forgot-password-basic',compact('userID','otp1','otp2','otp3','otp4','otp5','shouldCloseTab'));
 
   }
 
