@@ -74,12 +74,6 @@ public function resendOTP(Request $request){
         'user_id' => 'required|integer',
     ]);
 
-    session()->forget('otp1');
-    session()->forget('otp2');
-    session()->forget('otp3');
-    session()->forget('otp4');
-    session()->forget('otp5');
-  
     try {
       DB::beginTransaction();
   
@@ -95,11 +89,11 @@ public function resendOTP(Request $request){
   
         $id = $user->id;
         $templateName ="auth_send";
-        // $whatsAppResponse = $this->whatsAppMessage($id,$templateName);
+        $whatsAppResponse = $this->whatsAppMessage($id,$templateName);
   
-        // if ($whatsAppResponse['status'] === 'error') {
-        //     throw new \Exception($whatsAppResponse['message']);
-        // }
+        if ($whatsAppResponse['status'] === 'error') {
+            throw new \Exception($whatsAppResponse['message']);
+        }
   
         DB::commit();
   
