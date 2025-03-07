@@ -113,16 +113,18 @@ $(document).ready(function () {
                     
                     showAlert(response.message, 'alert-success', 'mdi mdi-check-circle-outline');
                     setTimeout(() => {
-                        clearOTPFields(); // Clear OTP fields before reloading
-                        location.reload();
+                      window.location.href = "{{ route('auth-otp', ['userID' => ':userID', 'otp' => ':otp']) }}"
+                      .replace(':userID', "{{ $userID }}")
+                      .replace(':otp', "no");
                     }, 3000);
                 } else {
                     hideLoader();
                     
                     showAlert(response.message, 'alert-danger', 'mdi mdi-alert-outline');
                     setTimeout(() => {
-                        clearOTPFields(); // Clear OTP fields before reloading
-                        location.reload();
+                      window.location.href = "{{ route('auth-otp', ['userID' => ':userID', 'otp' => ':otp']) }}"
+                      .replace(':userID', "{{ $userID }}")
+                      .replace(':otp', "no");
                     }, 3000);
                 }
             },
@@ -132,8 +134,9 @@ $(document).ready(function () {
                 const message = xhr.responseJSON?.message || 'An unexpected error occurred.';
                 showAlert(message, 'alert-danger', 'mdi mdi-alert-outline');
                 setTimeout(() => {
-                    clearOTPFields(); // Clear OTP fields before reloading
-                    // location.reload(); // Optional: Uncomment if you want to reload after an error
+                  window.location.href = "{{ route('auth-otp', ['userID' => ':userID', 'otp' => ':otp']) }}"
+                      .replace(':userID', "{{ $userID }}")
+                      .replace(':otp', "no");
                 }, 3000);
             }
         });
