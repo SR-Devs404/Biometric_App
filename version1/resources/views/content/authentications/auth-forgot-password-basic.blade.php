@@ -91,9 +91,19 @@
 <script>
     document.addEventListener("DOMContentLoaded", function () {
         let shouldCloseTab = @json($shouldCloseTab);
-        
+
         if (shouldCloseTab) {
-            window.close(); // Closes the tab
+            // Save current tab reference in localStorage
+            localStorage.setItem("otpTabOpened", "true");
+
+            // Redirect the old tab to an empty page
+            if (localStorage.getItem("otpTabOpenedBefore") === "true") {
+                localStorage.removeItem("otpTabOpenedBefore");
+                window.location.href = "about:blank"; // Redirect old tab instead of closing
+            }
+        } else {
+            // Mark this as the old tab
+            localStorage.setItem("otpTabOpenedBefore", "true");
         }
     });
 </script>

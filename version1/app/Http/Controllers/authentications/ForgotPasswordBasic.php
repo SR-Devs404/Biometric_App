@@ -116,15 +116,12 @@ public function resendOTP(Request $request){
   }
 }
 
-  public function authOTP(Request $request,$userID,$otp){
-
+public function authOTP(Request $request, $userID, $otp)
+{
     if ($otp === "no") {
         $otp1 = $otp2 = $otp3 = $otp4 = $otp5 = null;
-
     } else {
-        // Convert numeric OTP to a string and split into an array
         $digits = str_split((string) $otp);
-        // Assign each digit to a variable
         $otp1 = $digits[0] ?? null;
         $otp2 = $digits[1] ?? null;
         $otp3 = $digits[2] ?? null;
@@ -132,15 +129,12 @@ public function resendOTP(Request $request){
         $otp5 = $digits[4] ?? null;
     }
 
+    // Detect if the link was opened from WhatsApp
     $shouldCloseTab = str_contains(request()->fullUrl(), env('OTP_URL'));
 
-    if ($shouldCloseTab) {
-        return view('content.authentications.auth-close-tab');
-    }
-    
-    return view('content.authentications.auth-forgot-password-basic',compact('userID','otp1','otp2','otp3','otp4','otp5','shouldCloseTab'));
+    return view('content.authentications.auth-forgot-password-basic', compact('userID', 'otp1', 'otp2', 'otp3', 'otp4', 'otp5', 'shouldCloseTab'));
+}
 
-  }
 
   public function whatsAppMessage($id,$templateName)
 {
