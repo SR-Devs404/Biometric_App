@@ -110,42 +110,30 @@ $(document).ready(function () {
             success: function (response) {
                 if (response.success) {
                     hideLoader();
-                    $('#otp1').val('');
-                    $('#otp2').val('');
-                    $('#otp3').val('');
-                    $('#otp4').val('');
-                    $('#otp5').val('');
-
+                    
                     showAlert(response.message, 'alert-success', 'mdi mdi-check-circle-outline');
                     setTimeout(() => {
+                        clearOTPFields(); // Clear OTP fields before reloading
                         location.reload();
                     }, 3000);
                 } else {
                     hideLoader();
-                    $('#otp1').val('');
-                    $('#otp2').val('');
-                    $('#otp3').val('');
-                    $('#otp4').val('');
-                    $('#otp5').val('');
-
+                    
                     showAlert(response.message, 'alert-danger', 'mdi mdi-alert-outline');
                     setTimeout(() => {
+                        clearOTPFields(); // Clear OTP fields before reloading
                         location.reload();
                     }, 3000);
                 }
             },
             error: function (xhr, status, error) {
                 hideLoader();
-                $('#otp1').val('');
-                $('#otp2').val('');
-                $('#otp3').val('');
-                $('#otp4').val('');
-                $('#otp5').val('');
-
+                
                 const message = xhr.responseJSON?.message || 'An unexpected error occurred.';
                 showAlert(message, 'alert-danger', 'mdi mdi-alert-outline');
                 setTimeout(() => {
-                    // location.reload();
+                    clearOTPFields(); // Clear OTP fields before reloading
+                    // location.reload(); // Optional: Uncomment if you want to reload after an error
                 }, 3000);
             }
         });
@@ -174,9 +162,18 @@ $(document).ready(function () {
             $('#alertContainer').fadeOut();
         }, 3000);
     }
-});
 
+    // Function to clear OTP fields
+    function clearOTPFields() {
+        $('#otp1').val('');
+        $('#otp2').val('');
+        $('#otp3').val('');
+        $('#otp4').val('');
+        $('#otp5').val('');
+    }
+});
 </script>
+
 <script>
   $(document).ready(function() {
     // Check if it's a page reload (using localStorage flag)
