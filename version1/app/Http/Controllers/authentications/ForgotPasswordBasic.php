@@ -132,11 +132,11 @@ public function authOTP(Request $request, $userID, $otp)
 
     $user = User::find($userID);
 
-    $otpExpiresAt = $user->otp_expires_at;
-
+    $otpExpiresAt = $user->otp_expires_at->toISOString(); // This returns the date in UTC ISO format
+    $currentTime = now()->toISOString();
     // Detect if the link was opened from WhatsApp
 
-    return view('content.authentications.auth-forgot-password-basic', compact('userID', 'otp1', 'otp2', 'otp3', 'otp4', 'otp5','otpExpiresAt'));
+    return view('content.authentications.auth-forgot-password-basic', compact('userID', 'otp1', 'otp2', 'otp3', 'otp4', 'otp5','otpExpiresAt','currentTime'));
 }
 
 

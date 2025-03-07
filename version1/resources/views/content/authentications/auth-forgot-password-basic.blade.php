@@ -180,49 +180,52 @@ $(document).ready(function () {
 </script>
 <script>
     // Get OTP expiration time from the backend (passed as a JavaScript variable)
-    const otpExpiresAt = new Date("{{ $otpExpiresAt }}"); // Convert to JavaScript Date object
+    const otpExpiresAt = new Date("{{ $otpExpiresAt }}"); // UTC time passed from backend
+const currentTime = new Date("{{ $currentTime }}"); // Current server time in UTC
 
-    // Function to update the OTP timer
-    function updateTimer() {
-        const now = new Date();
-        const timeRemaining = otpExpiresAt - now;
+// Function to update the OTP timer
+function updateTimer() {
+    const now = new Date(); // This is the local time
+    const timeRemaining = otpExpiresAt - now; // Compare UTC expiration time with local time
 
-        if (timeRemaining <= 0) {
-            clearInterval(timerInterval);
-            alert("OTP has expired. The tab will now close.");
-            window.close(); // Close the tab after OTP expires
-        } else {
-            // Calculate minutes and seconds remaining
-            const minutes = Math.floor(timeRemaining / 60000);
-            const seconds = Math.floor((timeRemaining % 60000) / 1000);
+    if (timeRemaining <= 0) {
+        clearInterval(timerInterval);
+        alert("OTP has expired. The tab will now close.");
+        window.close(); // Close the tab after OTP expires
+    } else {
+        // Calculate minutes and seconds remaining
+        const minutes = Math.floor(timeRemaining / 60000);
+        const seconds = Math.floor((timeRemaining % 60000) / 1000);
 
-            // Display formatted time
-            document.getElementById('countdown').textContent = `${minutes}:${seconds < 10 ? '0' + seconds : seconds}`;
-        }
+        // Display formatted time
+        document.getElementById('countdown').textContent = `${minutes}:${seconds < 10 ? '0' + seconds : seconds}`;
     }
+}
 
-    // Start the timer interval
-    const timerInterval = setInterval(updateTimer, 1000);
+// Update the timer every second
+const timerInterval = setInterval(updateTimer, 1000);
 
-    // Close the tab if 5 minutes of inactivity pass
-    let lastInteractionTime = Date.now();
+// Handle user inactivity: Reset timer on any user action
+let inactivityTimer;
+const inactivityTimeout = 600000; // 10 minutes in milliseconds
 
-    // Function to detect user interaction
-    function resetInactivityTimer() {
-        lastInteractionTime = Date.now();
-    }
+// Function to reset the inactivity timer
+function resetInactivityTimer() {
+    clearTimeout(inactivityTimer);
+    inactivityTimer = setTimeout(() => {
+        alert("No activity detected. Closing tab.");
+        window.close(); // Close the tab if inactive for more than 10 minutes
+    }, inactivityTimeout);
+}
 
-    // Listen for user interactions (key presses, mouse clicks)
-    document.getElementById('formAuthentication').addEventListener('input', resetInactivityTimer);
-    document.getElementById('formAuthentication').addEventListener('submit', resetInactivityTimer);
-    document.getElementById('resend').addEventListener('click', resetInactivityTimer);
+// Attach event listeners to reset inactivity timer on user interaction
+document.addEventListener('click', resetInactivityTimer);
+document.addEventListener('keydown', resetInactivityTimer);
+document.addEventListener('mousemove', resetInactivityTimer);
+document.addEventListener('scroll', resetInactivityTimer);
 
-    // Check for inactivity every 1 minute
-    setInterval(function () {
-        if (Date.now() - lastInteractionTime > 300000) { // 5 minutes = 300000 ms
-            alert("You have been inactive for too long. The tab will now close.");
-            window.close();
-        }
-    }, 60000); // Check every 1 minute
+// Initialize inactivity timer on page load
+resetInactivityTimer();
+
 </script>
 @endsection
