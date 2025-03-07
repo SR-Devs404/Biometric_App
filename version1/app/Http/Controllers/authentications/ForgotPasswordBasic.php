@@ -70,12 +70,21 @@ class ForgotPasswordBasic extends Controller
 
   public function authOTP(Request $request,$userID,$otp){
 
-    if($otp == "no"){
+    if ($otp === "no") {
+        $otp1 = $otp2 = $otp3 = $otp4 = $otp5 = null;
+    } else {
+        // Convert numeric OTP to a string and split into an array
+        $digits = str_split((string) $otp);
 
+        // Assign each digit to a variable
+        $otp1 = $digits[0] ?? null;
+        $otp2 = $digits[1] ?? null;
+        $otp3 = $digits[2] ?? null;
+        $otp4 = $digits[3] ?? null;
+        $otp5 = $digits[4] ?? null;
     }
-    else{
 
-    }
+    return view('content.authentications.auth-forgot-password-basic',compact('userID','otp1','otp2','otp3','otp4','otp5'));
 
   }
 

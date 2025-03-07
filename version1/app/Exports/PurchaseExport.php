@@ -82,6 +82,9 @@ class PurchaseExport implements FromCollection, WithHeadings, WithColumnWidths
                     'Invoice Date' => $purchase->invoice_date,
                     'Dealer' => $purchase->dealerInfo->name,
                     'GST NO' => optional($purchase->dealerInfo)->gst_no,
+                    'SGST' => $purchase->purchaseItemInfo->pluck('sgst_tax')->unique()->implode(','),
+                    'CGST' => $purchase->purchaseItemInfo->pluck('cgst_tax')->unique()->implode(','),
+                    'GST' => $purchase->purchaseItemInfo->pluck('tax')->unique()->implode(','),
                     'SGST Amount' => $purchase->sgst_amt,
                     'CGST Amount' => $purchase->cgst_amt,
                     'GST Amount' => $purchase->toatal_tax,
@@ -100,6 +103,9 @@ class PurchaseExport implements FromCollection, WithHeadings, WithColumnWidths
             'Invoice Date',
             'Customer',
             'GST NO',
+            'SGST',
+            'CGST',
+            'GST',
             'SGST Amount',
             'CGST Amount',
             'GST Amount',
@@ -123,8 +129,11 @@ public function columnWidths(): array
             'G' => 20,
             'H' => 20,
             'I' => 20,
-            'J' => 15,
+            'J' => 20,
             'K' => 20,
+            'L' => 20,
+            'M' => 20,
+            'N' => 20,
         ];
     
 }
