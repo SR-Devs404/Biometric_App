@@ -69,6 +69,7 @@ class ForgotPasswordBasic extends Controller
 }
 
 public function resendOTP(Request $request){
+    dd($request);
     $request->validate([
         'user_id' => 'required|integer',
     ]);
