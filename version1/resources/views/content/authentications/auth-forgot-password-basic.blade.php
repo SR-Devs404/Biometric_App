@@ -174,24 +174,4 @@ $(document).ready(function () {
 });
 </script>
 
-<script>
-  $(document).ready(function() {
-    // Check if it's a page reload (using localStorage flag)
-    if (localStorage.getItem('pageReloaded')) {
-        // Clear OTP input fields on reload
-        $('#otp1').val('');
-        $('#otp2').val('');
-        $('#otp3').val('');
-        $('#otp4').val('');
-        $('#otp5').val('');
-
-        // Remove the flag after clearing the fields
-        localStorage.removeItem('pageReloaded');
-    } else {
-        // Set flag on first load (before reload)
-        localStorage.setItem('pageReloaded', true);
-    }
-});
-
-</script>
 @endsection
