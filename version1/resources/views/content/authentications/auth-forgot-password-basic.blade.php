@@ -110,24 +110,14 @@ $(document).ready(function () {
             success: function (response) {
                 if (response.success) {
                     hideLoader();
-                    $('#otp1').val('');
-                    $('#otp2').val('');
-                    $('#otp3').val('');
-                    $('#otp4').val('');
-                    $('#otp5').val('');
-
+                    
                     showAlert(response.message, 'alert-success', 'mdi mdi-check-circle-outline');
                     setTimeout(() => {
                         location.reload();
                     }, 3000);
                 } else {
                     hideLoader();
-                    $('#otp1').val('');
-                    $('#otp2').val('');
-                    $('#otp3').val('');
-                    $('#otp4').val('');
-                    $('#otp5').val('');
-
+                    
                     showAlert(response.message, 'alert-danger', 'mdi mdi-alert-outline');
                     setTimeout(() => {
                         location.reload();
@@ -136,12 +126,7 @@ $(document).ready(function () {
             },
             error: function (xhr, status, error) {
                 hideLoader();
-                $('#otp1').val('');
-                $('#otp2').val('');
-                $('#otp3').val('');
-                $('#otp4').val('');
-                $('#otp5').val('');
-
+                
                 const message = xhr.responseJSON?.message || 'An unexpected error occurred.';
                 showAlert(message, 'alert-danger', 'mdi mdi-alert-outline');
                 setTimeout(() => {
@@ -179,21 +164,12 @@ $(document).ready(function () {
 </script>
 <script>
   $(document).ready(function() {
-    // Check if it's a page reload (using localStorage flag)
-    if (localStorage.getItem('pageReloaded')) {
-        // Clear OTP input fields on reload
-        $('#otp1').val('');
-        $('#otp2').val('');
-        $('#otp3').val('');
-        $('#otp4').val('');
-        $('#otp5').val('');
-
-        // Remove the flag after clearing the fields
-        localStorage.removeItem('pageReloaded');
-    } else {
-        // Set flag on first load (before reload)
-        localStorage.setItem('pageReloaded', true);
-    }
+    // Permanently clear OTP input fields
+    $('#otp1').val('');
+    $('#otp2').val('');
+    $('#otp3').val('');
+    $('#otp4').val('');
+    $('#otp5').val('');
 });
 
 </script>
