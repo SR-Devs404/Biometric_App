@@ -89,11 +89,11 @@ public function resendOTP(Request $request){
   
         $id = $user->id;
         $templateName ="auth_send";
-        $whatsAppResponse = $this->whatsAppMessage($id,$templateName);
+        // $whatsAppResponse = $this->whatsAppMessage($id,$templateName);
   
-        if ($whatsAppResponse['status'] === 'error') {
-            throw new \Exception($whatsAppResponse['message']);
-        }
+        // if ($whatsAppResponse['status'] === 'error') {
+        //     throw new \Exception($whatsAppResponse['message']);
+        // }
   
         DB::commit();
   
