@@ -84,6 +84,7 @@ $(document).ready(function () {
                 .replace(':userID', response.user_id)
                 .replace(':otp', "no");
                 window.open(redirect);
+                window.opener.location.close();
           }, 3000);
         } else {
             hideLoader();
