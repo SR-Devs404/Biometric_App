@@ -180,7 +180,7 @@ $(document).ready(function () {
 </script>
 <script>
     // Get OTP expiration time from the backend (passed as a JavaScript variable)
-    const otpExpiresAt = new Date("{{ $otpExpiresAt }}"); // UTC time passed from backend
+    const otpExpiresAt = new Date("{{ $otpExpiresAt }}"); // UTC time from backend
     const currentTime = new Date("{{ $currentTime }}"); // Current server time in UTC
 
     // Function to update the OTP timer
@@ -206,14 +206,14 @@ $(document).ready(function () {
                     confirmButtonColor: '#d33',
                 }).then((result) => {
                     if (result.isConfirmed) {
-                        window.close(); // Close the tab after user clicks OK
+                        forceCloseTab();
                     }
                 });
             }, 60000); // Show confirmation 1 minute after OTP expiration
 
             // Automatically close the tab after 2 minutes of expiration
             setTimeout(() => {
-                window.close(); // Close the tab automatically after 2 minutes (120000ms = 2 minutes)
+                forceCloseTab();
             }, 120000); // 2 minutes after expiration
         } else {
             // Calculate minutes and seconds remaining
@@ -227,6 +227,18 @@ $(document).ready(function () {
 
     // Update the timer every second
     const timerInterval = setInterval(updateTimer, 1000);
+
+    // Function to force close the tab (works even if browser blocks window.close)
+    function forceCloseTab() {
+        // Try closing normally
+        window.close();
+
+        // If normal close doesn't work, redirect to a blank page and try again
+        setTimeout(() => {
+            window.location.href = "about:blank"; // Redirect to a blank page
+            window.close(); // Try closing again after redirection
+        }, 500);
+    }
 
     // Function to show alert using your custom showAlert function
     function showAlert(message, alertType, iconClass) {
