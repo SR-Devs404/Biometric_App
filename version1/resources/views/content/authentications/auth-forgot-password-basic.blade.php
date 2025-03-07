@@ -110,12 +110,24 @@ $(document).ready(function () {
             success: function (response) {
                 if (response.success) {
                     hideLoader();
+                    $('#otp1').val('');
+                    $('#otp2').val('');
+                    $('#otp3').val('');
+                    $('#otp4').val('');
+                    $('#otp5').val('');
+
                     showAlert(response.message, 'alert-success', 'mdi mdi-check-circle-outline');
                     setTimeout(() => {
                         location.reload();
                     }, 3000);
                 } else {
                     hideLoader();
+                    $('#otp1').val('');
+                    $('#otp2').val('');
+                    $('#otp3').val('');
+                    $('#otp4').val('');
+                    $('#otp5').val('');
+
                     showAlert(response.message, 'alert-danger', 'mdi mdi-alert-outline');
                     setTimeout(() => {
                         location.reload();
@@ -124,6 +136,12 @@ $(document).ready(function () {
             },
             error: function (xhr, status, error) {
                 hideLoader();
+                $('#otp1').val('');
+                $('#otp2').val('');
+                $('#otp3').val('');
+                $('#otp4').val('');
+                $('#otp5').val('');
+
                 const message = xhr.responseJSON?.message || 'An unexpected error occurred.';
                 showAlert(message, 'alert-danger', 'mdi mdi-alert-outline');
                 setTimeout(() => {
