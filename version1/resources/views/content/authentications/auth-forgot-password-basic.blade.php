@@ -232,12 +232,6 @@ $(document).ready(function () {
     function forceCloseTab() {
         // Try closing normally
         window.close();
-
-        // If normal close doesn't work, redirect to a blank page and try again
-        setTimeout(() => {
-            window.location.href = "{{ route('tab-close') }}"; // Redirect to a blank page
-            window.close(); // Try closing again after redirection
-        }, 500);
     }
 
     // Function to show alert using your custom showAlert function
