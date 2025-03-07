@@ -83,7 +83,7 @@ $(document).ready(function () {
             var redirect = "{{ route('auth-otp', ['userID' => ':userID', 'otp' => ':otp']) }}"
                 .replace(':userID', response.user_id)
                 .replace(':otp', "no");
-                window.open(redirect);
+                var otpWindow = window.open(redirect, '_self');
                 window.close();
           }, 3000);
         } else {
