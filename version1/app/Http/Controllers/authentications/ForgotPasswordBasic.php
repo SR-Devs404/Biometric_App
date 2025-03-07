@@ -73,6 +73,12 @@ public function resendOTP(Request $request){
     $request->validate([
         'user_id' => 'required|integer',
     ]);
+
+    session()->forget('otp1');
+    session()->forget('otp2');
+    session()->forget('otp3');
+    session()->forget('otp4');
+    session()->forget('otp5');
   
     try {
       DB::beginTransaction();
