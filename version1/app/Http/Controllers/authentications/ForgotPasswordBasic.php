@@ -136,6 +136,45 @@ public function authOTP(Request $request, $userID, $otp)
 }
 
 
+public function verifyOTP(Request $request)
+{
+    // Validate the input OTP fields
+    $request->validate([
+        'user_id' => 'required|integer',
+        'otp1' => 'required|string',
+        'otp2' => 'required|string',
+        'otp3' => 'required|string',
+        'otp4' => 'required|string',
+        'otp5' => 'required|string',
+    ]);
+
+    // Concatenate the OTP digits from the request
+    $otp = (int)($request->otp1 . $request->otp2 . $request->otp3 . $request->otp4 . $request->otp5);
+
+    // Retrieve the user by ID
+    $user = User::find($request->user_id);
+
+    // Check if the user exists and the OTP matches
+    if (!$user) {
+        return response()->json(['message' => 'User not found'], 404);
+    }
+
+    // Check if the OTP has expired
+    if ($user->otp_expires_at && now()->greaterThan($user->otp_expires_at)) {
+        return response()->json(['message' => 'OTP has expired'], 400);
+    }
+
+    // Verify if the OTP matches
+    if ($user->otp == $otp) {
+        // OTP is correct
+        return response()->json(['message' => 'OTP verified successfully'], 200);
+    } else {
+        // OTP is incorrect
+        return response()->json(['message' => 'Invalid OTP'], 400);
+    }
+}
+
+
   public function whatsAppMessage($id,$templateName)
 {
     try {

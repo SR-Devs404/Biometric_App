@@ -41,38 +41,41 @@
         </div>
         <!-- /Logo -->
         <div class="card-body mt-2">
-        <h4 class="mb-2" style="text-align: center;">Enter OTP 🔐</h4>
+            <h4 class="mb-2" style="text-align: center;">Enter OTP 🔐</h4>
 
-          <p class="mb-4">Sent to your mobile number to verify your identity.</p>
-          
-          <form id="formAuthentication" class="mb-3" action="{{url('/otp-submission')}}" method="POST">
-            @csrf
-            <div class="mb-3">
-            <input type="hidden"  id="user_id" name="user_id" value="{{ $userID }}" />
-              <div class="d-flex justify-content-between">
-                <input type="text" class="otp-input" maxlength="1" id="otp1" name="otp1" value="{{ $otp1 }}" />
-                <input type="text" class="otp-input" maxlength="1" id="otp2" name="otp2" value="{{ $otp2 }}" />
-                <input type="text" class="otp-input" maxlength="1" id="otp3" name="otp3" value="{{ $otp3 }}"/>
-                <input type="text" class="otp-input" maxlength="1" id="otp4" name="otp4" value="{{ $otp4 }}"/>
-                <input type="text" class="otp-input" maxlength="1" id="otp5" name="otp5" value="{{ $otp5 }}"/>
-              </div>
-            </div>
-
-            <button class="btn btn-primary d-grid w-100">Submit OTP</button>
-          </form>
-
-          <div class="text-center">
-          <form id="resend">
-            @csrf
-            <input type="hidden" id="userID" name="user_id" value="{{ $userID }}" />
-            <a href="#" class="d-flex align-items-center justify-content-center" id="resendLink">
-                <i class="mdi mdi-refresh mdi-24px"></i> Resend OTP
-            </a>
-        </form>
+            <p class="mb-4">Sent to your mobile number to verify your identity.</p>
             
-          </div>
+            <!-- Timer Display -->
+            <p id="timer" style="text-align: center; font-weight: bold;">Time Remaining: <span id="countdown"></span> seconds</p>
 
-          </div>
+            <form id="formAuthentication" class="mb-3" action="{{url('/otp-submission')}}" method="POST">
+                @csrf
+                <div class="mb-3">
+                    <input type="hidden" id="user_id" name="user_id" value="{{ $userID }}" />
+                    <div class="d-flex justify-content-between">
+                        <input type="text" class="otp-input" maxlength="1" id="otp1" name="otp1" value="{{ $otp1 }}" />
+                        <input type="text" class="otp-input" maxlength="1" id="otp2" name="otp2" value="{{ $otp2 }}" />
+                        <input type="text" class="otp-input" maxlength="1" id="otp3" name="otp3" value="{{ $otp3 }}"/>
+                        <input type="text" class="otp-input" maxlength="1" id="otp4" name="otp4" value="{{ $otp4 }}"/>
+                        <input type="text" class="otp-input" maxlength="1" id="otp5" name="otp5" value="{{ $otp5 }}"/>
+                    </div>
+                </div>
+
+                <button class="btn btn-primary d-grid w-100">Submit OTP</button>
+            </form>
+
+            <div class="text-center">
+                <form id="resend">
+                    @csrf
+                    <input type="hidden" id="userID" name="user_id" value="{{ $userID }}" />
+                    <a href="#" class="d-flex align-items-center justify-content-center" id="resendLink">
+                        <i class="mdi mdi-refresh mdi-24px"></i> Resend OTP
+                    </a>
+                </form>
+            </div>
+        </div>
+
+
 
       </div>
       <!-- /Forgot Password -->
@@ -176,5 +179,50 @@ $(document).ready(function () {
     }
 });
 </script>
+<script>
+    // Set the countdown time (5 minutes in seconds)
+    let timeRemaining = 300; // 300 seconds = 5 minutes
 
+    // Function to update the timer
+    function updateTimer() {
+        let minutes = Math.floor(timeRemaining / 60);
+        let seconds = timeRemaining % 60;
+
+        // Format the time as mm:ss
+        document.getElementById('countdown').textContent = `${minutes}:${seconds < 10 ? '0' + seconds : seconds}`;
+
+        // Decrease the time remaining
+        if (timeRemaining <= 0) {
+            clearInterval(timerInterval);
+            alert("OTP has expired. The tab will now close.");
+            window.close(); // Close the tab after 5 minutes
+        } else {
+            timeRemaining--;
+        }
+    }
+
+    // Start the timer interval
+    const timerInterval = setInterval(updateTimer, 1000);
+
+    // Close the tab if 5 minutes of inactivity (no interaction) pass
+    let lastInteractionTime = Date.now();
+
+    // Function to detect user interaction
+    function resetTimer() {
+        lastInteractionTime = Date.now();
+    }
+
+    // Listen for user interactions (key presses, mouse clicks)
+    document.getElementById('formAuthentication').addEventListener('input', resetTimer);
+    document.getElementById('formAuthentication').addEventListener('submit', resetTimer);
+    document.getElementById('resend').addEventListener('click', resetTimer);
+
+    // Check for inactivity every minute
+    setInterval(function () {
+        if (Date.now() - lastInteractionTime > 300000) { // 5 minutes = 300000 ms
+            alert("You have been inactive for too long. The tab will now close.");
+            window.close();
+        }
+    }, 60000); // Check every 1 minute
+</script>
 @endsection
