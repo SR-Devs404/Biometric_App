@@ -62,7 +62,7 @@
           </form>
 
           <div class="text-center">
-          <form id="resend" method="POST" action="{{ route('resendOTP') }}">
+          <form id="resend">
             @csrf
             <input type="hidden" id="userID" name="user_id" value="{{ $userID }}" />
             <a href="#" class="d-flex align-items-center justify-content-center" id="resendLink">
