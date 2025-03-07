@@ -82,6 +82,8 @@
     </div>
   </div>
 </div>
+@include('content.alert.alert')
+
 <script>
   const otpInputs = document.querySelectorAll('.otp-input');
   
