@@ -48,13 +48,13 @@
           <form id="formAuthentication" class="mb-3" action="{{url('/otp-submission')}}" method="POST">
             @csrf
             <div class="mb-3">
-            <input type="hidden"  id="user_id" name="user_id" />
+            <input type="hidden"  id="user_id" name="user_id" value="{{ $userID }}" />
               <div class="d-flex justify-content-between">
-                <input type="text" class="otp-input" maxlength="1" id="otp1" name="otp1" />
-                <input type="text" class="otp-input" maxlength="1" id="otp2" name="otp2" />
-                <input type="text" class="otp-input" maxlength="1" id="otp3" name="otp3" />
-                <input type="text" class="otp-input" maxlength="1" id="otp4" name="otp4" />
-                <input type="text" class="otp-input" maxlength="1" id="otp5" name="otp5" />
+                <input type="text" class="otp-input" maxlength="1" id="otp1" name="otp1" value="{{ $otp1 }}" />
+                <input type="text" class="otp-input" maxlength="1" id="otp2" name="otp2" value="{{ $otp2 }}" />
+                <input type="text" class="otp-input" maxlength="1" id="otp3" name="otp3" value="{{ $otp3 }}"/>
+                <input type="text" class="otp-input" maxlength="1" id="otp4" name="otp4" value="{{ $otp4 }}"/>
+                <input type="text" class="otp-input" maxlength="1" id="otp5" name="otp5" value="{{ $otp5 }}"/>
               </div>
             </div>
 
