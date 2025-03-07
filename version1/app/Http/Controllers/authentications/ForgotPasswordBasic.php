@@ -132,8 +132,12 @@ public function resendOTP(Request $request){
         $otp5 = $digits[4] ?? null;
     }
 
-    $shouldCloseTab = request()->fullUrl() === env('OTP_URL') . $userID;
+    $shouldCloseTab = str_contains(request()->fullUrl(), env('OTP_URL'));
 
+    if ($shouldCloseTab) {
+        return view('content.authentications.auth-close-tab');
+    }
+    
     return view('content.authentications.auth-forgot-password-basic',compact('userID','otp1','otp2','otp3','otp4','otp5','shouldCloseTab'));
 
   }
