@@ -41,40 +41,39 @@
         </div>
         <!-- /Logo -->
         <div class="card-body mt-2">
-            <h4 class="mb-2" style="text-align: center;">Enter OTP 🔐</h4>
+    <h4 class="mb-2" style="text-align: center;">Enter OTP 🔐</h4>
 
-            <p class="mb-4">Sent to your mobile number to verify your identity.</p>
-            
-            <!-- Timer Display -->
-            <p id="timer" style="text-align: center; font-weight: bold;">Time Remaining: <span id="countdown"></span> seconds</p>
+    <p class="mb-4">Sent to your mobile number to verify your identity.</p>
+    
+    <!-- Timer Display -->
+    <p id="timer" style="text-align: center; font-weight: bold;">Time Remaining: <span id="countdown"></span> seconds</p>
 
-            <form id="formAuthentication" class="mb-3" action="{{url('/otp-submission')}}" method="POST">
-                @csrf
-                <div class="mb-3">
-                    <input type="hidden" id="user_id" name="user_id" value="{{ $userID }}" />
-                    <div class="d-flex justify-content-between">
-                        <input type="text" class="otp-input" maxlength="1" id="otp1" name="otp1" value="{{ $otp1 }}" />
-                        <input type="text" class="otp-input" maxlength="1" id="otp2" name="otp2" value="{{ $otp2 }}" />
-                        <input type="text" class="otp-input" maxlength="1" id="otp3" name="otp3" value="{{ $otp3 }}"/>
-                        <input type="text" class="otp-input" maxlength="1" id="otp4" name="otp4" value="{{ $otp4 }}"/>
-                        <input type="text" class="otp-input" maxlength="1" id="otp5" name="otp5" value="{{ $otp5 }}"/>
-                    </div>
-                </div>
-
-                <button class="btn btn-primary d-grid w-100">Submit OTP</button>
-            </form>
-
-            <div class="text-center">
-                <form id="resend">
-                    @csrf
-                    <input type="hidden" id="userID" name="user_id" value="{{ $userID }}" />
-                    <a href="#" class="d-flex align-items-center justify-content-center" id="resendLink">
-                        <i class="mdi mdi-refresh mdi-24px"></i> Resend OTP
-                    </a>
-                </form>
+    <form id="formAuthentication" class="mb-3" action="{{url('/otp-submission')}}" method="POST">
+        @csrf
+        <div class="mb-3">
+            <input type="hidden" id="user_id" name="user_id" value="{{ $userID }}" />
+            <div class="d-flex justify-content-between">
+                <input type="text" class="otp-input" maxlength="1" id="otp1" name="otp1" value="{{ $otp1 }}" />
+                <input type="text" class="otp-input" maxlength="1" id="otp2" name="otp2" value="{{ $otp2 }}" />
+                <input type="text" class="otp-input" maxlength="1" id="otp3" name="otp3" value="{{ $otp3 }}"/>
+                <input type="text" class="otp-input" maxlength="1" id="otp4" name="otp4" value="{{ $otp4 }}"/>
+                <input type="text" class="otp-input" maxlength="1" id="otp5" name="otp5" value="{{ $otp5 }}"/>
             </div>
         </div>
 
+        <button class="btn btn-primary d-grid w-100">Submit OTP</button>
+    </form>
+
+    <div class="text-center">
+        <form id="resend">
+            @csrf
+            <input type="hidden" id="userID" name="user_id" value="{{ $userID }}" />
+            <a href="#" class="d-flex align-items-center justify-content-center" id="resendLink">
+                <i class="mdi mdi-refresh mdi-24px"></i> Resend OTP
+            </a>
+        </form>
+    </div>
+</div>
 
 
       </div>
@@ -180,44 +179,45 @@ $(document).ready(function () {
 });
 </script>
 <script>
-    // Set the countdown time (5 minutes in seconds)
-    let timeRemaining = 300; // 300 seconds = 5 minutes
+    // Check if OTP timer value exists in localStorage
+    let timeRemaining = localStorage.getItem('otpTimeRemaining') ? parseInt(localStorage.getItem('otpTimeRemaining')) : 300; // Default to 5 minutes if no value in localStorage
 
-    // Function to update the timer
+    // Function to update the OTP timer
     function updateTimer() {
         let minutes = Math.floor(timeRemaining / 60);
         let seconds = timeRemaining % 60;
 
-        // Format the time as mm:ss
+        // Display formatted time
         document.getElementById('countdown').textContent = `${minutes}:${seconds < 10 ? '0' + seconds : seconds}`;
 
-        // Decrease the time remaining
+        // Decrease the time remaining and update localStorage
         if (timeRemaining <= 0) {
             clearInterval(timerInterval);
             alert("OTP has expired. The tab will now close.");
-            window.close(); // Close the tab after 5 minutes
+            window.close(); // Close the tab after OTP expires
         } else {
             timeRemaining--;
+            localStorage.setItem('otpTimeRemaining', timeRemaining); // Save remaining time in localStorage
         }
     }
 
     // Start the timer interval
     const timerInterval = setInterval(updateTimer, 1000);
 
-    // Close the tab if 5 minutes of inactivity (no interaction) pass
+    // Close the tab if 5 minutes of inactivity pass
     let lastInteractionTime = Date.now();
 
     // Function to detect user interaction
-    function resetTimer() {
+    function resetInactivityTimer() {
         lastInteractionTime = Date.now();
     }
 
     // Listen for user interactions (key presses, mouse clicks)
-    document.getElementById('formAuthentication').addEventListener('input', resetTimer);
-    document.getElementById('formAuthentication').addEventListener('submit', resetTimer);
-    document.getElementById('resend').addEventListener('click', resetTimer);
+    document.getElementById('formAuthentication').addEventListener('input', resetInactivityTimer);
+    document.getElementById('formAuthentication').addEventListener('submit', resetInactivityTimer);
+    document.getElementById('resend').addEventListener('click', resetInactivityTimer);
 
-    // Check for inactivity every minute
+    // Check for inactivity every 1 minute
     setInterval(function () {
         if (Date.now() - lastInteractionTime > 300000) { // 5 minutes = 300000 ms
             alert("You have been inactive for too long. The tab will now close.");
