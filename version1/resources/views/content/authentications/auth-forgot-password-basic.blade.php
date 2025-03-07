@@ -88,13 +88,4 @@
     });
   });
 </script>
-<script>
-    document.addEventListener("DOMContentLoaded", function () {
-        let shouldCloseTab = @json($shouldCloseTab);
-        
-        if (shouldCloseTab) {
-            window.close(); // Closes the tab
-        }
-    });
-</script>
 @endsection
