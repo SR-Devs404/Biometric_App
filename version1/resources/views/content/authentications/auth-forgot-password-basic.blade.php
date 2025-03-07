@@ -95,11 +95,12 @@
 </script>
 <script>
 $(document).ready(function () {
-    $('#resend').on('submit', function (e) {
-        e.preventDefault();
+    $('#resendLink').on('click', function (e) {
+        e.preventDefault();  // Prevent the default anchor link behavior
 
-        const formData = $(this).serialize();
+        const formData = $('#resend').serialize();  // Get the form data
         showLoader();
+        
         $.ajax({
             url: "{{ route('resendOTP') }}",
             type: 'POST',
@@ -107,25 +108,25 @@ $(document).ready(function () {
             success: function (response) {
                 if (response.success) {
                     hideLoader();
-                  showAlert(response.message, 'alert-success', 'mdi mdi-check-circle-outline');
-          setTimeout(() => {
-            location.reload();
-          }, 3000);
-        } else {
-            hideLoader();
-          showAlert(response.message, 'alert-danger', 'mdi mdi-alert-outline');
-          setTimeout(() => {
-          location.reload();
-          }, 3000);
-        }
-      },
-      error: function (xhr, status, error) {
-        hideLoader();
-        const message = xhr.responseJSON?.message || 'An unexpected error occurred.';
-        showAlert(message, 'alert-danger', 'mdi mdi-alert-outline');
-        setTimeout(() => {
-        //location.reload();
-        }, 3000);
+                    showAlert(response.message, 'alert-success', 'mdi mdi-check-circle-outline');
+                    setTimeout(() => {
+                        location.reload();
+                    }, 3000);
+                } else {
+                    hideLoader();
+                    showAlert(response.message, 'alert-danger', 'mdi mdi-alert-outline');
+                    setTimeout(() => {
+                        location.reload();
+                    }, 3000);
+                }
+            },
+            error: function (xhr, status, error) {
+                hideLoader();
+                const message = xhr.responseJSON?.message || 'An unexpected error occurred.';
+                showAlert(message, 'alert-danger', 'mdi mdi-alert-outline');
+                setTimeout(() => {
+                    // location.reload();
+                }, 3000);
             }
         });
     });
@@ -139,20 +140,20 @@ $(document).ready(function () {
     }
 
     function showAlert(message, alertType, iconClass) {
-    $('#alertMessage').text(message);
-    $('#alertContainer').removeClass('alert-success alert-danger').addClass(alertType);
-    $('#alertContainer').show();
-    $('#alertContainer .icon-left i').attr('class', iconClass);
+        $('#alertMessage').text(message);
+        $('#alertContainer').removeClass('alert-success alert-danger').addClass(alertType);
+        $('#alertContainer').show();
+        $('#alertContainer .icon-left i').attr('class', iconClass);
 
-    $('.progress-bar').css('width', '100%');
-    setTimeout(() => {
-      $('.progress-bar').css('width', '0%');
-    }, 50);
+        $('.progress-bar').css('width', '100%');
+        setTimeout(() => {
+            $('.progress-bar').css('width', '0%');
+        }, 50);
 
-    setTimeout(() => {
-      $('#alertContainer').fadeOut();
-    }, 3000);
-  }
+        setTimeout(() => {
+            $('#alertContainer').fadeOut();
+        }, 3000);
+    }
 });
 
 </script>
