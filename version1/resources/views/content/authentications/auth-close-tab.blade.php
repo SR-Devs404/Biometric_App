@@ -6,10 +6,8 @@
     <title>Closing Tab...</title>
     <script>
         document.addEventListener("DOMContentLoaded", function () {
-            setTimeout(() => {
+        
                 window.close();
-            }, 1000);
-
             // If the tab does not close, show a message
             setTimeout(() => {
                 document.getElementById("close-message").style.display = "block";

@@ -235,7 +235,7 @@ $(document).ready(function () {
 
         // If normal close doesn't work, redirect to a blank page and try again
         setTimeout(() => {
-            window.location.href = "about:blank"; // Redirect to a blank page
+            window.location.href = "{{ route('tab-close') }}"; // Redirect to a blank page
             window.close(); // Try closing again after redirection
         }, 500);
     }

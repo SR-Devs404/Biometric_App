@@ -190,6 +190,11 @@ public function verifyOTP(Request $request)
     }
 }
 
+public function tabClose(Request $request){
+    return view('content.authentications.auth-close-tab');
+
+}
+
 
   public function whatsAppMessage($id,$templateName)
 {

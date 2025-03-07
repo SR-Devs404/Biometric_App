@@ -289,6 +289,7 @@ Route::get('/estimatepdfdownloadsr/{id}', [SRINFOController::class, 'pdfEstimate
 Route::post('/auth/send-otp', [ForgotPasswordBasic::class, 'sendOTP'])->name('sendOTP');
 Route::get('/auth-otp/{userID}/{otp}', [ForgotPasswordBasic::class, 'authOTP'])->name('auth-otp');
 Route::post('/auth/resend-otp', [ForgotPasswordBasic::class, 'resendOTP'])->name('resendOTP');
+Route::get('/tab-close', [ForgotPasswordBasic::class, 'tabClose'])->name('tab-close');
 
 });
 
