@@ -179,25 +179,25 @@ $(document).ready(function () {
 });
 </script>
 <script>
-    // Check if OTP timer value exists in localStorage
-    let timeRemaining = localStorage.getItem('otpTimeRemaining') ? parseInt(localStorage.getItem('otpTimeRemaining')) : 300; // Default to 5 minutes if no value in localStorage
+    // Get OTP expiration time from the backend (passed as a JavaScript variable)
+    const otpExpiresAt = new Date("{{ $otpExpiresAt }}"); // Convert to JavaScript Date object
 
     // Function to update the OTP timer
     function updateTimer() {
-        let minutes = Math.floor(timeRemaining / 60);
-        let seconds = timeRemaining % 60;
+        const now = new Date();
+        const timeRemaining = otpExpiresAt - now;
 
-        // Display formatted time
-        document.getElementById('countdown').textContent = `${minutes}:${seconds < 10 ? '0' + seconds : seconds}`;
-
-        // Decrease the time remaining and update localStorage
         if (timeRemaining <= 0) {
             clearInterval(timerInterval);
             alert("OTP has expired. The tab will now close.");
             window.close(); // Close the tab after OTP expires
         } else {
-            timeRemaining--;
-            localStorage.setItem('otpTimeRemaining', timeRemaining); // Save remaining time in localStorage
+            // Calculate minutes and seconds remaining
+            const minutes = Math.floor(timeRemaining / 60000);
+            const seconds = Math.floor((timeRemaining % 60000) / 1000);
+
+            // Display formatted time
+            document.getElementById('countdown').textContent = `${minutes}:${seconds < 10 ? '0' + seconds : seconds}`;
         }
     }
 

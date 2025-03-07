@@ -130,9 +130,13 @@ public function authOTP(Request $request, $userID, $otp)
         $otp5 = $digits[4] ?? null;
     }
 
+    $user = User::find($userID);
+
+    $otpExpiresAt = $user->otp_expires_at;
+
     // Detect if the link was opened from WhatsApp
 
-    return view('content.authentications.auth-forgot-password-basic', compact('userID', 'otp1', 'otp2', 'otp3', 'otp4', 'otp5'));
+    return view('content.authentications.auth-forgot-password-basic', compact('userID', 'otp1', 'otp2', 'otp3', 'otp4', 'otp5','otpExpiresAt'));
 }
 
 
