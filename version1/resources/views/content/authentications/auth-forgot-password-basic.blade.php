@@ -181,51 +181,69 @@ $(document).ready(function () {
 <script>
     // Get OTP expiration time from the backend (passed as a JavaScript variable)
     const otpExpiresAt = new Date("{{ $otpExpiresAt }}"); // UTC time passed from backend
-const currentTime = new Date("{{ $currentTime }}"); // Current server time in UTC
+    const currentTime = new Date("{{ $currentTime }}"); // Current server time in UTC
 
-// Function to update the OTP timer
-function updateTimer() {
-    const now = new Date(); // This is the local time
-    const timeRemaining = otpExpiresAt - now; // Compare UTC expiration time with local time
+    // Function to update the OTP timer
+    function updateTimer() {
+        const now = new Date(); // This is the local time
+        const timeRemaining = otpExpiresAt - now; // Compare UTC expiration time with local time
 
-    if (timeRemaining <= 0) {
-        clearInterval(timerInterval);
-        alert("OTP has expired. The tab will now close.");
-        window.close(); // Close the tab after OTP expires
-    } else {
-        // Calculate minutes and seconds remaining
-        const minutes = Math.floor(timeRemaining / 60000);
-        const seconds = Math.floor((timeRemaining % 60000) / 1000);
+        if (timeRemaining <= 0) {
+            clearInterval(timerInterval);
 
-        // Display formatted time
-        document.getElementById('countdown').textContent = `${minutes}:${seconds < 10 ? '0' + seconds : seconds}`;
+            // Show OTP expired message immediately
+            showAlert("OTP has expired. Please take action!", 'alert-danger', 'mdi mdi-alert-outline');
+
+            // Show confirmation after 1 minute of expiration
+            setTimeout(() => {
+                const message = "OTP has expired. Do you want to close the tab?";
+                Swal.fire({
+                    icon: 'error',
+                    title: 'OTP Expired',
+                    text: message,
+                    showCancelButton: false,
+                    confirmButtonText: 'OK',
+                    confirmButtonColor: '#d33',
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        window.close(); // Close the tab after user clicks OK
+                    }
+                });
+            }, 60000); // Show confirmation 1 minute after OTP expiration
+
+            // Automatically close the tab after 2 minutes of expiration
+            setTimeout(() => {
+                window.close(); // Close the tab automatically after 2 minutes (120000ms = 2 minutes)
+            }, 120000); // 2 minutes after expiration
+        } else {
+            // Calculate minutes and seconds remaining
+            const minutes = Math.floor(timeRemaining / 60000);
+            const seconds = Math.floor((timeRemaining % 60000) / 1000);
+
+            // Display formatted time
+            document.getElementById('countdown').textContent = `${minutes}:${seconds < 10 ? '0' + seconds : seconds}`;
+        }
     }
-}
 
-// Update the timer every second
-const timerInterval = setInterval(updateTimer, 1000);
+    // Update the timer every second
+    const timerInterval = setInterval(updateTimer, 1000);
 
-// Handle user inactivity: Reset timer on any user action
-let inactivityTimer;
-const inactivityTimeout = 600000; // 10 minutes in milliseconds
+    // Function to show alert using your custom showAlert function
+    function showAlert(message, alertType, iconClass) {
+        $('#alertMessage').text(message);
+        $('#alertContainer').removeClass('alert-success alert-danger').addClass(alertType);
+        $('#alertContainer').show();
+        $('#alertContainer .icon-left i').attr('class', iconClass);
 
-// Function to reset the inactivity timer
-function resetInactivityTimer() {
-    clearTimeout(inactivityTimer);
-    inactivityTimer = setTimeout(() => {
-        alert("No activity detected. Closing tab.");
-        window.close(); // Close the tab if inactive for more than 10 minutes
-    }, inactivityTimeout);
-}
+        $('.progress-bar').css('width', '100%');
+        setTimeout(() => {
+            $('.progress-bar').css('width', '0%');
+        }, 50);
 
-// Attach event listeners to reset inactivity timer on user interaction
-document.addEventListener('click', resetInactivityTimer);
-document.addEventListener('keydown', resetInactivityTimer);
-document.addEventListener('mousemove', resetInactivityTimer);
-document.addEventListener('scroll', resetInactivityTimer);
-
-// Initialize inactivity timer on page load
-resetInactivityTimer();
-
+        setTimeout(() => {
+            $('#alertContainer').fadeOut();
+        }, 3000);
+    }
 </script>
+
 @endsection
