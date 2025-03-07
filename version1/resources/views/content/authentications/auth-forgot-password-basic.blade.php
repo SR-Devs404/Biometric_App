@@ -62,15 +62,13 @@
           </form>
 
           <div class="text-center">
-          <form id="resend" method="POST">
-              @csrf <!-- Add CSRF token for security -->
-              <input type="hidden" id="userID" name="user_id" value="{{ $userID }}" />
-              
-              <!-- Replace anchor with a button -->
-              <button type="submit" class="d-flex align-items-center justify-content-center">
-                  <i class="mdi mdi-refresh mdi-24px"></i> Resend OTP
-              </button>
-          </form>
+          <form id="resend" method="POST" action="{{ route('resendOTP') }}">
+            @csrf
+            <input type="hidden" id="userID" name="user_id" value="{{ $userID }}" />
+            <a href="#" class="d-flex align-items-center justify-content-center" id="resendLink">
+                <i class="mdi mdi-refresh mdi-24px"></i> Resend OTP
+            </a>
+        </form>
             
           </div>
 
