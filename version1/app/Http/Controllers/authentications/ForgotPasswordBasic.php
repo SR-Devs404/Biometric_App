@@ -28,6 +28,9 @@ class ForgotPasswordBasic extends Controller
 
     $mobile = $request->mobile;
 
+    $settings = $this->settings;
+
+
     $user = User::where('mobile_no',$mobile)->first();
 
     if($user){
@@ -38,11 +41,15 @@ class ForgotPasswordBasic extends Controller
 
       $id = $user->id;
       $templateName ="auth_send";
-      $whatsAppResponse = $this->whatsAppMessage($id,$templateName);
 
-      if ($whatsAppResponse['status'] === 'error') {
-          throw new \Exception($whatsAppResponse['message']);
-      }
+      if($settings->live == 1){
+            $whatsAppResponse = $this->whatsAppMessage($id,$templateName);
+
+            if ($whatsAppResponse['status'] === 'error') {
+                throw new \Exception($whatsAppResponse['message']);
+            }
+        }
+        
 
       DB::commit();
 
@@ -78,6 +85,8 @@ public function resendOTP(Request $request){
       DB::beginTransaction();
   
       $userID = $request->user_id;
+
+      $settings = $this->settings;
   
       $user = User::find($userID);
   
@@ -89,12 +98,15 @@ public function resendOTP(Request $request){
   
         $id = $user->id;
         $templateName ="auth_send";
-        $whatsAppResponse = $this->whatsAppMessage($id,$templateName);
-  
-        if ($whatsAppResponse['status'] === 'error') {
-            throw new \Exception($whatsAppResponse['message']);
+
+        if($settings->live == 1){
+            $whatsAppResponse = $this->whatsAppMessage($id,$templateName);
+
+            if ($whatsAppResponse['status'] === 'error') {
+                throw new \Exception($whatsAppResponse['message']);
+            }
         }
-  
+        
         DB::commit();
   
         return response()->json([
@@ -132,8 +144,8 @@ public function authOTP(Request $request, $userID, $otp)
 
     $user = User::find($userID);
 
-    $otpExpiresAt = $user->otp_expires_at->toISOString(); // This returns the date in UTC ISO format
-    $currentTime = now()->toISOString();
+    $otpExpiresAt = $user->otp_expires_at; // This returns the date in UTC ISO format
+    $currentTime = now();
     // Detect if the link was opened from WhatsApp
 
     return view('content.authentications.auth-forgot-password-basic', compact('userID', 'otp1', 'otp2', 'otp3', 'otp4', 'otp5','otpExpiresAt','currentTime'));
