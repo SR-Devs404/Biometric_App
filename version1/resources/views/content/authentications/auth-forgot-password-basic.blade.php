@@ -206,14 +206,14 @@ $(document).ready(function () {
                     confirmButtonColor: '#d33',
                 }).then((result) => {
                     if (result.isConfirmed) {
-                        forceCloseTab();
+                      window.open('', '_self').close();
                     }
                 });
             }, 60000); // Show confirmation 1 minute after OTP expiration
 
             // Automatically close the tab after 2 minutes of expiration
             setTimeout(() => {
-                forceCloseTab();
+              window.open('', '_self').close();
             }, 120000); // 2 minutes after expiration
         } else {
             // Calculate minutes and seconds remaining
@@ -228,12 +228,7 @@ $(document).ready(function () {
     // Update the timer every second
     const timerInterval = setInterval(updateTimer, 1000);
 
-    // Function to force close the tab (works even if browser blocks window.close)
-    function forceCloseTab() {
-        // Try closing normally
-        window.close();
-    }
-
+    
     // Function to show alert using your custom showAlert function
     function showAlert(message, alertType, iconClass) {
         $('#alertMessage').text(message);
