@@ -33,7 +33,8 @@ class Settings extends Model
         'gst_percentage',
         'invoice_count',
         'job_count',
-        'live'
+        'live',
+        'youtube_link'
     ];
     
     public function userInfo()
