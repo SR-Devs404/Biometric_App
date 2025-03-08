@@ -7,6 +7,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use App\Models\User;
+use Illuminate\Support\Facades\Hash;
 
 
 class ForgotPasswordBasic extends Controller
@@ -192,6 +193,48 @@ public function verifyOTP(Request $request)
 public function newPassword(Request $request,$userID){
 
     return view('content.authentications.auth-new-password',compact('userID'));
+}
+
+public function changePassword(Request $request){
+    $request->validate([
+        'confirm_password' => 'required|string',
+        'user_id' => 'required|integer',
+    ]);
+
+    try {
+        DB::beginTransaction();
+    
+    $userID = $request->user_id;
+    $password = $request->confirm_password;
+
+    $user = User::find($userID);
+
+    if($user){
+        $user->password = Hash::make($password);
+        $user->otp = null;
+        $user->otp_expires_at = null;
+        $user->save();
+
+     DB::commit();
+  
+        return response()->json([
+            'success' => true,
+            'message' => 'Password Changed Successfully',
+        ], 200);
+  
+      }
+      else{
+        return response()->json(['success' => false, 'message' => 'Something went wrong'], 400);
+  
+      }
+
+        } catch (\Exception $e) {
+            if (DB::transactionLevel() > 0) {
+                DB::rollBack();
+            }
+            return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 400);
+        }
+
 }
 
 public function tabClose(Request $request){

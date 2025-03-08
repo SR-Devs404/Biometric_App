@@ -37,9 +37,9 @@
     <h4 class="mb-2 text-center">Reset Password</h4>
     <p class="mb-4 text-center">Enter a new password to reset your account</p>
     
-    <form id="resetPasswordForm" class="mb-3" action="{{ url('/') }}" method="POST" onsubmit="return finalValidation()">
+    <form id="resetPasswordForm">
         @csrf
-        
+        <input type="hidden" id="user_id" name="user_id" value="{{ $userID }}" />
         <!-- New Password -->
         <div class="form-floating form-floating-outline mb-3 position-relative">
             <input type="password" class="form-control" id="newPassword" name="new_password" 
@@ -63,14 +63,9 @@
         <small id="confirmPasswordError" class="text-danger"></small> <!-- Error Message -->
 
         <!-- Submit Button -->
-        <button class="btn btn-primary d-grid w-100" type="submit">Reset Password</button>
+        <button class="btn btn-primary d-grid w-100"  form="resetPasswordForm" type="submit">Reset Password</button>
     </form>
 
-    <div class="text-center">
-        <a href="{{ url('/') }}" class="d-flex align-items-center justify-content-center">
-            <i class="mdi mdi-chevron-left scaleX-n1-rtl mdi-24px"></i> Back to login
-        </a>
-    </div>
 </div>
 
       </div>
@@ -139,10 +134,11 @@ function finalValidation() {
 
 <script>
 $(document).ready(function () {
-    $('#formAuthentication').on('submit', function (e) {
+    $('#resetPasswordForm').on('submit', function (e) {
         e.preventDefault();
 
         const formData = $(this).serialize();
+        finalValidation();
         showLoader();
         $.ajax({
             url: "{{ route('sendOTP') }}",
@@ -153,10 +149,8 @@ $(document).ready(function () {
                     hideLoader();
                   showAlert(response.message, 'alert-success', 'mdi mdi-check-circle-outline');
           setTimeout(() => {
-            var redirect = "{{ route('auth-otp', ['userID' => ':userID', 'otp' => ':otp']) }}"
-                .replace(':userID', response.user_id)
-                .replace(':otp', "no");
-            window.open(redirect, '_self');
+            window.location.href = "{{url('/')}}";
+
           }, 3000);
         } else {
             hideLoader();
@@ -176,6 +170,17 @@ $(document).ready(function () {
             }
         });
     });
+
+    function finalValidation() {
+    validatePassword();
+    checkPasswordMatch();
+
+    // Prevent form submission if there are errors
+    if (document.getElementById("passwordError").innerHTML || document.getElementById("confirmPasswordError").innerHTML) {
+        return false;
+    }
+    return true;
+}
 
     function showLoader() {
         $('#loadingOverlay').fadeIn();
