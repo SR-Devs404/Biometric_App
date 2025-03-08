@@ -25,25 +25,36 @@
         </div>
         <!-- /Logo -->
         <div class="card-body mt-2">
-            <h4 class="mb-2 text-center">Forgot Password?</h4>
-            <p class="mb-4 text-center">Enter your registered mobile to send OTP</p>
-            <form id="formAuthentication" class="mb-3" action="{{url('/')}}" method="GET">
-                @csrf
-                <div class="form-floating form-floating-outline mb-3">
-                <input type="number" class="form-control" id="mobile" name="mobile" 
-                    placeholder="Enter your mobile number" maxlength="10" 
-                    pattern="\d{10}" oninput="limitMobileNumber(this)" required>
-                <label>Mobile Number</label>
-                </div>
-                <button class="btn btn-primary d-grid w-100" form="formAuthentication">Send OTP</button>
-            </form>
-            
-            <div class="text-center">
-                <a href="{{url('/')}}" class="d-flex align-items-center justify-content-center">
-                <i class="mdi mdi-chevron-left scaleX-n1-rtl mdi-24px"></i> Back to login
-                </a>
-            </div>
-            </div>
+    <h4 class="mb-2 text-center">Reset Password</h4>
+    <p class="mb-4 text-center">Enter a new password to reset your account</p>
+    
+    <form id="resetPasswordForm" class="mb-3" action="{{ url('/') }}" method="POST" onsubmit="return validatePassword()">
+        @csrf
+        
+        <!-- New Password -->
+        <div class="form-floating form-floating-outline mb-3">
+            <input type="password" class="form-control" id="newPassword" name="new_password" 
+                placeholder="Enter new password" required>
+            <label>New Password</label>
+        </div>
+        
+        <!-- Confirm Password -->
+        <div class="form-floating form-floating-outline mb-3">
+            <input type="password" class="form-control" id="confirmPassword" name="confirm_password" 
+                placeholder="Confirm new password" required>
+            <label>Confirm Password</label>
+        </div>
+
+        <!-- Submit Button -->
+        <button class="btn btn-primary d-grid w-100" type="submit">Reset Password</button>
+    </form>
+
+    <div class="text-center">
+        <a href="{{ url('/') }}" class="d-flex align-items-center justify-content-center">
+            <i class="mdi mdi-chevron-left scaleX-n1-rtl mdi-24px"></i> Back to login
+        </a>
+    </div>
+</div>
 
       </div>
       <!-- /Forgot Password -->
@@ -57,11 +68,25 @@
 
 <!-- JavaScript to Enforce 10 Digits -->
 <script>
-  function limitMobileNumber(input) {
-    if (input.value.length > 10) {
-      input.value = input.value.slice(0, 10); // Trim extra digits
+function validatePassword() {
+    let password = document.getElementById("newPassword").value;
+    let confirmPassword = document.getElementById("confirmPassword").value;
+
+    // Password Regex: At least 8 characters, 1 uppercase, 1 special character, 1 number, no spaces or restricted characters
+    let passwordPattern = /^(?=.*[A-Z])(?=.*[\W_])(?=.*\d)[^\s"'`.,\/\\-]{8,}$/;
+
+    if (!passwordPattern.test(password)) {
+        alert("Password must be at least 8 characters, contain at least one uppercase letter, one number, one special character (@#$%^&*!), and must not have spaces or invalid characters.");
+        return false;
     }
-  }
+
+    if (password !== confirmPassword) {
+        alert("New Password and Confirm Password must match.");
+        return false;
+    }
+
+    return true;
+}
 </script>
 
 <script>
