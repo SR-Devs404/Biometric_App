@@ -172,21 +172,21 @@ public function verifyOTP(Request $request)
 
     // Check if the user exists and the OTP matches
     if (!$user) {
-        return response()->json(['message' => 'User not found'], 404);
+        return response()->json(['success' => false, 'message' => 'User not found'], 404);
     }
 
     // Check if the OTP has expired
     if ($user->otp_expires_at && now()->greaterThan($user->otp_expires_at)) {
-        return response()->json(['message' => 'OTP has expired'], 400);
+        return response()->json(['success' => false, 'message' => 'OTP has expired'], 400);
     }
 
     // Verify if the OTP matches
     if ($user->otp == $otp) {
         // OTP is correct
-        return response()->json(['message' => 'OTP verified successfully'], 200);
+        return response()->json(['success' => true, 'message' => 'OTP verified successfully'], 200);
     } else {
         // OTP is incorrect
-        return response()->json(['message' => 'Invalid OTP'], 400);
+        return response()->json(['success' => false,'message' => 'Invalid OTP'], 400);
     }
 }
 
