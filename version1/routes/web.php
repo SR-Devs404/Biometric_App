@@ -297,6 +297,8 @@ Route::post('/auth/resend-otp', [ForgotPasswordBasic::class, 'resendOTP'])->name
 Route::get('/tab-close', [ForgotPasswordBasic::class, 'tabClose'])->name('tab-close');
 Route::post('/verify-otp', [ForgotPasswordBasic::class, 'verifyOTP'])->name('verify-otp');
 Route::get('/new-password/{userID}', [ForgotPasswordBasic::class, 'newPassword'])->name('new-password');
+Route::post('/change-password', [ForgotPasswordBasic::class, 'changePassword'])->name('change-password');
+
 });
 
 //Laptop List

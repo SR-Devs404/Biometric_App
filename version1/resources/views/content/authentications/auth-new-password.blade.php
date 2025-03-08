@@ -141,7 +141,7 @@ $(document).ready(function () {
         finalValidation();
         showLoader();
         $.ajax({
-            url: "{{ route('sendOTP') }}",
+            url: "{{ route('change-password') }}",
             type: 'POST',
             data: formData,
             success: function (response) {
