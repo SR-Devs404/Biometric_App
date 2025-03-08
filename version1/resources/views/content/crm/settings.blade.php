@@ -59,6 +59,17 @@
               </div>
             </div>
           </div>
+          <div class="row mb-4">
+    <label class="col-sm-2 form-label" for="youtube_link">YouTube Link</label>
+    <div class="col-sm-6">
+        <div class="input-group input-group-merge">
+            <span id="basic-icon-default-youtube" class="input-group-text text-danger">
+                <i class="mdi mdi-youtube"></i>
+            </span>
+            <input type="text" id="youtube_link" name="youtube_link" class="form-control website-mask" value="{{ $settings->youtube_link ?? '' }}" placeholder="https://youtube.com/..." aria-label="YouTube Link" aria-describedby="basic-icon-default-youtube" />
+        </div>
+    </div>
+</div>
           <div class="row justify-content-end">
             <div class="col-sm-10">
               <button type="submit" class="btn btn-primary" form="basic-info">Send</button>

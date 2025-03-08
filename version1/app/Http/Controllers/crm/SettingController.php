@@ -49,6 +49,7 @@ class SettingController extends Controller
                 'email' => $request->email,
                 'mobile' => $request->mobile,
                 'website' => $request->website,
+                'youtube_link' => $request->youtube_link,
             ];
 
             // Add `updated_by` or `created_by` depending on the ID
