@@ -25,7 +25,7 @@
         </div>
         <!-- /Logo -->
         <div class="card-body mt-2">
-            <h4 class="mb-2 text-center">Forgot Password? 🔒</h4>
+            <h4 class="mb-2 text-center">Forgot Password?</h4>
             <p class="mb-4 text-center">Enter your registered mobile to send OTP</p>
             <form id="formAuthentication" class="mb-3" action="{{url('/')}}" method="GET">
                 @csrf
