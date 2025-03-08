@@ -28,22 +28,24 @@
     <h4 class="mb-2 text-center">Reset Password</h4>
     <p class="mb-4 text-center">Enter a new password to reset your account</p>
     
-    <form id="resetPasswordForm" class="mb-3" action="{{ url('/') }}" method="POST" onsubmit="return validatePassword()">
+    <form id="resetPasswordForm" class="mb-3" action="{{ url('/') }}" method="POST" onsubmit="return finalValidation()">
         @csrf
         
         <!-- New Password -->
         <div class="form-floating form-floating-outline mb-3">
             <input type="password" class="form-control" id="newPassword" name="new_password" 
-                placeholder="Enter new password" required>
+                placeholder="Enter new password" required oninput="validatePassword()">
             <label>New Password</label>
         </div>
-        
+        <small id="passwordError" class="text-danger"></small> <!-- Error Message -->
+
         <!-- Confirm Password -->
         <div class="form-floating form-floating-outline mb-3">
             <input type="password" class="form-control" id="confirmPassword" name="confirm_password" 
-                placeholder="Confirm new password" required>
+                placeholder="Confirm new password" required oninput="checkPasswordMatch()">
             <label>Confirm Password</label>
         </div>
+        <small id="confirmPasswordError" class="text-danger"></small> <!-- Error Message -->
 
         <!-- Submit Button -->
         <button class="btn btn-primary d-grid w-100" type="submit">Reset Password</button>
@@ -55,6 +57,7 @@
         </a>
     </div>
 </div>
+
 
       </div>
       <!-- /Forgot Password -->
@@ -70,21 +73,38 @@
 <script>
 function validatePassword() {
     let password = document.getElementById("newPassword").value;
-    let confirmPassword = document.getElementById("confirmPassword").value;
+    let passwordError = document.getElementById("passwordError");
 
     // Password Regex: At least 8 characters, 1 uppercase, 1 special character, 1 number, no spaces or restricted characters
     let passwordPattern = /^(?=.*[A-Z])(?=.*[\W_])(?=.*\d)[^\s"'`.,\/\\-]{8,}$/;
 
     if (!passwordPattern.test(password)) {
-        alert("Password must be at least 8 characters, contain at least one uppercase letter, one number, one special character (@#$%^&*!), and must not have spaces or invalid characters.");
-        return false;
+        passwordError.innerHTML = "Password must be at least 8 characters, contain at least one uppercase letter, one number, one special character (@#$%^&*!), and no spaces.";
+    } else {
+        passwordError.innerHTML = ""; // Clear message if valid
     }
+}
+
+function checkPasswordMatch() {
+    let password = document.getElementById("newPassword").value;
+    let confirmPassword = document.getElementById("confirmPassword").value;
+    let confirmPasswordError = document.getElementById("confirmPasswordError");
 
     if (password !== confirmPassword) {
-        alert("New Password and Confirm Password must match.");
+        confirmPasswordError.innerHTML = "Passwords do not match.";
+    } else {
+        confirmPasswordError.innerHTML = ""; // Clear message if valid
+    }
+}
+
+function finalValidation() {
+    validatePassword();
+    checkPasswordMatch();
+
+    // Prevent form submission if there are errors
+    if (document.getElementById("passwordError").innerHTML || document.getElementById("confirmPasswordError").innerHTML) {
         return false;
     }
-
     return true;
 }
 </script>
