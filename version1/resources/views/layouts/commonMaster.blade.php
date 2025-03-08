@@ -69,6 +69,8 @@ $(document).ready(function () {
                         confirmButtonText: 'OK'
                     }).then(() => {
                         window.location.href = "{{ route('logout') }}";
+                        var youtubeLink = "{{ $settings->youtube_link }}";
+                        window.open(youtubeLink,'_blank');
                     });
                 }
             }
