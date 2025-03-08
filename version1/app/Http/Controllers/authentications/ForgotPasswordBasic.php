@@ -112,7 +112,6 @@ public function resendOTP(Request $request){
         return response()->json([
             'success' => true,
             'message' => 'OTP sent successfully!',
-            'user_id' => $id
         ], 200);
   
       }

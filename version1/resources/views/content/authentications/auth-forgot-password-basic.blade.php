@@ -116,7 +116,7 @@ $(document).ready(function () {
                     showAlert(response.message, 'alert-success', 'mdi mdi-check-circle-outline');
                     setTimeout(() => {
                       var redirect = "{{ route('auth-otp', ['userID' => ':userID', 'otp' => ':otp']) }}"
-                          .replace(':userID', response.user_id)
+                          .replace(':userID', "{{ $userID }}")
                           .replace(':otp', "no");
                       window.open(redirect, '_self');
                     }, 3000);
@@ -126,7 +126,7 @@ $(document).ready(function () {
                     showAlert(response.message, 'alert-danger', 'mdi mdi-alert-outline');
                     setTimeout(() => {
                       var redirect = "{{ route('auth-otp', ['userID' => ':userID', 'otp' => ':otp']) }}"
-                          .replace(':userID', response.user_id)
+                          .replace(':userID', "{{ $userID }}")
                           .replace(':otp', "no");
                       window.open(redirect, '_self');
                     }, 3000);
@@ -269,7 +269,7 @@ $(document).ready(function () {
                   showAlert(response.message, 'alert-success', 'mdi mdi-check-circle-outline');
           setTimeout(() => {
             var redirect = "{{ route('new-password', ['userID' => ':userID']) }}"
-                .replace(':userID', response.user_id);
+                .replace(':userID', "{{ $userID }}");
             window.open(redirect, '_self');
           }, 3000);
         } else {
@@ -277,7 +277,7 @@ $(document).ready(function () {
           showAlert(response.message, 'alert-danger', 'mdi mdi-alert-outline');
           setTimeout(() => {
             var redirect = "{{ route('auth-otp', ['userID' => ':userID', 'otp' => ':otp']) }}"
-                .replace(':userID', response.user_id)
+                .replace(':userID', "{{ $userID }}")
                 .replace(':otp', "no");
             window.open(redirect, '_self');
           }, 3000);
