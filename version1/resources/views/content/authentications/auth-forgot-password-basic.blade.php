@@ -48,7 +48,7 @@
     <!-- Timer Display -->
     <p id="timer" style="text-align: center; font-weight: bold;">OTP Expires in: <span id="countdown"></span> seconds</p>
 
-    <form id="formAuthentication" class="mb-3" action="{{url('/otp-submission')}}" method="POST">
+    <form id="formAuthentication">
         @csrf
         <div class="mb-3">
             <input type="hidden" id="user_id" name="user_id" value="{{ $userID }}" />
@@ -61,7 +61,7 @@
             </div>
         </div>
 
-        <button class="btn btn-primary d-grid w-100">Submit OTP</button>
+        <button class="btn btn-primary d-grid w-100" form="formAuthentication">Submit OTP</button>
     </form>
 
     <div class="text-center">
@@ -251,6 +251,77 @@ $(document).ready(function () {
             $('#alertContainer').fadeOut();
         }, 3000);
     }
+</script>
+<script>
+$(document).ready(function () {
+    $('#formAuthentication').on('submit', function (e) {
+        e.preventDefault();
+
+        const formData = $(this).serialize();
+        showLoader();
+        $.ajax({
+            url: "{{ route('verify-otp') }}",
+            type: 'POST',
+            data: formData,
+            success: function (response) {
+                if (response.success) {
+                    hideLoader();
+                  showAlert(response.message, 'alert-success', 'mdi mdi-check-circle-outline');
+          setTimeout(() => {
+            var redirect = "{{ route('new-password', ['userID' => ':userID']) }}"
+                .replace(':userID', response.user_id);
+            window.open(redirect, '_self');
+          }, 3000);
+        } else {
+            hideLoader();
+          showAlert(response.message, 'alert-danger', 'mdi mdi-alert-outline');
+          setTimeout(() => {
+            var redirect = "{{ route('auth-otp', ['userID' => ':userID', 'otp' => ':otp']) }}"
+                .replace(':userID', response.user_id)
+                .replace(':otp', "no");
+            window.open(redirect, '_self');
+          }, 3000);
+        }
+      },
+      error: function (xhr, status, error) {
+        hideLoader();
+        const message = xhr.responseJSON?.message || 'An unexpected error occurred.';
+        showAlert(message, 'alert-danger', 'mdi mdi-alert-outline');
+        setTimeout(() => {
+            var redirect = "{{ route('auth-otp', ['userID' => ':userID', 'otp' => ':otp']) }}"
+                .replace(':userID', response.user_id)
+                .replace(':otp', "no");
+            window.open(redirect, '_self');
+        }, 3000);
+            }
+        });
+    });
+
+    function showLoader() {
+        $('#loadingOverlay').fadeIn();
+    }
+
+    function hideLoader() {
+        $('#loadingOverlay').fadeOut();
+    }
+
+    function showAlert(message, alertType, iconClass) {
+    $('#alertMessage').text(message);
+    $('#alertContainer').removeClass('alert-success alert-danger').addClass(alertType);
+    $('#alertContainer').show();
+    $('#alertContainer .icon-left i').attr('class', iconClass);
+
+    $('.progress-bar').css('width', '100%');
+    setTimeout(() => {
+      $('.progress-bar').css('width', '0%');
+    }, 50);
+
+    setTimeout(() => {
+      $('#alertContainer').fadeOut();
+    }, 3000);
+  }
+});
+
 </script>
 
 @endsection

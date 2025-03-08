@@ -190,6 +190,10 @@ public function verifyOTP(Request $request)
     }
 }
 
+public function newPassword(Request $request,$userID){
+dd($userID);
+}
+
 public function tabClose(Request $request){
     return view('content.authentications.auth-close-tab');
 

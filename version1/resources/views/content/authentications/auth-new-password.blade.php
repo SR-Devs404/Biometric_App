@@ -1,0 +1,134 @@
+@extends('layouts/blankLayout')
+
+@section('title', 'Forgot Password Basic - Pages')
+
+@section('page-style')
+<!-- Page -->
+<link rel="stylesheet" href="{{asset('assets/vendor/css/pages/page-auth.css')}}">
+@endsection
+
+@section('content')
+<div class="position-relative">
+  <div class="authentication-wrapper authentication-basic container-p-y">
+    <div class="authentication-inner py-4">
+
+      <!-- Forgot Password -->
+      <div class="card p-2">
+        <!-- Logo -->
+        <div class="app-brand justify-content-center mt-5">
+          <a href="{{url('/')}}" class="app-brand-link gap-2">
+          <span class="app-brand-logo demo">
+              <img src="{{ asset('profile_images/' . $settings->icon_path) }}" alt="Logo" height="50">
+          </span>
+          <span class="app-brand-text demo text-heading fw-semibold">{{ config('variables.templateName') }}</span>
+          </a>
+        </div>
+        <!-- /Logo -->
+        <div class="card-body mt-2">
+            <h4 class="mb-2 text-center">Forgot Password? 🔒</h4>
+            <p class="mb-4 text-center">Enter your registered mobile to send OTP</p>
+            <form id="formAuthentication" class="mb-3" action="{{url('/')}}" method="GET">
+                @csrf
+                <div class="form-floating form-floating-outline mb-3">
+                <input type="number" class="form-control" id="mobile" name="mobile" 
+                    placeholder="Enter your mobile number" maxlength="10" 
+                    pattern="\d{10}" oninput="limitMobileNumber(this)" required>
+                <label>Mobile Number</label>
+                </div>
+                <button class="btn btn-primary d-grid w-100" form="formAuthentication">Send OTP</button>
+            </form>
+            
+            <div class="text-center">
+                <a href="{{url('/')}}" class="d-flex align-items-center justify-content-center">
+                <i class="mdi mdi-chevron-left scaleX-n1-rtl mdi-24px"></i> Back to login
+                </a>
+            </div>
+            </div>
+
+      </div>
+      <!-- /Forgot Password -->
+      <img src="{{asset('assets/img/illustrations/tree-3.png')}}" alt="auth-tree" class="authentication-image-object-left d-none d-lg-block">
+      <img src="{{asset('assets/img/illustrations/auth-basic-mask-light.png')}}" class="authentication-image d-none d-lg-block" alt="triangle-bg">
+      <img src="{{asset('assets/img/illustrations/tree.png')}}" alt="auth-tree" class="authentication-image-object-right d-none d-lg-block">
+    </div>
+  </div>
+</div>
+@include('content.alert.alert')
+
+<!-- JavaScript to Enforce 10 Digits -->
+<script>
+  function limitMobileNumber(input) {
+    if (input.value.length > 10) {
+      input.value = input.value.slice(0, 10); // Trim extra digits
+    }
+  }
+</script>
+
+<script>
+$(document).ready(function () {
+    $('#formAuthentication').on('submit', function (e) {
+        e.preventDefault();
+
+        const formData = $(this).serialize();
+        showLoader();
+        $.ajax({
+            url: "{{ route('sendOTP') }}",
+            type: 'POST',
+            data: formData,
+            success: function (response) {
+                if (response.success) {
+                    hideLoader();
+                  showAlert(response.message, 'alert-success', 'mdi mdi-check-circle-outline');
+          setTimeout(() => {
+            var redirect = "{{ route('auth-otp', ['userID' => ':userID', 'otp' => ':otp']) }}"
+                .replace(':userID', response.user_id)
+                .replace(':otp', "no");
+            window.open(redirect, '_self');
+          }, 3000);
+        } else {
+            hideLoader();
+          showAlert(response.message, 'alert-danger', 'mdi mdi-alert-outline');
+          setTimeout(() => {
+          //location.reload();
+          }, 3000);
+        }
+      },
+      error: function (xhr, status, error) {
+        hideLoader();
+        const message = xhr.responseJSON?.message || 'An unexpected error occurred.';
+        showAlert(message, 'alert-danger', 'mdi mdi-alert-outline');
+        setTimeout(() => {
+        //location.reload();
+        }, 3000);
+            }
+        });
+    });
+
+    function showLoader() {
+        $('#loadingOverlay').fadeIn();
+    }
+
+    function hideLoader() {
+        $('#loadingOverlay').fadeOut();
+    }
+
+    function showAlert(message, alertType, iconClass) {
+    $('#alertMessage').text(message);
+    $('#alertContainer').removeClass('alert-success alert-danger').addClass(alertType);
+    $('#alertContainer').show();
+    $('#alertContainer .icon-left i').attr('class', iconClass);
+
+    $('.progress-bar').css('width', '100%');
+    setTimeout(() => {
+      $('.progress-bar').css('width', '0%');
+    }, 50);
+
+    setTimeout(() => {
+      $('#alertContainer').fadeOut();
+    }, 3000);
+  }
+});
+
+</script>
+
+@endsection
