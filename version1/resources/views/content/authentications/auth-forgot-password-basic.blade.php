@@ -128,6 +128,7 @@ $(document).ready(function () {
                       .replace(':userID', "{{ $userID }}")
                       .replace(':otp', "no");
                     }, 3000);
+                   
                 }
             },
             error: function (xhr, status, error) {
@@ -206,7 +207,7 @@ $(document).ready(function () {
                     confirmButtonColor: '#d33',
                 }).then((result) => {
                     if (result.isConfirmed) {
-                      window.open('', '_self').close();
+                      window.close();
                     }
                 });
             }, 60000); // Show confirmation 1 minute after OTP expiration
