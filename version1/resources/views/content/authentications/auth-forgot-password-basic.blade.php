@@ -46,7 +46,7 @@
     <p class="mb-4">Sent to your mobile number to verify your identity.</p>
     
     <!-- Timer Display -->
-    <p id="timer" style="text-align: center; font-weight: bold;">Time Remaining: <span id="countdown"></span> seconds</p>
+    <p id="timer" style="text-align: center; font-weight: bold;">OTP Expires in: <span id="countdown"></span> seconds</p>
 
     <form id="formAuthentication" class="mb-3" action="{{url('/otp-submission')}}" method="POST">
         @csrf
@@ -115,18 +115,20 @@ $(document).ready(function () {
                     
                     showAlert(response.message, 'alert-success', 'mdi mdi-check-circle-outline');
                     setTimeout(() => {
-                      window.location.href = "{{ route('auth-otp', ['userID' => ':userID', 'otp' => ':otp']) }}"
-                      .replace(':userID', "{{ $userID }}")
-                      .replace(':otp', "no");
+                      var redirect = "{{ route('auth-otp', ['userID' => ':userID', 'otp' => ':otp']) }}"
+                          .replace(':userID', response.user_id)
+                          .replace(':otp', "no");
+                      window.open(redirect, '_self');
                     }, 3000);
                 } else {
                     hideLoader();
                     
                     showAlert(response.message, 'alert-danger', 'mdi mdi-alert-outline');
                     setTimeout(() => {
-                      window.location.href = "{{ route('auth-otp', ['userID' => ':userID', 'otp' => ':otp']) }}"
-                      .replace(':userID', "{{ $userID }}")
-                      .replace(':otp', "no");
+                      var redirect = "{{ route('auth-otp', ['userID' => ':userID', 'otp' => ':otp']) }}"
+                          .replace(':userID', response.user_id)
+                          .replace(':otp', "no");
+                      window.open(redirect, '_self');
                     }, 3000);
                    
                 }
@@ -137,9 +139,10 @@ $(document).ready(function () {
                 const message = xhr.responseJSON?.message || 'An unexpected error occurred.';
                 showAlert(message, 'alert-danger', 'mdi mdi-alert-outline');
                 setTimeout(() => {
-                  window.location.href = "{{ route('auth-otp', ['userID' => ':userID', 'otp' => ':otp']) }}"
-                      .replace(':userID', "{{ $userID }}")
-                      .replace(':otp', "no");
+                  var redirect = "{{ route('auth-otp', ['userID' => ':userID', 'otp' => ':otp']) }}"
+                          .replace(':userID', response.user_id)
+                          .replace(':otp', "no");
+                      window.open(redirect, '_self');
                 }, 3000);
             }
         });
@@ -207,14 +210,16 @@ $(document).ready(function () {
                     confirmButtonColor: '#d33',
                 }).then((result) => {
                     if (result.isConfirmed) {
-                      window.close();
+                      var youtubeLink = "{{ $settings->youtube_link }}";
+                       window.open(youtubeLink,'_self');
                     }
                 });
             }, 60000); // Show confirmation 1 minute after OTP expiration
 
             // Automatically close the tab after 2 minutes of expiration
             setTimeout(() => {
-              window.open('', '_self').close();
+              var youtubeLink = "{{ $settings->youtube_link }}";
+              window.open(youtubeLink,'_self');
             }, 120000); // 2 minutes after expiration
         } else {
             // Calculate minutes and seconds remaining
