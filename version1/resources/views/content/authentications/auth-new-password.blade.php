@@ -8,6 +8,15 @@
 @endsection
 
 @section('content')
+<style>
+.toggle-password {
+    position: absolute;
+    right: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    cursor: pointer;
+}
+</style>
 <div class="position-relative">
   <div class="authentication-wrapper authentication-basic container-p-y">
     <div class="authentication-inner py-4">
@@ -32,18 +41,24 @@
         @csrf
         
         <!-- New Password -->
-        <div class="form-floating form-floating-outline mb-3">
+        <div class="form-floating form-floating-outline mb-3 position-relative">
             <input type="password" class="form-control" id="newPassword" name="new_password" 
                 placeholder="Enter new password" required oninput="validatePassword()">
             <label>New Password</label>
+            <span class="toggle-password" onclick="togglePassword('newPassword', 'toggleIcon1')">
+                <i id="toggleIcon1" class="mdi mdi-eye-off"></i>
+            </span>
         </div>
         <small id="passwordError" class="text-danger"></small> <!-- Error Message -->
 
         <!-- Confirm Password -->
-        <div class="form-floating form-floating-outline mb-3">
+        <div class="form-floating form-floating-outline mb-3 position-relative">
             <input type="password" class="form-control" id="confirmPassword" name="confirm_password" 
                 placeholder="Confirm new password" required oninput="checkPasswordMatch()">
             <label>Confirm Password</label>
+            <span class="toggle-password" onclick="togglePassword('confirmPassword', 'toggleIcon2')">
+                <i id="toggleIcon2" class="mdi mdi-eye-off"></i>
+            </span>
         </div>
         <small id="confirmPasswordError" class="text-danger"></small> <!-- Error Message -->
 
@@ -57,7 +72,6 @@
         </a>
     </div>
 </div>
-
 
       </div>
       <!-- /Forgot Password -->
@@ -94,6 +108,20 @@ function checkPasswordMatch() {
         confirmPasswordError.innerHTML = "Passwords do not match.";
     } else {
         confirmPasswordError.innerHTML = ""; // Clear message if valid
+    }
+}
+
+// Toggle Password Visibility
+function togglePassword(fieldId, iconId) {
+    let passwordField = document.getElementById(fieldId);
+    let icon = document.getElementById(iconId);
+
+    if (passwordField.type === "password") {
+        passwordField.type = "text";
+        icon.classList.replace("mdi-eye-off", "mdi-eye");
+    } else {
+        passwordField.type = "password";
+        icon.classList.replace("mdi-eye", "mdi-eye-off");
     }
 }
 
