@@ -241,6 +241,10 @@ Route::post('/sales-create-ngst', [SRINFOController::class, 'salesNGSTCreation']
 Route::post('/sales-status-update', [SRINFOController::class, 'saleStatusUpdate'])->name('sales-status-update-sr');
 Route::get('/fetch-product-stock', [SRINFOController::class, 'fetchProductStock'])->name('fetch-product-stock');
 Route::get('/get-product-details', [SRINFOController::class, 'getProductDetails']);
+Route::post('/send-bill', [SRINFOController::class, 'sendBill'])->name('send-bill-sr');
+Route::get('/send-pdf-sr/{id}', [SRINFOController::class, 'sendBillPDF'])->name('send-pdf-sr');
+
+
 
 
 
@@ -285,6 +289,7 @@ Route::get('/auth/register-basic', [RegisterBasic::class, 'index'])->name('auth-
 Route::post('/auth/register', [RegisterBasic::class, 'register'])->name('register');
 Route::get('/auth/forgot-password-basic', [ForgotPasswordBasic::class, 'index'])->name('auth-reset-password-basic');
 Route::get('/salespdfdownloadsr/{id}', [SRINFOController::class, 'pdfSalesDownload'])->name('sales-pdf-download-sr');
+Route::get('/send-pdf-sr/{id}', [SRINFOController::class, 'sendBillPDF'])->name('send-pdf-sr');
 Route::get('/estimatepdfdownloadsr/{id}', [SRINFOController::class, 'pdfEstimateDownload'])->name('sales-pdf-download-sr');
 Route::post('/auth/send-otp', [ForgotPasswordBasic::class, 'sendOTP'])->name('sendOTP');
 Route::get('/auth-otp/{userID}/{otp}', [ForgotPasswordBasic::class, 'authOTP'])->name('auth-otp');

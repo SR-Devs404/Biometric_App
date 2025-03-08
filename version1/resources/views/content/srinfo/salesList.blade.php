@@ -267,6 +267,9 @@
               <a href="javascript:void(0);" onclick="openEditPage('{{ route('sales-edit-sr', ['id' => $invoice->id, 'menuID' => $menuID]) }}')" title="Edit" class="hover-link">
                 <i class="mdi mdi-pencil"></i>
             </a>
+            <a href="javascript:void(0);" onclick="openSend('{{ $invoice->id }}','{{$invoice->clientInfo->mobile_no}}')" title="Edit" class="hover-link">
+                <i class="mdi mdi-send"></i>
+            </a>
               @if ($loop->first)
                   <!-- Delete icon only in the first row -->
                   <i class="hover-link mdi mdi-delete delete-icon" style="cursor:pointer;" title="Delete" data-id="{{ $invoice->id }}" data-type="sales"></i>
@@ -391,6 +394,33 @@
     </div>
   </div>
 </div>
+
+<div class="modal fade" id="sendBill" tabindex="-1" aria-labelledby="sendBillModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="sendBillModalLabel">Send Bill</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <form id="send-form">
+          @csrf
+          <input type="hidden" class="form-label" name="invoice_id" id="invoiceID" value="0">
+          <div class="mb-4">
+            <label for="role" class="form-label">Mobile No</label>
+            <input type="number" id="mobile-no" name="mobile" class="form-control" placeholder="Enter Mobile No">
+
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+        <button type="submit" class="btn btn-primary" form="send-form">Send</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <!-- Pagination -->
 <!-- Pagination -->
 @php
@@ -877,6 +907,92 @@ $(document).ready(function () {
 function openEditPage(url) {
     window.open(url, '_blank');
 }
+</script>
+<script>
+  function openSend(invoiceID,mobile) {
+    document.getElementById('invoiceID').value = invoiceID;
+    document.getElementById('mobile-no').value = mobile;
+    var modal = new bootstrap.Modal(document.getElementById('sendBill'), {});
+    modal.show();
+}
+
+</script>
+<script>
+$(document).ready(function () {
+    $('#send-form').on('submit', function (e) {
+        e.preventDefault();
+
+        // Show SweetAlert confirmation
+        $('#sendBill').modal('hide');
+        Swal.fire({
+            title: 'Are you sure?',
+            text: "You won't be able to revert this!",
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#3085d6',
+            cancelButtonColor: '#d33',
+            confirmButtonText: 'Yes, submit it!',
+            reverseButtons: true,
+        }).then((result) => {
+            if (result.isConfirmed) {
+                const formData = $(this).serialize();
+                showLoader();
+                $.ajax({
+                    url: "{{ route('send-bill-sr') }}",
+                    type: 'POST',
+                    data: formData,
+                    success: function (response) {
+                        if (response.success) {
+                          hideLoader();
+                            showAlert(response.message, 'alert-success', 'mdi mdi-check-circle-outline');
+                            setTimeout(() => {
+                                location.reload();
+                            }, 3000);
+                        } else {
+                          hideLoader();
+                            showAlert(response.message, 'alert-danger', 'mdi mdi-alert-outline');
+                            setTimeout(() => {
+                                // location.reload();
+                            }, 3000);
+                        }
+                    },
+                    error: function (xhr, status, error) {
+                      hideLoader();
+                        const message = xhr.responseJSON?.message || 'An unexpected error occurred.';
+                        showAlert(message, 'alert-danger', 'mdi mdi-alert-outline');
+                        setTimeout(() => {
+                            // location.reload();
+                        }, 3000);
+                    }
+                });
+            }
+        });
+    });
+
+    function showLoader() {
+        $('#loadingOverlay').fadeIn();
+    }
+
+    function hideLoader() {
+        $('#loadingOverlay').fadeOut();
+    }
+
+    function showAlert(message, alertType, iconClass) {
+        $('#alertMessage').text(message);
+        $('#alertContainer').removeClass('alert-success alert-danger').addClass(alertType);
+        $('#alertContainer').show();
+        $('#alertContainer .icon-left i').attr('class', iconClass);
+
+        $('.progress-bar').css('width', '100%');
+        setTimeout(() => {
+            $('.progress-bar').css('width', '0%');
+        }, 50);
+
+        setTimeout(() => {
+            $('#alertContainer').fadeOut();
+        }, 3000);
+    }
+});
 </script>
 
 @endsection

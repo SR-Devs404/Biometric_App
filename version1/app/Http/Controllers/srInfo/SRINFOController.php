@@ -394,7 +394,8 @@ class SRINFOController extends Controller
         }
 
         if($settings->live == 1){
-            $whatsAppResponse = $this->whatsAppMessage($id,$templateName);
+            
+            $whatsAppResponse = $this->whatsAppMessage($id,$templateName,0);
 
             if ($whatsAppResponse['status'] === 'error') {
                 throw new \Exception($whatsAppResponse['message']);
@@ -554,7 +555,7 @@ public function jobStatusUpdate(Request $request){
 
                 $templateName = "app_job_comp";
                 
-                    $whatsAppResponse = $this->whatsAppMessage($id,$templateName);
+                    $whatsAppResponse = $this->whatsAppMessage($id,$templateName,0);
         
                     if ($whatsAppResponse['status'] === 'error') {
                         throw new \Exception($whatsAppResponse['message']);
@@ -562,21 +563,21 @@ public function jobStatusUpdate(Request $request){
             }
             elseif($status == 8){
                 $templateName = "app_job_deliver";
-                $whatsAppResponse = $this->whatsAppMessage($id,$templateName);
+                $whatsAppResponse = $this->whatsAppMessage($id,$templateName,0);
                 if ($whatsAppResponse['status'] === 'error') {
                     throw new \Exception($whatsAppResponse['message']);
                 }
             }
             elseif($status == 11){
                 $templateName = "return";
-                $whatsAppResponse = $this->whatsAppMessage($id,$templateName);
+                $whatsAppResponse = $this->whatsAppMessage($id,$templateName,0);
                 if ($whatsAppResponse['status'] === 'error') {
                     throw new \Exception($whatsAppResponse['message']);
                 }
                     }
             elseif($status == 19){
                 $templateName = "review3";
-                $whatsAppResponse = $this->whatsAppMessage($id,$templateName);
+                $whatsAppResponse = $this->whatsAppMessage($id,$templateName,0);
                 if ($whatsAppResponse['status'] === 'error') {
                     throw new \Exception($whatsAppResponse['message']);
                 }
@@ -2145,7 +2146,7 @@ public function jobStatusUpdate(Request $request){
                     $templateName = "sr_link_est";
 
                     if($settings->live == 1){
-                        $whatsAppResponse = $this->whatsAppMessage($id,$templateName);
+                        $whatsAppResponse = $this->whatsAppMessage($id,$templateName,0);
             
                         if ($whatsAppResponse['status'] === 'error') {
                             throw new \Exception($whatsAppResponse['message']);
@@ -3100,7 +3101,7 @@ public function jobStatusUpdate(Request $request){
                 if($status == 24 || $status == 25 || $status == 3 || $status == 14){
     
                     $templateName = "sr_link_inv";
-                    $whatsAppResponse = $this->whatsAppMessage($id,$templateName);
+                    $whatsAppResponse = $this->whatsAppMessage($id,$templateName,0);
         
                     if ($whatsAppResponse['status'] === 'error') {
                         throw new \Exception($whatsAppResponse['message']);
@@ -3890,6 +3891,91 @@ public function pdfEstimateDownload($id)
     }
 }
 
+public function sendBill(Request $request){
+
+    $request->validate([
+        'mobile' => 'required|numeric',
+        'invoice_id' => 'required|integer',
+    ]);
+
+    $id = $request->invoice_id;
+    $mobile = $request->mobile;
+    $settings = $this->settings;
+    $user = Auth::user();
+    try {
+        // Start the transaction
+        DB::beginTransaction();
+
+            $sale = BillingSr::find($id);
+        
+        
+        if($settings->live == 1){
+        
+                $templateName = "sr_link_inv";
+                $whatsAppResponse = $this->whatsAppMessage($id,$templateName,$mobile);
+    
+                if ($whatsAppResponse['status'] === 'error') {
+                    throw new \Exception($whatsAppResponse['message']);
+                }
+        }
+        
+        
+    DB::commit();
+    
+        return response()->json(['success' => true, 'message' => 'Invoice sent successfully!'], 200);
+    
+        } catch (\Exception $e) {
+            // Rollback the transaction on error uiuoirewruwoerwe
+            if (DB::transactionLevel() > 0) {
+                DB::rollBack();
+            }
+    
+            return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 400);
+        }
+
+}
+
+public function sendBillPDF(Request $request,$id)
+{
+    try {
+        
+            $settings = $this->settings;
+
+            $invoice = BillingSr::findOrFail($id);
+        
+            $indianNumberTransformer = new IndianNumberTransformer();
+        
+            $grandTotalInWords = $indianNumberTransformer->toWords($invoice->total_amt);
+        
+            if (substr($invoice->total_amt, -1) == '0') {
+                $grandTotalInWords = rtrim($grandTotalInWords, ' zero');
+            }
+        
+            $grandTotalInWords = ucwords($grandTotalInWords);
+        
+            
+                $html = $this->salesSendPdf($invoice,$grandTotalInWords);
+        
+            
+
+            $pdf = App::make('dompdf.wrapper');
+            $pdf->loadHTML($html);
+        
+            $cleanedName = $this->cleaneName($invoice->clientInfo->billing_name);
+
+            $dateType = $settings->dateFormate;
+
+            $date = $this->dateFormat($invoice->created_at,$dateType);
+
+            return $pdf->stream('SR-'. $cleanedName . '-' . $date.  '.pdf'); // Stream the generated PDF to the browser
+    
+    } catch (\Exception $e) {
+        // Handle exceptions as needed
+        return response()->json(['error' => $e->getMessage()], 500);
+    }
+}
+
+
 
 
 private function salesPdf($invoice, $grandTotalInWords)
@@ -4126,14 +4212,245 @@ $html.='<script type="text/php">
     return $html;
 }
 
-public function whatsAppMessage($id,$templateName)
+private function salesSendPdf($invoice, $grandTotalInWords)
+{
+    $headerPath = public_path('assets/img/icons/brands/SR_PDF_HEADER.png');
+    $footerPath = public_path('assets/img/icons/brands/SR_PDF_FOOTER.png');
+    $watermarkPath = public_path('assets/img/icons/brands/watermark.png');
+
+    $theme = $this->theme;
+
+    $html = '
+    <!DOCTYPE html>
+    <html>
+    <head>
+        <title>Sales PDF</title>
+        <style>
+            @page {
+                margin-bottom: 100px;
+            }
+            body {
+                font-family: Arial, sans-serif;
+                margin: 0;
+                padding: 0;
+                position: relative;
+                min-height: 100vh;
+                padding-bottom: 150px;
+            }
+            .watermark {
+                position: fixed;
+                top: 55%;
+                left: 40%;
+                width: 50%;
+                opacity: 0.1;
+                transform: translate(-50%, -50%);
+                z-index: -1;
+            }
+            .header {
+                text-align: center;
+                margin-bottom: 20px;
+            }
+            .header img {
+                max-width: 100%;
+                height: auto;
+            }
+            table {
+                width: 100%;
+                border-collapse: collapse;
+                margin-top: 20px;
+            }
+            th {
+                background-color: ' . $theme->primaryColor . ';
+                color: white;
+                padding: 12px;
+                text-align: left;
+                font-weight: bold;
+                border: 1px solid ' . $theme->hoverColor . ';
+            }
+            td {
+                padding: 10px;
+                border: 1px solid ' . $theme->hoverColor . ';
+            }
+            tfoot td {
+                font-weight: bold;
+                color: ' . $theme->primaryColor . ';
+                
+            }
+            .footer {
+                position: absolute;
+                bottom: 0;
+                left: 0;
+                width: 100%;
+                text-align: center;
+                background: white;
+            }
+            .footer img {
+                max-width: 100%;
+                height: auto;
+                display: block;
+            }
+            .net-value {
+                text-align: center;
+                font-size: 16px;
+                font-weight: bold;
+                margin-top: 10px;
+            }
+            .net-value span {
+                color: black;
+            }
+        </style>
+
+    </head>
+    <body>
+    <div class="watermark">
+        <img src="' . $watermarkPath . '" alt="Watermark">
+    </div>
+        <div class="header">
+            <img src="' . $headerPath . '" alt="Header Image">
+        </div>
+<!-- Title -->
+<h3 style="text-align: center; color: ' . $theme->primaryColor . '; margin: 5px 0;">Invoice</h3>';
+
+$html.='
+<!-- Table -->
+<table style="width: 100%; border-collapse: collapse; border: 1px solid #ddd;">
+    <tr>
+        <!-- Left Column (Client Details) -->
+        <td style="vertical-align: top; width: 50%; padding: 10px; border-right: 2px solid #ddd;">
+            <p style="margin: 0;">
+                <strong>Name:</strong> ' . $invoice->clientInfo->billing_name . '</p>
+            <p style="margin: 0;"><strong>Mobile:</strong> ' . $invoice->clientInfo->billing_mobile . '</p>';
+
+if (!empty($invoice->clientInfo->billing_address)) {
+    $html .= '<p style="margin: 0;"><strong>Address:</strong> ' . $invoice->clientInfo->billing_address . '</p>';
+}
+
+// Condition to check if type is 1 and GST number is available
+if ($invoice->type == 1 && !empty($invoice->clientInfo->gst_no)) {
+    $html .= '<p style="margin: 0;"><strong>GST:</strong> ' . $invoice->clientInfo->gst_no . '</p>';
+}
+
+$html .= '</td>
+
+        <!-- Right Column (Estimation Details) -->
+        <td style="vertical-align: top; width: 50%;  text-align: center;">
+            <p style="margin: 0;">
+                <strong>Invoice No:</strong> ' . $invoice->invoice_no . '</p><br>
+            <p style="margin: 0;"><strong>Invoice Date:</strong> ' . Carbon::parse($invoice->created_at)->format('d-m-Y') . '
+            </p>
+        </td>
+    </tr>
+</table>
+
+        <table>
+           <thead>
+    <tr>
+        <th>#</th>
+        <th style="width: 30%;">Item Description</th>
+        <th style="width: 18%;">HSN/SAC</th>
+        <th style="width: 7%;">GST %</th>
+        <th style="width: 7%;">Qty</th>
+        <th style="width: 15%;">Rate</th>
+        <th style="width: 18%;">Amount</th>
+    </tr>
+</thead>
+
+            <tbody>';
+            foreach ($invoice->billingItemInfo as $item) {
+                $html .= '<tr>
+                            <td style="font-family: DejaVu Sans; font-size: 13px; font-weight: bold;">' . $item->s_no . '</td>
+                            <td style="font-family: DejaVu Sans; font-size: 13px; font-weight: bold;">
+                                ' . $item->product . '<br>
+                                <ul>';
+                foreach (explode(',', $item->sno) as $sno) {
+                    if(!Str::startsWith($sno, 'no-') && !Str::startsWith($sno, 'nill')){
+                        $html .= '<li>' . $sno . '</li>';
+                    }  
+                }
+                $html .= '</ul></td>
+                            <td style="font-family: DejaVu Sans; font-size: 13px; font-weight: bold;">' . $item->hsn . '</td>
+                            <td style="font-family: DejaVu Sans; font-size: 13px; font-weight: bold;">' . $item->tax . '</td>
+                            <td style="font-family: DejaVu Sans; font-size: 13px; font-weight: bold;">' . $item->qty . '</td>
+                            <td style="font-family: DejaVu Sans; font-size: 13px; font-weight: bold;">' . NumberFormatter::formatIndian($item->rate) . '</td>
+                            <td style="font-family: DejaVu Sans; font-size: 13px; font-weight: bold;">' . NumberFormatter::formatIndian($item->total_amt) . '</td>
+                        </tr>';
+            }
+    $html .= '</tbody>
+            <tfoot>
+               <tr>
+    <td colspan="7">
+        <div class="amount-summary" style="text-align: center;">
+            <table style="width: 100%; border-collapse: collapse; border: none; margin: 0; padding: 0;">
+                <tr>
+                    <td style="text-align: center; border: none; padding:0;font-family: DejaVu Sans; font-size:13px;">
+                        <strong style="color: red;">Total Amount:</strong> 
+                        <span style="color: black;">' . NumberFormatter::formatIndian($invoice->net_amt) . '</span>
+                    </td>
+                    <td style="text-align: center; border: none; padding: 0;font-family: DejaVu Sans; font-size:13px;">
+                        <strong style="color: red;">Total Taxable:</strong> 
+                        <span style="color: black;">' . NumberFormatter::formatIndian($invoice->toatal_tax) . '</span>
+                    </td>
+                    <td style="text-align: center; border: none; padding: 0;font-family: DejaVu Sans; font-size:13px;">
+                        <strong style="color: red;">CGST:</strong> 
+                        <span style="color: black;">' . NumberFormatter::formatIndian($invoice->cgst_amt) . '</span>
+                    </td>
+                    <td style="text-align: center; border: none; padding: 0;font-family: DejaVu Sans; font-size:13px;">
+                        <strong style="color: red;">SGST:</strong> 
+                        <span style="color: black;">' . NumberFormatter::formatIndian($invoice->sgst_amt) . '</span>
+                    </td>
+                    <td style="text-align: center; border: none; padding: 0;font-family: DejaVu Sans; font-size:13px;">
+                        <strong style="color: red;">Round Off:</strong> 
+                        <span style="color: black;">' . NumberFormatter::formatIndian($invoice->round_off) . '</span>
+                    </td>
+                </tr>
+            </table>
+        </div>
+    </td>
+</tr>
+
+
+
+                <tr>
+                    <td colspan="7" class="net-value" style="padding: 0;font-family: DejaVu Sans; font-size:13px;">';
+                        if($invoice->discount != 0){
+                           $html .= '<p>Discount: <span>' . NumberFormatter::formatIndian($invoice->discount) . '</span></p>';
+
+                        }
+                       $html .= '<p>Total Bill Amount: <span>' . NumberFormatter::formatIndian($invoice->total_amt) . '</span></p>
+                        <p>Amount in Words: <span>' . $grandTotalInWords . '</span></p>
+                    </td>
+                </tr>
+            </tfoot>
+        </table>';
+    
+           $html.= '<div class="footer">
+            <img src="' . $footerPath . '" alt="Footer Image">
+                </div>';
+        
+        
+$html.='<script type="text/php">
+            if (isset($pdf)) {
+                $pdf->page_script(\'if (isset($pdf)) {
+                    $font = $fontMetrics->get_font("Arial, sans-serif", "normal");
+                    $pdf->text(520, 820, "Page " . $PAGE_NUM . " of " . $PAGE_COUNT, $font, 10);
+                }\');
+            }
+        </script>
+
+    </body>
+    </html>';
+    return $html;
+}
+
+
+public function whatsAppMessage($id,$templateName,$mobile)
 {
     try {
         $url = 'https://api.dovesoft.io/REST/directApi/message';
         $wabaNumber = '917904347400';  // WhatsApp Business Account number
         $apiKey = '388b3515daXX';      // API Key
 
-       $data = $this->whatsAppData($id,$templateName);
+       $data = $this->whatsAppData($id,$templateName,$mobile);
 
         $jsonData = json_encode($data);
 
@@ -4178,15 +4495,20 @@ public function whatsAppMessage($id,$templateName)
         }
     }
 }
-public function whatsAppData($id,$templateName){
+public function whatsAppData($id,$templateName,$mobile){
  // Prepare the JSON data
  
+
  if($templateName == "app_job_add"){
 
     $job = JobListSr::find($id);
 
+    if($mobile == 0){
+        $mobile = $job->clientInfo->mobile_no;
+    }
+    
     $data = [
-        "to" => '91'.$job->clientInfo->mobile_no,
+        "to" => '91'.$mobile,
         "type" => "template",
         "template" => [
             "language" => [
@@ -4214,8 +4536,13 @@ public function whatsAppData($id,$templateName){
  }
  elseif($templateName == "app_job_comp"){
     $job = JobListSr::find($id);
+
+    if($mobile == 0){
+        $mobile = $job->clientInfo->mobile_no;
+    }
+
     $data = [
-        "to" => '91'.$job->clientInfo->mobile_no,
+        "to" => '91'.$mobile,
         "type" => "template",
         "template" => [
             "language" => [
@@ -4247,8 +4574,13 @@ public function whatsAppData($id,$templateName){
  }
  elseif($templateName == "app_job_deliver"){
     $job = JobListSr::find($id);
+
+    if($mobile == 0){
+        $mobile = $job->clientInfo->mobile_no;
+    }
+
     $data = [
-        "to" => '91'.$job->clientInfo->mobile_no,
+        "to" => '91'.$mobile,
         "type" => "template",
         "template" => [
             "language" => [
@@ -4276,8 +4608,13 @@ public function whatsAppData($id,$templateName){
  }
  elseif($templateName == "return"){
     $job = JobListSr::find($id);
+
+    if($mobile == 0){
+        $mobile = $job->clientInfo->mobile_no;
+    }
+
     $data = [
-        "to" => '91'.$job->clientInfo->mobile_no,
+        "to" => '91'.$mobile,
         "type" => "template",
         "template" => [
             "language" => [
@@ -4305,8 +4642,13 @@ public function whatsAppData($id,$templateName){
  }
  elseif($templateName == "review3"){
     $job = JobListSr::find($id);
+
+    if($mobile == 0){
+        $mobile = $job->clientInfo->mobile_no;
+    }
+    
     $data = [
-        "to" => '91'.$job->clientInfo->mobile_no,
+        "to" => '91'.$mobile,
         "type" => "template",
         "template" => [
             "language" => [
@@ -4332,10 +4674,18 @@ public function whatsAppData($id,$templateName){
  elseif ($templateName == "sr_link_inv") {
     $billing = BillingSr::find($id);
 
-    $url = env('BILL_URL').$id;
+    if($mobile == 0){
+        $mobile = $billing->clientInfo->mobile_no;
+        $url = env('BILL_URL').$id;
+    }
+    else{
+        $url = env('SEND_BILL_URL').$id;
+    }
+
+    
 
     $data = [
-        "to" => '91'.$billing->clientInfo->mobile_no,
+        "to" => '91'.$mobile,
         "type" => "template",
         "template" => [
             "language" => [
@@ -4372,8 +4722,13 @@ elseif ($templateName == "sr_link_est") {
 
     $url = env('EST_URL').$id;
 
+    if($mobile == 0){
+        $mobile = $estimate->clientInfo->mobile_no;
+    }
+    
+
     $data = [
-        "to" => '91'.$estimate->clientInfo->mobile_no,
+        "to" => '91'.$mobile,
         "type" => "template",
         "template" => [
             "language" => [
