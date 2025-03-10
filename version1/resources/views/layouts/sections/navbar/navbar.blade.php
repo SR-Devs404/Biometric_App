@@ -60,13 +60,25 @@ $navbarDetached = ($navbarDetached ?? '');
         <li class="nav-item navbar-dropdown dropdown-user dropdown">
             <a class="nav-link dropdown-toggle hide-arrow p-0" href="javascript:void(0);" data-bs-toggle="dropdown">
             @if ($settings->live == 1)
+                            @if (!empty(auth()->user()->profile_image))
                                 <div class="avatar avatar-online">
-                                    <img src="{{ asset('profile_images/' . auth()->user()->profile_image) }}" alt class="w-px-40 h-auto rounded-circle">
+                                        <img src="{{ asset('profile_images/' . auth()->user()->profile_image) }}" alt class="w-px-40 h-auto rounded-circle">
+                                </div>
+                            @else
+                                <div class="avatar avatar-online">
+                                    <img src="{{ asset("assets/img/avatars/1.png") }}" alt class="w-px-40 h-auto rounded-circle">
+                                </div>
+                            @endif
+                            @else
+                            @if (!empty(auth()->user()->profile_image))
+                                <div class="avatar avatar-offline">
+                                        <img src="{{ asset('profile_images/' . auth()->user()->profile_image) }}" alt class="w-px-40 h-auto rounded-circle">
                                 </div>
                             @else
                                 <div class="avatar avatar-offline">
-                                    <img src="{{ asset('profile_images/' . auth()->user()->profile_image) }}" alt class="w-px-40 h-auto rounded-circle">
+                                    <img src="{{ asset("assets/img/avatars/1.png") }}" alt class="w-px-40 h-auto rounded-circle">
                                 </div>
+                            @endif
                             @endif
 
             </a>
