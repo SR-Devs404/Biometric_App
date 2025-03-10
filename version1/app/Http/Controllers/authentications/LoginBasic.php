@@ -25,28 +25,32 @@ class LoginBasic extends Controller
         'password' => 'required|string',
     ]);
 
+    $currentHour = now()->format('H');
+
     // Determine the tenant based on the request URL
     $host = $request->getHost();
     $tenant = Tenant::where('url', $host)->first();
 
-    //if ($tenant) {
-        // Set the tenant database connection
-       // $this->setTenantConnection($tenant);
+    // Prepare credentials for authentication
+    $credentials = [
+        filter_var($request->input('email-username'), FILTER_VALIDATE_EMAIL) ? 'email' : 'mobile_no' => $request->input('email-username'),
+        'password' => $request->input('password'),
+    ];
 
-        // Prepare credentials for authentication
-        $credentials = [
-            filter_var($request->input('email-username'), FILTER_VALIDATE_EMAIL) ? 'email' : 'mobile_no' => $request->input('email-username'),
-            'password' => $request->input('password'),
-        ];
-
-        if (Auth::attempt($credentials)) {
-            $request->session()->regenerate();
-            return response()->json(['success' => true, 'message' => 'Login Successful!'], 200);
+    if (Auth::attempt($credentials)) {
+        // Check login time restriction for users who are not role_id = 1
+        if (($currentHour < 10 || $currentHour >= 20) && Auth::user()->role_id != 1) {
+            Auth::logout(); // Logout the user
+            return response()->json(['success' => false, 'message' => 'Login allowed only between 10 AM and 8 PM.'], 400);
         }
-   // }
+
+        $request->session()->regenerate();
+        return response()->json(['success' => true, 'message' => 'Login Successful!'], 200);
+    }
 
     return response()->json(['success' => false, 'message' => 'Incorrect Username or Password'], 400);
 }
+
 
 
 private function setTenantConnection($tenant)

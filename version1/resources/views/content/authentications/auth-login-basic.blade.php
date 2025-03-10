@@ -165,6 +165,7 @@
             window.location.href = '{{ route('dashboard-analytics') }}';
           }, 3000); // Delay for the alert
         } else {
+          hideLoader();
           showAlert(data.message, 'alert-danger', 'mdi mdi-bell-ring-outline');
           setTimeout(() => {
             location.reload(); // Reload the page
@@ -172,6 +173,7 @@
         }
       })
       .catch(error => {
+        hideLoader();
         showAlert('An error occurred.', 'alert-danger', 'mdi mdi-bell-ring-outline');
       });
     });
