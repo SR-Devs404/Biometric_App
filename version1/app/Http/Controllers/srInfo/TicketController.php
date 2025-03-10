@@ -146,7 +146,7 @@ class TicketController extends Controller
         $totalTicket = $totalTicketQuery->count();
         $completed = $completedQuery->where('status',8)->count();
         $pending = $pendingQuery->whereIn('status',[5,9])->count();
-        $totalAmount = $totalAmountQuery->whereIn('status',[5,9])->count();
+        $totalAmount = $totalAmountQuery->count();
 
         $clientList = User::where('type',1)->get();
 
