@@ -42,7 +42,12 @@ class LoginBasic extends Controller
         // Check login time restriction for users who are not role_id = 1
         if (($currentDay === 'Sunday' || $currentHour < 10 || $currentHour >= 20) && Auth::user()->role_id != 1) {
             Auth::logout(); // Logout the user
-            return response()->json(['success' => false, 'message' => 'Login allowed only between 10 AM and 8 PM.'], 400);
+            if($currentDay === 'Sunday'){
+                return response()->json(['success' => false, 'message' => 'Login allowed only on Working Days.'], 400);
+            }
+            else{
+                return response()->json(['success' => false, 'message' => 'Login allowed only between 10 AM and 8 PM.'], 400);
+            }
         }
 
         $request->session()->regenerate();
