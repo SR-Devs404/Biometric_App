@@ -39,7 +39,7 @@ public function assignedToInfo()
 
 public function clientInfo()
 {
-    return $this->belongsTo(User::class, 'assigned_to', 'id');
+    return $this->belongsTo(User::class, 'client_id', 'id');
 }
 
 
