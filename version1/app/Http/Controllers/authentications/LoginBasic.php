@@ -26,6 +26,7 @@ class LoginBasic extends Controller
     ]);
 
     $currentHour = now()->format('H');
+    $currentDay = now()->format('l');
 
     // Determine the tenant based on the request URL
     $host = $request->getHost();
@@ -39,7 +40,7 @@ class LoginBasic extends Controller
 
     if (Auth::attempt($credentials)) {
         // Check login time restriction for users who are not role_id = 1
-        if (($currentHour < 10 || $currentHour >= 20) && Auth::user()->role_id != 1) {
+        if (($currentDay === 'Sunday' || $currentHour < 10 || $currentHour >= 20) && Auth::user()->role_id != 1) {
             Auth::logout(); // Logout the user
             return response()->json(['success' => false, 'message' => 'Login allowed only between 10 AM and 8 PM.'], 400);
         }
