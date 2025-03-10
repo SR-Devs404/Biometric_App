@@ -95,71 +95,65 @@ class TicketController extends Controller
                 $query->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
 
                 $totalTicketQuery->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
-                $completedQuery->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
-                $pendingQuery->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
+                $completedQuery->whereBetween(DB::raw('DATE(ticket_date)'), [$startDate, $endDate]);
+                $pendingQuery->whereBetween(DB::raw('DATE(ticket_date)'), [$startDate, $endDate]);
                 $totalAmountQuery->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
             }
         }
         else{
             $today = now()->toDateString(); // Laravel helper for today's date (YYYY-MM-DD)
             $totalTicketQuery->whereDate('created_at', $today);
-            $completedQuery->whereDate('created_at', $today);
-            $pendingQuery->whereDate('created_at', $today);
+            $completedQuery->whereDate('ticket_date', $today);
+            $pendingQuery->whereDate('ticket_date', $today);
         }
 
         if (!empty($search)) {
             $query->where(function ($query) use ($search) {
-                $query->where('job_id', 'LIKE', "%{$search}%")  
+                $query->where('id', 'LIKE', "%{$search}%")  
                       ->orWhereHas('clientInfo', function ($q) use ($search) {
                           $q->where('name', 'LIKE', "%{$search}%");  
                       })
                       ->orWhereHas('clientInfo', function ($q) use ($search) {
                         $q->where('mobile_no', 'LIKE', "%{$search}%");  
                       })
-                      ->orWhereHas('serviceTypeInfo', function ($q) use ($search) {
+                      ->orWhereHas('assignedToInfo', function ($q) use ($search) {
+                        $q->where('name', 'LIKE', "%{$search}%");  
+                    })
+                    
+                      ->orWhereHas('assignedByInfo', function ($q) use ($search) {
                         $q->where('name', 'LIKE', "%{$search}%");  
                       })
-                      ->orWhereHas('brandInfo', function ($q) use ($search) {
-                        $q->where('name', 'LIKE', "%{$search}%");  
-                      })
-                      ->orWhereHas('modelInfo', function ($q) use ($search) {
-                        $q->where('name', 'LIKE', "%{$search}%");  
-                      })
+                      
                       ->orWhereHas('statusInfo', function ($q) use ($search) {
                         $q->where('name', 'LIKE', "%{$search}%");  
                     });
             });
         }
 
-        $jobList = $query->paginate(10)->appends($request->query());
+        $ticketManagerList = $query->paginate(10)->appends($request->query());
 
         $menuCategory = StatusCategory::where('menu_id', $menuID)->first();
-        $nonMenuCategory = StatusCategory::where('id', 4)->first();
 
-        // Extract IDs
-        $statusCategoryIds = [$menuCategory->id, $nonMenuCategory->id];
+        $nonMenuCategory = StatusCategory::whereIn('id', [0])->pluck('id')->toArray();
+
+        // Ensure menu category ID exists before merging
+        $statusCategoryIds = array_merge($menuCategory ? [$menuCategory->id] : [], $nonMenuCategory ? [$nonMenuCategory] : []);
 
         // Query Status
         $statusList = Status::whereIn('category', $statusCategoryIds)->get();
 
 
-        $totalJob = $totalTicketQuery->count();
-        $delivered = $completedQuery->where('status',8)->count();
+        $totalTicket = $totalTicketQuery->count();
+        $completed = $completedQuery->where('status',8)->count();
         $pending = $pendingQuery->whereIn('status',[5,9])->count();
-        $totalPending = $totalAmountQuery->whereIn('status',[5,9])->count();
+        $totalAmount = $totalAmountQuery->whereIn('status',[5,9])->count();
 
         $clientList = User::where('type',1)->get();
 
-        $statusCategory = StatusCategory::where('menu_id',27)->pluck('id')->toArray();
-
-        $selectList = SelectSr::all();
-
-        $dealers = User::whereIn('role_id',[5,6])->where('is_active',1)->get();
-
-        $products = Productmaster::select('id','name')->get();
+        $employeeList = User::where('type',2)->get();
 
 
-        return view('content.tickets.ticket-manager', compact('totalJob','delivered','pending','totalPending','jobList','statusList','clientList','selectList','dealers','products','brands','menuID'));
+        return view('content.tickets.ticket-manager', compact('totalTicket','completed','pending','totalAmount','ticketManagerList','statusList','clientList','employeeList','menuID'));
 
 
     }
