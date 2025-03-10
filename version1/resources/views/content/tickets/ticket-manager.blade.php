@@ -23,7 +23,7 @@
       <div class="card-body">
         <div class="d-flex justify-content-between">
           <div class="me-1">
-            <p class="text-heading mb-1">Total Stock</p>
+            <p class="text-heading mb-1">Total Tickets</p>
             <div class="d-flex align-items-center">
               <h4 class="mb-1 me-2">{{$totalStock}}</h4>
             </div>
@@ -43,7 +43,7 @@
       <div class="card-body">
         <div class="d-flex justify-content-between">
           <div class="me-1">
-            <p class="text-heading mb-1">In Stock</p>
+            <p class="text-heading mb-1">Total Completed</p>
             <div class="d-flex align-items-center">
               <h4 class="mb-1 me-2">{{$inStock}}</h4>
             </div>
@@ -63,7 +63,7 @@
       <div class="card-body">
         <div class="d-flex justify-content-between">
           <div class="me-1">
-            <p class="text-heading mb-1">Sold Out</p>
+            <p class="text-heading mb-1">Total Pending</p>
             <div class="d-flex align-items-center">
               <h4 class="mb-1 me-2">{{$soldOut}}</h4>
             </div>
@@ -83,7 +83,7 @@
       <div class="card-body">
         <div class="d-flex justify-content-between">
           <div class="me-1">
-            <p class="text-heading mb-1">S.No Pending</p>
+            <p class="text-heading mb-1">Total Amount</p>
             <div class="d-flex align-items-center">
               <h4 class="mb-1 me-2">{{$snoPending}}</h4>
             </div>
@@ -114,22 +114,22 @@
             <div class="d-flex justify-content-between align-items-center row pt-4 pb-2 gap-4 gap-md-0 gx-5">
             <input type="hidden" id="filter_menu_id" name="id" value="{{ $menuID }}">
             <div class="col-md-4 user_plan">
-                <select id="category" name="category" class="form-select text-capitalize" onchange="this.form.submit()">
+                <select id="ticket_client" name="ticket_client" class="form-select text-capitalize" onchange="this.form.submit()">
                     <option value="0">Select Category</option>
-                    @foreach($categorys as $category)
-                            <option value="{{ $category->id }}" {{ request('category') == $category->id ? 'selected' : '' }}>
-                                {{ $category->name }}
+                    @foreach($clients as $client)
+                            <option value="{{ $client->id }}" {{ request('ticket_client') == $client->id ? 'selected' : '' }}>
+                                {{ $client->name }}
                             </option>
                     @endforeach
                 </select>
                 </div>
                 <!-- Client Filter -->
                 <div class="col-md-4 user_role">
-                <select id="stock_product" name="stock_product" class="form-select text-capitalize" onchange="this.form.submit()">
-                    <option value="0">Select Product</option>
-                    @foreach($productFilter as $product)
-                            <option value="{{ $product->id }}" {{ request('stock_product') == $product->id ? 'selected' : '' }}>
-                                {{ $product->name }}
+                <select id="ticket_employee" name="ticket_employee" class="form-select text-capitalize" onchange="this.form.submit()">
+                    <option value="0">Select Employee</option>
+                    @foreach($employees as $employee)
+                            <option value="{{ $employee->id }}" {{ request('ticket_employee') == $employee->id ? 'selected' : '' }}>
+                                {{ $employee->name }}
                             </option>
                     @endforeach
                 </select>
@@ -168,10 +168,7 @@
 
         <div class="d-flex align-items-center">
             <!-- Single Date Field for Date Range -->
-            <a href="{{ route('stock-bulk-add-sr', ['menuID' => $menuID]) }}" title="Edit" class="btn btn-primary ms-2 sm">
-            Bulk Add
-            </a>
-
+            
             <div class="ms-2">
                 <input type="text" id="filterDateRange" name="filter_date_range" value="{{ request('filter_date_range') }}" class="form-control" placeholder="Select Date Range">
             </div>
@@ -181,7 +178,7 @@
             </div>
 
             <button type="button" class="btn btn-primary ms-2" data-bs-toggle="modal" data-bs-target="#tenantRegistrationModal">
-             Add Stock
+             Raise Ticket
            </button>
         </div>
     </div>
@@ -195,13 +192,14 @@
                 <th style="width: 4px"></th>                
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Status</th>
                 <th style="width: 18px; text-align: center;">S.NO</th>
-                <th style="min-width: 150px; max-width: 100%; text-align: center;">Product</th>
-                <th style="min-width: 150px; max-width: 100%; text-align: center;">SNO</th>
-                <th style="min-width: 150px; max-width: 100%; text-align: center;">HSN Code</th>
-                <th style="min-width: 150px; max-width: 100%; text-align: center;">Dealer</th>
-                <th style="min-width: 150px; max-width: 100%; text-align: center;">Sold To</th>
-                <th style="min-width: 150px; max-width: 100%; text-align: center;">Sold Date</th>
-                <th style="min-width: 150px; max-width: 100%; text-align: center;">Order No</th>
+                <th style="min-width: 150px; max-width: 100%; text-align: center;">Ticket No</th>
+                <th style="min-width: 150px; max-width: 100%; text-align: center;">Client</th>
+                <th style="min-width: 150px; max-width: 100%; text-align: center;">Mobile No</th>
+                <th style="min-width: 150px; max-width: 100%; text-align: center;">Complaint</th>
+                <th style="min-width: 150px; max-width: 100%; text-align: center;">Address</th>
+                <th style="min-width: 150px; max-width: 100%; text-align: center;">Assigned To</th>
+                <th style="min-width: 150px; max-width: 100%; text-align: center;">Total Hours</th>
+                <th style="min-width: 150px; max-width: 100%; text-align: center;">Total Amount</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Created By</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Created At</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Updated By</th>
