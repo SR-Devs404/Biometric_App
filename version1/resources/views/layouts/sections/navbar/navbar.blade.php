@@ -88,13 +88,25 @@ $navbarDetached = ($navbarDetached ?? '');
                         <div class="d-flex align-items-center">
                             <div class="flex-shrink-0 me-2 pe-1">
                             @if ($settings->live == 1)
-                                <div class="avatar avatar-online">
-                                    <img src="{{ asset('profile_images/' . auth()->user()->profile_image) }}" alt class="w-px-40 h-auto rounded-circle">
+                                    @if (!empty(auth()->user()->profile_image))
+                                        <div class="avatar avatar-online">
+                                                <img src="{{ asset('profile_images/' . auth()->user()->profile_image) }}" alt class="w-px-40 h-auto rounded-circle">
+                                        </div>
+                                    @else
+                                        <div class="avatar avatar-online">
+                                            <img src="{{ asset("assets/img/avatars/1.png") }}" alt class="w-px-40 h-auto rounded-circle">
+                                        </div>
+                                    @endif
+                            @else
+                            @if (!empty(auth()->user()->profile_image))
+                                <div class="avatar avatar-offline">
+                                        <img src="{{ asset('profile_images/' . auth()->user()->profile_image) }}" alt class="w-px-40 h-auto rounded-circle">
                                 </div>
                             @else
                                 <div class="avatar avatar-offline">
-                                    <img src="{{ asset('profile_images/' . auth()->user()->profile_image) }}" alt class="w-px-40 h-auto rounded-circle">
+                                    <img src="{{ asset("assets/img/avatars/1.png") }}" alt class="w-px-40 h-auto rounded-circle">
                                 </div>
+                            @endif
                             @endif
 
                                 
