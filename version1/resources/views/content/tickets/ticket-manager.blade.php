@@ -116,7 +116,7 @@
             <div class="col-md-4 user_plan">
                 <select id="ticket_client" name="ticket_client" class="form-select text-capitalize" onchange="this.form.submit()">
                     <option value="0">Select Category</option>
-                    @foreach($clients as $client)
+                    @foreach($clientList as $client)
                             <option value="{{ $client->id }}" {{ request('ticket_client') == $client->id ? 'selected' : '' }}>
                                 {{ $client->name }}
                             </option>
@@ -127,7 +127,7 @@
                 <div class="col-md-4 user_role">
                 <select id="ticket_employee" name="ticket_employee" class="form-select text-capitalize" onchange="this.form.submit()">
                     <option value="0">Select Employee</option>
-                    @foreach($employees as $employee)
+                    @foreach($employeeList as $employee)
                             <option value="{{ $employee->id }}" {{ request('ticket_employee') == $employee->id ? 'selected' : '' }}>
                                 {{ $employee->name }}
                             </option>
@@ -207,20 +207,20 @@
             </tr>
         </thead>
         <tbody>
-    @foreach($stockList as $index => $stock)
+    @foreach($ticketManagerList as $index => $ticketManager)
     <!-- Main row -->
     <tr class="clickable-row
-        @if(empty($stock->sno))
+        @if(empty($ticketManagerList->sno))
             bg-light 
         @endif
         "
-        data-id="{{ $stock->id }}"
-        data-sno="{{ $stock->sno }}"
-        data-hsn="{{ $stock->productInfo->hsncode }}"
-        data-product="{{ $stock->productInfo->name }}"
-        data-soldTo="{{ $stock->soldInfo->name ?? ''}}"
-        data-soldDate="{{ $stock->sold_at}}"
-        data-dealer="{{$stock->dealer_id}}"
+        data-id="{{ $ticketManagerList->id }}"
+        data-sno="{{ $ticketManagerList->sno }}"
+        data-hsn="{{ $ticketManagerList->productInfo->hsncode }}"
+        data-product="{{ $ticketManagerList->productInfo->name }}"
+        data-soldTo="{{ $ticketManagerList->soldInfo->name ?? ''}}"
+        data-soldDate="{{ $ticketManagerList->sold_at}}"
+        data-dealer="{{$ticketManagerList->dealer_id}}"
     >
         <td>
             <div class="circle-btn">
@@ -233,30 +233,30 @@
         <td style="min-width: 150px; max-width: 100%;">
               <span 
                   class="badge status-badge" 
-                  style="background-color: {{ $stock->statusInfo->color }};" 
-                  onclick="openStatusModal('{{ $stock->id }}','{{$stock->status}}')">
-                  {{ $stock->statusInfo->name }}
+                  style="background-color: {{ $ticketManagerList->statusInfo->color }};" 
+                  onclick="openStatusModal('{{ $ticketManagerList->id }}','{{$ticketManagerList->status}}')">
+                  {{ $ticketManagerList->statusInfo->name }}
               </span>
           </td>
 
 
         <td style="text-align: center;">
-            {{ ($stockList->currentPage() - 1) * $stockList->perPage() + $index + 1 }} <!-- Pagination S.NO -->
+            {{ ($ticketManagerList->currentPage() - 1) * $ticketManagerList->perPage() + $index + 1 }} <!-- Pagination S.NO -->
         </td>
         
         <td style="min-width: 150px; max-width: 100%;">
-                {{ $stock->productInfo->name }}
+                {{ $ticketManagerList->productInfo->name }}
         </td>
-        <td style="min-width: 150px; max-width: 100%;">{{ $stock->sno ?? '' }}</td>
-        <td style="min-width: 150px; max-width: 100%;">{{ $stock->productInfo->hsncode }}</td>
-        <td style="min-width: 150px; max-width: 100%;">{{ $stock->dealerInfo->name ?? '' }}</td>
-        <td style="min-width: 150px; max-width: 100%;">{{ $stock->soldInfo->name ?? '' }}</td>
-        <td style="min-width: 150px; max-width: 100%;">{{ $stock->sold_at }}</td>               
-        <td style="min-width: 150px; max-width: 100%;">{{ $stock->orderInfo->order_no ?? '' }}</td>
-        <td style="min-width: 150px; max-width: 100%;">{{ $stock->createdByInfo->name ?? '' }}</td>
-        <td style="min-width: 150px; max-width: 100%;">{{ $stock->created_at }}</td>
-        <td style="min-width: 150px; max-width: 100%;">{{ $stock->updatedByInfo->name ?? '' }}</td>
-        <td style="min-width: 150px; max-width: 100%;">{{ $stock->updated_at }}</td>
+        <td style="min-width: 150px; max-width: 100%;">{{ $ticketManagerList->sno ?? '' }}</td>
+        <td style="min-width: 150px; max-width: 100%;">{{ $ticketManagerList->productInfo->hsncode }}</td>
+        <td style="min-width: 150px; max-width: 100%;">{{ $ticketManagerList->dealerInfo->name ?? '' }}</td>
+        <td style="min-width: 150px; max-width: 100%;">{{ $ticketManagerList->soldInfo->name ?? '' }}</td>
+        <td style="min-width: 150px; max-width: 100%;">{{ $ticketManagerList->sold_at }}</td>               
+        <td style="min-width: 150px; max-width: 100%;">{{ $ticketManagerList->orderInfo->order_no ?? '' }}</td>
+        <td style="min-width: 150px; max-width: 100%;">{{ $ticketManagerList->createdByInfo->name ?? '' }}</td>
+        <td style="min-width: 150px; max-width: 100%;">{{ $ticketManagerList->created_at }}</td>
+        <td style="min-width: 150px; max-width: 100%;">{{ $ticketManagerList->updatedByInfo->name ?? '' }}</td>
+        <td style="min-width: 150px; max-width: 100%;">{{ $ticketManagerList->updated_at }}</td>
     </tr>
     @endforeach
 </tbody>
@@ -299,21 +299,21 @@
 <!-- Pagination -->
 <!-- Pagination -->
 @php
-    $currentPage = $stockList->currentPage();
-    $lastPage = $stockList->lastPage();
+    $currentPage = $ticketManagerList->currentPage();
+    $lastPage = $ticketManagerList->lastPage();
     $start = max(1, $currentPage - 4); // Ensure the first page starts correctly
     $end = min($lastPage, $start + 9); // Limit to 10 pages
 @endphp
 
 <div class="card-footer d-flex justify-content-between align-items-center p-3 bg-light border-top">
     <div>
-        Showing <strong>{{ $stockList->firstItem() }}</strong> to <strong>{{ $stockList->lastItem() }}</strong> of <strong>{{ $stockList->total() }}</strong> entries
+        Showing <strong>{{ $ticketManagerList->firstItem() }}</strong> to <strong>{{ $ticketManagerList->lastItem() }}</strong> of <strong>{{ $ticketManagerList->total() }}</strong> entries
     </div>
     <nav aria-label="Page navigation">
         <ul class="pagination mb-0">
             <!-- Previous Page Link -->
-            <li class="page-item {{ $stockList->onFirstPage() ? 'disabled' : '' }}">
-                <a class="page-link" href="{{ $stockList->previousPageUrl() }}" aria-label="Previous">
+            <li class="page-item {{ $ticketManagerList->onFirstPage() ? 'disabled' : '' }}">
+                <a class="page-link" href="{{ $ticketManagerList->previousPageUrl() }}" aria-label="Previous">
                     <span aria-hidden="true">&laquo;</span>
                 </a>
             </li>
@@ -321,13 +321,13 @@
             <!-- Pagination Links (Limited to 10) -->
             @for ($page = $start; $page <= $end; $page++)
                 <li class="page-item {{ $page == $currentPage ? 'active' : '' }}">
-                    <a class="page-link" href="{{ $stockList->url($page) }}">{{ $page }}</a>
+                    <a class="page-link" href="{{ $ticketManagerList->url($page) }}">{{ $page }}</a>
                 </li>
             @endfor
 
             <!-- Next Page Link -->
-            <li class="page-item {{ $stockList->hasMorePages() ? '' : 'disabled' }}">
-                <a class="page-link" href="{{ $stockList->nextPageUrl() }}" aria-label="Next">
+            <li class="page-item {{ $ticketManagerList->hasMorePages() ? '' : 'disabled' }}">
+                <a class="page-link" href="{{ $ticketManagerList->nextPageUrl() }}" aria-label="Next">
                     <span aria-hidden="true">&raquo;</span>
                 </a>
             </li>
