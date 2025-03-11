@@ -235,7 +235,7 @@
                 @endif
                 <i class="mdi mdi-close-circle cancel-action" style="cursor:pointer; color: {{ $theme->hoverColor}};" title="Cancel"></i>
 
-                <a id="googleMapLink" href="#" target="_blank">
+                <a href="#" id="googleMapLink">
                     <i class="mdi mdi-google-maps" style="cursor:pointer; color:#4285F4;" title="Get Directions"></i>
                 </a>
 
@@ -874,6 +874,7 @@ $(document).ready(function () {
     // Function to get the current location and generate Google Maps link
     function generateMapLink() {
         if (navigator.geolocation) {
+            // Request permission and get the current position
             navigator.geolocation.getCurrentPosition(function(position) {
                 var currentLat = position.coords.latitude;
                 var currentLong = position.coords.longitude;
@@ -882,16 +883,25 @@ $(document).ready(function () {
                 // Construct the Google Maps link with origin and destination
                 var mapsUrl = "https://www.google.com/maps/dir/?api=1&origin=" + currentLat + "," + currentLong + "&destination=" + destination;
 
-                // Update the link dynamically
-                document.getElementById("googleMapLink").href = mapsUrl;
+                // Open the Google Maps link in a new tab
+                window.open(mapsUrl, '_blank');
+            }, function(error) {
+                alert("Location permission denied or failed.");
             });
         } else {
             alert("Geolocation is not supported by this browser.");
         }
     }
 
-    // Call the function when the page is ready
-    window.onload = generateMapLink;
+    // Attach the generateMapLink function to the icon click event
+    document.addEventListener('DOMContentLoaded', function() {
+        var mapLink = document.getElementById('googleMapLink');
+        mapLink.addEventListener('click', function(e) {
+            e.preventDefault();  // Prevent default behavior
+            generateMapLink();   // Call the function to get location and generate the link
+        });
+    });
 </script>
+
 @endsection
 
