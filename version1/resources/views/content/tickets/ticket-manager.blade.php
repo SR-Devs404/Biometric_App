@@ -226,8 +226,12 @@
         <td>
             <div class="circle-btn">
                 <i class="mdi mdi-eye view-details" style="cursor:pointer;"></i>
-                @if (auth()->user()->id == 1)
-                  <i class="hover-link mdi mdi-delete delete-icon" style="cursor:pointer;" title="Delete" data-id="{{ $ticketManager->id }}" data-type="stock"></i>
+                @if ($ticketManager->assigned_to == 0 && $ticketManager->status != 31 && auth()->user()->role_id == 1)
+                    {{-- Show "Assign" icon when not assigned --}}
+                    <i class="mdi mdi-account-plus assign-ticket" style="cursor:pointer;" title="Assign"></i>
+                @elseif($ticketManager->status != 31 && auth()->user()->role_id == 1)
+                    {{-- Show "Reassign" icon when already assigned --}}
+                    <i class="mdi mdi-account-switch reassign-ticket" style="cursor:pointer;" title="Reassign"></i>
                 @endif
             </div>
         </td>
