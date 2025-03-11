@@ -225,15 +225,20 @@
     >
         <td>
             <div class="circle-btn">
-                <i class="mdi mdi-eye view-details" style="cursor:pointer;"></i>
+                <i class="mdi mdi-eye view-details" style="cursor:pointer; color: {{ $theme->hoverColor}};"></i>
                 @if ($ticketManager->assigned_to == 0 && $ticketManager->status != 31 && auth()->user()->role_id == 1)
                     {{-- Show "Assign" icon when not assigned --}}
-                    <i class="mdi mdi-account-plus assign-ticket" style="cursor:pointer;" title="Assign"></i>
+                    <i class="mdi mdi-account-plus assign-ticket" style="cursor:pointer; color: {{ $theme->hoverColor}};" title="Assign"></i>
                 @elseif($ticketManager->status != 31 && auth()->user()->role_id == 1)
                     {{-- Show "Reassign" icon when already assigned --}}
-                    <i class="mdi mdi-account-switch reassign-ticket" style="cursor:pointer;" title="Reassign"></i>
+                    <i class="mdi mdi-account-switch reassign-ticket" style="cursor:pointer; color: {{ $theme->hoverColor}};" title="Reassign"></i>
                 @endif
-                <i class="mdi mdi-close-circle cancel-action" style="cursor:pointer; color:red;" title="Cancel"></i>
+                <i class="mdi mdi-close-circle cancel-action" style="cursor:pointer; color: {{ $theme->hoverColor}};" title="Cancel"></i>
+
+                <a id="googleMapLink" href="#" target="_blank">
+                    <i class="mdi mdi-google-maps" style="cursor:pointer; color:#4285F4;" title="Get Directions"></i>
+                </a>
+
             </div>
         </td>
         <td style="min-width: 150px; max-width: 100%;">
@@ -865,6 +870,28 @@ $(document).ready(function () {
     });
 });
 </script>
+<script>
+    // Function to get the current location and generate Google Maps link
+    function generateMapLink() {
+        if (navigator.geolocation) {
+            navigator.geolocation.getCurrentPosition(function(position) {
+                var currentLat = position.coords.latitude;
+                var currentLong = position.coords.longitude;
+                var destination = "{{ urlencode($ticketManager->address) }}";
 
+                // Construct the Google Maps link with origin and destination
+                var mapsUrl = "https://www.google.com/maps/dir/?api=1&origin=" + currentLat + "," + currentLong + "&destination=" + destination;
+
+                // Update the link dynamically
+                document.getElementById("googleMapLink").href = mapsUrl;
+            });
+        } else {
+            alert("Geolocation is not supported by this browser.");
+        }
+    }
+
+    // Call the function when the page is ready
+    window.onload = generateMapLink;
+</script>
 @endsection
 
