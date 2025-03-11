@@ -410,7 +410,7 @@
   </div>
 </div>
 
-<div class="modal fade" id="ticketModel" tabindex="-1" aria-labelledby="ticketModalLabel" aria-hidden="true">
+<div class="modal fade" id="ticketModal" tabindex="-1" aria-labelledby="ticketModalLabel" aria-hidden="true">
   <div class="modal-dialog modal-lg-custom">
     <div class="modal-content">
       <div class="modal-header">
@@ -462,7 +462,7 @@
             </div>
             <div class="col-md-4">
               <div class="input-group input-group-merge">
-                <span class="input-group-text"><i class="mdi mdi-currency-usd"></i></span> <!-- Updated icon for total_amount -->
+                <span class="input-group-text"><i class="mdi mdi-currency-inr"></i></span> <!-- Updated icon for total_amount -->
                 <input type="text" class="form-control" id="ticket-total_amount" name="total_amount" value="" readonly />
               </div>
             </div>
