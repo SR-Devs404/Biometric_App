@@ -25,7 +25,7 @@
           <div class="me-1">
             <p class="text-heading mb-1">Total Tickets</p>
             <div class="d-flex align-items-center">
-              <h4 class="mb-1 me-2">{{$totalStock}}</h4>
+              <h4 class="mb-1 me-2">{{$totalTicket}}</h4>
             </div>
           </div>
           <div class="avatar">
@@ -45,7 +45,7 @@
           <div class="me-1">
             <p class="text-heading mb-1">Total Completed</p>
             <div class="d-flex align-items-center">
-              <h4 class="mb-1 me-2">{{$inStock}}</h4>
+              <h4 class="mb-1 me-2">{{$completed}}</h4>
             </div>
           </div>
           <div class="avatar">
@@ -65,7 +65,7 @@
           <div class="me-1">
             <p class="text-heading mb-1">Total Pending</p>
             <div class="d-flex align-items-center">
-              <h4 class="mb-1 me-2">{{$soldOut}}</h4>
+              <h4 class="mb-1 me-2">{{$pending}}</h4>
             </div>
           </div>
           <div class="avatar">
@@ -85,7 +85,7 @@
           <div class="me-1">
             <p class="text-heading mb-1">Total Amount</p>
             <div class="d-flex align-items-center">
-              <h4 class="mb-1 me-2">{{$snoPending}}</h4>
+              <h4 class="mb-1 me-2">{{$totalAmount}}</h4>
             </div>
           </div>
           <div class="avatar">
@@ -115,10 +115,10 @@
             <input type="hidden" id="filter_menu_id" name="id" value="{{ $menuID }}">
             <div class="col-md-4 user_plan">
                 <select id="ticket_client" name="ticket_client" class="form-select text-capitalize" onchange="this.form.submit()">
-                    <option value="0">Select Category</option>
-                    @foreach($clientList as $client)
-                            <option value="{{ $client->id }}" {{ request('ticket_client') == $client->id ? 'selected' : '' }}>
-                                {{ $client->name }}
+                    <option value="0">Select Client</option>
+                    @foreach($dataList as $data)
+                            <option value="{{ $data->contact_no }}" {{ request('ticket_client') == $data->contact_no ? 'selected' : '' }}>
+                                {{ $data->client_name }}
                             </option>
                     @endforeach
                 </select>
@@ -192,11 +192,12 @@
                 <th style="width: 4px"></th>                
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Status</th>
                 <th style="width: 18px; text-align: center;">S.NO</th>
+                <th style="min-width: 150px; max-width: 100%; text-align: center;">Ticket Date</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Ticket No</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Client</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Mobile No</th>
-                <th style="min-width: 150px; max-width: 100%; text-align: center;">Complaint</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Address</th>
+                <th style="min-width: 150px; max-width: 100%; text-align: center;">Complaint</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Assigned To</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Total Hours</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Total Amount</th>
@@ -210,17 +211,17 @@
     @foreach($ticketManagerList as $index => $ticketManager)
     <!-- Main row -->
     <tr class="clickable-row
-        @if(empty($ticketManagerList->sno))
+        @if(empty($ticketManager->sno))
             bg-light 
         @endif
         "
-        data-id="{{ $ticketManagerList->id }}"
-        data-sno="{{ $ticketManagerList->sno }}"
-        data-hsn="{{ $ticketManagerList->productInfo->hsncode }}"
-        data-product="{{ $ticketManagerList->productInfo->name }}"
-        data-soldTo="{{ $ticketManagerList->soldInfo->name ?? ''}}"
-        data-soldDate="{{ $ticketManagerList->sold_at}}"
-        data-dealer="{{$ticketManagerList->dealer_id}}"
+        data-id="{{ $ticketManager->id }}"
+        data-sno="{{ $ticketManager->sno }}"
+        data-hsn="{{ $ticketManager->productInfo->hsncode }}"
+        data-product="{{ $ticketManager->productInfo->name }}"
+        data-soldTo="{{ $ticketManager->soldInfo->name ?? ''}}"
+        data-soldDate="{{ $ticketManager->sold_at}}"
+        data-dealer="{{$ticketManager->dealer_id}}"
     >
         <td>
             <div class="circle-btn">
@@ -233,9 +234,9 @@
         <td style="min-width: 150px; max-width: 100%;">
               <span 
                   class="badge status-badge" 
-                  style="background-color: {{ $ticketManagerList->statusInfo->color }};" 
-                  onclick="openStatusModal('{{ $ticketManagerList->id }}','{{$ticketManagerList->status}}')">
-                  {{ $ticketManagerList->statusInfo->name }}
+                  style="background-color: {{ $ticketManager->statusInfo->color }};" 
+                  onclick="openStatusModal('{{ $ticketManager->id }}','{{$ticketManager->status}}')">
+                  {{ $ticketManager->statusInfo->name }}
               </span>
           </td>
 
@@ -243,20 +244,24 @@
         <td style="text-align: center;">
             {{ ($ticketManagerList->currentPage() - 1) * $ticketManagerList->perPage() + $index + 1 }} <!-- Pagination S.NO -->
         </td>
-        
+        <td style="min-width: 150px; max-width: 100%;">{{ $ticketManager->ticket_date}}</td>
         <td style="min-width: 150px; max-width: 100%;">
-                {{ $ticketManagerList->productInfo->name }}
+
+                <i class="hover-link view-details" style="cursor:pointer;" title="View">
+                  T-{{ $ticketManager->id }}
+                </i>
         </td>
-        <td style="min-width: 150px; max-width: 100%;">{{ $ticketManagerList->sno ?? '' }}</td>
-        <td style="min-width: 150px; max-width: 100%;">{{ $ticketManagerList->productInfo->hsncode }}</td>
-        <td style="min-width: 150px; max-width: 100%;">{{ $ticketManagerList->dealerInfo->name ?? '' }}</td>
-        <td style="min-width: 150px; max-width: 100%;">{{ $ticketManagerList->soldInfo->name ?? '' }}</td>
-        <td style="min-width: 150px; max-width: 100%;">{{ $ticketManagerList->sold_at }}</td>               
-        <td style="min-width: 150px; max-width: 100%;">{{ $ticketManagerList->orderInfo->order_no ?? '' }}</td>
-        <td style="min-width: 150px; max-width: 100%;">{{ $ticketManagerList->createdByInfo->name ?? '' }}</td>
-        <td style="min-width: 150px; max-width: 100%;">{{ $ticketManagerList->created_at }}</td>
-        <td style="min-width: 150px; max-width: 100%;">{{ $ticketManagerList->updatedByInfo->name ?? '' }}</td>
-        <td style="min-width: 150px; max-width: 100%;">{{ $ticketManagerList->updated_at }}</td>
+        <td style="min-width: 150px; max-width: 100%;">{{ $ticketManager->clientInfo->name}}</td>
+        <td style="min-width: 150px; max-width: 100%;">{{ $ticketManager->clientInfo->mobile_no }}</td>
+        <td style="min-width: 150px; max-width: 100%;">{{ $ticketManager->clientInfo->address }}</td>
+        <td style="min-width: 150px; max-width: 100%;">{{ $ticketManager->complaint }}</td>
+        <td style="min-width: 150px; max-width: 100%;">{{ $ticketManager->assignedToInfo->name ?? '' }}</td>
+        <td style="min-width: 150px; max-width: 100%;">{{ $ticketManager->total_hours }}</td>               
+        <td style="min-width: 150px; max-width: 100%;">{{ $ticketManager->total_amount}}</td>
+        <td style="min-width: 150px; max-width: 100%;">{{ $ticketManager->createdByInfo->name ?? '' }}</td>
+        <td style="min-width: 150px; max-width: 100%;">{{ $ticketManager->created_at }}</td>
+        <td style="min-width: 150px; max-width: 100%;">{{ $ticketManager->updatedByInfo->name ?? '' }}</td>
+        <td style="min-width: 150px; max-width: 100%;">{{ $ticketManager->updated_at }}</td>
     </tr>
     @endforeach
 </tbody>
@@ -341,7 +346,7 @@
   <div class="modal-dialog">
     <div class="modal-content">
       <div class="modal-header">
-        <h5 class="modal-title" id="tenantRegistrationModalLabel">New Stock</h5>
+        <h5 class="modal-title" id="tenantRegistrationModalLabel">New Ticket</h5>
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
       <div class="modal-body">
@@ -349,29 +354,35 @@
           @csrf
 
           <div id="product-details-section">
-            <input type="hidden" class="form-control" id="product_id" name="product_id" value="0" />
+            <input type="hidden" class="form-control" id="client_id" name="client_id" value="{{ $clientID }}" />
             <!-- First Row -->
             <div class="row mb-4">
-                <datalist id="productSuggestions">
-                  @foreach($products as $product)
-                    <option value="{{ $product->name }}">{{ $product->hsncode }}</option>
+                <datalist id="mobileSuggestions">
+                  @foreach($dataList as $data)
+                    <option value="{{ $data->contact_no }}">{{ $data->client_name }}</option>
                   @endforeach
                 </datalist>
-                <label for="product" class="form-label">Product Name</label>
-                <input type="text" list="productSuggestions" class="form-control" id="product" name="product" placeholder="Product Name" required />
+                <label for="mobile" class="form-label">Whatsapp No</label>
+                <input type="text" list="mobileSuggestions" class="form-control" id="mobile" name="mobile" placeholder="Mobile No" required />
+            </div>
+            
+            <div class="row mb-4">
+                <label for="client" class="form-label">Name</label>
+                <input type="text" class="form-control" id="client" name="client" placeholder="Client Name" required />
+            </div>
+
+            <div class="row mb-4">
+                <label for="service_date" class="form-label">Service Date</label>
+                <input type="date" class="form-control" id="service_date" name="service_date" required />
+            </div>
+
+            <div class="row mb-4">
+                <label for="complaint" class="form-label">Complaint</label>
+                <textarea id="complaint" name="complaint" class="form-control" rows="3" placeholder="Enter Complaint"></textarea>
             </div>
             <div class="row mb-4">
-            <label for="dealer" class="form-label">Dealer</label>
-                <select id="dealer" name="dealer" class="form-select text-capitalize" required>
-                  <option value="0">No Dealer</option>
-                  @foreach($dealers as $dealer)
-                    <option value="{{ $dealer->id }}">{{ $dealer->name }}</option>
-                  @endforeach
-                </select>            
-             </div>
-            <div class="row mb-4">
-                <label for="sno" class="form-label">Serial No</label>
-                <input type="text"  class="form-control" id="sno" name="sno" placeholder="#123ABC" required />
+                <label for="address" class="form-label">Address</label>
+                <textarea id="address" name="address" class="form-control" rows="3" placeholder="Enter Address"></textarea>
             </div>
           </div>
         </form>
@@ -428,16 +439,6 @@
               </div>
             </div>
           </div>
-          <div class="row mb-4">
-          <div class="input-group input-group-merge">
-                <select id="dealer_edit" name="dealer" class="form-select text-capitalize" required>
-                  <option value="0">No Dealer</option>
-                  @foreach($dealers as $dealer)
-                    <option value="{{ $dealer->id }}">{{ $dealer->name }}</option>
-                  @endforeach
-                </select> 
-           </div>                 
-           </div>
           <div class="input-group input-group-merge mb-4">
             <span id="input-group-text" class="input-group-text"><i class="mdi mdi-barcode"></i></span>
             <input type="text" class="form-control" id="sno_edit" name="sno" placeholder="#123ABC" aria-label="#123ABC" required/>
@@ -504,37 +505,29 @@
 
 <script>
   document.addEventListener('DOMContentLoaded', function () {
-    const productInput = document.getElementById('product');
-    const productIdInput = document.getElementById('product_id');
-
-    const productList = {
-        @foreach($products as $product)
-            "{{ $product->name }}": { name: "{{ $product->name }}", id: "{{ $product->id }}" },
+    const mobileInput = document.getElementById('mobile');
+    const clientInput = document.getElementById('client');
+  
+    const clientList = {
+        @foreach($dataList as $data)
+            "{{ $data->contact_no }}": { name: "{{ $data->client_name }}", id: "{{ $data->id }}" },
         @endforeach
     };
 
+    mobileInput.addEventListener('input', function () {
+        const selectedMobile = mobileInput.value;
 
-    // Listen for changes in the mobile input
-    productInput.addEventListener('input', function () {
-        const selectedProduct = productInput.value;
-
-        // Check if the mobile number exists in the client list
-        if (productList[selectedProduct]) {
-            productIdInput.value = productList[selectedProduct].id;
+        if (clientList[selectedMobile]) {
+            clientInput.value = clientList[selectedMobile].name;
+      
         } else {
-            clientIdInput.value = 0;
+            clientInput.value = '';
         }
     });
   });
 </script>
-<script> 
-  $('#editModal').draggable({
-  handle: '.modal-header'
-});
-$('#editModal2').draggable({
-  handle: '.modal-header'
-});
-</script>
+
+
 
 <script>
     document.addEventListener('DOMContentLoaded', function () {

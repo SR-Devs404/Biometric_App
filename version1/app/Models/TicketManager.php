@@ -24,7 +24,9 @@ class TicketManager extends Model
         'assigned_by',
         'created_by',
         'updated_by',
-        'status'
+        'status',
+        'contact_no',
+        'client_name'
     ];
 
     public function statusInfo()

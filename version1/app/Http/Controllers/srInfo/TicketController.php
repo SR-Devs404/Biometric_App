@@ -56,7 +56,14 @@ class TicketController extends Controller
 
         $menuID = $request->id;
 
-        $client = $request->input('ticket_client', 0);  
+        $user = Auth::user();
+        if($user->type == 1){
+            $client = $user->id;  
+        }
+        else{
+            $client = 0;  
+        }
+        $ticketClient = $request->input('ticket_client', 0);    
         $employee = $request->input('ticket_employee', 0);  
         $statusId = $request->input('status_id', 0);  
         $filterDateRange = $request->input('filter_date_range'); 
@@ -74,6 +81,10 @@ class TicketController extends Controller
 
         if ($client != 0) {
             $query->where('client_id', $client);
+        }
+
+        if ($ticketClient != 0) {
+            $query->where('contact_no', $ticketClient);
         }
     
         if ($employee != 0) {
@@ -148,12 +159,19 @@ class TicketController extends Controller
         $pending = $pendingQuery->whereIn('status',[5,9])->count();
         $totalAmount = $totalAmountQuery->count();
 
+        if($user->type == 1){
+            $clientID = $user->id;
+            $dataList = TicketManager::select('id','client_name','contact_no')->where('client_id',$user->id)->distinct('contact_no')->get();
+        }
+        else{
+            $dataList = TicketManager::select('id','client_name','contact_no')->distinct('contact_no')->get();
+            $clientID = 0;
+        }
         $clientList = User::where('type',1)->get();
-
         $employeeList = User::where('type',2)->get();
 
 
-        return view('content.tickets.ticket-manager', compact('totalTicket','completed','pending','totalAmount','ticketManagerList','statusList','clientList','employeeList','menuID'));
+        return view('content.tickets.ticket-manager', compact('totalTicket','completed','pending','totalAmount','ticketManagerList','statusList','clientList','employeeList','menuID','clientID','dataList'));
 
 
     }

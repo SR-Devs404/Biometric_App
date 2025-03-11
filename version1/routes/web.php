@@ -52,6 +52,7 @@ use App\Http\Controllers\billing\EstimationController;
 use App\Http\Controllers\billing\InvoiceController;
 use App\Http\Controllers\srInfo\SRINFOController;
 use App\Http\Controllers\srInfo\LaptopController;
+use App\Http\Controllers\srInfo\TicketController;
 use App\Exports\EstimatesExportAkc;
 use App\Exports\HeaderExport;
 use App\Exports\InvoiceExportAkc;
@@ -245,7 +246,8 @@ Route::post('/send-bill', [SRINFOController::class, 'sendBill'])->name('send-bil
 Route::get('/send-pdf-sr/{id}', [SRINFOController::class, 'sendBillPDF'])->name('send-pdf-sr');
 
 
-
+//Ticket Management
+Route::get('/ticket-management', [TicketController::class, 'ticketManagerList'])->name('ticket-management');
 
 
 
