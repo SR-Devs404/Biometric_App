@@ -448,7 +448,7 @@
             <div class="col-md-6">
               <div class="input-group input-group-merge">
                 <span class="input-group-text"><i class="mdi mdi-account-settings-outline"></i></span> <!-- Updated icon for assigned_to -->
-                <input type="text" class="form-control" id="ticket-assigned_to" name="assigned_to" value="" readonly />
+                <input type="text" class="form-control" id="ticket-assigned_to" name="assigned_to" placeholder="Assigned To" value="" readonly />
               </div>
             </div>
           </div>
