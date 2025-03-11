@@ -120,7 +120,9 @@ class TicketController extends Controller
 
         if (!empty($search)) {
             $query->where(function ($query) use ($search) {
-                $query->where('id', 'LIKE', "%{$search}%")  
+                $query->where('id', 'LIKE', "%{$search}%")
+                      ->orWhere('contact_no', 'LIKE', "%{$search}%") 
+                      ->orWhere('client_name', 'LIKE', "%{$search}%") 
                       ->orWhereHas('clientInfo', function ($q) use ($search) {
                           $q->where('name', 'LIKE', "%{$search}%");  
                       })

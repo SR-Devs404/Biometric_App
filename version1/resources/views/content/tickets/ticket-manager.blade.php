@@ -251,8 +251,8 @@
                   T-{{ $ticketManager->id }}
                 </i>
         </td>
-        <td style="min-width: 150px; max-width: 100%;">{{ $ticketManager->clientInfo->name}}</td>
-        <td style="min-width: 150px; max-width: 100%;">{{ $ticketManager->clientInfo->mobile_no }}</td>
+        <td style="min-width: 150px; max-width: 100%;">{{ $ticketManager->client_name}}</td>
+        <td style="min-width: 150px; max-width: 100%;">{{ $ticketManager->contact_no }}</td>
         <td style="min-width: 150px; max-width: 100%;">{{ $ticketManager->clientInfo->address }}</td>
         <td style="min-width: 150px; max-width: 100%;">{{ $ticketManager->complaint }}</td>
         <td style="min-width: 150px; max-width: 100%;">{{ $ticketManager->assignedToInfo->name ?? '' }}</td>
