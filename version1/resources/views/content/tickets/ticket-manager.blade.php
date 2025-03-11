@@ -221,6 +221,9 @@
         data-contact_no="{{ $ticketManager->contact_no }}"
         data-ticketDate="{{ $ticketManager->ticket_date}}"
         data-complaint="{{ $ticketManager->complaint}}"
+        data-totalAmount="{{$ticketManager->total_amount}}"
+        data-totalHours="{{$ticketManager->total_hours}}"
+        data-assignedTo="{{$ticketManager->assignedToInfo->name ?? ''}}"
         data-address="{{$ticketManager->address}}"
     >
         <td>
