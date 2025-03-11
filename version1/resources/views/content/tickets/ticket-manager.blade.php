@@ -227,7 +227,7 @@
             <div class="circle-btn">
                 <i class="mdi mdi-eye view-details" style="cursor:pointer;"></i>
                 @if (auth()->user()->id == 1)
-                  <i class="hover-link mdi mdi-delete delete-icon" style="cursor:pointer;" title="Delete" data-id="{{ $stock->id }}" data-type="stock"></i>
+                  <i class="hover-link mdi mdi-delete delete-icon" style="cursor:pointer;" title="Delete" data-id="{{ $ticketManager->id }}" data-type="stock"></i>
                 @endif
             </div>
         </td>
@@ -507,10 +507,11 @@
   document.addEventListener('DOMContentLoaded', function () {
     const mobileInput = document.getElementById('mobile');
     const clientInput = document.getElementById('client');
-  
+    const clientIdInput = document.getElementById('client_id');
+    var clientID = "{{ $clientID }}";
     const clientList = {
         @foreach($dataList as $data)
-            "{{ $data->contact_no }}": { name: "{{ $data->client_name }}", id: "{{ $data->id }}" },
+            "{{ $data->contact_no }}": { name: "{{ $data->client_name }}", id: "{{ $data->client_id }}" },
         @endforeach
     };
 
@@ -519,9 +520,11 @@
 
         if (clientList[selectedMobile]) {
             clientInput.value = clientList[selectedMobile].name;
+            clientIdInput.value = clientList[selectedMobile].id;
       
         } else {
             clientInput.value = '';
+            clientIdInput.value = clientID;
         }
     });
   });
@@ -587,7 +590,7 @@ $(document).ready(function () {
                 const formData = $(this).serialize();
                 showLoader();
                 $.ajax({
-                    url: "{{ route('ticketCreation') }}",
+                    url: "{{ route('ticket-create') }}",
                     type: 'POST',
                     data: formData,
                     success: function (response) {

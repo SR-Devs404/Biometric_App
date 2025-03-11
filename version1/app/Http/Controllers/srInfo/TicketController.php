@@ -190,28 +190,75 @@ class TicketController extends Controller
             'address' => 'required|string',
         ]);
 
+        try {
+            DB::beginTransaction();
+
         $user = Auth::user();
 
         $clientID = $request->client_id;
 
+        $settings = $this->settings;
+
         if($clientID == 0){
 
-            $client = User::create([
-                'name' => $request->client,
-                'mobile_no' => $request->mobile,
-                'address' => $request->address,
-                'billing_name' => $request->client,
-                'billing_mobile' => $request->mobile,
-                'billing_address' => $request->address,
-                'created_by' => $user->id,
-                'password' => Hash::make("Welcome@123"),
-                'role_id' => 4,
-                'status' => 1,
-                'type' => 1,
-            ]);
-            $clientId = $client->id;
+            $existingClient = User::where('mobile_no', $request->mobile)->first();
+            
+                if ($existingClient) {
+                    
+                    $clientId = $existingClient->id;
+                }
+                else{
+                    $client = User::create([
+                        'name' => $request->client,
+                        'mobile_no' => $request->mobile,
+                        'address' => $request->address,
+                        'billing_name' => $request->client,
+                        'billing_mobile' => $request->mobile,
+                        'billing_address' => $request->address,
+                        'created_by' => $user->id,
+                        'password' => Hash::make("Welcome@123"),
+                        'role_id' => 4,
+                        'status' => 1,
+                        'type' => 1,
+                    ]);
+                    $clientId = $client->id;
+        
+                }
 
+            
         }
+
+        $ticket = TicketManager::create([
+            'client_id' => $clientId,
+            'client_name' => $request->client,
+            'contact_no' => $request->mobile,
+            'address' => $request->address,
+            'complaint' => $request->complaint,
+            'ticket_date' => $request->service_date,
+            'status' => 5,
+            'created_by' => $user->id,
+        ]);
+
+
+        // if($settings->live == 1){
+            
+        //     $whatsAppResponse = $this->whatsAppMessage($id,$templateName,0);
+
+        //     if ($whatsAppResponse['status'] === 'error') {
+        //         throw new \Exception($whatsAppResponse['message']);
+        //     }
+        // }
+        
+
+        DB::commit();
+        return response()->json(['success' => true, 'message' => 'Ticket Raised successfully!'], 200);
+
+    } catch (\Exception $e) {
+        if (DB::transactionLevel() > 0) {
+            DB::rollBack();
+        }
+        return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 400);
+    }
 
     }
 }
