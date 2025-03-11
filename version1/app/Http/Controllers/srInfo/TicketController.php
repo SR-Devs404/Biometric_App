@@ -181,5 +181,37 @@ class TicketController extends Controller
 
     public function ticketCreation(Request $request){
 
+        $request->validate([
+            'client' => 'required|string',
+            'client_id' => 'required|integer',
+            'mobile' => 'required|string',
+            'service_date' => 'required|date',
+            'complaint' => 'required|string',
+            'address' => 'required|string',
+        ]);
+
+        $user = Auth::user();
+
+        $clientID = $request->client_id;
+
+        if($clientID == 0){
+
+            $client = User::create([
+                'name' => $request->client,
+                'mobile_no' => $request->mobile,
+                'address' => $request->address,
+                'billing_name' => $request->client,
+                'billing_mobile' => $request->mobile,
+                'billing_address' => $request->address,
+                'created_by' => $user->id,
+                'password' => Hash::make("Welcome@123"),
+                'role_id' => 4,
+                'status' => 1,
+                'type' => 1,
+            ]);
+            $clientId = $client->id;
+
+        }
+
     }
 }
