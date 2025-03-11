@@ -225,6 +225,7 @@
         data-totalHours="{{$ticketManager->total_hours}}"
         data-assignedTo="{{$ticketManager->assignedToInfo->name ?? ''}}"
         data-address="{{$ticketManager->address}}"
+        data-mop="{{$ticketManager->mop}}"
     >
         <td>
             <div class="circle-btn">
@@ -409,59 +410,91 @@
   </div>
 </div>
 
-<div class="modal fade" id="stockModal" tabindex="-1" aria-labelledby="stockModalLabel" aria-hidden="true">
-  <div class="modal-dialog">
+<div class="modal fade" id="ticketModel" tabindex="-1" aria-labelledby="ticketModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-lg-custom">
     <div class="modal-content">
       <div class="modal-header">
-        <h5 class="modal-title" id="stockModalLabel">Stock</h5>
+        <h5 class="modal-title" id="ticketModalLabel"></h5>
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
       <div class="modal-body">
-        <form id="stock-form">
+        <form id="ticket-form">
           @csrf
-          <!-- Product Name -->
-          <input type="hidden" class="form-control" id="id" name="id" value="" required />
-
-          <div class="row mb-4">
+          <div id="ticket-details">
+      
+            <input type="hidden" class="form-control" id="id" name="id" value="" />
+            <div class="row mb-4">
             <div class="col-md-6">
-            <div class="input-group input-group-merge mb-4">
-            <span id="input-group-text" class="input-group-text"><i class="mdi mdi-package-variant"></i></span>
-            <input type="text" class="form-control" id="product_edit" name="product" placeholder="Product Name" aria-label="Product Name" value="" readonly />
-          </div>
+              <div class="input-group input-group-merge">
+                <span class="input-group-text"><i class="mdi mdi-phone"></i></span>
+                <input type="text" class="form-control" id="ticket-mobile" name="mobile" value="" readonly />
+              </div>
             </div>
-            <div class="col-md-6">
-            <div class="input-group input-group-merge mb-4">
-            <span id="input-group-text" class="input-group-text"><i class="mdi mdi-barcode"></i></span>
-            <input type="text" class="form-control" id="hsn" name="hsn" placeholder="HSN Code" aria-label="HSN Code" value="" readonly />
-            </div>
-
-            </div>
-          </div>
-
-         <div class="row mb-4">
             <div class="col-md-6">
               <div class="input-group input-group-merge">
                 <span class="input-group-text"><i class="mdi mdi-account"></i></span>
-                <input type="text" class="form-control" id="soldTo" name="soldTo" placeholder="Sold To" aria-label="Sold To" value="" readonly />
+                <input type="text" class="form-control" id="ticket-client" name="client" value="" readonly />
+              </div>
+            </div>
+          </div>
+
+          <div class="row mb-4">
+            <div class="col-md-6">
+              <div class="input-group input-group-merge">
+                <span class="input-group-text"><i class="mdi mdi-calendar-clock"></i></span> <!-- Updated icon for date/time -->
+                <input type="date" class="form-control" id="ticket-service_date" name="service_date" value="" />
               </div>
             </div>
             <div class="col-md-6">
               <div class="input-group input-group-merge">
-                <span class="input-group-text"><i class="mdi mdi-calendar"></i></span>
-                <input type="text" class="form-control" id="soldAt" name="soldAt" placeholder="Sold Date" aria-label="Sold Date" value="" readonly />
+                <span class="input-group-text"><i class="mdi mdi-account-settings-outline"></i></span> <!-- Updated icon for assigned_to -->
+                <input type="text" class="form-control" id="ticket-assigned_to" name="assigned_to" value="" readonly />
               </div>
             </div>
           </div>
-          <div class="input-group input-group-merge mb-4">
-            <span id="input-group-text" class="input-group-text"><i class="mdi mdi-barcode"></i></span>
-            <input type="text" class="form-control" id="sno_edit" name="sno" placeholder="#123ABC" aria-label="#123ABC" required/>
+
+          <div class="row mb-4">
+            <div class="col-md-4">
+              <div class="input-group input-group-merge">
+                <span class="input-group-text"><i class="mdi mdi-clock"></i></span> <!-- Updated icon for total_hours -->
+                <input type="text" class="form-control" id="ticket-total_hours" name="total_hours" value="" readonly />
+              </div>
+            </div>
+            <div class="col-md-4">
+              <div class="input-group input-group-merge">
+                <span class="input-group-text"><i class="mdi mdi-currency-usd"></i></span> <!-- Updated icon for total_amount -->
+                <input type="text" class="form-control" id="ticket-total_amount" name="total_amount" value="" readonly />
+              </div>
+            </div>
+            <div class="col-md-4">
+              <div class="input-group input-group-merge">
+                <span class="input-group-text"><i class="mdi mdi-credit-card-check"></i></span> <!-- Updated icon for mop -->
+                <input type="text" class="form-control" id="mop" name="mop" value="" readonly />
+              </div>
+            </div>
+          </div>
+
+            <div class="row mb-4">
+              <div class="col-md-6">
+                <label for="ticket-complaint" class="form-label">Complaint</label>
+                <textarea id="ticket-complaint" name="complaint" class="form-control" rows="3" readonly></textarea>
+              </div>
+
+              <div class="col-md-6">
+                <label for="ticket-address" class="form-label">Address</label>
+                <textarea id="ticket-address" name="address" class="form-control" rows="3"></textarea>
+              </div>
+            </div>
+
+            <div class="modal-footer">
+              <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+              <button type="submit" class="btn btn-primary" form="job-form">Update</button>
+            </div>
           </div>
         </form>
       </div>
-      <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-        <button type="submit" class="btn btn-primary" form="stock-form">Update</button>
-      </div>
+
+      
     </div>
   </div>
 </div>
@@ -553,22 +586,28 @@
 
           
             let id = row.getAttribute('data-id');
-            let sno = row.getAttribute('data-sno');
-            let product = row.getAttribute('data-product');
-            let hsn = row.getAttribute('data-hsn');
-            let soldTo = row.getAttribute('data-soldTo');
-            let soldDate = row.getAttribute('data-soldDate');
-            let dealer = row.getAttribute('data-dealer');
+            let clientName = row.getAttribute('data-client_name');
+            let contactNo = row.getAttribute('data-contact_no');
+            let address = row.getAttribute('data-address');
+            let complaint = row.getAttribute('data-complaint');
+            let totalAmount = row.getAttribute('data-totalAmount');
+            let totalHours = row.getAttribute('data-totalHours');
+            let ticketDate = row.getAttribute('data-ticketDate');
+            let assignedTo = row.getAttribute('data-assignedTo');
+            let mop = row.getAttribute('data-mop');
         
             document.getElementById('id').value = id;
-            document.getElementById('product_edit').value = product;
-            document.getElementById('sno_edit').value = sno;
-            document.getElementById('hsn').value = hsn;
-            document.getElementById('soldTo').value = soldTo;
-            document.getElementById('soldAt').value = soldDate;
-            document.getElementById('dealer_edit').value = dealer; 
+            document.getElementById('ticket-mobile').value = clientName;
+            document.getElementById('ticket-client').value = contactNo;
+            document.getElementById('ticket-assigned_to').value = assignedTo; 
+            document.getElementById('ticket-service_date').value = ticketDate;
+            document.getElementById('ticket-address').value = address;
+            document.getElementById('ticket-complaint').value = complaint;
+            document.getElementById('ticket-total_amount').value = totalAmount;
+            document.getElementById('ticket-total_hours').value = totalHours;
+            document.getElementById('mop').value = mop;
             
-            var modal = new bootstrap.Modal(document.getElementById('stockModal'), {});
+            var modal = new bootstrap.Modal(document.getElementById('ticketModal'), {});
             modal.show();
         });
     });
