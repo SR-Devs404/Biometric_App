@@ -122,7 +122,8 @@ class TicketController extends Controller
             $query->where(function ($query) use ($search) {
                 $query->where('id', 'LIKE', "%{$search}%")
                       ->orWhere('contact_no', 'LIKE', "%{$search}%") 
-                      ->orWhere('client_name', 'LIKE', "%{$search}%") 
+                      ->orWhere('client_name', 'LIKE', "%{$search}%")
+                      ->orWhere('address', 'LIKE', "%{$search}%") 
                       ->orWhereHas('clientInfo', function ($q) use ($search) {
                           $q->where('name', 'LIKE', "%{$search}%");  
                       })
@@ -175,6 +176,10 @@ class TicketController extends Controller
 
         return view('content.tickets.ticket-manager', compact('totalTicket','completed','pending','totalAmount','ticketManagerList','statusList','clientList','employeeList','menuID','clientID','dataList'));
 
+
+    }
+
+    public function ticketCreation(Request $request){
 
     }
 }

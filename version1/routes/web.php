@@ -248,6 +248,7 @@ Route::get('/send-pdf-sr/{id}', [SRINFOController::class, 'sendBillPDF'])->name(
 
 //Ticket Management
 Route::get('/ticket-management', [TicketController::class, 'ticketManagerList'])->name('ticket-management');
+Route::post('/ticket-create', [TicketController::class, 'ticketCreation'])->name('ticket-create');
 
 
 

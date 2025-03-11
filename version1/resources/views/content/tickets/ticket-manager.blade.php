@@ -216,12 +216,12 @@
         @endif
         "
         data-id="{{ $ticketManager->id }}"
-        data-sno="{{ $ticketManager->sno }}"
-        data-hsn="{{ $ticketManager->productInfo->hsncode }}"
-        data-product="{{ $ticketManager->productInfo->name }}"
-        data-soldTo="{{ $ticketManager->soldInfo->name ?? ''}}"
-        data-soldDate="{{ $ticketManager->sold_at}}"
-        data-dealer="{{$ticketManager->dealer_id}}"
+        data-client_name="{{ $ticketManager->client_name }}"
+        data-client_id="{{ $ticketManager->client_id }}"
+        data-contact_no="{{ $ticketManager->contact_no }}"
+        data-ticketDate="{{ $ticketManager->ticket_date}}"
+        data-complaint="{{ $ticketManager->complaint}}"
+        data-address="{{$ticketManager->address}}"
     >
         <td>
             <div class="circle-btn">
@@ -253,7 +253,7 @@
         </td>
         <td style="min-width: 150px; max-width: 100%;">{{ $ticketManager->client_name}}</td>
         <td style="min-width: 150px; max-width: 100%;">{{ $ticketManager->contact_no }}</td>
-        <td style="min-width: 150px; max-width: 100%;">{{ $ticketManager->clientInfo->address }}</td>
+        <td style="min-width: 150px; max-width: 100%;">{{ $ticketManager->address }}</td>
         <td style="min-width: 150px; max-width: 100%;">{{ $ticketManager->complaint }}</td>
         <td style="min-width: 150px; max-width: 100%;">{{ $ticketManager->assignedToInfo->name ?? '' }}</td>
         <td style="min-width: 150px; max-width: 100%;">{{ $ticketManager->total_hours }}</td>               
@@ -378,11 +378,11 @@
 
             <div class="row mb-4">
                 <label for="complaint" class="form-label">Complaint</label>
-                <textarea id="complaint" name="complaint" class="form-control" rows="3" placeholder="Enter Complaint"></textarea>
+                <textarea id="complaint" name="complaint" class="form-control" rows="3" placeholder="Enter Complaint" required></textarea>
             </div>
             <div class="row mb-4">
                 <label for="address" class="form-label">Address</label>
-                <textarea id="address" name="address" class="form-control" rows="3" placeholder="Enter Address"></textarea>
+                <textarea id="address" name="address" class="form-control" rows="3" placeholder="Enter Address" required></textarea>
             </div>
           </div>
         </form>
@@ -587,7 +587,7 @@ $(document).ready(function () {
                 const formData = $(this).serialize();
                 showLoader();
                 $.ajax({
-                    url: "{{ route('stock-create-sr') }}",
+                    url: "{{ route('ticketCreation') }}",
                     type: 'POST',
                     data: formData,
                     success: function (response) {
