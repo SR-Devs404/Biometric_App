@@ -211,7 +211,7 @@
     @foreach($ticketManagerList as $index => $ticketManager)
     <!-- Main row -->
     <tr class="clickable-row
-        @if(empty($ticketManager->sno))
+        @if($ticketManager->status == 20)
             bg-light 
         @endif
         "
@@ -233,6 +233,7 @@
                     {{-- Show "Reassign" icon when already assigned --}}
                     <i class="mdi mdi-account-switch reassign-ticket" style="cursor:pointer;" title="Reassign"></i>
                 @endif
+                <i class="mdi mdi-close-circle cancel-action" style="cursor:pointer; color:red;" title="Cancel"></i>
             </div>
         </td>
         <td style="min-width: 150px; max-width: 100%;">
