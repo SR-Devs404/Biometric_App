@@ -732,11 +732,9 @@ $(document).ready(function () {
     document.getElementById('stock-id').value = stockId;
     $('#stock-status').val(status);
     var authUserId = {{ auth()->id() }};
-    if (status == 18 && authUserId == 1){
+    
       var modal = new bootstrap.Modal(document.getElementById('statusModal'), {});
       modal.show();
-
-    }
 }
 
 </script>

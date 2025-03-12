@@ -445,9 +445,11 @@
                     @endforeach
                 </datalist>
                 <div class="input-group input-group-merge">
-                  <span class="input-group-text"><i class="mdi mdi-phone"></i></span>
-                  <input type="text" list="mobileSuggestions" class="form-control" id="mobile" name="mobile" placeholder="Mobile No" aria-label="Mobile No" required />
-                  
+                    <span class="input-group-text"><i class="mdi mdi-phone"></i></span>
+                    <input type="text" list="mobileSuggestions" class="form-control" id="mobile" name="mobile" 
+                        placeholder="Mobile No" aria-label="Mobile No" required 
+                        pattern="\d{10}" maxlength="10" minlength="10" title="Enter exactly 10 digits"
+                        oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 10);" />
                 </div>
               </div>
               <div class="col-md-4">
