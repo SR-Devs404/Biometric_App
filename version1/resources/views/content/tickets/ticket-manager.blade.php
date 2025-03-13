@@ -226,6 +226,7 @@
         data-assignedTo="{{$ticketManager->assignedToInfo->name ?? ''}}"
         data-address="{{$ticketManager->address}}"
         data-mop="{{$ticketManager->mop}}"
+        data-assignedToId="{{$ticketManager->assigned_to}}"
     >
         <td>
             <div class="circle-btn">
@@ -1012,9 +1013,8 @@ $(document).ready(function () {
 
           
             let id = row.getAttribute('data-id');
-            let assignedTo = row.getAttribute('data-assignedTo');
+            let assignedTo = row.getAttribute('data-assignedToId');
 
-        
             document.getElementById('assign-id').value = id;
             $('#assign').val(assignedTo);
             
