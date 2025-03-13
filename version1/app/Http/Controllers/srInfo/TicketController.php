@@ -47,6 +47,8 @@ use App\Models\PurchaseItemSr;
 use App\Models\PurchaseSr;
 use App\Models\StockSr;
 use App\Models\TicketManager;
+use App\Models\TicketTask;
+use Illuminate\Console\View\Components\Task;
 use Illuminate\Support\Str;
 
 
@@ -267,7 +269,52 @@ class TicketController extends Controller
     }
 
     public function ticketAssign(Request $request){
+        $request->validate([
+            'ticket_id' => 'required|integer',
+            'assign' => 'required|integer',
+        ]);
 
+        try {
+            DB::beginTransaction();
+
+        $user = Auth::user();
+
+        $id = $request->ticket_id;
+        $assign = $request->assign;
+
+        $ticket = TicketManager::find($id);
+
+        if($ticket){
+            $ticket->assigned_to = $assign;
+            $ticket->status = 30;
+            $ticket->assigned_by = $user->id;
+            $ticket->updated_by = $user->id;
+            $ticket->save();
+
+            $task = TicketTask::create([
+                'ticket_id' => $ticket->id,
+                'client_id' => $ticket->client_id,
+                'emp_id' => $assign,
+                'assigned_by' => $user->id,
+                'status' => 30,
+                'created_by' => $user->id,
+            ]);
+    
+            DB::commit();
+            return response()->json(['success' => true, 'message' => 'Ticket Assigned successfully!'], 200);
+    
+        }
+        else{
+            return response()->json(['success' => false, 'message' => 'Something went wrong!'], 400);
+
+        }
+
+    } catch (\Exception $e) {
+        if (DB::transactionLevel() > 0) {
+            DB::rollBack();
+        }
+        return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 400);
+    }
     }
 
     public function ticketCancel(Request $request){
