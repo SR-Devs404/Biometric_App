@@ -530,6 +530,10 @@
   </div>
 </div>
 
+<form id="cancelTicketForm" method="POST">
+    @csrf
+    <input type="hidden" name="ticket_id" value="">
+</form>
 
 
 @include('content.alert.alert')
@@ -1012,6 +1016,77 @@ $(document).ready(function () {
 });
 
 </script>
+<script>
+  $(document).ready(function () {
+    // Cancel action on clicking the cancel icon
+    $('.cancel-action').on('click', function () {
+        let ticketId = $(this).closest('tr').data('id'); // Get ticket ID from row
 
+        Swal.fire({
+            title: 'Are you sure?',
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonText: 'Yes, cancel it!',
+            reverseButtons: true,
+        }).then((result) => {
+            if (result.isConfirmed) {
+                // Append ticket ID to hidden input field inside the form
+                $('#cancelTicketForm input[name="ticket_id"]').val(ticketId);
+
+                // Show loader while processing
+                showLoader();
+
+                // Submit form via AJAX
+                $.ajax({
+                    url: "{{ route('stock-sno-update-sr') }}", // Update with your route
+                    type: 'POST',
+                    data: $('#cancelTicketForm').serialize(),
+                    success: function (response) {
+                        hideLoader();
+                        if (response.success) {
+                            showAlert(response.message, 'alert-success', 'mdi mdi-check-circle-outline');
+                            setTimeout(() => {
+                                location.reload();
+                            }, 3000);
+                        } else {
+                            showAlert(response.message, 'alert-danger', 'mdi mdi-alert-outline');
+                        }
+                    },
+                    error: function (xhr) {
+                        hideLoader();
+                        let message = xhr.responseJSON?.message || 'An error occurred.';
+                        showAlert(message, 'alert-danger', 'mdi mdi-alert-outline');
+                    }
+                });
+            }
+        });
+    });
+
+    function showLoader() {
+        $('#loadingOverlay').fadeIn();
+    }
+
+    function hideLoader() {
+        $('#loadingOverlay').fadeOut();
+    }
+
+    function showAlert(message, alertType, iconClass) {
+        $('#alertMessage').text(message);
+        $('#alertContainer').removeClass('alert-success alert-danger').addClass(alertType);
+        $('#alertContainer').show();
+        $('#alertContainer .icon-left i').attr('class', iconClass);
+
+        $('.progress-bar').css('width', '100%');
+        setTimeout(() => {
+            $('.progress-bar').css('width', '0%');
+        }, 50);
+
+        setTimeout(() => {
+            $('#alertContainer').fadeOut();
+        }, 3000);
+    }
+});
+
+</script>
 @endsection
 
