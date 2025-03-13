@@ -333,6 +333,8 @@
         <form id="assign-form">
           @csrf
           <input type="hidden" class="form-label" name="ticket_id" id="assign-id" value="0"> 
+          <input type="hidden" class="form-label" name="status" id="assign-status" value="0"> 
+
           <div class="mb-4">
               <label for="role" class="form-label">Employee</label>
               <select id="assign" name="assign" class="form-select text-capitalize w-100">
@@ -1029,6 +1031,8 @@ $(document).ready(function () {
             let id = row.getAttribute('data-id');
         
             document.getElementById('assign-id').value = id;
+            document.getElementById('assign-status').value = 30;
+            
             
             var modal = new bootstrap.Modal(document.getElementById('assignModal'), {});
             modal.show();
@@ -1047,6 +1051,7 @@ $(document).ready(function () {
             let assignedTo = row.getAttribute('data-assignedToId');
 
             document.getElementById('assign-id').value = id;
+            document.getElementById('assign-status').value = 33;
             $('#assign').val(assignedTo);
             
             var modal = new bootstrap.Modal(document.getElementById('assignModal'), {});
