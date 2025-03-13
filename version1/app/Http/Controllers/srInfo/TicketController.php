@@ -272,6 +272,7 @@ class TicketController extends Controller
         $request->validate([
             'ticket_id' => 'required|integer',
             'assign' => 'required|integer',
+            'status' => 'required|integer',
         ]);
 
         try {
@@ -281,27 +282,54 @@ class TicketController extends Controller
 
         $id = $request->ticket_id;
         $assign = $request->assign;
+        $status = $request->status;
 
         $ticket = TicketManager::find($id);
 
         if($ticket){
             $ticket->assigned_to = $assign;
-            $ticket->status = 30;
+            $ticket->status = $status;
             $ticket->assigned_by = $user->id;
             $ticket->updated_by = $user->id;
             $ticket->save();
 
-            $task = TicketTask::create([
-                'ticket_id' => $ticket->id,
-                'client_id' => $ticket->client_id,
-                'emp_id' => $assign,
-                'assigned_by' => $user->id,
-                'status' => 30,
-                'created_by' => $user->id,
-            ]);
+            if($status == 30){
+                $task = TicketTask::create([
+                    'ticket_id' => $ticket->id,
+                    'client_id' => $ticket->client_id,
+                    'emp_id' => $assign,
+                    'assigned_by' => $user->id,
+                    'status' => $status,
+                    'created_by' => $user->id,
+                ]);
+            }
+            else{
+                $oldTask = TicketTask::where('ticket_id',$ticket->id)->first();
+
+                $oldTask->status = $status;
+                $oldTask->updated_by = $user->id;
+                $oldTask->save();
+
+                $newTask = TicketTask::create([
+                    'ticket_id' => $ticket->id,
+                    'client_id' => $ticket->client_id,
+                    'emp_id' => $assign,
+                    'assigned_by' => $user->id,
+                    'status' => 30,
+                    'created_by' => $user->id,
+                ]);
+            }
+            
     
             DB::commit();
-            return response()->json(['success' => true, 'message' => 'Ticket Assigned successfully!'], 200);
+            if($status == 30){
+                return response()->json(['success' => true, 'message' => 'Ticket Assigned successfully!'], 200);
+
+            }
+            else{
+                return response()->json(['success' => true, 'message' => 'Ticket Re-Assigned successfully!'], 200);
+
+            }
     
         }
         else{
