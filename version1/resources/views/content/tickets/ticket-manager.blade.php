@@ -227,18 +227,24 @@
         data-address="{{$ticketManager->address}}"
         data-mop="{{$ticketManager->mop}}"
         data-assignedToId="{{$ticketManager->assigned_to}}"
+        data-reason="{{ $ticketManager->reason }}"
+
     >
         <td>
             <div class="circle-btn">
                 <i class="mdi mdi-eye view-details" style="cursor:pointer; color: {{ $theme->hoverColor}};"></i>
-                @if ($ticketManager->assigned_to == 0 && $ticketManager->status != 31 && auth()->user()->role_id == 1)
+                @if ($ticketManager->assigned_to == 0 && $ticketManager->status != 31 && $ticketManager->status != 6 && auth()->user()->role_id == 1)
                     {{-- Show "Assign" icon when not assigned --}}
                     <i class="mdi mdi-account-plus assign-ticket" style="cursor:pointer; color: {{ $theme->hoverColor}};" title="Assign"></i>
-                @elseif($ticketManager->status != 31 && auth()->user()->role_id == 1)
+                @elseif($ticketManager->status != 31 && $ticketManager->status != 6 && auth()->user()->role_id == 1)
                     {{-- Show "Reassign" icon when already assigned --}}
                     <i class="mdi mdi-account-switch reassign-ticket" style="cursor:pointer; color: {{ $theme->hoverColor}};" title="Reassign"></i>
                 @endif
+                @if ($ticketManager->status == 6 )
+                <i class="mdi mdi-file-document reason" style="cursor:pointer; color: {{ $theme->hoverColor}};" title="Reason"></i>
+                @else
                 <i class="mdi mdi-close-circle cancel-ticket" style="cursor:pointer; color: {{ $theme->hoverColor}};" title="Cancel"></i>
+                @endif
 
                 <a href="#" id="googleMapLink">
                     <i class="mdi mdi-google-maps" style="cursor:pointer; color:#4285F4;" title="Get Directions"></i>
@@ -371,6 +377,32 @@
     </div>
   </div>
 </div>
+
+<div class="modal fade" id="reasonModal" tabindex="-1" aria-labelledby="reasonModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="reasonModalLabel">Cancel Reason</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <form id="reason-form">
+          @csrf
+          <input type="hidden" class="form-label" name="ticket_id" id="reason-id" value="0"> 
+          <div class="mb-4">
+          <label for="ticket-reason" class="form-label">Reason</label>
+            <textarea id="ticket-reason" name="reason" class="form-control" rows="3" placeholder="Enter Reason" required readonly></textarea>
+            </div>
+        </form>
+      </div>
+      <!-- <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+        <button type="submit" class="btn btn-primary" form="cancel-form">Cancel</button>
+      </div> -->
+    </div>
+  </div>
+</div>
+
 
 
 <!-- Pagination -->
@@ -1010,7 +1042,6 @@ $(document).ready(function () {
     document.querySelectorAll('.reassign-ticket').forEach(item => {
         item.addEventListener('click', function () {
             let row = this.closest('tr');
-
           
             let id = row.getAttribute('data-id');
             let assignedTo = row.getAttribute('data-assignedToId');
@@ -1044,6 +1075,29 @@ $(document).ready(function () {
 });
 
 </script>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+    document.querySelectorAll('.reason').forEach(item => {
+        item.addEventListener('click', function () {
+            let row = this.closest('tr');
+
+          
+            let id = row.getAttribute('data-id');
+            let reason = row.getAttribute('data-reason');
+
+            document.getElementById('cancel-id').value = id;
+
+            document.getElementById('ticket-reason').value = reason;
+            
+            var modal = new bootstrap.Modal(document.getElementById('reasonModal'), {});
+            modal.show();
+        });
+    });
+});
+
+</script>
+
 
 <script>
 $(document).ready(function () {

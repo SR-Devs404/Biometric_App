@@ -50,7 +50,7 @@ use App\Models\TicketManager;
 use App\Models\TicketTask;
 use Illuminate\Console\View\Components\Task;
 use Illuminate\Support\Str;
-
+use PHPUnit\Framework\Attributes\Ticket;
 
 class TicketController extends Controller
 {
@@ -318,6 +318,49 @@ class TicketController extends Controller
     }
 
     public function ticketCancel(Request $request){
+        $request->validate([
+            'ticket_id' => 'required|integer',
+            'reason' => 'required|string',
+        ]);
 
+        try {
+            DB::beginTransaction();
+
+        $user = Auth::user();
+
+        $id = $request->ticket_id;
+        $reason = $request->reason;
+
+        $ticket = TicketManager::find($id);
+
+        if($ticket){
+            $ticket->status = 6;
+            $ticket->updated_by = $user->id;
+            $ticket->reason = $reason;
+            $ticket->save();
+
+            $task = TicketTask::where('ticket_id',$ticket->id)->first();
+
+            if($task){
+                $task->status = 6;
+                $task->updated_by = $user->id;
+                $task->save();
+            }
+            
+            DB::commit();
+            return response()->json(['success' => true, 'message' => 'Ticket Canceled successfully!'], 200);
+    
+        }
+        else{
+            return response()->json(['success' => false, 'message' => 'Something went wrong!'], 400);
+
+        }
+
+    } catch (\Exception $e) {
+        if (DB::transactionLevel() > 0) {
+            DB::rollBack();
+        }
+        return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 400);
+    }
     }
 }
