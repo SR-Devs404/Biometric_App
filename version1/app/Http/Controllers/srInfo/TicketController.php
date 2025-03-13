@@ -261,4 +261,16 @@ class TicketController extends Controller
     }
 
     }
+
+    public function ticketUpdation(Request $request){
+
+    }
+
+    public function ticketAssign(Request $request){
+
+    }
+
+    public function ticketCancel(Request $request){
+
+    }
 }
