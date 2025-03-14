@@ -333,17 +333,30 @@ class TicketController extends Controller
             $ticket->save();
 
             if($status == 30){
-                $task = TicketTask::create([
-                    'ticket_id' => $ticket->id,
-                    'client_id' => $ticket->client_id,
-                    'emp_id' => $assign,
-                    'assigned_by' => $user->id,
-                    'status' => $status,
-                    'created_by' => $user->id,
-                ]);
+
+                $task = TicketTask::where('ticket_id', $ticket->id)->where('status',5)->latest('id')->first();
+
+                if($task){
+                    $task->status = $status;
+                    $task->emp_id = $assign;
+                    $task->updated_by = $user->id;
+                    $task->save();
+
+                }
+                else{
+                    TicketTask::create([
+                        'ticket_id' => $ticket->id,
+                        'client_id' => $ticket->client_id,
+                        'emp_id' => $assign,
+                        'assigned_by' => $user->id,
+                        'status' => $status,
+                        'created_by' => $user->id,
+                    ]);
+                }
+                 
             }
             else{
-                $oldTask = TicketTask::where('ticket_id',$ticket->id)->first();
+                $oldTask = TicketTask::where('ticket_id', $ticket->id)->latest('id')->first();
 
                 $oldTask->status = $status;
                 $oldTask->updated_by = $user->id;
