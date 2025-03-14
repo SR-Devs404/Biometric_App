@@ -1214,7 +1214,7 @@ public function jobStatusUpdate(Request $request){
                 $endDate = $dates[1];
     
                 // Filter the query based on the date range
-                $query->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
+                $query->whereBetween('invoice_date', [$startDate, $endDate]);
 
                 $paidAmountQuery->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
                 $purchaseAmountQuery->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);

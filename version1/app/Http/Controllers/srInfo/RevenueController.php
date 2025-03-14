@@ -4,8 +4,57 @@ namespace App\Http\Controllers\srInfo;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
+use App\Models\JobListSr;
+use App\Models\StatusCategory;
+use App\Models\CommonData;
+use App\Models\Menu;
+use App\Models\Role;
+use App\Models\Status;
+use App\Models\User;
+use App\Models\Technology;
+use App\Models\TechnologyRole;
+use App\Models\Tenant;
+use App\Models\Groupname;
+use App\Models\BankDetails;
+use App\Models\EstimateAkc;
+use App\Models\EstimateServiceAkc;
+use App\Models\InvoiceAkc;
+use App\Models\InvoiceServiceAkc;
+use App\Models\Productcategory;
+use App\Models\Template;
+use App\Models\SelectSr;
+use App\Models\OrderSr;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\File;
+use NumberToWords\NumberToWords;
+use Carbon\Carbon;
+use Dompdf\Dompdf;
+use Dompdf\Options;
+use Barryvdh\DomPDF\Facade\Pdf;
+use Illuminate\Support\Facades\App;
+use App\Helpers\IndianNumberTransformer;
+use App\Helpers\NumberFormatter;
+use App\Models\BillingItemSr;
+use App\Models\BillingSr;
+use App\Models\EstimationItemSr;
+use App\Models\EstimationSr;
+use App\Models\Productmaster;
+use App\Models\PurchaseItemSr;
+use App\Models\PurchaseSr;
+use App\Models\StockSr;
+
+use Illuminate\Support\Str;
+
 
 class RevenueController extends Controller
 {
-    //
+    public function revenue(Request $request){
+
+        return view('content.revenue.revenue');
+
+    }
 }

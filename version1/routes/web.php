@@ -53,6 +53,7 @@ use App\Http\Controllers\billing\InvoiceController;
 use App\Http\Controllers\srInfo\SRINFOController;
 use App\Http\Controllers\srInfo\LaptopController;
 use App\Http\Controllers\srInfo\TicketController;
+use App\Http\Controllers\srInfo\RevenueController;
 use App\Exports\EstimatesExportAkc;
 use App\Exports\HeaderExport;
 use App\Exports\InvoiceExportAkc;
@@ -252,6 +253,9 @@ Route::post('/ticket-create', [TicketController::class, 'ticketCreation'])->name
 Route::post('/ticket-update', [TicketController::class, 'ticketUpdation'])->name('ticket-update');
 Route::post('/ticket-assign', [TicketController::class, 'ticketAssign'])->name('ticket-assign');
 Route::post('/ticket-cancel', [TicketController::class, 'ticketCancel'])->name('ticket-cancel');
+
+//Revenue
+Route::get('/revenue', [RevenueController::class, 'revenue'])->name('revenue');
 
 //Leger
 Route::get('/expense-list', [LegerController::class, 'expenseList'])->name('expense-list');
