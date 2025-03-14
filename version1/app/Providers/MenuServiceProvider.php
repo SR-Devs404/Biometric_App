@@ -31,7 +31,7 @@ class MenuServiceProvider extends ServiceProvider
         $excludeSubmenus = [];
 
         if (!$user || $user->id !== 1) {
-            $excludeMenus = [49, 39, 38, 18, 17, 16, 11, 10, 9, 3, 8];
+            $excludeMenus = [48, 39, 38, 18, 17, 16, 11, 10, 9, 3, 8];
             $excludeSubmenus[] = 21; // Exclude submenu ID 21
         }
 
