@@ -25,65 +25,66 @@ class MenuServiceProvider extends ServiceProvider
    */
   public function boot(): void
   {
-    $menus = Menu::with('submenus')
-    ->whereNull('parent_id')
-    ->when(Auth::user()->id !== 1, function ($query) {
-        return $query->where('id', '!=', 49);
-    })
-    ->get()
-    ->groupBy('menuHeader');
-
-      $menuData = [
-          (object)[
-              'menu' => []
-          ]
-      ];
+      View::composer('*', function ($view) {
+          $user = Auth::user();
+          $menus = Menu::with('submenus')
+              ->whereNull('parent_id')
+              ->when(!$user || $user->id !== 1, function ($query) {
+                  return $query->whereNotIn('id', [49,21,39,38,18,17,16,11,10,9,3,8]);
+              })
+              ->get()
+              ->groupBy('menuHeader');
   
-      foreach ($menus as $menuHeader => $groupedMenus) {
-
-          $menuData[0]->menu[] = (object)[
-              'menuHeader' => $menuHeader,
+          $menuData = [
+              (object)[
+                  'menu' => []
+              ]
           ];
   
-          foreach ($groupedMenus as $menu) {
-        
-              $menuItem = (object)[
-                  'id' => $menu->id,
-                  'url' => $menu->url,
-                  'name' => $menu->name,
-                  'icon' => $menu->icon,
-                  'slug' => $menu->slug,
-                  'submenu' => $menu->submenus->map(function ($submenu) {
-                      return (object)[
-                          'id' => $submenu->id,
-                          'url' => $submenu->url,
-                          'name' => $submenu->name,
-                          'icon' => $submenu->icon,
-                          'slug' => $submenu->slug,
-                      ];
-                  })->values()->toArray(),
+          foreach ($menus as $menuHeader => $groupedMenus) {
+              $menuData[0]->menu[] = (object)[
+                  'menuHeader' => $menuHeader,
               ];
   
-              if ($menu->badge) {
-                  $menuItem->badge = $menu->badge;
-              }
+              foreach ($groupedMenus as $menu) {
+                  $menuItem = (object)[
+                      'id' => $menu->id,
+                      'url' => $menu->url,
+                      'name' => $menu->name,
+                      'icon' => $menu->icon,
+                      'slug' => $menu->slug,
+                      'submenu' => $menu->submenus->map(function ($submenu) {
+                          return (object)[
+                              'id' => $submenu->id,
+                              'url' => $submenu->url,
+                              'name' => $submenu->name,
+                              'icon' => $submenu->icon,
+                              'slug' => $submenu->slug,
+                          ];
+                      })->values()->toArray(),
+                  ];
   
-              if (empty($menuItem->submenu)) {
-                  unset($menuItem->submenu);
+                  if ($menu->badge) {
+                      $menuItem->badge = $menu->badge;
+                  }
+  
+                  if (empty($menuItem->submenu)) {
+                      unset($menuItem->submenu);
+                  }
+  
+                  $menuData[0]->menu[] = $menuItem;
               }
-
-              $menuData[0]->menu[] = $menuItem;
           }
-      }
   
-      // Ensure menuData is not empty
-      if (empty($menuData[0]->menu)) {
-          $menuData[0]->menu = []; 
-      }
+          // Ensure menuData is not empty
+          if (empty($menuData[0]->menu)) {
+              $menuData[0]->menu = [];
+          }
   
-  
-      View::share('menuData', $menuData);
+          // Share the menu data with all views
+          $view->with('menuData', $menuData);
+      });
   }
-  
+    
       
 }
