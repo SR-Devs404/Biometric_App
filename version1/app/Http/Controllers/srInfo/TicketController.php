@@ -266,6 +266,46 @@ class TicketController extends Controller
 
     public function ticketUpdation(Request $request){
 
+        $request->validate([
+            'id' => 'required|integer',
+            'service_date' => 'required|date',
+            'address' => 'required|string',
+        ]);
+        try {
+            DB::beginTransaction();
+
+            $user = Auth::user();
+
+        $id = $request->id;
+        $serviceDate = $request->service_date;
+        $address = $request->address;
+
+        $ticket = TicketManager::find($id);
+
+        if($ticket){
+            $ticket->ticket_date = $serviceDate;
+            $ticket->address = $address;
+            $ticket->updated_by = $user->id;
+            $ticket->save();
+
+            DB::commit();
+
+            return response()->json(['success' => true, 'message' => 'Ticket Updated successfully!'], 200);
+
+
+        }
+        else{
+            return response()->json(['success' => false, 'message' => 'Ticket Not Found!'], 400);
+
+        }   
+
+        } catch (\Exception $e) {
+            if (DB::transactionLevel() > 0) {
+                DB::rollBack();
+            }
+            return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 400);
+        }
+
     }
 
     public function ticketAssign(Request $request){

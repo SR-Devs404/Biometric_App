@@ -265,7 +265,7 @@
         <td style="text-align: center;">
             {{ ($ticketManagerList->currentPage() - 1) * $ticketManagerList->perPage() + $index + 1 }} <!-- Pagination S.NO -->
         </td>
-        <td style="min-width: 150px; max-width: 100%;">{{ $ticketManager->ticket_date}}</td>
+        <td style="min-width: 150px; max-width: 100%;">{{ \Carbon\Carbon::parse($ticketManager->ticket_date)->format($settings->dateFormate) }}</td>
         <td style="min-width: 150px; max-width: 100%;">
 
                 <i class="hover-link view-details" style="cursor:pointer;" title="View">
@@ -918,14 +918,11 @@ $(document).ready(function () {
         e.preventDefault();
 
         // Show SweetAlert confirmation
-        $('#stockModal').modal('hide');
+        $('#ticketModal').modal('hide');
         Swal.fire({
             title: 'Are you sure?',
-            text: "You won't be able to revert this!",
             icon: 'warning',
             showCancelButton: true,
-            confirmButtonColor: '#3085d6',
-            cancelButtonColor: '#d33',
             confirmButtonText: 'Yes, submit it!',
             reverseButtons: true,
         }).then((result) => {
