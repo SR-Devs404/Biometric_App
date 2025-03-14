@@ -506,87 +506,86 @@
   <div class="modal-dialog modal-lg-custom">
     <div class="modal-content">
       <div class="modal-header">
-        <h5 class="modal-title" id="ticketModalLabel"></h5>
+        <h5 class="modal-title" id="ticketModalLabel">Ticket</h5>
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
       <div class="modal-body">
         <form id="ticket-form">
           @csrf
-          <div id="ticket-details">
-      
-            <input type="hidden" class="form-control" id="id" name="id" value="" />
-            <div class="row mb-4">
+          <input type="hidden" class="form-control" id="id" name="id" value="" />
+          
+          <div class="row mb-4">
             <div class="col-md-6">
-              <div class="input-group input-group-merge">
-                <span class="input-group-text"><i class="mdi mdi-phone"></i></span>
+              <div class="form-floating form-floating-outline">
                 <input type="text" class="form-control" id="ticket-mobile" name="mobile" value="" readonly />
+                <label for="ticket-mobile"><i class="mdi mdi-phone"></i> Mobile</label>
               </div>
             </div>
             <div class="col-md-6">
-              <div class="input-group input-group-merge">
-                <span class="input-group-text"><i class="mdi mdi-account"></i></span>
+              <div class="form-floating form-floating-outline">
                 <input type="text" class="form-control" id="ticket-client" name="client" value="" readonly />
+                <label for="ticket-client"><i class="mdi mdi-account"></i> Client</label>
               </div>
             </div>
           </div>
 
           <div class="row mb-4">
             <div class="col-md-6">
-              <div class="input-group input-group-merge">
-                <span class="input-group-text"><i class="mdi mdi-calendar-clock"></i></span> <!-- Updated icon for date/time -->
-                <input type="date" class="form-control" id="ticket-service_date" name="service_date" value="" />
+              <div class="form-floating form-floating-outline">
+                <input type="date" class="form-control" id="ticket-service_date" name="service_date" />
+                <label for="ticket-service_date"><i class="mdi mdi-calendar-clock"></i> Service Date</label>
               </div>
             </div>
             <div class="col-md-6">
-              <div class="input-group input-group-merge">
-                <span class="input-group-text"><i class="mdi mdi-account-settings-outline"></i></span> <!-- Updated icon for assigned_to -->
-                <input type="text" class="form-control" id="ticket-assigned_to" name="assigned_to" placeholder="Assigned To" value="" readonly />
+              <div class="form-floating form-floating-outline">
+                <input type="text" class="form-control" id="ticket-assigned_to" name="assigned_to" readonly />
+                <label for="ticket-assigned_to"><i class="mdi mdi-account-settings-outline"></i> Assigned To</label>
               </div>
             </div>
           </div>
 
           <div class="row mb-4">
             <div class="col-md-4">
-              <div class="input-group input-group-merge">
-                <span class="input-group-text"><i class="mdi mdi-clock"></i></span> <!-- Updated icon for total_hours -->
-                <input type="text" class="form-control" id="ticket-total_hours" name="total_hours" value="" readonly />
+              <div class="form-floating form-floating-outline">
+                <input type="text" class="form-control" id="ticket-total_hours" name="total_hours" readonly />
+                <label for="ticket-total_hours"><i class="mdi mdi-clock"></i> Total Hours</label>
               </div>
             </div>
             <div class="col-md-4">
-              <div class="input-group input-group-merge">
-                <span class="input-group-text"><i class="mdi mdi-currency-inr"></i></span> <!-- Updated icon for total_amount -->
-                <input type="text" class="form-control" id="ticket-total_amount" name="total_amount" value="" readonly />
+              <div class="form-floating form-floating-outline">
+                <input type="text" class="form-control" id="ticket-total_amount" name="total_amount" readonly />
+                <label for="ticket-total_amount"><i class="mdi mdi-currency-inr"></i> Total Amount</label>
               </div>
             </div>
             <div class="col-md-4">
-              <div class="input-group input-group-merge">
-                <span class="input-group-text"><i class="mdi mdi-credit-card-check"></i></span> <!-- Updated icon for mop -->
-                <input type="text" class="form-control" id="mop" name="mop" value="" readonly />
+              <div class="form-floating form-floating-outline">
+                <input type="text" class="form-control" id="mop" name="mop" readonly />
+                <label for="mop"><i class="mdi mdi-credit-card-check"></i> Mode of Payment</label>
               </div>
             </div>
           </div>
 
-            <div class="row mb-4">
-              <div class="col-md-6">
-                <label for="ticket-complaint" class="form-label">Complaint</label>
-                <textarea id="ticket-complaint" name="complaint" class="form-control" rows="3" readonly></textarea>
-              </div>
-
-              <div class="col-md-6">
-                <label for="ticket-address" class="form-label">Address</label>
-                <textarea id="ticket-address" name="address" class="form-control" rows="3"></textarea>
+          <div class="row mb-4">
+            <div class="col-md-6">
+              <div class="form-floating form-floating-outline">
+                <textarea id="ticket-complaint" name="complaint" class="form-control" rows="3" style="height: 90px;" readonly></textarea>
+                <label for="ticket-complaint">Complaint</label>
               </div>
             </div>
-
-            <div class="modal-footer">
-              <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-              <button type="submit" class="btn btn-primary" form="ticket-form">Update</button>
+            <div class="col-md-6">
+              <div class="form-floating form-floating-outline">
+                <textarea id="ticket-address" name="address" class="form-control" rows="3" style="height: 90px;"></textarea>
+                <label for="ticket-address">Address</label>
+              </div>
             </div>
+          </div>
+
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            <button type="submit" class="btn btn-primary">Update</button>
           </div>
         </form>
       </div>
-
-      
     </div>
   </div>
 </div>
