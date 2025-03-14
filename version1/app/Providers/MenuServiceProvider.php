@@ -25,11 +25,14 @@ class MenuServiceProvider extends ServiceProvider
    */
   public function boot(): void
   {
-      $menus = Menu::with('submenus')
-          ->whereNull('parent_id')
-          ->get()
-          ->groupBy('menuHeader');
-  
+    $menus = Menu::with('submenus')
+    ->whereNull('parent_id')
+    ->when(Auth::user()->id !== 1, function ($query) {
+        return $query->where('id', '!=', 49);
+    })
+    ->get()
+    ->groupBy('menuHeader');
+
       $menuData = [
           (object)[
               'menu' => []
