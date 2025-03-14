@@ -443,4 +443,130 @@ class TicketController extends Controller
         return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 400);
     }
     }
+
+    public function ticketTaskList(Request $request){
+
+        $menuID = $request->id;
+
+        $user = Auth::user();
+        if($user->type == 1){
+            $client = $user->id;  
+        }
+        else{
+            $client = 0;  
+        }
+        $ticketClient = $request->input('ticket_client', 0);    
+        $employee = $request->input('ticket_employee', 0);  
+        $statusId = $request->input('status_id', 0);  
+        $filterDateRange = $request->input('filter_date_range'); 
+        $search = $request->input('search');  
+        
+        $totalTicketQuery = TicketManager::query();
+        $completedQuery = TicketManager::query();
+        $pendingQuery = TicketManager::query();
+        $totalAmountQuery = TicketManager::query();
+
+        $query = TicketManager::with(['assignedToInfo','assignedByInfo','createdByInfo','updatedByInfo','statusInfo','clientInfo','taskInfo' => function($query) {
+            $query->with(['employeeInfo:id,name', 'statusInfo']);
+        }
+        ])->orderBy('id', 'desc');
+
+        if ($client != 0) {
+            $query->where('client_id', $client);
+        }
+
+        if ($ticketClient != 0) {
+            $query->where('contact_no', $ticketClient);
+        }
+    
+        if ($employee != 0) {
+            $query->where('assigned_to', $employee);
+        }
+    
+        if ($statusId != 0) {
+            $query->where('status', $statusId);
+        }
+
+        if (!empty($filterDateRange)) {
+            // Split the date range into start and end date
+            $dates = explode(' to ', $filterDateRange);
+            if (count($dates) == 2) {
+                $startDate = $dates[0];
+                $endDate = $dates[1];
+    
+                // Filter the query based on the date range
+                $query->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
+
+                $totalTicketQuery->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
+                $completedQuery->whereBetween(DB::raw('DATE(ticket_date)'), [$startDate, $endDate]);
+                $pendingQuery->whereBetween(DB::raw('DATE(ticket_date)'), [$startDate, $endDate]);
+                $totalAmountQuery->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
+            }
+        }
+        else{
+            $today = now()->toDateString(); // Laravel helper for today's date (YYYY-MM-DD)
+            $completedQuery->whereDate('ticket_date', $today);
+            $pendingQuery->whereDate('ticket_date', $today);
+        }
+
+        if (!empty($search)) {
+            $query->where(function ($query) use ($search) {
+                $query->where('id', 'LIKE', "%{$search}%")
+                      ->orWhere('contact_no', 'LIKE', "%{$search}%") 
+                      ->orWhere('client_name', 'LIKE', "%{$search}%")
+                      ->orWhere('address', 'LIKE', "%{$search}%") 
+                      ->orWhereHas('clientInfo', function ($q) use ($search) {
+                          $q->where('name', 'LIKE', "%{$search}%");  
+                      })
+                      ->orWhereHas('clientInfo', function ($q) use ($search) {
+                        $q->where('mobile_no', 'LIKE', "%{$search}%");  
+                      })
+                      ->orWhereHas('assignedToInfo', function ($q) use ($search) {
+                        $q->where('name', 'LIKE', "%{$search}%");  
+                    })
+                    
+                      ->orWhereHas('assignedByInfo', function ($q) use ($search) {
+                        $q->where('name', 'LIKE', "%{$search}%");  
+                      })
+                      
+                      ->orWhereHas('statusInfo', function ($q) use ($search) {
+                        $q->where('name', 'LIKE', "%{$search}%");  
+                    });
+            });
+        }
+
+        $ticketManagerList = $query->paginate(10)->appends($request->query());
+
+        $menuCategory = StatusCategory::where('menu_id', $menuID)->first();
+
+        $nonMenuCategory = StatusCategory::whereIn('id', [15,10])->pluck('id')->toArray();
+
+        // Ensure menu category ID exists before merging
+        $statusCategoryIds = array_merge($menuCategory ? [$menuCategory->id] : [], $nonMenuCategory ? $nonMenuCategory : []);
+
+        // Query Status
+        $statusList = Status::whereIn('category', $statusCategoryIds)->get();
+
+
+        $totalTicket = $totalTicketQuery->count();
+        $completed = $completedQuery->where('status',8)->count();
+        $pending = $pendingQuery->whereIn('status',[5,9])->count();
+        $totalAmount = $totalAmountQuery->sum('total_amount');
+
+        if($user->type == 1){
+            $clientID = $user->id;
+            $dataList = TicketManager::select('id','client_name','contact_no')->where('client_id',$user->id)->distinct('contact_no')->get();
+        }
+        else{
+            $dataList = TicketManager::select('id','client_name','contact_no')->distinct('contact_no')->get();
+            $clientID = 0;
+        }
+        $clientList = User::where('type',1)->get();
+        $employeeList = User::where('type',2)->get();
+
+
+        return view('content.tickets.ticket-manager', compact('totalTicket','completed','pending','totalAmount','ticketManagerList','statusList','clientList','employeeList','menuID','clientID','dataList'));
+
+
+    }
 }
