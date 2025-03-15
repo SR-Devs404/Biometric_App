@@ -69,8 +69,17 @@ class RevenueController extends Controller
         $pendingPayments = 0;
         $expenses = 0;
         $billingProfit = 0;
+        try {
+            $startDate = $request->start_date ?? null;
+            $endDate = $request->end_date ?? null;
+            
+            if ($startDate && $endDate) {
+                
+                
+            }
 
         return response()->json([
+            'success' => true,
             'sales' => NumberFormatter::formatIndian($sales),
             'service' => NumberFormatter::formatIndian($service),
             'online' => NumberFormatter::formatIndian($online),
@@ -80,7 +89,16 @@ class RevenueController extends Controller
             'expenses' => NumberFormatter::formatIndian($expenses),
             'companyProfit' => NumberFormatter::formatIndian($companyProfit),
             'billingProfit' => NumberFormatter::formatIndian($billingProfit),
-        ]);
+        ],200);
+
+    } catch (\Exception $e) {
+        // Rollback the transaction on error uiuoirewruwoerwe
+        if (DB::transactionLevel() > 0) {
+            DB::rollBack();
+        }
+
+        return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 400);
+    }
 
     }
 }
