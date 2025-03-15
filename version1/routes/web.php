@@ -256,6 +256,7 @@ Route::post('/ticket-cancel', [TicketController::class, 'ticketCancel'])->name('
 
 //Revenue
 Route::get('/revenue', [RevenueController::class, 'revenue'])->name('revenue');
+Route::post('/revenue-data', [RevenueController::class, 'revenueData'])->name('revenue-data');
 
 //Leger
 Route::get('/expense-list', [LegerController::class, 'expenseList'])->name('expense-list');

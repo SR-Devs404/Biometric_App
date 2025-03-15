@@ -1,5 +1,12 @@
+@php
+$isNavbar = false;
+@endphp
+@php
+use App\Helpers\NumberFormatter;
+@endphp
+
 @extends('layouts/contentNavbarLayout')
-@section('title', 'Stock')
+@section('title', 'Revenue')
 @section('content')
 @include('content.alert.alert')
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
@@ -33,17 +40,18 @@ body {
     display: flex;
     align-items: center;
     padding: 20px;
+    gap: 15px;
     border-radius: 8px;
-    color: white;
+    /* color: white; */
     font-weight: bold;
-    box-shadow: 3px 3px 10px #d1d1d1, -3px -3px 10px #ffffff;
+    box-shadow: 2px 2px 10px rgba(0, 0, 0, 0.1);
 }
 
 .widget-card i {
-    font-size: 32px;
-    margin-right: 15px;
+    font-size: 24px;
+    padding-left: 50px;
+    color: #333;
 }
-
 /* Sales Amount - Blue */
 .sales { background-color: #3498db; }
 
@@ -85,7 +93,7 @@ body {
     border-radius: 8px;
     text-align: center;
     font-weight: bold;
-    color: white; /* Text color */
+    /* color: white; */
     box-shadow: 3px 3px 10px #d1d1d1, -3px -3px 10px #ffffff;
 }
 
@@ -189,21 +197,21 @@ h5 {
 
 
 
-    <div class="widget-row">
+<div class="widget-row">
     <div class="widget-card sales">
         <i class="fas fa-shopping-cart"></i>
         <div>
             <h5>Sales Amount</h5>
-            <h3 class="amount">$12,500</h3>
+            <h3 class="amount" id="sales-amount">Loading...</h3>
             <small>🛒 Total Sales</small>
         </div>
     </div>
 
     <div class="widget-card service">
-        <i class="fas fa-concierge-bell"></i>
+        <i class="fas fa-tools"></i>
         <div>
             <h5>Service Amount</h5>
-            <h3 class="amount">$8,750</h3>
+            <h3 class="amount" id="service-amount">Loading...</h3>
             <small>💼 Total Services</small>
         </div>
     </div>
@@ -212,7 +220,7 @@ h5 {
         <i class="fas fa-globe"></i>
         <div>
             <h5>Online Amount</h5>
-            <h3 class="amount">$5,300</h3>
+            <h3 class="amount" id="online-amount">Loading...</h3>
             <small>🌍 Online Payments</small>
         </div>
     </div>
@@ -221,45 +229,42 @@ h5 {
         <i class="fas fa-wallet"></i>
         <div>
             <h5>Cash Amount</h5>
-            <h3 class="amount">$3,200</h3>
+            <h3 class="amount" id="cash-amount">Loading...</h3>
             <small>💵 Cash Payments</small>
         </div>
     </div>
 </div>
 
-
 <div class="widget-row">
     <div class="info-card company-card">
         <h5>Company</h5>
-        <h3 class="amount">$500K</h3>
+        <h3 class="amount" id="company-revenue">Loading...</h3>
         <small>Total Revenue</small>
     </div>
 
     <div class="info-card billing-card">
         <h5>Billing</h5>
-        <h3 class="amount">$350K</h3>
+        <h3 class="amount" id="pending-payments">Loading...</h3>
         <small>Pending Payments</small>
     </div>
 
     <div class="info-card purchase-card">
         <h5>Purchase</h5>
-        <h3 class="amount">$150K</h3>
+        <h3 class="amount" id="expenses">Loading...</h3>
         <small>Expenses</small>
     </div>
 </div>
 
-<!-- Two Cards in One Row -->
-
 <div class="widget-row">
     <div class="profit-card company-profit-card">
         <h5>Company Profit</h5>
-        <h3 class="amount">$200K</h3>
+        <h3 class="amount" id="company-profit">Loading...</h3>
         <small>Net Earnings</small>
     </div>
 
     <div class="profit-card billing-profit-card">
         <h5>Billing Profit</h5>
-        <h3 class="amount">$100K</h3>
+        <h3 class="amount" id="billing-profit">Loading...</h3>
         <small>Profit from Invoices</small>
     </div>
 </div>
@@ -378,6 +383,41 @@ h5 {
 
         // Update the filter input with the date range
         filterDateRangeInput.value = `${formatDate(startDate)} to ${formatDate(endDate)}`;
+
+        // Fetch data from the server
+        fetchRevenueData(formatDate(startDate), formatDate(endDate));
+    };
+
+    // Function to fetch revenue data
+    const fetchRevenueData = (startDate, endDate) => {
+        // Send an AJAX request to the backend
+        fetch("{{ route('revenue-data') }}", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "X-CSRF-TOKEN": document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+            },
+            body: JSON.stringify({
+                start_date: startDate,
+                end_date: endDate
+            })
+        })
+        .then(response => response.json())
+        .then(data => {
+            // Update the amounts in the widgets
+            document.querySelector(".sales .amount").textContent =  data.sales;
+            document.querySelector(".service .amount").textContent =  data.service;
+            document.querySelector(".online .amount").textContent = data.online;
+            document.querySelector(".cash .amount").textContent = data.cash;
+
+            document.querySelector(".company-card .amount").textContent = data.companyRevenue;
+            document.querySelector(".billing-card .amount").textContent = data.pendingPayments;
+            document.querySelector(".purchase-card .amount").textContent = data.expenses;
+
+            document.querySelector(".company-profit-card .amount").textContent = data.companyProfit;
+            document.querySelector(".billing-profit-card .amount").textContent = data.billingProfit;
+        })
+        .catch(error => console.error("Error fetching revenue data:", error));
     };
 
     // Add event listeners to buttons
@@ -394,6 +434,7 @@ h5 {
     todayButton.classList.add("active"); // Make "Today" active by default
     setDateRange("today"); // Set the date range for "Today"
 });
+
 
  </script>
 <script>

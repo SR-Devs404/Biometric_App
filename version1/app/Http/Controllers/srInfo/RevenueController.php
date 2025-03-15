@@ -57,4 +57,30 @@ class RevenueController extends Controller
         return view('content.revenue.revenue');
 
     }
+
+    public function revenueData(Request $request){
+
+        $sales = 0;
+        $service = 0;
+        $online = 0;
+        $cash = 0;
+        $companyProfit = 0;
+        $companyRevenue = 0;
+        $pendingPayments = 0;
+        $expenses = 0;
+        $billingProfit = 0;
+
+        return response()->json([
+            'sales' => NumberFormatter::formatIndian($sales),
+            'service' => NumberFormatter::formatIndian($service),
+            'online' => NumberFormatter::formatIndian($online),
+            'cash' => NumberFormatter::formatIndian($cash),
+            'companyRevenue' => NumberFormatter::formatIndian($companyRevenue),
+            'pendingPayments' => NumberFormatter::formatIndian($pendingPayments),
+            'expenses' => NumberFormatter::formatIndian($expenses),
+            'companyProfit' => NumberFormatter::formatIndian($companyProfit),
+            'billingProfit' => NumberFormatter::formatIndian($billingProfit),
+        ]);
+
+    }
 }
