@@ -171,7 +171,7 @@ h5 {
 
     <!-- Four Main Cards -->
     <div class="ms-2">
-    <input type="text" id="filterDateRange" name="filter_date_range" value="{{ request('filter_date_range') }}" class="form-control date-picker" placeholder="Select Date Range">
+    <input type="text" id="filterDateRange" name="filter_date_range" value="" class="form-control date-picker" placeholder="Select Date Range">
 </div>
 
 <div class="ms-2">
