@@ -1,6 +1,8 @@
+@extends('layouts/contentNavbarLayout')
 @section('title', 'Stock')
 @section('content')
 @include('content.alert.alert')
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
 <style> 
    /* Light Theme General Styling */
 body {
@@ -113,10 +115,22 @@ h5 {
     font-weight: bold;
     color: black;
 }
+.dashboard-container {
+    margin-top: 20px;
+}
+
+.ms-2 {
+    margin-bottom: 20px; /* Adds spacing below the date picker */
+}
+
 </style>
 <div class="dashboard-container">
 
     <!-- Four Main Cards -->
+    <div class="ms-2">
+        <input type="text" id="filterDateRange" name="filter_date_range" value="{{ request('filter_date_range') }}" class="form-control" placeholder="Select Date Range">
+    </div>
+
     <div class="widget-row">
     <div class="widget-card sales">
         <i class="fas fa-shopping-cart"></i>
@@ -155,6 +169,7 @@ h5 {
     </div>
 </div>
 
+
 <div class="widget-row">
     <div class="info-card company-card">
         <h5>Company</h5>
@@ -176,6 +191,7 @@ h5 {
 </div>
 
 <!-- Two Cards in One Row -->
+
 <div class="widget-row">
     <div class="profit-card company-profit-card">
         <h5>Company Profit</h5>
@@ -193,6 +209,7 @@ h5 {
 
     <!-- Daily & Monthly Charts (Same Row) -->
     <div class="chart-row">
+   
         <div class="chart-card">
             <canvas id="dailyChart"></canvas>
             <h5>Daily Sales</h5>
@@ -218,6 +235,112 @@ h5 {
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/js/all.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+<script>
+    // Flatpickr Initialization with Predefined Ranges
+    flatpickr("#filterDateRange", {
+        mode: "range", // Enable date range selection
+        dateFormat: "Y-m-d", // Format the selected dates
+        onClose: function(selectedDates, dateStr, instance) {
+            // Submit the form when the date range selection is complete
+            document.getElementById('filterForm').submit();
+        },
+        locale: {
+            firstDayOfWeek: 1 // Start the calendar on Monday
+        },
+        // Custom "Today", "Yesterday", "This Week", etc. options
+        plugins: [
+            new flatpickr.plugins.rangePlugin({
+                // Custom date ranges
+                dateRanges: [
+                    {
+                        text: 'Today',
+                        range: () => {
+                            const today = new Date();
+                            return [today, today];
+                        }
+                    },
+                    {
+                        text: 'Yesterday',
+                        range: () => {
+                            const yesterday = new Date();
+                            yesterday.setDate(yesterday.getDate() - 1);
+                            return [yesterday, yesterday];
+                        }
+                    },
+                    {
+                        text: 'This Week',
+                        range: () => {
+                            const start = new Date();
+                            start.setDate(start.getDate() - start.getDay()); // Start of the week (Sunday)
+                            const end = new Date(start);
+                            end.setDate(end.getDate() + 6); // End of the week (Saturday)
+                            return [start, end];
+                        }
+                    },
+                    {
+                        text: 'Last Week',
+                        range: () => {
+                            const start = new Date();
+                            start.setDate(start.getDate() - start.getDay() - 7); // Start of last week
+                            const end = new Date(start);
+                            end.setDate(end.getDate() + 6); // End of last week
+                            return [start, end];
+                        }
+                    },
+                    {
+                        text: 'This Month',
+                        range: () => {
+                            const start = new Date();
+                            start.setDate(1); // Start of the current month
+                            const end = new Date(start);
+                            end.setMonth(end.getMonth() + 1); // End of the current month
+                            end.setDate(0); // Set to the last day of the current month
+                            return [start, end];
+                        }
+                    },
+                    {
+                        text: 'Last Month',
+                        range: () => {
+                            const start = new Date();
+                            start.setMonth(start.getMonth() - 1); // Start of last month
+                            start.setDate(1);
+                            const end = new Date(start);
+                            end.setMonth(end.getMonth() + 1); // End of last month
+                            end.setDate(0);
+                            return [start, end];
+                        }
+                    },
+                    {
+                        text: 'This Year',
+                        range: () => {
+                            const start = new Date();
+                            start.setMonth(0); // Start of the current year
+                            start.setDate(1);
+                            const end = new Date(start);
+                            end.setFullYear(end.getFullYear() + 1); // End of the current year
+                            end.setDate(0);
+                            return [start, end];
+                        }
+                    },
+                    {
+                        text: 'Last Year',
+                        range: () => {
+                            const start = new Date();
+                            start.setFullYear(start.getFullYear() - 1); // Start of last year
+                            start.setMonth(0);
+                            start.setDate(1);
+                            const end = new Date(start);
+                            end.setFullYear(end.getFullYear() + 1); // End of last year
+                            end.setDate(0);
+                            return [start, end];
+                        }
+                    }
+                ]
+            })
+        ]
+    });
+</script>
 <script>
     document.addEventListener("DOMContentLoaded", function () {
         const options = { responsive: true, scales: { y: { beginAtZero: true } } };
