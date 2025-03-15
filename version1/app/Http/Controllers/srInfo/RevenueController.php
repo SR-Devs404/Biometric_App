@@ -74,11 +74,7 @@ class RevenueController extends Controller
             $endDate = $request->end_date ?? null;
             
             if ($startDate && $endDate) {
-                
-        
                 $sales = $this->sales($startDate,$endDate);
-
-
             }
 
         return response()->json([
