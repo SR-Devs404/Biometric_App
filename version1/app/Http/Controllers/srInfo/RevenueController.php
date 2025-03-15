@@ -75,6 +75,7 @@ class RevenueController extends Controller
             
             if ($startDate && $endDate) {
                 $sales = $this->sales($startDate,$endDate);
+                $service = $this->service($startDate,$endDate);
             }
 
         return response()->json([
@@ -111,5 +112,12 @@ class RevenueController extends Controller
 
         return $salesAmount;
 
+    }
+
+    public function service($startDate,$endDate){
+
+        $serviceAmount = JobListSr::whereIn('status',[8, 11, 19])->where('gst',0)->whereBetween('delivered_date', [$startDate, $endDate])->sum('service_amount');
+
+        return $serviceAmount;
     }
 }
