@@ -122,14 +122,72 @@ h5 {
 .ms-2 {
     margin-bottom: 20px; /* Adds spacing below the date picker */
 }
+/* Modern design for the input box */
+.date-btn {
+    background-color: #333; /* Darker background color */
+    color: #fff; /* White text color */
+    border: 2px solid #444; /* Dark border */
+    border-radius: 25px;
+    margin: 5px;
+    padding: 8px 18px;
+    font-size: 14px; /* Smaller font size */
+    font-weight: bold; /* Bold text */
+    transition: all 0.3s ease;
+}
+
+.date-btn.active {
+    background-color: #fff; /* White background when active */
+    color: #007bff; /* Blue text color when active */
+    border: 2px solid #007bff; /* Blue border when active */
+}
+
+.date-btn:hover {
+    background-color: #444; /* Slightly lighter dark background when hovered */
+    color: #fff; /* Keep text white on hover */
+}
+
+.date-btn:focus {
+    outline: none;
+    box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.3);
+}
+
+.date-picker {
+    width: 270px;
+    padding: 10px 15px;
+    border-radius: 10px;
+    border: 1px solid #ddd;
+    font-size: 16px;
+    background-color: #f0f0f0;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.date-picker:focus {
+    border-color: #007bff;
+    box-shadow: 0 0 5px rgba(0, 123, 255, 0.5);
+}
 
 </style>
 <div class="dashboard-container">
 
     <!-- Four Main Cards -->
     <div class="ms-2">
-        <input type="text" id="filterDateRange" name="filter_date_range" value="{{ request('filter_date_range') }}" class="form-control" placeholder="Select Date Range">
+    <input type="text" id="filterDateRange" name="filter_date_range" value="{{ request('filter_date_range') }}" class="form-control date-picker" placeholder="Select Date Range">
+</div>
+
+<div class="ms-2">
+    <div class="btn-group" role="group" aria-label="Date Range Selection">
+        <button type="button" class="btn date-btn" data-range="today">Today</button>
+        <button type="button" class="btn date-btn" data-range="yesterday">Yesterday</button>
+        <button type="button" class="btn date-btn" data-range="this-week">This Week</button>
+        <button type="button" class="btn date-btn" data-range="last-week">Last Week</button>
+        <button type="button" class="btn date-btn" data-range="this-month">This Month</button>
+        <button type="button" class="btn date-btn" data-range="last-month">Last Month</button>
+        <button type="button" class="btn date-btn" data-range="this-year">This Year</button>
+        <button type="button" class="btn date-btn" data-range="last-year">Last Year</button>
     </div>
+</div>
+
+
 
     <div class="widget-row">
     <div class="widget-card sales">
@@ -237,110 +295,107 @@ h5 {
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
 <script>
-    // Flatpickr Initialization with Predefined Ranges
     flatpickr("#filterDateRange", {
-        mode: "range", // Enable date range selection
-        dateFormat: "Y-m-d", // Format the selected dates
-        onClose: function(selectedDates, dateStr, instance) {
-            // Submit the form when the date range selection is complete
-            document.getElementById('filterForm').submit();
-        },
-        locale: {
-            firstDayOfWeek: 1 // Start the calendar on Monday
-        },
-        // Custom "Today", "Yesterday", "This Week", etc. options
-        plugins: [
-            new flatpickr.plugins.rangePlugin({
-                // Custom date ranges
-                dateRanges: [
-                    {
-                        text: 'Today',
-                        range: () => {
-                            const today = new Date();
-                            return [today, today];
-                        }
-                    },
-                    {
-                        text: 'Yesterday',
-                        range: () => {
-                            const yesterday = new Date();
-                            yesterday.setDate(yesterday.getDate() - 1);
-                            return [yesterday, yesterday];
-                        }
-                    },
-                    {
-                        text: 'This Week',
-                        range: () => {
-                            const start = new Date();
-                            start.setDate(start.getDate() - start.getDay()); // Start of the week (Sunday)
-                            const end = new Date(start);
-                            end.setDate(end.getDate() + 6); // End of the week (Saturday)
-                            return [start, end];
-                        }
-                    },
-                    {
-                        text: 'Last Week',
-                        range: () => {
-                            const start = new Date();
-                            start.setDate(start.getDate() - start.getDay() - 7); // Start of last week
-                            const end = new Date(start);
-                            end.setDate(end.getDate() + 6); // End of last week
-                            return [start, end];
-                        }
-                    },
-                    {
-                        text: 'This Month',
-                        range: () => {
-                            const start = new Date();
-                            start.setDate(1); // Start of the current month
-                            const end = new Date(start);
-                            end.setMonth(end.getMonth() + 1); // End of the current month
-                            end.setDate(0); // Set to the last day of the current month
-                            return [start, end];
-                        }
-                    },
-                    {
-                        text: 'Last Month',
-                        range: () => {
-                            const start = new Date();
-                            start.setMonth(start.getMonth() - 1); // Start of last month
-                            start.setDate(1);
-                            const end = new Date(start);
-                            end.setMonth(end.getMonth() + 1); // End of last month
-                            end.setDate(0);
-                            return [start, end];
-                        }
-                    },
-                    {
-                        text: 'This Year',
-                        range: () => {
-                            const start = new Date();
-                            start.setMonth(0); // Start of the current year
-                            start.setDate(1);
-                            const end = new Date(start);
-                            end.setFullYear(end.getFullYear() + 1); // End of the current year
-                            end.setDate(0);
-                            return [start, end];
-                        }
-                    },
-                    {
-                        text: 'Last Year',
-                        range: () => {
-                            const start = new Date();
-                            start.setFullYear(start.getFullYear() - 1); // Start of last year
-                            start.setMonth(0);
-                            start.setDate(1);
-                            const end = new Date(start);
-                            end.setFullYear(end.getFullYear() + 1); // End of last year
-                            end.setDate(0);
-                            return [start, end];
-                        }
-                    }
-                ]
-            })
-        ]
-    });
+    mode: "range", // Enable date range selection
+    dateFormat: "Y-m-d", // Format the selected dates
+    onClose: function(selectedDates, dateStr, instance) {
+        // Submit the form when the date range selection is complete
+        document.getElementById('filterForm').submit();
+    }
+});
+
 </script>
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+    const dateBtns = document.querySelectorAll(".date-btn");
+    const filterDateRangeInput = document.getElementById("filterDateRange");
+
+    // Helper function to format the date as YYYY-MM-DD
+    const formatDate = (date) => {
+        const d = new Date(date);
+        const year = d.getFullYear();
+        const month = ("0" + (d.getMonth() + 1)).slice(-2);
+        const day = ("0" + d.getDate()).slice(-2);
+        return `${year}-${month}-${day}`;
+    };
+
+    // Function to set date range based on the selected button
+    const setDateRange = (range) => {
+        let startDate, endDate;
+        const today = new Date();
+
+        switch (range) {
+            case "today":
+                startDate = new Date(today);
+                endDate = new Date(today);
+                break;
+
+            case "yesterday":
+                startDate = new Date(today);
+                startDate.setDate(today.getDate() - 1);
+                endDate = new Date(startDate);
+                break;
+
+            case "this-week":
+                const firstDayOfWeek = new Date(today);
+                firstDayOfWeek.setDate(today.getDate() - today.getDay());
+                startDate = firstDayOfWeek;
+                endDate = new Date(today);
+                break;
+
+            case "last-week":
+                const lastWeekStart = new Date(today);
+                lastWeekStart.setDate(today.getDate() - today.getDay() - 7);
+                const lastWeekEnd = new Date(lastWeekStart);
+                lastWeekEnd.setDate(lastWeekStart.getDate() + 6);
+                startDate = lastWeekStart;
+                endDate = lastWeekEnd;
+                break;
+
+            case "this-month":
+                startDate = new Date(today.getFullYear(), today.getMonth(), 1);
+                endDate = new Date(today.getFullYear(), today.getMonth() + 1, 0);
+                break;
+
+            case "last-month":
+                startDate = new Date(today.getFullYear(), today.getMonth() - 1, 1);
+                endDate = new Date(today.getFullYear(), today.getMonth(), 0);
+                break;
+
+            case "this-year":
+                startDate = new Date(today.getFullYear(), 0, 1);
+                endDate = new Date(today.getFullYear(), 11, 31);
+                break;
+
+            case "last-year":
+                startDate = new Date(today.getFullYear() - 1, 0, 1);
+                endDate = new Date(today.getFullYear() - 1, 11, 31);
+                break;
+
+            default:
+                return;
+        }
+
+        // Update the filter input with the date range
+        filterDateRangeInput.value = `${formatDate(startDate)} to ${formatDate(endDate)}`;
+    };
+
+    // Add event listeners to buttons
+    dateBtns.forEach((btn) => {
+        btn.addEventListener("click", function () {
+            dateBtns.forEach((btn) => btn.classList.remove("active")); // Remove 'active' class from all
+            btn.classList.add("active"); // Add 'active' class to the clicked button
+            setDateRange(btn.getAttribute("data-range")); // Set date range based on button
+        });
+    });
+
+    // Set "Today" button as default on page load
+    const todayButton = document.querySelector(".date-btn[data-range='today']");
+    todayButton.classList.add("active"); // Make "Today" active by default
+    setDateRange("today"); // Set the date range for "Today"
+});
+
+ </script>
 <script>
     document.addEventListener("DOMContentLoaded", function () {
         const options = { responsive: true, scales: { y: { beginAtZero: true } } };
