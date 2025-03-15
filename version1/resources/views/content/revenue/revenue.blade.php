@@ -1,4 +1,3 @@
-@extends('layouts/contentNavbarLayout')
 @section('title', 'Stock')
 @section('content')
 @include('content.alert.alert')
@@ -31,12 +30,29 @@ body {
     flex: 1;
     display: flex;
     align-items: center;
-    justify-content: space-between;
     padding: 20px;
     border-radius: 8px;
     color: white;
     font-weight: bold;
+    box-shadow: 3px 3px 10px #d1d1d1, -3px -3px 10px #ffffff;
 }
+
+.widget-card i {
+    font-size: 32px;
+    margin-right: 15px;
+}
+
+/* Sales Amount - Blue */
+.sales { background-color: #3498db; }
+
+/* Service Amount - Green */
+.service { background-color: #2ecc71; }
+
+/* Online Amount - Orange */
+.online { background-color: #e67e22; }
+
+/* Cash Amount - Red */
+.cash { background-color: #e74c3c; }
 
 .warning { background-color: #ffcc00; }
 .success { background-color: #28a745; }
@@ -61,66 +77,119 @@ body {
 }
 
 /* Three Small Cards */
-.info-card {
+.info-card, .profit-card {
     flex: 1;
-    background: #ffffff;
     padding: 20px;
     border-radius: 8px;
     text-align: center;
+    font-weight: bold;
+    color: white; /* Text color */
     box-shadow: 3px 3px 10px #d1d1d1, -3px -3px 10px #ffffff;
 }
 
-/* Two Profit Cards */
-.profit-card {
-    flex: 1;
-    background: #ffffff;
-    padding: 20px;
-    border-radius: 8px;
-    text-align: center;
-    box-shadow: 3px 3px 10px #d1d1d1, -3px -3px 10px #ffffff;
+.company-card { background-color: #3498db; }
+
+/* Billing Card - Green */
+.billing-card { background-color: #2ecc71; }
+
+/* Purchase Card - Orange */
+.purchase-card { background-color: #e67e22; }
+
+/* Company Profit - Purple */
+.company-profit-card { background-color: #9b59b6; }
+
+/* Billing Profit - Red */
+.billing-profit-card { background-color: #e74c3c; }
+
+/* Amount Style */
+.amount {
+    font-size: 24px;
+    font-weight: bold;
+    color: white; /* White text for amounts */
 }
 
+h5 {
+    font-size: 18px;
+    font-weight: bold;
+    color: black;
+}
 </style>
 <div class="dashboard-container">
 
     <!-- Four Main Cards -->
     <div class="widget-row">
-        <div class="widget-card warning">
-            <i class="fas fa-tablet-alt"></i>
-            <div>
-                <h5>Used Space</h5>
-                <h3>49/50 GB</h3>
-                <small>⚠ Get More Space...</small>
-            </div>
-        </div>
-
-        <div class="widget-card success">
-            <i class="fas fa-store"></i>
-            <div>
-                <h5>Revenue</h5>
-                <h3>$34,245</h3>
-                <small>📅 Last 24 Hours</small>
-            </div>
-        </div>
-
-        <div class="widget-card danger">
-            <i class="fas fa-info-circle"></i>
-            <div>
-                <h5>Fixed Issues</h5>
-                <h3>75</h3>
-                <small>🔗 Tracked from GitHub</small>
-            </div>
-        </div>
-
-        <div class="widget-card info">
-            <i class="fab fa-twitter"></i>
-            <div>
-                <h5>Followers</h5>
-                <h3>+245</h3>
-                <small>📅 Just Updated</small>
-            </div>
+    <div class="widget-card sales">
+        <i class="fas fa-shopping-cart"></i>
+        <div>
+            <h5>Sales Amount</h5>
+            <h3 class="amount">$12,500</h3>
+            <small>🛒 Total Sales</small>
         </div>
     </div>
+
+    <div class="widget-card service">
+        <i class="fas fa-concierge-bell"></i>
+        <div>
+            <h5>Service Amount</h5>
+            <h3 class="amount">$8,750</h3>
+            <small>💼 Total Services</small>
+        </div>
+    </div>
+
+    <div class="widget-card online">
+        <i class="fas fa-globe"></i>
+        <div>
+            <h5>Online Amount</h5>
+            <h3 class="amount">$5,300</h3>
+            <small>🌍 Online Payments</small>
+        </div>
+    </div>
+
+    <div class="widget-card cash">
+        <i class="fas fa-wallet"></i>
+        <div>
+            <h5>Cash Amount</h5>
+            <h3 class="amount">$3,200</h3>
+            <small>💵 Cash Payments</small>
+        </div>
+    </div>
+</div>
+
+<div class="widget-row">
+    <div class="info-card company-card">
+        <h5>Company</h5>
+        <h3 class="amount">$500K</h3>
+        <small>Total Revenue</small>
+    </div>
+
+    <div class="info-card billing-card">
+        <h5>Billing</h5>
+        <h3 class="amount">$350K</h3>
+        <small>Pending Payments</small>
+    </div>
+
+    <div class="info-card purchase-card">
+        <h5>Purchase</h5>
+        <h3 class="amount">$150K</h3>
+        <small>Expenses</small>
+    </div>
+</div>
+
+<!-- Two Cards in One Row -->
+<div class="widget-row">
+    <div class="profit-card company-profit-card">
+        <h5>Company Profit</h5>
+        <h3 class="amount">$200K</h3>
+        <small>Net Earnings</small>
+    </div>
+
+    <div class="profit-card billing-profit-card">
+        <h5>Billing Profit</h5>
+        <h3 class="amount">$100K</h3>
+        <small>Profit from Invoices</small>
+    </div>
+</div>
+
 
     <!-- Daily & Monthly Charts (Same Row) -->
     <div class="chart-row">
@@ -144,41 +213,6 @@ body {
         <p>Performance over the past year.</p>
     </div>
 
-    <!-- Three Cards in One Row -->
-    <div class="widget-row">
-        <div class="info-card">
-            <h5>Company</h5>
-            <h3>$500K</h3>
-            <small>Total Revenue</small>
-        </div>
-
-        <div class="info-card">
-            <h5>Billing</h5>
-            <h3>$350K</h3>
-            <small>Pending Payments</small>
-        </div>
-
-        <div class="info-card">
-            <h5>Purchase</h5>
-            <h3>$150K</h3>
-            <small>Expenses</small>
-        </div>
-    </div>
-
-    <!-- Two Cards in One Row -->
-    <div class="widget-row">
-        <div class="profit-card">
-            <h5>Company Profit</h5>
-            <h3>$200K</h3>
-            <small>Net Earnings</small>
-        </div>
-
-        <div class="profit-card">
-            <h5>Billing Profit</h5>
-            <h3>$100K</h3>
-            <small>Profit from Invoices</small>
-        </div>
-    </div>
 
 </div>
 
@@ -216,5 +250,6 @@ body {
         });
     });
 </script>
+
 @endsection
 
