@@ -75,7 +75,10 @@ class RevenueController extends Controller
             
             if ($startDate && $endDate) {
                 
-                
+        
+                $sales = $this->sales($startDate,$endDate);
+
+
             }
 
         return response()->json([
@@ -99,6 +102,18 @@ class RevenueController extends Controller
 
         return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 400);
     }
+
+    }
+
+    public function sales($startDate,$endDate){
+
+        $paidAmount = BillingSr::where('status', 3)->whereBetween('paid_date', [$startDate, $endDate])->sum('total_amt');
+        $partialAmount = BillingSr::where('status', 14)->whereBetween('paid_date', [$startDate, $endDate])->sum('paid_amt');
+        $canceledAmount = BillingSr::where('status', 6)->whereBetween('paid_date', [$startDate, $endDate])->sum('total_amt');
+
+        $salesAmount = $paidAmount + $partialAmount + $canceledAmount;
+
+        return $salesAmount;
 
     }
 }
