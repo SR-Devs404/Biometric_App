@@ -2288,9 +2288,10 @@ public function jobStatusUpdate(Request $request){
         $invoiceList = $query->paginate(10)->appends($request->query());
 
         $menuCategory = StatusCategory::where('menu_id', $menuID)->first();
-        $nonMenuCategory = StatusCategory::where('id', 7)->first();
+        $nonMenuCategory = StatusCategory::whereIn('id', [7,16])->pluck('id')->toArray();
 
-        $statusCategoryIds = [$menuCategory->id, $nonMenuCategory->id];
+        $statusCategoryIds = array_merge($menuCategory ? [$menuCategory->id] : [], $nonMenuCategory ? $nonMenuCategory : []);
+
 
         $statusList = Status::whereIn('category', $statusCategoryIds)->get();
 
