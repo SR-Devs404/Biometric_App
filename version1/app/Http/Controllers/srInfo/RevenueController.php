@@ -60,15 +60,8 @@ class RevenueController extends Controller
 
     public function revenueData(Request $request){
 
-        $sales = 0;
-        $service = 0;
-        $online = 0;
-        $cash = 0;
-        $companyProfit = 0;
-        $companyRevenue = 0;
-        $pendingPayments = 0;
-        $expenses = 0;
-        $billingProfit = 0;
+        $sales = $service = $online = $cash = $companyProfit = $companyRevenue = $pendingPayments = $expenses = $billingProfit = 0;
+        
         try {
             $startDate = $request->start_date ?? null;
             $endDate = $request->end_date ?? null;
