@@ -3025,6 +3025,7 @@ public function jobStatusUpdate(Request $request){
                             'order_amount' => $request->bill_amount,
                             'status' => 8,
                             'updated_by' => $user->id,
+                            'delivered_date' => Carbon::now(),
                         ]);
                     }
                     
@@ -3053,6 +3054,7 @@ public function jobStatusUpdate(Request $request){
                                 'cash' => $sale->cash + $paidAmount,
                                 'received_amount' => $sale->received + $request->recived_amount ?? 0,
                                 'given_amount' =>  $sale->given + $request->given_amount ?? 0,
+                                
                             ]);
                         }
 
