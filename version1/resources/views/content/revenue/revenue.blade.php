@@ -111,6 +111,8 @@ body {
 /* Billing Profit - Red */
 .billing-profit-card { background-color: #e74c3c; }
 
+.total-expense-card { background-color: #3498db; }
+
 /* Amount Style */
 .amount {
     font-size: 24px;
@@ -239,13 +241,13 @@ h5 {
     <div class="info-card company-card">
         <h5>Company</h5>
         <h3 class="amount" id="company-revenue">Loading...</h3>
-        <small>Total Revenue</small>
+        <small>Total Sales Company</small>
     </div>
 
     <div class="info-card billing-card">
         <h5>Billing</h5>
         <h3 class="amount" id="pending-payments">Loading...</h3>
-        <small>Pending Payments</small>
+        <small>Total Sales Auditing</small>
     </div>
 
     <div class="info-card purchase-card">
@@ -265,7 +267,13 @@ h5 {
     <div class="profit-card billing-profit-card">
         <h5>Billing Profit</h5>
         <h3 class="amount" id="billing-profit">Loading...</h3>
-        <small>Profit from Invoices</small>
+        <small>Tax Filing Amount</small>
+    </div>
+
+    <div class="profit-card total-expense-card">
+        <h5>Total Expenses</h5>
+        <h3 class="amount" id="total-expense">Loading...</h3>
+        <small>Company Expenses</small>
     </div>
 </div>
 
