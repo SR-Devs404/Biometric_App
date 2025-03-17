@@ -39,7 +39,8 @@ class JobListSr extends Model
         'deleted_by',
         'g_pay',
         'cash',
-        'gst'
+        'gst',
+        'delivered_date'
     ];
 
     public function serviceTypeInfo()
