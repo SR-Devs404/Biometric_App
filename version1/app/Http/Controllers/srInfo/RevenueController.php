@@ -113,8 +113,11 @@ class RevenueController extends Controller
     public function service($startDate,$endDate){
 
         $serviceAmount = JobListSr::whereIn('status',[8, 11, 19])->where('gst',0)->whereBetween('delivered_date', [$startDate, $endDate])->sum('service_amount');
+        $discount = JobListSr::whereIn('status',[8, 11, 19])->where('gst',0)->whereBetween('delivered_date', [$startDate, $endDate])->sum('discount');
 
-        return $serviceAmount;
+        $totalAmount = $serviceAmount - $discount;
+
+        return $totalAmount;
     }
 
     public function online($startDate,$endDate){
