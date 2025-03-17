@@ -499,6 +499,7 @@ public function jobStatusUpdate(Request $request){
                 $advanceAmount = $job->advance_amount;
                 $totalAmount = $serviceAmount;
 
+                $job->delivered_date = Carbon::now();
                 $job->service_amount = $serviceAmount;
                 $job->total_amount = $totalAmount;
 

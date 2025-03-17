@@ -69,6 +69,7 @@ class RevenueController extends Controller
             if ($startDate && $endDate) {
                 $sales = $this->sales($startDate,$endDate);
                 $service = $this->service($startDate,$endDate);
+                $online = $this->online($startDate,$endDate);
             }
 
         return response()->json([
@@ -113,5 +114,17 @@ class RevenueController extends Controller
         $serviceAmount = JobListSr::whereIn('status',[8, 11, 19])->where('gst',0)->whereBetween('delivered_date', [$startDate, $endDate])->sum('service_amount');
 
         return $serviceAmount;
+    }
+
+    public function online($startDate,$endDate){
+
+        $jobID = BillingSr::whereNot('job_id',0)->pluck('job_id')->toArray();
+
+        $salesAmount = BillingSr::whereBetween('paid_date', [$startDate, $endDate])->sum('g_pay');
+        $serviceAmount = JobListSr::whereNotIn('id',$jobID)->whereBetween('delivered_date', [$startDate, $endDate])->sum('g_pay');
+
+        $onlineAmount = $salesAmount + $serviceAmount;
+
+        return $onlineAmount;
     }
 }
