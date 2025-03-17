@@ -84,8 +84,6 @@ class RevenueController extends Controller
             'companyProfit' => NumberFormatter::formatIndian($companyProfit),
             'billingProfit' => NumberFormatter::formatIndian($billingProfit),
             'expense' => NumberFormatter::formatIndian($expense),
-            'sDate' => $startDate,
-            'eDate' => $endDate,
         ],200);
 
     } catch (\Exception $e) {
