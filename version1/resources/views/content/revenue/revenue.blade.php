@@ -419,11 +419,12 @@ h5 {
             document.querySelector(".cash .amount").textContent = data.cash;
 
             document.querySelector(".company-card .amount").textContent = data.companyRevenue;
-            document.querySelector(".billing-card .amount").textContent = data.pendingPayments;
-            document.querySelector(".purchase-card .amount").textContent = data.expenses;
+            document.querySelector(".billing-card .amount").textContent = data.billingRevenue;
+            document.querySelector(".purchase-card .amount").textContent = data.purchase;
 
             document.querySelector(".company-profit-card .amount").textContent = data.companyProfit;
             document.querySelector(".billing-profit-card .amount").textContent = data.billingProfit;
+            document.querySelector(".total-expense-card .amount").textContent = data.expense;
         })
         .catch(error => console.error("Error fetching revenue data:", error));
     };

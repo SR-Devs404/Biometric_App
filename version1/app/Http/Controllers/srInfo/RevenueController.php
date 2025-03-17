@@ -60,7 +60,7 @@ class RevenueController extends Controller
 
     public function revenueData(Request $request){
 
-        $sales = $service = $online = $cash = $companyProfit = $companyRevenue = $pendingPayments = $expenses = $billingProfit = 0;
+        $sales = $service = $online = $cash = $companyProfit = $companyRevenue = $billingRevenue = $purchase = $billingProfit = $expense = 0;
         
         try {
             $startDate = $request->start_date ?? null;
@@ -78,10 +78,11 @@ class RevenueController extends Controller
             'online' => NumberFormatter::formatIndian($online),
             'cash' => NumberFormatter::formatIndian($cash),
             'companyRevenue' => NumberFormatter::formatIndian($companyRevenue),
-            'pendingPayments' => NumberFormatter::formatIndian($pendingPayments),
-            'expenses' => NumberFormatter::formatIndian($expenses),
+            'billingRevenue' => NumberFormatter::formatIndian($billingRevenue),
+            'purchase' => NumberFormatter::formatIndian($purchase),
             'companyProfit' => NumberFormatter::formatIndian($companyProfit),
             'billingProfit' => NumberFormatter::formatIndian($billingProfit),
+            'expense' => NumberFormatter::formatIndian($expense),
         ],200);
 
     } catch (\Exception $e) {
