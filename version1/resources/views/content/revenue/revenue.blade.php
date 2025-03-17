@@ -308,144 +308,143 @@ h5 {
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
 <script>
-    flatpickr("#filterDateRange", {
-    mode: "range", // Enable date range selection
-    dateFormat: "Y-m-d", // Format the selected dates
-    onClose: function(selectedDates, dateStr, instance) {
-        // Submit the form when the date range selection is complete
-    
-    }
-});
-
-</script>
-<script>
     document.addEventListener("DOMContentLoaded", function () {
-    const dateBtns = document.querySelectorAll(".date-btn");
-    const filterDateRangeInput = document.getElementById("filterDateRange");
+        const dateBtns = document.querySelectorAll(".date-btn");
+        const filterDateRangeInput = document.getElementById("filterDateRange");
 
-    // Helper function to format the date as YYYY-MM-DD
-    const formatDate = (date) => {
-        const d = new Date(date);
-        const year = d.getFullYear();
-        const month = ("0" + (d.getMonth() + 1)).slice(-2);
-        const day = ("0" + d.getDate()).slice(-2);
-        return `${year}-${month}-${day}`;
-    };
-
-    // Function to set date range based on the selected button
-    const setDateRange = (range) => {
-        let startDate, endDate;
-        const today = new Date();
-
-        switch (range) {
-            case "today":
-                startDate = new Date(today);
-                endDate = new Date(today);
-                break;
-
-            case "yesterday":
-                startDate = new Date(today);
-                startDate.setDate(today.getDate() - 1);
-                endDate = new Date(startDate);
-                break;
-
-            case "this-week":
-                const firstDayOfWeek = new Date(today);
-                firstDayOfWeek.setDate(today.getDate() - today.getDay());
-                startDate = firstDayOfWeek;
-                endDate = new Date(today);
-                break;
-
-            case "last-week":
-                const lastWeekStart = new Date(today);
-                lastWeekStart.setDate(today.getDate() - today.getDay() - 7);
-                const lastWeekEnd = new Date(lastWeekStart);
-                lastWeekEnd.setDate(lastWeekStart.getDate() + 6);
-                startDate = lastWeekStart;
-                endDate = lastWeekEnd;
-                break;
-
-            case "this-month":
-                startDate = new Date(today.getFullYear(), today.getMonth(), 1);
-                endDate = new Date(today.getFullYear(), today.getMonth() + 1, 0);
-                break;
-
-            case "last-month":
-                startDate = new Date(today.getFullYear(), today.getMonth() - 1, 1);
-                endDate = new Date(today.getFullYear(), today.getMonth(), 0);
-                break;
-
-            case "this-year":
-                startDate = new Date(today.getFullYear(), 0, 1);
-                endDate = new Date(today.getFullYear(), 11, 31);
-                break;
-
-            case "last-year":
-                startDate = new Date(today.getFullYear() - 1, 0, 1);
-                endDate = new Date(today.getFullYear() - 1, 11, 31);
-                break;
-
-            default:
-                return;
-        }
-
-        // Update the filter input with the date range
-        filterDateRangeInput.value = `${formatDate(startDate)} to ${formatDate(endDate)}`;
-
-        // Fetch data from the server
-        fetchRevenueData(formatDate(startDate), formatDate(endDate));
-    };
-
-    // Function to fetch revenue data
-    const fetchRevenueData = (startDate, endDate) => {
-        // Send an AJAX request to the backend
-        fetch("{{ route('revenue-data') }}", {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json",
-                "X-CSRF-TOKEN": document.querySelector('meta[name="csrf-token"]').getAttribute('content')
-            },
-            body: JSON.stringify({
-                start_date: startDate,
-                end_date: endDate
-            })
-        })
-        .then(response => response.json())
-        .then(data => {
-            // Update the amounts in the widgets
-            document.querySelector(".sales .amount").textContent =  data.sales;
-            document.querySelector(".service .amount").textContent =  data.service;
-            document.querySelector(".online .amount").textContent = data.online;
-            document.querySelector(".cash .amount").textContent = data.cash;
-
-            document.querySelector(".company-card .amount").textContent = data.companyRevenue;
-            document.querySelector(".billing-card .amount").textContent = data.billingRevenue;
-            document.querySelector(".purchase-card .amount").textContent = data.purchase;
-
-            document.querySelector(".company-profit-card .amount").textContent = data.companyProfit;
-            document.querySelector(".billing-profit-card .amount").textContent = data.billingProfit;
-            document.querySelector(".total-expense-card .amount").textContent = data.expense;
-        })
-        .catch(error => console.error("Error fetching revenue data:", error));
-    };
-
-    // Add event listeners to buttons
-    dateBtns.forEach((btn) => {
-        btn.addEventListener("click", function () {
-            dateBtns.forEach((btn) => btn.classList.remove("active")); // Remove 'active' class from all
-            btn.classList.add("active"); // Add 'active' class to the clicked button
-            setDateRange(btn.getAttribute("data-range")); // Set date range based on button
+        // Initialize Flatpickr for custom date range selection
+        flatpickr("#filterDateRange", {
+            mode: "range", // Enable date range selection
+            dateFormat: "Y-m-d", // Format the selected dates
+            onClose: function (selectedDates) {
+                if (selectedDates.length === 2) {
+                    const startDate = formatDate(selectedDates[0]);
+                    const endDate = formatDate(selectedDates[1]);
+                    fetchRevenueData(startDate, endDate);
+                }
+            }
         });
+
+        // Helper function to format the date as YYYY-MM-DD
+        const formatDate = (date) => {
+            const d = new Date(date);
+            const year = d.getFullYear();
+            const month = ("0" + (d.getMonth() + 1)).slice(-2);
+            const day = ("0" + d.getDate()).slice(-2);
+            return `${year}-${month}-${day}`;
+        };
+
+        // Function to set date range based on the selected button
+        const setDateRange = (range) => {
+            let startDate, endDate;
+            const today = new Date();
+
+            switch (range) {
+                case "today":
+                    startDate = new Date(today);
+                    endDate = new Date(today);
+                    break;
+
+                case "yesterday":
+                    startDate = new Date(today);
+                    startDate.setDate(today.getDate() - 1);
+                    endDate = new Date(startDate);
+                    break;
+
+                case "this-week":
+                    const firstDayOfWeek = new Date(today);
+                    firstDayOfWeek.setDate(today.getDate() - today.getDay());
+                    startDate = firstDayOfWeek;
+                    endDate = new Date(today);
+                    break;
+
+                case "last-week":
+                    const lastWeekStart = new Date(today);
+                    lastWeekStart.setDate(today.getDate() - today.getDay() - 7);
+                    const lastWeekEnd = new Date(lastWeekStart);
+                    lastWeekEnd.setDate(lastWeekStart.getDate() + 6);
+                    startDate = lastWeekStart;
+                    endDate = lastWeekEnd;
+                    break;
+
+                case "this-month":
+                    startDate = new Date(today.getFullYear(), today.getMonth(), 1);
+                    endDate = new Date(today.getFullYear(), today.getMonth() + 1, 0);
+                    break;
+
+                case "last-month":
+                    startDate = new Date(today.getFullYear(), today.getMonth() - 1, 1);
+                    endDate = new Date(today.getFullYear(), today.getMonth(), 0);
+                    break;
+
+                case "this-year":
+                    startDate = new Date(today.getFullYear(), 0, 1);
+                    endDate = new Date(today.getFullYear(), 11, 31);
+                    break;
+
+                case "last-year":
+                    startDate = new Date(today.getFullYear() - 1, 0, 1);
+                    endDate = new Date(today.getFullYear() - 1, 11, 31);
+                    break;
+
+                default:
+                    return;
+            }
+
+            // Update the filter input with the date range
+            filterDateRangeInput.value = `${formatDate(startDate)} to ${formatDate(endDate)}`;
+
+            // Fetch data from the server
+            fetchRevenueData(formatDate(startDate), formatDate(endDate));
+        };
+
+        // Function to fetch revenue data
+        const fetchRevenueData = (startDate, endDate) => {
+            fetch("{{ route('revenue-data') }}", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "X-CSRF-TOKEN": document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+                },
+                body: JSON.stringify({
+                    start_date: startDate,
+                    end_date: endDate
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                // Update the amounts in the widgets
+                document.querySelector(".sales .amount").textContent = data.sales;
+                document.querySelector(".service .amount").textContent = data.service;
+                document.querySelector(".online .amount").textContent = data.online;
+                document.querySelector(".cash .amount").textContent = data.cash;
+
+                document.querySelector(".company-card .amount").textContent = data.companyRevenue;
+                document.querySelector(".billing-card .amount").textContent = data.billingRevenue;
+                document.querySelector(".purchase-card .amount").textContent = data.purchase;
+
+                document.querySelector(".company-profit-card .amount").textContent = data.companyProfit;
+                document.querySelector(".billing-profit-card .amount").textContent = data.billingProfit;
+                document.querySelector(".total-expense-card .amount").textContent = data.expense;
+            })
+            .catch(error => console.error("Error fetching revenue data:", error));
+        };
+
+        // Add event listeners to buttons
+        dateBtns.forEach((btn) => {
+            btn.addEventListener("click", function () {
+                dateBtns.forEach((btn) => btn.classList.remove("active")); // Remove 'active' class from all
+                btn.classList.add("active"); // Add 'active' class to the clicked button
+                setDateRange(btn.getAttribute("data-range")); // Set date range based on button
+            });
+        });
+
+        // Set "Today" button as default on page load
+        const todayButton = document.querySelector(".date-btn[data-range='today']");
+        todayButton.classList.add("active"); // Make "Today" active by default
+        setDateRange("today"); // Set the date range for "Today"
     });
-
-    // Set "Today" button as default on page load
-    const todayButton = document.querySelector(".date-btn[data-range='today']");
-    todayButton.classList.add("active"); // Make "Today" active by default
-    setDateRange("today"); // Set the date range for "Today"
-});
-
-
- </script>
+</script>
 <script>
     document.addEventListener("DOMContentLoaded", function () {
         const options = { responsive: true, scales: { y: { beginAtZero: true } } };
