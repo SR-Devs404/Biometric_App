@@ -3054,7 +3054,7 @@ public function jobStatusUpdate(Request $request){
                                 'cash' => $sale->cash + $paidAmount,
                                 'received_amount' => $sale->received + $request->recived_amount ?? 0,
                                 'given_amount' =>  $sale->given + $request->given_amount ?? 0,
-                                
+                                'delivered_date' => Carbon::now(),
                             ]);
                         }
 
@@ -3074,6 +3074,7 @@ public function jobStatusUpdate(Request $request){
                                 'received_amount' => $sale->received + $recivedAmount ?? 0,
                                 'given_amount' =>  $sale->given + $given ?? 0,
                                 'g_pay' => $sale->g_pay + $request->gpay_amount ?? 0,
+                                'delivered_date' => Carbon::now(),
                             ]);
                         }
 
@@ -3088,6 +3089,7 @@ public function jobStatusUpdate(Request $request){
                         if ($status != 14 && ($job = JobListSr::find($request->job_id))) {
                             $job->update([
                                 'g_pay' => $sale->g_pay + $paidAmount ?? 0,
+                                'delivered_date' => Carbon::now(),
                             ]);
                         }
 
