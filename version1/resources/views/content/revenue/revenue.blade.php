@@ -313,7 +313,7 @@ h5 {
     dateFormat: "Y-m-d", // Format the selected dates
     onClose: function(selectedDates, dateStr, instance) {
         // Submit the form when the date range selection is complete
-        document.getElementById('filterForm').submit();
+    
     }
 });
 
