@@ -47,13 +47,7 @@
             <div class="d-flex align-items-center">
               <h4 class="mb-1 me-2">{{$todayAmount}}</h4>
             </div>
-            <div class="d-flex align-items-center">
-            <p class="mb-1">
-            <span class="text-success">G-Pay:</span> <span class="text-dark">{{$todayGpay}}</span> | 
-            <span class="text-danger">Cash:</span> <span class="text-dark">{{$todayCash}}</span>
-            </p>
             </div>
-          </div>
           <div class="avatar">
             <div class="avatar-initial bg-label-warning rounded">
               <div class="mdi mdi-hand-coin mdi-36px scaleX-n1"></div>
@@ -72,12 +66,6 @@
             <p class="text-heading mb-1">Paid Amount</p>
             <div class="d-flex align-items-center">
               <h4 class="mb-1 me-2">{{$paidAmount}}</h4>
-            </div>
-            <div class="d-flex align-items-center">
-            <p class="mb-1">
-              <span class="text-success">G-Pay:</span> <span class="text-dark">{{$gpay}}</span> | 
-              <span class="text-danger">Cash:</span> <span class="text-dark">{{$cash}}</span>
-            </p>
             </div>
           </div>
           <div class="avatar">
