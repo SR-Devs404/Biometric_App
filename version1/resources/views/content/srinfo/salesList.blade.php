@@ -984,5 +984,22 @@ $(document).ready(function () {
 });
 </script>
 
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        const serviceAmount = document.getElementById("service-amount");
+        const billAmount = document.getElementById("bill-amount");
+        const paidAmount = document.getElementById("paid-amount");
+
+        function updatePaidAmount() {
+            const serviceValue = parseFloat(serviceAmount.value) || 0;
+            const billValue = parseFloat(billAmount.value) || 0;
+            paidAmount.value = serviceValue + billValue;
+        }
+
+        serviceAmount.addEventListener("input", updatePaidAmount);
+        billAmount.addEventListener("input", updatePaidAmount);
+    });
+</script>
+
 @endsection
 
