@@ -180,10 +180,11 @@ class RevenueController extends Controller
         $salesAmount = $this->sales($startDate,$endDate);
         $serviceAmount = $this->service($startDate,$endDate);
         $expense = $this->expense($startDate,$endDate);
+        $purchase = $this->purchase($startDate,$endDate);
 
         $profitAmount = $salesAmount + $serviceAmount;
-
-        $companyProfit = $profitAmount - $expense;
+        $lossAmount = $expense + $purchase;
+        $companyProfit = $profitAmount - $lossAmount;
 
         return $companyProfit;
     }
