@@ -340,8 +340,12 @@
                   <div class="col-md-6">
                     <div class="input-group input-group-merge">
                       <span class="input-group-text"><i class="mdi mdi-phone"></i></span>
-                      <input type="number" class="form-control" id="mobile_no" name="mobile" placeholder="Mobile Number" aria-label="Mobile Number" required />
-                    </div>
+                      <input type="text" class="form-control" id="mobile_no" name="mobile" 
+                        placeholder="Mobile Number" aria-label="Mobile Number" required 
+                        pattern="\d{10}" maxlength="10" minlength="10" title="Enter exactly 10 digits"
+                        oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 10);" />
+                                          
+                      </div>
                   </div>
                   <div class="col-md-6">
                     <div class="input-group input-group-merge">
@@ -488,7 +492,10 @@
                   <div class="col-md-6">
                     <div class="input-group input-group-merge">
                       <span class="input-group-text"><i class="mdi mdi-phone-outline"></i></span>
-                      <input type="text" class="form-control" id="billing_mobile" name="billing_mobile" placeholder="Billing Mobile" aria-label="Billing Mobile" />
+                      <input type="text" class="form-control" id="billing_mobile" name="billing_mobile" 
+    placeholder="Billing Mobile" aria-label="Billing Mobile" required 
+    pattern="\d{10}" maxlength="10" minlength="10" title="Enter exactly 10 digits"
+    oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 10);" />
                     </div>
                   </div>
                 </div>
