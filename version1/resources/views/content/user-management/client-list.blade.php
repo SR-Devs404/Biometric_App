@@ -718,7 +718,7 @@
                 <div class="row mb-4">
                 <!-- Bank Address -->
                 <div class="col-md-12">
-                  <label for="billing_address_edit" class="form-label">Bank Address</label>
+                  <label for="billing_address_edit" class="form-label">Billing Address</label>
                   <textarea id="billing_address_edit" name="billing_address" class="form-control" rows="3" placeholder="Enter Billing Address"></textarea>
                 </div>
               </div>
