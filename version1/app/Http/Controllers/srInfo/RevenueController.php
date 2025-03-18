@@ -42,6 +42,7 @@ use App\Models\BillingItemSr;
 use App\Models\BillingSr;
 use App\Models\EstimationItemSr;
 use App\Models\EstimationSr;
+use App\Models\Expense;
 use App\Models\Productmaster;
 use App\Models\PurchaseItemSr;
 use App\Models\PurchaseSr;
@@ -74,6 +75,9 @@ class RevenueController extends Controller
                 $companyRevenue = $this->companyRevenue($startDate,$endDate);
                 $billingRevenue = $this->billingRevenue($startDate,$endDate);
                 $purchase = $this->purchase($startDate,$endDate);
+                $companyProfit = $this->companyProfit($startDate,$endDate);
+                $billingProfit = $this->billingProfit($startDate,$endDate);
+                $expense = $this->expense($startDate,$endDate);
             }
 
         return response()->json([
@@ -169,5 +173,39 @@ class RevenueController extends Controller
         $purchase = PurchaseSr::whereNot('status',11)->whereBetween('invoice_date', [$startDate, $endDate])->sum('total_amt');
 
         return $purchase;
+    }
+
+    public function companyProfit($startDate,$endDate){
+
+        $salesAmount = $this->sales($startDate,$endDate);
+        $serviceAmount = $this->service($startDate,$endDate);
+        $expense = $this->expense($startDate,$endDate);
+
+        $profitAmount = $salesAmount + $serviceAmount;
+
+        $companyProfit = $profitAmount - $expense;
+
+        return $companyProfit;
+    }
+
+    public function billingProfit($startDate,$endDate){
+
+        $billingAmount = $this->billingRevenue($startDate,$endDate);
+        $purchase = $this->purchase($startDate,$endDate);
+
+        $billingProfit = $billingAmount - $purchase;
+
+        return $billingProfit;
+    }
+
+    public function expense($startDate,$endDate){
+
+        $purchase = $this->purchase($startDate,$endDate);
+        $companyExpence = Expense::where('status',29)->whereBetween('in_date', [$startDate, $endDate])->sum('amount');
+        $cancelBillAmount = BillingSr::where('status',6)->whereNull('paid_date')->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate])->sum('total_amt');
+
+        $expence = $purchase + $companyExpence + $cancelBillAmount;
+
+        return $expence;
     }
 }
