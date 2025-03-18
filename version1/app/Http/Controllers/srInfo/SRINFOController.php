@@ -2180,7 +2180,7 @@ public function jobStatusUpdate(Request $request){
     public function salesList(Request $request){
 
         $menuID = $request->id;
-
+        $user = Auth::user();
         $client = $request->input('invoice_client', 0);  
         $invoiceNo = $request->input('invoice_no', 0);  
         $statusId = $request->input('status_id', 0);  
@@ -2197,6 +2197,8 @@ public function jobStatusUpdate(Request $request){
         $todayGpayQuery = BillingSr::query();
         $todayCashQuery = BillingSr::query();
 
+        $cancelAmountQuery = BillingSr::query();
+
         $today = now()->toDateString();
 
         $query = BillingSr::with(['statusInfo','updatedByInfo:id,name','createdByInfo:id,name','clientInfo:id,name,mobile_no','billingItemInfo','jobInfo'])->orderBy('id', 'desc');
@@ -2209,6 +2211,7 @@ public function jobStatusUpdate(Request $request){
             $paidAmountQuery->where('client_id', $client);
             $partialAmountQuery->where('client_id', $client);
             $dueAmountQuery->where('client_id', $client);
+            $cancelAmountQuery->where('client_id', $client);
 
             $gpayQuery->where('client_id', $client);
             $cashQuery->where('client_id', $client);
@@ -2225,6 +2228,8 @@ public function jobStatusUpdate(Request $request){
             $cashQuery->where('invoice_no', $invoiceNo);
             $todayGpayQuery->where('invoice_no', $invoiceNo);
             $todayCashQuery->where('invoice_no', $invoiceNo);
+            $cancelAmountQuery->where('invoice_no', $invoiceNo);
+
 
         }
     
@@ -2243,9 +2248,9 @@ public function jobStatusUpdate(Request $request){
                 $query->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
 
                 $saleAmountQuery->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
-                $todayAmountQuery->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
-                $paidAmountQuery->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
-                $partialAmountQuery->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
+                $paidAmountQuery->whereBetween('paid_date', [$startDate, $endDate]);
+                $cancelAmountQuery->whereBetween('paid_date', [$startDate, $endDate]);
+                $partialAmountQuery->whereBetween('paid_date', [$startDate, $endDate]);
                 $dueAmountQuery->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
 
                 $gpayQuery->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
@@ -2254,10 +2259,7 @@ public function jobStatusUpdate(Request $request){
 
             }
         }
-        else{
-             // Laravel helper for today's date (YYYY-MM-DD)
-            $todayAmountQuery->whereDate('created_at', $today);
-        }
+        
        
 
         if (!empty($search)) {
@@ -2273,12 +2275,28 @@ public function jobStatusUpdate(Request $request){
             });
         }
         
-        $saleAmount = $saleAmountQuery->sum('total_amt');
-        $todayAmount = $todayAmountQuery->sum('total_amt');
-        $paidAmount = $paidAmountQuery->where('status',3)->sum('total_amt');
+       if($user->id == 1){
+        $saleAmount = $saleAmountQuery->whereNot('status',6)->sum('total_amt');
+        $todayAmount = $todayAmountQuery->whereNot('status',6)->whereDate('created_at', $today)->sum('total_amt');
+        $paidAmount = $paidAmountQuery->whereNot('status',6)->where('status',3)->sum('total_amt');
+        $partialAmount = $partialAmountQuery->where('status', 14)->sum('paid_amt');
+        $cancelAmount = $cancelAmountQuery->where('status',6)->whereNotNull('paid_date')->sum('total_amt');
+        $paidAmount += $partialAmount + $cancelAmount;
+        $saleAmount += $cancelAmount;
+        $dueAmount = $saleAmount - $paidAmount;
+
+       }
+       else{
+        $saleAmount = $saleAmountQuery->whereNot('status',6)->sum('bill_total_amt');
+        $todayAmount = $todayAmountQuery->whereNot('status',6)->whereDate('created_at', $today)->sum('bill_total_amt');
+        $paidAmount = $paidAmountQuery->whereNot('status',6)->where('status',3)->sum('bill_total_amt');
         $partialAmount = $partialAmountQuery->where('status', 14)->sum('paid_amt');
         $paidAmount += $partialAmount;
         $dueAmount = $saleAmount - $paidAmount;
+
+       } 
+        
+        
 
         $todayGpay = $todayGpayQuery->whereDate('created_at', $today)->sum('g_pay');
         $todayCash = $todayCashQuery->whereDate('created_at', $today)->sum('cash');
