@@ -71,6 +71,9 @@ class RevenueController extends Controller
                 $service = $this->service($startDate,$endDate);
                 $online = $this->online($startDate,$endDate);
                 $cash = $this->cash($startDate,$endDate);
+                $companyRevenue = $this->companyRevenue($startDate,$endDate);
+                $billingRevenue = $this->billingRevenue($startDate,$endDate);
+                $purchase = $this->purchase($startDate,$endDate);
             }
 
         return response()->json([
@@ -142,5 +145,29 @@ class RevenueController extends Controller
         $cashAmount = $salesAmount + $serviceAmount;
 
         return $cashAmount;
+    }
+
+    public function companyRevenue($startDate,$endDate){
+
+        $salesAmount = BillingSr::whereNot('status', 6)->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate])->sum('total_amt');
+        $cancelAmount = BillingSr::where('status',6)->whereNotNull('paid_date')->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate])->sum('total_amt');
+
+        $companyRevenue = $salesAmount + $cancelAmount;
+
+        return $companyRevenue;
+    }
+
+    public function billingRevenue($startDate,$endDate){
+
+        $billingRevenue = BillingSr::whereNot('status',6)->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate])->sum('bill_total_amt');
+
+        return $billingRevenue;
+    }
+
+    public function purchase($startDate,$endDate){
+
+        $purchase = PurchaseSr::whereNot('status',11)->whereBetween('invoice_date', [$startDate, $endDate])->sum('total_amt');
+
+        return $purchase;
     }
 }
