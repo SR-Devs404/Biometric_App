@@ -94,6 +94,12 @@ class RevenueController extends Controller
             'billingProfit' => NumberFormatter::formatIndian($billingProfit),
             'saleProfit' => NumberFormatter::formatIndian($saleProfit),
             'expense' => NumberFormatter::formatIndian($expense),
+            'dailySales' => [10, 15, 20, 25, 30, 35, 40], 
+            'monthlyRevenue' => [500, 15000, 13000, 17000], 
+            'yearlyRevenue' => [500, 700, 1000, 1200, 1500, 2000, 2300, 2500, 500, 2900, 3100, 3300],
+            'dailyService' => [100, 150, 200, 250, 300, 350, 400], 
+            'monthlyService' => [5000, 150000, 130000, 170000], 
+            'yearlyService' => [5000, 7000, 10000, 12000, 15000, 20000, 23000, 25000, 5000, 29000, 31000, 33000]
         ],200);
 
     } catch (\Exception $e) {

@@ -317,174 +317,192 @@ h5 {
 <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
 <script>
     document.addEventListener("DOMContentLoaded", function () {
-        const dateBtns = document.querySelectorAll(".date-btn");
-        const filterDateRangeInput = document.getElementById("filterDateRange");
+    const dateBtns = document.querySelectorAll(".date-btn");
+    const filterDateRangeInput = document.getElementById("filterDateRange");
 
-        // Initialize Flatpickr for custom date range selection
-        flatpickr("#filterDateRange", {
-            mode: "range", // Enable date range selection
-            dateFormat: "Y-m-d", // Format the selected dates
-            onClose: function (selectedDates) {
-                if (selectedDates.length === 2) {
-                    const startDate = formatDate(selectedDates[0]);
-                    const endDate = formatDate(selectedDates[1]);
-                    fetchRevenueData(startDate, endDate);
-                }
+    let dailyChart, monthlyChart, yearlyChart; // Store chart instances
+
+    // Initialize Flatpickr for custom date range selection
+    flatpickr("#filterDateRange", {
+        mode: "range",
+        dateFormat: "Y-m-d",
+        onClose: function (selectedDates) {
+            if (selectedDates.length === 2) {
+                const startDate = formatDate(selectedDates[0]);
+                const endDate = formatDate(selectedDates[1]);
+                fetchRevenueData(startDate, endDate);
             }
-        });
-
-        // Helper function to format the date as YYYY-MM-DD
-        const formatDate = (date) => {
-            const d = new Date(date);
-            const year = d.getFullYear();
-            const month = ("0" + (d.getMonth() + 1)).slice(-2);
-            const day = ("0" + d.getDate()).slice(-2);
-            return `${year}-${month}-${day}`;
-        };
-
-        // Function to set date range based on the selected button
-        const setDateRange = (range) => {
-            let startDate, endDate;
-            const today = new Date();
-
-            switch (range) {
-                case "today":
-                    startDate = new Date(today);
-                    endDate = new Date(today);
-                    break;
-
-                case "yesterday":
-                    startDate = new Date(today);
-                    startDate.setDate(today.getDate() - 1);
-                    endDate = new Date(startDate);
-                    break;
-
-                case "this-week":
-                    const firstDayOfWeek = new Date(today);
-                    firstDayOfWeek.setDate(today.getDate() - today.getDay());
-                    startDate = firstDayOfWeek;
-                    endDate = new Date(today);
-                    break;
-
-                case "last-week":
-                    const lastWeekStart = new Date(today);
-                    lastWeekStart.setDate(today.getDate() - today.getDay() - 7);
-                    const lastWeekEnd = new Date(lastWeekStart);
-                    lastWeekEnd.setDate(lastWeekStart.getDate() + 6);
-                    startDate = lastWeekStart;
-                    endDate = lastWeekEnd;
-                    break;
-
-                case "this-month":
-                    startDate = new Date(today.getFullYear(), today.getMonth(), 1);
-                    endDate = new Date(today.getFullYear(), today.getMonth() + 1, 0);
-                    break;
-
-                case "last-month":
-                    startDate = new Date(today.getFullYear(), today.getMonth() - 1, 1);
-                    endDate = new Date(today.getFullYear(), today.getMonth(), 0);
-                    break;
-
-                case "this-year":
-                    startDate = new Date(today.getFullYear(), 0, 1);
-                    endDate = new Date(today.getFullYear(), 11, 31);
-                    break;
-
-                case "last-year":
-                    startDate = new Date(today.getFullYear() - 1, 0, 1);
-                    endDate = new Date(today.getFullYear() - 1, 11, 31);
-                    break;
-
-                default:
-                    return;
-            }
-
-            // Update the filter input with the date range
-            filterDateRangeInput.value = `${formatDate(startDate)} to ${formatDate(endDate)}`;
-
-            // Fetch data from the server
-            fetchRevenueData(formatDate(startDate), formatDate(endDate));
-        };
-
-        // Function to fetch revenue data
-        const fetchRevenueData = (startDate, endDate) => {
-            fetch("{{ route('revenue-data') }}", {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json",
-                    "X-CSRF-TOKEN": document.querySelector('meta[name="csrf-token"]').getAttribute('content')
-                },
-                body: JSON.stringify({
-                    start_date: startDate,
-                    end_date: endDate
-                })
-            })
-            .then(response => response.json())
-            .then(data => {
-                // Update the amounts in the widgets
-                document.querySelector(".sales .amount").textContent = data.sales;
-                document.querySelector(".service .amount").textContent = data.service;
-                document.querySelector(".online .amount").textContent = data.online;
-                document.querySelector(".cash .amount").textContent = data.cash;
-
-                document.querySelector(".company-card .amount").textContent = data.companyRevenue;
-                document.querySelector(".billing-card .amount").textContent = data.billingRevenue;
-                document.querySelector(".purchase-card .amount").textContent = data.purchase;
-
-                document.querySelector(".company-profit-card .amount").textContent = data.companyProfit;
-                document.querySelector(".billing-profit-card .amount").textContent = data.billingProfit;
-                document.querySelector(".sales-profit-card .amount").textContent = data.saleProfit;
-                document.querySelector(".total-expense-card .amount").textContent = data.expense;
-            })
-            .catch(error => console.error("Error fetching revenue data:", error));
-        };
-
-        // Add event listeners to buttons
-        dateBtns.forEach((btn) => {
-            btn.addEventListener("click", function () {
-                dateBtns.forEach((btn) => btn.classList.remove("active")); // Remove 'active' class from all
-                btn.classList.add("active"); // Add 'active' class to the clicked button
-                setDateRange(btn.getAttribute("data-range")); // Set date range based on button
-            });
-        });
-
-        // Set "Today" button as default on page load
-        const todayButton = document.querySelector(".date-btn[data-range='today']");
-        todayButton.classList.add("active"); // Make "Today" active by default
-        setDateRange("today"); // Set the date range for "Today"
+        }
     });
-</script>
-<script>
-    document.addEventListener("DOMContentLoaded", function () {
+
+    // Helper function to format the date as YYYY-MM-DD
+    const formatDate = (date) => {
+        const d = new Date(date);
+        const year = d.getFullYear();
+        const month = ("0" + (d.getMonth() + 1)).slice(-2);
+        const day = ("0" + d.getDate()).slice(-2);
+        return `${year}-${month}-${day}`;
+    };
+
+    // Function to set date range based on the selected button
+    const setDateRange = (range) => {
+        let startDate, endDate;
+        const today = new Date();
+
+        switch (range) {
+            case "today":
+                startDate = new Date(today);
+                endDate = new Date(today);
+                break;
+            case "yesterday":
+                startDate = new Date(today);
+                startDate.setDate(today.getDate() - 1);
+                endDate = new Date(startDate);
+                break;
+            case "this-week":
+                startDate = new Date(today);
+                startDate.setDate(today.getDate() - today.getDay());
+                endDate = new Date(today);
+                break;
+            case "last-week":
+                startDate = new Date(today);
+                startDate.setDate(today.getDate() - today.getDay() - 7);
+                endDate = new Date(startDate);
+                endDate.setDate(startDate.getDate() + 6);
+                break;
+            case "this-month":
+                startDate = new Date(today.getFullYear(), today.getMonth(), 1);
+                endDate = new Date(today.getFullYear(), today.getMonth() + 1, 0);
+                break;
+            case "last-month":
+                startDate = new Date(today.getFullYear(), today.getMonth() - 1, 1);
+                endDate = new Date(today.getFullYear(), today.getMonth(), 0);
+                break;
+            case "this-year":
+                startDate = new Date(today.getFullYear(), 0, 1);
+                endDate = new Date(today.getFullYear(), 11, 31);
+                break;
+            case "last-year":
+                startDate = new Date(today.getFullYear() - 1, 0, 1);
+                endDate = new Date(today.getFullYear() - 1, 11, 31);
+                break;
+            default:
+                return;
+        }
+
+        filterDateRangeInput.value = `${formatDate(startDate)} to ${formatDate(endDate)}`;
+        fetchRevenueData(formatDate(startDate), formatDate(endDate));
+    };
+
+    // Function to fetch revenue data
+    const fetchRevenueData = (startDate, endDate) => {
+        fetch("{{ route('revenue-data') }}", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "X-CSRF-TOKEN": document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+            },
+            body: JSON.stringify({ start_date: startDate, end_date: endDate })
+        })
+        .then(response => response.json())
+        .then(data => {
+            document.querySelector(".sales .amount").textContent = data.sales;
+            document.querySelector(".service .amount").textContent = data.service;
+            document.querySelector(".online .amount").textContent = data.online;
+            document.querySelector(".cash .amount").textContent = data.cash;
+
+            document.querySelector(".company-card .amount").textContent = data.companyRevenue;
+            document.querySelector(".billing-card .amount").textContent = data.billingRevenue;
+            document.querySelector(".purchase-card .amount").textContent = data.purchase;
+
+            document.querySelector(".company-profit-card .amount").textContent = data.companyProfit;
+            document.querySelector(".billing-profit-card .amount").textContent = data.billingProfit;
+            document.querySelector(".sales-profit-card .amount").textContent = data.saleProfit;
+            document.querySelector(".total-expense-card .amount").textContent = data.expense;
+
+            updateCharts(data);
+        })
+        .catch(error => console.error("Error fetching revenue data:", error));
+    };
+
+    // Function to update charts with both Sales and Service data
+    const updateCharts = (data) => {
+        // Update daily chart
+        dailyChart.data.datasets[0].data = data.dailySales;
+        dailyChart.data.datasets[1].data = data.dailyService; // Add service data to the chart
+        dailyChart.update();
+
+        // Update monthly chart
+        monthlyChart.data.datasets[0].data = data.monthlyRevenue;
+        monthlyChart.data.datasets[1].data = data.monthlyService; // Add service data to the chart
+        monthlyChart.update();
+
+        // Update yearly chart
+        yearlyChart.data.datasets[0].data = data.yearlyRevenue;
+        yearlyChart.data.datasets[1].data = data.yearlyService; // Add service data to the chart
+        yearlyChart.update();
+    };
+
+    // Function to initialize charts
+    const initCharts = () => {
         const options = { responsive: true, scales: { y: { beginAtZero: true } } };
 
-        new Chart(document.getElementById("dailyChart"), {
+        // Initialize daily chart
+        dailyChart = new Chart(document.getElementById("dailyChart"), {
             type: "line",
             data: {
                 labels: ["M", "T", "W", "T", "F", "S", "S"],
-                datasets: [{ label: "Daily Sales", data: [12, 19, 10, 15, 20, 30, 40], borderColor: "#007bff", backgroundColor: "rgba(0, 123, 255, 0.2)", fill: true }]
+                datasets: [
+                    { label: "Daily Sales", data: [], borderColor: "#007bff", backgroundColor: "rgba(0, 123, 255, 0.2)", fill: true },
+                    { label: "Daily Service", data: [], borderColor: "#28a745", backgroundColor: "rgba(40, 167, 69, 0.2)", fill: true }
+                ]
             },
             options
         });
 
-        new Chart(document.getElementById("monthlyChart"), {
+        // Initialize monthly chart
+        monthlyChart = new Chart(document.getElementById("monthlyChart"), {
             type: "bar",
             data: {
                 labels: ["Week 1", "Week 2", "Week 3", "Week 4"],
-                datasets: [{ label: "Monthly Revenue", data: [10000, 15000, 13000, 17000], backgroundColor: "#f39c12" }]
+                datasets: [
+                    { label: "Monthly Revenue", data: [], backgroundColor: "#f39c12" },
+                    { label: "Monthly Service", data: [], backgroundColor: "#28a745" }
+                ]
             },
             options
         });
 
-        new Chart(document.getElementById("yearlyChart"), {
+        // Initialize yearly chart
+        yearlyChart = new Chart(document.getElementById("yearlyChart"), {
             type: "line",
             data: {
                 labels: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
-                datasets: [{ label: "Yearly Revenue", data: [50, 70, 100, 120, 150, 200, 230, 250, 270, 290, 310, 330], borderColor: "#dc3545", backgroundColor: "rgba(255, 0, 0, 0.2)", fill: true }]
+                datasets: [
+                    { label: "Yearly Revenue", data: [], borderColor: "#dc3545", backgroundColor: "rgba(255, 0, 0, 0.2)", fill: true },
+                    { label: "Yearly Service", data: [], borderColor: "#28a745", backgroundColor: "rgba(40, 167, 69, 0.2)", fill: true }
+                ]
             },
             options
         });
+    };
+
+    // Add event listeners to date buttons
+    dateBtns.forEach((btn) => {
+        btn.addEventListener("click", function () {
+            dateBtns.forEach((btn) => btn.classList.remove("active"));
+            btn.classList.add("active");
+            setDateRange(btn.getAttribute("data-range"));
+        });
     });
+
+    // Initialize charts and set default date filter
+    initCharts();
+    const todayButton = document.querySelector(".date-btn[data-range='today']");
+    todayButton.classList.add("active");
+    setDateRange("today");
+});
+
 </script>
 
 @endsection
