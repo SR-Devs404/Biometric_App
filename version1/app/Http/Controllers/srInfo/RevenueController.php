@@ -200,11 +200,11 @@ class RevenueController extends Controller
 
     public function expense($startDate,$endDate){
 
-        $purchase = $this->purchase($startDate,$endDate);
+        //$purchase = $this->purchase($startDate,$endDate);
         $companyExpence = Expense::where('status',29)->whereBetween('in_date', [$startDate, $endDate])->sum('amount');
         $cancelBillAmount = BillingSr::where('status',6)->whereNull('paid_date')->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate])->sum('total_amt');
 
-        $expence = $purchase + $companyExpence + $cancelBillAmount;
+        $expence = $companyExpence + $cancelBillAmount;
 
         return $expence;
     }
