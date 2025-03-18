@@ -711,7 +711,8 @@
                       <input type="text" class="form-control" id="billing_mobile_edit" name="billing_mobile" 
     placeholder="Billing Mobile" aria-label="Billing Mobile" required 
     pattern="\d{10}" maxlength="10" minlength="10" title="Enter exactly 10 digits"
-    oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 10);" />                    </div>
+    oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 10);" />                    
+  </div>
                   </div>
                 </div>
                 <div class="row mb-4">
