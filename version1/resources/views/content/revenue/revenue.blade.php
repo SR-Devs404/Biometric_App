@@ -111,6 +111,8 @@ body {
 /* Billing Profit - Red */
 .billing-profit-card { background-color: #e74c3c; }
 
+.sales-profit-card { background-color: #f39c12; }
+
 .total-expense-card { background-color: #3498db; }
 
 /* Amount Style */
@@ -255,6 +257,12 @@ h5 {
         <h3 class="amount" id="expenses">Loading...</h3>
         <small>Expenses</small>
     </div>
+    <div class="profit-card billing-profit-card">
+        <h5>Taxing Amount</h5>
+        <h3 class="amount" id="billing-profit">Loading...</h3>
+        <small>Tax Filing Amount</small>
+    </div>
+
 </div>
 
 <div class="widget-row">
@@ -264,14 +272,14 @@ h5 {
         <small>Net Earnings</small>
     </div>
 
-    <div class="profit-card billing-profit-card">
-        <h5>Billing Profit</h5>
-        <h3 class="amount" id="billing-profit">Loading...</h3>
-        <small>Tax Filing Amount</small>
+    <div class="profit-card sales-profit-card">
+        <h5>Sales Profit</h5>
+        <h3 class="amount" id="sales-profit">Loading...</h3>
+        <small>Sales Net Earnings</small>
     </div>
 
     <div class="profit-card total-expense-card">
-        <h5>Total Expenses</h5>
+        <h5>Office Expenses</h5>
         <h3 class="amount" id="total-expense">Loading...</h3>
         <small>Company Expenses</small>
     </div>
@@ -425,6 +433,7 @@ h5 {
 
                 document.querySelector(".company-profit-card .amount").textContent = data.companyProfit;
                 document.querySelector(".billing-profit-card .amount").textContent = data.billingProfit;
+                document.querySelector(".sales-profit-card .amount").textContent = data.saleProfit;
                 document.querySelector(".total-expense-card .amount").textContent = data.expense;
             })
             .catch(error => console.error("Error fetching revenue data:", error));

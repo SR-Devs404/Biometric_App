@@ -61,7 +61,7 @@ class RevenueController extends Controller
 
     public function revenueData(Request $request){
 
-        $sales = $service = $online = $cash = $companyProfit = $companyRevenue = $billingRevenue = $purchase = $billingProfit = $expense = 0;
+        $sales = $service = $online = $cash = $companyProfit = $companyRevenue = $billingRevenue = $purchase = $billingProfit = $expense = $saleProfit = 0;
         
         try {
             $startDate = $request->start_date ?? null;
@@ -75,8 +75,9 @@ class RevenueController extends Controller
                 $companyRevenue = $this->companyRevenue($startDate,$endDate);
                 $billingRevenue = $this->billingRevenue($startDate,$endDate);
                 $purchase = $this->purchase($startDate,$endDate);
-                $companyProfit = $this->companyProfit($startDate,$endDate);
                 $billingProfit = $this->billingProfit($startDate,$endDate);
+                $companyProfit = $this->companyProfit($startDate,$endDate);
+                $saleProfit = $this->salesProfit($startDate,$endDate);
                 $expense = $this->expense($startDate,$endDate);
             }
 
@@ -91,6 +92,7 @@ class RevenueController extends Controller
             'purchase' => NumberFormatter::formatIndian($purchase),
             'companyProfit' => NumberFormatter::formatIndian($companyProfit),
             'billingProfit' => NumberFormatter::formatIndian($billingProfit),
+            'saleProfit' => NumberFormatter::formatIndian($saleProfit),
             'expense' => NumberFormatter::formatIndian($expense),
         ],200);
 
@@ -208,5 +210,16 @@ class RevenueController extends Controller
         $expence = $companyExpence + $cancelBillAmount;
 
         return $expence;
+    }
+
+    public function salesProfit($startDate,$endDate){
+
+        $salesAmount = $this->sales($startDate,$endDate);
+        $purchase = $this->purchase($startDate,$endDate);
+
+        $salesProfit = $salesAmount - $purchase;
+
+        return $salesProfit;
+
     }
 }
