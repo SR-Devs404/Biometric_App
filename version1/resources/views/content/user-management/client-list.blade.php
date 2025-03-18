@@ -502,7 +502,7 @@
                 <div class="row mb-4">
                 <!-- Bank Address -->
                 <div class="col-md-12">
-                  <label for="billing_address" class="form-label">Bank Address</label>
+                  <label for="billing_address" class="form-label">Billing Address</label>
                   <textarea id="billing_address" name="billing_address" class="form-control" rows="3" placeholder="Enter Billing Address"></textarea>
                 </div>
               </div>
@@ -558,8 +558,11 @@
                   <div class="col-md-6">
                     <div class="input-group input-group-merge">
                       <span class="input-group-text"><i class="mdi mdi-phone"></i></span>
-                      <input type="number" class="form-control" id="mobile_no_edit" name="mobile" placeholder="Mobile Number" aria-label="Mobile Number" value="" required />
-                    </div>
+                      <input type="text" class="form-control" id="mobile_no_edit" name="mobile" 
+                        placeholder="Mobile Number" aria-label="Mobile Number" required 
+                        pattern="\d{10}" maxlength="10" minlength="10" title="Enter exactly 10 digits"
+                        oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 10);" />
+                                          </div>
                   </div>
                   <div class="col-md-6">
                     <div class="input-group input-group-merge">
@@ -705,8 +708,10 @@
                   <div class="col-md-6">
                     <div class="input-group input-group-merge">
                       <span class="input-group-text"><i class="mdi mdi-phone-outline"></i></span>
-                      <input type="text" class="form-control" id="billing_mobile_edit" name="billing_mobile" placeholder="Billing Mobile" aria-label="Billing Mobile" />
-                    </div>
+                      <input type="text" class="form-control" id="billing_mobile_edit" name="billing_mobile" 
+    placeholder="Billing Mobile" aria-label="Billing Mobile" required 
+    pattern="\d{10}" maxlength="10" minlength="10" title="Enter exactly 10 digits"
+    oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 10);" />                    </div>
                   </div>
                 </div>
                 <div class="row mb-4">
