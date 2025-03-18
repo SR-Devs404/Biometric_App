@@ -3822,6 +3822,47 @@ public function pdfSales(Request $request, $id)
     }
 }
 
+public function pdfSalesDirect(Request $request, $id)
+{
+    try {
+        
+            $settings = $this->settings;
+
+            $invoice = BillingSr::findOrFail($id);
+        
+            $indianNumberTransformer = new IndianNumberTransformer();
+        
+            $grandTotalInWords = $indianNumberTransformer->toWords($invoice->total_amt);
+        
+            if (substr($invoice->total_amt, -1) == '0') {
+                $grandTotalInWords = rtrim($grandTotalInWords, ' zero');
+            }
+        
+            $grandTotalInWords = ucwords($grandTotalInWords);
+        
+            
+                $html = $this->salesSendPdf($invoice,$grandTotalInWords);
+        
+            
+
+            $pdf = App::make('dompdf.wrapper');
+            $pdf->loadHTML($html);
+        
+            $cleanedName = $this->cleaneName($invoice->clientInfo->billing_name);
+
+            $dateType = $settings->dateFormate;
+
+            $date = $this->dateFormat($invoice->created_at,$dateType);
+
+            return $pdf->stream('SR-'. $cleanedName . '-' . $date.  '.pdf'); // Stream the generated PDF to the browser
+    
+    } catch (\Exception $e) {
+        // Handle exceptions as needed
+        return response()->json(['error' => $e->getMessage()], 500);
+    }
+}
+
+
 
 public function pdfSalesDownload($id)
 {

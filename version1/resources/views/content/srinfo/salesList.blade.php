@@ -259,6 +259,9 @@
             <a href="javascript:void(0);" onclick="openSend('{{ $invoice->id }}','{{$invoice->clientInfo->mobile_no}}')" title="Edit" class="hover-link">
                 <i class="mdi mdi-send"></i>
             </a>
+            <a href="{{ route('direct-sales-pdf-sr', ['id' => $invoice->id]) }}" title="Download" class="hover-link" target="_blank">
+                    <i class="mdi mdi-download"></i>
+                </a>
               @if ($loop->first)
                   <!-- Delete icon only in the first row -->
                   <i class="hover-link mdi mdi-delete delete-icon" style="cursor:pointer;" title="Delete" data-id="{{ $invoice->id }}" data-type="sales"></i>
