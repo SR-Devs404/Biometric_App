@@ -410,7 +410,10 @@
                 </datalist>
                 <div class="input-group input-group-merge">
                   <span class="input-group-text"><i class="mdi mdi-phone"></i></span>
-                  <input type="text" list="mobileSuggestions" class="form-control" id="mobile" name="mobile" placeholder="Mobile No" aria-label="Mobile No" required />
+                  <input type="text" list="mobileSuggestions" class="form-control" id="mobile" name="mobile" 
+                          placeholder="Mobile No" aria-label="Mobile No" required 
+                          pattern=".{10,10}" maxlength="10" minlength="10" title="Enter exactly 10 characters"
+                          oninput="this.value = this.value.slice(0, 10);" />
                   
                 </div>
               </div>
