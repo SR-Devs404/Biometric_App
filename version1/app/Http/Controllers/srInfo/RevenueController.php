@@ -79,6 +79,14 @@ class RevenueController extends Controller
                 $companyProfit = $this->companyProfit($startDate,$endDate);
                 $saleProfit = $this->salesProfit($startDate,$endDate);
                 $expense = $this->expense($startDate,$endDate);
+
+                //chart
+                $dailySales = $this->dailySales($startDate,$endDate);
+                $dailyService = $this->dailyService($startDate,$endDate);
+                $monthlyRevenue = $this->monthlyRevenue($startDate,$endDate);
+                $monthlyService = $this->monthlyService($startDate,$endDate);
+                $yearlyRevenue = $this->yearlyRevenue($startDate,$endDate);
+                $yearlyService = $this->yearlyService($startDate,$endDate);
             }
 
         return response()->json([
@@ -227,5 +235,29 @@ class RevenueController extends Controller
 
         return $salesProfit;
 
+    }
+
+    public function dailySales($startDate,$endDate){
+
+    }
+
+    public function dailyService($startDate,$endDate){
+
+    }
+
+    public function monthlyRevenue($startDate,$endDate){
+
+    }
+
+    public function monthlyService($startDate,$endDate){
+
+    }
+
+    public function yearlyRevenue($startDate,$endDate){
+
+    }
+
+    public function yearlyService($startDate,$endDate){
+        
     }
 }
