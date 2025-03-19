@@ -82,11 +82,11 @@ class RevenueController extends Controller
 
                 //chart
                 $dailySales = $this->dailySales($startDate,$endDate);
-                $dailyService = $this->dailyService($startDate,$endDate);
-                $monthlyRevenue = $this->monthlyRevenue($startDate,$endDate);
-                $monthlyService = $this->monthlyService($startDate,$endDate);
-                $yearlyRevenue = $this->yearlyRevenue($startDate,$endDate);
-                $yearlyService = $this->yearlyService($startDate,$endDate);
+                // $dailyService = $this->dailyService($startDate,$endDate);
+                // $monthlyRevenue = $this->monthlyRevenue($startDate,$endDate);
+                // $monthlyService = $this->monthlyService($startDate,$endDate);
+                // $yearlyRevenue = $this->yearlyRevenue($startDate,$endDate);
+                // $yearlyService = $this->yearlyService($startDate,$endDate);
             }
 
         return response()->json([
@@ -102,7 +102,7 @@ class RevenueController extends Controller
             'billingProfit' => NumberFormatter::formatIndian($billingProfit),
             'saleProfit' => NumberFormatter::formatIndian($saleProfit),
             'expense' => NumberFormatter::formatIndian($expense),
-            'dailySales' => [10, 15, 20, 25, 30, 35, 40], 
+            'dailySales' => $dailySales, 
             'monthlyRevenue' => [500, 15000, 13000, 17000], 
             'yearlyRevenue' => [500, 700, 1000, 1200, 1500, 2000, 2300, 2500, 500, 2900, 3100, 3300],
             'dailyService' => [100, 150, 200, 250, 300, 350, 400], 
@@ -237,9 +237,40 @@ class RevenueController extends Controller
 
     }
 
-    public function dailySales($startDate,$endDate){
+    public function dailySales($startDate = null, $endDate = null)
+{
+    // Get the current week start and end if not provided
+    $startDate = $startDate ? Carbon::parse($startDate) : Carbon::now()->startOfWeek();
+    $endDate = $endDate ? Carbon::parse($endDate) : Carbon::now()->endOfWeek();
 
+    // Ensure start and end are within the same week
+    if (!$startDate->isSameWeek($endDate)) {
+        $startDate = Carbon::now()->startOfWeek();
+        $endDate = Carbon::now()->endOfWeek();
     }
+
+    $dailySales = [];
+
+    // Loop through each day from start to end
+    for ($date = $startDate->copy(); $date->lte($endDate); $date->addDay()) {
+        $paidAmount = BillingSr::where('status', 3)
+            ->whereDate('paid_date', $date)
+            ->sum('total_amt');
+
+        $partialAmount = BillingSr::where('status', 14)
+            ->whereDate('paid_date', $date)
+            ->sum('paid_amt');
+
+        $canceledAmount = BillingSr::where('status', 6)
+            ->whereDate('paid_date', $date)
+            ->sum('total_amt');
+
+        $salesAmount = $paidAmount + $partialAmount + $canceledAmount;
+        $dailySales[] = $salesAmount;
+    }
+
+    return $dailySales;
+}
 
     public function dailyService($startDate,$endDate){
 
