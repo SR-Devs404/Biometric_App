@@ -503,7 +503,7 @@
         <form id="bank-entry-form">
           @csrf
           <!-- Product Name -->
-          <input type="hidden" class="form-control" id="entry_id" name="id" value="0" required />
+          <input type="hidden" class="form-control" id="bank_entry_id" name="id" value="0" required />
           <input type="hidden" class="form-control" id="accountMode" name="accountMode" value="Debit" required />
           <input type="hidden" class="form-control" id="type" name="type" value="1" required />
        
@@ -694,7 +694,7 @@ function removeProductRow(button) {
             
             let id = row.getAttribute('data-id');
 
-            document.getElementById('entry_id').value = id;
+            document.getElementById('bank_entry_id').value = id;
             
             var modal = new bootstrap.Modal(document.getElementById('EntryBankModal'), {});
             modal.show();
