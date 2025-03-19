@@ -83,7 +83,7 @@ class RevenueController extends Controller
                 //chart
                 $dailySales = $this->dailySales($startDate,$endDate);
                 // $dailyService = $this->dailyService($startDate,$endDate);
-                // $monthlyRevenue = $this->monthlyRevenue($startDate,$endDate);
+                 $monthlyRevenue = $this->monthlyRevenue($startDate,$endDate);
                 // $monthlyService = $this->monthlyService($startDate,$endDate);
                 // $yearlyRevenue = $this->yearlyRevenue($startDate,$endDate);
                 // $yearlyService = $this->yearlyService($startDate,$endDate);
@@ -103,7 +103,7 @@ class RevenueController extends Controller
             'saleProfit' => NumberFormatter::formatIndian($saleProfit),
             'expense' => NumberFormatter::formatIndian($expense),
             'dailySales' => $dailySales, 
-            'monthlyRevenue' => [500, 15000, 13000, 17000], 
+            'monthlyRevenue' => $monthlyRevenue, 
             'yearlyRevenue' => [500, 700, 1000, 1200, 1500, 2000, 2300, 2500, 500, 2900, 3100, 3300],
             'dailyService' => [100, 150, 200, 250, 300, 350, 400], 
             'monthlyService' => [5000, 150000, 130000, 170000], 
@@ -237,21 +237,30 @@ class RevenueController extends Controller
 
     }
 
-    public function dailySales($startDate = null, $endDate = null)
+    public function dailySales($startDate, $endDate)
 {
-    // Get the current week start and end if not provided
-    $startDate = $startDate ? Carbon::parse($startDate) : Carbon::now()->startOfWeek();
-    $endDate = $endDate ? Carbon::parse($endDate) : Carbon::now()->endOfWeek();
+    $startDate = $startDate ? Carbon::parse($startDate)->startOfDay() : null;
+    $endDate = $endDate ? Carbon::parse($endDate)->endOfDay() : null;
 
-    // Ensure start and end are within the same week
-    if (!$startDate->isSameWeek($endDate)) {
-        $startDate = Carbon::now()->startOfWeek();
-        $endDate = Carbon::now()->endOfWeek();
+    // Get the current week range (Monday to Sunday)
+    $currentWeekStart = Carbon::now()->startOfWeek(); // Monday 00:00:00
+    $currentWeekEnd = Carbon::now()->endOfWeek();     // Sunday 23:59:59
+
+    // Validate if the given range is exactly one full week (Monday–Sunday)
+    $isFullWeek = $startDate && $endDate &&
+                  $startDate->copy()->startOfWeek()->eq($startDate) &&
+                  $endDate->copy()->endOfWeek()->eq($endDate);
+
+    // If not a full week, default to the current week
+    if (!$isFullWeek) {
+        $startDate = $currentWeekStart;
+        $endDate = $currentWeekEnd;
     }
+
 
     $dailySales = [];
 
-    // Loop through each day from start to end
+    // Loop through each day in the selected range
     for ($date = $startDate->copy(); $date->lte($endDate); $date->addDay()) {
         $paidAmount = BillingSr::where('status', 3)
             ->whereDate('paid_date', $date)
@@ -276,9 +285,56 @@ class RevenueController extends Controller
 
     }
 
-    public function monthlyRevenue($startDate,$endDate){
+    public function monthlyRevenue($startDate, $endDate)
+{
+    $startDate = $startDate ? Carbon::parse($startDate)->startOfMonth() : Carbon::now()->startOfMonth();
+    $endDate = $endDate ? Carbon::parse($endDate)->endOfMonth() : Carbon::now()->endOfMonth();
 
+    Log::channel('custom_channel')->info('Fetching revenue data for month:', ['Start' => $startDate, 'End' => $endDate]);
+
+    $weeklyRevenue = [];
+    $totalDays = $startDate->daysInMonth; // Total days in the month
+    $weekDays = ceil($totalDays / 4); // Divide the month into exactly 4 weeks
+
+    $weekStart = $startDate->copy();
+
+    for ($i = 0; $i < 4; $i++) {
+        $weekEnd = $weekStart->copy()->addDays($weekDays - 1); // Ensure equal weeks
+
+        // Make sure the last week doesn't exceed the month
+        if ($weekEnd->gt($endDate)) {
+            $weekEnd = $endDate;
+        }
+
+        // Fetch revenue data for the week
+        $paidAmount = BillingSr::where('status', 3)
+            ->whereBetween('paid_date', [$weekStart, $weekEnd])
+            ->sum('total_amt');
+
+        $partialAmount = BillingSr::where('status', 14)
+            ->whereBetween('paid_date', [$weekStart, $weekEnd])
+            ->sum('paid_amt');
+
+        $canceledAmount = BillingSr::where('status', 6)
+            ->whereBetween('paid_date', [$weekStart, $weekEnd])
+            ->sum('total_amt');
+
+        $weekRevenue = $paidAmount + $partialAmount + $canceledAmount;
+        $weeklyRevenue[] = $weekRevenue;
+
+        Log::channel('custom_channel')->info('Fetching revenue data for week:', [
+            'Start' => $weekStart,
+            'End' => $weekEnd,
+            'Amount' => $weekRevenue
+        ]);
+
+        // Move to the next period
+        $weekStart = $weekEnd->copy()->addDay();
     }
+
+    return $weeklyRevenue;
+}
+
 
     public function monthlyService($startDate,$endDate){
 

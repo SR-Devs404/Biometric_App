@@ -361,12 +361,16 @@ h5 {
                 break;
             case "this-week":
                 startDate = new Date(today);
-                startDate.setDate(today.getDate() - today.getDay());
-                endDate = new Date(today);
+                let dayOfWeek = today.getDay(); // 0 (Sunday) to 6 (Saturday)
+                let diff = dayOfWeek === 0 ? -6 : 1 - dayOfWeek; // Adjust for Monday as start
+                startDate.setDate(today.getDate() + diff);
+                endDate = new Date(startDate);
+                endDate.setDate(startDate.getDate() + 6); // End on Sunday
                 break;
             case "last-week":
                 startDate = new Date(today);
-                startDate.setDate(today.getDate() - today.getDay() - 7);
+                let lastWeekDiff = today.getDay() === 0 ? -13 : -6 - today.getDay();
+                startDate.setDate(today.getDate() + lastWeekDiff);
                 endDate = new Date(startDate);
                 endDate.setDate(startDate.getDate() + 6);
                 break;
@@ -389,6 +393,7 @@ h5 {
             default:
                 return;
         }
+
 
         filterDateRangeInput.value = `${formatDate(startDate)} to ${formatDate(endDate)}`;
         fetchRevenueData(formatDate(startDate), formatDate(endDate));
