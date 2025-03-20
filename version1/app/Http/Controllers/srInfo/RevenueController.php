@@ -87,6 +87,7 @@ class RevenueController extends Controller
                 $monthlyService = $this->monthlyService($startDate,$endDate);
                 $yearlyRevenue = $this->yearlyRevenue($startDate,$endDate);
                 $yearlyService = $this->yearlyService($startDate,$endDate);
+                $yearlyExpense = $this->yearlyService($startDate,$endDate);
             }
 
         return response()->json([
@@ -108,6 +109,7 @@ class RevenueController extends Controller
             'dailyService' => $dailyService, 
             'monthlyService' => $monthlyService, 
             'yearlyService' => $yearlyService,
+            'yearlyExpense' => $yearlyExpense
         ],200);
 
     } catch (\Exception $e) {
@@ -472,5 +474,34 @@ class RevenueController extends Controller
         }
 
         return $monthlyService;
+    }
+
+    public function yearlyExpense($startDate,$endDate){
+        $startDate = $startDate ? Carbon::parse($startDate)->startOfYear() : Carbon::now()->startOfYear();
+        $endDate = $endDate ? Carbon::parse($endDate)->endOfYear() : Carbon::now()->endOfYear();
+
+        $monthlyExpense = [];
+
+        for ($month = 1; $month <= 12; $month++) {
+            $monthStart = Carbon::create($startDate->year, $month, 1)->startOfMonth();
+            $monthEnd = Carbon::create($startDate->year, $month, 1)->endOfMonth();
+
+            // Ensure we stay within the selected date range
+            if ($monthEnd->gt($endDate)) {
+                $monthEnd = $endDate;
+            }
+
+            // Fetch revenue data for the month
+            $companyExpence = Expense::where('status',29)->whereBetween('in_date', [$monthStart, $monthEnd])->sum('amount');
+            $cancelBillAmount = BillingSr::where('status',6)->whereNull('paid_date')->whereBetween(DB::raw('DATE(created_at)'), [$monthStart, $monthEnd])->sum('total_amt');
+
+            $monthExpense = $companyExpence + $cancelBillAmount;
+
+            $monthlyExpense[] = $monthExpense;
+
+            
+        }
+
+        return $monthlyExpense;
     }
 }

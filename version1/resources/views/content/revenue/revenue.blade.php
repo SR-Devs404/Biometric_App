@@ -445,6 +445,7 @@ h5 {
         // Update yearly chart
         yearlyChart.data.datasets[0].data = data.yearlyRevenue;
         yearlyChart.data.datasets[1].data = data.yearlyService; // Add service data to the chart
+        yearlyChart.data.datasets[2].data = data.yearlyExpense; // Add service data to the chart
         yearlyChart.update();
     };
 
@@ -471,7 +472,7 @@ h5 {
             data: {
                 labels: ["Week 1", "Week 2", "Week 3", "Week 4"],
                 datasets: [
-                    { label: "Monthly Revenue", data: [], backgroundColor: "#f39c12" },
+                    { label: "Monthly Sales", data: [], backgroundColor: "#f39c12" },
                     { label: "Monthly Service", data: [], backgroundColor: "#28a745" }
                 ]
             },
@@ -484,8 +485,9 @@ h5 {
             data: {
                 labels: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
                 datasets: [
-                    { label: "Yearly Revenue", data: [], borderColor: "#dc3545", backgroundColor: "rgba(255, 0, 0, 0.2)", fill: true },
-                    { label: "Yearly Service", data: [], borderColor: "#28a745", backgroundColor: "rgba(40, 167, 69, 0.2)", fill: true }
+                    { label: "Yearly Sales", data: [], borderColor: "#dc3545", backgroundColor: "rgba(0, 123, 255, 0.2)", fill: true },
+                    { label: "Yearly Service", data: [], borderColor: "#28a745", backgroundColor: "rgba(40, 167, 69, 0.2)", fill: true },
+                    { label: "Yearly Service", data: [], borderColor: "#28a745", backgroundColor: "rgba(190, 17, 17, 0.2)", fill: true }
                 ]
             },
             options
