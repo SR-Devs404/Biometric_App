@@ -82,7 +82,7 @@ class RevenueController extends Controller
 
                 //chart
                 $dailySales = $this->dailySales($startDate,$endDate);
-                // $dailyService = $this->dailyService($startDate,$endDate);
+                $dailyService = $this->dailyService($startDate,$endDate);
                  $monthlyRevenue = $this->monthlyRevenue($startDate,$endDate);
                 // $monthlyService = $this->monthlyService($startDate,$endDate);
                 // $yearlyRevenue = $this->yearlyRevenue($startDate,$endDate);
@@ -105,7 +105,7 @@ class RevenueController extends Controller
             'dailySales' => $dailySales, 
             'monthlyRevenue' => $monthlyRevenue, 
             'yearlyRevenue' => [500, 700, 1000, 1200, 1500, 2000, 2300, 2500, 500, 2900, 3100, 3300],
-            'dailyService' => [100, 150, 200, 250, 300, 350, 400], 
+            'dailyService' => $dailyService, 
             'monthlyService' => [5000, 150000, 130000, 170000], 
             'yearlyService' => [5000, 7000, 10000, 12000, 15000, 20000, 23000, 25000, 5000, 29000, 31000, 33000]
         ],200);
