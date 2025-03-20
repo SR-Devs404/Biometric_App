@@ -86,7 +86,7 @@ class RevenueController extends Controller
                 $monthlyRevenue = $this->monthlyRevenue($startDate,$endDate);
                 $monthlyService = $this->monthlyService($startDate,$endDate);
                 $yearlyRevenue = $this->yearlyRevenue($startDate,$endDate);
-                // $yearlyService = $this->yearlyService($startDate,$endDate);
+                $yearlyService = $this->yearlyService($startDate,$endDate);
             }
 
         return response()->json([
@@ -107,7 +107,7 @@ class RevenueController extends Controller
             'yearlyRevenue' => $yearlyRevenue,
             'dailyService' => $dailyService, 
             'monthlyService' => $monthlyService, 
-            'yearlyService' => [5000, 7000, 10000, 12000, 15000, 20000, 23000, 25000, 5000, 29000, 31000, 33000]
+            'yearlyService' => $yearlyService,
         ],200);
 
     } catch (\Exception $e) {
