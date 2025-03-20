@@ -466,7 +466,7 @@ class RevenueController extends Controller
                 ->sum('discount');
 
             $monthService = $serviceAmount - $discount;
-            $monthlyService[] = NumberFormatter::formatIndian($monthService);
+            $monthlyService[] = $monthService;
 
             
         }
