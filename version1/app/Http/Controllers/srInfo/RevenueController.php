@@ -283,6 +283,43 @@ class RevenueController extends Controller
 
     public function dailyService($startDate,$endDate){
 
+        $startDate = $startDate ? Carbon::parse($startDate)->startOfDay() : null;
+    $endDate = $endDate ? Carbon::parse($endDate)->endOfDay() : null;
+
+    // Get the current week range (Monday to Sunday)
+    $currentWeekStart = Carbon::now()->startOfWeek(); // Monday 00:00:00
+    $currentWeekEnd = Carbon::now()->endOfWeek();     // Sunday 23:59:59
+
+    // Validate if the given range is exactly one full week (Monday–Sunday)
+    $isFullWeek = $startDate && $endDate &&
+                  $startDate->copy()->startOfWeek()->eq($startDate) &&
+                  $endDate->copy()->endOfWeek()->eq($endDate);
+
+    // If not a full week, default to the current week
+    if (!$isFullWeek) {
+        $startDate = $currentWeekStart;
+        $endDate = $currentWeekEnd;
+    }
+
+
+    $dailySales = [];
+
+    // Loop through each day in the selected range
+    for ($date = $startDate->copy(); $date->lte($endDate); $date->addDay()) {
+        $serviceAmount = JobListSr::whereIn('status',[8, 11, 19])->where('gst',0)
+        ->whereDate('delivered_date', $date)
+        ->sum('service_amount');
+        $discount = JobListSr::whereIn('status',[8, 11, 19])->where('gst',0)
+        ->whereDate('delivered_date', $date)
+        ->sum('discount');
+
+        $totalAmount = $serviceAmount - $discount;
+
+        $dailyService[] = $totalAmount;
+    }
+
+    return $dailyService;
+
     }
 
     public function monthlyRevenue($startDate, $endDate)
