@@ -493,7 +493,7 @@
                     <div class="input-group input-group-merge">
                       <span class="input-group-text"><i class="mdi mdi-phone-outline"></i></span>
                       <input type="text" class="form-control" id="billing_mobile" name="billing_mobile" 
-    placeholder="Billing Mobile" aria-label="Billing Mobile" required 
+    placeholder="Billing Mobile" aria-label="Billing Mobile"
     pattern="\d{10}" maxlength="10" minlength="10" title="Enter exactly 10 digits"
     oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 10);" />
                     </div>
