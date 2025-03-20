@@ -409,8 +409,6 @@ class RevenueController extends Controller
     $startDate = $startDate ? Carbon::parse($startDate)->startOfYear() : Carbon::now()->startOfYear();
     $endDate = $endDate ? Carbon::parse($endDate)->endOfYear() : Carbon::now()->endOfYear();
 
-    Log::channel('custom_channel')->info('Fetching revenue data for year:', ['Start' => $startDate, 'End' => $endDate]);
-
     $monthlyRevenue = [];
 
     for ($month = 1; $month <= 12; $month++) {
@@ -445,6 +443,34 @@ class RevenueController extends Controller
 }
 
     public function yearlyService($startDate,$endDate){
-        
+        $startDate = $startDate ? Carbon::parse($startDate)->startOfYear() : Carbon::now()->startOfYear();
+        $endDate = $endDate ? Carbon::parse($endDate)->endOfYear() : Carbon::now()->endOfYear();
+
+        $monthlyService = [];
+
+        for ($month = 1; $month <= 12; $month++) {
+            $monthStart = Carbon::create($startDate->year, $month, 1)->startOfMonth();
+            $monthEnd = Carbon::create($startDate->year, $month, 1)->endOfMonth();
+
+            // Ensure we stay within the selected date range
+            if ($monthEnd->gt($endDate)) {
+                $monthEnd = $endDate;
+            }
+
+            // Fetch revenue data for the month
+            $serviceAmount = JobListSr::whereIn('status',[8, 11, 19])->where('gst',0)
+                ->whereBetween('delivered_date', [$monthStart, $monthEnd])
+                ->sum('service_amount');
+            $discount = JobListSr::whereIn('status',[8, 11, 19])->where('gst',0)
+                ->whereBetween('delivered_date', [$monthStart, $monthEnd])
+                ->sum('discount');
+
+            $monthService = $serviceAmount - $discount;
+            $monthlyService[] = $monthService;
+
+            
+        }
+
+        return $monthlyService;
     }
 }
