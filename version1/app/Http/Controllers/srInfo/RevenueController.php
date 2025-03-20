@@ -346,20 +346,8 @@ class RevenueController extends Controller
             $weekEnd = $endDate;
         }
 
-        // Fetch revenue data for the week
-        $paidAmount = BillingSr::where('status', 3)
-            ->whereBetween('paid_date', [$weekStart, $weekEnd])
-            ->sum('total_amt');
+        $weekRevenue =  $this->sales($weekStart,$weekEnd);
 
-        $partialAmount = BillingSr::where('status', 14)
-            ->whereBetween('paid_date', [$weekStart, $weekEnd])
-            ->sum('paid_amt');
-
-        $canceledAmount = BillingSr::where('status', 6)
-            ->whereBetween('paid_date', [$weekStart, $weekEnd])
-            ->sum('total_amt');
-
-        $weekRevenue = $paidAmount + $partialAmount + $canceledAmount;
         $weeklyRevenue[] = $weekRevenue;
 
         // Move to the next period
@@ -390,14 +378,8 @@ class RevenueController extends Controller
             $weekEnd = $endDate;
         }
 
-        $serviceAmount = JobListSr::whereIn('status',[8, 11, 19])->where('gst',0)
-        ->whereBetween('delivered_date', [$weekStart, $weekEnd])
-        ->sum('service_amount');
-        $discount = JobListSr::whereIn('status',[8, 11, 19])->where('gst',0)
-        ->whereBetween('delivered_date', [$weekStart, $weekEnd])
-        ->sum('discount');
-
-        $weekService = $serviceAmount - $discount;
+        
+        $weekService = $this->service($weekStart,$weekEnd);
         $weeklyService[] = $weekService;
 
         // Move to the next period
@@ -423,24 +405,10 @@ class RevenueController extends Controller
         if ($monthEnd->gt($endDate)) {
             $monthEnd = $endDate;
         }
-
-        // Fetch revenue data for the month
-        $paidAmount = BillingSr::where('status', 3)
-            ->whereBetween('paid_date', [$monthStart, $monthEnd])
-            ->sum('total_amt');
-
-        $partialAmount = BillingSr::where('status', 14)
-            ->whereBetween('paid_date', [$monthStart, $monthEnd])
-            ->sum('paid_amt');
-
-        $canceledAmount = BillingSr::where('status', 6)
-            ->whereBetween('paid_date', [$monthStart, $monthEnd])
-            ->sum('total_amt');
-
-        $monthRevenue = $paidAmount + $partialAmount + $canceledAmount;
+        
+        $monthRevenue = $this->sales($monthStart,$monthEnd);
         $monthlyRevenue[] = $monthRevenue;
 
-        
     }
 
     return $monthlyRevenue;
@@ -461,15 +429,8 @@ class RevenueController extends Controller
                 $monthEnd = $endDate;
             }
 
-            // Fetch revenue data for the month
-            $serviceAmount = JobListSr::whereIn('status',[8, 11, 19])->where('gst',0)
-                ->whereBetween('delivered_date', [$monthStart, $monthEnd])
-                ->sum('service_amount');
-            $discount = JobListSr::whereIn('status',[8, 11, 19])->where('gst',0)
-                ->whereBetween('delivered_date', [$monthStart, $monthEnd])
-                ->sum('discount');
-
-            $monthService = $serviceAmount - $discount;
+            
+            $monthService = $this->service($monthStart,$monthEnd);
             $monthlyService[] = $monthService;
 
             
@@ -493,11 +454,7 @@ class RevenueController extends Controller
                 $monthEnd = $endDate;
             }
 
-            // Fetch revenue data for the month
-            $companyExpence = Expense::where('status',29)->whereBetween('in_date', [$monthStart, $monthEnd])->sum('amount');
-            $cancelBillAmount = BillingSr::where('status',6)->whereNull('paid_date')->whereBetween(DB::raw('DATE(created_at)'), [$monthStart, $monthEnd])->sum('total_amt');
-
-            $monthExpense = $companyExpence + $cancelBillAmount;
+            $monthExpense = $this->expense($monthStart,$monthEnd);
 
             $monthlyExpense[] = $monthExpense;
 
