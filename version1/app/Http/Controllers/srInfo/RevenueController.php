@@ -83,8 +83,8 @@ class RevenueController extends Controller
                 //chart
                 $dailySales = $this->dailySales($startDate,$endDate);
                 $dailyService = $this->dailyService($startDate,$endDate);
-                 $monthlyRevenue = $this->monthlyRevenue($startDate,$endDate);
-                // $monthlyService = $this->monthlyService($startDate,$endDate);
+                $monthlyRevenue = $this->monthlyRevenue($startDate,$endDate);
+                $monthlyService = $this->monthlyService($startDate,$endDate);
                 // $yearlyRevenue = $this->yearlyRevenue($startDate,$endDate);
                 // $yearlyService = $this->yearlyService($startDate,$endDate);
             }
@@ -106,7 +106,7 @@ class RevenueController extends Controller
             'monthlyRevenue' => $monthlyRevenue, 
             'yearlyRevenue' => [500, 700, 1000, 1200, 1500, 2000, 2300, 2500, 500, 2900, 3100, 3300],
             'dailyService' => $dailyService, 
-            'monthlyService' => [5000, 150000, 130000, 170000], 
+            'monthlyService' => $monthlyService, 
             'yearlyService' => [5000, 7000, 10000, 12000, 15000, 20000, 23000, 25000, 5000, 29000, 31000, 33000]
         ],200);
 
@@ -327,7 +327,6 @@ class RevenueController extends Controller
     $startDate = $startDate ? Carbon::parse($startDate)->startOfMonth() : Carbon::now()->startOfMonth();
     $endDate = $endDate ? Carbon::parse($endDate)->endOfMonth() : Carbon::now()->endOfMonth();
 
-    Log::channel('custom_channel')->info('Fetching revenue data for month:', ['Start' => $startDate, 'End' => $endDate]);
 
     $weeklyRevenue = [];
     $totalDays = $startDate->daysInMonth; // Total days in the month
@@ -359,12 +358,6 @@ class RevenueController extends Controller
         $weekRevenue = $paidAmount + $partialAmount + $canceledAmount;
         $weeklyRevenue[] = $weekRevenue;
 
-        Log::channel('custom_channel')->info('Fetching revenue data for week:', [
-            'Start' => $weekStart,
-            'End' => $weekEnd,
-            'Amount' => $weekRevenue
-        ]);
-
         // Move to the next period
         $weekStart = $weekEnd->copy()->addDay();
     }
@@ -374,6 +367,40 @@ class RevenueController extends Controller
 
 
     public function monthlyService($startDate,$endDate){
+
+        $startDate = $startDate ? Carbon::parse($startDate)->startOfMonth() : Carbon::now()->startOfMonth();
+    $endDate = $endDate ? Carbon::parse($endDate)->endOfMonth() : Carbon::now()->endOfMonth();
+
+
+    $weeklyRevenue = [];
+    $totalDays = $startDate->daysInMonth; // Total days in the month
+    $weekDays = ceil($totalDays / 4); // Divide the month into exactly 4 weeks
+
+    $weekStart = $startDate->copy();
+
+    for ($i = 0; $i < 4; $i++) {
+        $weekEnd = $weekStart->copy()->addDays($weekDays - 1); // Ensure equal weeks
+
+        // Make sure the last week doesn't exceed the month
+        if ($weekEnd->gt($endDate)) {
+            $weekEnd = $endDate;
+        }
+
+        $serviceAmount = JobListSr::whereIn('status',[8, 11, 19])->where('gst',0)
+        ->whereBetween('delivered_date', [$weekStart, $weekEnd])
+        ->sum('service_amount');
+        $discount = JobListSr::whereIn('status',[8, 11, 19])->where('gst',0)
+        ->whereBetween('delivered_date', [$weekStart, $weekEnd])
+        ->sum('discount');
+
+        $weekService = $serviceAmount - $discount;
+        $weeklyService[] = $weekService;
+
+        // Move to the next period
+        $weekStart = $weekEnd->copy()->addDay();
+    }
+
+    return $weeklyService;
 
     }
 
