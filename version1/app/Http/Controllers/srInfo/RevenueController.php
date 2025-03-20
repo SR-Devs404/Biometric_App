@@ -87,7 +87,7 @@ class RevenueController extends Controller
                 $monthlyService = $this->monthlyService($startDate,$endDate);
                 $yearlyRevenue = $this->yearlyRevenue($startDate,$endDate);
                 $yearlyService = $this->yearlyService($startDate,$endDate);
-                $yearlyExpense = $this->yearlyService($startDate,$endDate);
+                $yearlyExpense = $this->yearlyExpense($startDate,$endDate);
             }
 
         return response()->json([
