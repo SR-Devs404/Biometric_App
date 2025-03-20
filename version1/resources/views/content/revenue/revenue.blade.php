@@ -485,7 +485,7 @@ h5 {
             data: {
                 labels: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
                 datasets: [
-                    { label: "Yearly Sales", data: [], borderColor: "#dc3545", backgroundColor: "rgba(0, 123, 255, 0.2)", fill: true },
+                    { label: "Yearly Sales", data: [], borderColor: "#007bff", backgroundColor: "rgba(0, 123, 255, 0.2)", fill: true },
                     { label: "Yearly Service", data: [], borderColor: "#28a745", backgroundColor: "rgba(40, 167, 69, 0.2)", fill: true },
                     { label: "Yearly Expense", data: [], borderColor: "#dc3545", backgroundColor: "rgba(190, 17, 17, 0.2)", fill: true }
                 ]
