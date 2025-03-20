@@ -88,6 +88,7 @@ class RevenueController extends Controller
                 $yearlyRevenue = $this->yearlyRevenue($startDate,$endDate);
                 $yearlyService = $this->yearlyService($startDate,$endDate);
                 $yearlyExpense = $this->yearlyExpense($startDate,$endDate);
+                $yearlyProfit = $this->yearlyProfit($startDate,$endDate);
             }
 
         return response()->json([
@@ -109,7 +110,8 @@ class RevenueController extends Controller
             'dailyService' => $dailyService, 
             'monthlyService' => $monthlyService, 
             'yearlyService' => $yearlyService,
-            'yearlyExpense' => $yearlyExpense
+            'yearlyExpense' => $yearlyExpense,
+            'yearlyProfit' => $yearlyProfit
         ],200);
 
     } catch (\Exception $e) {
@@ -503,5 +505,39 @@ class RevenueController extends Controller
         }
 
         return $monthlyExpense;
+    }
+
+    public function yearlyProfit($startDate,$endDate){
+
+        $startDate = $startDate ? Carbon::parse($startDate)->startOfYear() : Carbon::now()->startOfYear();
+        $endDate = $endDate ? Carbon::parse($endDate)->endOfYear() : Carbon::now()->endOfYear();
+
+        $monthlyProfit = [];
+
+        for ($month = 1; $month <= 12; $month++) {
+            $monthStart = Carbon::create($startDate->year, $month, 1)->startOfMonth();
+            $monthEnd = Carbon::create($startDate->year, $month, 1)->endOfMonth();
+
+            // Ensure we stay within the selected date range
+            if ($monthEnd->gt($endDate)) {
+                $monthEnd = $endDate;
+            }
+
+            $salesAmount = $this->sales($monthStart,$monthEnd);
+            $serviceAmount = $this->service($monthStart,$monthEnd);
+            $expense = $this->expense($monthStart,$monthEnd);
+            $purchase = $this->purchase($monthStart,$monthEnd);
+
+            $profitAmount = $salesAmount + $serviceAmount;
+            $lossAmount = $expense + $purchase;
+            $monthProfit = $profitAmount - $lossAmount;
+
+            $monthlyProfit[] = $monthProfit;
+
+            
+        }
+
+        return $monthlyProfit;
+
     }
 }
