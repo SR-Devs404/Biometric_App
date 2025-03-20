@@ -291,14 +291,14 @@ h5 {
    
         <div class="chart-card">
             <canvas id="dailyChart"></canvas>
-            <h5>Daily Sales</h5>
-            <p class="text-success">↑ 55% increase in today's sales.</p>
+            <h5>Daily Basis</h5>
+            <p class="text-success"></p>
         </div>
 
         <div class="chart-card">
             <canvas id="monthlyChart"></canvas>
-            <h5>Monthly Revenue</h5>
-            <p>Performance over the past month.</p>
+            <h5>Monthly Basis</h5>
+            <p></p>
         </div>
     </div>
 
@@ -306,7 +306,7 @@ h5 {
     <div class="chart-card">
         <canvas id="yearlyChart"></canvas>
         <h5>Yearly Revenue</h5>
-        <p>Performance over the past year.</p>
+        <p>Performance over the past year</p>
     </div>
 
 
