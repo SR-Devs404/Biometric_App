@@ -85,7 +85,7 @@ class RevenueController extends Controller
                 $dailyService = $this->dailyService($startDate,$endDate);
                 $monthlyRevenue = $this->monthlyRevenue($startDate,$endDate);
                 $monthlyService = $this->monthlyService($startDate,$endDate);
-                // $yearlyRevenue = $this->yearlyRevenue($startDate,$endDate);
+                $yearlyRevenue = $this->yearlyRevenue($startDate,$endDate);
                 // $yearlyService = $this->yearlyService($startDate,$endDate);
             }
 
@@ -104,7 +104,7 @@ class RevenueController extends Controller
             'expense' => NumberFormatter::formatIndian($expense),
             'dailySales' => $dailySales, 
             'monthlyRevenue' => $monthlyRevenue, 
-            'yearlyRevenue' => [500, 700, 1000, 1200, 1500, 2000, 2300, 2500, 500, 2900, 3100, 3300],
+            'yearlyRevenue' => $yearlyRevenue,
             'dailyService' => $dailyService, 
             'monthlyService' => $monthlyService, 
             'yearlyService' => [5000, 7000, 10000, 12000, 15000, 20000, 23000, 25000, 5000, 29000, 31000, 33000]
@@ -302,7 +302,7 @@ class RevenueController extends Controller
     }
 
 
-    $dailySales = [];
+    $dailyService = [];
 
     // Loop through each day in the selected range
     for ($date = $startDate->copy(); $date->lte($endDate); $date->addDay()) {
@@ -372,7 +372,7 @@ class RevenueController extends Controller
     $endDate = $endDate ? Carbon::parse($endDate)->endOfMonth() : Carbon::now()->endOfMonth();
 
 
-    $weeklyRevenue = [];
+    $weeklyService = [];
     $totalDays = $startDate->daysInMonth; // Total days in the month
     $weekDays = ceil($totalDays / 4); // Divide the month into exactly 4 weeks
 
@@ -404,9 +404,45 @@ class RevenueController extends Controller
 
     }
 
-    public function yearlyRevenue($startDate,$endDate){
+    public function yearlyRevenue($startDate, $endDate)
+{
+    $startDate = $startDate ? Carbon::parse($startDate)->startOfYear() : Carbon::now()->startOfYear();
+    $endDate = $endDate ? Carbon::parse($endDate)->endOfYear() : Carbon::now()->endOfYear();
 
+    Log::channel('custom_channel')->info('Fetching revenue data for year:', ['Start' => $startDate, 'End' => $endDate]);
+
+    $monthlyRevenue = [];
+
+    for ($month = 1; $month <= 12; $month++) {
+        $monthStart = Carbon::create($startDate->year, $month, 1)->startOfMonth();
+        $monthEnd = Carbon::create($startDate->year, $month, 1)->endOfMonth();
+
+        // Ensure we stay within the selected date range
+        if ($monthEnd->gt($endDate)) {
+            $monthEnd = $endDate;
+        }
+
+        // Fetch revenue data for the month
+        $paidAmount = BillingSr::where('status', 3)
+            ->whereBetween('paid_date', [$monthStart, $monthEnd])
+            ->sum('total_amt');
+
+        $partialAmount = BillingSr::where('status', 14)
+            ->whereBetween('paid_date', [$monthStart, $monthEnd])
+            ->sum('paid_amt');
+
+        $canceledAmount = BillingSr::where('status', 6)
+            ->whereBetween('paid_date', [$monthStart, $monthEnd])
+            ->sum('total_amt');
+
+        $monthRevenue = $paidAmount + $partialAmount + $canceledAmount;
+        $monthlyRevenue[] = $monthRevenue;
+
+        
     }
+
+    return $monthlyRevenue;
+}
 
     public function yearlyService($startDate,$endDate){
         
