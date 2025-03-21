@@ -1,5 +1,5 @@
 @extends('layouts/contentNavbarLayout')
-@section('title', 'Product')
+@section('title', 'Entry List')
 @section('content')
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
 <style>/* Custom width for modal */
@@ -16,17 +16,87 @@
 </style>
 
 
- <nav aria-label="breadcrumb">
-      <ol class="breadcrumb">
-        <li class="breadcrumb-item">
-          <a href="javascript:void(0);">Product</a>
-        </li>
-        <li class="breadcrumb-item">
-          <a href="javascript:void(0);">List</a>
-        </li>
-        
-      </ol>
-    </nav>
+<div class="row g-4 mb-6">
+  <div class="col-sm-6 col-xl-3 mb-4">
+    <div class="card">
+      <div class="card-body">
+        <div class="d-flex justify-content-between">
+          <div class="me-1">
+            <p class="text-heading mb-1">Net Amount</p>
+            <div class="d-flex align-items-center">
+              <h4 class="mb-1 me-2">{{$netAmount}}</h4>
+            </div>
+          </div>
+          <div class="avatar">
+            <div class="avatar-initial bg-label-primary rounded">
+              <div class="mdi mdi-warehouse  mdi-36px"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-sm-6 col-xl-3 mb-4">
+    <div class="card">
+      <div class="card-body">
+        <div class="d-flex justify-content-between">
+          <div class="me-1">
+            <p class="text-heading mb-1">Due Amount</p>
+            <div class="d-flex align-items-center">
+              <h4 class="mb-1 me-2">{{$dueAmount}}</h4>
+            </div>
+          </div>
+          <div class="avatar">
+            <div class="avatar-initial bg-label-warning rounded">
+              <div class="mdi mdi-package-variant mdi-36px scaleX-n1"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-sm-6 col-xl-3 mb-4">
+    <div class="card">
+      <div class="card-body">
+        <div class="d-flex justify-content-between">
+          <div class="me-1">
+            <p class="text-heading mb-1">Due</p>
+            <div class="d-flex align-items-center">
+              <h4 class="mb-1 me-2">{{$due}}</h4>
+            </div>
+          </div>
+          <div class="avatar">
+            <div class="avatar-initial bg-label-success rounded">
+              <div class="mdi mdi-cart-off mdi-36px"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-sm-6 col-xl-3 mb-4">
+    <div class="card">
+      <div class="card-body">
+        <div class="d-flex justify-content-between">
+          <div class="me-1">
+            <p class="text-heading mb-1">In Order</p>
+            <div class="d-flex align-items-center">
+              <h4 class="mb-1 me-2">{{$inOrder}}</h4>
+            </div>
+          </div>
+          <div class="avatar">
+            <div class="avatar-initial bg-label-danger rounded">
+              <div class="mdi mdi-timer-sand mdi-36px"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
 
 <!-- Divider -->
 <hr class="my-4">

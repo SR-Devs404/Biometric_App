@@ -27,12 +27,22 @@ class LaptopController extends Controller
         $filterDateRange = $request->input('filter_date_range'); 
         $search = $request->input('search');    
 
+        $netAmountQuery = LaptopSr::query();
+        $dueAmountQuery = LaptopSr::query();
+        $dueQuery = LaptopSr::query();
+        $inOrderQuery = LaptopSr::query();
+        $advanceAmountQuery = LaptopSr::query();
+
         $query = LaptopSr::with(['statusInfo','userInfo:id,name','updatedByInfo:id,name','categoryInfo'])->orderBy('id', 'desc');
 
         $productCategory = Productcategory::all();
 
         if ($entryName != 0) {
             $query->where('id', $entryName);
+            $netAmountQuery->where('id', $entryName);
+            $dueAmountQuery->where('id', $entryName);
+            $advanceAmountQuery->where('id', $entryName);
+    
         }
     
         if ($statusId != 0) {
@@ -70,6 +80,14 @@ class LaptopController extends Controller
 
         $entryList = $query->paginate(10)->appends($request->query());
 
+        $netAmount = $netAmountQuery->sum('net_amt');
+        $dueAmount = $dueAmountQuery->where('status',21)->sum('net_amt');
+        $advanceAmount = $advanceAmountQuery->where('status',21)->sum('Adv_amt');
+        $dueAmount-= $advanceAmount;
+        $due = $dueQuery->where('status',21)->count();
+        $inOrder = $inOrderQuery->where('status',15)->count();
+
+
         $menuCategory = StatusCategory::where('menu_id', $menuID)->first();
         $nonMenuCategory = StatusCategory::whereIn('id', [11,7])->pluck('id')->toArray();
 
@@ -84,7 +102,7 @@ class LaptopController extends Controller
    
 
 
-    return view('content.srinfo.laptopEntry', compact('entryList','productCategory','statusList','laptops','menuID'));
+    return view('content.srinfo.laptopEntry', compact('netAmount','dueAmount','due','inOrder','entryList','productCategory','statusList','laptops','menuID'));
 
     
     
