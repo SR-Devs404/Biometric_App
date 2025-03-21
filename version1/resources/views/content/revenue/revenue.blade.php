@@ -607,7 +607,7 @@ h5 {
                         },
                         x: {
                             title: {
-                                display: true,
+                                display: false,
                                 text: 'Year'
                             },
                             grid: {
