@@ -255,17 +255,33 @@ class LaptopController extends Controller
         $lapName = $request->input('lapName', 0);
         $statusId = $request->input('status_id', 0);  
         $filterDateRange = $request->input('filter_date_range'); 
-        $search = $request->input('search');    
-
+        $search = $request->input('search');   
+        
+        $costQuery = LaptopDetails::query();
+        $sellingCostQuery = LaptopDetails::query();
+        $dueAmountQuery = LaptopDetails::query();
+        $inStockQuery = LaptopDetails::query(); 
 
         $query = LaptopDetails::with(['statusInfo','userInfo:id,name','updatedByInfo:id,name','EntryInfo:id,name'])->orderBy('id', 'desc');
 
         if ($entryName != 0) {
             $query->where('laptop_id', $entryName);
+
+            $costQuery->where('laptop_id', $entryName);
+            $sellingCostQuery->where('laptop_id', $entryName);
+            $dueAmountQuery->where('laptop_id', $entryName);
+            $inStockQuery->where('laptop_id', $entryName); 
+
         }
 
         if ($lapName != 0) {
             $query->where('id', $lapName);
+
+            $costQuery->where('id', $lapName);
+            $sellingCostQuery->where('id', $lapName);
+            $dueAmountQuery->where('id', $lapName);
+            $inStockQuery->where('id', $lapName); 
+
         }
     
         if ($statusId != 0) {
@@ -280,6 +296,12 @@ class LaptopController extends Controller
                 $endDate = $dates[1];
     
                 $query->whereBetween(DB::raw('DATE(recived_date)'), [$startDate, $endDate]);
+
+                $costQuery->whereBetween(DB::raw('DATE(recived_date)'), [$startDate, $endDate]);
+                $sellingCostQuery->whereBetween(DB::raw('DATE(recived_date)'), [$startDate, $endDate]);
+                $dueAmountQuery->whereBetween(DB::raw('DATE(recived_date)'), [$startDate, $endDate]);
+                $inStockQuery->whereBetween(DB::raw('DATE(recived_date)'), [$startDate, $endDate]); 
+
             }
         }
        
@@ -306,6 +328,11 @@ class LaptopController extends Controller
 
         $laptopList = $query->paginate(10)->appends($request->query());
 
+        $cost = $costQuery->sum("cost");
+        $sellingCost = $sellingCostQuery->sum("selling_price");
+        $dueAmount = $dueAmountQuery->where('status', 21)->sum("selling_price");
+        $inStock = $inStockQuery->where('status',17)->count(); 
+
                     
         $menuCategory = StatusCategory::where('menu_id', $menuID)->first();
         $nonMenuCategory = StatusCategory::whereIn('id', [13,7])->pluck('id')->toArray();
@@ -321,7 +348,7 @@ class LaptopController extends Controller
             
             $entryLaps = LaptopSr::all();
         
-            return view('content.srinfo.laptopList', compact('laptopList','statusList','laptops','menuID','entryLaps'));
+            return view('content.srinfo.laptopList', compact('cost','sellingCost','dueAmount','inStock','laptopList','statusList','laptops','menuID','entryLaps'));
                    
             }
 
