@@ -523,152 +523,130 @@ h5 {
 
 </script>
 <script>
-        $(document).ready(function() {
-            let currentYear = new Date().getFullYear();
-            let startYear = 2025;
-            let endYear = 2035;
+    $(document).ready(function() {
+        let startYear = 2025;
+        let endYear = 2035;
 
-            // Fetch the profit data dynamically for each year in the range
-            function fetchChartData(startYear, endYear) {
-                return $.ajax({
-                    url: '/profit-data', // Endpoint for fetching the profit data
-                    method: 'POST',
-                    data: {
-                        startYear: startYear,
-                        endYear: endYear,
-                        _token: '{{ csrf_token() }}', // CSRF token for security
-                    },
-                    success: function(response) {
-                        // Handle the response from the backend
-                        const years = [];
-                        const profits = [];
+        // Fetch the profit data dynamically for each year in the range
+        function fetchChartData(startYear, endYear) {
+            return $.ajax({
+                url: '/profit-data', // Endpoint for fetching the profit data
+                method: 'POST',
+                data: {
+                    startYear: startYear,
+                    endYear: endYear,
+                    _token: '{{ csrf_token() }}', // CSRF token for security
+                },
+                success: function(response) {
+                    // Handle the response from the backend
+                    const years = [];
+                    const profits = [];
 
-                        // Populate the years and profits arrays from the response
-                        response.forEach(function(item) {
-                            years.push(item.year);
-                            profits.push(item.profit);
-                        });
+                    // Populate the years and profits arrays from the response
+                    response.data.forEach(function(item) {
+                        years.push(item.year);
+                        profits.push(item.profit);
+                    });
 
-                        // Call your chart rendering function with the fetched data
-                        createChart(years, profits);
-                    },
-                    error: function(error) {
-                        console.error('Error fetching data:', error);
-                    }
-                });
+                    // Call your chart rendering function with the fetched data
+                    createChart(years, profits);
+                },
+                error: function(error) {
+                    console.error('Error fetching data:', error);
+                }
+            });
+        }
+
+        // Create the chart with shadow effect
+        function createChart(years, profits) {
+            const ctx = document.getElementById('wholeChart').getContext('2d');
+
+            // Destroy the old chart if it exists and create a new one
+            if (window.chartInstance) {
+                window.chartInstance.destroy();
             }
 
-            // Create the chart with shadow effect
-            function createChart(startYear, endYear) {
-                const ctx = document.getElementById('wholeChart').getContext('2d');
-
-                // Fetch chart data dynamically
-                fetchChartData(startYear, endYear).then(chartData => {
-                    const labels = [];
-
-                    // Create labels for each year in the range
-                    for (let year = startYear; year <= endYear; year++) {
-                        labels.push(year.toString());
-                    }
-
-                    // Destroy the old chart if it exists and create a new one
-                    if (window.chartInstance) {
-                        window.chartInstance.destroy();
-                    }
-
-                    // Create a new chart with the updated year range and data
-                    window.chartInstance = new Chart(ctx, {
-                        type: 'bar',
-                        data: {
-                            labels: labels,
-                            datasets: [{
-                                label: 'Yearly Profit',
-                                data: chartData,
-                                backgroundColor: (ctx) => {
-                                    // Set dynamic background color based on the value
-                                    const value = ctx.dataset.data[ctx.dataIndex];
-                                    return value > 50 ? '{{ $theme->primaryColor }}' : '{{ $theme->hoverColor }}';
-                                },
-                                borderColor: '{{ $theme->primaryColor }}',
-                                borderWidth: 1,
-                                hoverBackgroundColor: '{{ $theme->hoverColor }}',
-                                hoverBorderColor: '{{ $theme->hoverColor }}',
-                                hoverBorderWidth: 2,
-                                // Adding shadow effect to bars
-                                barThickness: 30,
-                                borderRadius: 5,
-                                backgroundColor: (ctx) => {
-                                    const value = ctx.dataset.data[ctx.dataIndex];
-                                    return value > 50 ? '{{ $theme->primaryColor }}' : '{{ $theme->hoverColor }}';
-                                },
-                                // Custom shadow effect
-                                shadowOffsetX: 4,
-                                shadowOffsetY: 4,
-                                shadowBlur: 10,
-                                shadowColor: 'rgba(0, 0, 0, 0.3)',
-                            }]
+            // Create a new chart with the updated year range and data
+            window.chartInstance = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: years,
+                    datasets: [{
+                        label: 'Yearly Profit',
+                        data: profits,
+                        backgroundColor: (ctx) => {
+                            const value = ctx.dataset.data[ctx.dataIndex];
+                            return value > 50 ? '{{ $theme->primaryColor }}' : '{{ $theme->hoverColor }}';
                         },
-                        options: {
-                            responsive: true,
-                            scales: {
-                                y: {
-                                    beginAtZero: true,
-                                    title: {
-                                        display: true,
-                                        text: 'Profit'
-                                    },
-                                    // Adding shadow to Y axis gridlines
-                                    grid: {
-                                        color: 'rgba(0, 0, 0, 0.1)',
-                                        lineWidth: 1
-                                    }
-                                },
-                                x: {
-                                    title: {
-                                        display: true,
-                                        text: 'Year'
-                                    },
-                                    // Adding shadow to X axis gridlines
-                                    grid: {
-                                        color: 'rgba(0, 0, 0, 0.1)',
-                                        lineWidth: 1
-                                    }
-                                }
+                        borderColor: '{{ $theme->primaryColor }}',
+                        borderWidth: 1,
+                        hoverBackgroundColor: '{{ $theme->hoverColor }}',
+                        hoverBorderColor: '{{ $theme->hoverColor }}',
+                        hoverBorderWidth: 2,
+                        barThickness: 30,
+                        borderRadius: 5,
+                        shadowOffsetX: 4,
+                        shadowOffsetY: 4,
+                        shadowBlur: 10,
+                        shadowColor: 'rgba(0, 0, 0, 0.3)',
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            title: {
+                                display: true,
+                                text: 'Profit'
                             },
-                            plugins: {
-                                tooltip: {
-                                    callbacks: {
-                                        // Displaying tooltip shadow effect
-                                        bodyColor: 'rgba(0, 0, 0, 0.6)',
-                                        titleColor: 'rgba(0, 0, 0, 0.8)',
-                                    }
-                                }
+                            grid: {
+                                color: 'rgba(0, 0, 0, 0.1)',
+                                lineWidth: 1
+                            }
+                        },
+                        x: {
+                            title: {
+                                display: true,
+                                text: 'Year'
+                            },
+                            grid: {
+                                color: 'rgba(0, 0, 0, 0.1)',
+                                lineWidth: 1
                             }
                         }
-                    });
-                });
-            }
-
-
-            // Initial chart creation
-            createChart(startYear, endYear);
-
-            // Set an interval to check if the year has changed and update the chart
-            setInterval(function() {
-                const currentDate = new Date();
-                const currentDateStr = currentDate.toISOString();
-                const endDateStr = new Date(`${endYear}-12-31T23:59:59`).toISOString();
-
-                // Check if the current date has passed the end of the range
-                if (currentDateStr > endDateStr) {
-                    startYear = endYear + 1;
-                    endYear = startYear + 10; // Update the range for the next 10 years
-                    createChart(startYear, endYear);
+                    },
+                    plugins: {
+                        tooltip: {
+                            callbacks: {
+                                bodyColor: 'rgba(0, 0, 0, 0.6)',
+                                titleColor: 'rgba(0, 0, 0, 0.8)',
+                            }
+                        }
+                    }
                 }
-            }, 1000);  // Check every second if we need to update the chart
-        });
-    </script>
+            });
+        }
 
+        // Initial chart creation
+        createChart([], []);
+
+        // Set an interval to check if the year has changed and update the chart
+        setInterval(function() {
+            const currentDate = new Date();
+            const endDateStr = new Date(`${endYear}-12-31T23:59:59`).toISOString();
+
+            // Check if the current date has passed the end of the range
+            if (currentDate.toISOString() > endDateStr) {
+                startYear = endYear + 1;
+                endYear = startYear + 10; // Update the range for the next 10 years
+
+                // Fetch new data and update the chart
+                fetchChartData(startYear, endYear);
+            }
+        }, 1000);  // Check every second if we need to update the chart
+    });
+</script>
 
 @endsection
 
