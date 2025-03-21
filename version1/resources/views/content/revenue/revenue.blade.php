@@ -1,5 +1,6 @@
-
-@extends('layouts/contentNavbarLayout')
+@php
+$isNavbar = false;
+@endphp
 @php
 use App\Helpers\NumberFormatter;
 @endphp
