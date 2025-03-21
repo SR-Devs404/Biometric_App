@@ -523,7 +523,7 @@ class RevenueController extends Controller
         }
 
         // Return the profit data as JSON
-        return response()->json($profits);
+        return response()->json($profits,200);
 
     } catch (\Exception $e) {
         // If there's an error, return an error response with status 400
