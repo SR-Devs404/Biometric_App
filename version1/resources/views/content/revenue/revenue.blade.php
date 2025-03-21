@@ -628,9 +628,9 @@ h5 {
             });
         }
 
-        // Initial chart creation
-        createChart([], []);
+        // Initial chart creation by calling fetchChartData when the page is loaded
         fetchChartData(startYear, endYear);
+
         // Set an interval to check if the year has changed and update the chart
         setInterval(function() {
             const currentDate = new Date();
