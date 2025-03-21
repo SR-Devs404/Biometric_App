@@ -57,6 +57,11 @@ class LaptopController extends Controller
                 $endDate = $dates[1];
     
                 $query->whereBetween(DB::raw('DATE(recived_date)'), [$startDate, $endDate]);
+
+                $netAmountQuery->whereBetween(DB::raw('DATE(recived_date)'), [$startDate, $endDate]);
+                $dueAmountQuery->whereBetween(DB::raw('DATE(recived_date)'), [$startDate, $endDate]);
+                $advanceAmountQuery->whereBetween(DB::raw('DATE(recived_date)'), [$startDate, $endDate]);
+    
             }
         }
        
