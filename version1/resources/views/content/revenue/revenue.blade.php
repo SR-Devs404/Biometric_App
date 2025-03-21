@@ -630,7 +630,7 @@ h5 {
 
         // Initial chart creation
         createChart([], []);
-
+        fetchChartData(startYear, endYear);
         // Set an interval to check if the year has changed and update the chart
         setInterval(function() {
             const currentDate = new Date();
