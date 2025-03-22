@@ -456,12 +456,15 @@ class LaptopController extends Controller
         $filterDateRange = $request->input('filter_date_range'); 
         $search = $request->input('search');    
 
+        $totalAmountQuery = AccountDetails::query();
 
         $query = AccountDetails::with(['userInfo:id,name','updatedByInfo:id,name','EntryInfo:id,name','laptopInfo:id,name,mobile,customer_name'])->orderBy('id', 'desc');
 
 
         if ($statusId != 0) {
             $query->where('accountMode', $statusId);
+
+            $totalAmountQuery->where('accountMode', $statusId);
         }
 
         if (!empty($filterDateRange)) {
@@ -472,6 +475,8 @@ class LaptopController extends Controller
                 $endDate = $dates[1];
     
                 $query->whereBetween(DB::raw('DATE(payDate)'), [$startDate, $endDate]);
+
+                $totalAmountQuery->whereBetween(DB::raw('DATE(payDate)'), [$startDate, $endDate]);
             }
         }
        
@@ -498,7 +503,8 @@ class LaptopController extends Controller
 
         $laptopAccountList = $query->paginate(10)->appends($request->query());
 
-      
+        $totalAmount = $totalAmountQuery->sum('amount');
+
         $menuCategory = StatusCategory::where('menu_id', $menuID)->first();
 
         $statusCategoryIds = [$menuCategory->id];
@@ -511,7 +517,7 @@ class LaptopController extends Controller
    
 
 
-    return view('content.srinfo.laptopAccounts', compact('laptopAccountList','statusList','laptops','menuID'));
+    return view('content.srinfo.laptopAccounts', compact('totalAmount','laptopAccountList','statusList','laptops','menuID'));
 
     
     
