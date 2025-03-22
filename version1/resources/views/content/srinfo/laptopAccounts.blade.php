@@ -28,7 +28,7 @@
             </div>
           </div>
           <div class="avatar">
-            <div class="avatar-initial bg-label-primary rounded">
+            <div class="avatar-initial bg-label-success rounded">
               <div class="mdi mdi-cash  mdi-36px"></div>
             </div>
           </div>
