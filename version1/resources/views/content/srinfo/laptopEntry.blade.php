@@ -17,6 +17,7 @@
 
 
 <div class="row g-4 mb-6">
+  <!-- Net Amount -->
   <div class="col-sm-6 col-xl-3 mb-4">
     <div class="card">
       <div class="card-body">
@@ -29,7 +30,7 @@
           </div>
           <div class="avatar">
             <div class="avatar-initial bg-label-primary rounded">
-              <div class="mdi mdi-warehouse  mdi-36px"></div>
+              <div class="mdi mdi-currency-inr mdi-36px"></div>
             </div>
           </div>
         </div>
@@ -37,6 +38,7 @@
     </div>
   </div>
 
+  <!-- Due Amount -->
   <div class="col-sm-6 col-xl-3 mb-4">
     <div class="card">
       <div class="card-body">
@@ -49,7 +51,7 @@
           </div>
           <div class="avatar">
             <div class="avatar-initial bg-label-warning rounded">
-              <div class="mdi mdi-package-variant mdi-36px scaleX-n1"></div>
+              <div class="mdi mdi-credit-card-off mdi-36px scaleX-n1"></div>
             </div>
           </div>
         </div>
@@ -57,6 +59,7 @@
     </div>
   </div>
 
+  <!-- Due -->
   <div class="col-sm-6 col-xl-3 mb-4">
     <div class="card">
       <div class="card-body">
@@ -68,8 +71,8 @@
             </div>
           </div>
           <div class="avatar">
-            <div class="avatar-initial bg-label-success rounded">
-              <div class="mdi mdi-cart-off mdi-36px"></div>
+            <div class="avatar-initial bg-label-danger rounded">
+              <div class="mdi mdi-alert-circle mdi-36px"></div>
             </div>
           </div>
         </div>
@@ -77,6 +80,7 @@
     </div>
   </div>
 
+  <!-- In Order -->
   <div class="col-sm-6 col-xl-3 mb-4">
     <div class="card">
       <div class="card-body">
@@ -88,8 +92,8 @@
             </div>
           </div>
           <div class="avatar">
-            <div class="avatar-initial bg-label-danger rounded">
-              <div class="mdi mdi-timer-sand mdi-36px"></div>
+            <div class="avatar-initial bg-label-success rounded">
+              <div class="mdi mdi-truck mdi-36px"></div>
             </div>
           </div>
         </div>
