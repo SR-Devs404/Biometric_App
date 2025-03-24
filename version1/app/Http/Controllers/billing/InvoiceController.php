@@ -126,7 +126,7 @@ class InvoiceController extends Controller
             $invoice = InvoiceAkc::find($preInvoice->id);
             $newBill = 1;
         } else {
-            $preEstimate = EstimateAkc::where('user_id', $clientID)->where('type', $type)->latest('id')->first();
+            $preEstimate = EstimateAkc::where('user_id', $clientID)->where('type', 3)->latest('id')->first();
             $newBill = 0;
             if ($preEstimate) {
                 // Pass the ID to find()
