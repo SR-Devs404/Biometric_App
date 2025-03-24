@@ -242,7 +242,9 @@ public function techUpdate(Request $request)
 
         $options = Options::all();
 
-        return view('content.crm.role-list', compact('roleList','options'));
+        $menus = Menu::all();
+
+        return view('content.crm.role-list', compact('roleList','options','menus'));
 
     }
 

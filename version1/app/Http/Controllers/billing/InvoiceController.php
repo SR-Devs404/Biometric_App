@@ -142,6 +142,7 @@ class InvoiceController extends Controller
             return view('content.invoice.akc.work.work-add-akc', compact('client', 'categories','descriptions','invNo','invoice','newBill'));
         }
         elseif($type == 2){
+            return view('content.invoice.akc.work.work-add-akc', compact('client', 'categories','descriptions','invNo','invoice','newBill'));
 
         }
         

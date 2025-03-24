@@ -160,8 +160,8 @@
                 <th style="width: 4px"></th>                
                 <th style="width: 18px; text-align: center;">S.NO</th>
                 <th style=" min-width: 150px; max-width: 100%; text-align: center;">Role</th>
-                <th style=" min-width: 150px; max-width: 100%; text-align: center;">Total Main Menu</th>
-                <th style=" min-width: 150px; max-width: 100%; text-align: center;">Total Sub Menu</th>
+                <th style=" min-width: 150px; max-width: 100%; text-align: center;">Main Menu</th>
+                <th style=" min-width: 150px; max-width: 100%; text-align: center;">Sub Menu</th>
                 <th style=" min-width: 150px; max-width: 100%; text-align: center;">Created At</th>
                 <th style=" min-width: 150px; max-width: 100%; text-align: center;">Updated At</th>
             </tr>
