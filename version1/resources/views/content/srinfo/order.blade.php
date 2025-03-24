@@ -1,3 +1,6 @@
+@php
+use Carbon\Carbon;
+@endphp
 @extends('layouts/contentNavbarLayout')
 @section('title', 'Order')
 @section('content')
@@ -211,6 +214,7 @@
                 <th style="width: 4px"></th>                
                 <th style="width: 18px; text-align: center;">S.NO</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Status</th>
+                <th style="min-width: 150px; max-width: 100%; text-align: center;">Created At</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Product</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Serial No</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Dealer</th>
@@ -218,7 +222,6 @@
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Remarks</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Created By</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Updated By</th>
-                <th style="min-width: 150px; max-width: 100%; text-align: center;">Created At</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Updated At</th>
             </tr>
         </thead>
@@ -257,7 +260,7 @@
               </span>
           </td>
 
-
+          <td style="min-width: 150px; max-width: 100%;">{{ Carbon::parse($order->created_at)->format($settings->dateFormate) }}</td>
         <td style="min-width: 150px; max-width: 100%;">
             <a href="#" 
               onclick="handleClick(event, '{{ route('account-settings', ['id' => $order->id]) }}')" 
@@ -272,8 +275,7 @@
         <td style="min-width: 150px; max-width: 100%;">{{ $order->remarks }}</td>
         <td style="min-width: 150px; max-width: 100%;">{{ $order->createdByInfo->name }}</td>
         <td style="min-width: 150px; max-width: 100%;">{{ $order->updatedByInfo->name ?? '' }}</td>
-        <td style="min-width: 150px; max-width: 100%;">{{ $order->created_at }}</td>
-        <td style="min-width: 150px; max-width: 100%;">{{ $order->updated_at }}</td>
+        <td style="min-width: 150px; max-width: 100%;">{{ $order->updated_at ? Carbon::parse($order->updated_at)->format($settings->dateFormate) : '' }}</td>
     </tr>
     @endforeach
 </tbody>

@@ -3,6 +3,8 @@ $isNavbar = false;
 @endphp
 @php
 use Illuminate\Support\Str;
+use Carbon\Carbon;
+use App\Helpers\NumberFormatter;
 @endphp
 
 @extends('layouts/contentNavbarLayout')
@@ -199,7 +201,7 @@ use Illuminate\Support\Str;
 
              <!-- Estimate Amount -->
              <div class="text-center flex-grow-1">
-                <h4 style="color:#611e19; font-weight:bold;">{{ \App\Helpers\NumberFormatter::formatIndian($invoice->total_amt) }} - {{$invoice->statusInfo->name}}</h4>
+                <h4 style="color:#611e19; font-weight:bold;">{{ NumberFormatter::formatIndian($invoice->total_amt) }} - {{$invoice->statusInfo->name}}</h4>
              </div>
 
              <!-- Action Buttons -->
@@ -245,7 +247,7 @@ use Illuminate\Support\Str;
     <div class="col-md-4 text-end">
         <p style="margin: 0; font-size: 16px; font-weight: bold; line-height: 1.5;">
             <span>Invoice No:</span> {{ $invoice->invoice_no }}<br>
-            <span style="padding-left: 25px;">Invoice Date:</span>{{ \Carbon\Carbon::parse($invoice->created_at)->format('d-m-Y') }}<br>
+            <span style="padding-left: 25px;">Invoice Date:</span>{{ Carbon::parse($invoice->created_at)->format($settings->dateFormate) }}<br>
         </p>
     </div>
 </div>
@@ -287,8 +289,8 @@ use Illuminate\Support\Str;
                     <td>{{ $item->hsn }}</td>
                     <td>{{ $item->tax }}</td>
                     <td>{{ $item->qty }}</td>
-                    <td>{{ \App\Helpers\NumberFormatter::formatIndian($item->rate) }}</td>
-                    <td>{{ \App\Helpers\NumberFormatter::formatIndian($item->total_amt) }}</td>
+                    <td>{{ NumberFormatter::formatIndian($item->rate) }}</td>
+                    <td>{{ NumberFormatter::formatIndian($item->total_amt) }}</td>
         </tr>
         @endforeach
     </tbody>
@@ -296,11 +298,11 @@ use Illuminate\Support\Str;
     <tr>
         <td colspan="7" class="text-end">
             <div style="display: flex; justify-content: space-between; align-items: center; font-size: 14px;">
-                <span style="color: red;">Total Amount  :  <span style="color: black;">{{ \App\Helpers\NumberFormatter::formatIndian($invoice->net_amt) }}</span></span>
-                <span style="color: red;">Total Taxable  : <span style="color: black;">{{ \App\Helpers\NumberFormatter::formatIndian($invoice->toatal_tax) }}</span></span>
-                <span style="color: red;">CGST Value  : <span style="color: black;">{{ \App\Helpers\NumberFormatter::formatIndian($invoice->cgst_amt) }}</span></span>    
-                <span style="color: red;">SGST Value  : <span style="color: black;">{{ \App\Helpers\NumberFormatter::formatIndian($invoice->sgst_amt) }}</span></span>
-                <span style="color: red;">Round Off  : <span style="color: black;">{{ \App\Helpers\NumberFormatter::formatIndian($invoice->round_off) }}</span></span>
+                <span style="color: red;">Total Amount  :  <span style="color: black;">{{ NumberFormatter::formatIndian($invoice->net_amt) }}</span></span>
+                <span style="color: red;">Total Taxable  : <span style="color: black;">{{ NumberFormatter::formatIndian($invoice->toatal_tax) }}</span></span>
+                <span style="color: red;">CGST Value  : <span style="color: black;">{{ NumberFormatter::formatIndian($invoice->cgst_amt) }}</span></span>    
+                <span style="color: red;">SGST Value  : <span style="color: black;">{{ NumberFormatter::formatIndian($invoice->sgst_amt) }}</span></span>
+                <span style="color: red;">Round Off  : <span style="color: black;">{{ NumberFormatter::formatIndian($invoice->round_off) }}</span></span>
             </div>
         </td>
     </tr>
@@ -308,10 +310,10 @@ use Illuminate\Support\Str;
         <td colspan="7" class="text-center" style="font-size: 16px; font-weight: bold;">
             @if ($invoice->discount != 0)
             Discount: 
-            <span style="color: black;">{{ \App\Helpers\NumberFormatter::formatIndian($invoice->discount) }}</span><br>
+            <span style="color: black;">{{ NumberFormatter::formatIndian($invoice->discount) }}</span><br>
             @endif
             Net Quotation Value: 
-            <span style="color: black;">{{ \App\Helpers\NumberFormatter::formatIndian($invoice->total_amt) }}</span>
+            <span style="color: black;">{{ NumberFormatter::formatIndian($invoice->total_amt) }}</span>
             <p class="centered-text" style="font-weight: bold;">
             <span style="color: red;"> Amount in Words: <span style="color: black;">{{ $grandTotalInWords }}</span></span>
             </p>

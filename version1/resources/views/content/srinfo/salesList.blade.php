@@ -1,3 +1,6 @@
+@php
+use Carbon\Carbon;
+@endphp
 @extends('layouts/contentNavbarLayout')
 @section('title', 'Sales')
 @section('content')
@@ -195,6 +198,19 @@
 
         <div class="d-flex align-items-center">
             <!-- Single Date Field for Date Range -->
+             
+            <div class="d-flex align-items-center">
+                <select id="gst_type" name="gst_type" class="form-select text-capitalize ms-2" onchange="this.form.submit()" style="width: 120px;">
+                    <option value="0">Type</option>
+                    <option value="1" {{ request('gst_type') == "1" ? 'selected' : '' }}>
+                        GST
+                    </option>
+                    <option value="2" {{ request('gst_type') == "2" ? 'selected' : '' }}>
+                        Non GST
+                    </option>
+                </select>
+            </div>            
+            
             <div class="ms-2">
                 <input type="text" id="filterDateRange" name="filter_date_range" value="{{ request('filter_date_range') }}" class="form-control" placeholder="Select Date Range">
             </div>
@@ -215,20 +231,18 @@
     <table class="table table-hover">
         <thead>
             <tr>
-                <th style="width: 4px"></th>                
+                <th style="width: 4px"></th>
+                <th style="width: 18px; text-align: center;">S.NO</th>                
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Status</th>
-                <th style="width: 18px; text-align: center;">S.NO</th>
+                <th style="min-width: 150px; max-width: 100%; text-align: center;">Invoice Date</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Invoice No</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Client</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Total Amount</th>
-                <th style="min-width: 150px; max-width: 100%; text-align: center;">Net Amount</th>
-                <th style="min-width: 150px; max-width: 100%; text-align: center;">Total Tax Amount</th>
-                <th style="min-width: 150px; max-width: 100%; text-align: center;">Sgst</th>
-                <th style="min-width: 150px; max-width: 100%; text-align: center;">Cgst</th>
+                <th style="min-width: 150px; max-width: 100%; text-align: center;">Paid Amount</th>
+                <th style="min-width: 150px; max-width: 100%; text-align: center;">Paid Date</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Note</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Created By</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Updated By</th>
-                <th style="min-width: 150px; max-width: 100%; text-align: center;">Created At</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Updated At</th>
             </tr>
         </thead>
@@ -270,6 +284,9 @@
               @endif
           </div>
       </td>
+      <td style="text-align: center;">
+            {{ ($invoiceList->currentPage() - 1) * $invoiceList->perPage() + $index + 1 }} <!-- Pagination S.NO -->
+        </td>
         <td style="min-width: 150px; max-width: 100%;">
               <span 
                   class="badge status-badge" 
@@ -278,11 +295,7 @@
                   {{ $invoice->statusInfo->name }}
               </span>
           </td>
-
-        <td style="text-align: center;">
-            {{ ($invoiceList->currentPage() - 1) * $invoiceList->perPage() + $index + 1 }} <!-- Pagination S.NO -->
-        </td>
-        
+        <td style="min-width: 150px; max-width: 100%;">{{ Carbon::parse($invoice->created_at)->format($settings->dateFormate) }}</td>
         <td style="min-width: 150px; max-width: 100%;">
             <a href="{{ route('sales-view-sr', ['id' => $invoice->id,'menuID'=> $menuID]) }}" title="View" class="hover-link">
                 {{ $invoice->invoice_no }}
@@ -290,15 +303,12 @@
         </td>
         <td style="min-width: 150px; max-width: 100%;">{{ $invoice->clientInfo->name ?? '' }}</td>
         <td style="min-width: 150px; max-width: 100%;">{{ $invoice->total_amt }}</td>
-        <td style="min-width: 150px; max-width: 100%;">{{ $invoice->net_amt }}</td>
-        <td style="min-width: 150px; max-width: 100%;">{{ $invoice->toatal_tax }}</td>               
-        <td style="min-width: 150px; max-width: 100%;">{{ $invoice->sgst_amt }}</td>
-        <td style="min-width: 150px; max-width: 100%;">{{ $invoice->cgst_amt }}</td>
+        <td style="min-width: 150px; max-width: 100%;">{{ $invoice->paid_amt }}</td>
+        <td style="min-width: 150px; max-width: 100%;">{{ $invoice->paid_date ? Carbon::parse($invoice->paid_date)->format($settings->dateFormate) : '' }}</td>
         <td style="min-width: 150px; max-width: 100%;">{{ $invoice->note }}</td>
         <td style="min-width: 150px; max-width: 100%;">{{ $invoice->createdByInfo->name ?? '' }}</td>
         <td style="min-width: 150px; max-width: 100%;">{{ $invoice->updatedByInfo->name ?? '' }}</td>
-        <td style="min-width: 150px; max-width: 100%;">{{ $invoice->created_at }}</td>
-        <td style="min-width: 150px; max-width: 100%;">{{ $invoice->updated_at }}</td>
+        <td style="min-width: 150px; max-width: 100%;">{{ $invoice->updated_at ? Carbon::parse($invoice->updated_at)->format($settings->dateFormate) : '' }}</td>
     </tr>
     @endforeach
 </tbody>

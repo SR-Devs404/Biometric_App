@@ -1188,7 +1188,7 @@ public function jobStatusUpdate(Request $request){
             'purchaseItemInfo'=> function($query) {
                 $query->with(['productInfo:id,name']);
                 },
-            ])->orderBy('id', 'desc');
+            ]);
 
         if ($dealer != 0) {
             $query->where('supplier_id', $dealer); 
@@ -1215,13 +1215,16 @@ public function jobStatusUpdate(Request $request){
                 $endDate = $dates[1];
     
                 // Filter the query based on the date range
-                $query->whereBetween('invoice_date', [$startDate, $endDate]);
+                $query->whereBetween('invoice_date', [$startDate, $endDate])->orderBy('invoice_date', 'asc');
 
-                $paidAmountQuery->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
-                $purchaseAmountQuery->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
-                $pendingQuery->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
+                $paidAmountQuery->whereBetween('invoice_date', [$startDate, $endDate])->orderBy('invoice_date', 'asc');
+                $purchaseAmountQuery->whereBetween('invoice_date', [$startDate, $endDate])->orderBy('invoice_date', 'asc');
+                $pendingQuery->whereBetween('invoice_date', [$startDate, $endDate])->orderBy('invoice_date', 'asc');
 
             }
+        }
+        else{
+            $query->orderBy('id', 'desc');
         }
        
 
@@ -1243,6 +1246,12 @@ public function jobStatusUpdate(Request $request){
         $purchaseAmount = $purchaseAmountQuery->whereNot('status',19)->sum('total_amt');
         $pending = $pendingQuery->whereNull('invoice_no')->count();
         $dueAmount = $purchaseAmount - $paidAmount;
+
+        $paidAmount = NumberFormatter::formatIndian($paidAmount);
+
+        $purchaseAmount = NumberFormatter::formatIndian($purchaseAmount);
+
+        $dueAmount = NumberFormatter::formatIndian($dueAmount);
 
         $purchaseList = $query->paginate(10)->appends($request->query());
 
@@ -2182,6 +2191,7 @@ public function jobStatusUpdate(Request $request){
         $menuID = $request->id;
         $user = Auth::user();
         $client = $request->input('invoice_client', 0);  
+        $gstType = $request->input('gst_type', 0);  
         $invoiceNo = $request->input('invoice_no', 0);  
         $statusId = $request->input('status_id', 0);  
         $filterDateRange = $request->input('filter_date_range'); 
@@ -2221,6 +2231,22 @@ public function jobStatusUpdate(Request $request){
             
         }
      
+        if ($gstType != 0) {
+            $query->where('type', $gstType);
+
+            $saleAmountQuery->where('type', $gstType);
+            $todayAmountQuery->where('type', $gstType);
+            $paidAmountQuery->where('type', $gstType);
+            $partialAmountQuery->where('type', $gstType);
+            $dueAmountQuery->where('type', $gstType);
+            $cancelAmountQuery->where('type', $gstType);
+
+            $gpayQuery->where('type', $gstType);
+            $cashQuery->where('type', $gstType);
+            $todayGpayQuery->where('type', $gstType);
+            $todayCashQuery->where('type', $gstType);
+        }
+
         if ($invoiceNo != 0) {
             $query->where('invoice_no', $invoiceNo);
 
@@ -2232,6 +2258,7 @@ public function jobStatusUpdate(Request $request){
 
 
         }
+    
     
         if ($statusId != 0) {
             $query->where('status', $statusId);
@@ -2295,6 +2322,16 @@ public function jobStatusUpdate(Request $request){
         $dueAmount = $saleAmount - $paidAmount;
        } 
         
+
+       $saleAmount = NumberFormatter::formatIndian($saleAmount);
+
+       $todayAmount = NumberFormatter::formatIndian($todayAmount);
+
+       $paidAmount = NumberFormatter::formatIndian($paidAmount);
+
+       $partialAmount = NumberFormatter::formatIndian($partialAmount);
+
+       $dueAmount = NumberFormatter::formatIndian($dueAmount);
         
 
         $todayGpay = $todayGpayQuery->whereDate('created_at', $today)->sum('g_pay');

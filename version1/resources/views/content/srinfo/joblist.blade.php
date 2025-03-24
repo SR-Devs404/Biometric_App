@@ -1,3 +1,6 @@
+@php
+use Carbon\Carbon;
+@endphp
 @extends('layouts/contentNavbarLayout')
 @section('title', 'Job')
 @section('content')
@@ -192,6 +195,7 @@
                 <th style="width: 18px; text-align: center;">S.NO</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Status</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Job ID</th>
+                <th style="min-width: 150px; max-width: 100%; text-align: center;">Created At</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Client</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Mobile No</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Complaint</th>
@@ -203,7 +207,6 @@
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Remarks</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Created By</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Updated By</th>
-                <th style="min-width: 150px; max-width: 100%; text-align: center;">Created At</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Updated At</th>
             </tr>
         </thead>
@@ -253,6 +256,7 @@
               </div>
 
                 </td> 
+
                 <td style="text-align: center;">
                     {{ ($jobList->currentPage() - 1) * $jobList->perPage() + $index + 1 }} <!-- Pagination S.NO -->
                 </td>
@@ -271,8 +275,9 @@
                 <i class="hover-link view-details" style="cursor:pointer;" title="View">
                   {{ $job->job_id }}
                 </i>
-                </td>               
-                 <td style="min-width: 150px; max-width: 100%;">{{ $job->clientInfo->name }}</td>
+                </td>
+                <td style="min-width: 150px; max-width: 100%;">{{ Carbon::parse($job->created_at)->format($settings->dateFormate) }}</td>               
+                <td style="min-width: 150px; max-width: 100%;">{{ $job->clientInfo->name }}</td>
                 <td style="min-width: 150px; max-width: 100%;">{{ $job->clientInfo->mobile_no }}</td>
                 <td style="min-width: 150px; max-width: 100%;">{{ $job->complaints }}</td>
                 <td style="min-width: 150px; max-width: 100%;">{{ $job->brandInfo->name ?? '' }} {{$job->modelInfo->name ?? ''}}</td>
@@ -283,8 +288,7 @@
                 <td style="min-width: 150px; max-width: 100%;">{{ $job->remarks }}</td>
                 <td style="min-width: 150px; max-width: 100%;">{{ $job->createdByInfo->name }}</td>
                 <td style="min-width: 150px; max-width: 100%;">{{ $job->updatedByInfo->name ?? '' }}</td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $job->created_at }}</td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $job->updated_at }}</td>
+                <td style="min-width: 150px; max-width: 100%;">{{ $job->updated_at ? Carbon::parse($job->updated_at)->format($settings->dateFormate) : '' }}</td>
             </tr>
             @endforeach
         </tbody>

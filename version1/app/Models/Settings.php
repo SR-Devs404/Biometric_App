@@ -34,7 +34,8 @@ class Settings extends Model
         'invoice_count',
         'job_count',
         'live',
-        'youtube_link'
+        'youtube_link',
+        'dateFormate'
     ];
     
     public function userInfo()
