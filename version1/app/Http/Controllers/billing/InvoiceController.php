@@ -132,9 +132,12 @@ class InvoiceController extends Controller
                 // Pass the ID to find()
                 $invoice = EstimateAkc::find($preEstimate->id);
             } else {
-                $invoice = null; // If no estimate is found
+                // Return an empty InvoiceAkc model instance
+                $invoice = new InvoiceAkc();
+                $invoice->setRelation('invServiceInfo', collect([])); // Set empty collection for the relationship
             }
         }
+        
 
         if($type == 1){
 
