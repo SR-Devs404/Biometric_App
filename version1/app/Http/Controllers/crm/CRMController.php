@@ -229,6 +229,8 @@ public function techUpdate(Request $request)
 
         $menuID = $request->id;
 
+        $user = Auth::user();
+
         $roleList = Role::addSelect([
             // Comma-separated menu names
             'menuNames' => Menu::selectRaw('GROUP_CONCAT(menus.name ORDER BY menus.name ASC)')
@@ -242,7 +244,14 @@ public function techUpdate(Request $request)
 
         $options = Options::all();
 
-        $menus = Menu::all();
+        if($user->id == 1){
+            $menus = Menu::all();
+
+        }
+        else{
+            $menus = Menu::where("super_admin",0)->get();
+
+        }
 
         return view('content.crm.role-list', compact('roleList','options','menus'));
 
@@ -250,9 +259,9 @@ public function techUpdate(Request $request)
 
     public function roleCreation(Request $request){
 
+
         $request->validate([
             'role' => 'required|string',
-            'option'=> 'required|string'
         ]);
     
         try {
@@ -262,7 +271,8 @@ public function techUpdate(Request $request)
             // Create new tenant entry in the tenants table
             $menu = Role::create([
                 'role' => $request->role,
-                'option' => $request->option
+                'menu' => $request->menu,
+                'sub_menu' => $request->sub_menu,
             ]);
     
             
