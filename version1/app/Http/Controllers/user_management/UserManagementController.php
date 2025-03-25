@@ -203,7 +203,7 @@ class UserManagementController extends Controller
             'first_name' => 'required|string',
             'last_name' => 'required|string',
             'email' => 'nullable|string|email|unique:users,email,' . $request->id,
-            //'mobile' => 'required|string|unique:users,mobile_no,' . $request->id,
+            'mobile' => 'required|string|unique:users,mobile_no,' . $request->id,
             'role' => 'required',
         ]);
         try {
