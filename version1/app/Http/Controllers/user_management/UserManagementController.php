@@ -169,7 +169,7 @@ class UserManagementController extends Controller
                 'sub_menu'=> $roleData->sub_menu,
                 'option'=> $roleData->option,
                 'status'=> 1,
-                'password' =>Hash::make("Welcom@123"),
+                'password' => Hash::make("Welcome@123"),
                 'role_id' => $role,
                 'created_by'=> $user->id,
                 'type' => $roleData->type,

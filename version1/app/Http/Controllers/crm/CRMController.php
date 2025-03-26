@@ -290,6 +290,12 @@ public function techUpdate(Request $request)
         }
     
     }
+
+    public function roleUpdation(Request $request){
+
+        
+
+    }
      // Option Module
     public function optionList(Request $request){
         $menuID = $request->id;

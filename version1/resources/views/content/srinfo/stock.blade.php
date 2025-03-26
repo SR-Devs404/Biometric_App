@@ -529,14 +529,6 @@
     });
   });
 </script>
-<script> 
-  $('#editModal').draggable({
-  handle: '.modal-header'
-});
-$('#editModal2').draggable({
-  handle: '.modal-header'
-});
-</script>
 
 <script>
     document.addEventListener('DOMContentLoaded', function () {
