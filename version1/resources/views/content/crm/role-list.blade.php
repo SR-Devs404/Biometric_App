@@ -172,7 +172,9 @@
             <tr class="clickable-row" data-id="{{ $role->id }}">
                 <td>
                     <div class="circle-btn">
-                      <i class="mdi mdi-eye view-details" style="cursor:pointer;"></i>
+                    <i class="hover-link mdi mdi-account  role-details" style="cursor:pointer;" title="Role"></i>                        
+                    <i class="hover-link mdi mdi-menu  menu-details" style="cursor:pointer;" title="Menu"></i>
+                    <i class="hover-link mdi mdi-cogs  option-details" style="cursor:pointer;" title="Option"></i>
                     </div>
                 </td> 
                 <td style="text-align: center;">{{ ($roleList->currentPage() - 1) * $roleList->perPage() + $index + 1 }}</td>
