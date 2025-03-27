@@ -365,6 +365,16 @@
             <input type="text" class="form-control" id="role" name="role" placeholder="Role" aria-label="Role" required />
           </div>
 
+          <div class="input-group input-group-merge mb-4">
+          <label for="type" class="form-label">Type</label>
+                <select id="type" name="type" class="form-select text-capitalize" required>
+                  <option value="" disabled selected>Select Type</option>
+                  @foreach($types as $type)
+                    <option value="{{ $type->id }}">{{ $type->name }}</option>
+                  @endforeach
+                </select>          
+          </div>
+
           <!-- Main Menu -->
           <div class="mb-4">
           <label for="mainMenu" class="form-label d-flex align-items-center">

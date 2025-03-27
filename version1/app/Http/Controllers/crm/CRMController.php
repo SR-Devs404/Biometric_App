@@ -255,9 +255,9 @@ public function techUpdate(Request $request)
 
         $statusList = Status::all();
 
-        
+        $types = CommonData::whereIn('id',[1,2])->get();        
 
-        return view('content.crm.role-list', compact('roleList','options','menus','statusList'));
+        return view('content.crm.role-list', compact('roleList','options','menus','statusList',$types));
 
     }
 
