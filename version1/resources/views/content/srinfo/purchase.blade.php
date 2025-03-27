@@ -903,7 +903,7 @@ function calculatePurchaseAmount(input) {
   const cgst_tax = parseFloat(row.querySelector('.cgst_tax').value) || 0;
 
   // Calculate purchase amount: quantity * (rate + (rate * tax / 100))
-  let purchaseAmount = quantity * (rate + (rate * tax / 100));
+  //let purchaseAmount = quantity * (rate + (rate * tax / 100));
   let totalRate =quantity * rate;
 
   let product_rate  = rate + (rate * tax /100);
@@ -913,12 +913,15 @@ function calculatePurchaseAmount(input) {
 
   //let gstAmount = sgstAmount + cgstAmount;
   // Round purchase amount to the nearest integer if above .50
-  purchaseAmount = Math.round(purchaseAmount);
+
   product_rate = Math.round(product_rate);
 
  let sGst = Math.round(sgstAmount);
  let cGst = Math.round(cgstAmount);
  let gst = sGst + cGst;
+
+let purchaseAmount = totalRate + gst;
+ purchaseAmount = Math.round(purchaseAmount);
 
   row.querySelector('.purchase-amount').value = purchaseAmount;
   row.querySelector('.sgst').value = sGst;
@@ -943,7 +946,7 @@ window.updateProductId = function (input) {
   const cgst_tax = parseFloat(row.querySelector('.purchase-cgst_tax').value) || 0;
 
 
-  let purchaseAmount = quantity * (rate + (rate * tax / 100));
+  //let purchaseAmount = quantity * (rate + (rate * tax / 100));
   let totalRate =quantity * rate;
 
   let product_rate  = rate + (rate * tax /100);
@@ -954,12 +957,15 @@ window.updateProductId = function (input) {
   // Round purchase amount to the nearest integer if above .50
 
  // let gstAmount = sgstAmount + cgstAmount;
-  purchaseAmount = Math.round(purchaseAmount);
+  
   product_rate = Math.round(product_rate);
 
  let sGst = Math.round(sgstAmount);
  let cGst = Math.round(cgstAmount);
  let gst = sGst + cGst;
+
+ let purchaseAmount = totalRate + gst;
+ purchaseAmount = Math.round(purchaseAmount);
 
   row.querySelector('.purchaseitem-amount').value = purchaseAmount;
   row.querySelector('.purchase-sgst').value = sGst;
