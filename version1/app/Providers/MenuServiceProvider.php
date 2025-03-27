@@ -32,8 +32,10 @@ class MenuServiceProvider extends ServiceProvider
 
         if (!$user || $user->id !== 1) {
             if(!empty($user)){
-                $excludeMenus = Menu::whereNotIn('id',$user->menu)->pluck('id')->toArray();
-                $excludeSubmenus = Menu::whereNotIn('id',$user->sub_menu)->pluck('id')->toArray();     
+                $excludeMenus = [48, 39, 38, 18, 17, 16, 11, 10, 9, 3, 8];
+            $excludeSubmenus[] = 21;
+                // $excludeMenus = Menu::whereNotIn('id',$user->menu)->pluck('id')->toArray();
+                // $excludeSubmenus = Menu::whereNotIn('id',$user->sub_menu)->pluck('id')->toArray();     
             }
         }
 
