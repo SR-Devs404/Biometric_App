@@ -247,10 +247,10 @@
         </td>
         
         <td style="min-width: 150px; max-width: 100%;">
-                {{ $stock->productInfo->name }}
+                {{ $stock->productInfo->name ?? '' }}
         </td>
         <td style="min-width: 150px; max-width: 100%;">{{ $stock->sno ?? '' }}</td>
-        <td style="min-width: 150px; max-width: 100%;">{{ $stock->productInfo->hsncode }}</td>
+        <td style="min-width: 150px; max-width: 100%;">{{ $stock->productInfo->hsncode ?? '' }}</td>
         <td style="min-width: 150px; max-width: 100%;">{{ $stock->dealerInfo->name ?? '' }}</td>
         <td style="min-width: 150px; max-width: 100%;">{{ $stock->soldInfo->name ?? '' }}</td>
         <td style="min-width: 150px; max-width: 100%;">{{ $stock->sold_at }}</td>               
