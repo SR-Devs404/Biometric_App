@@ -915,14 +915,9 @@ function calculatePurchaseAmount(input) {
   purchaseAmount = Math.round(purchaseAmount);
   product_rate = Math.round(product_rate);
 
-//  let sGst = Math.round(sgstAmount);
-//  let cGst = Math.round(cgstAmount);
-//  let gst = Math.round(gstAmount);
- 
- let sGst = sgstAmount;
- let cGst = cgstAmount;
- let gst = gstAmount;
-
+ let sGst = Math.round(sgstAmount);
+ let cGst = Math.round(cgstAmount);
+ let gst = Math.round(gstAmount);
 
   row.querySelector('.purchase-amount').value = purchaseAmount;
   row.querySelector('.sgst').value = sGst;
@@ -959,14 +954,9 @@ window.updateProductId = function (input) {
   purchaseAmount = Math.round(purchaseAmount);
   product_rate = Math.round(product_rate);
 
-//  let sGst = Math.round(sgstAmount);
-//  let cGst = Math.round(cgstAmount);
-//  let gst = Math.round(gstAmount);
-
- let sGst = sgstAmount;
- let cGst = cgstAmount;
- let gst = gstAmount;
-
+ let sGst = Math.round(sgstAmount);
+ let cGst = Math.round(cgstAmount);
+ let gst = Math.round(gstAmount);
 
   row.querySelector('.purchaseitem-amount').value = purchaseAmount;
   row.querySelector('.purchase-sgst').value = sGst;
