@@ -169,7 +169,15 @@
         <tbody>
             @foreach($roleList as $index => $role)
             <!-- Main row -->
-            <tr class="clickable-row" data-id="{{ $role->id }}">
+            <tr class="clickable-row" 
+            data-id="{{ $role->id }}"
+            data-role="{{ $role->role }}"
+            data-menu='{{ json_encode($role->menu) }}'
+            data-subMenu="{{ json_encode($role->sub_menu) }}"
+            data-option="{{ json_encode($role->option) }}"
+            data-type="{{ $role->type }}"
+            data-status="{{ $role->status }}"
+            >
                 <td>
                     <div class="circle-btn">
                     <i class="hover-link mdi mdi-account  role-details" style="cursor:pointer;" title="Role"></i>                        
@@ -188,6 +196,124 @@
         </tbody>
     </table>
 </div>
+
+<div class="modal fade" id="roleModal" tabindex="-1" aria-labelledby="roleModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="roleModalLabel">Role Updations</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <form id="role-form">
+          @csrf
+          <input type="hidden" class="form-label" name="role_id" id="role-id" value="0"> 
+          <div class="mb-4">
+          <div class="form-floating form-floating-outline">
+                <input type="text" class="form-control" id="role-role" name="role" value="" />
+                <label for="role-role"><i class="mdi mdi-account"></i> Role</label>
+          </div>
+            </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+        <button type="submit" class="btn btn-primary" form="role-form">Update</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal fade" id="menuModal" tabindex="-1" aria-labelledby="menuModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="menuModalLabel">Menu Updations</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <form id="menu-form">
+          @csrf
+          <input type="hidden" class="form-label" name="role" id="menu-id" value="0"> 
+          <div class="mb-4">
+              <label for="role" class="form-label">Status</label>
+              <select id="stock-status" name="status" class="form-select text-capitalize w-100">
+                <option value="" disabled selected>Select Status</option>
+                @foreach($statusList as $status)
+                  <option value="{{ $status->id }}">{{ $status->name }}</option>
+                @endforeach
+              </select>
+            </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+        <button type="submit" class="btn btn-primary" form="menu-form">Update</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal fade" id="optionModal" tabindex="-1" aria-labelledby="optionModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="optionModalLabel">Option Updations</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <form id="option-form">
+          @csrf
+          <input type="hidden" class="form-label" name="role_id" id="option-id" value="0"> 
+          <div class="mb-4">
+              <label for="role" class="form-label">Status</label>
+              <select id="stock-status" name="status" class="form-select text-capitalize w-100">
+                <option value="" disabled selected>Select Status</option>
+                @foreach($statusList as $status)
+                  <option value="{{ $status->id }}">{{ $status->name }}</option>
+                @endforeach
+              </select>
+            </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+        <button type="submit" class="btn btn-primary" form="option-form">Update</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal fade" id="statusModal" tabindex="-1" aria-labelledby="statusModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="statusModalLabel">Staus Updations</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <form id="status-form">
+          @csrf
+          <input type="hidden" class="form-label" name="stock_id" id="stock-id" value="0"> 
+          <div class="mb-4">
+              <label for="role" class="form-label">Status</label>
+              <select id="stock-status" name="status" class="form-select text-capitalize w-100">
+                <option value="" disabled selected>Select Status</option>
+                @foreach($statusList as $status)
+                  <option value="{{ $status->id }}">{{ $status->name }}</option>
+                @endforeach
+              </select>
+            </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+        <button type="submit" class="btn btn-primary" form="status-form">Update</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 
 <!-- Pagination -->
 <div class="card-footer d-flex justify-content-between align-items-center p-3 bg-light border-top">
@@ -445,6 +571,28 @@ $(document).ready(function () {
   });
 });
 
-</script>  
+</script>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+    document.querySelectorAll('.role-details').forEach(item => {
+        item.addEventListener('click', function () {
+            let row = this.closest('tr');
+
+          
+            let id = row.getAttribute('data-id');
+            let role = row.getAttribute('data-role');
+
+            document.getElementById('role-id').value = id;
+            document.getElementById('role-role').value = role;
+            
+            var modal = new bootstrap.Modal(document.getElementById('roleModal'), {});
+            modal.show();
+        });
+    });
+});
+
+</script>
+
 @endsection
 

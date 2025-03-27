@@ -253,7 +253,11 @@ public function techUpdate(Request $request)
 
         }
 
-        return view('content.crm.role-list', compact('roleList','options','menus'));
+        $statusList = Status::all();
+
+        
+
+        return view('content.crm.role-list', compact('roleList','options','menus','statusList'));
 
     }
 
@@ -293,7 +297,7 @@ public function techUpdate(Request $request)
 
     public function roleUpdation(Request $request){
 
-        
+
 
     }
      // Option Module
