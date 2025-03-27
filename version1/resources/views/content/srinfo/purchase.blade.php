@@ -948,7 +948,7 @@ window.updateProductId = function (input) {
 
   let product_rate  = rate + (rate * tax /100);
   
-  //let gstAmount = (totalRate * tax) / 100;
+  
   let sgstAmount = (totalRate * sgst_tax) / 100;
   let cgstAmount = (totalRate * cgst_tax) / 100;
   // Round purchase amount to the nearest integer if above .50
