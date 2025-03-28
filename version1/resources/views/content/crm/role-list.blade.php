@@ -1,6 +1,16 @@
 @extends('layouts/contentNavbarLayout')
 @section('title', 'Role')
 @section('content')
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+<style>/* Custom width for modal */
+.modal-lg-custom {
+  max-width: 1100px; /* Adjust this value as needed */
+}
+.status-badge {
+    cursor: pointer;
+}
+
+</style>
 
 
 <div class="row g-4 mb-6">
@@ -159,6 +169,7 @@
             <tr>
                 <th style="width: 4px"></th>                
                 <th style="width: 18px; text-align: center;">S.NO</th>
+                <th style=" min-width: 150px; max-width: 100%; text-align: center;">Status</th>
                 <th style=" min-width: 150px; max-width: 100%; text-align: center;">Role</th>
                 <th style=" min-width: 150px; max-width: 100%; text-align: center;">Main Menu</th>
                 <th style=" min-width: 150px; max-width: 100%; text-align: center;">Sub Menu</th>
@@ -186,6 +197,15 @@
                     </div>
                 </td> 
                 <td style="text-align: center;">{{ ($roleList->currentPage() - 1) * $roleList->perPage() + $index + 1 }}</td>
+                <td style="min-width: 150px; max-width: 100%;">
+                      <span 
+                          class="badge status-badge" 
+                          style="background-color: {{ $role->statusInfo->color }};" 
+                          onclick="openStatusModal('{{ $role->id }}','{{$role->status}}')">
+                          {{ $role->statusInfo->name }}
+                      </span>
+                  </td>
+
                 <td style=" min-width: 150px; max-width: 100%;">{{ $role->role }}</td>
                 <td style=" min-width: 150px; max-width: 100%;">{{ $role->menuNames }}</td>
                 <td style=" min-width: 150px; max-width: 100%;">{{ $role->subMenuNames }}</td>
@@ -294,10 +314,10 @@
       <div class="modal-body">
         <form id="status-form">
           @csrf
-          <input type="hidden" class="form-label" name="stock_id" id="stock-id" value="0"> 
+          <input type="hidden" class="form-label" name="role_id" id="status-role-id" value="0"> 
           <div class="mb-4">
-              <label for="role" class="form-label">Status</label>
-              <select id="stock-status" name="status" class="form-select text-capitalize w-100">
+              <label for="role-status" class="form-label">Status</label>
+              <select id="role-status" name="status" class="form-select text-capitalize w-100">
                 <option value="" disabled selected>Select Status</option>
                 @foreach($statusList as $status)
                   <option value="{{ $status->id }}">{{ $status->name }}</option>
@@ -602,6 +622,21 @@ $(document).ready(function () {
     });
 });
 
+</script>
+
+<script>
+  function openStatusModal(roleID, status) {
+
+
+    // Clear previous values
+    document.getElementById('status-role-id').value = roleID;
+
+    $('#role-status').val(status).trigger('change');
+
+    // Show the modal
+    var modal = new bootstrap.Modal(document.getElementById('statusModal'), {});
+    modal.show();
+}
 </script>
 
 @endsection

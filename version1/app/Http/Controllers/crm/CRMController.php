@@ -231,7 +231,7 @@ public function techUpdate(Request $request)
 
         $user = Auth::user();
 
-        $roleList = Role::addSelect([
+        $roleList = Role::with("statusInfo")->addSelect([
             // Comma-separated menu names
             'menuNames' => Menu::selectRaw('GROUP_CONCAT(menus.name ORDER BY menus.name ASC)')
                 ->whereRaw('JSON_CONTAINS(roles.menu, JSON_QUOTE(CAST(menus.id AS CHAR)))')
@@ -277,6 +277,7 @@ public function techUpdate(Request $request)
                 'role' => $request->role,
                 'menu' => $request->menu,
                 'sub_menu' => $request->sub_menu,
+                'type' => $request->type,
             ]);
     
             
