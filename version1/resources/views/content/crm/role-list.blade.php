@@ -913,7 +913,7 @@ $(document).ready(function () {
         }
     });
 
-    $('#role-form').on('submit', function (e) {
+    $('#menu-form').on('submit', function (e) {
         e.preventDefault();
         $('#menuModal').modal('hide');
 
