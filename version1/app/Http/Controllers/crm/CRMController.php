@@ -299,15 +299,50 @@ public function techUpdate(Request $request)
     
     }
 
-    public function roleUpdation(Request $request){
+    public function roleUpdation(Request $request)
+{
+    // Validate the input
+    $request->validate([
+        'role_id' => 'required|integer',
+    ]);
 
-        $request->validate([
-            'role_id' => 'required|interger',
-        ]);
+    try {
+        // Start the transaction
+        DB::beginTransaction();
 
+        $user = Auth::user();
+        $id = $request->role_id;
 
+        $role = Role::find($id);
 
+        if (!$role) {
+            // Return error if the role does not exist
+            return response()->json(['success' => false, 'message' => 'Role not found.'], 404);
+        }
+
+        // Update role details
+        $role->role = $request->role ?? $role->role;
+        $role->menu = $request->menu ?? $role->menu;
+        $role->sub_menu = $request->sub_menu ?? $role->sub_menu;
+        $role->type = $request->type ?? $role->type;
+        $role->updated_by = $user->id;
+        $role->save();
+
+        // Commit the transaction
+        DB::commit();
+
+        // Return success response
+        return response()->json(['success' => true, 'message' => 'Role updated successfully!'], 200);
+
+    } catch (\Exception $e) {
+        // Rollback the transaction on error
+        if (DB::transactionLevel() > 0) {
+            DB::rollBack();
+        }
+        // Return error response
+        return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 400);
     }
+}
 
     public function roleStatusUpdate(){
 
