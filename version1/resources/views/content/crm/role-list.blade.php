@@ -735,22 +735,61 @@ $(document).ready(function () {
 </script>
 
 <script>
-    document.addEventListener('DOMContentLoaded', function () {
+  document.addEventListener('DOMContentLoaded', function () {
     document.querySelectorAll('.menu-details').forEach(item => {
         item.addEventListener('click', function () {
             let row = this.closest('tr');
 
-          
             let id = row.getAttribute('data-id');
+            // Safely parse data-menu and data-subMenu, default to empty arrays if they are null or undefined
+            let selectedMenus = row.getAttribute('data-menu') ? JSON.parse(row.getAttribute('data-menu')) : [];
+            let selectedSubMenus = row.getAttribute('data-subMenu') ? JSON.parse(row.getAttribute('data-subMenu')) : [];
 
             document.getElementById('menu-id').value = id;
-            
+
+            // Uncheck all checkboxes before checking the relevant ones
+            document.querySelectorAll('.edit-main-menu-checkbox, .edit-submenu-checkbox').forEach(checkbox => {
+                checkbox.checked = false;
+            });
+
+            // Check the main menus if they are selected
+            selectedMenus.forEach(menuId => {
+                let menuCheckbox = document.getElementById(`edit-menu-${menuId}`);
+                if (menuCheckbox) {
+                    menuCheckbox.checked = true;
+
+                    // Show submenus if any main menu is checked
+                    let subMenuDiv = document.getElementById(`edit-submenus-${menuId}`);
+                    if (subMenuDiv) {
+                        subMenuDiv.style.display = "block";
+                    }
+                }
+            });
+
+            // Check the submenus if they are selected
+            selectedSubMenus.forEach(subMenuId => {
+                let subMenuCheckbox = document.getElementById(`edit-submenu-${subMenuId}`);
+                if (subMenuCheckbox) {
+                    subMenuCheckbox.checked = true;
+                }
+            });
+
+            // Open the modal
             var modal = new bootstrap.Modal(document.getElementById('menuModal'), {});
             modal.show();
         });
     });
-});
 
+    // Show submenus when the main menu is checked
+    document.querySelectorAll('.edit-main-menu-checkbox').forEach(menuCheckbox => {
+        menuCheckbox.addEventListener('change', function () {
+            let subMenuDiv = document.getElementById(`edit-submenus-${this.value}`);
+            if (subMenuDiv) {
+                subMenuDiv.style.display = this.checked ? "block" : "none";
+            }
+        });
+    });
+});
 </script>
 
 
