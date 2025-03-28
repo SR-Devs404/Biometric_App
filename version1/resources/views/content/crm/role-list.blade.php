@@ -265,16 +265,51 @@
       <div class="modal-body">
         <form id="menu-form">
           @csrf
-          <input type="hidden" class="form-label" name="role" id="menu-id" value="0"> 
+          <input type="hidden" class="form-label" name="role_id" id="menu-id" value="0"> 
           <div class="mb-4">
-              <label for="role" class="form-label">Status</label>
-              <select id="stock-status" name="status" class="form-select text-capitalize w-100">
-                <option value="" disabled selected>Select Status</option>
-                @foreach($statusList as $status)
-                  <option value="{{ $status->id }}">{{ $status->name }}</option>
-                @endforeach
-              </select>
+          <label for="edit-mainMenu" class="form-label d-flex align-items-center">
+              Main Menu
+              <div class="d-flex align-items-center ms-0 ml-0" style="margin-left: 10px;">
+                <input class="form-check-input ms-2" type="checkbox" id="edit-check-all-main" />
+                <span class="ms-2">Check All</span>
+              </div>
+            </label>
+
+            <div id="edit-mainMenu">
+              @foreach ($menus as $menu)
+                @if (empty($menu->parent_id)) <!-- Check if menu has no parent -->
+                  <div class="form-check">
+                    <input class="form-check-input edit-main-menu-checkbox" type="checkbox" value="{{ $menu->id }}" id="edit-menu-{{ $menu->id }}" name="menu[]">
+                    <label class="form-check-label" for="edit-menu-{{ $menu->id }}">
+                      {{ $menu->name }}
+                    </label>
+                  </div>
+
+                  <!-- Check if this main menu has submenus -->
+                  @php
+                    $hasSubmenu = $menus->where('parent_id', $menu->id)->count() > 0;
+                  @endphp
+
+                  @if ($hasSubmenu) <!-- Only show submenu if it exists -->
+                    <div class="edit-submenus" id="edit-submenus-{{ $menu->id }}" style="display:none;">
+                      <label for="edit-subMenu" class="form-label mt-3">Sub Menu</label>
+                      @foreach ($menus as $submenu)
+                        @if ($submenu->parent_id == $menu->id)
+                          <div class="ms-4 form-check">
+                            <input class="form-check-input edit-submenu-checkbox" type="checkbox" value="{{ $submenu->id }}" id="edit-submenu-{{ $submenu->id }}" name="sub_menu[]">
+                            <label class="form-check-label" for="edit-submenu-{{ $submenu->id }}">
+                              {{ $submenu->name }}
+                            </label>
+                          </div>
+                        @endif
+                      @endforeach
+                    </div>
+                  @endif
+                @endif
+              @endforeach
             </div>
+          </div>
+
         </form>
       </div>
       <div class="modal-footer">
@@ -615,6 +650,68 @@ $(document).ready(function () {
 </script>
 
 <script>
+  document.addEventListener('DOMContentLoaded', function () {
+  // Handle main menu checkbox change
+  document.querySelectorAll('.edit-main-menu-checkbox').forEach(function (checkbox) {
+    checkbox.addEventListener('change', function () {
+      const menuId = this.value;
+      const submenusContainer = document.getElementById(`edit-submenus-${menuId}`);
+
+      if (submenusContainer) { // Check if the submenu container exists
+        if (this.checked) {
+          // Show the submenus if the main menu is checked
+          submenusContainer.style.display = 'block';
+
+          // Automatically check all submenu checkboxes if the main menu is selected
+          document.querySelectorAll(`#edit-submenus-${menuId} .edit-submenu-checkbox`).forEach(function (submenuCheckbox) {
+            submenuCheckbox.checked = true;
+          });
+        } else {
+          // Hide the submenus if the main menu is unchecked
+          submenusContainer.style.display = 'none';
+
+          // Uncheck all submenu checkboxes if the main menu is unselected
+          document.querySelectorAll(`#edit-submenus-${menuId} .edit-submenu-checkbox`).forEach(function (submenuCheckbox) {
+            submenuCheckbox.checked = false;
+          });
+        }
+      }
+    });
+  });
+
+  // Handle the "Check All" checkbox (on the right side of the label)
+  document.getElementById('edit-check-all-main').addEventListener('change', function () {
+    const isChecked = this.checked;
+
+    // Check/uncheck all main menu checkboxes
+    document.querySelectorAll('.edit-main-menu-checkbox').forEach(function (checkbox) {
+      checkbox.checked = isChecked;
+
+      const menuId = checkbox.value;
+      const submenusContainer = document.getElementById(`edit-submenus-${menuId}`);
+
+      if (submenusContainer) { // Check if the submenu container exists
+        if (isChecked) {
+          // Show submenus and check all submenu checkboxes
+          submenusContainer.style.display = 'block';
+          document.querySelectorAll(`#edit-submenus-${menuId} .edit-submenu-checkbox`).forEach(function (submenuCheckbox) {
+            submenuCheckbox.checked = true;
+          });
+        } else {
+          // Hide submenus and uncheck all submenu checkboxes
+          submenusContainer.style.display = 'none';
+          document.querySelectorAll(`#edit-submenus-${menuId} .edit-submenu-checkbox`).forEach(function (submenuCheckbox) {
+            submenuCheckbox.checked = false;
+          });
+        }
+      }
+    });
+  });
+});
+
+</script>
+
+<script>
     document.addEventListener('DOMContentLoaded', function () {
     document.querySelectorAll('.role-details').forEach(item => {
         item.addEventListener('click', function () {
@@ -636,6 +733,26 @@ $(document).ready(function () {
 });
 
 </script>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+    document.querySelectorAll('.menu-details').forEach(item => {
+        item.addEventListener('click', function () {
+            let row = this.closest('tr');
+
+          
+            let id = row.getAttribute('data-id');
+
+            document.getElementById('menu-id').value = id;
+            
+            var modal = new bootstrap.Modal(document.getElementById('menuModal'), {});
+            modal.show();
+        });
+    });
+});
+
+</script>
+
 
 <script>
   function openStatusModal(roleID, status) {
