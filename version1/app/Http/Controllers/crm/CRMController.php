@@ -272,6 +272,7 @@ public function techUpdate(Request $request)
             // Start the transaction
             DB::beginTransaction();
     
+            $user = Auth::user();
             // Create new tenant entry in the tenants table
             $menu = Role::create([
                 'role' => $request->role,
@@ -279,6 +280,7 @@ public function techUpdate(Request $request)
                 'sub_menu' => $request->sub_menu,
                 'type' => $request->type,
                 'status' => 1,
+                'created_by' => $user->id,
             ]);
     
             
