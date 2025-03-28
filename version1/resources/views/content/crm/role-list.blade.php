@@ -735,16 +735,28 @@ $(document).ready(function () {
 </script>
 
 <script>
-  document.addEventListener('DOMContentLoaded', function () {
+ document.addEventListener('DOMContentLoaded', function () {
     document.querySelectorAll('.menu-details').forEach(item => {
         item.addEventListener('click', function () {
             let row = this.closest('tr');
 
             let id = row.getAttribute('data-id');
-            // Safely parse data-menu and data-subMenu, default to empty arrays if they are null or undefined
+
+            // Ensure data-menu and data-subMenu are arrays, defaulting to empty arrays if null or invalid
             let selectedMenus = row.getAttribute('data-menu') ? JSON.parse(row.getAttribute('data-menu')) : [];
             let selectedSubMenus = row.getAttribute('data-subMenu') ? JSON.parse(row.getAttribute('data-subMenu')) : [];
 
+            // Check if selectedMenus is indeed an array
+            if (!Array.isArray(selectedMenus)) {
+                selectedMenus = [];
+            }
+
+            // Check if selectedSubMenus is indeed an array
+            if (!Array.isArray(selectedSubMenus)) {
+                selectedSubMenus = [];
+            }
+
+            // Set the menu-id value
             document.getElementById('menu-id').value = id;
 
             // Uncheck all checkboxes before checking the relevant ones
@@ -790,6 +802,7 @@ $(document).ready(function () {
         });
     });
 });
+
 </script>
 
 
