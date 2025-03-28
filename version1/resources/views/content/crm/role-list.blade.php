@@ -234,6 +234,17 @@
                 <label for="role-role"><i class="mdi mdi-account"></i> Role</label>
           </div>
             </div>
+            <div class="row mb-4">
+            <div class="form-floating form-floating-outline">
+                <select id="role_type" name="type" class="form-select text-capitalize" required>
+                  <option value="" disabled selected>Select Type</option>
+                  @foreach($types as $type)
+                    <option value="{{ $type->id }}">{{ $type->name }}</option>
+                  @endforeach
+                </select> 
+                <label for="role_type">Type</label>
+            </div>         
+          </div>  
         </form>
       </div>
       <div class="modal-footer">
@@ -612,9 +623,11 @@ $(document).ready(function () {
           
             let id = row.getAttribute('data-id');
             let role = row.getAttribute('data-role');
+            let type = row.getAttribute('data-type');
 
             document.getElementById('role-id').value = id;
             document.getElementById('role-role').value = role;
+            document.getElementById('role_type').value = type;
             
             var modal = new bootstrap.Modal(document.getElementById('roleModal'), {});
             modal.show();
