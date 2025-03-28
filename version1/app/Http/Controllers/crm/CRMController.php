@@ -328,6 +328,13 @@ public function techUpdate(Request $request)
         $role->updated_by = $user->id;
         $role->save();
 
+        $user = User::where("role_id", $role->id)->update([
+            'menu' => $role->menu,
+            'sub_menu' => $role->sub_menu,
+            'type' => $role->type,
+        ]);
+        
+
         // Commit the transaction
         DB::commit();
 
