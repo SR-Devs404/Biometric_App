@@ -278,6 +278,7 @@ public function techUpdate(Request $request)
                 'menu' => $request->menu,
                 'sub_menu' => $request->sub_menu,
                 'type' => $request->type,
+                'status' => 1,
             ]);
     
             
