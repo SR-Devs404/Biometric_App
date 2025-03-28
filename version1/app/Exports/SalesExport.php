@@ -9,9 +9,11 @@ use Maatwebsite\Excel\Concerns\FromCollection;
 use Maatwebsite\Excel\Concerns\WithHeadings;
 use Maatwebsite\Excel\Concerns\WithColumnWidths;  
 use Illuminate\Support\Facades\DB;
+use Maatwebsite\Excel\Concerns\WithStyles;
+use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
 
 
-class SalesExport implements FromCollection, WithHeadings, WithColumnWidths
+class SalesExport implements FromCollection, WithHeadings, WithColumnWidths, WithStyles
 {
     protected $filters;
 
@@ -73,8 +75,27 @@ class SalesExport implements FromCollection, WithHeadings, WithColumnWidths
 
         if($this->filters['type'] == 1){
             return $query->get()->map(function ($sales, $index) {
+                if ($sales->status == 6) {
+                    return [
+                        'Sno' => $index + 1,
+                        'Invoice NO' => $sales->invoice_no,
+                        'Invoice Date' => $sales->created_at->format('d-m-Y'),
+                        'Customer' => 'Canceld',
+                        'GST NO' => '',
+                        'SGST' => '',
+                        'CGST' => '',
+                        'GST' => '',
+                        'SGST Amount' => '',
+                        'CGST Amount' => '',
+                        'GST Amount' => '',
+                        'Net Amount' => '',
+                        'Round Off' => '',
+                        'Total Amount' => '',
+                    ];
+                }
+    
                 return [
-                    'Sno' => $index + 1, // Auto-incrementing serial number
+                    'Sno' => $index + 1,
                     'Invoice NO' => $sales->invoice_no,
                     'Invoice Date' => $sales->created_at->format('d-m-Y'),
                     'Customer' => $sales->clientInfo->name,
@@ -128,6 +149,21 @@ class SalesExport implements FromCollection, WithHeadings, WithColumnWidths
         }
         
             
+    }
+
+    public function styles(Worksheet $sheet)
+    {
+        foreach ($this->collection() as $index => $sales) {
+            if ($sales['Customer'] === 'Canceld') {
+                $row = $index + 2; // +2 because headings are in row 1
+                $sheet->getStyle("A{$row}:N{$row}")->applyFromArray([
+                    'fill' => [
+                        'fillType' => \PhpOffice\PhpSpreadsheet\Style\Fill::FILL_SOLID,
+                        'startColor' => ['rgb' => 'FFFF00'], // Yellow background
+                    ]
+                ]);
+            }
+        }
     }
 
     public function headings(): array
