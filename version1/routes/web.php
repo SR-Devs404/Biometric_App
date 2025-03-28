@@ -86,6 +86,8 @@ Route::post('/option-updation', [CRMController::class, 'optionUpation'])->name('
 Route::get('/role-list', [CRMController::class, 'roleList'])->name('role-list');
 Route::get('/role-techlist', [CRMController::class, 'techRoleList'])->name('role-techlist');
 Route::post('/role-creation', [CRMController::class, 'roleCreation'])->name('role-create');
+Route::post('/role-updation', [CRMController::class, 'roleUpdation'])->name('role-update');
+Route::post('/role-status-update', [CRMController::class, 'roleStatusUpdate'])->name('role-status-update');
 Route::get('/menu-sublist', [CRMController::class, 'subMenuList'])->name('menu-sublist');
 Route::post('/sub-menu-creation', [CRMController::class, 'subMenuCreation'])->name('sub-menu-create');
 Route::get('/staus-list', [CRMController::class, 'statusList'])->name('staus-list');

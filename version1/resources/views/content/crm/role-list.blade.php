@@ -360,7 +360,7 @@
       <div class="modal-body">
         <form id="status-form">
           @csrf
-          <input type="hidden" class="form-label" name="role_id" id="status-role-id" value="0"> 
+          <input type="hidden" class="form-label" name="role_id" id="status-id" value="0"> 
           <div class="mb-4">
               <label for="role-status" class="form-label">Status</label>
               <select id="role-status" name="status" class="form-select text-capitalize w-100">

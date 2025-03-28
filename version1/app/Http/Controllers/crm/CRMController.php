@@ -301,7 +301,15 @@ public function techUpdate(Request $request)
 
     public function roleUpdation(Request $request){
 
+        $request->validate([
+            'role_id' => 'required|interger',
+        ]);
 
+
+
+    }
+
+    public function roleStatusUpdate(){
 
     }
      // Option Module
