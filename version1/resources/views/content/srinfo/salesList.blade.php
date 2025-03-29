@@ -330,7 +330,7 @@ use Carbon\Carbon;
           <input type="hidden" class="form-label" name="sale_id" id="sale-id" value="0">
           <input type="hidden" class="form-label" name="job_id" id="job-id" value="0">
           <div class="mb-4">
-            <label for="role" class="form-label">Status</label>
+            <label for="sale-status" class="form-label">Status</label>
             <select id="sale-status" name="status" class="form-select text-capitalize w-100">
               <option value="" disabled selected>Select Status</option>
               @foreach($statusList as $status)
@@ -411,7 +411,7 @@ use Carbon\Carbon;
           @csrf
           <input type="hidden" class="form-label" name="invoice_id" id="invoiceID" value="0">
           <div class="mb-4">
-            <label for="role" class="form-label">Mobile No</label>
+            <label for="mobile-no" class="form-label">Mobile No</label>
             <input type="number" id="mobile-no" name="mobile" class="form-control" placeholder="Enter Mobile No">
 
           </div>
