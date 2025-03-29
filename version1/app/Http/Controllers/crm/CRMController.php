@@ -362,7 +362,37 @@ public function techUpdate(Request $request)
 
     public function roleStatusUpdate(Request $request){
 
-        dd($request);
+        try {
+            DB::beginTransaction();
+    
+            $id = $request->role_id;
+        
+            $role = Role::find($id);
+            $user = Auth::user();
+         
+        
+            if ($role) {
+             
+                $role->status = $request->status;
+                $role->updated_by = $user->id;
+                $role->save();
+    
+                DB::commit();
+        
+                return response()->json(['success' => true, 'message' => 'Status Updated Successfully!'], 200);
+            } else {
+                return response()->json(['success' => false, 'message' => 'Role Not Found'], 404);
+            }
+    
+         } catch (\Exception $e) {
+        //     // Rollback the transaction on error
+             if (DB::transactionLevel() > 0) {
+                 DB::rollBack();
+             }
+    
+             return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 400);
+         }     
+    
 
     }
      // Option Module
