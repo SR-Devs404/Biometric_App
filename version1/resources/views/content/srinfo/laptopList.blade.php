@@ -307,20 +307,20 @@
          <div id="bank-rows">
             <div class="row mb-4 align-items-end">
               <div class="col-md-2">
-              <label for="payDate" class="form-label">Date</label>
+              <label for="payDate-add" class="form-label">Date</label>
               <input class="form-control" type="date" id="payDate-add" name="payDate[]" />
                   </div>
               <div class="col-md-2">
-              <label for="laptop_name_add" class="form-label">User</label>
+              <label for="payUser-add" class="form-label">User</label>
                 <input type="text" list="laptopSuggestions" id="payUser-add" name="payUser[]" class="form-control" placeholder="User">
              
                </div>
               <div class="col-md-2">
-              <label for="payMode" class="form-label">Payment Mode</label>
+              <label for="payMode-add" class="form-label">Payment Mode</label>
                 <input type="text" class="form-control payMode-add" id="payMode-add" name="payMode[]" placeholder="Payment Mode"/>
               </div>
               <div class="col-md-2">
-              <label for="amount" class="form-label">Amount</label>
+              <label for="amount-add" class="form-label">Amount</label>
                 <input type="text" class="form-control amount-add" id="amount-add" name="amount[]" placeholder="Amount"/>
               </div>
               <div class="col-md-2">
