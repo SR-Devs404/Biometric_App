@@ -903,7 +903,7 @@ function calculatePurchaseAmount(input) {
   const cgst_tax = parseFloat(row.querySelector('.cgst_tax').value) || 0;
 
   // Calculate purchase amount: quantity * (rate + (rate * tax / 100))
-  //let purchaseAmount = quantity * (rate + (rate * tax / 100));
+  let purchaseAmount = quantity * (rate + (rate * tax / 100));
   let totalRate =quantity * rate;
 
   let product_rate  = rate + (rate * tax /100);
@@ -920,7 +920,7 @@ function calculatePurchaseAmount(input) {
  let cGst = Math.round(cgstAmount);
  let gst = sGst + cGst;
 
-let purchaseAmount = totalRate + gst;
+//  let purchaseAmount = totalRate + gst;
  purchaseAmount = Math.round(purchaseAmount);
 
   row.querySelector('.purchase-amount').value = purchaseAmount;
@@ -946,7 +946,7 @@ window.updateProductId = function (input) {
   const cgst_tax = parseFloat(row.querySelector('.purchase-cgst_tax').value) || 0;
 
 
-  //let purchaseAmount = quantity * (rate + (rate * tax / 100));
+  let purchaseAmount = quantity * (rate + (rate * tax / 100));
   let totalRate =quantity * rate;
 
   let product_rate  = rate + (rate * tax /100);
@@ -964,7 +964,7 @@ window.updateProductId = function (input) {
  let cGst = Math.round(cgstAmount);
  let gst = sGst + cGst;
 
- let purchaseAmount = totalRate + gst;
+//  let purchaseAmount = totalRate + gst;
  purchaseAmount = Math.round(purchaseAmount);
 
   row.querySelector('.purchaseitem-amount').value = purchaseAmount;
