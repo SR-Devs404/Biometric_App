@@ -1,5 +1,5 @@
 @extends('layouts/contentNavbarLayout')
-@section('title', 'Product')
+@section('title', 'Laptop Liast')
 @section('content')
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
 <style>/* Custom width for modal */
@@ -25,7 +25,7 @@
           <div class="me-1">
             <p class="text-heading mb-1">Cost Amount</p>
             <div class="d-flex align-items-center">
-              <h4 class="mb-1 me-2">₹{{$cost}}</h4>
+              <h4 class="mb-1 me-2">{{$cost}}</h4>
             </div>
           </div>
           <div class="avatar">
@@ -46,7 +46,7 @@
           <div class="me-1">
             <p class="text-heading mb-1">Selling Amount</p>
             <div class="d-flex align-items-center">
-              <h4 class="mb-1 me-2">₹{{$sellingCost}}</h4>
+              <h4 class="mb-1 me-2">{{$sellingCost}}</h4>
             </div>
           </div>
           <div class="avatar">
@@ -67,7 +67,7 @@
           <div class="me-1">
             <p class="text-heading mb-1">Due Amount</p>
             <div class="d-flex align-items-center">
-              <h4 class="mb-1 me-2">₹{{$dueAmount}}</h4>
+              <h4 class="mb-1 me-2">{{$dueAmount}}</h4>
             </div>
           </div>
           <div class="avatar">

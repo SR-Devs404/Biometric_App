@@ -14,6 +14,7 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Carbon\Carbon;
+use App\Helpers\NumberFormatter;
 
 class LaptopController extends Controller
 {
@@ -91,6 +92,10 @@ class LaptopController extends Controller
         $dueAmount-= $advanceAmount;
         $due = $dueQuery->where('status',21)->count();
         $inOrder = $inOrderQuery->where('status',15)->count();
+
+
+        $netAmount = NumberFormatter::formatIndian($netAmount);
+        $dueAmount = NumberFormatter::formatIndian($dueAmount);
 
 
         $menuCategory = StatusCategory::where('menu_id', $menuID)->first();
@@ -334,6 +339,10 @@ class LaptopController extends Controller
         $inStock = $inStockQuery->where('status',17)->count(); 
 
                     
+        $cost = NumberFormatter::formatIndian($cost);
+        $sellingCost = NumberFormatter::formatIndian($sellingCost);
+        $dueAmount = NumberFormatter::formatIndian($dueAmount);
+
         $menuCategory = StatusCategory::where('menu_id', $menuID)->first();
         $nonMenuCategory = StatusCategory::whereIn('id', [13,7])->pluck('id')->toArray();
 
@@ -350,7 +359,7 @@ class LaptopController extends Controller
         
             return view('content.srinfo.laptopList', compact('cost','sellingCost','dueAmount','inStock','laptopList','statusList','laptops','menuID','entryLaps'));
                    
-            }
+}
 
 
             public function laptopListUpdation(Request $request){
@@ -512,6 +521,11 @@ class LaptopController extends Controller
         $totalAmount = $totalAmountQuery->sum('amount');
 
         $totalCash = $totalCashQuery->where('payMode',"Cash")->sum('amount');
+
+        $totalAmount = NumberFormatter::formatIndian($totalAmount);
+
+       $totalCash = NumberFormatter::formatIndian($totalCash);
+
 
         $menuCategory = StatusCategory::where('menu_id', $menuID)->first();
 
