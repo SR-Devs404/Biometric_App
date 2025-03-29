@@ -14,6 +14,7 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
 use Carbon\Carbon;
+use App\Helpers\NumberFormatter;
 
 class LegerController extends Controller
 {
@@ -139,6 +140,12 @@ public function expenseList(Request $request){
     $thisWeek = $thisWeekQuery->sum('amount');
     $thisMonth = $thisMonthQuery->sum('amount');
     $thisYear = $thisYearQuery->sum('amount');
+
+    $today = NumberFormatter::formatIndian($today);
+    $thisWeek = NumberFormatter::formatIndian($thisWeek);
+    $thisMonth = NumberFormatter::formatIndian($thisMonth);
+    $thisYear = NumberFormatter::formatIndian($thisYear);
+
 
     $headerList = Headerpage::all();
 
