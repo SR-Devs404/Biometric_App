@@ -351,7 +351,9 @@ public function techUpdate(Request $request)
     }
 }
 
-    public function roleStatusUpdate(){
+    public function roleStatusUpdate(Request $request){
+
+        dd($request);
 
     }
      // Option Module

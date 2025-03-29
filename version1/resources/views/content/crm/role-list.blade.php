@@ -267,7 +267,7 @@
           @csrf
           <input type="hidden" class="form-label" name="role_id" id="menu-id" value="0"> 
           <div class="mb-4">
-          <label for="edit-mainMenu" class="form-label d-flex align-items-center">
+          <label class="form-label d-flex align-items-center">
               Main Menu
               <div class="d-flex align-items-center ms-0 ml-0" style="margin-left: 10px;">
                 <input class="form-check-input ms-2" type="checkbox" id="edit-check-all-main" />
@@ -292,7 +292,7 @@
 
                   @if ($hasSubmenu) <!-- Only show submenu if it exists -->
                     <div class="edit-submenus" id="edit-submenus-{{ $menu->id }}" style="display:none;">
-                      <label for="edit-subMenu" class="form-label mt-3">Sub Menu</label>
+                      <label  class="form-label mt-3">Sub Menu</label>
                       @foreach ($menus as $submenu)
                         @if ($submenu->parent_id == $menu->id)
                           <div class="ms-4 form-check">
@@ -332,7 +332,7 @@
           @csrf
           <input type="hidden" class="form-label" name="role_id" id="option-id" value="0"> 
           <div class="mb-4">
-              <label for="role" class="form-label">Status</label>
+              <label for="stock-status" class="form-label">Status</label>
               <select id="stock-status" name="status" class="form-select text-capitalize w-100">
                 <option value="" disabled selected>Select Status</option>
                 @foreach($statusList as $status)
@@ -443,7 +443,7 @@
 
           <!-- Main Menu -->
           <div class="mb-4">
-          <label for="mainMenu" class="form-label d-flex align-items-center">
+          <label class="form-label d-flex align-items-center">
               Main Menu
               <div class="d-flex align-items-center ms-0 ml-0" style="margin-left: 10px;">
                 <input class="form-check-input ms-2" type="checkbox" id="check-all-main" />
@@ -468,7 +468,7 @@
 
                   @if ($hasSubmenu) <!-- Only show submenu if it exists -->
                     <div class="submenus" id="submenus-{{ $menu->id }}" style="display:none;">
-                      <label for="subMenu" class="form-label mt-3">Sub Menu</label>
+                      <label  class="form-label mt-3">Sub Menu</label>
                       @foreach ($menus as $submenu)
                         @if ($submenu->parent_id == $menu->id)
                           <div class="ms-4 form-check">
@@ -811,7 +811,7 @@ $(document).ready(function () {
 
 
     // Clear previous values
-    document.getElementById('status-role-id').value = roleID;
+    document.getElementById('status-id').value = roleID;
 
     $('#role-status').val(status).trigger('change');
 
@@ -987,6 +987,74 @@ $(document).ready(function () {
 });
 </script>
 
+<script>
+$(document).ready(function () {
+    $('#status-form').on('submit', function (e) {
+        e.preventDefault();
+
+        // Show SweetAlert confirmation
+        $('#statusModal').modal('hide');
+        Swal.fire({
+            title: 'Are you sure?',
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#3085d6',
+            cancelButtonColor: '#d33',
+            confirmButtonText: 'Yes, submit it!',
+            reverseButtons: true,
+        }).then((result) => {
+            if (result.isConfirmed) {
+                const formData = $(this).serialize();
+
+                $.ajax({
+                    url: "{{ route('role-status-update') }}",
+                    type: 'POST',
+                    data: formData,
+                    success: function (response) {
+                        if (response.success) {
+                            
+                            showAlert(response.message, 'alert-success', 'mdi mdi-check-circle-outline');
+                            setTimeout(() => {
+                                location.reload();
+                            }, 3000);
+                        } else {
+                            
+                            showAlert(response.message, 'alert-danger', 'mdi mdi-alert-outline');
+                            setTimeout(() => {
+                                // location.reload();
+                            }, 3000);
+                        }
+                    },
+                    error: function (xhr, status, error) {
+                        
+                        const message = xhr.responseJSON?.message || 'An unexpected error occurred.';
+                        showAlert(message, 'alert-danger', 'mdi mdi-alert-outline');
+                        setTimeout(() => {
+                            // location.reload();
+                        }, 3000);
+                    }
+                });
+            }
+        });
+    });
+
+    function showAlert(message, alertType, iconClass) {
+        $('#alertMessage').text(message);
+        $('#alertContainer').removeClass('alert-success alert-danger').addClass(alertType);
+        $('#alertContainer').show();
+        $('#alertContainer .icon-left i').attr('class', iconClass);
+
+        $('.progress-bar').css('width', '100%');
+        setTimeout(() => {
+            $('.progress-bar').css('width', '0%');
+        }, 50);
+
+        setTimeout(() => {
+            $('#alertContainer').fadeOut();
+        }, 3000);
+    }
+});
+</script>  
 
 @endsection
 
