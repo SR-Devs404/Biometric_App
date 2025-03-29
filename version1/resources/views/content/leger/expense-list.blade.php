@@ -348,7 +348,7 @@
           @csrf
           <input type="hidden" class="form-label" name="expense_id" id="expense-id" value="0"> 
           <div class="mb-4">
-              <label for="role" class="form-label">Status</label>
+              <label for="expense-status" class="form-label">Status</label>
               <select id="expense-status" name="status" class="form-select text-capitalize w-100">
                 <option value="" disabled selected>Select Status</option>
                 @foreach($statusList as $status)
@@ -430,7 +430,7 @@
         </div>
         <div class="form-floating form-floating-outline mb-4">
           <input class="form-control" type="date" id="in_date" name="in_date" required/>
-          <label for="date-input">Date</label>
+          <label for="in_date">Date</label>
         </div>
           <div class="input-group input-group-merge mb-4">
             <span id="input-group-text" class="input-group-text"><i class="mdi mdi-account-group"></i></span>

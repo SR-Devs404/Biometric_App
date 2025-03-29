@@ -298,7 +298,7 @@
           <!-- Order Date -->
           <div class="form-floating form-floating-outline mb-4">
           <input class="form-control" type="date" id="order_date" name="order_date" />
-          <label for="html5-date-input">Date</label>
+          <label for="order_date">Date</label>
         </div>          
 
           <!-- Category -->
@@ -320,7 +320,7 @@
           <!-- NOte -->
           <div class="form-floating form-floating-outline mb-4">
           <textarea class="form-control h-px-100" id="note" name="note" placeholder="Comments here..."></textarea>
-          <label for="exampleFormControlTextarea1"> textarea</label>
+          <label for="note"> textarea</label>
         </div>
 
            <!-- Status -->
@@ -520,7 +520,7 @@
 
         <div class="form-floating form-floating-outline mb-4">
           <input class="form-control" type="date" id="order_date" name="order_date" />
-          <label for="html5-date-input">Date</label>
+          <label for="order_date">Date</label>
         </div>
 
          <div id="product-rows">
@@ -584,7 +584,7 @@
          <div id="bank-rows">
             <div class="row mb-4 align-items-end">
               <div class="col-md-2">
-              <label for="payDate" class="form-label">Date</label>
+              <label for="payDate-add" class="form-label">Date</label>
               <input class="form-control" type="date" id="payDate-add" name="payDate[]" />
                   </div>
               <div class="col-md-2">
@@ -593,11 +593,11 @@
              
                </div>
               <div class="col-md-2">
-              <label for="payMode" class="form-label">Payment Mode</label>
+              <label for="payMode-add" class="form-label">Payment Mode</label>
                 <input type="text" class="form-control payMode-add" id="payMode-add" name="payMode[]" placeholder="Payment Mode"/>
               </div>
               <div class="col-md-2">
-              <label for="amount" class="form-label">Amount</label>
+              <label for="amount-add" class="form-label">Amount</label>
                 <input type="text" class="form-control amount-add" id="amount-add" name="amount[]" placeholder="Amount"/>
               </div>
               <div class="col-md-2">

@@ -280,7 +280,7 @@
           @csrf
           <input type="hidden" class="form-label" name="stock_id" id="stock-id" value="0"> 
           <div class="mb-4">
-              <label for="role" class="form-label">Status</label>
+              <label for="stock-status" class="form-label">Status</label>
               <select id="stock-status" name="status" class="form-select text-capitalize w-100">
                 <option value="" disabled selected>Select Status</option>
                 @foreach($statusList as $status)
