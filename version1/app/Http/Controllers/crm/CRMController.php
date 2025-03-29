@@ -253,7 +253,16 @@ public function techUpdate(Request $request)
 
         }
 
-        $statusList = Status::all();
+        $menuCategory = StatusCategory::where('menu_id', $menuID)->first();
+
+        $nonMenuCategory = StatusCategory::whereIn('id', [9])->pluck('id')->toArray();
+
+        // Ensure menu category ID exists before merging
+        $statusCategoryIds = array_merge($menuCategory ? [$menuCategory->id] : [], $nonMenuCategory ? [$nonMenuCategory] : []);
+
+        // Query Status
+        $statusList = Status::whereIn('category', $statusCategoryIds)->get();
+
 
         $types = CommonData::whereIn('id',[1,2])->get();        
 
