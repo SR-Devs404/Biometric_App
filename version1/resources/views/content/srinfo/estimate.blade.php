@@ -306,7 +306,7 @@
           @csrf
           <input type="hidden" class="form-label" name="estimate_id" id="purchase-id" value="0"> 
           <div class="mb-4">
-              <label for="role" class="form-label">Status</label>
+              <label for="purchase-status" class="form-label">Status</label>
               <select id="purchase-status" name="status" class="form-select text-capitalize w-100">
                 <option value="" disabled selected>Select Status</option>
                 @foreach($statusList as $status)
@@ -336,7 +336,7 @@
           @csrf
           <input type="hidden" class="form-label" name="id" id="note_id" value="0">
           <div class="mb-4">
-            <label for="role" class="form-label">Note</label>
+            <label for="note" class="form-label">Note</label>
             <textarea id="note" name="note" class="form-control" rows="3" placeholder="Enter Note"></textarea>
           </div>
         </form>
