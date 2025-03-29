@@ -296,7 +296,7 @@ use Carbon\Carbon;
           @csrf
           <input type="hidden" class="form-label" name="order_id" id="order-id" value="0">
           <div class="mb-4">
-            <label for="status" class="form-label">Status</label>
+            <label for="order-status" class="form-label">Status</label>
             <select id="order-status" name="status" class="form-select text-capitalize w-100">
               <option value="" disabled selected>Select Status</option>
               @foreach($statusList as $status)
@@ -306,11 +306,11 @@ use Carbon\Carbon;
           </div>
           
           <div class="mb-4 d-none" id="sno-group">
-            <label for="paid-amount" class="form-label">sno</label>
+            <label for="sno" class="form-label">sno</label>
             <input type="text" id="sno" name="sno" class="form-control" placeholder="Enter Serial No">
           </div>
           <div class="mb-4 d-none" id="return-note-group">
-            <label for="remark" class="form-label">Remark</label>
+            <label for="return_remark" class="form-label">Remark</label>
             <textarea id="return_remark" name="remark" class="form-control" rows="3" placeholder="Enter Remark"></textarea>
           </div>
         </form>
@@ -335,7 +335,7 @@ use Carbon\Carbon;
           @csrf
           <input type="hidden" class="form-label" name="id" id="note_id" value="0">
           <div class="mb-4">
-            <label for="role" class="form-label">Note</label>
+            <label for="note" class="form-label">Note</label>
             <textarea id="note" name="note" class="form-control" rows="3" placeholder="Enter Note"></textarea>
           </div>
         </form>
@@ -438,7 +438,7 @@ use Carbon\Carbon;
             </div>
           <div class="row mb-2 align-items-end">
             <div class="col-md-4">
-                <label for="product" class="form-label">Select Product</label>
+                <label class="form-label">Select Product</label>
                 <input type="text" list="productSuggestions" name="product[]" class="form-control" placeholder="Select Product" oninput="updateProductId(this)">
                 <datalist id="productSuggestions">
                     @foreach ($products as $product)
@@ -449,7 +449,7 @@ use Carbon\Carbon;
             </div>
             
             <div class="col-md-3">
-                <label for="dealer" class="form-label">Select Dealer</label>
+                <label class="form-label">Select Dealer</label>
                 <input type="text" list="dealerSuggestions" name="dealer[]" class="form-control" placeholder="Select Dealer" oninput="updateDealerId(this)">
                 <datalist id="dealerSuggestions">
                     @foreach ($dealers as $dealer)
@@ -460,7 +460,7 @@ use Carbon\Carbon;
             </div>
             
             <div class="col-md-2">
-                <label for="qty" class="form-label">Quantity</label>
+                <label class="form-label">Quantity</label>
                 <div class="input-group">
                     <span class="input-group-text"><i class="mdi mdi-cube-outline"></i></span> <!-- Replaced icon for Quantity -->
                     <input type="number" class="form-control order-qty" name="qty[]" placeholder="Qty"/>
@@ -468,7 +468,7 @@ use Carbon\Carbon;
             </div>
             
             <div class="col-md-2">
-                <label for="amount" class="form-label">Sale Amount</label>
+                <label class="form-label">Sale Amount</label>
                 <div class="input-group">
                     <span class="input-group-text"><i class="mdi mdi-currency-inr"></i></span>
                     <input type="number" class="form-control order-sale-amount" name="sale_amount[]" placeholder="Sale" oninput="calculateTotalAmount()" />
@@ -552,12 +552,12 @@ use Carbon\Carbon;
             </div>
           <div class="row mb-2 align-items-end">
             <div class="col-md-4">
-                <label for="product" class="form-label">Product</label>
+                <label for="order_product" class="form-label">Product</label>
                 <input type="text" id="order_product" name="product" class="form-control" value="">
             </div>
             
             <div class="col-md-4">
-                <label for="dealer" class="form-label">Dealer</label>
+                <label for="order_dealer" class="form-label">Dealer</label>
                 <input type="text" id="order_dealer" name="dealer" class="form-control" value="" >
             </div>
             <div class="col-md-4">
@@ -572,7 +572,7 @@ use Carbon\Carbon;
 
           <div class="row mb-4">
             <div class="col-md-6">
-                <label for="sno" class="form-label">Serial No</label>
+                <label for="edit_sno" class="form-label">Serial No</label>
                 <div class="input-group input-group-merge">
                     <span class="input-group-text"><i class="mdi mdi-pound-box"></i></span>
                     <input type="text" class="form-control" id="edit_sno" name="sno" placeholder="#ABC123" value=""/>

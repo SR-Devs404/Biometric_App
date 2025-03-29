@@ -309,7 +309,7 @@ use Carbon\Carbon;
           @csrf
           <input type="hidden" class="form-label" name="job_id" id="job-id" value="0">
           <div class="mb-4">
-            <label for="role" class="form-label">Status</label>
+            <label for="job-status" class="form-label">Status</label>
             <select id="job-status" name="status" class="form-select text-capitalize w-100">
               <option value="" disabled selected>Select Status</option>
               @foreach($statusList as $status)
@@ -539,7 +539,7 @@ use Carbon\Carbon;
 
   <div class="row mb-2 align-items-end">
             <div class="col-md-4">
-                <label for="product" class="form-label">Select Product</label>
+                <label class="form-label">Select Product</label>
                 <input type="text" list="productSuggestions" name="product[]" class="form-control" placeholder="Select Product" oninput="updateProductId(this)">
                 <datalist id="productSuggestions">
                     @foreach ($products as $product)
@@ -550,8 +550,8 @@ use Carbon\Carbon;
             </div>
             
             <div class="col-md-3">
-                <label for="dealer" class="form-label">Select Dealer</label>
-                <input type="text" list="dealerSuggestions" name="dealer[]" class="form-control" placeholder="Select Dealer" oninput="updateDealerId(this)">
+                <label class="form-label">Select Dealer</label>
+                <input type="text" list="dealerSuggestions"  name="dealer[]" class="form-control" placeholder="Select Dealer" oninput="updateDealerId(this)">
                 <datalist id="dealerSuggestions">
                     @foreach ($dealers as $dealer)
                         <option data-id="{{ $dealer->id }}" value="{{ $dealer->name }}"></option>
@@ -561,7 +561,7 @@ use Carbon\Carbon;
             </div>
             
             <div class="col-md-2">
-                <label for="qty" class="form-label">Quantity</label>
+                <label class="form-label">Quantity</label>
                 <div class="input-group">
                     <span class="input-group-text"><i class="mdi mdi-cube-outline"></i></span> <!-- Replaced icon for Quantity -->
                     <input type="number" class="form-control order-qty" name="qty[]" placeholder="Qty"/>
@@ -569,7 +569,7 @@ use Carbon\Carbon;
             </div>
             
             <div class="col-md-2">
-                <label for="amount" class="form-label">Sale Amount</label>
+                <label class="form-label">Sale Amount</label>
                 <div class="input-group">
                     <span class="input-group-text"><i class="mdi mdi-currency-inr"></i></span>
                     <input type="number" class="form-control order-sale-amount" name="sale_amount[]" placeholder="Sale" oninput="calculateTotalAmount()" />
@@ -1179,7 +1179,7 @@ orders.forEach(order => {
     // Product field
     let productField = `
         <div class="col-md-4">
-            <label for="product" class="form-label">Select Product</label>
+            <label class="form-label">Select Product</label>
             <input type="text" list="productSuggestions" name="product[]" class="form-control" placeholder="Select Product" value="${order.product_info ? order.product_info.name : ''}" oninput="updateProductId(this)" readonly>
             <input type="hidden" name="product_id[]" class="product-id" value="${order.product_info ? order.product_info.id : ''}">
         </div>
@@ -1188,7 +1188,7 @@ orders.forEach(order => {
     // Dealer field
     let dealerField = `
         <div class="col-md-4">
-            <label for="dealer" class="form-label">Select Dealer</label>
+            <label class="form-label">Select Dealer</label>
             <input type="text" list="dealerSuggestions" name="dealer[]" class="form-control" placeholder="Select Dealer" value="${order.dealer_info ? order.dealer_info.name : ''}" oninput="updateDealerId(this)" readonly>
             <input type="hidden" name="dealer_id[]" class="dealer-id" value="${order.dealer_info ? order.dealer_info.id : ''}">
         </div>

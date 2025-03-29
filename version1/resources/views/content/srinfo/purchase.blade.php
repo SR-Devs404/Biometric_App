@@ -300,7 +300,7 @@ use Carbon\Carbon;
           @csrf
           <input type="hidden" class="form-label" name="purchase_id" id="purchase-id" value="0">
           <div class="mb-4">
-            <label for="role" class="form-label">Status</label>
+            <label for="purchase-status" class="form-label">Status</label>
             <select id="purchase-status" name="status" class="form-select text-capitalize w-100">
               <option value="" disabled selected>Select Status</option>
               @foreach($statusList as $status)
@@ -334,7 +334,7 @@ use Carbon\Carbon;
           @csrf
           <input type="hidden" class="form-label" name="id" id="note_id" value="0">
           <div class="mb-4">
-            <label for="role" class="form-label">Note</label>
+            <label for="note" class="form-label">Note</label>
             <textarea id="note" name="note" class="form-control" rows="3" placeholder="Enter Note"></textarea>
           </div>
         </form>
@@ -493,23 +493,23 @@ use Carbon\Carbon;
             <div id="summary">
                 <div class="row mb-4">
                   <div class="col-md-3">
-                    <label for="net_amount" class="form-label">Net Amount</label>
+                    <label class="form-label">Net Amount</label>
                     <input type="number" class="form-control" name="net_amount" placeholder="Net Amount" readonly />
                   </div>
                   <div class="col-md-2">
-                    <label for="total_sgst" class="form-label">SGST</label>
+                    <label class="form-label">SGST</label>
                     <input type="number" class="form-control total_sgst" name="total_sgst" placeholder="SGST Amount" readonly />
                   </div>
                   <div class="col-md-2">
-                    <label for="total_cgst" class="form-label">CGST</label>
+                    <label class="form-label">CGST</label>
                     <input type="number" class="form-control total_cgst" name="total_cgst" placeholder="CGST Amount" readonly />
                   </div>
                   <div class="col-md-2">
-                    <label for="tax_amount" class="form-label">Tax Amount</label>
+                    <label class="form-label">Tax Amount</label>
                     <input type="number" class="form-control" name="tax_amount" placeholder="Tax Amount" readonly />
                   </div>
                   <div class="col-md-3">
-                    <label for="total_amount" class="form-label">Total Amount</label>
+                    <label class="form-label">Total Amount</label>
                     <input type="number" class="form-control" name="total_amount" placeholder="Total" readonly />
                   </div>
                 </div>
