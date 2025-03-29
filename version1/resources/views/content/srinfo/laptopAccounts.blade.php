@@ -1,5 +1,5 @@
 @extends('layouts/contentNavbarLayout')
-@section('title', 'Product')
+@section('title', 'Accounts')
 @section('content')
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
 <style>/* Custom width for modal */
@@ -25,6 +25,26 @@
             <p class="text-heading mb-1">Total Amount</p>
             <div class="d-flex align-items-center">
               <h4 class="mb-1 me-2">{{$totalAmount}}</h4>
+            </div>
+          </div>
+          <div class="avatar">
+            <div class="avatar-initial bg-label-success rounded">
+              <div class="mdi mdi-cash  mdi-36px"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-sm-6 col-xl-3 mb-4">
+    <div class="card">
+      <div class="card-body">
+        <div class="d-flex justify-content-between">
+          <div class="me-1">
+            <p class="text-heading mb-1">Total Cash</p>
+            <div class="d-flex align-items-center">
+              <h4 class="mb-1 me-2">{{$totalCash}}</h4>
             </div>
           </div>
           <div class="avatar">
