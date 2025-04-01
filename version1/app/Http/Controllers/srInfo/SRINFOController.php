@@ -1842,9 +1842,14 @@ public function jobStatusUpdate(Request $request){
                 }
                 
             }
-            
-            $estimationCount = EstimationSr::count();
-            $estimateNo = $settings->estimation_prefix. $settings->estimation_sufix . "/" . (500 + $estimationCount);
+            $startDate = now()->month >= 4 
+                ? now()->startOfYear()->addMonths(3) // April 1 of the current year
+                : now()->subYear()->startOfYear()->addMonths(3); // April 1 of the previous year
+
+            $endDate = $startDate->copy()->addYear()->subDay(); // March 31 of the next year
+                        
+            $estimationCount = EstimationSr::whereBetween('created_at', [$startDate, $endDate])->count();            
+            $estimateNo = $settings->estimation_prefix. $settings->estimation_sufix . "/" . ($settings->invoice_count + $estimationCount);
             $products = Productmaster::all();
                 
         DB::commit();
