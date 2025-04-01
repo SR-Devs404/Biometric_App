@@ -2415,7 +2415,14 @@ public function jobStatusUpdate(Request $request){
 
             $client = User::find($clientId);
             
-            $billCount = BillingSr::count();
+            $startDate = now()->month >= 4 
+                ? now()->startOfYear()->addMonths(3) // April 1 of the current year
+                : now()->subYear()->startOfYear()->addMonths(3); // April 1 of the previous year
+
+            $endDate = $startDate->copy()->addYear()->subDay(); // March 31 of the next year
+
+            $billCount = BillingSr::whereBetween('created_at', [$startDate, $endDate])->count();
+
             $invoiceNo = $settings->invoice_prefix. $settings->invoice_sufix . "/" . ($settings->invoice_count + $billCount);
             $stocks = StockSr::where('status',17)->get();
             $products = Productmaster::all();
@@ -2475,7 +2482,14 @@ public function jobStatusUpdate(Request $request){
 
             $client = User::find($job->user_id);
             
-            $billCount = BillingSr::count();
+            $startDate = now()->month >= 4 
+            ? now()->startOfYear()->addMonths(3) // April 1 of the current year
+            : now()->subYear()->startOfYear()->addMonths(3); // April 1 of the previous year
+
+        $endDate = $startDate->copy()->addYear()->subDay(); // March 31 of the next year
+
+        $billCount = BillingSr::whereBetween('created_at', [$startDate, $endDate])->count();
+
             $invoiceNo = $settings->invoice_prefix. $settings->invoice_sufix . "/" . ($settings->invoice_count + $billCount);
             $stocks = StockSr::where('status',17)->get();
             $products = Productmaster::all();
