@@ -460,7 +460,7 @@ class TicketController extends Controller
         $pendingQuery = TicketTask::query();
         $totalAmountQuery = TicketTask::query();
 
-        $query = TicketTask::with(['assignedToInfo','assignedByInfo','createdByInfo','updatedByInfo','statusInfo','clientInfo','employeeInfo','ticketInfo'])->orderBy('id', 'desc');
+        $query = TicketTask::with(['assignedByInfo','createdByInfo','updatedByInfo','statusInfo','clientInfo','employeeInfo','ticketInfo'])->orderBy('id', 'desc');
 
 
         if ($statusId != 0) {
@@ -478,15 +478,15 @@ class TicketController extends Controller
                 $query->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
 
                 $totalTicketQuery->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
-                $completedQuery->whereBetween(DB::raw('DATE(ticket_date)'), [$startDate, $endDate]);
-                $pendingQuery->whereBetween(DB::raw('DATE(ticket_date)'), [$startDate, $endDate]);
-                $totalAmountQuery->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
+                // $completedQuery->whereBetween(DB::raw('DATE(ticket_date)'), [$startDate, $endDate]);
+                // $pendingQuery->whereBetween(DB::raw('DATE(ticket_date)'), [$startDate, $endDate]);
+                // $totalAmountQuery->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
             }
         }
         else{
             $today = now()->toDateString(); // Laravel helper for today's date (YYYY-MM-DD)
-            $completedQuery->whereDate('ticket_date', $today);
-            $pendingQuery->whereDate('ticket_date', $today);
+            // $completedQuery->whereDate('ticket_date', $today);
+            // $pendingQuery->whereDate('ticket_date', $today);
         }
 
         if (!empty($search)) {
@@ -531,12 +531,14 @@ class TicketController extends Controller
         $totalTicket = $totalTicketQuery->count();
         $completed = $completedQuery->where('status',8)->count();
         $pending = $pendingQuery->whereIn('status',[5,9])->count();
-        $totalAmount = $totalAmountQuery->sum('total_amount');
+        $totalAmount = 0;
 
         $clientList = User::where('type',1)->get();
         $employeeList = User::where('type',2)->get();
 
 
+        $clientID = 0;
+        $dataList = [];
         return view('content.tickets.ticket-taskList', compact('totalTicket','completed','pending','totalAmount','ticketTaskList','statusList','clientList','employeeList','menuID','clientID','dataList'));
 
 

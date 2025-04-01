@@ -201,7 +201,6 @@
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Start Time</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">End Time</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Total Hours</th>
-                <th style="min-width: 150px; max-width: 100%; text-align: center;">Total Amount</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Created By</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Created At</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Updated By</th>
@@ -217,18 +216,16 @@
         @endif
         "
         data-id="{{ $ticketTask->id }}"
-        data-client_name="{{ $ticketTask->client_name }}"
+        data-client_name="{{ $ticketTask->ticketInfo->client_name }}"
         data-client_id="{{ $ticketTask->client_id }}"
-        data-contact_no="{{ $ticketTask->contact_no }}"
-        data-ticketDate="{{ $ticketTask->ticket_date}}"
-        data-complaint="{{ $ticketTask->complaint}}"
-        data-totalAmount="{{$ticketTask->total_amount}}"
-        data-totalHours="{{$ticketTask->total_hours}}"
+        data-contact_no="{{ $ticketTask->ticketInfo->contact_no }}"
+        data-ticketDate="{{ $ticketTask->ticketInfo->ticket_date}}"
+        data-complaint="{{ $ticketTask->ticketInfo->complaint}}"
+        data-totalHours="{{$ticketTask->total_time}}"
         data-assignedTo="{{$ticketTask->assignedToInfo->name ?? ''}}"
-        data-address="{{$ticketTask->address}}"
+        data-address="{{$ticketTask->ticketInfo->address}}"
         data-mop="{{$ticketTask->mop}}"
         data-assignedToId="{{$ticketTask->assigned_to}}"
-        data-reason="{{ $ticketTask->reason }}"
 
     >
         <td>
@@ -265,20 +262,21 @@
               </span>
           </td>
 
-        <td style="min-width: 150px; max-width: 100%;">{{ \Carbon\Carbon::parse($ticketTask->ticket_date)->format($settings->dateFormate) }}</td>
+        <td style="min-width: 150px; max-width: 100%;">{{ \Carbon\Carbon::parse($ticketTask->ticketInfo->ticket_date)->format($settings->dateFormate) }}</td>
         <td style="min-width: 150px; max-width: 100%;">
 
                 <i class="hover-link view-details" style="cursor:pointer;" title="View">
                   T-{{ $ticketTask->id }}
                 </i>
         </td>
-        <td style="min-width: 150px; max-width: 100%;">{{ $ticketTask->client_name}}</td>
-        <td style="min-width: 150px; max-width: 100%;">{{ $ticketTask->contact_no }}</td>
-        <td style="min-width: 150px; max-width: 100%;">{{ $ticketTask->address }}</td>
-        <td style="min-width: 150px; max-width: 100%;">{{ $ticketTask->complaint }}</td>
+        <td style="min-width: 150px; max-width: 100%;">{{ $ticketTask->ticketInfo->client_name}}</td>
+        <td style="min-width: 150px; max-width: 100%;">{{ $ticketTask->ticketInfo->contact_no }}</td>
+        <td style="min-width: 150px; max-width: 100%;">{{ $ticketTask->ticketInfo->address }}</td>
+        <td style="min-width: 150px; max-width: 100%;">{{ $ticketTask->ticketInfo->complaint }}</td>
         <td style="min-width: 150px; max-width: 100%;">{{ $ticketTask->assignedToInfo->name ?? '' }}</td>
-        <td style="min-width: 150px; max-width: 100%;">{{ $ticketTask->total_hours }}</td>               
-        <td style="min-width: 150px; max-width: 100%;">{{ $ticketTask->total_amount}}</td>
+        <td style="min-width: 150px; max-width: 100%;">{{ $ticketTask->start }}</td>               
+        <td style="min-width: 150px; max-width: 100%;">{{ $ticketTask->end }}</td>               
+        <td style="min-width: 150px; max-width: 100%;">{{ $ticketTask->total_time }}</td>               
         <td style="min-width: 150px; max-width: 100%;">{{ $ticketTask->createdByInfo->name ?? '' }}</td>
         <td style="min-width: 150px; max-width: 100%;">{{ $ticketTask->created_at }}</td>
         <td style="min-width: 150px; max-width: 100%;">{{ $ticketTask->updatedByInfo->name ?? '' }}</td>
@@ -993,7 +991,7 @@ $(document).ready(function () {
             navigator.geolocation.getCurrentPosition(function(position) {
                 var currentLat = position.coords.latitude;
                 var currentLong = position.coords.longitude;
-                var destination = "{{ urlencode($ticketManager->address) }}";
+                var destination = "{{ urlencode($ticketTask->ticketInfo->address) }}";
 
                 // Construct the Google Maps link with origin and destination
                 var mapsUrl = "https://www.google.com/maps/dir/?api=1&origin=" + currentLat + "," + currentLong + "&destination=" + destination;
