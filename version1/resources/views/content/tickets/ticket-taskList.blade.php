@@ -1,5 +1,5 @@
 @extends('layouts/contentNavbarLayout')
-@section('title', 'Stock')
+@section('title', 'Ticket Today')
 @section('content')
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
 
@@ -177,9 +177,9 @@
                 <input type="search" name="search" value="{{ request('search') }}" class="form-control" placeholder="Search" id="searchInput">
             </div>
 
-            <button type="button" class="btn btn-primary ms-2" data-bs-toggle="modal" data-bs-target="#tenantRegistrationModal">
+            <!-- <button type="button" class="btn btn-primary ms-2" data-bs-toggle="modal" data-bs-target="#tenantRegistrationModal">
              Raise Ticket
-           </button>
+           </button> -->
         </div>
     </div>
     </form>
@@ -189,16 +189,17 @@
     <table class="table table-hover">
         <thead>
             <tr>
-                <th style="width: 4px"></th>                
+                <th style="width: 4px"></th> 
+                <th style="width: 18px; text-align: center;">S.NO</th>               
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Status</th>
-                <th style="width: 18px; text-align: center;">S.NO</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Ticket Date</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Ticket No</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Client</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Mobile No</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Address</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Complaint</th>
-                <th style="min-width: 150px; max-width: 100%; text-align: center;">Assigned To</th>
+                <th style="min-width: 150px; max-width: 100%; text-align: center;">Start Time</th>
+                <th style="min-width: 150px; max-width: 100%; text-align: center;">End Time</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Total Hours</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Total Amount</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Created By</th>
@@ -208,39 +209,39 @@
             </tr>
         </thead>
         <tbody>
-    @foreach($ticketManagerList as $index => $ticketManager)
+    @foreach($ticketTaskList as $index => $ticketTask)
     <!-- Main row -->
     <tr class="clickable-row
-        @if($ticketManager->status == 20)
+        @if($ticketTask->status == 20)
             bg-light 
         @endif
         "
-        data-id="{{ $ticketManager->id }}"
-        data-client_name="{{ $ticketManager->client_name }}"
-        data-client_id="{{ $ticketManager->client_id }}"
-        data-contact_no="{{ $ticketManager->contact_no }}"
-        data-ticketDate="{{ $ticketManager->ticket_date}}"
-        data-complaint="{{ $ticketManager->complaint}}"
-        data-totalAmount="{{$ticketManager->total_amount}}"
-        data-totalHours="{{$ticketManager->total_hours}}"
-        data-assignedTo="{{$ticketManager->assignedToInfo->name ?? ''}}"
-        data-address="{{$ticketManager->address}}"
-        data-mop="{{$ticketManager->mop}}"
-        data-assignedToId="{{$ticketManager->assigned_to}}"
-        data-reason="{{ $ticketManager->reason }}"
+        data-id="{{ $ticketTask->id }}"
+        data-client_name="{{ $ticketTask->client_name }}"
+        data-client_id="{{ $ticketTask->client_id }}"
+        data-contact_no="{{ $ticketTask->contact_no }}"
+        data-ticketDate="{{ $ticketTask->ticket_date}}"
+        data-complaint="{{ $ticketTask->complaint}}"
+        data-totalAmount="{{$ticketTask->total_amount}}"
+        data-totalHours="{{$ticketTask->total_hours}}"
+        data-assignedTo="{{$ticketTask->assignedToInfo->name ?? ''}}"
+        data-address="{{$ticketTask->address}}"
+        data-mop="{{$ticketTask->mop}}"
+        data-assignedToId="{{$ticketTask->assigned_to}}"
+        data-reason="{{ $ticketTask->reason }}"
 
     >
         <td>
             <div class="circle-btn">
                 <i class="mdi mdi-eye view-details" style="cursor:pointer; color: {{ $theme->hoverColor}};"></i>
-                @if ($ticketManager->assigned_to == 0 && $ticketManager->status != 31 && $ticketManager->status != 6 && auth()->user()->role_id == 1)
+                @if ($ticketTask->assigned_to == 0 && $ticketTask->status != 31 && $ticketTask->status != 6 && auth()->user()->role_id == 1)
                     {{-- Show "Assign" icon when not assigned --}}
                     <i class="mdi mdi-account-plus assign-ticket" style="cursor:pointer; color: {{ $theme->hoverColor}};" title="Assign"></i>
-                @elseif($ticketManager->status != 31 && $ticketManager->status != 6 && auth()->user()->role_id == 1)
+                @elseif($ticketTask->status != 31 && $ticketTask->status != 6 && auth()->user()->role_id == 1)
                     {{-- Show "Reassign" icon when already assigned --}}
                     <i class="mdi mdi-account-switch reassign-ticket" style="cursor:pointer; color: {{ $theme->hoverColor}};" title="Reassign"></i>
                 @endif
-                @if ($ticketManager->status == 6 )
+                @if ($ticketTask->status == 6 )
                 <i class="mdi mdi-file-document reason" style="cursor:pointer; color: {{ $theme->hoverColor}};" title="Reason"></i>
                 @else
                 <i class="mdi mdi-close-circle cancel-ticket" style="cursor:pointer; color: {{ $theme->hoverColor}};" title="Cancel"></i>
@@ -252,37 +253,36 @@
 
             </div>
         </td>
+        <td style="text-align: center;">
+            {{ ($ticketTaskList->currentPage() - 1) * $ticketTaskList->perPage() + $index + 1 }} <!-- Pagination S.NO -->
+        </td>
         <td style="min-width: 150px; max-width: 100%;">
               <span 
                   class="badge status-badge" 
-                  style="background-color: {{ $ticketManager->statusInfo->color }};" 
-                  onclick="openStatusModal('{{ $ticketManager->id }}','{{$ticketManager->status}}')">
-                  {{ $ticketManager->statusInfo->name }}
+                  style="background-color: {{ $ticketTask->statusInfo->color }};" 
+                  onclick="openStatusModal('{{ $ticketTask->id }}','{{$ticketTask->status}}')">
+                  {{ $ticketTask->statusInfo->name }}
               </span>
           </td>
 
-
-        <td style="text-align: center;">
-            {{ ($ticketManagerList->currentPage() - 1) * $ticketManagerList->perPage() + $index + 1 }} <!-- Pagination S.NO -->
-        </td>
-        <td style="min-width: 150px; max-width: 100%;">{{ \Carbon\Carbon::parse($ticketManager->ticket_date)->format($settings->dateFormate) }}</td>
+        <td style="min-width: 150px; max-width: 100%;">{{ \Carbon\Carbon::parse($ticketTask->ticket_date)->format($settings->dateFormate) }}</td>
         <td style="min-width: 150px; max-width: 100%;">
 
                 <i class="hover-link view-details" style="cursor:pointer;" title="View">
-                  T-{{ $ticketManager->id }}
+                  T-{{ $ticketTask->id }}
                 </i>
         </td>
-        <td style="min-width: 150px; max-width: 100%;">{{ $ticketManager->client_name}}</td>
-        <td style="min-width: 150px; max-width: 100%;">{{ $ticketManager->contact_no }}</td>
-        <td style="min-width: 150px; max-width: 100%;">{{ $ticketManager->address }}</td>
-        <td style="min-width: 150px; max-width: 100%;">{{ $ticketManager->complaint }}</td>
-        <td style="min-width: 150px; max-width: 100%;">{{ $ticketManager->assignedToInfo->name ?? '' }}</td>
-        <td style="min-width: 150px; max-width: 100%;">{{ $ticketManager->total_hours }}</td>               
-        <td style="min-width: 150px; max-width: 100%;">{{ $ticketManager->total_amount}}</td>
-        <td style="min-width: 150px; max-width: 100%;">{{ $ticketManager->createdByInfo->name ?? '' }}</td>
-        <td style="min-width: 150px; max-width: 100%;">{{ $ticketManager->created_at }}</td>
-        <td style="min-width: 150px; max-width: 100%;">{{ $ticketManager->updatedByInfo->name ?? '' }}</td>
-        <td style="min-width: 150px; max-width: 100%;">{{ $ticketManager->updated_at }}</td>
+        <td style="min-width: 150px; max-width: 100%;">{{ $ticketTask->client_name}}</td>
+        <td style="min-width: 150px; max-width: 100%;">{{ $ticketTask->contact_no }}</td>
+        <td style="min-width: 150px; max-width: 100%;">{{ $ticketTask->address }}</td>
+        <td style="min-width: 150px; max-width: 100%;">{{ $ticketTask->complaint }}</td>
+        <td style="min-width: 150px; max-width: 100%;">{{ $ticketTask->assignedToInfo->name ?? '' }}</td>
+        <td style="min-width: 150px; max-width: 100%;">{{ $ticketTask->total_hours }}</td>               
+        <td style="min-width: 150px; max-width: 100%;">{{ $ticketTask->total_amount}}</td>
+        <td style="min-width: 150px; max-width: 100%;">{{ $ticketTask->createdByInfo->name ?? '' }}</td>
+        <td style="min-width: 150px; max-width: 100%;">{{ $ticketTask->created_at }}</td>
+        <td style="min-width: 150px; max-width: 100%;">{{ $ticketTask->updatedByInfo->name ?? '' }}</td>
+        <td style="min-width: 150px; max-width: 100%;">{{ $ticketTask->updated_at }}</td>
     </tr>
     @endforeach
 </tbody>
@@ -410,21 +410,21 @@
 <!-- Pagination -->
 <!-- Pagination -->
 @php
-    $currentPage = $ticketManagerList->currentPage();
-    $lastPage = $ticketManagerList->lastPage();
+    $currentPage = $ticketTaskList->currentPage();
+    $lastPage = $ticketTaskList->lastPage();
     $start = max(1, $currentPage - 4); // Ensure the first page starts correctly
     $end = min($lastPage, $start + 9); // Limit to 10 pages
 @endphp
 
 <div class="card-footer d-flex justify-content-between align-items-center p-3 bg-light border-top">
     <div>
-        Showing <strong>{{ $ticketManagerList->firstItem() }}</strong> to <strong>{{ $ticketManagerList->lastItem() }}</strong> of <strong>{{ $ticketManagerList->total() }}</strong> entries
+        Showing <strong>{{ $ticketTaskList->firstItem() }}</strong> to <strong>{{ $ticketTaskList->lastItem() }}</strong> of <strong>{{ $ticketTaskList->total() }}</strong> entries
     </div>
     <nav aria-label="Page navigation">
         <ul class="pagination mb-0">
             <!-- Previous Page Link -->
-            <li class="page-item {{ $ticketManagerList->onFirstPage() ? 'disabled' : '' }}">
-                <a class="page-link" href="{{ $ticketManagerList->previousPageUrl() }}" aria-label="Previous">
+            <li class="page-item {{ $ticketTaskList->onFirstPage() ? 'disabled' : '' }}">
+                <a class="page-link" href="{{ $ticketTaskList->previousPageUrl() }}" aria-label="Previous">
                     <span aria-hidden="true">&laquo;</span>
                 </a>
             </li>
@@ -432,13 +432,13 @@
             <!-- Pagination Links (Limited to 10) -->
             @for ($page = $start; $page <= $end; $page++)
                 <li class="page-item {{ $page == $currentPage ? 'active' : '' }}">
-                    <a class="page-link" href="{{ $ticketManagerList->url($page) }}">{{ $page }}</a>
+                    <a class="page-link" href="{{ $ticketTaskList->url($page) }}">{{ $page }}</a>
                 </li>
             @endfor
 
             <!-- Next Page Link -->
-            <li class="page-item {{ $ticketManagerList->hasMorePages() ? '' : 'disabled' }}">
-                <a class="page-link" href="{{ $ticketManagerList->nextPageUrl() }}" aria-label="Next">
+            <li class="page-item {{ $ticketTaskList->hasMorePages() ? '' : 'disabled' }}">
+                <a class="page-link" href="{{ $ticketTaskList->nextPageUrl() }}" aria-label="Next">
                     <span aria-hidden="true">&raquo;</span>
                 </a>
             </li>

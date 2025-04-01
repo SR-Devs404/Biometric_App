@@ -256,6 +256,8 @@ Route::post('/ticket-create', [TicketController::class, 'ticketCreation'])->name
 Route::post('/ticket-update', [TicketController::class, 'ticketUpdation'])->name('ticket-update');
 Route::post('/ticket-assign', [TicketController::class, 'ticketAssign'])->name('ticket-assign');
 Route::post('/ticket-cancel', [TicketController::class, 'ticketCancel'])->name('ticket-cancel');
+Route::get('/ticket-today', [TicketController::class, 'ticketTaskList'])->name('ticket-today');
+
 
 //Revenue
 Route::get('/revenue', [RevenueController::class, 'revenue'])->name('revenue');

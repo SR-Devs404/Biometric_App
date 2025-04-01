@@ -449,40 +449,20 @@ class TicketController extends Controller
         $menuID = $request->id;
 
         $user = Auth::user();
-        if($user->type == 1){
-            $client = $user->id;  
-        }
-        else{
-            $client = 0;  
-        }
-        $ticketClient = $request->input('ticket_client', 0);    
-        $employee = $request->input('ticket_employee', 0);  
+        
+        
         $statusId = $request->input('status_id', 0);  
         $filterDateRange = $request->input('filter_date_range'); 
         $search = $request->input('search');  
         
-        $totalTicketQuery = TicketManager::query();
-        $completedQuery = TicketManager::query();
-        $pendingQuery = TicketManager::query();
-        $totalAmountQuery = TicketManager::query();
+        $totalTicketQuery = TicketTask::query();
+        $completedQuery = TicketTask::query();
+        $pendingQuery = TicketTask::query();
+        $totalAmountQuery = TicketTask::query();
 
-        $query = TicketManager::with(['assignedToInfo','assignedByInfo','createdByInfo','updatedByInfo','statusInfo','clientInfo','taskInfo' => function($query) {
-            $query->with(['employeeInfo:id,name', 'statusInfo']);
-        }
-        ])->orderBy('id', 'desc');
+        $query = TicketTask::with(['assignedToInfo','assignedByInfo','createdByInfo','updatedByInfo','statusInfo','clientInfo','employeeInfo','ticketInfo'])->orderBy('id', 'desc');
 
-        if ($client != 0) {
-            $query->where('client_id', $client);
-        }
 
-        if ($ticketClient != 0) {
-            $query->where('contact_no', $ticketClient);
-        }
-    
-        if ($employee != 0) {
-            $query->where('assigned_to', $employee);
-        }
-    
         if ($statusId != 0) {
             $query->where('status', $statusId);
         }
@@ -535,7 +515,7 @@ class TicketController extends Controller
             });
         }
 
-        $ticketManagerList = $query->paginate(10)->appends($request->query());
+        $ticketTaskList = $query->paginate(10)->appends($request->query());
 
         $menuCategory = StatusCategory::where('menu_id', $menuID)->first();
 
@@ -553,19 +533,11 @@ class TicketController extends Controller
         $pending = $pendingQuery->whereIn('status',[5,9])->count();
         $totalAmount = $totalAmountQuery->sum('total_amount');
 
-        if($user->type == 1){
-            $clientID = $user->id;
-            $dataList = TicketManager::select('id','client_name','contact_no')->where('client_id',$user->id)->distinct('contact_no')->get();
-        }
-        else{
-            $dataList = TicketManager::select('id','client_name','contact_no')->distinct('contact_no')->get();
-            $clientID = 0;
-        }
         $clientList = User::where('type',1)->get();
         $employeeList = User::where('type',2)->get();
 
 
-        return view('content.tickets.ticket-manager', compact('totalTicket','completed','pending','totalAmount','ticketManagerList','statusList','clientList','employeeList','menuID','clientID','dataList'));
+        return view('content.tickets.ticket-taskList', compact('totalTicket','completed','pending','totalAmount','ticketTaskList','statusList','clientList','employeeList','menuID','clientID','dataList'));
 
 
     }
