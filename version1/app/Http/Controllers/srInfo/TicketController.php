@@ -471,6 +471,7 @@ class TicketController extends Controller
 
         if($assigned != 0){
             $query->where('emp_id',$assigned);
+
         }
         if ($statusId != 0) {
             $query->where('status', $statusId);
@@ -487,15 +488,9 @@ class TicketController extends Controller
                 $query->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
 
                 $totalTicketQuery->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
-                // $completedQuery->whereBetween(DB::raw('DATE(ticket_date)'), [$startDate, $endDate]);
-                // $pendingQuery->whereBetween(DB::raw('DATE(ticket_date)'), [$startDate, $endDate]);
-                // $totalAmountQuery->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
             }
         }
-        else{
-            $today = now()->toDateString(); // Laravel helper for today's date (YYYY-MM-DD)
-            $query->whereDate('created_at', $today);
-        }
+        
 
         if (!empty($search)) {
             $query->where(function ($query) use ($search) {
