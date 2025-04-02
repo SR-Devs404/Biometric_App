@@ -504,7 +504,7 @@ class TicketController extends Controller
                       ->orWhereHas('clientInfo', function ($q) use ($search) {
                         $q->where('mobile_no', 'LIKE', "%{$search}%");  
                       })
-                      ->orWhereHas('assignedToInfo', function ($q) use ($search) {
+                      ->orWhereHas('employeeInfo', function ($q) use ($search) {
                         $q->where('name', 'LIKE', "%{$search}%");  
                     })
                     
