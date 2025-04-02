@@ -985,16 +985,14 @@ $(document).ready(function () {
 </script>
 <script>
     // Function to get the current location and generate Google Maps link
-    function generateMapLink() {
+    function generateMapLink(address) {
         if (navigator.geolocation) {
-            // Request permission and get the current position
             navigator.geolocation.getCurrentPosition(function(position) {
                 var currentLat = position.coords.latitude;
                 var currentLong = position.coords.longitude;
-                var destination = "{{ urlencode($ticketTask->ticketInfo->address) }}";
-
+                
                 // Construct the Google Maps link with origin and destination
-                var mapsUrl = "https://www.google.com/maps/dir/?api=1&origin=" + currentLat + "," + currentLong + "&destination=" + destination;
+                var mapsUrl = "https://www.google.com/maps/dir/?api=1&origin=" + currentLat + "," + currentLong + "&destination=" + encodeURIComponent(address);
 
                 // Open the Google Maps link in a new tab
                 window.open(mapsUrl, '_blank');
@@ -1006,15 +1004,29 @@ $(document).ready(function () {
         }
     }
 
-    // Attach the generateMapLink function to the icon click event
+    // Attach the function to dynamically selected Google Maps icon clicks
     document.addEventListener('DOMContentLoaded', function() {
-        var mapLink = document.getElementById('googleMapLink');
-        mapLink.addEventListener('click', function(e) {
-            e.preventDefault();  // Prevent default behavior
-            generateMapLink();   // Call the function to get location and generate the link
+        document.querySelectorAll('.clickable-row').forEach(function(row) {
+            var googleMapIcon = row.querySelector('#googleMapLink');
+
+            if (googleMapIcon) {
+                googleMapIcon.addEventListener('click', function(e) {
+                    e.preventDefault();  // Prevent default link behavior
+
+                    // Get the data-address from the closest row
+                    var address = row.getAttribute('data-address');
+                    
+                    if (address) {
+                        generateMapLink(address);
+                    } else {
+                        alert("No address available.");
+                    }
+                });
+            }
         });
     });
 </script>
+
 <script>
     document.addEventListener('DOMContentLoaded', function () {
     document.querySelectorAll('.assign-ticket').forEach(item => {
