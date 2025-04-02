@@ -211,7 +211,7 @@
     @foreach($ticketTaskList as $index => $ticketTask)
     <!-- Main row -->
     <tr class="clickable-row
-        @if($ticketTask->status == 20)
+         @if($ticketTask->status == 30 && $ticketTask->created_at->toDateString() == now()->toDateString()) 
             bg-light 
         @endif
         "
