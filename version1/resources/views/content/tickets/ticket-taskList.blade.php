@@ -231,19 +231,9 @@
         <td>
             <div class="circle-btn">
                 <i class="mdi mdi-eye view-details" style="cursor:pointer; color: {{ $theme->hoverColor}};"></i>
-                @if ($ticketTask->assigned_to == 0 && $ticketTask->status != 31 && $ticketTask->status != 6 && auth()->user()->role_id == 1)
-                    {{-- Show "Assign" icon when not assigned --}}
-                    <i class="mdi mdi-account-plus assign-ticket" style="cursor:pointer; color: {{ $theme->hoverColor}};" title="Assign"></i>
-                @elseif($ticketTask->status != 31 && $ticketTask->status != 6 && auth()->user()->role_id == 1)
-                    {{-- Show "Reassign" icon when already assigned --}}
-                    <i class="mdi mdi-account-switch reassign-ticket" style="cursor:pointer; color: {{ $theme->hoverColor}};" title="Reassign"></i>
-                @endif
-                @if ($ticketTask->status == 6 )
-                <i class="mdi mdi-file-document reason" style="cursor:pointer; color: {{ $theme->hoverColor}};" title="Reason"></i>
-                @else
-                <i class="mdi mdi-close-circle cancel-ticket" style="cursor:pointer; color: {{ $theme->hoverColor}};" title="Cancel"></i>
-                @endif
-
+                <i class="mdi mdi-play-circle start-ticket" style="cursor:pointer; color: green;" title="Start"></i>
+                <i class="mdi mdi-pause-circle resume-ticket" style="cursor:pointer; color: blue;" title="Resume"></i>
+                <i class="mdi mdi-stop-circle stop-ticket" style="cursor:pointer; color: orange;" title="Stop"></i>
                 <a href="#" id="googleMapLink">
                     <i class="mdi mdi-google-maps" style="cursor:pointer; color:#4285F4;" title="Get Directions"></i>
                 </a>
