@@ -449,6 +449,12 @@ class TicketController extends Controller
         $menuID = $request->id;
 
         $user = Auth::user();
+
+        $assigned = 0;
+
+        if($user->id != 1){
+            $assigned = $user->id;
+        }
         
         
         $statusId = $request->input('status_id', 0);  
@@ -463,6 +469,9 @@ class TicketController extends Controller
         $query = TicketTask::with(['assignedByInfo','createdByInfo','updatedByInfo','statusInfo','clientInfo','employeeInfo','ticketInfo'])->orderBy('id', 'desc');
 
 
+        if($assigned != 0){
+            $query->where('emp_id',$assigned);
+        }
         if ($statusId != 0) {
             $query->where('status', $statusId);
         }
@@ -485,8 +494,7 @@ class TicketController extends Controller
         }
         else{
             $today = now()->toDateString(); // Laravel helper for today's date (YYYY-MM-DD)
-            // $completedQuery->whereDate('ticket_date', $today);
-            // $pendingQuery->whereDate('ticket_date', $today);
+            $query->whereDate('created_at', $today);
         }
 
         if (!empty($search)) {
