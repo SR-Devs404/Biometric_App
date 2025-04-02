@@ -58,6 +58,28 @@
   </div>
 
 
+  <div class="col-sm-6 col-xl-3 mb-4">
+    <div class="card">
+      <div class="card-body">
+        <div class="d-flex justify-content-between">
+          <div class="me-1">
+            <p class="text-heading mb-1">Sum Amount</p>
+            <div class="d-flex align-items-center">
+              <h4 class="mb-1 me-2">{{$sumAmount}}</h4>
+            </div>
+          </div>
+          <div class="avatar">
+            <div class="avatar-initial bg-label-success rounded">
+              <div class="mdi mdi-cash  mdi-36px"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+
 </div>
 
 <!-- Divider -->
