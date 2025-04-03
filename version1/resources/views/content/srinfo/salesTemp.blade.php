@@ -366,7 +366,7 @@
                 <!-- Total Estimate -->
                 <div style="flex: 1; text-align: center;">
                     <label for="discount" style="font-weight: bold; color: {{ $theme->textColor}};">Discount:</label>
-                    <input type="text" class="form-control" id="discount" name="dicount" value="0" oninput="updateGrandTotal()">
+                    <input type="text" class="form-control" id="discount" name="discount" value="0" oninput="updateGrandTotal()">
                 </div>
                 <div style="flex: 1; text-align: center;">
                     <label for="totalAmount" style="font-weight: bold; color: {{ $theme->textColor}};">Total Amount:</label>
