@@ -85,11 +85,14 @@ class SalesExport implements FromCollection, WithHeadings, WithColumnWidths, Wit
                         'SGST' => '',
                         'CGST' => '',
                         'GST' => '',
+                        'IGST' => '',
                         'SGST Amount' => '',
                         'CGST Amount' => '',
                         'GST Amount' => '',
+                        'IGST Amount' => '',
                         'Net Amount' => '',
                         'Round Off' => '',
+                        'Discount' => '',
                         'Total Amount' => '',
                     ];
                 }
@@ -100,14 +103,17 @@ class SalesExport implements FromCollection, WithHeadings, WithColumnWidths, Wit
                     'Invoice Date' => $sales->created_at->format('d-m-Y'),
                     'Customer' => $sales->clientInfo->name,
                     'GST NO' => optional($sales->clientInfo)->gst_no,
-                    'SGST' => $sales->billingItemInfo->pluck('sgst')->unique()->implode(','),
-                    'CGST' => $sales->billingItemInfo->pluck('cgst')->unique()->implode(','),
-                    'GST' => $sales->billingItemInfo->pluck('tax')->unique()->implode(','),
-                    'SGST Amount' => $sales->bill_sgst_amt,
-                    'CGST Amount' => $sales->bill_cgst_amt,
-                    'GST Amount' => $sales->bill_toatal_tax,
+                    'SGST' => $sales->type == 3 ? 0 : $sales->billingItemInfo->pluck('sgst')->unique()->implode(','),
+                    'CGST' => $sales->type == 3 ? 0 : $sales->billingItemInfo->pluck('cgst')->unique()->implode(','),
+                    'GST' => $sales->type == 3 ? 0 : $sales->billingItemInfo->pluck('tax')->unique()->implode(','),
+                    'IGST' => $sales->type != 3 ? 0 : $sales->billingItemInfo->pluck('tax')->unique()->implode(','),
+                    'SGST Amount' => $sales->type == 3 ? 0 : $sales->bill_sgst_amt,
+                    'CGST Amount' => $sales->type == 3 ? 0 : $sales->bill_cgst_amt,
+                    'GST Amount' => $sales->type == 3 ? 0 : $sales->bill_toatal_tax,
+                    'IGST Amount' => $sales->type != 3 ? 0 : $sales->bill_toatal_tax,
                     'Net Amount' => $sales->bill_net_amt,
                     'Round Off' => $sales->bill_round_off,
+                    'Discount' => $sales->discount,
                     'Total Amount' => $sales->bill_total_amt,
                 ];
             });
@@ -178,11 +184,14 @@ class SalesExport implements FromCollection, WithHeadings, WithColumnWidths, Wit
             'SGST',
             'CGST',
             'GST',
+            'IGST',
             'SGST Amount',
             'CGST Amount',
             'GST Amount',
+            'IGST Amount',
             'Net Amount',
             'Round Off',
+            'Discount',
             'Total Amount',
         ];
     } else {
@@ -240,6 +249,9 @@ public function columnWidths(): array
             'M' => 20,
             'N' => 20,
             'O' => 20,
+            'p' => 20,
+            'Q' => 20,
+            'R' => 20,
         ];
     } else {
         return [
