@@ -324,7 +324,8 @@ use Carbon\Carbon;
                 <option value="" selected disabled>Select Bill Type</option>
                   <option value="1">GST</option>
                   <option value="2">Non GST</option>
-                  <option value="3">Service</option>
+                  <option value="3">Non GST</option>
+                  <option value="4">Service</option>
                 </select>
 
                 <div class="mb-4 d-none" id="service-group">
@@ -928,7 +929,7 @@ use Carbon\Carbon;
     const jobID = document.getElementById("job-id");
 
     type.addEventListener("change", function () {
-      if (this.value === "3") {
+      if (this.value === "4") {
         serviceGroup.classList.remove("d-none");
       } else {
         var jobIdValue = jobID.value; // Get the job ID value
