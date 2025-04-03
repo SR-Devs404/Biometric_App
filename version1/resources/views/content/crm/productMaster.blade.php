@@ -324,7 +324,7 @@
 
           <div class="input-group input-group-merge mb-4">
             <span id="input-group-text" class="input-group-text"><i class="mdi mdi-percent"></i></span>
-            <input type="number" class="form-control" id="igst" name="igst" placeholder="IGST" aria-label="Price" min="0" step="0.01" required />
+            <input type="number" class="form-control" id="igst" name="igst" placeholder="IGST" aria-label="Price" value="18" min="0" step="0.01" required />
           </div>
           <!-- Category -->
           <div class="input-group input-group-merge mb-4">
