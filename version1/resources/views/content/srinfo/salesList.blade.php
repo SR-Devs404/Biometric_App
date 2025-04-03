@@ -208,6 +208,9 @@ use Carbon\Carbon;
                     <option value="2" {{ request('gst_type') == "2" ? 'selected' : '' }}>
                         Non GST
                     </option>
+                    <option value="3" {{ request('gst_type') == "3" ? 'selected' : '' }}>
+                        IGST
+                    </option>
                 </select>
             </div>            
             
@@ -503,6 +506,7 @@ use Carbon\Carbon;
                 <select id="type" name="type" class="form-select">
                 <option value="1">GST</option>
                 <option value="2">Non GST</option>
+                <option value="3">IGST</option>
                 </select>            
             </div>
 

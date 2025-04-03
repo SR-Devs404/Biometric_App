@@ -2446,7 +2446,7 @@ public function jobStatusUpdate(Request $request){
                 return view('content.srinfo.salesNew', compact('invoiceNo','client','products','stocks','type','menuID','jobID'));
             }
         }
-        else{
+        elseif($type == 2){
             if($temp != 0){
                 $estimateItemInfo = EstimationItemSr::where('estimation_id',$temp)->get();
 
@@ -2457,6 +2457,20 @@ public function jobStatusUpdate(Request $request){
 
             return view('content.srinfo.salesNew', compact('invoiceNo','client','products','stocks','type','menuID','jobID'));
         }
+        }
+        else{
+
+            if($temp != 0){
+                $estimateItemInfo = EstimationItemSr::where('estimation_id',$temp)->get();
+
+                return view('content.srinfo.salesTemp', compact('invoiceNo','client','products','stocks','estimateItemInfo','type','menuID'));
+
+        }
+        else{
+
+            return view('content.srinfo.salesNewIgst', compact('invoiceNo','client','products','stocks','type','menuID','jobID'));
+        }
+
         }
 
        
@@ -2552,7 +2566,7 @@ public function jobStatusUpdate(Request $request){
             // Start the transaction
             DB::beginTransaction();
     
-            if($type == 1){
+            if($type == 1 && $type == 3){
                 if ($job = JobListSr::find($request->job_id)) {
                     $job->update(['gst' => 1]);
                 }
@@ -2562,16 +2576,16 @@ public function jobStatusUpdate(Request $request){
                     'client_id' => $request->id,
                     'invoice_no'=> $request->inv_no,
                     'total_amt'=> $request->total_amount,
-                    'sgst_amt'=> $request->total_sgst,
-                    'cgst_amt'=> $request->total_cgst,
+                    'sgst_amt'=> $request->total_sgst ?? 0,
+                    'cgst_amt'=> $request->total_cgst ?? 0,
                     'toatal_tax'=> $request->total_tax,
                     'net_amt'=> $request->total_rate,
                     'round_off' => $request->roundOff ?? 0,
                     'discount' => $request->discount ?? 0,
     
                     'bill_total_amt'=> $request->total_amount,
-                    'bill_sgst_amt'=> $request->total_sgst,
-                    'bill_cgst_amt'=> $request->total_cgst,
+                    'bill_sgst_amt'=> $request->total_sgst ?? 0,
+                    'bill_cgst_amt'=> $request->total_cgst ?? 0,
                     'bill_toatal_tax'=> $request->total_tax,
                     'bill_net_amt'=> $request->total_rate,
                     'bill_round_off' => $request->roundOff ?? 0,
@@ -2756,9 +2770,17 @@ public function jobStatusUpdate(Request $request){
                 
         DB::commit();
 
-                $invoice = BillingSr::find($id);    
+                $invoice = BillingSr::find($id);   
+                
+                if($invoice->type != 3){
+                    return view('content.srinfo.salesEdit', compact('invoice','products','stocks','menuID'));
 
-                return view('content.srinfo.salesEdit', compact('invoice','products','stocks','menuID'));
+                }
+                else{
+                    return view('content.srinfo.salesEdit', compact('invoice','products','stocks','menuID'));
+
+                }
+
 
             } catch (\Exception $e) {
                 // Rollback the transaction on error uiuoirewruwoerwe
@@ -2781,7 +2803,7 @@ public function jobStatusUpdate(Request $request){
             $type = $request->type;
             // Find the estimate record
             $invoice = BillingSr::find($id);
-            if($type == 1){
+            if($type == 1 && $type == 3){
                 if($invoice){
                         $invoice->sgst_amt = $request->total_sgst;
                         $invoice->cgst_amt = $request->total_cgst;
@@ -4233,9 +4255,14 @@ $html .= '</td>
     <tr>
         <th>#</th>
         <th style="width: 30%;">Item Description</th>
-        <th style="width: 18%;">HSN/SAC</th>
-        <th style="width: 7%;">GST %</th>
-        <th style="width: 7%;">Qty</th>
+        <th style="width: 18%;">HSN/SAC</th>';
+        if($invoice->type != 3){
+            $html .= '<th style="width: 7%;">IGST %</th>';
+        }
+        else{
+            $html .= '<th style="width: 7%;">GST %</th>';
+        }
+        $html .= '<th style="width: 7%;">Qty</th>
         <th style="width: 15%;">Rate</th>
         <th style="width: 18%;">Amount</th>
     </tr>
@@ -4275,16 +4302,18 @@ $html .= '</td>
                     <td style="text-align: center; border: none; padding: 0;font-family: DejaVu Sans; font-size:13px;">
                         <strong style="color: red;">Total Taxable:</strong> 
                         <span style="color: black;">' . NumberFormatter::formatIndian($invoice->toatal_tax) . '</span>
-                    </td>
-                    <td style="text-align: center; border: none; padding: 0;font-family: DejaVu Sans; font-size:13px;">
+                    </td>';
+                    if($invoice->type != 3){ 
+                        $html .= '<td style="text-align: center; border: none; padding: 0;font-family: DejaVu Sans; font-size:13px;">
                         <strong style="color: red;">CGST:</strong> 
                         <span style="color: black;">' . NumberFormatter::formatIndian($invoice->cgst_amt) . '</span>
                     </td>
                     <td style="text-align: center; border: none; padding: 0;font-family: DejaVu Sans; font-size:13px;">
                         <strong style="color: red;">SGST:</strong> 
                         <span style="color: black;">' . NumberFormatter::formatIndian($invoice->sgst_amt) . '</span>
-                    </td>
-                    <td style="text-align: center; border: none; padding: 0;font-family: DejaVu Sans; font-size:13px;">
+                    </td>';
+                    }
+                    $html .= '<td style="text-align: center; border: none; padding: 0;font-family: DejaVu Sans; font-size:13px;">
                         <strong style="color: red;">Round Off:</strong> 
                         <span style="color: black;">' . NumberFormatter::formatIndian($invoice->round_off) . '</span>
                     </td>
@@ -4464,8 +4493,14 @@ $html .= '</td>
     <tr>
         <th>#</th>
         <th style="width: 30%;">Item Description</th>
-        <th style="width: 18%;">HSN/SAC</th>
-        <th style="width: 7%;">GST %</th>
+        <th style="width: 18%;">HSN/SAC</th>';
+        if($invoice->type != 3){
+            $html .= '<th style="width: 7%;">IGST %</th>';
+        }
+        else{
+            $html .= '<th style="width: 7%;">GST %</th>';
+        }
+        $html .= '<th style="width: 7%;">Qty</th>
         <th style="width: 7%;">Qty</th>
         <th style="width: 15%;">Rate</th>
         <th style="width: 18%;">Amount</th>
@@ -4506,16 +4541,19 @@ $html .= '</td>
                     <td style="text-align: center; border: none; padding: 0;font-family: DejaVu Sans; font-size:13px;">
                         <strong style="color: red;">Total Taxable:</strong> 
                         <span style="color: black;">' . NumberFormatter::formatIndian($invoice->toatal_tax) . '</span>
-                    </td>
-                    <td style="text-align: center; border: none; padding: 0;font-family: DejaVu Sans; font-size:13px;">
+                    </td>';
+                    if($invoice->type != 3){
+                       $html .= ' <td style="text-align: center; border: none; padding: 0;font-family: DejaVu Sans; font-size:13px;">
                         <strong style="color: red;">CGST:</strong> 
                         <span style="color: black;">' . NumberFormatter::formatIndian($invoice->cgst_amt) . '</span>
                     </td>
                     <td style="text-align: center; border: none; padding: 0;font-family: DejaVu Sans; font-size:13px;">
                         <strong style="color: red;">SGST:</strong> 
                         <span style="color: black;">' . NumberFormatter::formatIndian($invoice->sgst_amt) . '</span>
-                    </td>
-                    <td style="text-align: center; border: none; padding: 0;font-family: DejaVu Sans; font-size:13px;">
+                    </td>';
+                    }
+                    
+                   $html .= ' <td style="text-align: center; border: none; padding: 0;font-family: DejaVu Sans; font-size:13px;">
                         <strong style="color: red;">Round Off:</strong> 
                         <span style="color: black;">' . NumberFormatter::formatIndian($invoice->round_off) . '</span>
                     </td>

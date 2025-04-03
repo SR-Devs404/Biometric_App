@@ -1175,6 +1175,7 @@ public function productCreation(Request $request){
             'sgst' => $request->sgst,
             'cgst' => $request->cgst,
             'gst' => $gst,
+            'igst' => $request->igst ?? 0,
             'created_by' => $created_by,
             'status' => $status,
           
@@ -1219,6 +1220,7 @@ public function productUpdation(Request $request){
             $product->gst = $gst;
             $product->sgst = $request->sgst ?: $product->sgst;
             $product->cgst = $request->cgst ?: $product->cgst;
+            $product->igst = $request->igst ?: $product->igst;
             $product->rate = $request->price ?: 0;
             $product->status = $status;
             $product->updated_by = $updated_by;

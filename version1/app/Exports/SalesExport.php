@@ -59,7 +59,7 @@ class SalesExport implements FromCollection, WithHeadings, WithColumnWidths, Wit
         
     
         if (!empty($this->filters['search'])) {
-            $search = $this->filters['filter_date_range'];
+            $search = $this->filters['search'];
             $query->where(function ($query) use ($search) {
                 $query->where('invoice_no', 'LIKE', "%{$search}%")
                       ->orWhereHas('clientInfo', function ($q) use ($search) {

@@ -210,6 +210,7 @@
             data-sgst="{{$productlt->sgst}}"
             data-cgst="{{$productlt->cgst}}"
             data-gst="{{$productlt->gst}}"
+            data-igst="{{$productlt->igst}}"
             data-created="{{ $productlt->created_at }}" 
             data-updated="{{ $productlt->updated_at }}" 
             data-updatedby="{{ $productlt->updatedByInfo->name ?? "" }}">
@@ -321,6 +322,10 @@
             </div>
           </div>
 
+          <div class="input-group input-group-merge mb-4">
+            <span id="input-group-text" class="input-group-text"><i class="mdi mdi-percent"></i></span>
+            <input type="number" class="form-control" id="igst" name="igst" placeholder="IGST" aria-label="Price" min="0" step="0.01" required />
+          </div>
           <!-- Category -->
           <div class="input-group input-group-merge mb-4">
             <span id="input-group-text" class="input-group-text"><i class="mdi mdi-format-list-bulleted"></i></span>
@@ -389,6 +394,10 @@
             </div>
           </div>
 
+          <div class="input-group input-group-merge mb-4">
+            <span id="input-group-text" class="input-group-text"><i class="mdi mdi-percent"></i></span>
+            <input type="number" class="form-control" id="igst_edit" name="igst" placeholder="IGST" aria-label="IGST" min="0" step="0.01" required />
+          </div>
           <!-- Category -->
           <div class="input-group input-group-merge mb-4">
             <span id="input-group-text" class="input-group-text"><i class="mdi mdi-format-list-bulleted"></i></span>
@@ -478,6 +487,7 @@
             let price = row.getAttribute('data-price');
             let categoryid = row.getAttribute('data-categoryid');
             let gst = row.getAttribute('data-gst');
+            let igst = row.getAttribute('data-igst');
             let cid = row.getAttribute('data-cid');
           
             let createdAt = row.getAttribute('data-created');
@@ -495,6 +505,7 @@
             document.getElementById('hsn_edit').value = hsncode; 
             document.getElementById('sgst_edit').value = sgst;                     
             document.getElementById('cgst_edit').value = cgst; 
+            document.getElementById('igst_edit').value = igst; 
             document.getElementById('price_edit').value = price; 
             document.getElementById('categoryid_edit').value = cid
             

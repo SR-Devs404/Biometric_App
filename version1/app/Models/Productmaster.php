@@ -23,6 +23,7 @@ class Productmaster extends Model
         'sgst',
         'cgst',
         'gst',
+        'igst'
     ];
     public function statusInfo()
     {
