@@ -4256,7 +4256,7 @@ $html .= '</td>
         <th>#</th>
         <th style="width: 30%;">Item Description</th>
         <th style="width: 18%;">HSN/SAC</th>';
-        if($invoice->type != 3){
+        if($invoice->type == 3){
             $html .= '<th style="width: 7%;">IGST %</th>';
         }
         else{
@@ -4494,7 +4494,7 @@ $html .= '</td>
         <th>#</th>
         <th style="width: 30%;">Item Description</th>
         <th style="width: 18%;">HSN/SAC</th>';
-        if($invoice->type != 3){
+        if($invoice->type == 3){
             $html .= '<th style="width: 7%;">IGST %</th>';
         }
         else{
