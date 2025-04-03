@@ -251,7 +251,6 @@ public function columnWidths(): array
             'O' => 20,
             'p' => 20,
             'Q' => 20,
-            'R' => 20,
         ];
     } else {
         return [
