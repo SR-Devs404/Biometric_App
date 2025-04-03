@@ -232,7 +232,7 @@ use App\Helpers\NumberFormatter;
             @if (!empty($invoice->clientInfo->billing_address))
             <span>Address:</span> {{ $invoice->clientInfo->billing_address }}
             @endif
-            @if ($invoice->type == 1 && !empty($invoice->clientInfo->gst_no))
+            @if ($invoice->type != 2 && !empty($invoice->clientInfo->gst_no))
             <span>GST NO:</span> {{ $invoice->clientInfo->gst_no }}
             @endif
         </p>
@@ -300,8 +300,10 @@ use App\Helpers\NumberFormatter;
             <div style="display: flex; justify-content: space-between; align-items: center; font-size: 14px;">
                 <span style="color: red;">Total Amount  :  <span style="color: black;">{{ NumberFormatter::formatIndian($invoice->net_amt) }}</span></span>
                 <span style="color: red;">Total Taxable  : <span style="color: black;">{{ NumberFormatter::formatIndian($invoice->toatal_tax) }}</span></span>
+                @if ($invoice->type != 3)
                 <span style="color: red;">CGST Value  : <span style="color: black;">{{ NumberFormatter::formatIndian($invoice->cgst_amt) }}</span></span>    
                 <span style="color: red;">SGST Value  : <span style="color: black;">{{ NumberFormatter::formatIndian($invoice->sgst_amt) }}</span></span>
+                @endif
                 <span style="color: red;">Round Off  : <span style="color: black;">{{ NumberFormatter::formatIndian($invoice->round_off) }}</span></span>
             </div>
         </td>

@@ -4472,7 +4472,7 @@ if (!empty($invoice->clientInfo->billing_address)) {
 }
 
 // Condition to check if type is 1 and GST number is available
-if ($invoice->type == 1 && !empty($invoice->clientInfo->gst_no)) {
+if ($invoice->type != 2 && !empty($invoice->clientInfo->gst_no)) {
     $html .= '<p style="margin: 0;"><strong>GST:</strong> ' . $invoice->clientInfo->gst_no . '</p>';
 }
 
