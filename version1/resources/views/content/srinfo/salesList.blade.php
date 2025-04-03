@@ -491,9 +491,10 @@ use Carbon\Carbon;
                 </datalist>
                 <label for="mobile" class="form-label">Mobile No</label>
                 <input type="text" list="mobileSuggestions" class="form-control" id="mobile" name="mobile" 
-    placeholder="Mobile No" aria-label="Mobile No" required 
-    pattern=".{10,10}" maxlength="10" minlength="10" title="Enter exactly 10 characters"
-    oninput="this.value = this.value.slice(0, 10);" />
+                          placeholder="Mobile No" aria-label="Mobile No" required 
+                          pattern=".{10,10}" maxlength="10" minlength="10" title="Enter exactly 10 characters"
+                          oninput="this.value = this.value.slice(0, 10);" />
+
             </div>
             
             <div class="row mb-4">
