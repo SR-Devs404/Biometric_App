@@ -2783,7 +2783,7 @@ public function jobStatusUpdate(Request $request){
 
                 }
                 else{
-                    return view('content.srinfo.salesEdit', compact('invoice','products','stocks','menuID'));
+                    return view('content.srinfo.salesEditIgst', compact('invoice','products','stocks','menuID'));
 
                 }
 
