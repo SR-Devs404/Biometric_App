@@ -2463,7 +2463,7 @@ public function jobStatusUpdate(Request $request){
             if($temp != 0){
                 $estimateItemInfo = EstimationItemSr::where('estimation_id',$temp)->get();
 
-                return view('content.srinfo.salesTemp', compact('invoiceNo','client','products','stocks','estimateItemInfo','type','menuID'));
+                return view('content.srinfo.salesTempIgst', compact('invoiceNo','client','products','stocks','estimateItemInfo','type','menuID'));
 
         }
         else{
