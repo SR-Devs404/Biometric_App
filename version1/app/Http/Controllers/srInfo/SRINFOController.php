@@ -2523,8 +2523,14 @@ public function jobStatusUpdate(Request $request){
 
             // }
             // else{
+                if($type != 3){
+                    return view('content.srinfo.salesNew', compact('invoiceNo','client','products','stocks','type','menuID','jobID'));
 
-                return view('content.srinfo.salesNew', compact('invoiceNo','client','products','stocks','type','menuID','jobID'));
+                }
+                else{
+                    return view('content.srinfo.salesNewIgst', compact('invoiceNo','client','products','stocks','type','menuID','jobID'));
+
+                }
             // }
         
 

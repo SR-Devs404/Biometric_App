@@ -324,7 +324,7 @@ use Carbon\Carbon;
                 <option value="" selected disabled>Select Bill Type</option>
                   <option value="1">GST</option>
                   <option value="2">Non GST</option>
-                  <option value="3">Non GST</option>
+                  <option value="3">IGST</option>
                   <option value="4">Service</option>
                 </select>
 
