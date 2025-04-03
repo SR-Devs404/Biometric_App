@@ -263,7 +263,7 @@
             <th style="width: 8%">#</th> <!-- Editable Serial Number Column -->
             <th style="width: 20%">Item Description</th> <!-- Category Column -->
             <th style="width: 30%">SNO</th>
-            <th style="width: 6%">GST%</th>
+            <th style="width: 6%">IGST%</th>
             <th style="width: 9%">Qty</th>
             <th style="width: 15%">Net Amount</th>
             <th style="width: 16%">Amount</th>
