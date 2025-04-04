@@ -711,7 +711,7 @@ use Carbon\Carbon;
 
     var client = clientSelect.value;
     var temp = tempSelect.value;
-    var mobile = mobileSelect.value;
+    var mobile = mobileSelect.value.trim();
     var clientID = clientIdSelect.value;
     var type = typeSelect.value;
     var menuID = "{{ $menuID }}";
@@ -723,6 +723,11 @@ use Carbon\Carbon;
 
     if (!mobile) {
         showAlert('Please Enter Mobile Number', 'alert-danger', 'mdi mdi-alert-outline');
+        return;
+    }
+
+    if (mobile.length !== 10 || !/^\d{10}$/.test(mobile)) {
+        showAlert('Mobile number must be exactly 10 digits', 'alert-danger', 'mdi mdi-alert-outline');
         return;
     }
 

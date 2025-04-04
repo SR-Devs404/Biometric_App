@@ -540,7 +540,7 @@ document.getElementById('submit-link').addEventListener('click', function(e) {
 
     var temp = tempSelect.value;
 
-    var mobile = mobileSelect.value;
+    var mobile = mobileSelect.value.trim();
 
     var clientID = clientIdSelect.value;
 
@@ -556,6 +556,13 @@ document.getElementById('submit-link').addEventListener('click', function(e) {
     if (!mobile) {
       const message = 'Please Enter Mobile Number';
         showAlert(message, 'alert-danger', 'mdi mdi-alert-outline');
+        setTimeout(() => {
+        }, 3000);
+        return;
+    }
+
+    if (mobile.length !== 10 || !/^\d{10}$/.test(mobile)) {
+        showAlert('Mobile number must be exactly 10 digits', 'alert-danger', 'mdi mdi-alert-outline');
         setTimeout(() => {
         }, 3000);
         return;
