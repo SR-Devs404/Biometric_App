@@ -548,8 +548,6 @@ document.getElementById('submit-link').addEventListener('click', function(e) {
     if (!client) {
       const message = 'Please Enter Client';
         showAlert(message, 'alert-danger', 'mdi mdi-alert-outline');
-        setTimeout(() => {
-        }, 3000);
         return;
     }
 
