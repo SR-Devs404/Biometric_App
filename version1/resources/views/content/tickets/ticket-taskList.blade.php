@@ -231,7 +231,7 @@
         <td>
             <div class="circle-btn">
                 <i class="mdi mdi-eye view-details" style="cursor:pointer; color: {{ $theme->hoverColor}};"></i>
-                <i class="mdi mdi-play-circle start-ticket" style="cursor:pointer; color: green;" title="Start"></i>
+                <i class="mdi mdi-play-circle start-task" style="cursor:pointer; color: green;" title="Start"></i>
                 <i class="mdi mdi-pause-circle resume-ticket" style="cursor:pointer; color: blue;" title="Resume"></i>
                 <i class="mdi mdi-stop-circle stop-ticket" style="cursor:pointer; color: orange;" title="Stop"></i>
                 <a href="#" id="googleMapLink">
@@ -310,33 +310,24 @@
   </div>
 </div>
 
-<div class="modal fade" id="assignModal" tabindex="-1" aria-labelledby="assignModalLabel" aria-hidden="true">
+<div class="modal fade" id="startModal" tabindex="-1" aria-labelledby="startModalLabel" aria-hidden="true">
   <div class="modal-dialog">
     <div class="modal-content">
       <div class="modal-header">
-        <h5 class="modal-title" id="statusModalLabel">Assign Employee</h5>
+        <h5 class="modal-title" id="startModalLabel">Start Task</h5>
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
       <div class="modal-body">
         <form id="assign-form">
           @csrf
-          <input type="hidden" class="form-label" name="ticket_id" id="assign-id" value="0"> 
-          <input type="hidden" class="form-label" name="status" id="assign-status" value="0"> 
+          <input type="hidden" class="form-label" name="task_id" id="start-id" value="0"> 
+          <input type="hidden" class="form-label" name="client_id" id="start-client" value="0"> 
 
-          <div class="mb-4">
-              <label for="role" class="form-label">Employee</label>
-              <select id="assign" name="assign" class="form-select text-capitalize w-100">
-                <option value="" disabled selected>Select Employee</option>
-                @foreach($employeeList as $employee)
-                  <option value="{{ $employee->id }}">{{ $employee->name }}</option>
-                @endforeach
-              </select>
-            </div>
         </form>
       </div>
       <div class="modal-footer">
         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-        <button type="submit" class="btn btn-primary" form="assign-form">Assign</button>
+        <button type="submit" class="btn btn-primary" form="assign-form">Start</button>
       </div>
     </div>
   </div>
@@ -1019,18 +1010,18 @@ $(document).ready(function () {
 
 <script>
     document.addEventListener('DOMContentLoaded', function () {
-    document.querySelectorAll('.assign-ticket').forEach(item => {
+    document.querySelectorAll('.start-task').forEach(item => {
         item.addEventListener('click', function () {
             let row = this.closest('tr');
 
           
             let id = row.getAttribute('data-id');
         
-            document.getElementById('assign-id').value = id;
-            document.getElementById('assign-status').value = 30;
+            // document.getElementById('assign-id').value = id;
+            // document.getElementById('assign-status').value = 30;
             
             
-            var modal = new bootstrap.Modal(document.getElementById('assignModal'), {});
+            var modal = new bootstrap.Modal(document.getElementById('startModal'), {});
             modal.show();
         });
     });
