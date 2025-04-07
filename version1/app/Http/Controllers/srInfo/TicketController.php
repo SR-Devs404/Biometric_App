@@ -546,4 +546,47 @@ class TicketController extends Controller
 
 
     }
+
+
+    public function otp($id,$clientID,$type){
+
+        try {
+            DB::beginTransaction();
+
+            $task = TicketTask::find($id);
+
+            if($task){
+
+            $otp = random_int(10000, 99999);
+
+            if($type == 1){
+                $task->start_verification = $otp;
+            }
+            else{
+                $task->end_verification = $otp;
+            }
+
+            $task->save();
+
+            DB::commit();
+
+            return response()->json([
+                'success' => true,
+                'message' => 'OTP sent successfully!',
+                'user_id' => $id
+            ], 200);
+      
+          }
+          else{
+            return response()->json(['success' => false, 'message' => 'Something went worng'], 400);
+      
+          }
+      
+        } catch (\Exception $e) {
+          if (DB::transactionLevel() > 0) {
+              DB::rollBack();
+          }
+          return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 400);
+      }
+    }
 }

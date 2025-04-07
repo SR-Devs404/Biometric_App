@@ -1056,26 +1056,49 @@ $(document).ready(function () {
 </script>
 
 <script>
-    document.addEventListener('DOMContentLoaded', function () {
+document.addEventListener('DOMContentLoaded', function () {
     document.querySelectorAll('.start-task').forEach(item => {
         item.addEventListener('click', function () {
             let row = this.closest('tr');
 
-          
             let id = row.getAttribute('data-id');
             let clientID = row.getAttribute('data-client_id');
-        
-            document.getElementById('start-id').value = id;
-            document.getElementById('start-client').value = clientID;
-            
-            
-            var modal = new bootstrap.Modal(document.getElementById('startModal'), {});
-            modal.show();
+            let type = 1;
+
+            // Call OTP generation endpoint
+            fetch(`/otp/${id}/${clientID}/${type}`)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        // Set hidden input values
+                        document.getElementById('start-id').value = id;
+                        document.getElementById('start-client').value = clientID;
+
+                        // Show modal
+                        let modal = new bootstrap.Modal(document.getElementById('startModal'));
+                        modal.show();
+                    } else {
+                        // Show error alert
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Failed',
+                            text: data.message || 'Something went wrong.'
+                        });
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Error',
+                        text: 'An unexpected error occurred while requesting OTP.'
+                    });
+                });
         });
     });
 });
-
 </script>
+
 <script>
     document.addEventListener('DOMContentLoaded', function () {
     document.querySelectorAll('.reassign-ticket').forEach(item => {
