@@ -622,6 +622,7 @@ public function otpVerify(Request $request)
     if ($request->type == 1) {
         $isValid = $task->start_verification == $enteredOtp;
         $task->start = Carbon::now();
+        $task->status = 9;
     } elseif ($request->type == 2) {
         $isValid = $task->end_verification == $enteredOtp;
         $task->end = Carbon::now();
