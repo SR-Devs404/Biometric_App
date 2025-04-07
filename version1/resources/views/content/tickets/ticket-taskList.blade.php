@@ -1078,7 +1078,7 @@ document.addEventListener('DOMContentLoaded', function () {
                         // Set hidden input values
                         document.getElementById('start-id').value = id;
                         document.getElementById('start-client').value = clientID;
-                        document.getElementById('start-type').value = type;
+                        document.getElementById('type').value = type;
 
                         // Show modal
                         let modal = new bootstrap.Modal(document.getElementById('startModal'));
