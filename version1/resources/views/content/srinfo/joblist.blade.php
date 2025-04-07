@@ -233,6 +233,7 @@ use Carbon\Carbon;
             data-mop="{{$job->mop}}"
             data-recievedAmount="{{$job->received_amount}}"
             data-givenAmount="{{$job->given_amount}}"
+            data-gPay="{{$job->g_pay}}"
             data-bag="{{$job->bag}}"
             data-adapter="{{$job->adapter}}"
             data-power_cabel="{{$job->power_cabel}}"
@@ -783,6 +784,13 @@ use Carbon\Carbon;
             </div>
 
               <div class="d-none" id="mop-group">
+              <div class="col-md-4 d-none" id="mop-both-group" >
+                <label for="job-gPay" class="form-label">G-Pay Amount</label>
+                <div class="input-group input-group-merge">
+                  <span class="input-group-text"><i class="mdi mdi-currency-inr"></i></span>
+                  <input type="text" class="form-control" id="job-gPay" name="job-gPay" value="" readonly />
+                </div>
+              </div>
               <div class="col-md-4">
                 <label for="job-receivedAmount" class="form-label">Received Amount</label>
                 <div class="input-group input-group-merge">
@@ -1165,6 +1173,8 @@ function addProductRow() {
             let mop = row.getAttribute('data-mop');
             let recievedAmount = row.getAttribute('data-recievedAmount');
             let givenAmount = row.getAttribute('data-givenAmount');
+            let gPay = row.getAttribute('data-gPay');
+
 
             let orderInfos = row.getAttribute('data-orderInfo');
 let orders = JSON.parse(orderInfos);
@@ -1240,6 +1250,7 @@ orders.forEach(order => {
             document.getElementById('job-mop').value = mop;
             document.getElementById('job-receivedAmount').value = recievedAmount;
             document.getElementById('job-givenAmount').value = givenAmount;
+            document.getElementById('job-gPay').value = gPay;
 
             // Set checkboxes based on data attributes (convert to boolean)
             document.getElementById('job-bag').checked = bag === '1';
@@ -1256,12 +1267,19 @@ orders.forEach(order => {
               }
 
             const mopGroup = document.getElementById('mop-group');
+            const mopBothGroup = document.getElementById('mop-both-group');
 
               if (mop === 'Cash') { // Show Paid Amount input if status value is 3
                 mopGroup.classList.remove('d-none');
+              }
+              else if (mop === 'Both'){
+                mopGroup.classList.remove('d-none');
+                mopBothGroup.classList.remove('d-none');
               } 
               else { // Hide Paid Amount input for other status values
                 mopGroup.classList.add('d-none');
+                mopBothGroup.classList.remove('d-none');
+
               }
           
 
