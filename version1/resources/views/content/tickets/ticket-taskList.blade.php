@@ -217,8 +217,8 @@
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Address</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Complaint</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Start Time</th>
-                <th style="min-width: 150px; max-width: 100%; text-align: center;">End Time</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Total Hours</th>
+                <th style="min-width: 150px; max-width: 100%; text-align: center;">End Time</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Created By</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Created At</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Updated By</th>
@@ -285,14 +285,13 @@
         <td style="min-width: 150px; max-width: 100%;">{{ $ticketTask->ticketInfo->contact_no }}</td>
         <td style="min-width: 150px; max-width: 100%;">{{ $ticketTask->ticketInfo->address }}</td>
         <td style="min-width: 150px; max-width: 100%;">{{ $ticketTask->ticketInfo->complaint }}</td>
-        <td style="min-width: 150px; max-width: 100%;">{{ $ticketTask->assignedToInfo->name ?? '' }}</td>
-        <td style="min-width: 150px; max-width: 100%;">{{ $ticketTask->start }}</td>               
-        <td style="min-width: 150px; max-width: 100%;">{{ $ticketTask->end }}</td>               
-        <td style="min-width: 150px; max-width: 100%;">{{ $ticketTask->total_time }}</td>               
+        <td style="min-width: 150px; max-width: 100%;"> {{ $ticketTask->start ? \Carbon\Carbon::parse($ticketTask->start)->format('h:i A') : '' }}</td>               
+        <td style="min-width: 150px; max-width: 100%;">{{ $ticketTask->end }}</td>   
+        <td style="min-width: 150px; max-width: 100%;">{{ $ticketTask->total_time }}</td>                           
         <td style="min-width: 150px; max-width: 100%;">{{ $ticketTask->createdByInfo->name ?? '' }}</td>
-        <td style="min-width: 150px; max-width: 100%;">{{ $ticketTask->created_at }}</td>
+        <td style="min-width: 150px; max-width: 100%;">{{ \Carbon\Carbon::parse($ticketTask->created_at)->format($settings->dateFormate) }}</td>
         <td style="min-width: 150px; max-width: 100%;">{{ $ticketTask->updatedByInfo->name ?? '' }}</td>
-        <td style="min-width: 150px; max-width: 100%;">{{ $ticketTask->updated_at }}</td>
+        <td style="min-width: 150px; max-width: 100%;">{{ \Carbon\Carbon::parse($ticketTask->updated_at)->format($settings->dateFormate) }}</td>
     </tr>
     @endforeach
 </tbody>
