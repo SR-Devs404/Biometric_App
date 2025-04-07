@@ -548,45 +548,51 @@ class TicketController extends Controller
     }
 
 
-    public function otp($id,$clientID,$type){
+    public function otp($id, $clientID, $type)
+{
+    try {
+        DB::beginTransaction();
 
-        try {
-            DB::beginTransaction();
+        $task = TicketTask::find($id);
 
-            $task = TicketTask::find($id);
-
-            if($task){
-
+        if ($task) {
             $otp = random_int(10000, 99999);
 
-            if($type == 1){
-                $task->start_verification = $otp;
+            if ($type == 1) {
+                if (is_null($task->start_verification)) {
+                    $task->start_verification = $otp;
+                    $task->save();
+                }
+            } else {
+                if (is_null($task->end_verification)) {
+                    $task->end_verification = $otp;
+                    $task->save();
+                }
             }
-            else{
-                $task->end_verification = $otp;
-            }
-
-            $task->save();
 
             DB::commit();
 
             return response()->json([
                 'success' => true,
-                'message' => 'OTP sent successfully!',
-                'user_id' => $id
+                'message' => 'OTP is ready!',
             ], 200);
-      
-          }
-          else{
-            return response()->json(['success' => false, 'message' => 'Something went worng'], 400);
-      
-          }
-      
-        } catch (\Exception $e) {
-          if (DB::transactionLevel() > 0) {
-              DB::rollBack();
-          }
-          return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 400);
-      }
+        } else {
+            return response()->json([
+                'success' => false,
+                'message' => 'Task not found.'
+            ], 400);
+        }
+
+    } catch (\Exception $e) {
+        if (DB::transactionLevel() > 0) {
+            DB::rollBack();
+        }
+
+        return response()->json([
+            'success' => false,
+            'message' => 'Error: ' . $e->getMessage()
+        ], 400);
     }
+}
+
 }
