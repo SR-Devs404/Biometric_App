@@ -550,7 +550,7 @@ class TicketController extends Controller
 
     public function otp($id, $clientID, $type)
 {
-    try {
+    // try {
         DB::beginTransaction();
 
         $task = TicketTask::find($id);
@@ -583,16 +583,16 @@ class TicketController extends Controller
             ], 400);
         }
 
-    } catch (\Exception $e) {
-        if (DB::transactionLevel() > 0) {
-            DB::rollBack();
-        }
+    // } catch (\Exception $e) {
+    //     if (DB::transactionLevel() > 0) {
+    //         DB::rollBack();
+    //     }
 
-        return response()->json([
-            'success' => false,
-            'message' => 'Error: ' . $e->getMessage()
-        ], 400);
-    }
+    //     return response()->json([
+    //         'success' => false,
+    //         'message' => 'Error: ' . $e->getMessage()
+    //     ], 400);
+    // }
 }
 
 public function otpVerify(Request $request)
