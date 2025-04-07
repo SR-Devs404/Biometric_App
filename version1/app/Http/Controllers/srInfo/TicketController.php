@@ -621,9 +621,13 @@ public function otpVerify(Request $request)
 
     if ($request->type == 1) {
         $isValid = $task->start_verification == $enteredOtp;
+        $task->start = Carbon::now();
     } elseif ($request->type == 2) {
         $isValid = $task->end_verification == $enteredOtp;
+        $task->end = Carbon::now();
     }
+
+    $task->save();
 
     if ($isValid) {
         return response()->json([
@@ -636,6 +640,10 @@ public function otpVerify(Request $request)
             'message' => 'Invalid OTP. Please try again.'
         ], 400);
     }
+}
+
+public function pause(Request $request){
+
 }
 
 

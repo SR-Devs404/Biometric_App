@@ -249,8 +249,12 @@
         <td>
             <div class="circle-btn">
                 <i class="mdi mdi-eye view-details" style="cursor:pointer; color: {{ $theme->hoverColor}};"></i>
+                @if ($ticketTask->status == 32 || $ticketTask->status == 30)
                 <i class="mdi mdi-play-circle start-task" style="cursor:pointer; color: green;" title="Start"></i>
+                @endif
+                @if ($ticketTask->status == 9)
                 <i class="mdi mdi-pause-circle resume-ticket" style="cursor:pointer; color: blue;" title="Resume"></i>
+                @endif
                 <i class="mdi mdi-stop-circle stop-ticket" style="cursor:pointer; color: orange;" title="Stop"></i>
                 <a href="#" id="googleMapLink">
                     <i class="mdi mdi-google-maps" style="cursor:pointer; color:#4285F4;" title="Get Directions"></i>
@@ -362,17 +366,17 @@
 </div>
 
 
-<div class="modal fade" id="cancelModal" tabindex="-1" aria-labelledby="cancelModalLabel" aria-hidden="true">
+<div class="modal fade" id="pauseModal" tabindex="-1" aria-labelledby="pauseModalLabel" aria-hidden="true">
   <div class="modal-dialog">
     <div class="modal-content">
       <div class="modal-header">
-        <h5 class="modal-title" id="cancelModalLabel">Cancel Ticket</h5>
+        <h5 class="modal-title" id="pauseModalLabel">Pause Task</h5>
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
       <div class="modal-body">
-        <form id="cancel-form">
+        <form id="pause-form">
           @csrf
-          <input type="hidden" class="form-label" name="ticket_id" id="cancel-id" value="0"> 
+          <input type="hidden" class="form-label" name="task_id" id="pause-id" value="0"> 
           <div class="mb-4">
           <label for="reason" class="form-label">Reason</label>
             <textarea id="reason" name="reason" class="form-control" rows="3" placeholder="Enter Reason" required></textarea>
@@ -381,7 +385,7 @@
       </div>
       <div class="modal-footer">
         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-        <button type="submit" class="btn btn-primary" form="cancel-form">Cancel</button>
+        <button type="submit" class="btn btn-primary" form="cancel-form">Pause</button>
       </div>
     </div>
   </div>
