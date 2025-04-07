@@ -1,5 +1,5 @@
 @extends('layouts/contentNavbarLayout')
-@section('title', 'Ticket Today')
+@section('title', 'Ticket-Today')
 @section('content')
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
 
@@ -16,6 +16,24 @@
 .swal2-popup {
     z-index: 9999999 !important; /* High z-index to make it appear on top */
 }
+</style>
+<style>
+  .otp-box {
+  width: 50px;
+  height: 55px;
+  font-size: 1.5rem;
+  border-radius: 10px;
+  border: 1px solid #ccc;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+  transition: border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.otp-box:focus {
+  border-color: #007bff;
+  box-shadow: 0 0 0 0.2rem rgba(0,123,255,0.25);
+  outline: none;
+}
+
 </style>
 <div class="row g-4 mb-6">
   <div class="col-sm-6 col-xl-3 mb-4">
@@ -311,23 +329,32 @@
 </div>
 
 <div class="modal fade" id="startModal" tabindex="-1" aria-labelledby="startModalLabel" aria-hidden="true">
-  <div class="modal-dialog">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h5 class="modal-title" id="startModalLabel">Start Task</h5>
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content rounded-4 shadow">
+      <div class="modal-header border-0">
+        <h5 class="modal-title" id="startModalLabel">Enter OTP to Start Task</h5>
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
-      <div class="modal-body">
-        <form id="assign-form">
-          @csrf
-          <input type="hidden" class="form-label" name="task_id" id="start-id" value="0"> 
-          <input type="hidden" class="form-label" name="client_id" id="start-client" value="0"> 
 
+      <div class="modal-body text-center">
+        <form id="start-form">
+          @csrf
+          <input type="hidden" name="task_id" id="start-id" value="0">
+          <input type="hidden" name="client_id" id="start-client" value="0">
+
+          <div class="otp-input-wrapper d-flex justify-content-center gap-2 mt-3">
+            <input type="text" maxlength="1" class="form-control text-center otp-box" name="otp[]" required>
+            <input type="text" maxlength="1" class="form-control text-center otp-box" name="otp[]" required>
+            <input type="text" maxlength="1" class="form-control text-center otp-box" name="otp[]" required>
+            <input type="text" maxlength="1" class="form-control text-center otp-box" name="otp[]" required>
+            <input type="text" maxlength="1" class="form-control text-center otp-box" name="otp[]" required>
+          </div>
         </form>
       </div>
-      <div class="modal-footer">
+
+      <div class="modal-footer border-0">
         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-        <button type="submit" class="btn btn-primary" form="assign-form">Start</button>
+        <button type="submit" class="btn btn-primary" form="start-form">Start</button>
       </div>
     </div>
   </div>
@@ -575,6 +602,26 @@
 @section('page-script')
 <script src="https://code.jquery.com/ui/1.13.0/jquery-ui.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const inputs = document.querySelectorAll('.otp-box');
+
+    inputs.forEach((input, index) => {
+      input.addEventListener('input', () => {
+        if (input.value.length === 1 && index < inputs.length - 1) {
+          inputs[index + 1].focus();
+        }
+      });
+
+      input.addEventListener('keydown', (e) => {
+        if (e.key === "Backspace" && !input.value && index > 0) {
+          inputs[index - 1].focus();
+        }
+      });
+    });
+  });
+</script>
+
 <script>
     function resetFilters() {
         // Reset select fields
@@ -1016,9 +1063,10 @@ $(document).ready(function () {
 
           
             let id = row.getAttribute('data-id');
+            let clientID = row.getAttribute('data-client_id');
         
-            // document.getElementById('assign-id').value = id;
-            // document.getElementById('assign-status').value = 30;
+            document.getElementById('start-id').value = id;
+            document.getElementById('start-client').value = clientID;
             
             
             var modal = new bootstrap.Modal(document.getElementById('startModal'), {});
