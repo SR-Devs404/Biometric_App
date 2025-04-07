@@ -554,10 +554,11 @@ class TicketController extends Controller
         DB::beginTransaction();
 
         $task = TicketTask::find($id);
+        $user = Auth::user();
 
         if ($task) {
             $otp = random_int(10000, 99999);
-
+            $task->updated_by = $user->id;
             if ($type == 1) {
                 if (is_null($task->start_verification)) {
                     $task->start_verification = $otp;
@@ -606,6 +607,7 @@ public function otpVerify(Request $request)
     ]);
 
     // Combine the array into a single 5-digit string
+    $user = Auth::user();
     $enteredOtp = implode('', $request->otp);
 
     $task = TicketTask::find($request->task_id);
@@ -629,7 +631,7 @@ public function otpVerify(Request $request)
         $isValid = $task->end_verification == $enteredOtp;
         $task->end = Carbon::now();
     }
-
+    $task->updated_by = $user->id;
     $task->save();
 
     if ($isValid) {
