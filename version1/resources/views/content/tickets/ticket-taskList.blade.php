@@ -332,7 +332,7 @@
   <div class="modal-dialog modal-dialog-centered">
     <div class="modal-content rounded-4 shadow">
       <div class="modal-header border-0">
-        <h5 class="modal-title" id="startModalLabel">Enter OTP to Start Task</h5>
+        <h5 class="modal-title" id="startModalLabel">Enter OTP</h5>
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
 
@@ -341,6 +341,7 @@
           @csrf
           <input type="hidden" name="task_id" id="start-id" value="0">
           <input type="hidden" name="client_id" id="start-client" value="0">
+          <input type="hidden" name="type" id="type" value="0">
 
           <div class="otp-input-wrapper d-flex justify-content-center gap-2 mt-3">
             <input type="text" maxlength="1" class="form-control text-center otp-box" name="otp[]" required>
@@ -354,7 +355,7 @@
 
       <div class="modal-footer border-0">
         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-        <button type="submit" class="btn btn-primary" form="start-form">Start</button>
+        <button type="submit" class="btn btn-primary" form="start-form">Submit</button>
       </div>
     </div>
   </div>
@@ -1073,6 +1074,7 @@ document.addEventListener('DOMContentLoaded', function () {
                         // Set hidden input values
                         document.getElementById('start-id').value = id;
                         document.getElementById('start-client').value = clientID;
+                        document.getElementById('start-type').value = type;
 
                         // Show modal
                         let modal = new bootstrap.Modal(document.getElementById('startModal'));
@@ -1164,17 +1166,17 @@ document.addEventListener('DOMContentLoaded', function () {
 
 <script>
 $(document).ready(function () {
-  $('#assign-form').on('keydown', function (e) {
+  $('#start-form').on('keydown', function (e) {
         if (e.key === "Enter") {
             e.preventDefault(); // Stop form submission
         }
     });
       
-    $('#assign-form').on('submit', function (e) {
+    $('#start-form').on('submit', function (e) {
         e.preventDefault();
 
         // Show SweetAlert confirmation
-        $('#assignModal').modal('hide');
+        $('#startModal').modal('hide');
         Swal.fire({
             title: 'Are you sure?',
             text: "You won't be able to revert this!",
@@ -1189,7 +1191,7 @@ $(document).ready(function () {
                 const formData = $(this).serialize();
                 showLoader()
                 $.ajax({
-                    url: "{{ route('ticket-assign') }}",
+                    url: "{{ route('otp-verify') }}",
                     type: 'POST',
                     data: formData,
                     success: function (response) {

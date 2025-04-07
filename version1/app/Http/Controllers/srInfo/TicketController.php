@@ -595,4 +595,48 @@ class TicketController extends Controller
     }
 }
 
+public function otpVerify(Request $request)
+{
+    $request->validate([
+        'task_id' => 'required|integer',
+        'client_id' => 'required|integer',
+        'type' => 'required|integer',
+        'otp' => 'required|array|size:5',
+        'otp.*' => 'required|digits:1',
+    ]);
+
+    // Combine the array into a single 5-digit string
+    $enteredOtp = implode('', $request->otp);
+
+    $task = TicketTask::find($request->task_id);
+
+    if (!$task) {
+        return response()->json([
+            'success' => false,
+            'message' => 'Task not found.'
+        ], 404);
+    }
+
+    $isValid = false;
+
+    if ($request->type == 1) {
+        $isValid = $task->start_verification == $enteredOtp;
+    } elseif ($request->type == 2) {
+        $isValid = $task->end_verification == $enteredOtp;
+    }
+
+    if ($isValid) {
+        return response()->json([
+            'success' => true,
+            'message' => 'OTP verified successfully.'
+        ]);
+    } else {
+        return response()->json([
+            'success' => false,
+            'message' => 'Invalid OTP. Please try again.'
+        ], 400);
+    }
+}
+
+
 }
