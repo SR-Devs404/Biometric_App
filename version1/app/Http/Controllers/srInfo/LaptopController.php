@@ -552,7 +552,7 @@ class LaptopController extends Controller
    
 
 
-    return view('content.srinfo.laptopAccounts', compact('sumAmount','totalCash','totalAmount','laptopAccountList','statusList','laptops','menuID'));
+    return view('content.srinfo.laptopAccounts', compact('credit','debit','sumAmount','totalCash','totalAmount','laptopAccountList','statusList','laptops','menuID'));
 
     
     
