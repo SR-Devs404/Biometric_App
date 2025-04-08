@@ -252,9 +252,9 @@
                 @if ($ticketTask->status == 32 || $ticketTask->status == 30)
                 <i class="mdi mdi-play-circle start-task" style="cursor:pointer; color: green;" title="Start"></i>
                 @endif
-                @if ($ticketTask->status == 9)
+                <!-- @if ($ticketTask->status == 9)
                 <i class="mdi mdi-pause-circle resume-ticket" style="cursor:pointer; color: blue;" title="Resume"></i>
-                @endif
+                @endif -->
                 <i class="mdi mdi-stop-circle stop-ticket" style="cursor:pointer; color: orange;" title="Stop"></i>
                 <a href="#" id="googleMapLink">
                     <i class="mdi mdi-google-maps" style="cursor:pointer; color:#4285F4;" title="Get Directions"></i>
@@ -390,27 +390,34 @@
   </div>
 </div>
 
-<div class="modal fade" id="reasonModal" tabindex="-1" aria-labelledby="reasonModalLabel" aria-hidden="true">
+<div class="modal fade" id="stopModal" tabindex="-1" aria-labelledby="stopModalLabel" aria-hidden="true">
   <div class="modal-dialog">
     <div class="modal-content">
       <div class="modal-header">
-        <h5 class="modal-title" id="reasonModalLabel">Cancel Reason</h5>
+        <h5 class="modal-title" id="stopModalLabel">Stop</h5>
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
       <div class="modal-body">
-        <form id="reason-form">
+        <form id="stop-form">
           @csrf
-          <input type="hidden" class="form-label" name="ticket_id" id="reason-id" value="0"> 
+          <input type="hidden" class="form-label" name="task_id" id="stop-id" value="0"> 
+          <div class="mb-4" id="service-amount-group">
+            <label for="service-amount" class="form-label">Service Amount</label>
+            <input type="number" id="service-amount" name="service_amount" class="form-control" placeholder="Enter Service Amount">
+
+            <label for="order-amount" class="form-label mt-3">Product Amount</label>
+            <input type="number" id="order-amount" name="order_amount" class="form-control" placeholder="Enter Product Amount">
+          </div>
           <div class="mb-4">
-          <label for="ticket-reason" class="form-label">Reason</label>
-            <textarea id="ticket-reason" name="reason" class="form-control" rows="3" placeholder="Enter Reason" required readonly></textarea>
+          <label for="task-note" class="form-label">Note</label>
+            <textarea id="task-note" name="note" class="form-control" rows="3" placeholder="Enter Reason"></textarea>
             </div>
         </form>
       </div>
-      <!-- <div class="modal-footer">
+      <div class="modal-footer">
         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-        <button type="submit" class="btn btn-primary" form="cancel-form">Cancel</button>
-      </div> -->
+        <button type="submit" class="btn btn-primary" form="stop-form">Submit</button>
+      </div>
     </div>
   </div>
 </div>

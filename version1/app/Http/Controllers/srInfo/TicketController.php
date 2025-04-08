@@ -625,7 +625,11 @@ public function otpVerify(Request $request)
         $isValid = $task->start_verification == $enteredOtp;
         if($isValid){
             $task->start = Carbon::now();
-            $task->status = 9;    
+            $task->status = 9; 
+            
+            $ticketManager = TicketManager::find($task->ticket_id);
+            $ticketManager->status = 9;
+            $ticketManager->save();
         }
     } elseif ($request->type == 2) {
         $isValid = $task->end_verification == $enteredOtp;
