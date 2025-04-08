@@ -97,7 +97,7 @@
 <!-- Divider -->
 <hr class="my-4">
 
-<div class="card">
+<div class="card" style="margin-top: -50px;">
 <div class="card-header border-bottom">
   <h6 class="card-title mb-0">Filters</h6>
   <div class="d-flex justify-content-between align-items-center row pt-4 pb-2 gap-4 gap-md-0 gx-5">
@@ -132,7 +132,7 @@
 </div>
 
 <!-- Add margin to create space between the filters and the export/search/add section -->
-<div class="card">
+<div class="card" style="margin-top: -10px;">
   <div class="card-header d-flex justify-content-between align-items-center">
     <!-- Export button -->
     <div>

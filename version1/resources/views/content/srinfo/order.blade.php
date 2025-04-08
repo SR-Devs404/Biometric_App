@@ -104,7 +104,7 @@ use Carbon\Carbon;
 
 <!-- Divider -->
 <hr class="my-4">
-<div class="card">
+<div class="card" style="margin-top: -50px;">
     <div class="card-header border-bottom">
         <div class="d-flex justify-content-between align-items-center">
             <!-- Filters Heading -->
