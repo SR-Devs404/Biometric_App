@@ -35,6 +35,7 @@
 }
 
 </style>
+
 <div class="row g-4 mb-6">
   <div class="col-sm-6 col-xl-3 mb-4">
     <div class="card">
