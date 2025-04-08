@@ -154,7 +154,7 @@ use Carbon\Carbon;
     </div>
 </div>
 
-<div class="card">
+<div class="card" style="margin-top: -10px;">
     <div class="card-header d-flex justify-content-between align-items-center">
     <div class="dropdown">
     <button class="btn btn-secondary dropdown-toggle" type="button" id="exportDropdown" data-bs-toggle="dropdown" aria-expanded="false">
@@ -205,7 +205,7 @@ use Carbon\Carbon;
         </div>
     </div>
     </form>
-    
+
   <!-- Scrollable table -->
   <div class="card-datatable table-responsive" style="max-height: 500px; overflow-y: hidden; overflow-x: auto;">
     <table class="table table-hover">
