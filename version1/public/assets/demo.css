@@ -1,3 +1,4 @@
+
 :root {
   --primary-color: #9055fd;
   --primary-hover-color: #804be0;
@@ -622,14 +623,14 @@ a:hover {
   border-color: #fff !important;
 }
 .bg-menu-theme .menu-item.active > .menu-link:not(.menu-toggle) {
-  background: linear-gradient(270deg, var(--primary-color) 0%, #c4a5fe 100%);
+  background: linear-gradient(270deg, var(--primary-color) 0%, var(--primary-hover-color) 100%);
 }
 .bg-menu-theme.menu-horizontal .menu-sub > .menu-item.active > .menu-link:not(.menu-toggle), .bg-menu-theme.menu-horizontal .menu-sub > .menu-item.active > .menu-link:not(.menu-toggle)::before {
   background: #f2ebff;
   color: var(--primary-color) !important;
 }
 .bg-menu-theme.menu-horizontal .menu-inner > .menu-item.active > .menu-link.menu-toggle {
-  background: linear-gradient(270deg, var(--primary-color) 0%, #c4a5fe 100%);
+  background: linear-gradient(270deg, var(--primary-color) 0%, var(--primary-hover-color) 100%);
 }
 .bg-menu-theme.menu-horizontal .menu-inner > .menu-item.active > .menu-link.menu-toggle, .bg-menu-theme.menu-horizontal .menu-inner > .menu-item.active > .menu-link.menu-toggle:after {
   color: #fff;
