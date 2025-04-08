@@ -29,7 +29,7 @@ body {
 }
 
 a.bg-primary:hover, a.bg-primary:focus {
-  background-color: #8951f0 !important;
+  background-color: var(--primary-focus-color) !important;
 }
 
 .dropdown-notifications-item:not(.mark-as-read) .dropdown-notifications-read span {
@@ -72,7 +72,7 @@ a.bg-primary:hover, a.bg-primary:focus {
 }
 
 .list-group-item-primary {
-  border-color: #9b66fd;
+  border-color: var(--primary-color);
   background-color: #f2ebff;
   color: var(--primary-text-color) !important;
 }
@@ -84,7 +84,7 @@ button.list-group-item-primary {
 a.list-group-item-primary:hover, a.list-group-item-primary:focus,
 button.list-group-item-primary:hover,
 button.list-group-item-primary:focus {
-  border-color: #9b66fd;
+  border-color: var(--primary-color);
   background-color: #e6dff2;
   color: var(--primary-text-color);
 }
@@ -419,20 +419,20 @@ button.list-group-item-primary.active {
   border-color: #fff !important;
 }
 .menu.bg-primary .menu-item.active > .menu-link:not(.menu-toggle) {
-  background: linear-gradient(270deg, #9359fd 0%, #c6a7fe 100%);
+  background: linear-gradient(270deg, var(--primary-color) 0%, var(--primary-hover-color) 100%);
 }
 .menu.bg-primary.menu-horizontal .menu-sub > .menu-item.active > .menu-link:not(.menu-toggle), .menu.bg-primary.menu-horizontal .menu-sub > .menu-item.active > .menu-link:not(.menu-toggle)::before {
   background: #f2ebff;
-  color: #9359fd !important;
+  color: var(--primary-color) !important;
 }
 .menu.bg-primary.menu-horizontal .menu-inner > .menu-item.active > .menu-link.menu-toggle {
-  background: linear-gradient(270deg, #9359fd 0%, #c6a7fe 100%);
+  background: linear-gradient(270deg, var(--primary-color) 0%, var(--primary-hover-color) 100%);
 }
 .menu.bg-primary.menu-horizontal .menu-inner > .menu-item.active > .menu-link.menu-toggle, .menu.bg-primary.menu-horizontal .menu-inner > .menu-item.active > .menu-link.menu-toggle:after {
   color: #fff;
 }
 .menu.bg-primary .menu-inner-shadow {
-  background: linear-gradient(var(--primary-color) 5%, rgba(144, 85, 253, 0.75) 45%, rgba(144, 85, 253, 0.2) 80%, transparent);
+  background: linear-gradient(var(--primary-color) 5%, var(--primary-color) 45%, rgba(144, 85, 253, 0.2) 80%, transparent);
 }
 .menu.bg-primary .menu-text {
   color: #fff;
@@ -519,7 +519,7 @@ a {
   color: var(--primary-color);
 }
 a:hover {
-  color: #9b66fd;
+  color: var(--primary-color);
 }
 
 .fill-primary {
