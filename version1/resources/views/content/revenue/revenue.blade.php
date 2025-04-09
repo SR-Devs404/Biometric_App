@@ -441,28 +441,39 @@ h5 {
 
     // Function to initialize charts
     const initCharts = () => {
-        const options = { 
-    responsive: true, 
+        const options = {
+    responsive: true,
     plugins: {
         legend: {
             labels: {
                 color: '#ffffff' // White legend text
+            }
+        },
+        tooltip: {
+            callbacks: {
+                label: function(context) {
+                    const value = context.raw;
+                    return `₹${value.toLocaleString('en-IN')}`;
+                }
             }
         }
     },
     scales: {
         x: {
             ticks: {
-                color: '#ffffff' // White X-axis labels
+                color: '#ffffff'
             },
             grid: {
-                color: '#444444' // Optional: subtle grid lines
+                color: '#444444'
             }
         },
         y: {
             beginAtZero: true,
             ticks: {
-                color: '#ffffff' // White Y-axis labels
+                color: '#ffffff',
+                callback: function(value) {
+                    return `₹${value.toLocaleString('en-IN')}`;
+                }
             },
             grid: {
                 color: '#444444'
@@ -470,6 +481,7 @@ h5 {
         }
     }
 };
+
 
         // Initialize daily chart
         dailyChart = new Chart(document.getElementById("dailyChart"), {
