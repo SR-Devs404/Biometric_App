@@ -395,7 +395,7 @@ use Carbon\Carbon;
     $end = min($lastPage, $start + 9); // Limit to 10 pages
 @endphp
 
-<div class="card-footer d-flex justify-content-between align-items-center p-3 bg-light border-top">
+<div class="card-footer d-flex justify-content-between align-items-center p-3 bg-dark border-top">
     <div>
         Showing <strong>{{ $jobList->firstItem() }}</strong> to <strong>{{ $jobList->lastItem() }}</strong> of <strong>{{ $jobList->total() }}</strong> entries
     </div>
