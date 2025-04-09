@@ -511,19 +511,18 @@ h5 {
 
         // Initialize yearly chart
         yearlyChart = new Chart(document.getElementById("yearlyChart"), {
-    type: "line",
-    data: {
-        labels: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
-        datasets: [
-            { label: "Yearly Sales", data: [], borderColor: "#007bff", backgroundColor: "rgba(0, 123, 255, 0.2)", fill: true },
-            { label: "Yearly Service", data: [], borderColor: "#FFC107", backgroundColor: "rgba(255, 193, 7, 0.2)", fill: true },
-            { label: "Yearly Expense", data: [], borderColor: "#dc3545", backgroundColor: "rgba(190, 17, 17, 0.2)", fill: true },
-            { label: "Yearly Profit", data: [], borderColor: "#28a745", backgroundColor: "rgba(23, 219, 68, 0.2)", fill: true }
-        ]
-    },
-    options: JSON.parse(JSON.stringify(options)) // clone the shared options to avoid internal mutation
-});
-
+            type: "line",
+            data: {
+                labels: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
+                datasets: [
+                    { label: "Yearly Sales", data: [], borderColor: "#007bff", backgroundColor: "rgba(0, 123, 255, 0.2)", fill: true },
+                    { label: "Yearly Service", data: [], borderColor: "#FFC107", backgroundColor: "rgba(255, 193, 7, 0.2)", fill: true },
+                    { label: "Yearly Expense", data: [], borderColor: "#dc3545", backgroundColor: "rgba(190, 17, 17, 0.2)", fill: true },
+                    { label: "Yearly Profit", data: [], borderColor: "#28a745", backgroundColor: "rgba(23, 219, 68, 0.2)", fill: true }
+                ]
+            },
+            options
+        });
 
     };
 
@@ -640,14 +639,17 @@ h5 {
                     },
                     plugins: {
                         tooltip: {
+                            backgroundColor: '#000', // dark background
+                            titleColor: '#fff',       // white title text
+                            bodyColor: '#fff',        // white body text
                             callbacks: {
-                                bodyColor: 'rgba(0, 0, 0, 0.6)',
-                                titleColor: 'rgba(0, 0, 0, 0.8)',
+                                label: function(context) {
+                                    let value = context.parsed.y || 0;
+                                    return '₹ ' + value.toLocaleString('en-IN'); // format with commas for INR
+                                }
                             }
                         }
                     }
-                }
-            });
         }
 
         // Initial chart creation by calling fetchChartData when the page is loaded
