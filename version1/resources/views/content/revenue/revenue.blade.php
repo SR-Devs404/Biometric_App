@@ -628,7 +628,7 @@ h5 {
                                 color: '#444444',
                                 lineWidth: 1,
                                 callback: function(value) {
-                                    return `₹${value.toLocaleString('en-IN')}`;
+                                    return '₹ ' + value.toLocaleString('en-IN');
                                 }
                             }
                         },
