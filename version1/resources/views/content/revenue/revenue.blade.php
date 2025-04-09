@@ -648,7 +648,12 @@ h5 {
                                     return '₹ ' + value.toLocaleString('en-IN');
                                 }
                             }
-                        }
+                        },
+                        legend: {
+            labels: {
+                color: '#ffffff' // White legend text
+            }
+        }
                     }
                 }
             });
