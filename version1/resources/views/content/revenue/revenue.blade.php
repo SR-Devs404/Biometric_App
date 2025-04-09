@@ -510,60 +510,20 @@ h5 {
         });
 
         // Initialize yearly chart
-        const option = {
-    responsive: true,
-    plugins: {
-        legend: {
-            labels: {
-                color: '#ffffff' // White text in legend
-            }
-        },
-        tooltip: {
-            callbacks: {
-                label: function(context) {
-                    const value = context.raw;
-                    return `${context.dataset.label}: ₹${value.toLocaleString('en-IN')}`;
-                }
-            }
-        }
-    },
-    scales: {
-        x: {
-            ticks: {
-                color: '#ffffff'
-            },
-            grid: {
-                color: '#444444'
-            }
-        },
-        y: {
-            beginAtZero: true,
-            ticks: {
-                color: '#ffffff',
-                callback: function(value) {
-                    return `₹${value.toLocaleString('en-IN')}`;
-                }
-            },
-            grid: {
-                color: '#444444'
-            }
-        }
-    }
-};
-
         yearlyChart = new Chart(document.getElementById("yearlyChart"), {
-            type: "line",
-            data: {
-                labels: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
-                datasets: [
-                    { label: "Yearly Sales", data: [], borderColor: "#007bff", backgroundColor: "rgba(0, 123, 255, 0.2)", fill: true },
-                    { label: "Yearly Service", data: [], borderColor: "#FFC107", backgroundColor: "rgba(255, 193, 7, 0.2)", fill: true },
-                    { label: "Yearly Expense", data: [], borderColor: "#dc3545", backgroundColor: "rgba(190, 17, 17, 0.2)", fill: true },
-                    { label: "Yearly Profit", data: [], borderColor: "#28a745", backgroundColor: "rgba(23, 219, 68, 0.2)", fill: true }
-                ]
-            },
-            options: option
-        });
+    type: "line",
+    data: {
+        labels: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
+        datasets: [
+            { label: "Yearly Sales", data: [], borderColor: "#007bff", backgroundColor: "rgba(0, 123, 255, 0.2)", fill: true },
+            { label: "Yearly Service", data: [], borderColor: "#FFC107", backgroundColor: "rgba(255, 193, 7, 0.2)", fill: true },
+            { label: "Yearly Expense", data: [], borderColor: "#dc3545", backgroundColor: "rgba(190, 17, 17, 0.2)", fill: true },
+            { label: "Yearly Profit", data: [], borderColor: "#28a745", backgroundColor: "rgba(23, 219, 68, 0.2)", fill: true }
+        ]
+    },
+    options: JSON.parse(JSON.stringify(options)) // clone the shared options to avoid internal mutation
+});
+
 
     };
 
