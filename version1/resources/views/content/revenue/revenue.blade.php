@@ -441,7 +441,35 @@ h5 {
 
     // Function to initialize charts
     const initCharts = () => {
-        const options = { responsive: true, scales: { y: { beginAtZero: true } } };
+        const options = { 
+    responsive: true, 
+    plugins: {
+        legend: {
+            labels: {
+                color: '#ffffff' // White legend text
+            }
+        }
+    },
+    scales: {
+        x: {
+            ticks: {
+                color: '#ffffff' // White X-axis labels
+            },
+            grid: {
+                color: '#444444' // Optional: subtle grid lines
+            }
+        },
+        y: {
+            beginAtZero: true,
+            ticks: {
+                color: '#ffffff' // White Y-axis labels
+            },
+            grid: {
+                color: '#444444'
+            }
+        }
+    }
+};
 
         // Initialize daily chart
         dailyChart = new Chart(document.getElementById("dailyChart"), {
