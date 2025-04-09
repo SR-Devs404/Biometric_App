@@ -621,6 +621,9 @@ h5 {
                                 display: true,
                                 text: 'Profit'
                             },
+                            ticks: {
+                                color: '#ffffff'
+                            },
                             grid: {
                                 color: 'rgba(0, 0, 0, 0.1)',
                                 lineWidth: 1
@@ -630,6 +633,9 @@ h5 {
                             title: {
                                 display: false,
                                 text: 'Year'
+                            },
+                            ticks: {
+                                color: '#ffffff'
                             },
                             grid: {
                                 color: 'rgba(0, 0, 0, 0.1)',
@@ -648,12 +654,7 @@ h5 {
                                     return '₹ ' + value.toLocaleString('en-IN');
                                 }
                             }
-                        },
-                        legend: {
-            labels: {
-                color: '#ffffff' // White legend text
-            }
-        }
+                        }
                     }
                 }
             });
