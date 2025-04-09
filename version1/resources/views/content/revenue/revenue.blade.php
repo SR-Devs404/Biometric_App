@@ -5,10 +5,10 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
 <style> 
    /* Light Theme General Styling */
-   body {
+body {
     font-family: Arial, sans-serif;
-    background-color: #121212;
-    color: #e0e0e0;
+    background-color: #f4f4f4;
+    color: black;
     margin: 0;
     padding: 20px;
 }
@@ -35,28 +35,32 @@
     padding: 20px;
     gap: 15px;
     border-radius: 8px;
+    /* color: white; */
     font-weight: bold;
-    background-color: #1e1e1e;
-    color: #ffffff;
-    box-shadow: 2px 2px 10px rgba(255, 255, 255, 0.05);
+    box-shadow: 2px 2px 10px rgba(0, 0, 0, 0.1);
 }
 
 .widget-card i {
     font-size: 24px;
     padding-left: 50px;
-    color: #f1f1f1;
+    color: #333;
 }
+/* Sales Amount - Blue */
+.sales { background-color: #3498db; }
 
-/* Cards by Category (adjusting shades for dark contrast) */
-.sales { background-color: #2980b9; }
-.service { background-color: #27ae60; }
-.online { background-color: #d35400; }
-.cash { background-color: #c0392b; }
+/* Service Amount - Green */
+.service { background-color: #2ecc71; }
 
-.warning { background-color: #e1b000; }
-.success { background-color: #1e7e34; }
-.danger { background-color: #bd2130; }
-.info { background-color: #0d6efd; }
+/* Online Amount - Orange */
+.online { background-color: #e67e22; }
+
+/* Cash Amount - Red */
+.cash { background-color: #e74c3c; }
+
+.warning { background-color: #ffcc00; }
+.success { background-color: #28a745; }
+.danger { background-color: #dc3545; }
+.info { background-color: #007bff; }
 
 /* Charts in a Row */
 .chart-row {
@@ -67,34 +71,42 @@
 
 .chart-card {
     flex: 1;
-    background: #1f1f1f;
+    background: #ffffff;
     padding: 20px;
     border-radius: 8px;
     margin-bottom: 20px;
     text-align: center;
-    box-shadow: 3px 3px 10px rgba(0, 0, 0, 0.3);
-    color: #e0e0e0;
+    box-shadow: 3px 3px 10px #d1d1d1, -3px -3px 10px #ffffff;
 }
 
-/* Info and Profit Cards */
+/* Three Small Cards */
 .info-card, .profit-card {
     flex: 1;
     padding: 20px;
     border-radius: 8px;
     text-align: center;
     font-weight: bold;
-    color: #ffffff;
-    box-shadow: 3px 3px 10px rgba(255, 255, 255, 0.05);
+    /* color: white; */
+    box-shadow: 3px 3px 10px #d1d1d1, -3px -3px 10px #ffffff;
 }
 
-/* Specific Profit Cards */
-.company-card { background-color: #2980b9; }
-.billing-card { background-color: #27ae60; }
-.purchase-card { background-color: #d35400; }
-.company-profit-card { background-color: #8e44ad; }
-.billing-profit-card { background-color: #c0392b; }
-.sales-profit-card { background-color: #e67e22; }
-.total-expense-card { background-color: #2980b9; }
+.company-card { background-color: #3498db; }
+
+/* Billing Card - Green */
+.billing-card { background-color: #2ecc71; }
+
+/* Purchase Card - Orange */
+.purchase-card { background-color: #e67e22; }
+
+/* Company Profit - Purple */
+.company-profit-card { background-color: #9b59b6; }
+
+/* Billing Profit - Red */
+.billing-profit-card { background-color: #e74c3c; }
+
+.sales-profit-card { background-color: #f39c12; }
+
+.total-expense-card { background-color: #3498db; }
 
 /* Amount Style */
 .amount {
@@ -441,47 +453,7 @@ h5 {
 
     // Function to initialize charts
     const initCharts = () => {
-        const options = {
-    responsive: true,
-    plugins: {
-        legend: {
-            labels: {
-                color: '#ffffff' // White legend text
-            }
-        },
-        tooltip: {
-            callbacks: {
-                label: function(context) {
-                    const value = context.raw;
-                    return `₹${value.toLocaleString('en-IN')}`;
-                }
-            }
-        }
-    },
-    scales: {
-        x: {
-            ticks: {
-                color: '#ffffff'
-            },
-            grid: {
-                color: '#444444'
-            }
-        },
-        y: {
-            beginAtZero: true,
-            ticks: {
-                color: '#ffffff',
-                callback: function(value) {
-                    return `₹${value.toLocaleString('en-IN')}`;
-                }
-            },
-            grid: {
-                color: '#444444'
-            }
-        }
-    }
-};
-
+        const options = { responsive: true, scales: { y: { beginAtZero: true } } };
 
         // Initialize daily chart
         dailyChart = new Chart(document.getElementById("dailyChart"), {
@@ -614,48 +586,40 @@ h5 {
                 },
                 options: {
                     responsive: true,
-                    plugins: {
-                        legend: {
-                            labels: {
-                                color: '#ffffff' // White legend text
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            title: {
+                                display: true,
+                                text: 'Profit'
+                            },
+                            grid: {
+                                color: 'rgba(0, 0, 0, 0.1)',
+                                lineWidth: 1
                             }
                         },
+                        x: {
+                            title: {
+                                display: false,
+                                text: 'Year'
+                            },
+                            grid: {
+                                color: 'rgba(0, 0, 0, 0.1)',
+                                lineWidth: 1
+                            }
+                        }
+                    },
+                    plugins: {
                         tooltip: {
                             callbacks: {
-                                label: function (context) {
-                                    let value = context.parsed.y || 0;
-                                    return '₹ ' + value.toLocaleString('en-IN');
-                                }
+                                bodyColor: 'rgba(0, 0, 0, 0.6)',
+                                titleColor: 'rgba(0, 0, 0, 0.8)',
                             }
-                        },
-                        
-                    },
-                    scales: {
-        x: {
-            ticks: {
-                color: '#ffffff'
-            },
-            grid: {
-                color: '#444444'
-            }
-        },
-        y: {
-            beginAtZero: true,
-            ticks: {
-                color: '#ffffff',
-                callback: function(value) {
-                    return `₹${value.toLocaleString('en-IN')}`;
-                }
-            },
-            grid: {
-                color: '#444444'
-            }
-        }
-    }
-                    
+                        }
+                    }
                 }
             });
-            }
+        }
 
         // Initial chart creation by calling fetchChartData when the page is loaded
         fetchChartData(startYear, endYear);
