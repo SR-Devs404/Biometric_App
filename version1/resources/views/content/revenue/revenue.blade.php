@@ -639,18 +639,20 @@ h5 {
                     },
                     plugins: {
                         tooltip: {
-                            backgroundColor: '#000', // dark background
-                            titleColor: '#fff',       // white title text
-                            bodyColor: '#fff',        // white body text
+                            backgroundColor: '#000',
+                            titleColor: '#fff',
+                            bodyColor: '#fff',
                             callbacks: {
-                                label: function(context) {
+                                label: function (context) {
                                     let value = context.parsed.y || 0;
-                                    return '₹ ' + value.toLocaleString('en-IN'); // format with commas for INR
+                                    return '₹ ' + value.toLocaleString('en-IN');
                                 }
                             }
                         }
                     }
-        }
+                }
+            });
+            }
 
         // Initial chart creation by calling fetchChartData when the page is loaded
         fetchChartData(startYear, endYear);
