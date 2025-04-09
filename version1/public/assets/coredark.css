@@ -18183,7 +18183,7 @@ html:not(.layout-menu-fixed) .menu-inner-shadow {
   padding-right: 1.25rem;
 }
 .layout-navbar-fixed .layout-page:not(.window-scrolled) .layout-navbar.navbar-detached .search-input {
-  background-color: #f4f5fa;
+  background-color: #2c2c2e;
 }
 .layout-navbar.navbar-detached .search-input {
   transition: padding 0.2s ease, background-color 0.18s ease;

@@ -1,10 +1,3 @@
-@php
-$isNavbar = false;
-@endphp
-@php
-use App\Helpers\NumberFormatter;
-@endphp
-
 @extends('layouts/contentNavbarLayout')
 @section('title', 'Revenue')
 @section('content')
@@ -14,7 +7,7 @@ use App\Helpers\NumberFormatter;
    /* Light Theme General Styling */
 body {
     font-family: Arial, sans-serif;
-    background-color: #f4f4f4;
+    background-color: #2c2c2e;
     color: black;
     margin: 0;
     padding: 20px;

@@ -324,38 +324,38 @@ button.list-group-item-primary.active {
 }
 
 .navbar.bg-primary {
-  color: #e8dbff;
+  color: #2c2c2e;
 }
 .navbar.bg-primary .navbar-brand,
 .navbar.bg-primary .navbar-brand a {
-  color: #fff;
+  color: #2c2c2e;
 }
 .navbar.bg-primary .navbar-brand:hover, .navbar.bg-primary .navbar-brand:focus,
 .navbar.bg-primary .navbar-brand a:hover,
 .navbar.bg-primary .navbar-brand a:focus {
-  color: #fff;
+  color: #2c2c2e;
 }
 .navbar.bg-primary .navbar-search-wrapper .navbar-search-icon,
 .navbar.bg-primary .navbar-search-wrapper .search-input {
-  color: #e8dbff;
+  color: #2c2c2e;
 }
 .navbar.bg-primary .search-input-wrapper .search-input,
 .navbar.bg-primary .search-input-wrapper .search-toggler {
-  color: #e8dbff;
+  color: #2c2c2e;
   border-top-left-radius: 0;
   border-top-right-radius: 0;
 }
 .navbar.bg-primary .navbar-nav > .nav-link,
 .navbar.bg-primary .navbar-nav > .nav-item > .nav-link,
 .navbar.bg-primary .navbar-nav > .nav > .nav-item > .nav-link {
-  color: #e8dbff;
+  color: #2c2c2e;
 }
 .navbar.bg-primary .navbar-nav > .nav-link:hover, .navbar.bg-primary .navbar-nav > .nav-link:focus,
 .navbar.bg-primary .navbar-nav > .nav-item > .nav-link:hover,
 .navbar.bg-primary .navbar-nav > .nav-item > .nav-link:focus,
 .navbar.bg-primary .navbar-nav > .nav > .nav-item > .nav-link:hover,
 .navbar.bg-primary .navbar-nav > .nav > .nav-item > .nav-link:focus {
-  color: #fff;
+  color: #2c2c2e;
 }
 .navbar.bg-primary .navbar-nav > .nav-link.disabled,
 .navbar.bg-primary .navbar-nav > .nav-item > .nav-link.disabled,
@@ -366,7 +366,7 @@ button.list-group-item-primary.active {
 .navbar.bg-primary .navbar-nav .active > .nav-link,
 .navbar.bg-primary .navbar-nav .nav-link.show,
 .navbar.bg-primary .navbar-nav .nav-link.active {
-  color: #fff;
+  color: #2c2c2e;
 }
 .navbar.bg-primary .navbar-toggler {
   color: #e8dbff;
@@ -376,13 +376,13 @@ button.list-group-item-primary.active {
   background-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'><path stroke='rgba(255, 255, 255, 0.8)' stroke-linecap='round' stroke-miterlimit='10' stroke-width='2' d='M4 7h22M4 15h22M4 23h22'/></svg>");
 }
 .navbar.bg-primary .navbar-text {
-  color: #e8dbff;
+  color: #2c2c2e;
 }
 .navbar.bg-primary .navbar-text a {
-  color: #fff;
+  color: #2c2c2e;
 }
 .navbar.bg-primary .navbar-text a:hover, .navbar.bg-primary .navbar-text a:focus {
-  color: #fff;
+  color: #2c2c2e;
 }
 .navbar.bg-primary hr {
   border-color: rgba(255, 255, 255, 0.15);
