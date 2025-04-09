@@ -510,6 +510,47 @@ h5 {
         });
 
         // Initialize yearly chart
+        const option = {
+    responsive: true,
+    plugins: {
+        legend: {
+            labels: {
+                color: '#ffffff' // White text in legend
+            }
+        },
+        tooltip: {
+            callbacks: {
+                label: function(context) {
+                    const value = context.raw;
+                    return `${context.dataset.label}: ₹${value.toLocaleString('en-IN')}`;
+                }
+            }
+        }
+    },
+    scales: {
+        x: {
+            ticks: {
+                color: '#ffffff'
+            },
+            grid: {
+                color: '#444444'
+            }
+        },
+        y: {
+            beginAtZero: true,
+            ticks: {
+                color: '#ffffff',
+                callback: function(value) {
+                    return `₹${value.toLocaleString('en-IN')}`;
+                }
+            },
+            grid: {
+                color: '#444444'
+            }
+        }
+    }
+};
+
         yearlyChart = new Chart(document.getElementById("yearlyChart"), {
             type: "line",
             data: {
@@ -521,7 +562,7 @@ h5 {
                     { label: "Yearly Profit", data: [], borderColor: "#28a745", backgroundColor: "rgba(23, 219, 68, 0.2)", fill: true }
                 ]
             },
-            options: options
+            options: option
         });
 
     };
