@@ -5,10 +5,10 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
 <style> 
    /* Light Theme General Styling */
-body {
+   body {
     font-family: Arial, sans-serif;
-    background-color: #2c2c2e;
-    color: black;
+    background-color: #121212;
+    color: #e0e0e0;
     margin: 0;
     padding: 20px;
 }
@@ -35,32 +35,28 @@ body {
     padding: 20px;
     gap: 15px;
     border-radius: 8px;
-    /* color: white; */
     font-weight: bold;
-    box-shadow: 2px 2px 10px rgba(0, 0, 0, 0.1);
+    background-color: #1e1e1e;
+    color: #ffffff;
+    box-shadow: 2px 2px 10px rgba(255, 255, 255, 0.05);
 }
 
 .widget-card i {
     font-size: 24px;
     padding-left: 50px;
-    color: #333;
+    color: #f1f1f1;
 }
-/* Sales Amount - Blue */
-.sales { background-color: #3498db; }
 
-/* Service Amount - Green */
-.service { background-color: #2ecc71; }
+/* Cards by Category (adjusting shades for dark contrast) */
+.sales { background-color: #2980b9; }
+.service { background-color: #27ae60; }
+.online { background-color: #d35400; }
+.cash { background-color: #c0392b; }
 
-/* Online Amount - Orange */
-.online { background-color: #e67e22; }
-
-/* Cash Amount - Red */
-.cash { background-color: #e74c3c; }
-
-.warning { background-color: #ffcc00; }
-.success { background-color: #28a745; }
-.danger { background-color: #dc3545; }
-.info { background-color: #007bff; }
+.warning { background-color: #e1b000; }
+.success { background-color: #1e7e34; }
+.danger { background-color: #bd2130; }
+.info { background-color: #0d6efd; }
 
 /* Charts in a Row */
 .chart-row {
@@ -71,42 +67,34 @@ body {
 
 .chart-card {
     flex: 1;
-    background: #ffffff;
+    background: #1f1f1f;
     padding: 20px;
     border-radius: 8px;
     margin-bottom: 20px;
     text-align: center;
-    box-shadow: 3px 3px 10px #d1d1d1, -3px -3px 10px #ffffff;
+    box-shadow: 3px 3px 10px rgba(0, 0, 0, 0.3);
+    color: #e0e0e0;
 }
 
-/* Three Small Cards */
+/* Info and Profit Cards */
 .info-card, .profit-card {
     flex: 1;
     padding: 20px;
     border-radius: 8px;
     text-align: center;
     font-weight: bold;
-    /* color: white; */
-    box-shadow: 3px 3px 10px #d1d1d1, -3px -3px 10px #ffffff;
+    color: #ffffff;
+    box-shadow: 3px 3px 10px rgba(255, 255, 255, 0.05);
 }
 
-.company-card { background-color: #3498db; }
-
-/* Billing Card - Green */
-.billing-card { background-color: #2ecc71; }
-
-/* Purchase Card - Orange */
-.purchase-card { background-color: #e67e22; }
-
-/* Company Profit - Purple */
-.company-profit-card { background-color: #9b59b6; }
-
-/* Billing Profit - Red */
-.billing-profit-card { background-color: #e74c3c; }
-
-.sales-profit-card { background-color: #f39c12; }
-
-.total-expense-card { background-color: #3498db; }
+/* Specific Profit Cards */
+.company-card { background-color: #2980b9; }
+.billing-card { background-color: #27ae60; }
+.purchase-card { background-color: #d35400; }
+.company-profit-card { background-color: #8e44ad; }
+.billing-profit-card { background-color: #c0392b; }
+.sales-profit-card { background-color: #e67e22; }
+.total-expense-card { background-color: #2980b9; }
 
 /* Amount Style */
 .amount {
