@@ -521,7 +521,7 @@ h5 {
                     { label: "Yearly Profit", data: [], borderColor: "#28a745", backgroundColor: "rgba(23, 219, 68, 0.2)", fill: true }
                 ]
             },
-            options
+            options: options
         });
 
     };
