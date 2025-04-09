@@ -2763,18 +2763,18 @@ textarea.form-control-lg {
   padding-bottom: calc(0.39065rem + 1px);
 }
 .form-floating > .form-control:not(:-moz-placeholder-shown) ~ label {
-  color: rgba(var(--bs-body-color-rgb), 1);
+  color: #fff;
   transform: scale(0.8) translateY(-0.6rem) translateX(0.15rem);
 }
 .form-floating > .form-control:not(:-ms-input-placeholder) ~ label {
-  color: rgba(var(--bs-body-color-rgb), 1);
+  color: #fff;
   transform: scale(0.8) translateY(-0.6rem) translateX(0.15rem);
 }
 .form-floating > .form-control:focus ~ label,
 .form-floating > .form-control:not(:placeholder-shown) ~ label,
 .form-floating > .form-control-plaintext ~ label,
 .form-floating > .form-select ~ label {
-  color: rgba(var(--bs-body-color-rgb), 1);
+  color: #fff;
   -webkit-transform: scale(0.8) translateY(-0.6rem) translateX(0.15rem);
           transform: scale(0.8) translateY(-0.6rem) translateX(0.15rem);
 }
@@ -2784,7 +2784,7 @@ textarea.form-control-lg {
   z-index: -1;
   height: 1.75em;
   content: "";
-  background-color: #fff;
+  background-color: #2c2c2e;
   border-radius: 0.375rem;
 }
 .form-floating > .form-control:not(:-ms-input-placeholder) ~ label::after {
@@ -2805,11 +2805,11 @@ textarea.form-control-lg {
   z-index: -1;
   height: 1.75em;
   content: "";
-  background-color: #fff;
+  background-color: #2c2c2e;
   border-radius: 0.375rem;
 }
 .form-floating > .form-control:-webkit-autofill ~ label {
-  color: rgba(var(--bs-body-color-rgb), 1);
+  color: #fff;
   -webkit-transform: scale(0.8) translateY(-0.6rem) translateX(0.15rem);
           transform: scale(0.8) translateY(-0.6rem) translateX(0.15rem);
 }
@@ -2818,11 +2818,11 @@ textarea.form-control-lg {
 }
 .form-floating > :disabled ~ label,
 .form-floating > .form-control:disabled ~ label {
-  color: rgba(58, 53, 65, 0.6);
+  color: #fff;
 }
 .form-floating > :disabled ~ label::after,
 .form-floating > .form-control:disabled ~ label::after {
-  background-color: #efeff0;
+  background-color: #2c2c2e;
 }
 
 .input-group {
@@ -7334,6 +7334,11 @@ input:-internal-autofill-selected {
   background-clip: text !important;
   -webkit-background-clip: text !important;
 }
+input:-webkit-autofill {
+  -webkit-text-fill-color: #fff !important;
+  transition: background-color 9999s ease-in-out 0s; /* Hides yellow background */
+  caret-color: #fff; /* Optional: white blinking cursor */
+}
 
 .row-bordered {
   overflow: hidden;
@@ -9572,54 +9577,54 @@ div:not(.nav-align-left):not(.nav-align-right) > .nav-tabs {
   padding-bottom: 0.7813rem;
 }
 .form-floating.form-floating-outline > .form-control:focus::-webkit-input-placeholder, .form-floating.form-floating-outline > .form-control:not(:placeholder-shown)::-webkit-input-placeholder, .form-floating.form-floating-outline > .form-select:focus::-webkit-input-placeholder, .form-floating.form-floating-outline > .form-select:not(:placeholder-shown)::-webkit-input-placeholder {
-  color: #b4b2b7;
+  color: #fff;
 }
 .form-floating.form-floating-outline > .form-control:not(:-moz-placeholder-shown)::-moz-placeholder, .form-floating.form-floating-outline > .form-select:not(:-moz-placeholder-shown)::-moz-placeholder {
-  color: #b4b2b7;
+  color: #fff;
 }
 .form-floating.form-floating-outline > .form-control:focus::-moz-placeholder, .form-floating.form-floating-outline > .form-control:not(:placeholder-shown)::-moz-placeholder, .form-floating.form-floating-outline > .form-select:focus::-moz-placeholder, .form-floating.form-floating-outline > .form-select:not(:placeholder-shown)::-moz-placeholder {
-  color: #b4b2b7;
+  color: #fff;
 }
 .form-floating.form-floating-outline > .form-control:not(:-ms-input-placeholder):-ms-input-placeholder, .form-floating.form-floating-outline > .form-select:not(:-ms-input-placeholder):-ms-input-placeholder {
-  color: #b4b2b7;
+  color: #fff;
 }
 .form-floating.form-floating-outline > .form-control:focus:-ms-input-placeholder, .form-floating.form-floating-outline > .form-control:not(:placeholder-shown):-ms-input-placeholder, .form-floating.form-floating-outline > .form-select:focus:-ms-input-placeholder, .form-floating.form-floating-outline > .form-select:not(:placeholder-shown):-ms-input-placeholder {
-  color: #b4b2b7;
+  color: #fff;
 }
 .form-floating.form-floating-outline > .form-control:not(:-ms-input-placeholder)::-ms-input-placeholder, .form-floating.form-floating-outline > .form-select:not(:-ms-input-placeholder)::-ms-input-placeholder {
-  color: #b4b2b7;
+  color: #fff;
 }
 .form-floating.form-floating-outline > .form-control:focus::-ms-input-placeholder, .form-floating.form-floating-outline > .form-control:not(:placeholder-shown)::-ms-input-placeholder, .form-floating.form-floating-outline > .form-select:focus::-ms-input-placeholder, .form-floating.form-floating-outline > .form-select:not(:placeholder-shown)::-ms-input-placeholder {
-  color: #b4b2b7;
+  color: #fff;
 }
 .form-floating.form-floating-outline > .form-control:focus:-ms-input-placeholder, .form-floating.form-floating-outline > .form-control:not(:placeholder-shown):-ms-input-placeholder, .form-floating.form-floating-outline > .form-select:focus:-ms-input-placeholder, .form-floating.form-floating-outline > .form-select:not(:placeholder-shown):-ms-input-placeholder {
-  color: #b4b2b7;
+  color: #fff;
 }
 .form-floating.form-floating-outline > .form-control:not(:-ms-input-placeholder)::placeholder, .form-floating.form-floating-outline > .form-select:not(:-ms-input-placeholder)::placeholder {
-  color: #b4b2b7;
+  color: #fff;
 }
 .form-floating.form-floating-outline > .form-control:focus::-webkit-input-placeholder, .form-floating.form-floating-outline > .form-control:not(:placeholder-shown)::-webkit-input-placeholder, .form-floating.form-floating-outline > .form-select:focus::-webkit-input-placeholder, .form-floating.form-floating-outline > .form-select:not(:placeholder-shown)::-webkit-input-placeholder {
-  color: #b4b2b7;
+  color: #fff;
 }
 .form-floating.form-floating-outline > .form-control:focus::-moz-placeholder, .form-floating.form-floating-outline > .form-control:not(:placeholder-shown)::-moz-placeholder, .form-floating.form-floating-outline > .form-select:focus::-moz-placeholder, .form-floating.form-floating-outline > .form-select:not(:placeholder-shown)::-moz-placeholder {
-  color: #b4b2b7;
+  color: #fff;
 }
 .form-floating.form-floating-outline > .form-control:focus:-ms-input-placeholder, .form-floating.form-floating-outline > .form-control:not(:placeholder-shown):-ms-input-placeholder, .form-floating.form-floating-outline > .form-select:focus:-ms-input-placeholder, .form-floating.form-floating-outline > .form-select:not(:placeholder-shown):-ms-input-placeholder {
-  color: #b4b2b7;
+  color: #fff;
 }
 .form-floating.form-floating-outline > .form-control:focus::-ms-input-placeholder, .form-floating.form-floating-outline > .form-control:not(:placeholder-shown)::-ms-input-placeholder, .form-floating.form-floating-outline > .form-select:focus::-ms-input-placeholder, .form-floating.form-floating-outline > .form-select:not(:placeholder-shown)::-ms-input-placeholder {
-  color: #b4b2b7;
+  color: #fff;
 }
 .form-floating.form-floating-outline > .form-control:not(:-moz-placeholder-shown)::placeholder, .form-floating.form-floating-outline > .form-select:not(:-moz-placeholder-shown)::placeholder {
-  color: #b4b2b7;
+  color: #fff;
 }
 .form-floating.form-floating-outline > .form-control:not(:-ms-input-placeholder)::placeholder, .form-floating.form-floating-outline > .form-select:not(:-ms-input-placeholder)::placeholder {
-  color: #b4b2b7;
+  color: #fff;
 }
 .form-floating.form-floating-outline > .form-control:focus::placeholder, .form-floating.form-floating-outline > .form-control:not(:placeholder-shown)::placeholder,
 .form-floating.form-floating-outline > .form-select:focus::placeholder,
 .form-floating.form-floating-outline > .form-select:not(:placeholder-shown)::placeholder {
-  color: #b4b2b7;
+  color: #fff;
 }
 .form-floating.form-floating-outline > .form-control:not(:-moz-placeholder-shown) ~ label, .form-floating.form-floating-outline > .form-select:not(:-moz-placeholder-shown) ~ label {
   width: auto;
