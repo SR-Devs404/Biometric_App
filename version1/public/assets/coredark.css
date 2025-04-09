@@ -4651,23 +4651,23 @@ textarea.form-control-lg {
   --bs-pagination-padding-x: 0.3125rem;
   --bs-pagination-padding-y: 0.469rem;
   --bs-pagination-font-size: 0.9375rem;
-  --bs-pagination-color: #544f5a;
+  --bs-pagination-color: #e0e0e0; /* Light text for dark background */
   --bs-pagination-bg: transparent;
   --bs-pagination-border-width: var(--bs-border-width);
-  --bs-pagination-border-color: #d4d3d5;
+  --bs-pagination-border-color: #3a3b3d; /* Darker border */
   --bs-pagination-border-radius: 50%;
-  --bs-pagination-hover-color: #544f5a;
-  --bs-pagination-hover-bg: #f7f7f7;
-  --bs-pagination-hover-border-color: #d4d3d5;
-  --bs-pagination-focus-color: #544f5a;
-  --bs-pagination-focus-bg: #f7f7f7;
+  --bs-pagination-hover-color: #ffffff;
+  --bs-pagination-hover-bg: #2e2f31; /* Slightly lighter on hover */
+  --bs-pagination-hover-border-color: #4a4b4d;
+  --bs-pagination-focus-color: #ffffff;
+  --bs-pagination-focus-bg: #2e2f31;
   --bs-pagination-focus-box-shadow: none;
-  --bs-pagination-active-color: #fff;
+  --bs-pagination-active-color: #ffffff;
   --bs-pagination-active-bg: #9055fd;
   --bs-pagination-active-border-color: #9055fd;
-  --bs-pagination-disabled-color: #b4b2b7;
-  --bs-pagination-disabled-bg: #f7f7f7;
-  --bs-pagination-disabled-border-color: #e7e7e8;
+  --bs-pagination-disabled-color: #77787b;
+  --bs-pagination-disabled-bg: #2a2b2d;
+  --bs-pagination-disabled-border-color: #3d3e40;  
   display: -ms-flexbox;
   display: flex;
   padding-left: 0;
@@ -12335,12 +12335,12 @@ button.list-group-item-gray.active {
 
 .bg-light {
   --bs-bg-opacity: 1;
-  background-color: rgba(var(--bs-light-rgb), var(--bs-bg-opacity)) !important;
+  background-color: rgba(var(--bs-dark-rgb), var(--bs-bg-opacity)) !important;
 }
 
 .bg-dark {
   --bs-bg-opacity: 1;
-  background-color: rgba(var(--bs-dark-rgb), var(--bs-bg-opacity)) !important;
+  background-color: rgba(var(--bs-light-rgb), var(--bs-bg-opacity)) !important;
 }
 
 .bg-gray {
