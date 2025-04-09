@@ -627,9 +627,12 @@ h5 {
                             grid: {
                                 color: '#444444',
                                 lineWidth: 1,
-                                callback: function(value) {
+                                callbacks: {
+                                label: function (context) {
+                                    let value = context.parsed.y || 0;
                                     return '₹ ' + value.toLocaleString('en-IN');
                                 }
+                            }
                             }
                         },
                         x: {
