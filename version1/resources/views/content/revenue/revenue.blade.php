@@ -614,46 +614,13 @@ h5 {
                 },
                 options: {
                     responsive: true,
-                    scales: {
-                        y: {
-                            beginAtZero: true,
-                            title: {
-                                display: true,
-                                text: 'Profit'
-                            },
-                            ticks: {
-                                color: '#ffffff'
-                            },
-                            grid: {
-                                color: '#444444',
-                                lineWidth: 1,
-                                callbacks: {
-                                label: function (context) {
-                                    let value = context.parsed.y || 0;
-                                    return '₹ ' + value.toLocaleString('en-IN');
-                                }
-                            }
+                    plugins: {
+                        legend: {
+                            labels: {
+                                color: '#ffffff' // White legend text
                             }
                         },
-                        x: {
-                            title: {
-                                display: false,
-                                text: 'Year'
-                            },
-                            ticks: {
-                                color: '#ffffff'
-                            },
-                            grid: {
-                                color: '#444444',
-                                lineWidth: 1
-                            }
-                        }
-                    },
-                    plugins: {
                         tooltip: {
-                            backgroundColor: '#000',
-                            titleColor: '#fff',
-                            bodyColor: '#fff',
                             callbacks: {
                                 label: function (context) {
                                     let value = context.parsed.y || 0;
@@ -661,12 +628,31 @@ h5 {
                                 }
                             }
                         },
-                        legend: {
-                            labels: {
-                                color: '#ffffff' // White legend text
-                            }
-                        },
-                    }
+                        
+                    },
+                    scales: {
+        x: {
+            ticks: {
+                color: '#ffffff'
+            },
+            grid: {
+                color: '#444444'
+            }
+        },
+        y: {
+            beginAtZero: true,
+            ticks: {
+                color: '#ffffff',
+                callback: function(value) {
+                    return `₹${value.toLocaleString('en-IN')}`;
+                }
+            },
+            grid: {
+                color: '#444444'
+            }
+        }
+    }
+                    
                 }
             });
             }
