@@ -625,8 +625,11 @@ h5 {
                                 color: '#ffffff'
                             },
                             grid: {
-                                color: 'rgba(0, 0, 0, 0.1)',
-                                lineWidth: 1
+                                color: '#444444',
+                                lineWidth: 1,
+                                callback: function(value) {
+                                return `₹${value.toLocaleString('en-IN')}`;
+                                }
                             }
                         },
                         x: {
@@ -638,7 +641,7 @@ h5 {
                                 color: '#ffffff'
                             },
                             grid: {
-                                color: 'rgba(0, 0, 0, 0.1)',
+                                color: '#444444',
                                 lineWidth: 1
                             }
                         }
