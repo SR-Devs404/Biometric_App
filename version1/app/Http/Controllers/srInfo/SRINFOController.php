@@ -4538,26 +4538,26 @@ $html .= '</td>
         <div class="amount-summary" style="text-align: center;">
             <table style="width: 100%; border-collapse: collapse; border: none; margin: 0; padding: 0;">
                 <tr>
-                    <td style="text-align: center; border: none; padding:0;font-family: DejaVu Sans; font-size:13px;">
+                    <td style="text-align: center; border: none; padding:0;font-family: DejaVu Sans; font-size:12px;">
                         <strong style="color: red;">Total Amount:</strong> 
                         <span style="color: black;">' . NumberFormatter::formatIndian($invoice->net_amt) . '</span>
                     </td>
-                    <td style="text-align: center; border: none; padding: 0;font-family: DejaVu Sans; font-size:13px;">
+                    <td style="text-align: center; border: none; padding: 0;font-family: DejaVu Sans; font-size:12px;">
                         <strong style="color: red;">Total Taxable:</strong> 
                         <span style="color: black;">' . NumberFormatter::formatIndian($invoice->toatal_tax) . '</span>
                     </td>';
                     if($invoice->type != 3){
-                       $html .= ' <td style="text-align: center; border: none; padding: 0;font-family: DejaVu Sans; font-size:13px;">
+                       $html .= ' <td style="text-align: center; border: none; padding: 0;font-family: DejaVu Sans; font-size:12px;">
                         <strong style="color: red;">CGST:</strong> 
                         <span style="color: black;">' . NumberFormatter::formatIndian($invoice->cgst_amt) . '</span>
                     </td>
-                    <td style="text-align: center; border: none; padding: 0;font-family: DejaVu Sans; font-size:13px;">
+                    <td style="text-align: center; border: none; padding: 0;font-family: DejaVu Sans; font-size:12px;">
                         <strong style="color: red;">SGST:</strong> 
                         <span style="color: black;">' . NumberFormatter::formatIndian($invoice->sgst_amt) . '</span>
                     </td>';
                     }
                     
-                   $html .= ' <td style="text-align: center; border: none; padding: 0;font-family: DejaVu Sans; font-size:13px;">
+                   $html .= ' <td style="text-align: center; border: none; padding: 0;font-family: DejaVu Sans; font-size:12px;">
                         <strong style="color: red;">Round Off:</strong> 
                         <span style="color: black;">' . NumberFormatter::formatIndian($invoice->round_off) . '</span>
                     </td>
