@@ -4507,12 +4507,10 @@ $html .= '</td>
             $html .= '<th style="width: 7%;">GST %</th>';
         }
         $html .= '<th style="width: 7%;">Qty</th>
-        <th style="width: 7%;">Qty</th>
         <th style="width: 15%;">Rate</th>
         <th style="width: 18%;">Amount</th>
     </tr>
 </thead>
-
             <tbody>';
             foreach ($invoice->billingItemInfo as $item) {
                 $html .= '<tr>
