@@ -4515,7 +4515,7 @@ $html .= '</td>
             foreach ($invoice->billingItemInfo as $item) {
                 $html .= '<tr>
                             <td style="font-family: DejaVu Sans; font-size: 13px; font-weight: bold;">' . $item->s_no . '</td>
-                            <td style="font-family: DejaVu Sans; font-size: 13px; font-weight: bold;">
+                            <td style="font-family: DejaVu Sans; font-size: 10px; font-weight: bold;">
                                 ' . $item->product . '<br>
                                 <ul>';
                 foreach (explode(',', $item->sno) as $sno) {
