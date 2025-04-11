@@ -4516,7 +4516,7 @@ $html .= '</td>
                 $html .= '<tr>
                             <td style="font-family: DejaVu Sans; font-size: 13px; font-weight: bold;">' . $item->s_no . '</td>
                             <td style="font-family: DejaVu Sans; font-size: 13px; font-weight: bold;">
-                                ' . $item->product . '
+                                ' . $item->product . '<br>
                                 <ul>';
                 foreach (explode(',', $item->sno) as $sno) {
                     if(!Str::startsWith($sno, 'no-') && !Str::startsWith($sno, 'nill')){
