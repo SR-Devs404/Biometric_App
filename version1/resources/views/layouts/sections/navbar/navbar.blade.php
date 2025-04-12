@@ -52,16 +52,16 @@ $navbarDetached = ($navbarDetached ?? '');
          <div class="form-check form-switch d-flex align-items-center">
             <input class="form-check-input" type="checkbox" id="themeToggle" 
                 {{ auth()->user()->theme == 1 ? 'checked' : '' }}>
-                <i id="themeIcon" class="mdi {{ auth()->user()->theme == 1 ? 'mdi-white-balance-sunny' : 'mdi-moon-waning-crescent' }}"></i>
+                <i id="themeIcon" class="me-1 mdi {{ auth()->user()->theme == 1 ? 'mdi-white-balance-sunny text-white' : 'mdi-moon-waning-crescent' }}"></i>
         </div>
 
 
          </li>
         <li class="nav-item lh-1 me-3">
-    <div class="form-check form-switch">
+    <div class="form-check form-switch d-flex align-items-center">
 
         <input class="form-check-input" type="checkbox" id="liveToggle" {{ $settings->live == 1 ? 'checked' : '' }}>
-        <label class="form-check-label" for="liveToggle">Live</label>
+        <label class="form-check-label me-1" for="liveToggle">Live</label>
     </div>
 </li>
 
@@ -242,7 +242,7 @@ $navbarDetached = ($navbarDetached ?? '');
         showLoader();
 
         $.ajax({
-            url: "{{ route('live') }}", // Make sure this route is defined in your Laravel routes
+            url: "{{ route('theme') }}", // Make sure this route is defined in your Laravel routes
             type: 'POST',
             data: {
                 theme: themeStatus,

@@ -24,7 +24,13 @@
 <link rel="stylesheet" href="{{ asset('assets/css/alert.css') }}">
 <link rel="stylesheet" href="{{ asset('assets/css/select.css') }}">
 <link rel="stylesheet" href="{{ asset('assets/css/modal.css') }}">
+@if (auth()->user()->theme == 0)
 <link rel="stylesheet" href="{{ asset('assets/demo.css') }}">
+@else 
+<link rel="stylesheet" href="{{ asset('assets/coreDark.css') }}">
+<link rel="stylesheet" href="{{ asset('assets/demoDark.css') }}">
+@endif
+
 
   <!-- Include Scripts for customizer, helper, analytics, config -->
   @include('layouts/sections/scriptsIncludes') 

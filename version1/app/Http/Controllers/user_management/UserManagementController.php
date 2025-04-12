@@ -827,6 +827,42 @@ public function bankDetails(Request $request,$id){
 
 }
 
+public function theme(Request $request)
+{
+    $request->validate([
+        'theme' => 'required|in:0,1', // Only allow 0 or 1
+    ]);
+
+    try {
+        DB::beginTransaction();
+
+        $id = Auth::user()->id;
+
+        $user = User::find($id);
+        if ($user) {
+            $user->theme = $request->theme;
+            $user->updated_by = $user->id;
+            $user->save();
+        }
+
+        DB::commit();
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Theme switching successfully!',
+        ], 200);
+
+    } catch (\Exception $e) {
+        DB::rollBack();
+
+        return response()->json([
+            'success' => false,
+            'message' => 'Error: ' . $e->getMessage(),
+        ], 400);
+    }
+}
+
+
 
 public function dataDeletion(Request $request)
 {

@@ -55,7 +55,14 @@ class RevenueController extends Controller
 {
     public function revenue(Request $request){
 
-        return view('content.revenue.revenueDark');
+        $user = Auth::user();
+
+        if($user->theme == 1){
+            return view('content.revenue.revenueDark');
+        }
+        else{
+            return view('content.revenue.revenue');
+        }
 
     }
 

@@ -7,7 +7,7 @@
    /* Light Theme General Styling */
    body {
     font-family: Arial, sans-serif;
-    background-color: #121212;
+    background-color: #202124;
     color: #e0e0e0;
     margin: 0;
     padding: 20px;

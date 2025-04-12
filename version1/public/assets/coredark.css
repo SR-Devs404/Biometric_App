@@ -5,7 +5,7 @@
  * Licensed under MIT (https://github.com/twbs/bootstrap/blob/main/LICENSE)
  */
 :root,
-[data-bs-theme=light] {
+[data-bs-theme=dark] {
   --bs-blue: #16b1ff;
   --bs-indigo: #666cff;
   --bs-purple: #9055fd;

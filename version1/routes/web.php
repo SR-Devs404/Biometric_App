@@ -131,6 +131,7 @@ Route::get('/account-setings/{id}', [UserManagementController::class, 'accountSe
 Route::post('/account-update', [UserManagementController::class, 'accountUpdate'])->name('account-update');
 Route::post('/profile-update', [UserManagementController::class, 'updateProfile'])->name('profile-update');
 Route::get('/bank-details/{id}', [UserManagementController::class, 'bankDetails'])->name('bank-details');
+Route::post('/theme', [UserManagementController::class, 'theme'])->name('theme');
 
 
 //billingAkc
