@@ -8,7 +8,7 @@
    body {
     font-family: Arial, sans-serif;
     background-color: #202124;
-    color: #e0e0e0;
+    color: #fff;
     margin: 0;
     padding: 20px;
 }
@@ -151,6 +151,7 @@ h5 {
     border: 1px solid #ddd;
     font-size: 16px;
     background-color: #f0f0f0;
+    color: #000;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
 }
 
