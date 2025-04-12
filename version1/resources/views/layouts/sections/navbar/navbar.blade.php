@@ -49,9 +49,10 @@ $navbarDetached = ($navbarDetached ?? '');
 
         <!-- Place this tag where you want the button to render. -->
          <li class="nav-item lh-1 me-3">
-         <div class="form-check form-switch">
-            <input class="form-check-input" type="checkbox" id="liveToggle" {{ $settings->live == 1 ? 'checked' : '' }}>
-            <label class="form-check-label" for="liveToggle">Live</label>
+         <div class="form-check form-switch d-flex align-items-center">
+            <i id="themeIcon" class="me-2 fas {{ auth()->user()->theme == 1 ? 'fa-moon' : 'fa-sun' }}"></i>
+            <input class="form-check-input" type="checkbox" id="themeToggle" 
+                {{ auth()->user()->theme == 1 ? 'checked' : '' }}>
         </div>
 
          </li>
