@@ -150,6 +150,7 @@ h5 {
     border-radius: 10px;
     border: 2px solid #ddd;
     font-size: 16px;
+    font-weight: 600;
     background-color: #333;
     border-color: {{ $theme->primaryColor}};
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
