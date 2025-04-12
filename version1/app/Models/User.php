@@ -46,7 +46,8 @@ class User extends Authenticatable
         'billing_address',
         'billing_mobile',
         'otp',
-        'otp_expires_at'
+        'otp_expires_at',
+        'theme',
     ];
 
     /**
