@@ -55,7 +55,7 @@ class RevenueController extends Controller
 {
     public function revenue(Request $request){
 
-        return view('content.revenue.revenue');
+        return view('content.revenue.revenueDark');
 
     }
 
