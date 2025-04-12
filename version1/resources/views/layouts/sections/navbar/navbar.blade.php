@@ -48,12 +48,14 @@ $navbarDetached = ($navbarDetached ?? '');
     <ul class="navbar-nav flex-row align-items-center ms-auto">
 
         <!-- Place this tag where you want the button to render. -->
-        <li class="nav-item lh-1 me-3">
-        <div class="form-check form-switch">
+         <li class="nav-item lh-1 me-3">
+         <div class="form-check form-switch">
             <input class="form-check-input" type="checkbox" id="liveToggle" {{ $settings->live == 1 ? 'checked' : '' }}>
             <label class="form-check-label" for="liveToggle">Live</label>
         </div>
 
+         </li>
+        <li class="nav-item lh-1 me-3">
     <div class="form-check form-switch">
 
         <input class="form-check-input" type="checkbox" id="liveToggle" {{ $settings->live == 1 ? 'checked' : '' }}>
