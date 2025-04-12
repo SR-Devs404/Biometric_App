@@ -148,10 +148,10 @@ h5 {
     width: 270px;
     padding: 10px 15px;
     border-radius: 10px;
-    border: 1px solid #ddd;
+    border: 2px solid #ddd;
     font-size: 16px;
     background-color: #333;
-    border-color: #007bff;
+    border-color: {{ $theme->primaryColor}};
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
 }
 
