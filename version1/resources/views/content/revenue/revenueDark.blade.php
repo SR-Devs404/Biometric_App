@@ -273,7 +273,7 @@ h5 {
    
         <div class="chart-card">
             <canvas id="dailyChart"></canvas>
-            <h5>Daily Basis</h5>
+            <h5 style="color: white;">Daily Basis</h5>
             <p class="text-success"></p>
         </div>
 
