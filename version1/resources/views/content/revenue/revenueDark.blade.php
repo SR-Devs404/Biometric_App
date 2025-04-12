@@ -151,6 +151,7 @@ h5 {
     border: 1px solid #ddd;
     font-size: 16px;
     background-color: #333;
+    border-color: #007bff;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
 }
 
