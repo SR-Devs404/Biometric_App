@@ -50,9 +50,9 @@ $navbarDetached = ($navbarDetached ?? '');
         <!-- Place this tag where you want the button to render. -->
          <li class="nav-item lh-1 me-3">
          <div class="form-check form-switch d-flex align-items-center">
-            <i id="themeIcon" class="mdi me-2 {{ auth()->user()->theme == 1 ? 'mdi-moon-waning-crescent' : 'mdi-white-balance-sunny' }}"></i>
             <input class="form-check-input" type="checkbox" id="themeToggle" 
                 {{ auth()->user()->theme == 1 ? 'checked' : '' }}>
+                <i id="themeIcon" class="mdi {{ auth()->user()->theme == 1 ? 'mdi-white-balance-sunny' : 'mdi-moon-waning-crescent' }}"></i>
         </div>
 
 
@@ -232,24 +232,4 @@ $navbarDetached = ($navbarDetached ?? '');
 });
 
 
-</script>
-<script>
-    document.addEventListener('DOMContentLoaded', function () {
-        const toggle = document.getElementById('themeToggle');
-        const icon = document.getElementById('themeIcon');
-
-        toggle.addEventListener('change', function () {
-            if (this.checked) {
-                // Switch to dark
-                icon.classList.remove('mdi-white-balance-sunny');
-                icon.classList.add('mdi-moon-waning-crescent');
-                // Optional: call backend to update user's theme to 1
-            } else {
-                // Switch to light
-                icon.classList.remove('mdi-moon-waning-crescent');
-                icon.classList.add('mdi-white-balance-sunny');
-                // Optional: call backend to update user's theme to 0
-            }
-        });
-    });
 </script>
