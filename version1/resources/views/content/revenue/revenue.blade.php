@@ -608,9 +608,25 @@ h5 {
                 },
                 options: {
                     responsive: true,
+                    plugins: {
+                        tooltip: {
+                            callbacks: {
+                                label: function (context) {
+                                    let value = context.parsed.y || 0;
+                                    return '₹ ' + value.toLocaleString('en-IN');
+                                }
+                            }
+                        },
+                        
+                    },
                     scales: {
                         y: {
                             beginAtZero: true,
+                            ticks: {
+                                    callback: function(value) {
+                                        return `₹${value.toLocaleString('en-IN')}`;
+                                    }
+                                },
                             title: {
                                 display: true,
                                 text: 'Profit'
