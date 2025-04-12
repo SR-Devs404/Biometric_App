@@ -453,7 +453,29 @@ h5 {
 
     // Function to initialize charts
     const initCharts = () => {
-        const options = { responsive: true, scales: { y: { beginAtZero: true } } };
+        const options = {
+    responsive: true,
+    plugins: {
+        tooltip: {
+            callbacks: {
+                label: function(context) {
+                    const value = context.raw;
+                    return `₹${value.toLocaleString('en-IN')}`;
+                }
+            }
+        }
+    },
+    scales: {
+        y: {
+            beginAtZero: true,
+            ticks: {
+                callback: function(value) {
+                    return `₹${value.toLocaleString('en-IN')}`;
+                }
+            },
+        }
+    }
+};
 
         // Initialize daily chart
         dailyChart = new Chart(document.getElementById("dailyChart"), {
