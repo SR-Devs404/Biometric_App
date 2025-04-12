@@ -611,6 +611,8 @@ h5 {
                     plugins: {
                         tooltip: {
                             callbacks: {
+                                bodyColor: 'rgba(0, 0, 0, 0.6)',
+                                titleColor: 'rgba(0, 0, 0, 0.8)',
                                 label: function (context) {
                                     let value = context.parsed.y || 0;
                                     return '₹ ' + value.toLocaleString('en-IN');
@@ -647,14 +649,6 @@ h5 {
                             }
                         }
                     },
-                    plugins: {
-                        tooltip: {
-                            callbacks: {
-                                bodyColor: 'rgba(0, 0, 0, 0.6)',
-                                titleColor: 'rgba(0, 0, 0, 0.8)',
-                            }
-                        }
-                    }
                 }
             });
         }
