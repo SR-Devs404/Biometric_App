@@ -279,7 +279,7 @@ h5 {
 
         <div class="chart-card">
             <canvas id="monthlyChart"></canvas>
-            <h5>Monthly Basis</h5>
+            <h5 style="color: white;">Monthly Basis</h5>
             <p></p>
         </div>
     </div>
@@ -287,13 +287,13 @@ h5 {
     <!-- Yearly Chart (Separate Row) -->
     <div class="chart-card">
         <canvas id="yearlyChart"></canvas>
-        <h5>Yearly Basis</h5>
+        <h5 style="color: white;">Yearly Basis</h5>
         <p>Performance over the past year</p>
     </div>
 
     <div class="chart-card">
         <canvas id="wholeChart"></canvas>
-        <h5>Yearly Profit</h5>
+        <h5 style="color: white;">Yearly Profit</h5>
         <p>Profits of whole year</p>
     </div>
 
