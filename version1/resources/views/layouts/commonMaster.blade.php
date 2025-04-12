@@ -24,11 +24,11 @@
 <link rel="stylesheet" href="{{ asset('assets/css/alert.css') }}">
 <link rel="stylesheet" href="{{ asset('assets/css/select.css') }}">
 <link rel="stylesheet" href="{{ asset('assets/css/modal.css') }}">
-@if (!empty(auth()->user()->theme == 0))
-<link rel="stylesheet" href="{{ asset('assets/demo.css') }}">
-@else 
-<link rel="stylesheet" href="{{ asset('assets/coreDark.css') }}">
-<link rel="stylesheet" href="{{ asset('assets/demoDark.css') }}">
+@if(auth()->check() && auth()->user()->theme == 1)
+    <link rel="stylesheet" href="{{ asset('assets/coreDark.css') }}">
+    <link rel="stylesheet" href="{{ asset('assets/demoDark.css') }}">
+@else
+    <link rel="stylesheet" href="{{ asset('assets/demo.css') }}">
 @endif
 
 
