@@ -413,7 +413,7 @@ class RevenueController extends Controller
             $monthEnd = $endDate;
         }
         
-        $monthRevenue = $this->sales($monthStart,$monthEnd);
+        $monthRevenue = $this->billingProfit($monthStart,$monthEnd);
         $monthlyRevenue[] = $monthRevenue;
 
     }
@@ -437,7 +437,7 @@ class RevenueController extends Controller
             }
 
             
-            $monthService = $this->billingProfit($monthStart,$monthEnd);
+            $monthService = $this->service($monthStart,$monthEnd);
             $monthlyService[] = $monthService;
 
             
