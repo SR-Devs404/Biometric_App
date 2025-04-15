@@ -107,6 +107,7 @@
         <form method="GET" action="{{ route('select-list-sr') }}" id="filterForm">
   <div class="d-flex justify-content-between align-items-center row pt-4 pb-2 gap-4 gap-md-0 gx-5">
 </div>
+</div>
 
 <!-- Add margin to create space between the filters and the export/search/add section -->
 <div class="card" style="margin-top: -10px;">
@@ -201,7 +202,7 @@
         </tbody>
     </table>
 </div>
-
+</div>
 
 <!-- Pagination -->
 <!-- Pagination -->
