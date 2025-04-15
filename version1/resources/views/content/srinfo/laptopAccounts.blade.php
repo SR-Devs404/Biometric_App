@@ -231,6 +231,13 @@
 
 
 <!-- Pagination -->
+@php
+    $currentPage = $laptopAccountList->currentPage();
+    $lastPage = $laptopAccountList->lastPage();
+    $start = max(1, $currentPage - 4); // Ensure the first page starts correctly
+    $end = min($lastPage, $start + 9); // Limit to 10 pages
+@endphp
+
 <div class="card-footer d-flex justify-content-between align-items-center p-3 bg-light border-top">
     <div>
         Showing <strong>{{ $laptopAccountList->firstItem() }}</strong> to <strong>{{ $laptopAccountList->lastItem() }}</strong> of <strong>{{ $laptopAccountList->total() }}</strong> entries
@@ -244,12 +251,12 @@
                 </a>
             </li>
 
-            <!-- Pagination Links -->
-            @foreach ($laptopAccountList->getUrlRange(1, $laptopAccountList->lastPage()) as $page => $url)
-                <li class="page-item {{ $page == $laptopAccountList->currentPage() ? 'active' : '' }}">
-                    <a class="page-link" href="{{ $url }}">{{ $page }}</a>
+            <!-- Pagination Links (Limited to 10) -->
+            @for ($page = $start; $page <= $end; $page++)
+                <li class="page-item {{ $page == $currentPage ? 'active' : '' }}">
+                    <a class="page-link" href="{{ $laptopAccountList->url($page) }}">{{ $page }}</a>
                 </li>
-            @endforeach
+            @endfor
 
             <!-- Next Page Link -->
             <li class="page-item {{ $laptopAccountList->hasMorePages() ? '' : 'disabled' }}">
@@ -262,9 +269,6 @@
 </div>
 
 </div>
-
-
-
 
 <!-- Update Model ---->
 <div class="modal fade" id="productModal" tabindex="-1" aria-labelledby="productModalLabel" aria-hidden="true">
