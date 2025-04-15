@@ -3792,10 +3792,10 @@ public function jobStatusUpdate(Request $request){
             <tr>
                 <!-- Left Column (Client Details) -->
                 <td style="vertical-align: top; width: 50%; padding: 10px; border-right: 2px solid #ddd;">
-                    <p style="margin: 0;"><strong>Name:</strong> ' . $estimate->clientInfo->name . '</p>
-                    <p style="margin: 0;"><strong>Mobile:</strong> ' . $estimate->clientInfo->mobile_no . '</p>';
-    if (!empty($estimate->clientInfo->address)) {
-        $html .= '<p style="margin: 0;"><strong>Address:</strong> ' . $estimate->clientInfo->address . '</p>';
+                    <p style="margin: 0;"><strong>Name:</strong> ' . $estimate->clientInfo->billing_name . '</p>
+                    <p style="margin: 0;"><strong>Mobile:</strong> ' . $estimate->clientInfo->billing_mobile . '</p>';
+    if (!empty($estimate->clientInfo->billing_address)) {
+        $html .= '<p style="margin: 0;"><strong>Address:</strong> ' . $estimate->clientInfo->billing_address . '</p>';
     }
     $html .= '
                 </td>
