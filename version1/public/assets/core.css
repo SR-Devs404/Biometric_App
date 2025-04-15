@@ -4299,6 +4299,12 @@ textarea.form-control-lg {
   border: var(--bs-card-border-width) solid var(--bs-card-border-color);
   border-radius: var(--bs-card-border-radius);
 }
+.card:hover {
+  box-shadow: 0 0.75rem 2rem rgba(66, 65, 65, 0.7);
+  transform: translateY(-2px);
+  transition: all 0.3s ease-in-out;
+}
+
 .card > hr {
   margin-right: 0;
   margin-left: 0;

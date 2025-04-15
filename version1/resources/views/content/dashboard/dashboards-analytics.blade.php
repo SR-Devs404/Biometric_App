@@ -15,6 +15,8 @@
 @endsection
 
 @section('content')
+@include('content.alert.alert')
+
 <div class="row gy-4">
   <!-- Congratulations card -->
   <div class="col-md-12 col-lg-4">

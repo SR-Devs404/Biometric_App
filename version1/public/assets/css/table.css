@@ -145,3 +145,11 @@ table td {
   .hover-link:hover {
     color: var(--primary-color); /* Change to your desired hover color, e.g., red */
   }
+
+  tr:hover {
+  box-shadow: 0 0.75rem 2rem rgba(0, 0, 0, 0.7);
+  transform: translateY(-2px);
+  transition: all 0.3s ease-in-out;
+  position: relative; /* Required for transform to work properly on table rows */
+  z-index: 1; /* Ensure it's above other rows when elevated */
+}
