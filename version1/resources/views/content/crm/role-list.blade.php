@@ -130,7 +130,7 @@
     </div>
   </div>
 </div>
-
+</div>
 <!-- Add margin to create space between the filters and the export/search/add section -->
 <div class="card" style="margin-top: -10px;">
   <div class="card-header d-flex justify-content-between align-items-center">
@@ -206,6 +206,7 @@
             @endforeach
         </tbody>
     </table>
+</div>
 </div>
 
 <div class="modal fade" id="roleModal" tabindex="-1" aria-labelledby="roleModalLabel" aria-hidden="true">
@@ -373,6 +374,13 @@
 
 
 <!-- Pagination -->
+@php
+    $currentPage = $roleList->currentPage();
+    $lastPage = $roleList->lastPage();
+    $start = max(1, $currentPage - 4); // Ensure the first page starts correctly
+    $end = min($lastPage, $start + 9); // Limit to 10 pages
+@endphp
+
 <div class="card-footer d-flex justify-content-between align-items-center p-3 bg-light border-top">
     <div>
         Showing <strong>{{ $roleList->firstItem() }}</strong> to <strong>{{ $roleList->lastItem() }}</strong> of <strong>{{ $roleList->total() }}</strong> entries
@@ -386,12 +394,12 @@
                 </a>
             </li>
 
-            <!-- Pagination Links -->
-            @foreach ($roleList->getUrlRange(1, $roleList->lastPage()) as $page => $url)
-                <li class="page-item {{ $page == $roleList->currentPage() ? 'active' : '' }}">
-                    <a class="page-link" href="{{ $url }}">{{ $page }}</a>
+            <!-- Pagination Links (Limited to 10) -->
+            @for ($page = $start; $page <= $end; $page++)
+                <li class="page-item {{ $page == $currentPage ? 'active' : '' }}">
+                    <a class="page-link" href="{{ $roleList->url($page) }}">{{ $page }}</a>
                 </li>
-            @endforeach
+            @endfor
 
             <!-- Next Page Link -->
             <li class="page-item {{ $roleList->hasMorePages() ? '' : 'disabled' }}">
@@ -402,7 +410,6 @@
         </ul>
     </nav>
 </div>
-
 
 </div>
 <!-- Tenant Registration Modal -->
