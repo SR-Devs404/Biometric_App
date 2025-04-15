@@ -247,6 +247,13 @@
 
 </div>
 <!-- Pagination -->
+@php
+    $currentPage = $entryList->currentPage();
+    $lastPage = $entryList->lastPage();
+    $start = max(1, $currentPage - 4); // Ensure the first page starts correctly
+    $end = min($lastPage, $start + 9); // Limit to 10 pages
+@endphp
+
 <div class="card-footer d-flex justify-content-between align-items-center p-3 bg-light border-top">
     <div>
         Showing <strong>{{ $entryList->firstItem() }}</strong> to <strong>{{ $entryList->lastItem() }}</strong> of <strong>{{ $entryList->total() }}</strong> entries
@@ -260,12 +267,12 @@
                 </a>
             </li>
 
-            <!-- Pagination Links -->
-            @foreach ($entryList->getUrlRange(1, $entryList->lastPage()) as $page => $url)
-                <li class="page-item {{ $page == $entryList->currentPage() ? 'active' : '' }}">
-                    <a class="page-link" href="{{ $url }}">{{ $page }}</a>
+            <!-- Pagination Links (Limited to 10) -->
+            @for ($page = $start; $page <= $end; $page++)
+                <li class="page-item {{ $page == $currentPage ? 'active' : '' }}">
+                    <a class="page-link" href="{{ $entryList->url($page) }}">{{ $page }}</a>
                 </li>
-            @endforeach
+            @endfor
 
             <!-- Next Page Link -->
             <li class="page-item {{ $entryList->hasMorePages() ? '' : 'disabled' }}">
