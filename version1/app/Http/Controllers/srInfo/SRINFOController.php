@@ -2369,8 +2369,10 @@ public function jobStatusUpdate(Request $request){
         }    
 
 
-        $estimationNo = EstimationSr::select('id','estimation_no','client_id')->whereNotNull('estimation_no')->where('status',22)->orderBy('id', 'desc')->get();
-
+        $estimationNo = EstimationSr::select('id', 'estimation_no', 'client_id')->whereNotNull('estimation_no')->where('status', 22)
+        ->latest('id')
+        ->first();
+    
         return view('content.srinfo.salesList', compact('gpay','cash','todayGpay','todayCash','invoiceList','statusList','products','invoiceNo','clientList','saleAmount','todayAmount','paidAmount','dueAmount','estimationNo','menuID'));
 
     }
