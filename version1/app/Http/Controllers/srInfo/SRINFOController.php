@@ -3563,7 +3563,7 @@ public function jobStatusUpdate(Request $request){
                 $stock = StockSr::find($id);
             
                 if ($stock) {
-                    if($status == 18){
+                    if($status == 17){
                         $stock->sold_to = 0;
                         $stock->sold_at = NULL;
                     }
