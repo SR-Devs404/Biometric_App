@@ -256,7 +256,7 @@
                 <!-- @if ($ticketTask->status == 9)
                 <i class="mdi mdi-pause-circle resume-ticket" style="cursor:pointer; color: blue;" title="Resume"></i>
                 @endif -->
-                <i class="mdi mdi-stop-circle stop-ticket" style="cursor:pointer; color: orange;" title="Stop"></i>
+                <i class="mdi mdi-stop-circle stop-task" style="cursor:pointer; color: orange;" title="Stop"></i>
                 <a href="#" id="googleMapLink">
                     <i class="mdi mdi-google-maps" style="cursor:pointer; color:#4285F4;" title="Get Directions"></i>
                 </a>
@@ -1111,6 +1111,24 @@ document.addEventListener('DOMContentLoaded', function () {
     });
 });
 </script>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    document.querySelectorAll('.stop-task').forEach(item => {
+        item.addEventListener('click', function () {
+            let row = this.closest('tr');
+          
+            let id = row.getAttribute('data-id');
+
+            document.getElementById('stop-id').value = id;
+            
+            var modal = new bootstrap.Modal(document.getElementById('stopModal'), {});
+            modal.show();
+        });
+    });
+});
+</script>
+
 
 <script>
     document.addEventListener('DOMContentLoaded', function () {
