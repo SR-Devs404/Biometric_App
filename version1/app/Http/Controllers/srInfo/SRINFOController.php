@@ -3563,9 +3563,15 @@ public function jobStatusUpdate(Request $request){
                 $stock = StockSr::find($id);
             
                 if ($stock) {
+                    if($status == 18){
+                        $stock->sold_to = 0;
+                        $stock->sold_at = NULL;
+                    }
+                    else{
+                        $stock->sold_to = 1;
+                        $stock->sold_at = Carbon::now();
+                    }
                     $stock->status = $status;
-                    $stock->sold_to = 0;
-                    $stock->sold_at = NULL;
                     $stock->updated_by = $user->id;
                     $stock->save();
                 }
