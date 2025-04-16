@@ -2149,7 +2149,8 @@ public function jobStatusUpdate(Request $request){
 
     public function estimateSend(Request $request){
 
-        $id = $request->id;
+        $id = $request->est_id;
+        $mobile = $request->mobile;
 
         $settings = $this->settings;
 
@@ -2161,7 +2162,7 @@ public function jobStatusUpdate(Request $request){
                     $templateName = "sr_link_est";
 
                     if($settings->live == 1){
-                        $whatsAppResponse = $this->whatsAppMessage($id,$templateName,0);
+                        $whatsAppResponse = $this->whatsAppMessage($id,$templateName,$mobile);
             
                         if ($whatsAppResponse['status'] === 'error') {
                             throw new \Exception($whatsAppResponse['message']);
@@ -3982,7 +3983,7 @@ public function pdfSalesDownload($id)
 
         // Return the generated PDF as a downloadable file
         $fileName = sprintf('SR-%s-%s.pdf', $cleanedName, $formattedDate);
-        return $pdf->download($fileName);
+        return $pdf->stream($fileName);
     } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
         // Handle case where the invoice is not found
         return response()->json(['error' => 'Invoice not found'], 404);
@@ -4026,7 +4027,7 @@ public function pdfEstimateDownload($id)
 
         $fileName = sprintf('SR-%s-%s.pdf', $cleanedName, $date);
 
-        return $pdf->download($fileName);
+        return $pdf->stream($fileName);
     } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
         // Handle case where the invoice is not found
         return response()->json(['error' => 'Estimation not found'], 404);
