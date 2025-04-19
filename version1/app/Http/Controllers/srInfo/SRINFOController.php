@@ -4664,6 +4664,7 @@ public function whatsAppMessage($id,$templateName,$mobile)
 public function whatsAppData($id,$templateName,$mobile){
  // Prepare the JSON data
  
+$commonTempName = "app_common" ;
 
  if($templateName == "app_job_add"){
 
@@ -4681,7 +4682,7 @@ public function whatsAppData($id,$templateName,$mobile){
                 "policy" => "deterministic",
                 "code" => "en"
             ],
-            "name" => $templateName,
+            "name" => $commonTempName,
             "components" => [
                 [
                     "type" => "body",
