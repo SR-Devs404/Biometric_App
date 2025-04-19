@@ -4716,7 +4716,7 @@ $commonTempName = "app_common" ;
                 "policy" => "deterministic",
                 "code" => "en"
             ],
-            "name" => $templateName,
+            "name" => $commonTempName,
             "components" => [
                 [
                     "type" => "body",
@@ -4727,12 +4727,9 @@ $commonTempName = "app_common" ;
                         ],
                         [
                             "type" => "text",
-                            "text" => $job->job_id
-                        ],
-                        [
-                            "type" => "text",
-                            "text" => $job->total_amount
+                            "text" => $content
                         ]
+                        
                     ]
                 ]
             ]
@@ -4746,6 +4743,7 @@ $commonTempName = "app_common" ;
         $mobile = $job->clientInfo->mobile_no;
     }
 
+    $content = "Your service Reference No: *[".$job->job_id."]* has been successfully delivered.";
     $data = [
         "to" => '91'.$mobile,
         "type" => "template",
@@ -4754,7 +4752,7 @@ $commonTempName = "app_common" ;
                 "policy" => "deterministic",
                 "code" => "en"
             ],
-            "name" => $templateName,
+            "name" => $commonTempName,
             "components" => [
                 [
                     "type" => "body",
@@ -4765,7 +4763,7 @@ $commonTempName = "app_common" ;
                         ],
                         [
                             "type" => "text",
-                            "text" => $job->job_id
+                            "text" => $content
                         ]
                     ]
                 ]
