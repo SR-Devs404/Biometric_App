@@ -4664,7 +4664,7 @@ public function whatsAppMessage($id,$templateName,$mobile)
 public function whatsAppData($id,$templateName,$mobile){
  // Prepare the JSON data
  
-$commonTempName = "common_temp";
+$commonTempName = "app_common";
 
  if($templateName == "app_job_add"){
 
