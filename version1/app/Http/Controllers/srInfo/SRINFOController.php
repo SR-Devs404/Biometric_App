@@ -4673,7 +4673,7 @@ public function whatsAppData($id,$templateName,$mobile){
         $mobile = $job->clientInfo->mobile_no;
     }
 
-    $content = "Your service Reference No: *[" . $job->job_id . "]* has been received.\nThank you for choosing our\nSR InfoSolutions for your service needs!";
+    $content = "Your service Reference No: *[" . $job->job_id . "]* has been received. Thank you for choosing our SR InfoSolutions for your service needs!";
 
     
     $data = [
