@@ -4693,7 +4693,7 @@ $commonTempName = "app_common";
                         ],
                         [
                             "type" => "text",
-                            "text" => $content
+                            "text" => $job->job_id
                         ]
                     ]
                 ]
