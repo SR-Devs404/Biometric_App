@@ -4707,7 +4707,7 @@ $commonTempName = "app_common" ;
     if($mobile == 0){
         $mobile = $job->clientInfo->mobile_no;
     }
-
+    $content = "Your service Reference No: [".$job->job_id."] is ready for delivery. Amount Due: ".$job->total_amount." ";
     $data = [
         "to" => '91'.$mobile,
         "type" => "template",
