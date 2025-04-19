@@ -388,7 +388,7 @@ class SRINFOController extends Controller
         $status = JobListSr::select('status')->where('id', $id)->first();
 
         if ($status && $status->status == 5) {
-            $templateName = 'common_temp';
+            $templateName = 'app_job_add';
         } else {
             $templateName = 'app_job_deliver';
         }
@@ -4665,17 +4665,14 @@ public function whatsAppData($id,$templateName,$mobile){
  // Prepare the JSON data
  
 
- if($templateName == "common_temp"){
+ if($templateName == "app_job_add"){
 
     $job = JobListSr::find($id);
 
     if($mobile == 0){
         $mobile = $job->clientInfo->mobile_no;
     }
-
-    $content = "Your service Reference No: *[" . $job->job_id . "]* has been received. Thank you for choosing our SR InfoSolutions for your service needs!";
-
-    
+    $content = "Your service Reference No: *[" . $job->job_id . "]* has been received.";
     $data = [
         "to" => '91'.$mobile,
         "type" => "template",
