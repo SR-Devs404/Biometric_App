@@ -4682,7 +4682,7 @@ $commonTempName = "app_common";
                 "policy" => "deterministic",
                 "code" => "en"
             ],
-            "name" => $commonTempName,
+            "name" => $templateName,
             "components" => [
                 [
                     "type" => "body",
