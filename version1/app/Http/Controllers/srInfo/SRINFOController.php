@@ -4765,6 +4765,7 @@ $commonTempName = "app_temp_com";
                             "type" => "text",
                             "text" => $content
                         ]
+                        
                     ]
                 ]
             ]
