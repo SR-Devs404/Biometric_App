@@ -222,6 +222,8 @@
         data-ticketDate="{{ $ticketManager->ticket_date}}"
         data-complaint="{{ $ticketManager->complaint}}"
         data-totalAmount="{{$ticketManager->total_amount}}"
+        data-serviceAmount="{{$ticketManager->service_amount}}"
+        data-productAmount="{{$ticketManager->product_amount}}"
         data-totalHours="{{$ticketManager->total_hours}}"
         data-assignedTo="{{$ticketManager->assignedToInfo->name ?? ''}}"
         data-address="{{$ticketManager->address}}"
@@ -256,7 +258,7 @@
               <span 
                   class="badge status-badge" 
                   style="background-color: {{ $ticketManager->statusInfo->color }};" 
-                  onclick="openStatusModal('{{ $ticketManager->id }}','{{$ticketManager->status}}')">
+                  onclick="openStatusModal('{{ $ticketManager->id }}','{{$ticketManager->status}}','{{$ticketManager->service_amount}}','{{$ticketManager->product_amount}}')">
                   {{ $ticketManager->statusInfo->name }}
               </span>
           </td>
@@ -859,8 +861,10 @@ $(document).ready(function () {
     }
 </script>
 <script>
-  function openStatusModal(ticketID,status) {
+  function openStatusModal(ticketID,status,serviceAmount,productAmount) {
     document.getElementById('status-id').value = ticketID;
+    document.getElementById('service-amount').value = serviceAmount;
+    document.getElementById('product-amount').value = productAmount;
     document.getElementById('paid-amount-group').classList.add('d-none');
     $('#stock-status').val(status);
     var authUserId = {{ auth()->id() }};
