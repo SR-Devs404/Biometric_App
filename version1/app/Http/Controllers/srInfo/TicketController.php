@@ -629,11 +629,32 @@ public function otpVerify(Request $request)
             
             $ticketManager = TicketManager::find($task->ticket_id);
             $ticketManager->status = 9;
+            $ticketManager->updated_by = $user->id;
             $ticketManager->save();
         }
     } elseif ($request->type == 2) {
         $isValid = $task->end_verification == $enteredOtp;
-        $task->end = Carbon::now();
+        if($isValid){
+            $end = Carbon::now();
+            $start = $task->start;
+            $task->end = $end;
+            $totalSeconds = $end->diffInSeconds($start);
+
+            $hours = floor($totalSeconds / 3600);
+            $minutes = floor(($totalSeconds % 3600) / 60);
+            $seconds = $totalSeconds % 60;
+
+            $task->total_time = sprintf('%02d:%02d:%02d', $hours, $minutes, $seconds);
+            $task->status = 31;
+
+            $ticketManager = TicketManager::find($task->ticket_id);
+            $ticketManager->status = 31;
+            $ticketManager->total_hours = sprintf('%02d:%02d:%02d', $hours, $minutes, $seconds);
+            $ticketManager->updated_by = $user->id;
+            $ticketManager->save();
+
+
+        }
     }
     $task->updated_by = $user->id;
     $task->save();
@@ -679,6 +700,7 @@ try{
             $ticket->total_amount = $totalAmount;
             $ticket->service_amount = $serviceAmount;
             $ticket->product_amount = $prductAmount;
+            $ticket->reason = $request->note;
             $ticket->updated_by = $user->id;
             $ticket->save();
         }
