@@ -149,7 +149,7 @@ class TicketController extends Controller
 
         $menuCategory = StatusCategory::where('menu_id', $menuID)->first();
 
-        $nonMenuCategory = StatusCategory::whereIn('id', [15,10])->pluck('id')->toArray();
+        $nonMenuCategory = StatusCategory::whereIn('id', [15,10,7])->pluck('id')->toArray();
 
         // Ensure menu category ID exists before merging
         $statusCategoryIds = array_merge($menuCategory ? [$menuCategory->id] : [], $nonMenuCategory ? $nonMenuCategory : []);

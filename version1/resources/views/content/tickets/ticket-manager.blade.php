@@ -302,16 +302,55 @@
       <div class="modal-body">
         <form id="status-form">
           @csrf
-          <input type="hidden" class="form-label" name="stock_id" id="stock-id" value="0"> 
+          <input type="hidden" class="form-label" name="ticket_id" id="status-id" value="0"> 
           <div class="mb-4">
-              <label for="role" class="form-label">Status</label>
-              <select id="stock-status" name="status" class="form-select text-capitalize w-100">
+              <label for="ticket-status" class="form-label">Status</label>
+              <select id="ticket-status" name="status" class="form-select text-capitalize w-100">
                 <option value="" disabled selected>Select Status</option>
                 @foreach($statusList as $status)
                   <option value="{{ $status->id }}">{{ $status->name }}</option>
                 @endforeach
               </select>
             </div>
+            <div class="mb-4 d-none" id="paid-amount-group">
+
+            <label for="service-amount" class="form-label">Service Amount</label>
+            <input type="number" id="service-amount" name="service_amount" class="form-control" placeholder="Enter Service Amount">
+
+            <label for="bill-amount" class="form-label mt-3">Product Amount</label>
+            <input type="number" id="product-amount" name="product_amount" class="form-control" placeholder="Enter Bill Amount">
+
+
+            <label for="paid-amount" class="form-label mt-3">Paid Amount</label>
+            <input type="number" id="paid-amount" name="paid_amount" class="form-control" placeholder="Enter Paid Amount">
+
+            <!-- Mode of Payment -->
+            <label for="mode-of-payment" class="form-label mt-3">Mode of Payment</label>
+            <select id="mode-of-payment" name="mode_of_payment" class="form-select">
+              <option value="" selected disabled>Select Payment Mode</option>
+              <option value="G-Pay">G-Pay</option>
+              <option value="Cash">Cash</option>
+              <option value="Both">Both</option>
+            </select>
+          </div>
+          <div class="mb-4 d-none" id="cash-amount-group">
+            <label for="recived-amount" class="form-label">Cash Amount</label>
+            <input type="number" id="recived-amount" name="recived_amount" class="form-control" placeholder="Enter Recived Amount">
+
+            <label for="given-amount" class="form-label">Change Amount</label>
+            <input type="number" id="given-amount" name="given_amount" class="form-control" placeholder="Enter given Amount">
+          </div>
+          <div class="mb-4 d-none" id="both-amount-group">
+            <label for="gpay-amount" class="form-label">G-Pay Amount</label>
+            <input type="number" id="gpay-amount" name="gpay_amount" class="form-control" placeholder="Enter G-Pay Amount">
+
+            <label for="cash-amount" class="form-label">Cash Amount</label>
+            <input type="number" id="cash-amount" name="cash_amount" class="form-control" placeholder="Enter Cash Amount">
+
+            <label for="both-given-amount" class="form-label">Change Amount</label>
+            <input type="number" id="both-given-amount" name="both_given_amount" class="form-control" placeholder="Enter given Amount">
+
+          </div>
         </form>
       </div>
       <div class="modal-footer">
@@ -821,7 +860,8 @@ $(document).ready(function () {
 </script>
 <script>
   function openStatusModal(stockId,status) {
-    document.getElementById('stock-id').value = stockId;
+    document.getElementById('status-id').value = stockId;
+    document.getElementById('paid-amount-group').classList.add('d-none');
     $('#stock-status').val(status);
     var authUserId = {{ auth()->id() }};
     
@@ -1281,6 +1321,64 @@ $(document).ready(function () {
     }
 });
 </script>
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    const ticketStatus = document.getElementById('ticket-status');
+    const paidAmountGroup = document.getElementById('paid-amount-group');
 
+    ticketStatus.addEventListener('change', function () {
+      if (this.value === '3') { // Show Paid Amount input if status value is 3
+        paidAmountGroup.classList.remove('d-none');
+      }
+      else { // Hide Paid Amount input for other status values
+        paidAmountGroup.classList.add('d-none');
+      }
+    });
+  });
+</script>
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    const mop = document.getElementById('mode-of-payment');
+    const cashAmountGroup = document.getElementById('cash-amount-group');
+    const bothAmountGroup = document.getElementById('both-amount-group');
+
+    mop.addEventListener('change', function () {
+      if (this.value === 'Cash') { // Show Paid Amount input if status value is 3
+        cashAmountGroup.classList.remove('d-none');
+        bothAmountGroup.classList.add('d-none');
+      }
+     else if (this.value === 'Both') { // Show Paid Amount input if status value is 3
+        bothAmountGroup.classList.remove('d-none');
+        cashAmountGroup.classList.add('d-none');
+      } 
+      else { // Hide Paid Amount input for other status values
+        cashAmountGroup.classList.add('d-none');
+        bothAmountGroup.classList.add('d-none');
+      }
+    });
+  });
+</script>
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    const mop = document.getElementById('mode-of-payment-p');
+    const cashAmountGroup = document.getElementById('cash-amount-group');
+    const bothAmountGroup = document.getElementById('both-amount-group');
+
+    mop.addEventListener('change', function () {
+      if (this.value === 'Cash') { // Show Paid Amount input if status value is 3
+        cashAmountGroup.classList.remove('d-none');
+        bothAmountGroup.classList.add('d-none');
+      }
+     else if (this.value === 'Both') { // Show Paid Amount input if status value is 3
+        bothAmountGroup.classList.remove('d-none');
+        cashAmountGroup.classList.add('d-none');
+      } 
+      else { // Hide Paid Amount input for other status values
+        cashAmountGroup.classList.add('d-none');
+        bothAmountGroup.classList.add('d-none');
+      }
+    });
+  });
+</script>
 @endsection
 
