@@ -584,6 +584,7 @@ public function jobStatusUpdate(Request $request){
                 }
             }
             elseif($status == 35){
+                dd($status);
                 $templateName = "warning";
                 $whatsAppResponse = $this->whatsAppMessage($id,$templateName,0);
                 if ($whatsAppResponse['status'] === 'error') {
@@ -4932,6 +4933,7 @@ elseif ($templateName == "sr_link_est") {
     ];
 }
 elseif($templateName == "warning"){
+    dd($templateName);
     $job = JobListSr::find($id);
 
     if($mobile == 0){
