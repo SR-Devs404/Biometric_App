@@ -870,7 +870,10 @@ $(document).ready(function () {
     var authUserId = {{ auth()->id() }};
     
       var modal = new bootstrap.Modal(document.getElementById('statusModal'), {});
-      modal.show();
+      if(status != 33 && status != 30 && status != 20 && status != 9 && status != 5){
+        modal.show();
+      }
+      
 }
 
 </script>
