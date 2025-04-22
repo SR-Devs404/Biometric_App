@@ -583,6 +583,13 @@ public function jobStatusUpdate(Request $request){
                     throw new \Exception($whatsAppResponse['message']);
                 }
             }
+            elseif($status == 35){
+                $templateName = "warning";
+                $whatsAppResponse = $this->whatsAppMessage($id,$templateName,0);
+                if ($whatsAppResponse['status'] === 'error') {
+                    throw new \Exception($whatsAppResponse['message']);
+                }
+            }
         }
         
     DB::commit();
@@ -4779,6 +4786,8 @@ $commonTempName = "app_temp_com";
         $mobile = $job->clientInfo->mobile_no;
     }
 
+    $content = "We regret to inform you that your service Reference No: *[" . $job->job_id . "]* for your laptop/desktop cannot be completed due to unforeseen issues or conditions. Action Required: *Please arrange to collect your laptop/desktop as soon as possible.*";
+
     $data = [
         "to" => '91'.$mobile,
         "type" => "template",
@@ -4787,7 +4796,7 @@ $commonTempName = "app_temp_com";
                 "policy" => "deterministic",
                 "code" => "en"
             ],
-            "name" => $templateName,
+            "name" => $commonTempName,
             "components" => [
                 [
                     "type" => "body",
@@ -4798,7 +4807,7 @@ $commonTempName = "app_temp_com";
                         ],
                         [
                             "type" => "text",
-                            "text" => $job->job_id
+                            "text" => $content
                         ]
                     ]
                 ]
@@ -4922,6 +4931,44 @@ elseif ($templateName == "sr_link_est") {
         ]
     ];
 }
+elseif($templateName == "warning"){
+    $job = JobListSr::find($id);
+
+    if($mobile == 0){
+        $mobile = $job->clientInfo->mobile_no;
+    }
+
+    $content = "Reminder: Unclaimed Device – Ref No: *[" . $job->job_id . "]*
+                Despite prior notice, your laptop/desktop is still uncollected. Please collect it within 7 days to avoid it being marked unclaimed and sent for scrapping as per policy.
+                Urgent action required.";
+    $data = [
+        "to" => '91'.$mobile,
+        "type" => "template",
+        "template" => [
+            "language" => [
+                "policy" => "deterministic",
+                "code" => "en"
+            ],
+            "name" => $commonTempName,
+            "components" => [
+                [
+                    "type" => "body",
+                    "parameters" => [
+                        [
+                            "type" => "text",
+                            "text" => $job->clientInfo->name
+                        ],
+                        [
+                            "type" => "text",
+                            "text" => $content
+                        ]
+                        
+                    ]
+                ]
+            ]
+        ]
+    ];
+ }
 
  
 return $data;
