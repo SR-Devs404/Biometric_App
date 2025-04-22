@@ -867,7 +867,7 @@ $(document).ready(function () {
     var authUserId = {{ auth()->id() }};
     
       var modal = new bootstrap.Modal(document.getElementById('statusModal'), {});
-      modal.show();
+      // modal.show();
 }
 
 </script>
