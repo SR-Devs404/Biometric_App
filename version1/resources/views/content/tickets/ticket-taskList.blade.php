@@ -244,6 +244,8 @@
         data-assignedTo="{{$ticketTask->assignedToInfo->name ?? ''}}"
         data-address="{{$ticketTask->ticketInfo->address}}"
         data-mop="{{$ticketTask->mop}}"
+        data-start="{{ $ticketTask->start ? \Carbon\Carbon::parse($ticketTask->start)->format('h:i A') : '' }}"
+        data-end="{{ $ticketTask->end ? \Carbon\Carbon::parse($ticketTask->end)->format('h:i A') : '' }}"
         data-assignedToId="{{$ticketTask->assigned_to}}"
 
     >
@@ -719,6 +721,8 @@
             let complaint = row.getAttribute('data-complaint');
             let totalAmount = row.getAttribute('data-totalAmount');
             let totalHours = row.getAttribute('data-totalHours');
+            let start = row.getAttribute('data-start');
+            let end = row.getAttribute('data-end');
             let ticketDate = row.getAttribute('data-ticketDate');
             let assignedTo = row.getAttribute('data-assignedTo');
             let mop = row.getAttribute('data-mop');
@@ -730,9 +734,9 @@
             document.getElementById('ticket-service_date').value = ticketDate;
             document.getElementById('ticket-address').value = address;
             document.getElementById('ticket-complaint').value = complaint;
-            document.getElementById('ticket-total_amount').value = totalAmount;
+            document.getElementById('ticket-total_amount').value = start;
             document.getElementById('ticket-total_hours').value = totalHours;
-            document.getElementById('mop').value = mop;
+            document.getElementById('mop').value = end;
             
             var modal = new bootstrap.Modal(document.getElementById('ticketModal'), {});
             modal.show();
