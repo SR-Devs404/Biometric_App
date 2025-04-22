@@ -258,7 +258,9 @@
                 <!-- @if ($ticketTask->status == 9)
                 <i class="mdi mdi-pause-circle resume-ticket" style="cursor:pointer; color: blue;" title="Resume"></i>
                 @endif -->
+                @if ($ticketTask->status == 9)
                 <i class="mdi mdi-stop-circle stop-task" style="cursor:pointer; color: orange;" title="Stop"></i>
+                @endif
                 <a href="#" id="googleMapLink">
                     <i class="mdi mdi-google-maps" style="cursor:pointer; color:#4285F4;" title="Get Directions"></i>
                 </a>
