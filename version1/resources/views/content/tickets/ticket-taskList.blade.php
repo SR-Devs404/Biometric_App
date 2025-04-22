@@ -572,13 +572,13 @@
             <div class="col-md-4">
               <div class="form-floating form-floating-outline">
                 <input type="text" class="form-control" id="ticket-total_amount" name="total_amount" readonly />
-                <label for="ticket-total_amount"><i class="mdi mdi-currency-inr"></i> Total Amount</label>
+                <label for="ticket-total_amount"><i class="mdi mdi-currency-inr"></i> Start Time</label>
               </div>
             </div>
             <div class="col-md-4">
               <div class="form-floating form-floating-outline">
                 <input type="text" class="form-control" id="mop" name="mop" readonly />
-                <label for="mop"><i class="mdi mdi-credit-card-check"></i> Mode of Payment</label>
+                <label for="mop"><i class="mdi mdi-credit-card-check"></i> End Time</label>
               </div>
             </div>
           </div>
