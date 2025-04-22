@@ -461,7 +461,7 @@ public function jobStatusUpdate(Request $request){
     $status = $request->status;
     $user = Auth::user();
     $settings = $this->settings;
-    try {
+    // try {
         // Start the transaction
         DB::beginTransaction();
 
@@ -584,7 +584,6 @@ public function jobStatusUpdate(Request $request){
                 }
             }
             elseif($status == 35){
-                dd($status);
                 $templateName = "warning";
                 $whatsAppResponse = $this->whatsAppMessage($id,$templateName,0);
                 if ($whatsAppResponse['status'] === 'error') {
@@ -597,14 +596,14 @@ public function jobStatusUpdate(Request $request){
     
         return response()->json(['success' => true, 'message' => 'Updated successfully!'], 200);
     
-        } catch (\Exception $e) {
-            // Rollback the transaction on error uiuoirewruwoerwe
-            if (DB::transactionLevel() > 0) {
-                DB::rollBack();
-            }
+        // } catch (\Exception $e) {
+        //     // Rollback the transaction on error uiuoirewruwoerwe
+        //     if (DB::transactionLevel() > 0) {
+        //         DB::rollBack();
+        //     }
     
-            return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 400);
-        }
+        //     return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 400);
+        // }
 
 }
 
