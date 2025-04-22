@@ -688,6 +688,8 @@ try{
 
         return response()->json([
             'success' => true,
+            'id' => $task->id,
+            'client_id' => $task->client_id,
             'message' => 'Task Updated Successfully',
         ], 200);
     } else {

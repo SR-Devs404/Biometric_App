@@ -947,8 +947,6 @@ $(document).ready(function () {
 $(document).ready(function () {
     $('#stop-form').on('submit', function (e) {
         e.preventDefault();
-        let id = row.getAttribute('data-id');
-        let clientID = row.getAttribute('data-client_id');
         // Show SweetAlert confirmation
         $('#stopModal').modal('hide');
         Swal.fire({
@@ -972,8 +970,8 @@ $(document).ready(function () {
                         if (response.success) {
                           hideLoader();
                             showAlert(response.message, 'alert-success', 'mdi mdi-check-circle-outline');
-                            document.getElementById('start-id').value = id;
-                            document.getElementById('start-client').value = clientID;
+                            document.getElementById('start-id').value = response.id;
+                            document.getElementById('start-client').value = response.client_id;
                             document.getElementById('type').value = 2;
 
                             // Show modal
