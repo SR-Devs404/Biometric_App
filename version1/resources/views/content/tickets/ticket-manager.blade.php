@@ -859,8 +859,8 @@ $(document).ready(function () {
     }
 </script>
 <script>
-  function openStatusModal(stockId,status) {
-    document.getElementById('status-id').value = stockId;
+  function openStatusModal(ticketID,status) {
+    document.getElementById('status-id').value = ticketID;
     document.getElementById('paid-amount-group').classList.add('d-none');
     $('#stock-status').val(status);
     var authUserId = {{ auth()->id() }};
