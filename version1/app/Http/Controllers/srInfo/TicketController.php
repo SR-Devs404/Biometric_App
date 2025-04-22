@@ -735,5 +735,11 @@ try{
    
 }
 
-
+public function ticketSatausUpdate(Request $request){
+    $request->validate([
+        'task_id' => 'required|integer',
+        'service_amount' => "required|numeric",
+        'product_amount' => "required|numeric"
+    ]);        
+}
 }
