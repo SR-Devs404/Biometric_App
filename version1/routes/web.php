@@ -260,7 +260,7 @@ Route::post('/ticket-cancel', [TicketController::class, 'ticketCancel'])->name('
 Route::get('/ticket-today', [TicketController::class, 'ticketTaskList'])->name('ticket-today');
 Route::get('/otp/{id}/{clientID}/{type}', [TicketController::class, 'otp'])->name('ticket-otp');
 Route::post('/otp-verify', [TicketController::class, 'otpVerify'])->name('otp-verify');
-
+Route::post('/task-amount', [TicketController::class, 'taskAmount'])->name('task-amount');
 
 //Revenue
 Route::get('/revenue', [RevenueController::class, 'revenue'])->name('revenue');

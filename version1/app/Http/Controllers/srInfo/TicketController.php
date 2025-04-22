@@ -651,8 +651,64 @@ public function otpVerify(Request $request)
     }
 }
 
-public function pause(Request $request){
+public function taskAmount(Request $request){
+    $request->validate([
+        'task_id' => 'required|integer',
+        'service_amount' => "required|numeric",
+        'product_amount' => "required|numeric"
+    ]);
+try{
+    // Combine the array into a single 5-digit string
+    $user = Auth::user();
 
+    $task = TicketTask::find($request->task_id);
+
+    if ($task) {
+        $otp = random_int(10000, 99999);
+        $task->updated_by = $user->id;
+        if (is_null($task->end_verification)) {
+            $task->end_verification = $otp;
+            $task->save();
+        }
+        $ticket = TicketManager::find($task->ticket_id);   
+        
+        if($ticket){
+            $serviceAmount = $request->service_amount;
+            $prductAmount = $request->product_amount;
+            $totalAmount = $serviceAmount + $prductAmount;
+            $ticket->total_amount = $totalAmount;
+            $ticket->service_amount = $serviceAmount;
+            $ticket->product_amount = $prductAmount;
+            $ticket->updated_by = $user->id;
+            $ticket->save();
+        }
+        
+
+        DB::commit();
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Task Updated Successfully',
+        ], 200);
+    } else {
+        return response()->json([
+            'success' => false,
+            'message' => 'Task not found.'
+        ], 400);
+    }
+
+    } catch (\Exception $e) {
+        if (DB::transactionLevel() > 0) {
+            DB::rollBack();
+        }
+
+        return response()->json([
+            'success' => false,
+            'message' => 'Error: ' . $e->getMessage()
+        ], 400);
+    }
+
+   
 }
 
 

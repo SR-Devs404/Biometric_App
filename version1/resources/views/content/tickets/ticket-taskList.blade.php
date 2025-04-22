@@ -407,7 +407,7 @@
             <input type="number" id="service-amount" name="service_amount" class="form-control" placeholder="Enter Service Amount">
 
             <label for="order-amount" class="form-label mt-3">Product Amount</label>
-            <input type="number" id="order-amount" name="order_amount" class="form-control" placeholder="Enter Product Amount">
+            <input type="number" id="order-amount" name="product_amount" class="form-control" placeholder="Enter Product Amount">
           </div>
           <div class="mb-4">
           <label for="task-note" class="form-label">Note</label>
@@ -897,6 +897,88 @@ $(document).ready(function () {
                             setTimeout(() => {
                                 location.reload();
                             }, 3000);
+                        } else {
+                          hideLoader();
+                            showAlert(response.message, 'alert-danger', 'mdi mdi-alert-outline');
+                            setTimeout(() => {
+                                // location.reload();
+                            }, 3000);
+                        }
+                    },
+                    error: function (xhr, status, error) {
+                      hideLoader();
+                        const message = xhr.responseJSON?.message || 'An unexpected error occurred.';
+                        showAlert(message, 'alert-danger', 'mdi mdi-alert-outline');
+                        setTimeout(() => {
+                            // location.reload();
+                        }, 3000);
+                    }
+                });
+            }
+        });
+    });
+
+    function showLoader() {
+        $('#loadingOverlay').fadeIn();
+    }
+
+    function hideLoader() {
+        $('#loadingOverlay').fadeOut();
+    }
+
+    function showAlert(message, alertType, iconClass) {
+        $('#alertMessage').text(message);
+        $('#alertContainer').removeClass('alert-success alert-danger').addClass(alertType);
+        $('#alertContainer').show();
+        $('#alertContainer .icon-left i').attr('class', iconClass);
+
+        $('.progress-bar').css('width', '100%');
+        setTimeout(() => {
+            $('.progress-bar').css('width', '0%');
+        }, 50);
+
+        setTimeout(() => {
+            $('#alertContainer').fadeOut();
+        }, 3000);
+    }
+});
+</script>
+<script>
+$(document).ready(function () {
+    $('#stop-form').on('submit', function (e) {
+        e.preventDefault();
+        let id = row.getAttribute('data-id');
+        let clientID = row.getAttribute('data-client_id');
+        // Show SweetAlert confirmation
+        $('#stopModal').modal('hide');
+        Swal.fire({
+            title: 'Are you sure?',
+            text: "You won't be able to revert this!",
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#3085d6',
+            cancelButtonColor: '#d33',
+            confirmButtonText: 'Yes, submit it!',
+            reverseButtons: true,
+        }).then((result) => {
+            if (result.isConfirmed) {
+                const formData = $(this).serialize();
+                showLoader();
+                $.ajax({
+                    url: "{{ route('task-amount') }}",
+                    type: 'POST',
+                    data: formData,
+                    success: function (response) {
+                        if (response.success) {
+                          hideLoader();
+                            showAlert(response.message, 'alert-success', 'mdi mdi-check-circle-outline');
+                            document.getElementById('start-id').value = id;
+                            document.getElementById('start-client').value = clientID;
+                            document.getElementById('type').value = 2;
+
+                            // Show modal
+                            let modal = new bootstrap.Modal(document.getElementById('startModal'));
+                            modal.show();
                         } else {
                           hideLoader();
                             showAlert(response.message, 'alert-danger', 'mdi mdi-alert-outline');
