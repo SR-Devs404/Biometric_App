@@ -244,8 +244,8 @@
         data-assignedTo="{{$ticketTask->assignedToInfo->name ?? ''}}"
         data-address="{{$ticketTask->ticketInfo->address}}"
         data-mop="{{$ticketTask->mop}}"
-        data-start="{{ $ticketTask->start ? \Carbon\Carbon::parse($ticketTask->start)->format('h:i A') : '' }}"
-        data-end="{{ $ticketTask->end ? \Carbon\Carbon::parse($ticketTask->end)->format('h:i A') : '' }}"
+        data-start="{{ $ticketTask->start ?? '' }}"
+        data-end="{{ $ticketTask->end ?? '' }}"
         data-assignedToId="{{$ticketTask->assigned_to}}"
 
     >
