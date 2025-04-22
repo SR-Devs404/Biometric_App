@@ -1032,7 +1032,7 @@ public function dataDeletion(Request $request)
         if($purchase){
             $purchase->deleted_by = $user->id;
             $purchase->save();
-            $purchase->purchaseItemInfo()->forceDelete();
+            $purchase->purchaseItemInfo()->delete();
             $purchase->delete();   
 
             DB::commit();
