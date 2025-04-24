@@ -4689,7 +4689,7 @@ $commonTempName = "app_temp_com";
                 "policy" => "deterministic",
                 "code" => "en"
             ],
-            "name" => $commonTempName,
+            "name" => $templateName,
             "components" => [
                 [
                     "type" => "body",
@@ -4700,7 +4700,7 @@ $commonTempName = "app_temp_com";
                         ],
                         [
                             "type" => "text",
-                            "text" => $content
+                            "text" => $job->job_id
                         ]
                     ]
                 ]
@@ -4723,7 +4723,7 @@ $commonTempName = "app_temp_com";
                 "policy" => "deterministic",
                 "code" => "en"
             ],
-            "name" => $commonTempName,
+            "name" => $templateName,
             "components" => [
                 [
                     "type" => "body",
@@ -4734,7 +4734,11 @@ $commonTempName = "app_temp_com";
                         ],
                         [
                             "type" => "text",
-                            "text" => $content
+                            "text" => $job->job_id
+                        ],
+                        [
+                            "type" => "text",
+                            "text" => $job->total_amount
                         ]
                         
                     ]
@@ -4759,7 +4763,7 @@ $commonTempName = "app_temp_com";
                 "policy" => "deterministic",
                 "code" => "en"
             ],
-            "name" => $commonTempName,
+            "name" => $templateName,
             "components" => [
                 [
                     "type" => "body",
@@ -4770,7 +4774,7 @@ $commonTempName = "app_temp_com";
                         ],
                         [
                             "type" => "text",
-                            "text" => $content
+                            "text" => $job->job_id
                         ]
                         
                     ]
@@ -4796,7 +4800,7 @@ $commonTempName = "app_temp_com";
                 "policy" => "deterministic",
                 "code" => "en"
             ],
-            "name" => $commonTempName,
+            "name" => $templateName,
             "components" => [
                 [
                     "type" => "body",
@@ -4807,7 +4811,7 @@ $commonTempName = "app_temp_com";
                         ],
                         [
                             "type" => "text",
-                            "text" => $content
+                            "text" => $job->job_id
                         ]
                     ]
                 ]
