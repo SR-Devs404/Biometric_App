@@ -4669,7 +4669,6 @@ public function whatsAppMessage($id,$templateName,$mobile)
 }
 public function whatsAppData($id,$templateName,$mobile){
  // Prepare the JSON data
- $wabaNumber = '919385992862';
 $commonTempName = "app_temp_com";
 
  if($templateName == "app_job_add"){
@@ -4683,7 +4682,7 @@ $commonTempName = "app_temp_com";
     $data = [
         "version" => "2.0",
         "country_code" => "91",
-        "wid" => "8489",
+        "wid" => "8497",
         "type" => "text",
         "data" => [
             [
@@ -4692,7 +4691,6 @@ $commonTempName = "app_temp_com";
                 "bodyValues" => [
                     "1" => $job->clientInfo->name,
                     "2" => $content,
-                    "3" => $wabaNumber,
                 ],
             ],
         ],
