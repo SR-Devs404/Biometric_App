@@ -4619,7 +4619,7 @@ $html.='<script type="text/php">
 public function whatsAppMessage($id,$templateName,$mobile)
 {
     try {
-        $url = 'https://waba.messagewall.in/restapi/requestjson.php';
+        $url = 'http://waba.messagewall.in/restapi/requestjson.php';
         $wabaNumber = '919385992862';  // WhatsApp Business Account number
         $apiKey = 'c3787c603e460aa6';      // API Key
 
@@ -4635,8 +4635,8 @@ public function whatsAppMessage($id,$templateName,$mobile)
         curl_setopt($ch, CURLOPT_POSTFIELDS, $jsonData);
         curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
         curl_setopt($ch, CURLOPT_HTTPHEADER, [
-            'Content-Type: application/json',
-            'Key: ' . $apiKey
+            'Authorization: Basic' . $apiKey,
+            'Content-Type: application/json'
         ]);
 
         $apiResponse = curl_exec($ch);
