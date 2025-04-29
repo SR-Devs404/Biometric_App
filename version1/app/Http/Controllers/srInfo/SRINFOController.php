@@ -4636,7 +4636,6 @@ public function whatsAppMessage($id,$templateName,$mobile)
         curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
         curl_setopt($ch, CURLOPT_HTTPHEADER, [
             'Content-Type: application/json',
-            'wabaNumber: ' . $wabaNumber,
             'Key: ' . $apiKey
         ]);
 
@@ -4682,27 +4681,23 @@ $commonTempName = "app_temp_com";
     }
     $content = "Your service Reference No: *[" . $job->job_id . "]* has been received.";
     $data = [
-        "version"=> "2.0",
-        "country_code"=> "91",
-        "wid"=> "8485",
-        "type"=> "text",
-            "data" => [
-                [
-                    "mobile" => "91".$mobile,
-                    "headerValues" => [
-                        "headerData" => $job->clientInfo->name
-                    ],
-                    "bodyValues" => [
-                        [
-                            "1" => $content
-                        ],
-                        [
-                            "2" => $wabaNumber
-                        ]
-                    ]
-                ]
-            ]
-        ];
+        "version" => "2.0",
+        "country_code" => "91",
+        "wid" => "8489",
+        "type" => "text",
+        "data" => [
+            [
+                
+                "mobile" => "91" . $mobile,
+                "bodyValues" => [
+                    "1" => $job->clientInfo->name,
+                    "2" => $content,
+                    "3" => $wabaNumber,
+                ],
+            ],
+        ],
+    ];
+    
  }
  elseif($templateName == "app_job_comp"){
     $job = JobListSr::find($id);
