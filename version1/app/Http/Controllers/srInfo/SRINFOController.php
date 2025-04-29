@@ -4687,7 +4687,7 @@ $commonTempName = "app_temp_com";
         "data" => [
             [
                 
-                "mobile" => "91" . $mobile,
+                "mobile" => $mobile,
                 "bodyValues" => [
                     "1" => $job->clientInfo->name,
                     "2" => $content,
