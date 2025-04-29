@@ -4619,7 +4619,7 @@ $html.='<script type="text/php">
 public function whatsAppMessage($id,$templateName,$mobile)
 {
     try {
-        $url = 'https://waba.messagewall.in/restapi/requestjson.php';
+        $url = 'https://console.authkey.io/restapi/requestjson.php';
         $wabaNumber = '919385992862';  // WhatsApp Business Account number
         $apiKey = 'c3787c603e460aa6';      // API Key
 
