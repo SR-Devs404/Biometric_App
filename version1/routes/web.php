@@ -65,6 +65,8 @@ use App\Exports\SalesExport;
 use App\Exports\ExpenseExport;
 use Maatwebsite\Excel\Facades\Excel;
 use App\Http\Controllers\srInfo\CallController;
+use App\Http\Controllers\amc\AmcController;
+
 
 
 // Main Page Route
@@ -261,6 +263,10 @@ Route::get('/ticket-today', [TicketController::class, 'ticketTaskList'])->name('
 Route::get('/otp/{id}/{clientID}/{type}', [TicketController::class, 'otp'])->name('ticket-otp');
 Route::post('/otp-verify', [TicketController::class, 'otpVerify'])->name('otp-verify');
 Route::post('/task-amount', [TicketController::class, 'taskAmount'])->name('task-amount');
+
+//AMC 
+Route::get('/amc-list', [AmcController::class, 'amcList'])->name('amc-list');
+
 
 //Revenue
 Route::get('/revenue', [RevenueController::class, 'revenue'])->name('revenue');

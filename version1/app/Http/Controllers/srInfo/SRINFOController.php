@@ -4619,9 +4619,9 @@ $html.='<script type="text/php">
 public function whatsAppMessage($id,$templateName,$mobile)
 {
     try {
-        $url = 'https://api.dovesoft.io/REST/directApi/message';
-        $wabaNumber = '917904347400';  // WhatsApp Business Account number
-        $apiKey = '388b3515daXX';      // API Key
+        $url = 'https://waba.messagewall.in/restapi/requestjson.php';
+        $wabaNumber = '919385992862';  // WhatsApp Business Account number
+        $apiKey = 'c3787c603e460aa6';      // API Key
 
        $data = $this->whatsAppData($id,$templateName,$mobile);
 
@@ -4670,7 +4670,7 @@ public function whatsAppMessage($id,$templateName,$mobile)
 }
 public function whatsAppData($id,$templateName,$mobile){
  // Prepare the JSON data
- 
+ $wabaNumber = '919385992862';
 $commonTempName = "app_temp_com";
 
  if($templateName == "app_job_add"){
@@ -4682,31 +4682,27 @@ $commonTempName = "app_temp_com";
     }
     $content = "Your service Reference No: *[" . $job->job_id . "]* has been received.";
     $data = [
-        "to" => '91'.$mobile,
-        "type" => "template",
-        "template" => [
-            "language" => [
-                "policy" => "deterministic",
-                "code" => "en"
-            ],
-            "name" => $templateName,
-            "components" => [
+        "version"=> "2.0",
+        "country_code"=> "91",
+        "wid"=> "8485",
+        "type"=> "text",
+            "data" => [
                 [
-                    "type" => "body",
-                    "parameters" => [
+                    "mobile" => "91".$mobile,
+                    "headerValues" => [
+                        "headerData" => $job->clientInfo->name
+                    ],
+                    "bodyValues" => [
                         [
-                            "type" => "text",
-                            "text" => $job->clientInfo->name
+                            "1" => $content
                         ],
                         [
-                            "type" => "text",
-                            "text" => $job->job_id
+                            "2" => $wabaNumber
                         ]
                     ]
                 ]
             ]
-        ]
-    ];
+        ];
  }
  elseif($templateName == "app_job_comp"){
     $job = JobListSr::find($id);
