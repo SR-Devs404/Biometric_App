@@ -4636,8 +4636,9 @@ public function whatsAppMessage($id,$templateName,$mobile)
         curl_setopt($ch, CURLOPT_POSTFIELDS, $jsonData);
         curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
         curl_setopt($ch, CURLOPT_HTTPHEADER, [
-            'Authorization: Basic' . $apiKey,
-            'Content-Type: application/json'
+           'Content-Type: application/json',
+            'wabaNumber: ' . $wabaNumber,
+            'Key: ' . $apiKey
         ]);
 
         $apiResponse = curl_exec($ch);
