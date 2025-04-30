@@ -404,7 +404,7 @@ class SRINFOController extends Controller
         
 
         DB::commit();
-        return response()->json(['success' => true, 'message' => 'Job created successfully!','whatsapp_response' => $whatsAppResponse], 200);
+        return response()->json(['success' => true, 'message' => 'Job created successfully!'], 200);
 
     } catch (\Exception $e) {
         if (DB::transactionLevel() > 0) {
@@ -4634,10 +4634,10 @@ public function whatsAppMessage($id,$templateName,$mobile)
         curl_setopt($ch, CURLOPT_POST, true);
         curl_setopt($ch, CURLOPT_POSTFIELDS, $jsonData);
         curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-        // curl_setopt($ch, CURLOPT_HTTPHEADER, [
-        //     'Authorization: Basic' . $apiKey,
-        //     'Content-Type: application/json'
-        // ]);
+        curl_setopt($ch, CURLOPT_HTTPHEADER, [
+            'Authorization: Basic' . $apiKey,
+            'Content-Type: application/json'
+        ]);
 
         $apiResponse = curl_exec($ch);
         $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
@@ -4683,14 +4683,18 @@ $commonTempName = "app_temp_com";
     📞For any questions, call us at 9385992862
     🌐Visit our website: (www.srinfosolutions.com)";
     $data = [
-        "authkey" => "c3787c603e460aa6",
-        "mobile" => $mobile,
         "country_code" => "91",
         "wid" => "8501",
         "type" => "Text",
-        "name" => "SR INFOSOLUTIONS",
-        "1" => $job->clientInfo->name,
-        "2" => "From Application"
+        "data" => [
+            [
+                "mobile" => $mobile,
+                "bodyValues" => [
+                    "1" => $job->clientInfo->name,
+                    "2" => "From Application",
+                ],
+            ],
+        ],
     ];
     
  }
