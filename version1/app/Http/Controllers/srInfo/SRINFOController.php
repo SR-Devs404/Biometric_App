@@ -4633,7 +4633,7 @@ public function whatsAppMessage($id,$templateName,$mobile)
     $wid = "8501";
     $name = urlencode("SRINFO"); // encode name if it has spaces
     $param1 = urlencode("DANI");
-    $param2 = urlencode("From Application");
+    $param2 = urlencode("FromApplication");
 
     // Construct URL
     $url = "https://console.authkey.io/restapi/requestjson.php?authkey=$authkey&mobile=$mobile&country_code=$country_code&wid=$wid&name=$name&1=$param1&2=$param2";
