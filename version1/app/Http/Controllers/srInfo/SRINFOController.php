@@ -4684,17 +4684,13 @@ $commonTempName = "app_temp_com";
     🌐Visit our website: (www.srinfosolutions.com)";
     $data = [
         "country_code" => "91",
-        "wid" => "8501",
-        "type" => "Text",
         "mobile" => $mobile,
-        "data" => [
-            [
-                "bodyValues" => [
-                    "1" => $job->clientInfo->name,
-                    "2" => "From Application",
+        "wid" => "8501",
+        "type" => "text",
+        "bodyValues" => [
+                    "var1" => $job->clientInfo->name,
+                    "var2" => "From Application",
                 ],
-            ],
-        ],
     ];
     
  }
