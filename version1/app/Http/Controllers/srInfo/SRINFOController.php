@@ -4686,9 +4686,9 @@ $commonTempName = "app_temp_com";
         "country_code" => "91",
         "wid" => "8501",
         "type" => "Text",
+        "mobile" => $mobile,
         "data" => [
             [
-                "mobile" => $mobile,
                 "bodyValues" => [
                     "1" => $job->clientInfo->name,
                     "2" => "From Application",
