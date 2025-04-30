@@ -4619,7 +4619,7 @@ $html.='<script type="text/php">
 public function whatsAppMessage($id,$templateName,$mobile)
 {
     try {
-        $url = 'https://waba.messagewall.in/restapi/request.php?';
+        $url = 'https://console.authkey.io/restapi/request.php?';
         $wabaNumber = '919385992862';  // WhatsApp Business Account number
         $apiKey = 'c3787c603e460aa6';      // API Key
 
@@ -4683,19 +4683,22 @@ $commonTempName = "app_temp_com";
     📞For any questions, call us at 9385992862
     🌐Visit our website: (www.srinfosolutions.com)";
     $data = [
-        "version" => "2.0",
         "country_code" => "91",
         "wid" => "8501",
         "type" => "text",
-        "data" => [
-            [
-                "mobile" => $mobile,
-                "bodyValues" => [
-                    "1" => $job->clientInfo->name,
-                    "2" => "From Application",
-                ],
-            ],
-        ],
+        "authkey" => "c3787c603e460aa6",
+        "mobile" => $mobile,
+        "1" => $job->clientInfo->name,
+        "2" => "From Application"
+        // "data" => [
+        //     [
+        //         "mobile" => $mobile,
+        //         "bodyValues" => [
+        //             "1" => $job->clientInfo->name,
+        //             "2" => "From Application",
+        //         ],
+        //     ],
+        // ],
     ];
     
  }
