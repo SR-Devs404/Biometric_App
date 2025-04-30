@@ -404,7 +404,7 @@ class SRINFOController extends Controller
         
 
         DB::commit();
-        return response()->json(['success' => true, 'message' => 'Job created successfully!'], 200);
+        return response()->json(['success' => true, 'message' => 'Job created successfully!', "whatsappResponse" => $whatsAppResponse['response']], 200);
 
     } catch (\Exception $e) {
         if (DB::transactionLevel() > 0) {
