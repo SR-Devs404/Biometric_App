@@ -4688,17 +4688,9 @@ $commonTempName = "app_temp_com";
         "type" => "text",
         "authkey" => "c3787c603e460aa6",
         "mobile" => $mobile,
+        "name" => "SR INFOSOLUTIONS",
         "1" => $job->clientInfo->name,
         "2" => "From Application"
-        // "data" => [
-        //     [
-        //         "mobile" => $mobile,
-        //         "bodyValues" => [
-        //             "1" => $job->clientInfo->name,
-        //             "2" => "From Application",
-        //         ],
-        //     ],
-        // ],
     ];
     
  }
