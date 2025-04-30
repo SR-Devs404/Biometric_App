@@ -4619,7 +4619,8 @@ $html.='<script type="text/php">
 public function whatsAppMessage($id,$templateName,$mobile)
 {
     try {
-        $url = 'https://console.authkey.io/restapi/request.php?';
+        // $url = 'https://console.authkey.io/restapi/request.php?';
+        $url = 'https://waba.messagewall.in/restapi/requestjson.php';
         $wabaNumber = '919385992862';  // WhatsApp Business Account number
         $apiKey = 'c3787c603e460aa6';      // API Key
 
@@ -4678,10 +4679,6 @@ $commonTempName = "app_temp_com";
     if($mobile == 0){
         $mobile = $job->clientInfo->mobile_no;
     }
-    $content = "Your service Reference No: *[" . $job->job_id . "]* has been received.  
-    😊Thank you for choosing our SR InfoSolutions for your service needs!.  
-    📞For any questions, call us at 9385992862
-    🌐Visit our website: (www.srinfosolutions.com)";
     $data = [
         "country_code" => "91",
         "mobile" => $mobile,
