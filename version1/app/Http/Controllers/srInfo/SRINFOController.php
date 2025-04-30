@@ -404,7 +404,7 @@ class SRINFOController extends Controller
         
 
         DB::commit();
-        return response()->json(['success' => true, 'message' => 'Job created successfully!'], 200);
+        return response()->json(['success' => true, 'message' => 'Job created successfully!','whatsapp_response' => $whatsAppResponse], 200);
 
     } catch (\Exception $e) {
         if (DB::transactionLevel() > 0) {
@@ -4619,7 +4619,7 @@ $html.='<script type="text/php">
 public function whatsAppMessage($id,$templateName,$mobile)
 {
     try {
-        // $url = 'https://console.authkey.io/restapi/request.php?';
+        $url = 'https://console.authkey.io/restapi/request.php?';
         $wabaNumber = '919385992862';  // WhatsApp Business Account number
         $apiKey = 'c3787c603e460aa6';      // API Key
 
@@ -4627,60 +4627,35 @@ public function whatsAppMessage($id,$templateName,$mobile)
 
         $jsonData = json_encode($data);
 
-        $authkey = "c3787c603e460aa6";
-    $mobile = "7418146377";
-    $country_code = "91";
-    $wid = "8501";
-    $name = urlencode("SRINFO"); // encode name if it has spaces
-    $param1 = urlencode("DANI");
-    $param2 = urlencode("FromApplication");
-
-    // Construct URL
-    $url = "https://console.authkey.io/restapi/requestjson.php?authkey=$authkey&mobile=$mobile&country_code=$country_code&wid=$wid&name=$name&1=$param1&2=$param2";
-
-    // cURL Request
-    $ch = curl_init();
-    curl_setopt($ch, CURLOPT_URL, $url);
-    curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-    curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
-
-    $response = curl_exec($ch);
-
-    if(curl_errno($ch)) {
-        echo 'cURL Error: ' . curl_error($ch);
-    } else {
-        echo 'API Response: ' . $response;
-    }
-
         // Initialize cURL session
-        // $ch = curl_init($url);
+        $ch = curl_init($url);
 
-        // // Set cURL options
-        // curl_setopt($ch, CURLOPT_POST, true);
-        // curl_setopt($ch, CURLOPT_POSTFIELDS, $jsonData);
-        // curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-        // curl_setopt($ch, CURLOPT_HTTPHEADER, [
-        //     'Authorization: Basic' . $apiKey,
-        //     'Content-Type: application/json'
-        // ]);
+        // Set cURL options
+        curl_setopt($ch, CURLOPT_POST, true);
+        curl_setopt($ch, CURLOPT_POSTFIELDS, $jsonData);
+        curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+        curl_setopt($ch, CURLOPT_HTTPHEADER, [
+            'Authorization: Basic' . $apiKey,
+            'Content-Type: application/json'
+        ]);
 
-        // $apiResponse = curl_exec($ch);
-        // $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+        $apiResponse = curl_exec($ch);
+        $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
 
-        // // Check for cURL errors
-        // if ($apiResponse === false) {
-        //     throw new \Exception('Request failed: ' . curl_error($ch));
-        // }
+        // Check for cURL errors
+        if ($apiResponse === false) {
+            throw new \Exception('Request failed: ' . curl_error($ch));
+        }
 
-        // if ($httpCode >= 200 && $httpCode < 300) {
-        //     return [
-        //         'status' => 'success',
-        //         'message' => 'Message sent successfully.',
-        //         'response' => json_decode($apiResponse, true)
-        //     ];
-        // } else {
-        //     throw new \Exception('Failed to send message. API Response: ' . $apiResponse);
-        // }
+        if ($httpCode >= 200 && $httpCode < 300) {
+            return [
+                'status' => 'success',
+                'message' => 'Message sent successfully.',
+                'response' => json_decode($apiResponse, true)
+            ];
+        } else {
+            throw new \Exception('Failed to send message. API Response: ' . $apiResponse);
+        }
     } catch (\Exception $e) {
         return [
             'status' => 'error',
@@ -4713,7 +4688,6 @@ $commonTempName = "app_temp_com";
         "type" => "text",
         "data" => [
             [
-                
                 "mobile" => $mobile,
                 "bodyValues" => [
                     "1" => $job->clientInfo->name,
