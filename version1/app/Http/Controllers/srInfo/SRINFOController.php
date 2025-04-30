@@ -4622,7 +4622,7 @@ public function whatsAppMessage($id,$templateName,$mobile)
         $url = 'https://console.authkey.io/restapi/requestjson.php';
         // $url = 'https://waba.messagewall.in/restapi/requestjson.php';
         $wabaNumber = '919385992862';  // WhatsApp Business Account number
-        $apiKey = 'c3787c603e460aa6';      // API Key
+        $apiKey = '0e6adb73cdc8063c';      // API Key
 
        $data = $this->whatsAppData($id,$templateName,$mobile);
 
