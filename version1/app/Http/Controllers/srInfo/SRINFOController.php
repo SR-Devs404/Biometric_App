@@ -4636,7 +4636,7 @@ public function whatsAppMessage($id,$templateName,$mobile)
         curl_setopt($ch, CURLOPT_POSTFIELDS, $jsonData);
         curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
         curl_setopt($ch, CURLOPT_HTTPHEADER, [
-            'Authorization: Basic<'. $apiKey.'>',
+            'Authorization: Basic' . $apiKey,
             'Content-Type: application/json'
         ]);
 
@@ -4684,8 +4684,8 @@ $commonTempName = "app_temp_com";
         "wid" => "8501",
         "type" => "text",
         "bodyValues" => [
-                    "name" => $job->clientInfo->name,
-                    "content" => "From Application",
+                    "var1" => $job->clientInfo->name,
+                    "var2" => "From Application",
                 ],
     ];
     
