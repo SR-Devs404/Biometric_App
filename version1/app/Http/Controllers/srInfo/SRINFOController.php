@@ -4679,8 +4679,8 @@ $commonTempName = "app_temp_com";
     if($mobile == 0){
         $mobile = $job->clientInfo->mobile_no;
     }
-    
-    $content = "Your service reference number *[" . $job->job_id . "]* has been received.\nWe will update you with the next steps shortly.";
+
+    $content = "Your service reference number *[" . $job->job_id . "]* has been received. We will update you with the next steps shortly.";
 
     $data = [
         "country_code" => "91",
