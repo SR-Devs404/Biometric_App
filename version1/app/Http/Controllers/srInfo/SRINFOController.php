@@ -4742,30 +4742,14 @@ $commonTempName = "app_temp_com";
     $content = "We regret to inform you that your service Reference No: *[" . $job->job_id . "]* for your laptop/desktop cannot be completed due to unforeseen issues or conditions. Action Required: *Please arrange to collect your laptop/desktop as soon as possible.*";
 
     $data = [
-        "to" => '91'.$mobile,
-        "type" => "template",
-        "template" => [
-            "language" => [
-                "policy" => "deterministic",
-                "code" => "en"
-            ],
-            "name" => $templateName,
-            "components" => [
-                [
-                    "type" => "body",
-                    "parameters" => [
-                        [
-                            "type" => "text",
-                            "text" => $job->clientInfo->name
-                        ],
-                        [
-                            "type" => "text",
-                            "text" => $job->job_id
-                        ]
-                    ]
-                ]
-            ]
-        ]
+        "country_code" => "91",
+        "mobile" => $mobile,
+        "wid" => "8501",
+        "type" => "text",
+        "bodyValues" => [
+                    "1" => $job->clientInfo->name,
+                    "2" => $content,
+                ],
     ];
  }
  elseif($templateName == "review3"){
