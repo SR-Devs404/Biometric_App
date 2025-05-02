@@ -4760,26 +4760,13 @@ $commonTempName = "app_temp_com";
     }
     
     $data = [
-        "to" => '91'.$mobile,
-        "type" => "template",
-        "template" => [
-            "language" => [
-                "policy" => "deterministic",
-                "code" => "en"
-            ],
-            "name" => $templateName,
-            "components" => [
-                [
-                    "type" => "body",
-                    "parameters" => [
-                        [
-                            "type" => "text",
-                            "text" => $job->clientInfo->name
-                        ]
-                    ]
-                ]
-            ]
-        ]
+        "country_code" => "91",
+        "mobile" => $mobile,
+        "wid" => "8501",
+        "type" => "text",
+        "bodyValues" => [
+                    "1" => $job->clientInfo->name,
+                ],
     ];
  }
 
