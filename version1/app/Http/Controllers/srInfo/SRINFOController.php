@@ -4687,7 +4687,7 @@ $commonTempName = "app_temp_com";
         "type" => "text",
         "bodyValues" => [
                     "1" => $job->clientInfo->name,
-                    "2" => "From Application",
+                    "2" => $content,
                 ],
     ];
     
