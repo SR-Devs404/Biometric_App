@@ -1324,7 +1324,7 @@ $(document).ready(function () {
                         } else {
                             showAlert(response.message, 'alert-danger', 'mdi mdi-alert-outline');
                         }
-                        //setTimeout(() => location.reload(), 3000);
+                        setTimeout(() => location.reload(), 3000);
                     },
                     error: function (xhr) {
                         hideLoader();
