@@ -4875,33 +4875,16 @@ elseif($templateName == "warning"){
         $mobile = $job->clientInfo->mobile_no;
     }
 
-    $content = "Reminder: Unclaimed Device – Ref No: *[" . $job->job_id . "]* Despite prior notice, your laptop/desktop is still uncollected. Please collect it within 7 days to avoid it being marked unclaimed and sent for scrapping as per policy. Urgent action required.";
+    $content = "Reminder: Unclaimed Device - Ref No: *[" . $job->job_id . "]* Despite prior notice, your laptop/desktop is still uncollected. Please collect it within 7 days to avoid it being marked unclaimed and sent for scrapping as per policy. Urgent action required.";
     $data = [
-        "to" => '91'.$mobile,
-        "type" => "template",
-        "template" => [
-            "language" => [
-                "policy" => "deterministic",
-                "code" => "en"
-            ],
-            "name" => $commonTempName,
-            "components" => [
-                [
-                    "type" => "body",
-                    "parameters" => [
-                        [
-                            "type" => "text",
-                            "text" => $job->clientInfo->name
-                        ],
-                        [
-                            "type" => "text",
-                            "text" => $content
-                        ]
-                        
-                    ]
-                ]
-            ]
-        ]
+        "country_code" => "91",
+        "mobile" => $mobile,
+        "wid" => "8501",
+        "type" => "text",
+        "bodyValues" => [
+                    "1" => $job->clientInfo->name,
+                    "2" => $content,
+                ],
     ];
  }
 
