@@ -4631,14 +4631,14 @@ public function whatsAppMessage($id,$templateName,$mobile)
         // Initialize cURL session
         $ch = curl_init($url);
 
-// Set cURL options
-curl_setopt($ch, CURLOPT_POST, true);
-curl_setopt($ch, CURLOPT_POSTFIELDS, $jsonData);
-curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-curl_setopt($ch, CURLOPT_HTTPHEADER, [
-    'Authorization: Basic ' . $apiKey, // add space after 'Basic'
-    'Content-Type: application/json'
-]);
+        // Set cURL options
+        curl_setopt($ch, CURLOPT_POST, true);
+        curl_setopt($ch, CURLOPT_POSTFIELDS, $jsonData);
+        curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+        curl_setopt($ch, CURLOPT_HTTPHEADER, [
+            'Authorization: Basic ' . $apiKey, // add space after 'Basic'
+            'Content-Type: application/json'
+        ]);
 
 $apiResponse = curl_exec($ch);
 $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
@@ -4685,8 +4685,8 @@ $commonTempName = "app_temp_com";
         "wid" => "8501",
         "type" => "text",
         "bodyValues" => [
-                    "var1" => $job->clientInfo->name,
-                    "var2" => "From Application",
+                    "1" => $job->clientInfo->name,
+                    "2" => "From Application",
                 ],
     ];
     
