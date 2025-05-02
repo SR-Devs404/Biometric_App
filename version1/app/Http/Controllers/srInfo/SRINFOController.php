@@ -4631,17 +4631,18 @@ public function whatsAppMessage($id,$templateName,$mobile)
         // Initialize cURL session
         $ch = curl_init($url);
 
-        // Set cURL options
-        curl_setopt($ch, CURLOPT_POST, true);
-        curl_setopt($ch, CURLOPT_POSTFIELDS, $jsonData);
-        curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-        curl_setopt($ch, CURLOPT_HTTPHEADER, [
-            'Authorization: Basic' . $apiKey,
-            'Content-Type: application/json'
-        ]);
+// Set cURL options
+curl_setopt($ch, CURLOPT_POST, true);
+curl_setopt($ch, CURLOPT_POSTFIELDS, $jsonData);
+curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+curl_setopt($ch, CURLOPT_HTTPHEADER, [
+    'Authorization: Basic ' . $apiKey, // add space after 'Basic'
+    'Content-Type: application/json'
+]);
 
-        $apiResponse = curl_exec($ch);
-        $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+$apiResponse = curl_exec($ch);
+$httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+
 
         if ($apiResponse === false) {
             throw new \Exception('Request failed: ' . curl_error($ch));
