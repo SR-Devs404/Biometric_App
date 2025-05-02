@@ -4680,10 +4680,7 @@ $commonTempName = "app_temp_com";
         $mobile = $job->clientInfo->mobile_no;
     }
 
-    $content = "Your service Reference No: *[" . $job->job_id . "]* has been received.   
-    😊Thank you for choosing *SR InfoSolutions* for your service needs!.  
-    🌐 Visit us: 
-    www.srinfosolutions.com";
+    $content = "Your service Reference No: *[" . $job->job_id . "]* has been received.   😊Thank you for choosing *SR InfoSolutions* for your service needs!.🌐 Visit us: www.srinfosolutions.com";
 
     $data = [
         "country_code" => "91",
