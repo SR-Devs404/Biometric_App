@@ -4754,7 +4754,7 @@ $commonTempName = "app_temp_com";
  }
  elseif($templateName == "review3"){
     $job = JobListSr::find($id);
-
+dd($job);
     if($mobile == 0){
         $mobile = $job->clientInfo->mobile_no;
     }
