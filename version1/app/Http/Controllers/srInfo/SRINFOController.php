@@ -4780,39 +4780,20 @@ $commonTempName = "app_temp_com";
         $url = env('SEND_BILL_URL').$id;
     }
 
-    
-
     $data = [
-        "to" => '91'.$mobile,
-        "type" => "template",
-        "template" => [
-            "language" => [
-                "policy" => "deterministic",
-                "code" => "en"
-            ],
-            "name" => $templateName,
-            "components" => [
-                [
-                    "type" => "body",
-                    "parameters" => [
-                        [
-                            "type" => "text",
-                            "text" => $billing->clientInfo->name
-                        ],
-                        [
-                            "type" => "text",
-                            "text" => $billing->invoice_no
-                        ],
-                        [
-                            "type" => "text",
-                            "text" => $url
-                        ],
-                        
-                    ]
-                ]
-            ]
-        ]
+        "country_code" => "91",
+        "mobile" => $mobile,
+        "wid" => "8642",
+        "type" => "text",
+        "bodyValues" => [
+                    "1" => $billing->clientInfo->name,
+                    "2" => "Invoice",
+                    "3" => $billing->invoice_no,
+                    "4" => $url,
+                ],
     ];
+
+    
 }
 
 elseif ($templateName == "sr_link_est") {
@@ -4823,36 +4804,23 @@ elseif ($templateName == "sr_link_est") {
     if($mobile == 0){
         $mobile = $estimate->clientInfo->mobile_no;
     }
-    
 
     $data = [
-        "to" => '91'.$mobile,
-        "type" => "template",
-        "template" => [
-            "language" => [
-                "policy" => "deterministic",
-                "code" => "en"
-            ],
-            "name" => $templateName,
-            "components" => [
-                [
-                    "type" => "body",
-                    "parameters" => [
-                        [
-                            "type" => "text",
-                            "text" => $estimate->clientInfo->name
-                        ],
-                        
-                        [
-                            "type" => "text",
-                            "text" => $url
-                        ],
-                        
-                    ]
-                ]
-            ]
-        ]
+        "country_code" => "91",
+        "mobile" => $mobile,
+        "wid" => "8642",
+        "type" => "text",
+        "bodyValues" => [
+                    "1" => $estimate->clientInfo->name,
+                    "2" => "Estimation",
+                    "3" => $estimate->estimation_no,
+                    "4" => $url,
+                ],
     ];
+
+    
+
+    
 }
 elseif($templateName == "warning"){
     $job = JobListSr::find($id);
