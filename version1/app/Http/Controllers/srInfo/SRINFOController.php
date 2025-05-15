@@ -4538,11 +4538,11 @@ $html .= '</td>
                     }  
                 }
                 $html .= '</ul></td>
-                            <td style="font-family: DejaVu Sans; font-size: 13px; font-weight: bold;">' . $item->hsn . '</td>
-                            <td style="font-family: DejaVu Sans; font-size: 13px; font-weight: bold;">' . $item->tax . '</td>
-                            <td style="font-family: DejaVu Sans; font-size: 13px; font-weight: bold;">' . $item->qty . '</td>
-                            <td style="font-family: DejaVu Sans; font-size: 13px; font-weight: bold;">' . NumberFormatter::formatIndian($item->rate) . '</td>
-                            <td style="font-family: DejaVu Sans; font-size: 13px; font-weight: bold;">' . NumberFormatter::formatIndian($item->total_amt) . '</td>
+                            <td style="font-family: DejaVu Sans; font-size: 13px; font-weight: bold;">' . ($item->hsn =="nill" ? ' ' : $item->hsn ). '</td>
+                            <td style="font-family: DejaVu Sans; font-size: 13px; font-weight: bold;">' . ($item->tax == 0 ? '' : $item->tax) . '</td>
+                            <td style="font-family: DejaVu Sans; font-size: 13px; font-weight: bold;">' . ($item->qty == 0 ? '' : $item->qty) . '</td>
+                            <td style="font-family: DejaVu Sans; font-size: 13px; font-weight: bold;">' . ($item->total_amt == 0 ? '' : NumberFormatter::formatIndian($item->rate)) . '</td>
+                            <td style="font-family: DejaVu Sans; font-size: 13px; font-weight: bold;">' . ($item->total_amt == 0 ? '' : NumberFormatter::formatIndian($item->total_amt)) . '</td>
                         </tr>';
             }
     $html .= '</tbody>
