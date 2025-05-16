@@ -246,9 +246,9 @@ public function tabClose(Request $request){
   public function whatsAppMessage($id,$templateName)
 {
     try {
-        $url = 'https://api.dovesoft.io/REST/directApi/message';
-        $wabaNumber = '917904347400';  // WhatsApp Business Account number
-        $apiKey = '388b3515daXX';      // API Key
+        $url = 'https://authkey.io/restapi/requestjson.php';
+        $wabaNumber = '919385992862';  // WhatsApp Business Account number
+        $apiKey = '0e6adb73cdc8063c';      // API Key
 
        $data = $this->whatsAppData($id,$templateName);
 
@@ -262,15 +262,14 @@ public function tabClose(Request $request){
         curl_setopt($ch, CURLOPT_POSTFIELDS, $jsonData);
         curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
         curl_setopt($ch, CURLOPT_HTTPHEADER, [
-            'Content-Type: application/json',
-            'wabaNumber: ' . $wabaNumber,
-            'Key: ' . $apiKey
+            'Authorization: Basic ' . $apiKey, // add space after 'Basic'
+            'Content-Type: application/json'
         ]);
 
-        $apiResponse = curl_exec($ch);
-        $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+$apiResponse = curl_exec($ch);
+$httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
 
-        // Check for cURL errors
+
         if ($apiResponse === false) {
             throw new \Exception('Request failed: ' . curl_error($ch));
         }
@@ -306,35 +305,16 @@ public function whatsAppData($id,$templateName){
      $link = env('OTP_URL').$id."/".$user->otp;
  
      $data = [
-         "to" => '91'.$user->mobile_no,
-         "type" => "template",
-         "template" => [
-             "language" => [
-                 "policy" => "deterministic",
-                 "code" => "en"
-             ],
-             "name" => $templateName,
-             "components" => [
-                 [
-                     "type" => "body",
-                     "parameters" => [
-                         [
-                             "type" => "text",
-                             "text" => $user->name
-                         ],
-                         [
-                             "type" => "text",
-                             "text" => $user->otp
-                         ],
-                         [
-                            "type" => "text",
-                            "text" => $link
-                        ]
-                     ]
-                 ]
-             ]
-         ]
-     ];
+        "country_code" => "91",
+        "mobile" => $user->mobile_no,
+        "wid" => "8501",
+        "type" => "text",
+        "bodyValues" => [
+                    "1" => $user->name,
+                    "2" => "OTP to update your password is: ". $user->otp,
+                    "3" => "link to autofill the OTP: ".$link
+                ],
+    ];
   }
 
  return $data;
