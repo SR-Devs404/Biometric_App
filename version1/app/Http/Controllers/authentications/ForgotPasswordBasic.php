@@ -307,7 +307,7 @@ public function whatsAppData($id,$templateName){
      $data = [
         "country_code" => "91",
         "mobile" => $user->mobile_no,
-        "wid" => "8501",
+        "wid" => "9019",
         "type" => "text",
         "bodyValues" => [
                     "1" => $user->name,
