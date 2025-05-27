@@ -3717,7 +3717,10 @@ public function jobStatusUpdate(Request $request){
         <title>Estimate PDF</title>
         <style>
             @page {
-                margin-bottom: 100px;
+                margin-top: 20px;
+                margin-right: 20px;
+                margin-left: 20px;
+                margin-bottom: 40px;
             }
             body {
                 font-family: Arial, sans-serif;
@@ -3738,7 +3741,7 @@ public function jobStatusUpdate(Request $request){
             }
             .header {
                 text-align: center;
-                margin-bottom: 20px;
+                margin-bottom: 5px;
             }
             .header img {
                 max-width: 100%;
@@ -3802,48 +3805,48 @@ public function jobStatusUpdate(Request $request){
         <h3 style="text-align: center; color: ' . $theme->primaryColor . '; margin: 5px 0;">Estimation</h3>
 
         <!-- Table -->
-        <table style="width: 100%; border-collapse: collapse; border: 1px solid #ddd;">
+        <table style="width: 100%; border-collapse: collapse; border: 1px solid #ddd; margin-top: 5px;">
             <tr>
                 <!-- Left Column (Client Details) -->
                 <td style="vertical-align: top; width: 50%; padding: 10px; border-right: 2px solid #ddd;">
-                    <p style="margin: 0;"><strong>Name:</strong> ' . $estimate->clientInfo->billing_name . '</p>
-                    <p style="margin: 0;"><strong>Mobile:</strong> ' . $estimate->clientInfo->billing_mobile . '</p>';
+                    <p style="margin: 0;font-family: DejaVu Sans; font-size: 13px;"><strong>Name:</strong> ' . strtoupper($estimate->clientInfo->billing_name) . '</p>
+                    <p style="margin: 0;font-family: DejaVu Sans; font-size: 13px;"><strong>Mobile:</strong> ' . $estimate->clientInfo->billing_mobile . '</p>';
     if (!empty($estimate->clientInfo->billing_address)) {
-        $html .= '<p style="margin: 0;"><strong>Address:</strong> ' . $estimate->clientInfo->billing_address . '</p>';
+        $html .= '<p style="margin: 0;font-family: DejaVu Sans; font-size: 13px;"><strong>Address:</strong> ' . $estimate->clientInfo->billing_address . '</p>';
     }
     $html .= '
                 </td>
 
                 <!-- Right Column (Estimation Details) -->
                 <td style="vertical-align: top; width: 50%; text-align: center;">
-                    <p style="margin: 0;"><strong>Estimation No:</strong> ' . $estimate->estimation_no . '</p><br>
-                    <p style="margin: 0;"><strong>Estimation Date:</strong> ' . Carbon::parse($estimate->date)->format('d-m-Y') . '</p>
+                    <p style="margin: 0;font-family: DejaVu Sans; font-size: 13px;"><strong>Estimation No:</strong> ' . $estimate->estimation_no . '</p><br>
+                    <p style="margin: 0;font-family: DejaVu Sans; font-size: 13px;"><strong>Estimation Date:</strong> ' . Carbon::parse($estimate->date)->format('d-m-Y') . '</p>
                 </td>
             </tr>
         </table>
 
-        <table>
+        <table style="margin-top: 5px;">
             <thead>
                 <tr>
-                    <th>#</th>
-                    <th style="width: 30%;">Item Description</th>
-                    <th style="width: 18%;">HSN/SAC</th>
-                    <th style="width: 7%;">GST %</th>
-                    <th style="width: 7%;">Qty</th>
-                    <th style="width: 15%;">Rate</th>
-                    <th style="width: 18%;">Amount</th>
+                    <th style="font-family: DejaVu Sans; font-size: 13px;">#</th>
+                    <th style="width: 30%; font-family: DejaVu Sans; font-size: 13px;">Item Description</th>
+                    <th style="width: 18%; font-family: DejaVu Sans; font-size: 13px;">HSN/SAC</th>
+                    <th style="width: 7%; font-family: DejaVu Sans; font-size: 13px;">GST%</th>
+                    <th style="width: 7%; font-family: DejaVu Sans; font-size: 13px;">Qty</th>
+                    <th style="width: 15%; font-family: DejaVu Sans; font-size: 13px;">Rate</th>
+                    <th style="width: 18%; font-family: DejaVu Sans; font-size: 13px;">Amount</th>
                 </tr>
             </thead>
             <tbody>';
     foreach ($estimate->estimateItemInfo as $item) {
         $html .= '<tr>
-                    <td style="font-family: DejaVu Sans; font-size: 13px; font-weight: bold;">' . $item->s_no . '</td>
-                    <td style="font-family: DejaVu Sans; font-size: 13px; font-weight: bold;">' . $item->product . '</td>
-                    <td style="font-family: DejaVu Sans; font-size: 13px; font-weight: bold;">' . $item->hsn . '</td>
-                    <td style="font-family: DejaVu Sans; font-size: 13px; font-weight: bold;">' . $item->tax . '</td>
-                    <td style="font-family: DejaVu Sans; font-size: 13px; font-weight: bold;">' . $item->qty . '</td>
-                    <td style="font-family: DejaVu Sans; font-size: 13px; font-weight: bold;">' . NumberFormatter::formatIndian($item->rate) . '</td>
-                    <td style="font-family: DejaVu Sans; font-size: 13px; font-weight: bold;">' . NumberFormatter::formatIndian($item->total_amt) . '</td>
+                    <td style="font-family: DejaVu Sans; font-size: 12px; font-weight: bold;">' . $item->s_no . '</td>
+                    <td style="font-family: DejaVu Sans; font-size: 12px; font-weight: bold;">' . $item->product . '</td>
+                    <td style="font-family: DejaVu Sans; font-size: 12px; font-weight: bold;">' . $item->hsn . '</td>
+                    <td style="font-family: DejaVu Sans; font-size: 12px; font-weight: bold;">' . $item->tax . '</td>
+                    <td style="font-family: DejaVu Sans; font-size: 12px; font-weight: bold;">' . $item->qty . '</td>
+                    <td style="font-family: DejaVu Sans; font-size: 12px; font-weight: bold;">' . NumberFormatter::formatIndian($item->rate) . '</td>
+                    <td style="font-family: DejaVu Sans; font-size: 12px; font-weight: bold;">' . NumberFormatter::formatIndian($item->total_amt) . '</td>
                 </tr>';
     }
     $html .= '</tbody>
@@ -4393,7 +4396,10 @@ private function salesSendPdf($invoice, $grandTotalInWords)
         <title>Sales PDF</title>
         <style>
             @page {
-                margin-bottom: 100px;
+                margin-top: 20px;
+                margin-right: 20px;
+                margin-left: 20px;
+                margin-bottom: 40px;
             }
             body {
                 font-family: Arial, sans-serif;
@@ -4414,7 +4420,7 @@ private function salesSendPdf($invoice, $grandTotalInWords)
             }
             .header {
                 text-align: center;
-                margin-bottom: 20px;
+                margin-bottom: 10px;
             }
             .header img {
                 max-width: 100%;
@@ -4475,74 +4481,83 @@ private function salesSendPdf($invoice, $grandTotalInWords)
             <img src="' . $headerPath . '" alt="Header Image">
         </div>
 <!-- Title -->
-<h3 style="text-align: center; color: ' . $theme->primaryColor . '; margin: 5px 0;">Invoice</h3>';
+<h3 style="text-align: center; color: ' . $theme->primaryColor . '; margin: 5px 0;"> SALES INVOICE</h3>';
 
 $html.='
 <!-- Table -->
-<table style="width: 100%; border-collapse: collapse; border: 1px solid #ddd;">
+<table style="width: 100%; border-collapse: collapse; border: 1px solid #ddd; margin-top: 1px;">
     <tr>
-        <!-- Left Column (Client Details) -->
+
         <td style="vertical-align: top; width: 50%; padding: 10px; border-right: 2px solid #ddd;">
-            <p style="margin: 0;">
-                <strong>Name:</strong> ' . $invoice->clientInfo->billing_name . '</p>
-            <p style="margin: 0;"><strong>Mobile:</strong> ' . $invoice->clientInfo->billing_mobile . '</p>';
+            <p style="margin: 0; font-family: DejaVu Sans; font-size: 13px;">
+                <strong>Name:</strong> ' . strtoupper($invoice->clientInfo->billing_name) . '</p>
+            <p style="margin: 0; font-family: DejaVu Sans; font-size: 13px;"><strong>Mobile:</strong> ' . $invoice->clientInfo->billing_mobile . '</p>';
 
 if (!empty($invoice->clientInfo->billing_address)) {
-    $html .= '<p style="margin: 0;"><strong>Address:</strong> ' . $invoice->clientInfo->billing_address . '</p>';
+    $html .= '<p style="margin: 0; font-family: DejaVu Sans; font-size: 13px;"><strong>Address:</strong> ' . $invoice->clientInfo->billing_address . '</p>';
 }
 
 // Condition to check if type is 1 and GST number is available
 if ($invoice->type != 2 && !empty($invoice->clientInfo->gst_no)) {
-    $html .= '<p style="margin: 0;"><strong>GST:</strong> ' . $invoice->clientInfo->gst_no . '</p>';
+    $html .= '<p style="margin: 0; font-family: DejaVu Sans; font-size: 13px;"><strong>GST:</strong> ' . $invoice->clientInfo->gst_no . '</p>';
 }
 
 $html .= '</td>
 
-        <!-- Right Column (Estimation Details) -->
         <td style="vertical-align: top; width: 50%;  text-align: center;">
-            <p style="margin: 0;">
-                <strong>Invoice No:</strong> ' . $invoice->invoice_no . '</p><br>
-            <p style="margin: 0;"><strong>Invoice Date:</strong> ' . Carbon::parse($invoice->created_at)->format('d-m-Y') . '
+            <p style="margin: 0; font-family: DejaVu Sans; font-size: 13px;">
+                <strong>Invoice No:</strong> ' . $invoice->invoice_no . '</p>
+            <p style="margin: 0; font-family: DejaVu Sans; font-size: 13px;"><strong>Invoice Date:</strong> ' . Carbon::parse($invoice->created_at)->format('d-m-Y') . '
             </p>
         </td>
     </tr>
 </table>
 
-        <table>
+
+        <table style="margin-top: 10px;">
            <thead>
     <tr>
         <th>#</th>
-        <th style="width: 30%;">Item Description</th>
-        <th style="width: 18%;">HSN/SAC</th>';
+        <th style="width: 30%; font-family: DejaVu Sans; font-size: 13px; font-weight: bold;">Item Description</th>
+        <th style="width: 18%; font-family: DejaVu Sans; font-size: 13px; font-weight: bold;">HSN/SAC</th>';
         if($invoice->type == 3){
-            $html .= '<th style="width: 7%;">IGST %</th>';
+            $html .= '<th style="width: 7%; font-family: DejaVu Sans; font-size: 13px; font-weight: bold;">IGST%</th>';
         }
         else{
-            $html .= '<th style="width: 7%;">GST %</th>';
+            $html .= '<th style="width: 7%; font-family: DejaVu Sans; font-size: 13px; font-weight: bold;">GST%</th>';
         }
-        $html .= '<th style="width: 7%;">Qty</th>
-        <th style="width: 15%;">Rate</th>
-        <th style="width: 18%;">Amount</th>
+        $html .= '<th style="width: 7%; font-family: DejaVu Sans; font-size: 12px; font-weight: bold;">Qty</th>
+        <th style="width: 15%; font-family: DejaVu Sans; font-size: 13px; font-weight: bold;">Rate</th>
+        <th style="width: 18%; font-family: DejaVu Sans; font-size: 13px; font-weight: bold;">Amount</th>
     </tr>
 </thead>
             <tbody>';
             foreach ($invoice->billingItemInfo as $item) {
                 $html .= '<tr>
-                            <td style="font-family: DejaVu Sans; font-size: 13px; font-weight: bold;">' . $item->s_no . '</td>
-                            <td style="font-family: DejaVu Sans; font-size: 13px; font-weight: bold;">
-                                ' . $item->product . '<br>
-                                <ul>';
-                foreach (explode(',', $item->sno) as $sno) {
-                    if(!Str::startsWith($sno, 'no-') && !Str::startsWith($sno, 'nill')){
-                        $html .= '<li>' . $sno . '</li>';
-                    }  
-                }
+                            <td style="font-family: DejaVu Sans; font-size: 12px; font-weight: bold;">' . $item->s_no . '</td>
+                            <td style="font-family: DejaVu Sans; font-size: 12px; font-weight: bold;">
+                                ' . $item->product . '<br>';
+                                
+                            $validSnos = array_filter(
+                                explode(',', $item->sno),
+                                fn($sno) => !Str::startsWith(Str::lower($sno), 'no-') && !Str::startsWith(Str::lower($sno), 'nill')
+                            );
+
+                            if (!empty($validSnos)) {
+                                $html .= '<ul>';
+                                foreach ($validSnos as $sno) {
+                                    $html .= '<li>' . trim($sno) . '</li>';
+                                }
+                                $html .= '</ul>';
+                            }
+
+
                 $html .= '</ul></td>
-                            <td style="font-family: DejaVu Sans; font-size: 13px; font-weight: bold;">' . ($item->hsn =="nill" ? ' ' : $item->hsn ). '</td>
-                            <td style="font-family: DejaVu Sans; font-size: 13px; font-weight: bold;">' . ($item->tax == 0 ? '' : $item->tax) . '</td>
-                            <td style="font-family: DejaVu Sans; font-size: 13px; font-weight: bold;">' . ($item->qty == 0 ? '' : $item->qty) . '</td>
-                            <td style="font-family: DejaVu Sans; font-size: 13px; font-weight: bold;">' . ($item->total_amt == 0 ? '' : NumberFormatter::formatIndian($item->rate)) . '</td>
-                            <td style="font-family: DejaVu Sans; font-size: 13px; font-weight: bold;">' . ($item->total_amt == 0 ? '' : NumberFormatter::formatIndian($item->total_amt)) . '</td>
+                            <td style="font-family: DejaVu Sans; font-size: 12px; font-weight: bold;">' . ($item->hsn =="nill" ? ' ' : $item->hsn ). '</td>
+                            <td style="font-family: DejaVu Sans; font-size: 12px; font-weight: bold;">' . ($item->tax == 0 ? '' : $item->tax) . '</td>
+                            <td style="font-family: DejaVu Sans; font-size: 12px; font-weight: bold;">' . ($item->qty == 0 ? '' : $item->qty) . '</td>
+                            <td style="font-family: DejaVu Sans; font-size: 12px; font-weight: bold;">' . ($item->total_amt == 0 ? '' : NumberFormatter::formatIndian($item->rate)) . '</td>
+                            <td style="font-family: DejaVu Sans; font-size: 12px; font-weight: bold;">' . ($item->total_amt == 0 ? '' : NumberFormatter::formatIndian($item->total_amt)) . '</td>
                         </tr>';
             }
     $html .= '</tbody>
