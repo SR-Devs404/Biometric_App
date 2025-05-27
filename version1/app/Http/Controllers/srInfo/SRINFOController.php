@@ -3825,7 +3825,7 @@ public function jobStatusUpdate(Request $request){
             </tr>
         </table>
 
-        <table style="margin-top: 5px;">
+        <table style="margin-top: 6px;">
             <thead>
                 <tr>
                     <th style="font-family: DejaVu Sans; font-size: 13px;">#</th>
