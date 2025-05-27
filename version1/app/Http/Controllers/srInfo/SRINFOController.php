@@ -4411,7 +4411,7 @@ private function salesSendPdf($invoice, $grandTotalInWords)
             }
             .watermark {
                 position: fixed;
-                top: 55%;
+                top: 50%;
                 left: 40%;
                 width: 50%;
                 opacity: 0.1;
@@ -4532,7 +4532,7 @@ $html.='
            <thead>
     <tr>
     <th style="font-family: DejaVu Sans; font-size: 13px; font-weight: bold; text-align: center; vertical-align: middle; padding: 5px;">#</th>
-    <th style="width: 40%; font-family: DejaVu Sans; font-size: 13px; font-weight: bold; text-align: center; vertical-align: middle; padding: 5px;">Item Description</th>
+    <th style="width: 44%; font-family: DejaVu Sans; font-size: 13px; font-weight: bold; text-align: center; vertical-align: middle; padding: 5px;">Item Description</th>
     <th style="width: 12%; font-family: DejaVu Sans; font-size: 13px; font-weight: bold; text-align: center; vertical-align: middle; padding: 5px;">HSN/SAC</th>';
     
     if ($invoice->type == 3) {
@@ -4542,8 +4542,8 @@ $html.='
     }
 
     $html .= '<th style="width: 6%; font-family: DejaVu Sans; font-size: 13px; font-weight: bold; text-align: center; vertical-align: middle; padding: 5px;">Qty</th>
-    <th style="width: 15%; font-family: DejaVu Sans; font-size: 13px; font-weight: bold; text-align: center; vertical-align: middle; padding: 5px;">Rate</th>
-    <th style="width: 15%; font-family: DejaVu Sans; font-size: 13px; font-weight: bold; text-align: center; vertical-align: middle; padding: 5px;">Amount</th>
+    <th style="width: 13%; font-family: DejaVu Sans; font-size: 13px; font-weight: bold; text-align: center; vertical-align: middle; padding: 5px;">Rate</th>
+    <th style="width: 13%; font-family: DejaVu Sans; font-size: 13px; font-weight: bold; text-align: center; vertical-align: middle; padding: 5px;">Amount</th>
 </tr>
 
 </thead>
