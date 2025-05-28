@@ -16,44 +16,145 @@
 
 @section('content')
 @include('content.alert.alert')
-<div class="container mx-auto p-4 bg-white shadow-md rounded">
-    <h1 class="text-2xl font-bold text-center mb-6">Job Approval Agreement</h1>
+<style>
+  /* Transparent full-screen overlay */
+  .agreement-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.7); /* semi-transparent background */
+    z-index: 9999;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
 
-    <div class="mb-4">
-        <p class="text-gray-800">{{ $content }}</p>
+  .agreement-box {
+    background: #fff;
+    border-radius: 12px;
+    padding: 40px;
+    width: 90%;
+    max-width: 700px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.25);
+    animation: slideUp 0.5s ease;
+  }
+
+  @keyframes slideUp {
+    from {
+      transform: translateY(100px);
+      opacity: 0;
+    }
+    to {
+      transform: translateY(0);
+      opacity: 1;
+    }
+  }
+
+  .agreement-title {
+    font-size: 28px;
+    font-weight: bold;
+    color: #2c2c2c;
+    text-align: center;
+    margin-bottom: 30px;
+  }
+
+  .agreement-note {
+    margin-bottom: 20px;
+    color: #555;
+    font-size: 16px;
+  }
+
+  .agreement-note b {
+    color: #000;
+  }
+
+  .terms {
+    margin-top: 20px;
+    font-size: 16px;
+    color: #444;
+  }
+
+  .terms ul {
+    margin-top: 10px;
+    padding-left: 20px;
+  }
+
+  .terms li {
+    margin-bottom: 10px;
+  }
+
+  .btn-group {
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+    margin-top: 30px;
+  }
+
+  .btn-agree, .btn-disagree {
+    padding: 12px 24px;
+    border: none;
+    border-radius: 6px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    color: white;
+    transition: 0.3s;
+  }
+
+  .btn-agree {
+    background-color: #28a745;
+  }
+
+  .btn-agree:hover {
+    background-color: #218838;
+  }
+
+  .btn-disagree {
+    background-color: #dc3545;
+  }
+
+  .btn-disagree:hover {
+    background-color: #c82333;
+  }
+</style>
+
+<div class="agreement-overlay">
+  <div class="agreement-box">
+    <div class="agreement-title">Job Approval Agreement</div>
+
+    <div class="agreement-note">
+      <p><b>Note: {{ $content }}</b></p>
+      <p><b>Service Amount:</b> ₹{{ number_format($serviceAmount, 2) }}</p>
+      <p><b>Product Amount:</b> ₹{{ number_format($productAmount, 2) }}</p>
+      <p><b>Total Amount:</b> ₹{{ number_format($totalAmount, 2) }}</p>
+      <br>
+      <p>{{ $content }}</p>
     </div>
 
-    <div class="mb-4">
-        <p><strong>Service Amount:</strong> ₹{{ number_format($serviceAmount, 2) }}</p>
-        <p><strong>Product Amount:</strong> ₹{{ number_format($productAmount, 2) }}</p>
-        <p><strong>Total Amount:</strong> ₹{{ number_format($totalAmount, 2) }}</p>
-    </div>
-
-    <h2 class="text-xl font-semibold mt-6 mb-3 text-center">Terms & Conditions</h2>
-    <ul class="list-disc list-inside text-gray-700 space-y-2">
+    <div class="terms">
+      <h4>Terms & Conditions</h4>
+      <ul>
         <li>Once you agree, the decision is final and cannot be revoked.</li>
         <li>No bargaining or price negotiations will be entertained after agreement.</li>
         <li>Any backlash or negative behavior post-agreement will not be tolerated.</li>
         <li>The service/product will commence immediately after approval.</li>
         <li>Disagreement will lead to immediate cancellation of the request.</li>
-    </ul>
-
-    <div class="flex justify-center gap-6 mt-6">
-        <form>
-            @csrf
-            <button type="submit" class="bg-green-600 hover:bg-green-700 text-white font-bold py-2 px-6 rounded">
-                Agree
-            </button>
-        </form>
-
-        <form>
-            @csrf
-            <button type="submit" class="bg-red-600 hover:bg-red-700 text-white font-bold py-2 px-6 rounded">
-                Disagree
-            </button>
-        </form>
+      </ul>
     </div>
-</div>
 
+    <div class="btn-group">
+      <form>
+        @csrf
+        <button type="submit" class="btn-agree">Agree</button>
+      </form>
+      <form>
+        @csrf
+        <button type="submit" class="btn-disagree">Disagree</button>
+      </form>
+    </div>
+  </div>
+</div>
 @endsection
 
