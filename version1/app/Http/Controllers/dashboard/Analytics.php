@@ -34,8 +34,8 @@ class Analytics extends Controller
 
     $serviceAmount = $job->service_amount;
     $productAmount = $job->orderAmount;
-    $totaAmount = $serviceAmount + $productAmount;
+    $totalAmount = $serviceAmount + $productAmount;
 
-        return view('content.srinfo.agreement', compact('content','serviceAmount','productAmount','totaAmount'));
+        return view('content.srinfo.agreement', compact('content','serviceAmount','productAmount','totalAmount'));
   }
 }
