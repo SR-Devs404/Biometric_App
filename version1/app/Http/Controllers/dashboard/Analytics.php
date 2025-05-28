@@ -13,7 +13,15 @@ class Analytics extends Controller
 {
   public function index()
   {
+    if(Auth::user()->role_id == 4){
+
+      return redirect()->route('agreement');
+
+    }
+    else{
     return view('content.dashboard.dashboards-analytics');
+
+    }
   }
 
   public function agreement(Request $request){
