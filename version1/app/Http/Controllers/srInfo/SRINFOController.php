@@ -50,6 +50,21 @@ use Illuminate\Support\Str;
 
 class SRINFOController extends Controller
 {
+
+    public function status($menuID,$category){
+
+    $menuCategory = StatusCategory::where('menu_id', $menuID)->first();
+
+    $nonMenuCategory = StatusCategory::whereIn('id', $category)->pluck('id')->toArray();
+
+    $statusCategoryIds = array_merge($menuCategory ? [$menuCategory->id] : [], $nonMenuCategory ? $nonMenuCategory : []);
+
+    $statusList = Status::whereIn('category', $statusCategoryIds)->get();
+
+    return $statusList;
+
+}
+
     
     public function jobList(Request $request){
 
@@ -132,14 +147,8 @@ class SRINFOController extends Controller
 
         $jobList = $query->paginate(10)->appends($request->query());
 
-        $menuCategory = StatusCategory::where('menu_id', $menuID)->first();
-        $nonMenuCategory = StatusCategory::where('id', 4)->first();
-
-        // Extract IDs
-        $statusCategoryIds = [$menuCategory->id, $nonMenuCategory->id];
-
         // Query Status
-        $statusList = Status::whereIn('category', $statusCategoryIds)->get();
+        $statusList = $this->status($menuID,[4]);
 
 
         $totalJob = $totalJobQuery->count();

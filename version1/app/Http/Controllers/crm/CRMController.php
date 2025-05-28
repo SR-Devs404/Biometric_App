@@ -22,6 +22,8 @@ use App\Models\StatusCategory;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\Rule;
+
 
 class CRMController extends Controller
 {
@@ -679,9 +681,15 @@ public function techUpdate(Request $request)
     public function statusCreate(Request $request){
 
         $request->validate([
-            'name' => 'required|string|unique:statuses,name',
+            'name' => [
+                'required',
+                'string',
+                Rule::unique('statuses')->where(function ($query) use ($request) {
+                    return $query->where('category', $request->category);
+                }),
+            ],
             'status_color' => 'required|string',
-            'category' => 'required|integer'
+            'category' => 'required|integer',
         ]);
     
         try {
