@@ -37,7 +37,7 @@
   padding: 30px;
   width: 90%;
   max-width: 600px;
-  max-height: 80vh; /* LIMIT height */
+  max-height: 100vh; /* LIMIT height */
   overflow-y: auto; /* SCROLL when content overflows */
   box-shadow: 0 10px 40px rgba(0, 0, 0, 0.25);
   animation: slideUp 0.5s ease;
@@ -68,7 +68,7 @@
     font-weight: bold;
     color: #2c2c2c;
     text-align: center;
-    margin-bottom: 30px;
+    margin-bottom: 20px;
   }
 
   .agreement-note {
@@ -149,7 +149,7 @@
         <li>No bargaining or price negotiations will be entertained after agreement.</li>
         <li>Any backlash or negative behavior post-agreement will not be tolerated.</li>
         <li>The service/product will commence immediately after approval.</li>
-        <li>Disagreement will lead to immediate cancellation of the request.</li>
+        <li>Disagreement will lead to immediate return of the request.</li>
       </ul>
     </div>
 
