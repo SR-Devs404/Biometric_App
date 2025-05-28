@@ -32,14 +32,25 @@
   }
 
   .agreement-box {
-    background: #fff;
-    border-radius: 12px;
-    padding: 40px;
-    width: 90%;
-    max-width: 700px;
-    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.25);
-    animation: slideUp 0.5s ease;
-  }
+  background: #fff;
+  border-radius: 12px;
+  padding: 30px;
+  width: 90%;
+  max-width: 600px;
+  max-height: 80vh; /* LIMIT height */
+  overflow-y: auto; /* SCROLL when content overflows */
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.25);
+  animation: slideUp 0.5s ease;
+}
+
+.agreement-box::-webkit-scrollbar {
+  width: 8px;
+}
+.agreement-box::-webkit-scrollbar-thumb {
+  background-color: rgba(0, 0, 0, 0.2);
+  border-radius: 4px;
+}
+
 
   @keyframes slideUp {
     from {
