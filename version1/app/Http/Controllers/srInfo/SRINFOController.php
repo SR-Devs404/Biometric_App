@@ -557,6 +557,32 @@ public function jobStatusUpdate(Request $request){
                 $job->remarks = $request->remark;
 
             }
+            elseif($status == 36){
+
+                $orderAmount = $request->a_product_amount;
+                $serviceAmount = $request->a_service_amount;
+                $advanceAmount = $job->advance_amount;
+                $totalAmount = $serviceAmount + $orderAmount;
+                $balanceAmount = $totalAmount - $advanceAmount;
+
+                $job->service_amount = $serviceAmount;
+                $job->total_amount = $totalAmount;
+                $job->balance_amount = $balanceAmount;
+
+                $client = User::find($job->user_id);
+
+                $client->agreement = 1;
+                $client->agreement_note = $request->a_note;
+                $client->job_id = $id;
+
+                $namePart = substr($client->name, 0, 3);         
+                $mobilePart = substr($client->mobile_no, 0, 5);  
+
+                $rawPassword = $namePart . '@' . $mobilePart;    
+                $client->password = Hash::make($rawPassword);
+                $client->save();
+
+            }
             $job->save();
         }
         
@@ -599,6 +625,14 @@ public function jobStatusUpdate(Request $request){
                     throw new \Exception($whatsAppResponse['message']);
                 }
             }
+            elseif($status == 36){
+                $templateName = "agreement";
+                $whatsAppResponse = $this->whatsAppMessage($id,$templateName,0);
+                if ($whatsAppResponse['status'] === 'error') {
+                    throw new \Exception($whatsAppResponse['message']);
+                }
+            }
+
         }
         
     DB::commit();
@@ -4784,6 +4818,28 @@ $commonTempName = "app_temp_com";
         "country_code" => "91",
         "mobile" => $mobile,
         "wid" => "8501",
+        "type" => "text",
+        "bodyValues" => [
+                    "1" => $job->clientInfo->name,
+                    "2" => $content,
+                ],
+    ];
+ }
+ elseif($templateName == "agreement"){
+    $job = JobListSr::find($id);
+
+    $client = User::find($job->user_id);
+
+    if($mobile == 0){
+        $mobile = $job->clientInfo->mobile_no;
+    }
+
+    $content = "UserName: *".$mobile. "* | Password: *".$client->password."*";
+
+    $data = [
+        "country_code" => "91",
+        "mobile" => $mobile,
+        "wid" => "9441",
         "type" => "text",
         "bodyValues" => [
                     "1" => $job->clientInfo->name,

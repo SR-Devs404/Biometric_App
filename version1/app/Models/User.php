@@ -48,6 +48,9 @@ class User extends Authenticatable
         'otp',
         'otp_expires_at',
         'theme',
+        'agreement',
+        'agreement_note',
+        'job_id'
     ];
 
     /**
