@@ -129,8 +129,6 @@
       <p><b>Service Amount:</b> ₹{{ number_format($serviceAmount, 2) }}</p>
       <p><b>Product Amount:</b> ₹{{ number_format($productAmount, 2) }}</p>
       <p><b>Total Amount:</b> ₹{{ number_format($totalAmount, 2) }}</p>
-      <br>
-      <p>{{ $content }}</p>
     </div>
 
     <div class="terms">
