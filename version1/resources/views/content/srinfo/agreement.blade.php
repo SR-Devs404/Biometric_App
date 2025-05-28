@@ -20,13 +20,13 @@
     <h1 class="text-2xl font-bold text-center mb-6">Job Approval Agreement</h1>
 
     <div class="mb-4">
-        <p class="text-gray-800">kjwendknujknqdnjnjnjnwjandxinqwkdxkjdnckjnswckjnkj</p>
+        <p class="text-gray-800">{{ $content }}</p>
     </div>
 
     <div class="mb-4">
-        <p><strong>Service Amount:</strong> ₹{{ number_format(0, 2) }}</p>
-        <p><strong>Product Amount:</strong> ₹{{ number_format(0, 2) }}</p>
-        <p><strong>Total Amount:</strong> ₹{{ number_format(0, 2) }}</p>
+        <p><strong>Service Amount:</strong> ₹{{ number_format($serviceAmount, 2) }}</p>
+        <p><strong>Product Amount:</strong> ₹{{ number_format($productAmount, 2) }}</p>
+        <p><strong>Total Amount:</strong> ₹{{ number_format($totalAmount, 2) }}</p>
     </div>
 
     <h2 class="text-xl font-semibold mt-6 mb-3 text-center">Terms & Conditions</h2>

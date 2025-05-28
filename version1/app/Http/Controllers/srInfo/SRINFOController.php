@@ -568,6 +568,7 @@ public function jobStatusUpdate(Request $request){
                 $job->service_amount = $serviceAmount;
                 $job->total_amount = $totalAmount;
                 $job->balance_amount = $balanceAmount;
+                $job->order_amount = $orderAmount;
 
                 $client = User::find($job->user_id);
 

@@ -162,7 +162,13 @@
           // Redirect to dashboard after the alert
           setTimeout(() => {
             showLoader();
+             if (auth()->user()->role_id == 4){
+                 window.location.href = '{{ route('agreement') }}';
+             }
+        else{
             window.location.href = '{{ route('dashboard-analytics') }}';
+        }
+        
           }, 3000); // Delay for the alert
         } else {
           hideLoader();
