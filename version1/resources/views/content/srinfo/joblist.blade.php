@@ -377,6 +377,21 @@ use Carbon\Carbon;
             <label for="remark" class="form-label">Remark</label>
             <textarea id="return_remark" name="remark" class="form-control" rows="3" placeholder="Enter Remark"></textarea>
           </div>
+          <div class="mb-4 d-none" id="agreement-group">
+             <label for="a_note" class="form-label">Note</label>
+            <textarea id="a_note" name="a_note" class="form-control" rows="3" placeholder="Enter Remark"></textarea>
+
+            <label for="a-service-amount" class="form-label mt-3">Service Amount</label>
+            <input type="number" id="a-service-amount" name="a_service_amount" class="form-control" placeholder="Enter Service Amount">
+
+            <label for="a-product-amount" class="form-label mt-3">Product Amount</label>
+            <input type="number" id="a-product-amount" name="a_product_amount" class="form-control" placeholder="Enter Product Amount">
+
+          </div>
+          <div class="mb-4 d-none" id="return-note-group">
+            <label for="remark" class="form-label">Remark</label>
+            <textarea id="return_remark" name="remark" class="form-control" rows="3" placeholder="Enter Remark"></textarea>
+          </div>
         </form>
       </div>
       <div class="modal-footer">
@@ -881,27 +896,39 @@ use Carbon\Carbon;
     const paidAmountGroup = document.getElementById('paid-amount-group');
     const serviceAmountGroup = document.getElementById('service-amount-group');
     const returnNoteGroup = document.getElementById('return-note-group');
+    const agreementGroup = document.getElementById('agreement-group');
+
 
     purchaseStatus.addEventListener('change', function () {
       if (this.value === '7') { // Show Paid Amount input if status value is 3
         serviceAmountGroup.classList.remove('d-none');
         paidAmountGroup.classList.add('d-none');
         returnNoteGroup.classList.add('d-none');
+        agreementGroup.classList.add('d-none');
       } 
       else if (this.value === '8') { // Show Paid Amount input if status value is 3
         paidAmountGroup.classList.remove('d-none');
         serviceAmountGroup.classList.add('d-none');
         returnNoteGroup.classList.add('d-none');
+        agreementGroup.classList.add('d-none');
       }
       else if (this.value === '11') { // Show Paid Amount input if status value is 3
         returnNoteGroup.classList.remove('d-none');
         paidAmountGroup.classList.add('d-none');
         serviceAmountGroup.classList.add('d-none');
+        agreementGroup.classList.add('d-none');
+      }
+      else if(this.value === '36'){
+        agreementGroup.classList.remove('d-none');
+        paidAmountGroup.classList.add('d-none');
+        serviceAmountGroup.classList.add('d-none');
+        returnNoteGroup.classList.add('d-none');
       }
       else { // Hide Paid Amount input for other status values
         paidAmountGroup.classList.add('d-none');
         serviceAmountGroup.classList.add('d-none');
         returnNoteGroup.classList.add('d-none');
+        agreementGroup.classList.add('d-none');
       }
     });
   });
