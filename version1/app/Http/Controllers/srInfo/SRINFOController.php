@@ -574,12 +574,6 @@ public function jobStatusUpdate(Request $request){
                 $client->agreement = 1;
                 $client->agreement_note = $request->a_note;
                 $client->job_id = $id;
-
-                $namePart = substr($client->name, 0, 3);         
-                $mobilePart = substr($client->mobile_no, 0, 5);  
-
-                $rawPassword = $namePart . '@' . $mobilePart;    
-                $client->password = Hash::make($rawPassword);
                 $client->save();
 
             }
@@ -4830,11 +4824,17 @@ $commonTempName = "app_temp_com";
 
     $client = User::find($job->user_id);
 
+    $namePart = substr($client->name, 0, 3);         
+                $mobilePart = substr($client->mobile_no, 0, 5);  
+
+                $rawPassword = $namePart . '@' . $mobilePart;    
+                $client->password = Hash::make($rawPassword);
+
     if($mobile == 0){
         $mobile = $job->clientInfo->mobile_no;
     }
 
-    $content = "UserName: *".$mobile. "* | Password: *".$client->password."*";
+    $content = "UserName: *".$mobile. "* | Password: *".$rawPassword."*";
 
     $data = [
         "country_code" => "91",
