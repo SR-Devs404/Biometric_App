@@ -1,3 +1,7 @@
+@php
+use Carbon\Carbon;
+use App\Helpers\NumberFormatter;
+@endphp
 @extends('layouts/contentNavbarLayout')
 
 @section('title', 'Dashboard - Analytics')
@@ -84,7 +88,7 @@
   .terms {
     margin-top: 20px;
     font-size: 16px;
-    color: #444;
+    color: #000000;
   }
 
   .terms ul {
@@ -133,13 +137,13 @@
 
 <div class="agreement-overlay">
   <div class="agreement-box">
-    <div class="agreement-title">Job Approval Agreement</div>
+    <div class="agreement-title">Job Approval Agreement {{ $jobId }}</div>
 
     <div class="agreement-note">
-      <p><b>Note: {{ $content }}</b></p>
-      <p><b>Service Amount:</b> ₹{{ number_format($serviceAmount, 2) }}</p>
-      <p><b>Product Amount:</b> ₹{{ number_format($productAmount, 2) }}</p>
-      <p><b>Total Amount:</b> ₹{{ number_format($totalAmount, 2) }}</p>
+      <p><b>Note: </b>{{ $content }}</p>
+      <p><b>Service Amount:</b> {{ NumberFormatter::formatIndian($serviceAmount) }}</p>
+      <p><b>Product Amount:</b> {{ NumberFormatter::formatIndian($productAmount) }}</p>
+      <p><b>Total Amount:</b> {{ NumberFormatter::formatIndian($totalAmount) }}</p>
     </div>
 
     <div class="terms">
