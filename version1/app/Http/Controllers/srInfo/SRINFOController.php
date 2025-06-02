@@ -1423,7 +1423,13 @@ public function jobStatusUpdate(Request $request){
                         'created_by' => $user->id,
                        ]);
 
-                       $qty = $request->qty[$index] ?? 0;
+                       if($productData->categoryid == 50){
+                            $qty = 1;
+                       }
+                       else{
+                            $qty = $request->qty[$index] ?? 0;
+                       }
+                       
 
                        $orderCount = OrderSr::where('purchase_id',$purchase->id)->count();
 
@@ -1591,7 +1597,12 @@ public function jobStatusUpdate(Request $request){
                         'created_by' => $user->id,
                        ]);
 
-                       $qty = $request->qty[$index] ?? 0;
+                       if($productData->categoryid == 50){
+                            $qty = 1;
+                       }
+                       else{
+                            $qty = $request->qty[$index] ?? 0;
+                       }
 
                        $orderCount = OrderSr::where('purchase_id',$purchase->id)->count();
 
