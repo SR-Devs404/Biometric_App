@@ -1423,12 +1423,14 @@ public function jobStatusUpdate(Request $request){
                         'created_by' => $user->id,
                        ]);
 
-                       if($productData->categoryid == 50){
+                       $categoryIds = [50, 51];
+
+                        if (in_array($productData->categoryid, $categoryIds)) {
                             $qty = 1;
-                       }
-                       else{
+                        } else {
                             $qty = $request->qty[$index] ?? 0;
-                       }
+                        }
+
                        
 
                        $orderCount = OrderSr::where('purchase_id',$purchase->id)->count();
@@ -1597,12 +1599,13 @@ public function jobStatusUpdate(Request $request){
                         'created_by' => $user->id,
                        ]);
 
-                       if($productData->categoryid == 50){
+                       $categoryIds = [50, 51];
+
+                        if (in_array($productData->categoryid, $categoryIds)) {
                             $qty = 1;
-                       }
-                       else{
+                        } else {
                             $qty = $request->qty[$index] ?? 0;
-                       }
+                        }
 
                        $orderCount = OrderSr::where('purchase_id',$purchase->id)->count();
 
