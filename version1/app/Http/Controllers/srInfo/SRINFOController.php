@@ -3207,7 +3207,7 @@ public function jobStatusUpdate(Request $request){
                     $sale_total_amt = $sale->total_amt;
                     $balanceAmount = $sale_total_amt - $paidAmount;
                     $balanceAmount -= $request->service_amount;
-                    
+
                 if($cStatus != 6){
                     $sale->paid_amt += $paidAmount;
                     $sale->balance_amt = $balanceAmount;
@@ -3220,10 +3220,7 @@ public function jobStatusUpdate(Request $request){
                     } else {
                         $sale->d_paid_date = Carbon::now();
                     }
-                    }
                     
-
-    
                     if($mop == "Cash"){
     
                         if ($status != 14 && ($job = JobListSr::find($request->job_id))) {
@@ -3270,6 +3267,7 @@ public function jobStatusUpdate(Request $request){
                         $sale->g_pay += $paidAmount;
                         
                     }
+                }
                     
                 }
                 
