@@ -134,9 +134,9 @@ class RevenueController extends Controller
 
     public function sales($startDate,$endDate){
 
-        $paidAmount = BillingSr::where('status', 3)->whereBetween('paid_date', [$startDate, $endDate])->sum('total_amt');
-        $partialAmount = BillingSr::where('status', 14)->whereBetween('paid_date', [$startDate, $endDate])->sum('paid_amt');
-        $canceledAmount = BillingSr::where('status', 6)->whereBetween('paid_date', [$startDate, $endDate])->sum('total_amt');
+        $paidAmount = BillingSr::where('status', 3)->whereBetween('d_paid_date', [$startDate, $endDate])->sum('total_amt');
+        $partialAmount = BillingSr::where('status', 14)->whereBetween('d_paid_date', [$startDate, $endDate])->sum('paid_amt');
+        $canceledAmount = BillingSr::where('status', 6)->whereBetween('d_paid_date', [$startDate, $endDate])->sum('total_amt');
 
         $salesAmount = $paidAmount + $partialAmount + $canceledAmount;
 
@@ -158,7 +158,7 @@ class RevenueController extends Controller
 
         $jobID = BillingSr::whereNot('job_id',0)->pluck('job_id')->toArray();
 
-        $salesAmount = BillingSr::whereBetween('paid_date', [$startDate, $endDate])->sum('g_pay');
+        $salesAmount = BillingSr::whereBetween('d_paid_date', [$startDate, $endDate])->sum('g_pay');
         $serviceAmount = JobListSr::whereNotIn('id',$jobID)->whereBetween('delivered_date', [$startDate, $endDate])->sum('g_pay');
 
         $onlineAmount = $salesAmount + $serviceAmount;
@@ -170,7 +170,7 @@ class RevenueController extends Controller
 
         $jobID = BillingSr::whereNot('job_id',0)->pluck('job_id')->toArray();
 
-        $salesAmount = BillingSr::whereBetween('paid_date', [$startDate, $endDate])->sum('cash');
+        $salesAmount = BillingSr::whereBetween('d_paid_date', [$startDate, $endDate])->sum('cash');
         $serviceAmount = JobListSr::whereNotIn('id',$jobID)->whereBetween('delivered_date', [$startDate, $endDate])->sum('cash');
 
         $cashAmount = $salesAmount + $serviceAmount;
@@ -181,7 +181,7 @@ class RevenueController extends Controller
     public function companyRevenue($startDate,$endDate){
 
         $salesAmount = BillingSr::whereNot('status', 6)->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate])->sum('total_amt');
-        $cancelAmount = BillingSr::where('status',6)->whereNotNull('paid_date')->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate])->sum('total_amt');
+        $cancelAmount = BillingSr::where('status',6)->whereNotNull('d_paid_date')->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate])->sum('total_amt');
 
         $companyRevenue = $salesAmount + $cancelAmount;
 
@@ -230,7 +230,7 @@ class RevenueController extends Controller
 
         //$purchase = $this->purchase($startDate,$endDate);
         $companyExpence = Expense::where('status',29)->whereBetween('in_date', [$startDate, $endDate])->sum('amount');
-        $cancelBillAmount = BillingSr::where('status',6)->whereNull('paid_date')->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate])->sum('total_amt');
+        $cancelBillAmount = BillingSr::where('status',6)->whereNull('d_paid_date')->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate])->sum('total_amt');
 
         $expence = $companyExpence + $cancelBillAmount;
 
@@ -274,15 +274,15 @@ class RevenueController extends Controller
     // Loop through each day in the selected range
     for ($date = $startDate->copy(); $date->lte($endDate); $date->addDay()) {
         $paidAmount = BillingSr::where('status', 3)
-            ->whereDate('paid_date', $date)
+            ->whereDate('d_paid_date', $date)
             ->sum('total_amt');
 
         $partialAmount = BillingSr::where('status', 14)
-            ->whereDate('paid_date', $date)
+            ->whereDate('d_paid_date', $date)
             ->sum('paid_amt');
 
         $canceledAmount = BillingSr::where('status', 6)
-            ->whereDate('paid_date', $date)
+            ->whereDate('d_paid_date', $date)
             ->sum('total_amt');
 
         $salesAmount = $paidAmount + $partialAmount + $canceledAmount;

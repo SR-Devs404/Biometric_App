@@ -3193,6 +3193,10 @@ public function jobStatusUpdate(Request $request){
                     if($status == 3){
                         $mop = $request->mode_of_payment;
                         $paidAmount = $request->paid_amount;
+
+                        if ($paidAmount > $sale->total_amt) {
+                            $paidAmount = $sale->total_amt;
+                        }
                     }
                     else{
                         $mop = $request->mode_of_payment_p;
@@ -3207,6 +3211,13 @@ public function jobStatusUpdate(Request $request){
                     $sale->balance_amt = $balanceAmount;
                     $sale->mfp = $request->mode_of_payment;
                     $sale->paid_date = Carbon::now();
+                    if ($sale->created_at->format('m') !== Carbon::now()->format('m') ||
+                        $sale->created_at->format('Y') !== Carbon::now()->format('Y')) {
+                        $sale->d_paid_date = $sale->created_at;
+                    } else {
+                        $sale->d_paid_date = Carbon::now();
+                    }
+
     
                     if($mop == "Cash"){
     
