@@ -3207,11 +3207,12 @@ public function jobStatusUpdate(Request $request){
                     $sale_total_amt = $sale->total_amt;
                     $balanceAmount = $sale_total_amt - $paidAmount;
                     $balanceAmount -= $request->service_amount;
-                
+                    
+                if($cStatus != 6){
                     $sale->paid_amt += $paidAmount;
                     $sale->balance_amt = $balanceAmount;
                     $sale->mfp = $request->mode_of_payment;
-                    if($cStatus != 6){
+                    
                     $sale->paid_date = Carbon::now();
                     if ($sale->created_at->format('m') !== Carbon::now()->format('m') ||
                         $sale->created_at->format('Y') !== Carbon::now()->format('Y')) {
