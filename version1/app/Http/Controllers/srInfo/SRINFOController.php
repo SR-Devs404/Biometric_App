@@ -3147,6 +3147,7 @@ public function jobStatusUpdate(Request $request){
             DB::beginTransaction();
     
                 $sale = BillingSr::find($id);
+                $cStatus = $sale->status;
             
             if($sale){
                 if($status == 25){
@@ -3210,6 +3211,7 @@ public function jobStatusUpdate(Request $request){
                     $sale->paid_amt += $paidAmount;
                     $sale->balance_amt = $balanceAmount;
                     $sale->mfp = $request->mode_of_payment;
+                    if($cStatus != 6){
                     $sale->paid_date = Carbon::now();
                     if ($sale->created_at->format('m') !== Carbon::now()->format('m') ||
                         $sale->created_at->format('Y') !== Carbon::now()->format('Y')) {
@@ -3217,6 +3219,8 @@ public function jobStatusUpdate(Request $request){
                     } else {
                         $sale->d_paid_date = Carbon::now();
                     }
+                    }
+                    
 
     
                     if($mop == "Cash"){
