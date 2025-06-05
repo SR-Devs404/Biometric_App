@@ -2340,9 +2340,9 @@ public function jobStatusUpdate(Request $request){
                 $query->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
 
                 $saleAmountQuery->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
-                $paidAmountQuery->whereBetween('paid_date', [$startDate, $endDate]);
-                $cancelAmountQuery->whereBetween('paid_date', [$startDate, $endDate]);
-                $partialAmountQuery->whereBetween('paid_date', [$startDate, $endDate]);
+                $paidAmountQuery->whereBetween('d_paid_date', [$startDate, $endDate]);
+                $cancelAmountQuery->whereBetween('d_paid_date', [$startDate, $endDate]);
+                $partialAmountQuery->whereBetween('d_paid_date', [$startDate, $endDate]);
                 $dueAmountQuery->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
 
                 $gpayQuery->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
@@ -2372,7 +2372,7 @@ public function jobStatusUpdate(Request $request){
         $todayAmount = $todayAmountQuery->whereNot('status',6)->whereDate('created_at', $today)->sum('total_amt');
         $paidAmount = $paidAmountQuery->whereNot('status',6)->where('status',3)->sum('total_amt');
         $partialAmount = $partialAmountQuery->where('status', 14)->sum('paid_amt');
-        $cancelAmount = $cancelAmountQuery->where('status',6)->whereNotNull('paid_date')->sum('total_amt');
+        $cancelAmount = $cancelAmountQuery->where('status',6)->whereNotNull('d_paid_date')->sum('total_amt');
         $paidAmount += $partialAmount + $cancelAmount;
         $saleAmount += $cancelAmount;
         $dueAmount = $saleAmount - $paidAmount;
