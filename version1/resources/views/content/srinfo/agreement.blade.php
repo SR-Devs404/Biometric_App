@@ -190,6 +190,7 @@ $(document).ready(function () {
                         hideLoader();
 
                         if (response.success) {
+                          $('.agreement-overlay').hide();
                             Swal.fire({
                                 title: 'Action Completed',
                                 html: '<strong>You have disagreed with the Agreement.</strong><br><br>' +
@@ -219,11 +220,14 @@ $(document).ready(function () {
                                 window.location.href = "{{ route('logout') }}";
                             }, 30000);
                         } else {
+                          $('.agreement-overlay').hide();
+
                             showAlert(response.message, 'alert-danger', 'mdi mdi-alert-outline');
                         }
                     },
                     error: function (xhr) {
                         hideLoader();
+                        $('.agreement-overlay').hide();
                         const message = xhr.responseJSON?.message || 'An unexpected error occurred.';
                         showAlert(message, 'alert-danger', 'mdi mdi-alert-outline');
                     }
