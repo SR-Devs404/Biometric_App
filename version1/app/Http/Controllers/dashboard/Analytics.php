@@ -58,7 +58,7 @@ class Analytics extends Controller
 
         $user = Auth::user();
         $job = JobListSr::find($user->job_id);
-
+        $settings = $this->settings;
         $client = User::find($user->id);
 
         if ($job) {
@@ -72,12 +72,14 @@ class Analytics extends Controller
                 'job_id' => 0,
             ]);
 
+            if($settings->live == 1){
             $templateName = "return";
             $whatsAppResponse = $this->whatsAppMessage($job->id, $templateName, 0);
 
             if ($whatsAppResponse['status'] === 'error') {
                 throw new \Exception($whatsAppResponse['message']);
             }
+          }
         }
 
         DB::commit();
