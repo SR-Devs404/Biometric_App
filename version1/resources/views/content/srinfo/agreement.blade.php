@@ -223,6 +223,7 @@ $(document).ready(function () {
                           $('.agreement-overlay').hide();
 
                             showAlert(response.message, 'alert-danger', 'mdi mdi-alert-outline');
+                            location.reload();
                         }
                     },
                     error: function (xhr) {
@@ -230,6 +231,7 @@ $(document).ready(function () {
                         $('.agreement-overlay').hide();
                         const message = xhr.responseJSON?.message || 'An unexpected error occurred.';
                         showAlert(message, 'alert-danger', 'mdi mdi-alert-outline');
+                        location.reload();
                     }
                 });
             }
