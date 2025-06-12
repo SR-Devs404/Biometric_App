@@ -33,12 +33,13 @@ class Analytics extends Controller
 
     $job = JobListSr::find($client->job_id);
 
-    $jobId = $job->job_id;
+    
+    if($client->agreement == 1){
+      $jobId = $job->job_id;
     $serviceAmount = $job->service_amount;
     $productAmount = $job->orderAmount;
     $totalAmount = $serviceAmount + $productAmount;
 
-    if($client->agreement == 1){
         return view('content.srinfo.agreement', compact('jobId','content','serviceAmount','productAmount','totalAmount'));
     }
     else{
