@@ -16,7 +16,7 @@ use App\Helpers\NumberFormatter;
     width: 100%;
     height: 100%;
     background: rgba(0, 0, 0, 0.7); /* semi-transparent background */
-    z-index: 9999;
+    z-index: 1050;
     display: flex;
     justify-content: center;
     align-items: center;
