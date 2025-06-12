@@ -73,8 +73,8 @@ use App\Http\Controllers\amc\AmcController;
 Route::middleware(['auth'])->group(function () {    
 Route::get('/dashboard', [Analytics::class, 'index'])->name('dashboard-analytics');
 Route::get('/agreement', [Analytics::class, 'agreement'])->name('agreement');
-Route::get('/agree', [Analytics::class, 'agree'])->name('agree');
-Route::get('/disagree', [Analytics::class, 'disagree'])->name('disagree');
+Route::post('/agree', [Analytics::class, 'agree'])->name('agree');
+Route::post('/disagree', [Analytics::class, 'disagree'])->name('disagree');
 Route::get('/tenant-registration', [TenantController::class, 'index'])->name('tenant-registration');
 Route::get('/tenant-list', [TenantController::class, 'tenantList'])->name('tenant-list');
 Route::post('/tenant-creation', [TenantController::class, 'createTenant'])->name('tenant-create');
