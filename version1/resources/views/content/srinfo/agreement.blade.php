@@ -158,16 +158,108 @@ use App\Helpers\NumberFormatter;
     </div>
 
     <div class="btn-group">
-      <form>
+      <form id="agree-form">
         @csrf
-        <button type="submit" class="btn-agree">Agree</button>
+        <button type="submit" class="btn-agree" form="agree-form">Agree</button>
       </form>
-      <form>
+      <form id="disagree-form">
         @csrf
-        <button type="submit" class="btn-disagree">Disagree</button>
+        <button type="submit" class="btn-disagree" form="disagree-form">Disagree</button>
       </form>
     </div>
   </div>
 </div>
+@endsection
+@section('page-script')
+<script src="https://code.jquery.com/ui/1.13.0/jquery-ui.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+<script>
+$(document).ready(function () {
+    $('#disagree-form').on('submit', function (e) {
+        e.preventDefault();
+
+        Swal.fire({
+            title: 'Are you sure?',
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonText: 'Submit',
+            cancelButtonText: 'Cancel',
+            reverseButtons: true,
+        }).then((result) => {
+            if (result.isConfirmed) {
+                showLoader();
+
+                const formData = $(this).serialize();
+
+                $.ajax({
+                    url: "{{ route('disagree') }}",
+                    type: 'POST',
+                    data: formData,
+                    success: function (response) {
+                        hideLoader();
+
+                        if (response.success) {
+                            Swal.fire({
+                                title: 'Action Completed',
+                                html: '<strong>You have disagreed with the Agreement.</strong><br><br>' +
+                                      'Please kindly collect your Laptop or Desktop.<br><br>' +
+                                      '<small>Thank you.</small><br><br>' +
+                                      '<span id="timer" style="font-weight:bold;"></span>',
+                                icon: 'success',
+                                timer: 10000, // auto-close after 10 sec
+                                showConfirmButton: true,
+                                confirmButtonText: 'OK',
+                                allowOutsideClick: false,
+                                allowEscapeKey: false,
+                                didOpen: () => {
+                                    let timeLeft = 10;
+                                    const timerEl = Swal.getHtmlContainer().querySelector('#timer');
+                                    const interval = setInterval(() => {
+                                        timerEl.textContent = `This dialog will close in ${timeLeft--} seconds...`;
+                                        if (timeLeft < 0) clearInterval(interval);
+                                    }, 1000);
+                                }
+                            }).then(() => {
+                                window.location.href = "{{ route('logout') }}";
+                            });
+
+                            // Force logout after 30 seconds
+                            setTimeout(() => {
+                                window.location.href = "{{ route('logout') }}";
+                            }, 30000);
+                        } else {
+                            showAlert(response.message, 'alert-danger', 'mdi mdi-alert-outline');
+                        }
+                    },
+                    error: function (xhr) {
+                        hideLoader();
+                        const message = xhr.responseJSON?.message || 'An unexpected error occurred.';
+                        showAlert(message, 'alert-danger', 'mdi mdi-alert-outline');
+                    }
+                });
+            }
+        });
+    });
+
+    function showLoader() {
+        $('#loadingOverlay').fadeIn();
+    }
+
+    function hideLoader() {
+        $('#loadingOverlay').fadeOut();
+    }
+
+    function showAlert(message, alertType, iconClass) {
+        $('#alertMessage').text(message);
+        $('#alertContainer').removeClass('alert-success alert-danger').addClass(alertType);
+        $('#alertContainer').show();
+        $('#alertContainer .icon-left i').attr('class', iconClass);
+        $('.progress-bar').css('width', '100%');
+        setTimeout(() => $('.progress-bar').css('width', '0%'), 50);
+        setTimeout(() => $('#alertContainer').fadeOut(), 3000);
+    }
+});
+</script>
+
 @endsection
 

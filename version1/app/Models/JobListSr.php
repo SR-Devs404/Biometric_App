@@ -40,7 +40,8 @@ class JobListSr extends Model
         'g_pay',
         'cash',
         'gst',
-        'delivered_date'
+        'delivered_date',
+        'aggree',
     ];
 
     public function serviceTypeInfo()
