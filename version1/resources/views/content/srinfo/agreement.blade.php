@@ -16,7 +16,7 @@ use App\Helpers\NumberFormatter;
     width: 100%;
     height: 100%;
     background: rgba(0, 0, 0, 0.7); /* semi-transparent background */
-    z-index: 1050;
+    z-index: 9999;
     display: flex;
     justify-content: center;
     align-items: center;
@@ -119,6 +119,9 @@ use App\Helpers\NumberFormatter;
 
   .btn-disagree:hover {
     background-color: #c82333;
+  }
+   .swal2-container {
+    z-index: 10000 !important;
   }
 </style>
 
