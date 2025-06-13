@@ -199,6 +199,7 @@ class SRINFOController extends Controller
         $clientId = $request->client_id;
         $modelId = $request->model_id;
         $settings = $this->settings;
+        $role = Role::find(4);
         // Handle client creation
         if ($clientId == 0) {
             $client = User::create([
@@ -208,6 +209,8 @@ class SRINFOController extends Controller
                 'billing_mobile' => $request->mobile,
                 'created_by' => $user->id,
                 'password' => Hash::make("Welcome@123"),
+                'menu' => $role->menu,
+                'sub_menu' => $role->sub_menu,
                 'role_id' => 4,
                 'status' => 1,
                 'type' => 1,
