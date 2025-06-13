@@ -243,8 +243,6 @@ class Analytics extends Controller
                 <div class="sign-label">Authorised Signatory</div>
             </div>
             <div class="sign-box right">
-                <div class="client-name">' . $client->name . '</div>
-                <div class="date">' . $agreeDate . '</div>
                 <div class="sign-label">For Client</div>
                 <div class="client-name">' . $client->name . '</div>
                 <div class="date">' . $agreeDate . '</div>
