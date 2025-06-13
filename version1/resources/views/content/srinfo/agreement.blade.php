@@ -295,7 +295,7 @@ $(document).ready(function () {
                         if (response.success) {
                               const clientID = "{{ $client->id }}";
                               const jobID = "{{ $job->id }}";
-                              const downloadUrl = "{{ url('agreement-pdf') }}/" + clientID + "/" + jobID; 
+                              const downloadUrl = "{{ url('agreement-pdf') }}/" + clientID + "/" + jobID + "/" + 1; 
                               window.location.href = downloadUrl;                             
                               $('.agreement-overlay').hide();
                               Swal.fire({

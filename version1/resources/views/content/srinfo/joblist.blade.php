@@ -251,7 +251,7 @@ use Carbon\Carbon;
                   <i class="hover-link mdi mdi-delete delete-icon" style="cursor:pointer;" title="Delete" data-id="{{ $job->id }}" data-type="job"></i>
 
                   @if ($job->agree == 1)
-                  <a href="{{ route('agreement-pdf', ['clientId' => $job->user_id, 'jobId' => $job->id]) }}" target="_blank">
+                  <a href="{{ route('agreement-pdf', ['clientId' => $job->user_id, 'jobId' => $job->id, 'type' => 2]) }}" target="_blank">
                       <i class="hover-link mdi mdi-download" style="cursor:pointer;" title="Download"></i>
                   </a>
                   @endif

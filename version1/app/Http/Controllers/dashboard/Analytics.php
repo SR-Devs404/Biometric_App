@@ -93,7 +93,7 @@ class Analytics extends Controller
 
   }
 
-  public function receipt($clientId,$jobId){
+  public function receipt($clientId,$jobId,$type){
     try {
 
         $client = User::find($clientId);
@@ -106,7 +106,12 @@ class Analytics extends Controller
 
         $fileName = sprintf('Agreement-%s-%s.pdf', $this->cleaneName($client->name), Carbon::now());
 
+        if($type == 1){
+        return $pdf->download($fileName);
+        }
+        else{
         return $pdf->stream($fileName);
+        }
 
     } catch (\Exception $e) {
         return response()->json(['error' => 'An error occurred: ' . $e->getMessage()], 500);
