@@ -250,9 +250,12 @@ use Carbon\Carbon;
                   <!-- Delete icon -->
                   <i class="hover-link mdi mdi-delete delete-icon" style="cursor:pointer;" title="Delete" data-id="{{ $job->id }}" data-type="job"></i>
 
+                  @if ($job->agree == 1)
                   <a href="{{ route('agreement-pdf', ['clientId' => $job->user_id, 'jobId' => $job->id]) }}" target="_blank">
                       <i class="hover-link mdi mdi-download" style="cursor:pointer;" title="Download"></i>
                   </a>
+                  @endif
+                  
 
                   <!-- <a href="http://localhost/call_api.php?phoneNumber={{ $job->clientInfo->mobile_no }}" target="_blank">
                       <i class="hover-link mdi mdi-phone call-icon" style="cursor:pointer;" title="Call Client"></i>
