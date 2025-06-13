@@ -189,45 +189,37 @@ $(document).ready(function () {
                     success: function (response) {
                         hideLoader();
 
-                       if (response.success) {
-                              const clientID = "{{ $client->id }}";
-                              const jobID = "{{ $job->id }}";
-                              const downloadUrl = "{{ url('agreement-pdf') }}/" + clientID + "/" + jobID; 
-                              window.location.href = downloadUrl;                             
-                              $('.agreement-overlay').hide();
-                              Swal.fire({
-                                  title: 'Agreement Submitted',
-                                  html: `
-                                      <strong>Thank you for agreeing to the terms.</strong><br><br>
-                                      Your agreement has been successfully recorded.<br>
-                                      The PDF copy of your agreement will be downloaded shortly.<br><br>
-                                      <span style="color: green; font-weight: bold;">We will proceed with your request and notify you once the work is completed.</span><br><br>
-                                      <span id="timer" style="font-weight:bold;"></span>
-                                  `,
-                                  icon: 'success',
-                                  timer: 10000,
-                                  showConfirmButton: true,
-                                  confirmButtonText: 'OK',
-                                  allowOutsideClick: false,
-                                  allowEscapeKey: false,
-                                  didOpen: () => {
-                                      let timeLeft = 10;
-                                      const timerEl = Swal.getHtmlContainer().querySelector('#timer');
-                                      const interval = setInterval(() => {
-                                          timerEl.textContent = `This dialog will close in ${timeLeft--} seconds...`;
-                                          if (timeLeft < 0) clearInterval(interval);
-                                      }, 1000);
-                                  }
-                              }).then(() => {
-                                  window.location.href = "{{ route('logout') }}";
-                              });
+                        if (response.success) {
+                          $('.agreement-overlay').hide();
+                            Swal.fire({
+                                title: 'Action Completed',
+                                html: '<strong>You have disagreed with the Agreement.</strong><br><br>' +
+                                      'Please kindly collect your Laptop or Desktop.<br><br>' +
+                                      '<small>Thank you.</small><br><br>' +
+                                      '<span id="timer" style="font-weight:bold;"></span>',
+                                icon: 'success',
+                                timer: 10000, // auto-close after 10 sec
+                                showConfirmButton: true,
+                                confirmButtonText: 'OK',
+                                allowOutsideClick: false,
+                                allowEscapeKey: false,
+                                didOpen: () => {
+                                    let timeLeft = 10;
+                                    const timerEl = Swal.getHtmlContainer().querySelector('#timer');
+                                    const interval = setInterval(() => {
+                                        timerEl.textContent = `This dialog will close in ${timeLeft--} seconds...`;
+                                        if (timeLeft < 0) clearInterval(interval);
+                                    }, 1000);
+                                }
+                            }).then(() => {
+                                window.location.href = "{{ route('logout') }}";
+                            });
 
-                              // Auto-logout in case user doesn’t click OK
-                              setTimeout(() => {
-                                  window.location.href = "{{ route('logout') }}";
-                              }, 30000);
-                          }
-                          else {
+                            // Force logout after 30 seconds
+                            setTimeout(() => {
+                                window.location.href = "{{ route('logout') }}";
+                            }, 30000);
+                        } else {
                           $('.agreement-overlay').hide();
 
                             showAlert(response.message, 'alert-danger', 'mdi mdi-alert-outline');
@@ -301,15 +293,47 @@ $(document).ready(function () {
                         $('.agreement-overlay').hide();
 
                         if (response.success) {
-                            showAlert(response.message, 'alert-success', 'mdi mdi-check-circle-outline');
-                            setTimeout(() => {
-                                location.reload();
-                            }, 3000);
-                        } else {
+                              const clientID = "{{ $client->id }}";
+                              const jobID = "{{ $job->id }}";
+                              const downloadUrl = "{{ url('agreement-pdf') }}/" + clientID + "/" + jobID; 
+                              window.location.href = downloadUrl;                             
+                              $('.agreement-overlay').hide();
+                              Swal.fire({
+                                  title: 'Agreement Submitted',
+                                  html: `
+                                      <strong>Thank you for agreeing to the terms.</strong><br><br>
+                                      Your agreement has been successfully recorded.<br>
+                                      The PDF copy of your agreement will be downloaded shortly.<br><br>
+                                      <span style="color: green; font-weight: bold;">We will proceed with your request and notify you once the work is completed.</span><br><br>
+                                      <span id="timer" style="font-weight:bold;"></span>
+                                  `,
+                                  icon: 'success',
+                                  timer: 10000,
+                                  showConfirmButton: true,
+                                  confirmButtonText: 'OK',
+                                  allowOutsideClick: false,
+                                  allowEscapeKey: false,
+                                  didOpen: () => {
+                                      let timeLeft = 10;
+                                      const timerEl = Swal.getHtmlContainer().querySelector('#timer');
+                                      const interval = setInterval(() => {
+                                          timerEl.textContent = `This dialog will close in ${timeLeft--} seconds...`;
+                                          if (timeLeft < 0) clearInterval(interval);
+                                      }, 1000);
+                                  }
+                              }).then(() => {
+                                  window.location.href = "{{ route('logout') }}";
+                              });
+
+                              // Auto-logout in case user doesn’t click OK
+                              setTimeout(() => {
+                                  window.location.href = "{{ route('logout') }}";
+                              }, 30000);
+                          } else {
+                          $('.agreement-overlay').hide();
+
                             showAlert(response.message, 'alert-danger', 'mdi mdi-alert-outline');
-                            setTimeout(() => {
-                                // location.reload();
-                            }, 3000);
+                            location.reload();
                         }
                     },
                     error: function (xhr, status, error) {
