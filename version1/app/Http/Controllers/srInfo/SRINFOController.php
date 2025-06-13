@@ -4854,6 +4854,7 @@ $commonTempName = "app_temp_com";
 
                 $rawPassword = $namePart . '@' . $mobilePart;    
                 $client->password = Hash::make($rawPassword);
+                $client->save();
 
     if($mobile == 0){
         $mobile = $job->clientInfo->mobile_no;
