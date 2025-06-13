@@ -189,37 +189,42 @@ $(document).ready(function () {
                     success: function (response) {
                         hideLoader();
 
-                        if (response.success) {
-                          $('.agreement-overlay').hide();
-                            Swal.fire({
-                                title: 'Action Completed',
-                                html: '<strong>You have disagreed with the Agreement.</strong><br><br>' +
-                                      'Please kindly collect your Laptop or Desktop.<br><br>' +
-                                      '<small>Thank you.</small><br><br>' +
-                                      '<span id="timer" style="font-weight:bold;"></span>',
-                                icon: 'success',
-                                timer: 10000, // auto-close after 10 sec
-                                showConfirmButton: true,
-                                confirmButtonText: 'OK',
-                                allowOutsideClick: false,
-                                allowEscapeKey: false,
-                                didOpen: () => {
-                                    let timeLeft = 10;
-                                    const timerEl = Swal.getHtmlContainer().querySelector('#timer');
-                                    const interval = setInterval(() => {
-                                        timerEl.textContent = `This dialog will close in ${timeLeft--} seconds...`;
-                                        if (timeLeft < 0) clearInterval(interval);
-                                    }, 1000);
-                                }
-                            }).then(() => {
-                                window.location.href = "{{ route('logout') }}";
-                            });
+                       if (response.success) {
+                              $('.agreement-overlay').hide();
 
-                            // Force logout after 30 seconds
-                            setTimeout(() => {
-                                window.location.href = "{{ route('logout') }}";
-                            }, 30000);
-                        } else {
+                              Swal.fire({
+                                  title: 'Agreement Confirmed',
+                                  html: `
+                                      <strong>Thank you, your agreement has been recorded successfully.</strong><br><br>
+                                      We will now proceed with the necessary steps.<br>
+                                      Our team will notify you once the job is completed.<br><br>
+                                      <small>Have a great day!</small><br><br>
+                                      <span id="timer" style="font-weight: bold;"></span>
+                                  `,
+                                  icon: 'success',
+                                  timer: 10000,
+                                  showConfirmButton: true,
+                                  confirmButtonText: 'OK',
+                                  allowOutsideClick: false,
+                                  allowEscapeKey: false,
+                                  didOpen: () => {
+                                      let timeLeft = 10;
+                                      const timerEl = Swal.getHtmlContainer().querySelector('#timer');
+                                      const interval = setInterval(() => {
+                                          timerEl.textContent = `This dialog will close in ${timeLeft--} seconds...`;
+                                          if (timeLeft < 0) clearInterval(interval);
+                                      }, 1000);
+                                  }
+                              }).then(() => {
+                                  window.location.href = "{{ route('logout') }}";
+                              });
+
+                              // Auto-logout in case user doesn’t click OK
+                              setTimeout(() => {
+                                  window.location.href = "{{ route('logout') }}";
+                              }, 30000);
+                          }
+                          else {
                           $('.agreement-overlay').hide();
 
                             showAlert(response.message, 'alert-danger', 'mdi mdi-alert-outline');
