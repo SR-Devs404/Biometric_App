@@ -640,8 +640,10 @@ public function jobStatusUpdate(Request $request){
         }
         
     DB::commit();
+    $messageText = $whatsAppResponse['response']['messages'][0]['text'] ?? 'No message found';
+
     
-        return response()->json(['success' => true, 'message' => 'Updated successfully! -' . $whatsAppResponse['response']], 200);
+        return response()->json(['success' => true, 'message' => 'Updated successfully! - ' . $messageText], 200);
     
         } catch (\Exception $e) {
             // Rollback the transaction on error uiuoirewruwoerwe
@@ -4753,7 +4755,7 @@ $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
             return [
                 'status' => 'success',
                 'message' => 'Message sent successfully.',
-                'response' => $apiResponse
+                'response' => json_decode($apiResponse, true)
             ];
         } else {
             throw new \Exception('Failed to send message. API Response: ' . $apiResponse);
