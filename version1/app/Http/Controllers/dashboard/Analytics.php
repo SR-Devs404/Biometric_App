@@ -6,9 +6,14 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\User;
 use App\Models\JobListSr;
-use Illuminate\Contracts\Queue\Job;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Dompdf\Dompdf;
+use Dompdf\Options;
+use Barryvdh\DomPDF\Facade\Pdf;
+use Carbon\Carbon;
+use App\Helpers\NumberFormatter;
+use Illuminate\Support\Facades\App;
 
 class Analytics extends Controller
 {
@@ -37,7 +42,7 @@ class Analytics extends Controller
     if($client->agreement == 1){
       $jobId = $job->job_id;
     $serviceAmount = $job->service_amount;
-    $productAmount = $job->orderAmount;
+    $productAmount = $job->order_amount;
     $totalAmount = $serviceAmount + $productAmount;
 
         return view('content.srinfo.agreement', compact('jobId','content','serviceAmount','productAmount','totalAmount'));
@@ -49,8 +54,208 @@ class Analytics extends Controller
   }
 
   public function agree(Request $request){
+    try {
+        DB::beginTransaction();
+
+        $user = Auth::user();
+        $job = JobListSr::find($user->job_id);
+        $settings = $this->settings;
+        $client = User::find($user->id);
+
+        if ($job) {
+            $job->update([
+                'status' => 37,
+                'agree' => 1,
+                'agree_date' => Carbon::now(),
+                'updated_by' => $user->id,
+            ]);
+
+            $client->update([
+                'agreement' => 0,
+                'job_id' => 0,
+                'name' => $request->name,
+            ]);
+
+
+          $receipt =  $this->receipt($client,$job);
+
+        }    
+        DB::commit();
+
+        return response()->json(['success' => true, 'message' => 'Agreement Agreed!'], 200);
+
+    } catch (\Exception $e) {
+        if (DB::transactionLevel() > 0) {
+            DB::rollBack();
+        }
+
+        return response()->json([
+            'success' => false,
+            'message' => 'Error: ' . $e->getMessage()
+        ], 400);
+    }
 
   }
+
+  private function receipt($client,$job){
+    try {
+
+        $html = $this->receiptPdf($client,$job);
+
+        $pdf = App::make('dompdf.wrapper');
+        $pdf->loadHTML($html);
+
+        $fileName = sprintf('Agreement-%s-%s.pdf', $this->cleaneName($client->name), Carbon::now());
+
+        return $pdf->download($fileName);
+
+    } catch (\Exception $e) {
+        return response()->json(['error' => 'An error occurred: ' . $e->getMessage()], 500);
+    }
+  }
+
+  private function receiptPdf($client, $job)
+{
+    $seal = public_path('assets/img/icons/brands/SR_SEAL.png');
+
+    $serviceAmount = NumberFormatter::formatIndian($job->service_amount ?? 0);
+    $productAmount = NumberFormatter::formatIndian($job->product_amount ?? 0);
+    $totalAmount = NumberFormatter::formatIndian($job->total_amount ?? 0);
+    $content = $job->note ?? 'No additional notes.';
+    $agreeDate = Carbon::parse($job->agree_date)->format('d-m-Y');
+
+    $html = '
+    <html>
+    <head>
+        <style>
+            @page {
+                margin: 20px 15px;
+            }
+            body {
+                font-family: DejaVu Sans, sans-serif;
+                font-size: 12px;
+                line-height: 1.6;
+                color: #333;
+            }
+            .header {
+                text-align: center;
+                font-weight: bold;
+                font-size: 16px;
+                margin-bottom: 5px;
+            }
+            .sub-header {
+                text-align: center;
+                font-size: 12px;
+                margin-bottom: 20px;
+            }
+            .section-title {
+                text-align: center;
+                font-size: 14px;
+                font-weight: bold;
+                margin: 20px 0 10px;
+                text-decoration: underline;
+            }
+            .agreement-note {
+                border: 1px solid #ccc;
+                padding: 15px;
+                margin-bottom: 20px;
+                background-color: #f9f9f9;
+            }
+            .agreement-note p {
+                margin: 5px 0;
+            }
+            .terms {
+                margin-top: 10px;
+            }
+            .terms h4 {
+                font-size: 14px;
+                text-decoration: underline;
+                margin-bottom: 8px;
+            }
+            .terms ul {
+                margin: 0;
+                padding-left: 15px;
+            }
+            .terms ul li {
+                margin-bottom: 5px;
+            }
+            .signature-block {
+                display: flex;
+                justify-content: space-between;
+                margin-top: 60px;
+                align-items: flex-end;
+            }
+            .sign-box {
+                width: 45%;
+                text-align: center;
+            }
+            .seal {
+                width: 80px;
+                margin-bottom: 10px;
+            }
+            .client-name {
+                margin-top: 10px;
+                text-decoration: underline;
+                font-weight: bold;
+            }
+            .sign-label {
+                margin-top: 30px;
+                font-weight: bold;
+            }
+            .date {
+                font-size: 11px;
+                color: #666;
+                margin-top: 5px;
+            }
+        </style>
+    </head>
+    <body>
+        <div class="header">SR INFOSOLUTIONS</div>
+        <div class="sub-header">
+            No.322, Anugraha Building, LIC Colony,<br>
+            Opp. New Bus Stand, Hotel Vasantham Road,<br>
+            Salem, Tamilnadu - 636004
+        </div>
+
+        <div class="section-title">Job Approval Agreement - ' . $job->job_id . '</div>
+
+        <div class="agreement-note">
+            <p><b>Note:</b> ' . $content . '</p>
+            <p><b>Service Amount:</b> ' . $serviceAmount . '</p>
+            <p><b>Product Amount:</b> ' . $productAmount . '</p>
+            <p><b>Total Amount:</b> ' . $totalAmount . '</p>
+        </div>
+
+        <div class="terms">
+            <h4>Terms & Conditions</h4>
+            <ul>
+                <li>Once you agree, the decision is final and cannot be revoked.</li>
+                <li>No bargaining or price negotiations will be entertained after agreement.</li>
+                <li>Any backlash or negative behavior post-agreement will not be tolerated.</li>
+                <li>The service/product will commence immediately after approval.</li>
+                <li>Disagreement will lead to immediate return of the request.</li>
+            </ul>
+        </div>
+
+        <div class="signature-block">
+            <div class="sign-box">
+                <img class="seal" src="' . $seal . '" alt="Seal">
+                <div class="sign-label">For SR INFOSOLUTIONS</div>
+                <div class="sign-label">Authorised Signatory</div>
+            </div>
+            <div class="sign-box">
+                <div class="client-name">' . $client->name . '</div>
+                <div class="date">' . $agreeDate . '</div>
+                <div class="sign-label">For Client</div>
+                <div class="sign-label">Authorised Signatory</div>
+            </div>
+        </div>
+    </body>
+    </html>';
+
+    return $html;
+}
+
   public function disagree(Request $request)
 {
     try {
