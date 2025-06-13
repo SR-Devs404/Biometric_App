@@ -181,9 +181,7 @@ class Analytics extends Controller
             }
             .signature-block {
                 display: flex;
-                justify-content: space-between;
                 margin-top: 60px;
-                align-items: flex-end;
             }
             .sign-box {
                 width: 45%;
