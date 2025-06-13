@@ -640,7 +640,7 @@ public function jobStatusUpdate(Request $request){
         }
         
     DB::commit();
-    $messageText = $whatsAppResponse['response']['messages'][0]['text'] ?? 'No message found';
+    $messageText = $whatsAppResponse['response'] ?? 'No message found';
 
     
         return response()->json(['success' => true, 'message' => 'Updated successfully! - ' . $messageText], 200);
