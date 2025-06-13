@@ -236,15 +236,18 @@ class Analytics extends Controller
         </div>
 
         <div class="signature-block">
-            <div class="sign-box">
-                <img class="seal" src="' . $seal . '" alt="Seal">
+            <div class="sign-box left">
+                
                 <div class="sign-label">For SR INFOSOLUTIONS</div>
+                <img class="seal" src="' . $seal . '" alt="Seal">
                 <div class="sign-label">Authorised Signatory</div>
             </div>
-            <div class="sign-box">
+            <div class="sign-box right">
                 <div class="client-name">' . $client->name . '</div>
                 <div class="date">' . $agreeDate . '</div>
                 <div class="sign-label">For Client</div>
+                <div class="client-name">' . $client->name . '</div>
+                <div class="date">' . $agreeDate . '</div>
                 <div class="sign-label">Authorised Signatory</div>
             </div>
         </div>
