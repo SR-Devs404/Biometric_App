@@ -4861,7 +4861,7 @@ $commonTempName = "app_temp_com";
     $namePart = substr($client->name, 0, 3);         
                 $mobilePart = substr($client->mobile_no, 0, 5);  
 
-                $rawPassword = $namePart . '@' . $mobilePart;    
+                $rawPassword = "srinfo@123";    
                 $client->password = Hash::make($rawPassword);
                 $client->save();
 
