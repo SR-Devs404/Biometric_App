@@ -107,7 +107,7 @@ class Analytics extends Controller
 
         $fileName = sprintf('Agreement-%s-%s.pdf', $this->cleaneName($client->name), Carbon::now());
 
-        return $pdf->download($fileName);
+        return $pdf->stream($fileName);
 
     } catch (\Exception $e) {
         return response()->json(['error' => 'An error occurred: ' . $e->getMessage()], 500);
