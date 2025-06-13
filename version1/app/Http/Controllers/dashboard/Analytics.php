@@ -45,7 +45,7 @@ class Analytics extends Controller
     $productAmount = $job->order_amount;
     $totalAmount = $serviceAmount + $productAmount;
 
-        return view('content.srinfo.agreement', compact('jobId','content','serviceAmount','productAmount','totalAmount'));
+        return view('content.srinfo.agreement', compact('jobId','content','serviceAmount','productAmount','totalAmount','client','job'));
     }
     else{
         return redirect()->route('logout');
@@ -73,11 +73,9 @@ class Analytics extends Controller
             $client->update([
                 'agreement' => 0,
                 'job_id' => 0,
-                'name' => $request->name,
+                'name' => $request->full_name,
             ]);
 
-
-          $receipt =  $this->receipt($client,$job);
 
         }    
         DB::commit();
@@ -97,8 +95,11 @@ class Analytics extends Controller
 
   }
 
-  private function receipt($client,$job){
+  public function receipt($clientId,$jobId){
     try {
+
+        $client = User::find($clientId);
+        $job = JobListSr::find($jobId);
 
         $html = $this->receiptPdf($client,$job);
 

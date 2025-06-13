@@ -190,16 +190,19 @@ $(document).ready(function () {
                         hideLoader();
 
                        if (response.success) {
+                              const clientID = "{{ $client->id }}";
+                              const jobID = "{{ $job->id }}";
+                              const downloadUrl = "{{ url('agreement-pdf') }}/" + clientID + "/" + jobID; 
+                              window.location.href = downloadUrl;                             
                               $('.agreement-overlay').hide();
-
                               Swal.fire({
-                                  title: 'Agreement Confirmed',
+                                  title: 'Agreement Submitted',
                                   html: `
-                                      <strong>Thank you, your agreement has been recorded successfully.</strong><br><br>
-                                      We will now proceed with the necessary steps.<br>
-                                      Our team will notify you once the job is completed.<br><br>
-                                      <small>Have a great day!</small><br><br>
-                                      <span id="timer" style="font-weight: bold;"></span>
+                                      <strong>Thank you for agreeing to the terms.</strong><br><br>
+                                      Your agreement has been successfully recorded.<br>
+                                      The PDF copy of your agreement will be downloaded shortly.<br><br>
+                                      <span style="color: green; font-weight: bold;">We will proceed with your request and notify you once the work is completed.</span><br><br>
+                                      <span id="timer" style="font-weight:bold;"></span>
                                   `,
                                   icon: 'success',
                                   timer: 10000,
