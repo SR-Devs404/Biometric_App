@@ -119,7 +119,7 @@ class Analytics extends Controller
     $seal = public_path('assets/img/icons/brands/SR_SEAL.png');
 
     $serviceAmount = NumberFormatter::formatIndian($job->service_amount ?? 0);
-    $productAmount = NumberFormatter::formatIndian($job->product_amount ?? 0);
+    $productAmount = NumberFormatter::formatIndian($job->order_amount ?? 0);
     $totalAmount = NumberFormatter::formatIndian($job->total_amount ?? 0);
     $content = $job->note ?? 'No additional notes.';
     $agreeDate = Carbon::parse($job->agree_date)->format('d-m-Y');
