@@ -4753,7 +4753,7 @@ $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
             return [
                 'status' => 'success',
                 'message' => 'Message sent successfully.',
-                'response' => json_decode($apiResponse, true)
+                'response' => $apiResponse
             ];
         } else {
             throw new \Exception('Failed to send message. API Response: ' . $apiResponse);
