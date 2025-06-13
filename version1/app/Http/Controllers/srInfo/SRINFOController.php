@@ -640,10 +640,8 @@ public function jobStatusUpdate(Request $request){
         }
         
     DB::commit();
-    $messageText = $whatsAppResponse['response'] ?? 'No message found';
-
     
-        return response()->json(['success' => true, 'message' => 'Updated successfully! - ' . $messageText], 200);
+        return response()->json(['success' => true, 'message' => 'Updated successfully!'], 200);
     
         } catch (\Exception $e) {
             // Rollback the transaction on error uiuoirewruwoerwe
