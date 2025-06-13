@@ -59,7 +59,6 @@ class Analytics extends Controller
 
         $user = Auth::user();
         $job = JobListSr::find($user->job_id);
-        $settings = $this->settings;
         $client = User::find($user->id);
 
         if ($job) {
