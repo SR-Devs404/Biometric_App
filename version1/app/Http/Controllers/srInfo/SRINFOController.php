@@ -217,6 +217,12 @@ class SRINFOController extends Controller
             ]);
             $clientId = $client->id;
         }
+        else{
+            $client = User::find($clientId);
+            $client->menu = $role->menu;
+            $client->sub_menu = $role->sub_menu;
+            $client->save();
+        }
 
         // Handle model creation
         if ($modelId == 0) {
