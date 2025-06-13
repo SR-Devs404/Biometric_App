@@ -39,7 +39,7 @@ class Analytics extends Controller
     
     if($client->agreement == 1){
       $jobId = $job->job_id;
-      $content = $client->agree_note;
+      $content = $job->agree_note;
     $serviceAmount = $job->service_amount;
     $productAmount = $job->order_amount;
     $totalAmount = $serviceAmount + $productAmount;
