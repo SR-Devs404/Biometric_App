@@ -42,7 +42,8 @@ class JobListSr extends Model
         'gst',
         'delivered_date',
         'agree',
-        'agree_date'
+        'agree_date',
+        'agree_note'
     ];
 
     public function serviceTypeInfo()

@@ -34,13 +34,12 @@ class Analytics extends Controller
 
     $client = Auth::user();
 
-    $content = $client->agreement_note;
-
     $job = JobListSr::find($client->job_id);
 
     
     if($client->agreement == 1){
       $jobId = $job->job_id;
+      $content = $client->agree_note;
     $serviceAmount = $job->service_amount;
     $productAmount = $job->order_amount;
     $totalAmount = $serviceAmount + $productAmount;
@@ -107,7 +106,7 @@ class Analytics extends Controller
 
         $fileName = sprintf('Agreement-%s-%s.pdf', $this->cleaneName($client->name), Carbon::now());
 
-        return $pdf->download($fileName);
+        return $pdf->stream($fileName);
 
     } catch (\Exception $e) {
         return response()->json(['error' => 'An error occurred: ' . $e->getMessage()], 500);
@@ -121,138 +120,152 @@ class Analytics extends Controller
     $serviceAmount = NumberFormatter::formatIndian($job->service_amount ?? 0);
     $productAmount = NumberFormatter::formatIndian($job->order_amount ?? 0);
     $totalAmount = NumberFormatter::formatIndian($job->total_amount ?? 0);
-    $content = $job->note ?? 'No additional notes.';
+    $content = $job->agree_note ?? 'No additional notes.';
     $agreeDate = Carbon::parse($job->agree_date)->format('d-m-Y');
 
+    $theme = $this->theme;
+
     $html = '
-    <html>
-    <head>
-        <style>
-            @page {
-                margin: 20px 15px;
-            }
-            body {
-                font-family: DejaVu Sans, sans-serif;
-                font-size: 12px;
-                line-height: 1.6;
-                color: #333;
-            }
-            .header {
-                text-align: center;
-                font-weight: bold;
-                font-size: 16px;
-                margin-bottom: 5px;
-            }
-            .sub-header {
-                text-align: center;
-                font-size: 12px;
-                margin-bottom: 20px;
-            }
-            .section-title {
-                text-align: center;
-                font-size: 14px;
-                font-weight: bold;
-                margin: 20px 0 10px;
-                text-decoration: underline;
-            }
-            .agreement-note {
-                border: 1px solid #ccc;
-                padding: 15px;
-                margin-bottom: 20px;
-                background-color: #f9f9f9;
-            }
-            .agreement-note p {
-                margin: 5px 0;
-            }
-            .terms {
-                margin-top: 10px;
-            }
-            .terms h4 {
-                font-size: 14px;
-                text-decoration: underline;
-                margin-bottom: 8px;
-            }
-            .terms ul {
-                margin: 0;
-                padding-left: 15px;
-            }
-            .terms ul li {
-                margin-bottom: 5px;
-            }
-            .signature-block {
-                display: flex;
-                margin-top: 60px;
-            }
-            .sign-box {
-                width: 45%;
-                text-align: center;
-            }
-            .seal {
-                width: 80px;
-                margin-bottom: 10px;
-            }
-            .client-name {
-                margin-top: 10px;
-                text-decoration: underline;
-                font-weight: bold;
-            }
-            .sign-label {
-                margin-top: 30px;
-                font-weight: bold;
-            }
-            .date {
-                font-size: 11px;
-                color: #666;
-                margin-top: 5px;
-            }
-        </style>
-    </head>
-    <body>
-        <div class="header">SR INFOSOLUTIONS</div>
-        <div class="sub-header">
-            No.322, Anugraha Building, LIC Colony,<br>
-            Opp. New Bus Stand, Hotel Vasantham Road,<br>
-            Salem, Tamilnadu - 636004
+<html>
+<head>
+    <style>
+        @page {
+            margin: 25px 20px;
+        }
+        body {
+            font-family: DejaVu Sans, sans-serif;
+            font-size: 13px;
+            line-height: 1.8;
+            color: #333;
+            background-color: #fdfdfd;
+            padding: 10px;
+        }
+        .header {
+            text-align: center;
+            font-weight: bold;
+            font-size: 18px;
+            color: ' . $theme->primaryColor . ';
+            margin-bottom: 10px;
+        }
+        .sub-header {
+            text-align: center;
+            font-size: 13px;
+            color: #555;
+            margin-bottom: 25px;
+        }
+        .section-title {
+            text-align: center;
+            font-size: 15px;
+            font-weight: bold;
+            color: #333;
+            margin: 20px 0 15px;
+            text-decoration: underline;
+        }
+        .agreement-note {
+            border: 1px solid #999;
+            padding: 18px;
+            margin-bottom: 25px;
+            background-color: #f4f8fc;
+            border-radius: 8px;
+        }
+        .agreement-note p {
+            margin: 6px 0;
+            font-size: 14px;
+        }
+        .terms {
+            margin-top: 20px;
+            text-align: center;
+        }
+        .terms h4 {
+            font-size: 15px;
+            text-decoration: underline;
+            margin-bottom: 10px;
+            color: #2F4F4F;
+        }
+        .terms ul {
+            margin: 0;
+            padding-left: 20px;
+        }
+        .terms ul li {
+            margin-bottom: 6px;
+        }
+        .signature-block {
+            margin-top: 60px;
+            text-align: center;
+        }
+        .sign-box {
+            display: inline-block;
+            width: 45%;
+            vertical-align: top;
+            text-align: center;
+        }
+        .seal {
+            width: 80px;
+            margin: 10px auto;
+        }
+        .client-name {
+            margin-top: 10px;
+            text-decoration: underline;
+            font-weight: bold;
+            font-size: 14px;
+        }
+        .sign-label {
+            margin-top: 20px;
+            font-weight: bold;
+            color: #333;
+        }
+        .date {
+            font-size: 12px;
+            color: #666;
+            margin-top: 2px;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">SR INFOSOLUTIONS</div>
+    <div class="sub-header">
+        No.322, Anugraha Building, LIC Colony,<br>
+        Opp. New Bus Stand, Hotel Vasantham Road,<br>
+        Salem, Tamilnadu - 636004
+    </div>
+
+    <div class="section-title">Job Approval Agreement - ' . $job->job_id . '</div>
+
+    <div class="agreement-note">
+        <p><b>Note:</b> ' . $content . '</p>
+        <p><b>Service Amount:</b> ' . $serviceAmount . '</p>
+        <p><b>Product Amount:</b> ' . $productAmount . '</p>
+        <p><b>Total Amount:</b> ' . $totalAmount . '</p>
+    </div>
+
+    <div class="terms">
+        <h4>Terms & Conditions</h4>
+        <ul>
+            <strong><li>Once you agree, the decision is final and cannot be revoked.</li>
+            <li>No bargaining or price negotiations will be entertained after agreement.</li>
+            <li>Any backlash or negative behavior post-agreement will not be tolerated.</li>
+            <li>The service/product will commence immediately after approval.</li>
+            <li>Disagreement will lead to immediate return of the request.</li></strong>
+        </ul>
+    </div>
+
+    <div class="signature-block">
+        <div class="sign-box">
+            <div class="sign-label">For SR INFOSOLUTIONS</div>
+            <img class="seal" src="' . $seal . '" alt="Seal">
+            <div class="sign-label">Authorised Signatory</div>
         </div>
-
-        <div class="section-title">Job Approval Agreement - ' . $job->job_id . '</div>
-
-        <div class="agreement-note">
-            <p><b>Note:</b> ' . $content . '</p>
-            <p><b>Service Amount:</b> ' . $serviceAmount . '</p>
-            <p><b>Product Amount:</b> ' . $productAmount . '</p>
-            <p><b>Total Amount:</b> ' . $totalAmount . '</p>
+        <div class="sign-box">
+            <div class="sign-label">For Client</div>
+            <div class="client-name" style="padding-top: 20px;">' . $client->name . ' / '.$agreeDate.' </div>
+            <div class="sign-label" style="padding-top: 35px;">Authorised Signatory</div>
         </div>
+    </div>
+</body>
+</html>';
 
-        <div class="terms">
-            <h4>Terms & Conditions</h4>
-            <ul>
-                <li>Once you agree, the decision is final and cannot be revoked.</li>
-                <li>No bargaining or price negotiations will be entertained after agreement.</li>
-                <li>Any backlash or negative behavior post-agreement will not be tolerated.</li>
-                <li>The service/product will commence immediately after approval.</li>
-                <li>Disagreement will lead to immediate return of the request.</li>
-            </ul>
-        </div>
+return $html;
 
-        <div class="signature-block">
-            <div class="sign-box left">
-                
-                <div class="sign-label">For SR INFOSOLUTIONS</div>
-                <img class="seal" src="' . $seal . '" alt="Seal">
-                <div class="sign-label">Authorised Signatory</div>
-            </div>
-            <div class="sign-box right">
-                <div class="sign-label">For Client</div>
-                <div class="client-name">' . $client->name . '</div>
-                <div class="date">' . $agreeDate . '</div>
-                <div class="sign-label">Authorised Signatory</div>
-            </div>
-        </div>
-    </body>
-    </html>';
-
-    return $html;
 }
 
   public function disagree(Request $request)
