@@ -381,4 +381,16 @@ public function whatsAppData($id,$templateName,$mobile){
 return $data;
 
 }
+private function cleaneName($name){
+
+        $cleanedName = preg_replace('/[^a-zA-Z0-9_]/', '_', $name);
+
+        $cleanedName = preg_replace('/_+/', '_', $cleanedName);
+
+        $cleanedName = trim($cleanedName, '_');
+
+        return $cleanedName;
+
+    }
+
 }
