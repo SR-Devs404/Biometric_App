@@ -230,7 +230,7 @@ Route::post('/purchase-status-update', [SRINFOController::class, 'purchaseSataus
 Route::post('/purchase-note-update', [SRINFOController::class, 'purchaseNoteUpdation'])->name('purchase-note-update-sr');
 Route::post('/purchase-bulk-pay', [SRINFOController::class, 'purchaseBulkPay'])->name('purchase-bulk-pay-sr');
 
-Route::get('/purchase-return', [SRINFOController::class, 'purchaseReturn'])->name('purchase-return');
+Route::get('/purchase-return', [PurchaseController::class, 'purchaseReturn'])->name('purchase-return');
 
 
 //Ticket Management
