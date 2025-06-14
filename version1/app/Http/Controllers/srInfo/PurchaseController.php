@@ -147,7 +147,7 @@ class PurchaseController extends Controller
 
         $purchaseDue = PurchaseReturn::where('status', 21)->get(['id', 'supplier_id', 'total_amt', 'invoice_no']);
 
-        return view('content.srinfo.purchase', compact('purchaseDue','purchaseList','dealers','statusList','productList','products','invoiceNo','clientList','pending','purchaseAmount','paidAmount','dueAmount','menuID'));
+        return view('content.srinfo.purchase-return', compact('purchaseDue','purchaseList','dealers','statusList','productList','products','invoiceNo','clientList','pending','purchaseAmount','paidAmount','dueAmount','menuID'));
 
 
     }
