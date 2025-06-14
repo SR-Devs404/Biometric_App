@@ -318,7 +318,31 @@
 @endsection
 @section('page-script')
 <script src="https://code.jquery.com/ui/1.13.0/jquery-ui.min.js"></script>
+<script>
+    function resetFilters() {
+        // Reset select fields
+        document.getElementById('category').value = "0";
+        document.getElementById('searchInput').value = "";
 
+        // Submit the form after resetting
+        document.getElementById('filterForm').submit();
+    }
+</script>
+
+<script>
+    let debounceTimer;
+
+    // Debounce function to delay search submission
+    function debounceSearch() {
+        clearTimeout(debounceTimer);
+        debounceTimer = setTimeout(function() {
+            document.getElementById('filterForm').submit(); 
+        }, 1000); 
+    }
+
+    // Attach the debounce function to the search input
+    document.getElementById('searchInput').addEventListener('input', debounceSearch);
+</script>
 <script>
     document.addEventListener('DOMContentLoaded', function () {
     document.querySelectorAll('.view-details').forEach(item => {
