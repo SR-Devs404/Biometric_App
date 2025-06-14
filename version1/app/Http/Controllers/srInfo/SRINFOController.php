@@ -45,6 +45,7 @@ use App\Models\Productmaster;
 use App\Models\PurchaseItemSr;
 use App\Models\PurchaseSr;
 use App\Models\StockSr;
+use Illuminate\Support\Facades\URL;
 
 use Illuminate\Support\Str;
 
@@ -4868,6 +4869,12 @@ $commonTempName = "app_temp_com";
     if($mobile == 0){
         $mobile = $job->clientInfo->mobile_no;
     }
+
+    $link = URL::temporarySignedRoute(
+    'magic.login',
+    now()->addHours(6), // Link is valid for 10 minutes
+    ['mobile_no' => $mobile]
+);
 
     $content = "UserName: *".$mobile. "* | Password: *".$rawPassword."*";
 

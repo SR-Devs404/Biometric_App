@@ -7,6 +7,8 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use App\Models\Tenant;
+use App\Models\User;
+use Illuminate\Support\Facades\URL;
 
 
 
@@ -92,4 +94,20 @@ private function setTenantConnection($tenant)
 
         return redirect('/');
     }
+
+    public function magicLogin(Request $request)
+{
+    if (! $request->hasValidSignature()) {
+        abort(401, 'Invalid or expired link');
+    }
+
+    $user = User::where('mobile_no', $request->mobile_no)->first();
+
+    if (! $user) {
+        return redirect('/')->withErrors(['mobile_no' => 'Invalid user']);
+    }
+
+    Auth::login($user);
+    return redirect('/dashboard'); // or wherever your dashboard is
+}
 }
