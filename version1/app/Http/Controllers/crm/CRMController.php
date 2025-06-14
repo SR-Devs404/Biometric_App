@@ -571,6 +571,12 @@ public function techUpdate(Request $request)
             DB::beginTransaction();
     
             $menuHeader = Menu::find($request->main_menu);
+            
+            $firstPart = explode('-', $request->slug)[0];
+            $menuHeader->url = null;
+            $menuHeader->slug = $firstPart;
+            $menuHeader->save();
+
             $menu = Menu::create([
                 'name' => $request->name,
                 'url' => $request->url,
