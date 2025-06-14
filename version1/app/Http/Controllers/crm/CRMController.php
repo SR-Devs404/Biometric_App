@@ -702,6 +702,21 @@ public function techUpdate(Request $request)
                 'description'=> $request->description,
                 'category' => $request->category
             ]);
+
+           $app = env('APP_ENV');
+
+           if($app == "local"){
+                DB::connection('live_mysql')->table('statuses')->insert([
+                    'name' => $request->name,
+                    'color' => $request->status_color,
+                    'description' => $request->description,
+                    'category' => $request->category,
+                    'created_at' => now(),
+                    'updated_at' => now(),
+                ]);
+           }
+
+            
     
             
             DB::commit();
