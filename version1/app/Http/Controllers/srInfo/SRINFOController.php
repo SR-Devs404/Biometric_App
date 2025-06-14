@@ -4872,7 +4872,7 @@ $commonTempName = "app_temp_com";
 
     $link = URL::temporarySignedRoute(
     'magic.login',
-    now()->addHours(6), // Link is valid for 10 minutes
+    now()->addHours(6),
     ['mobile_no' => $mobile]
 );
 
