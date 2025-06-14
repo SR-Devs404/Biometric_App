@@ -63,6 +63,14 @@ return [
             ]) : [],
         ],
 
+        'live_mysql' => [ // secondary (live)
+        'driver' => 'mysql',
+        'host' => env('LIVE_DB_HOST', 'live-host'),
+        'database' => env('LIVE_DB_DATABASE', 'live_db'),
+        'username' => env('LIVE_DB_USERNAME', 'live_user'),
+        'password' => env('LIVE_DB_PASSWORD', ''),
+        ],
+
         'pgsql' => [
             'driver' => 'pgsql',
             'url' => env('DATABASE_URL'),
