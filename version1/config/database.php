@@ -63,13 +63,16 @@ return [
             ]) : [],
         ],
 
-        'live_mysql' => [ // secondary (live)
+        'live_mysql' => [
         'driver' => 'mysql',
-        'host' => env('LIVE_DB_HOST', 'live-host'),
-        'database' => env('LIVE_DB_DATABASE', 'live_db'),
-        'username' => env('LIVE_DB_USERNAME', 'live_user'),
-        'password' => env('LIVE_DB_PASSWORD', ''),
-        ],
+        'host' => env('LIVE_DB_HOST'),
+        'port' => env('LIVE_DB_PORT', '3306'),
+        'database' => env('LIVE_DB_DATABASE'),
+        'username' => env('LIVE_DB_USERNAME'),
+        'password' => env('LIVE_DB_PASSWORD'),
+        'charset' => 'utf8mb4',
+        'collation' => 'utf8mb4_unicode_ci',
+],
 
         'pgsql' => [
             'driver' => 'pgsql',

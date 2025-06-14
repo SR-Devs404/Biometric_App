@@ -705,7 +705,7 @@ public function techUpdate(Request $request)
 
            $app = env('APP_ENV');
 
-           if($app == "local"){
+           if($app === "local"){
                 DB::connection('live_mysql')->table('statuses')->insert([
                     'name' => $request->name,
                     'color' => $request->status_color,
@@ -750,7 +750,22 @@ public function techUpdate(Request $request)
                 $status->description = $request->description ?: $status->description;
                 $status->category = $request->category;
                 $status->save();
-    
+
+                $app = env('APP_ENV');
+
+                if($app === "local"){ 
+                        DB::connection('live_mysql')->table('statuses')
+                        ->where('id', $status->id) // Ensure you update the correct record
+                        ->update([
+                            'name' => $request->name,
+                            'color' => $request->status_color,
+                            'description' => $request->description ?: $status->description,
+                            'category' => $request->category,
+                            'updated_at' => now(),
+                        ]);
+                }    
+                
+            
                 DB::commit();
 
                 return response()->json(['success' => true, 'message' => 'Status updated successfully!'], 200);
@@ -1461,6 +1476,17 @@ public function statusCategoryCreation(Request $request){
             'menu_id' => $request->menu,
         ]);
 
+        $app = env('APP_ENV');
+
+                if($app === "local"){ 
+                         DB::connection('live_mysql')->table('status_categories')->insert([
+        'name' => $request->name,
+        'menu_id' => $request->menu,
+        'created_at' => now(),
+        'updated_at' => now(),
+    ]);
+        }    
+                
         
         DB::commit();
 
@@ -1495,6 +1521,20 @@ public function statusCategoryUpdation(Request $request){
         $statusCategory->name = $request->name;
         $statusCategory->menu_id = $request->menu;
         $statusCategory->save();
+
+        $app = env('APP_ENV');
+
+                if($app === "local"){ 
+                        DB::connection('live_mysql')
+                        ->table('status_categories')
+                        ->where('id', $statusCategory->id)
+                        ->update([
+                            'name' => $request->name,
+                            'menu_id' => $request->menu,
+                            'updated_at' => now(),
+                        ]);
+                }    
+                
     }
 
 
