@@ -4884,12 +4884,14 @@ $commonTempName = "app_temp_com";
     $data = [
         "country_code" => "91",
         "mobile" => $mobile,
-        "wid" => "9441",
+        "wid" => "10043",
         "type" => "text",
         "bodyValues" => [
                     "1" => $job->clientInfo->name,
-                    "2" => $content,
                 ],
+        "buttonValues" => [
+        "1" => $link,
+    ]        
     ];
  }
  elseif($templateName == "review3"){
