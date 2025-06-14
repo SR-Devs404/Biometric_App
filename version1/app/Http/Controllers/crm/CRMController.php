@@ -571,7 +571,7 @@ public function techUpdate(Request $request)
             DB::beginTransaction();
     
             $menuHeader = Menu::find($request->main_menu);
-            
+
             $firstPart = explode('-', $request->slug)[0];
             $menuHeader->url = null;
             $menuHeader->slug = $firstPart;
@@ -586,7 +586,32 @@ public function techUpdate(Request $request)
                 'icon' => "menu-icon tf-icons mdi ".$request->icon,
                 'is_active' => 1
             ]);
-    
+
+            $app = env('APP_ENV');
+
+                if($app === "local"){
+
+            DB::connection('live_mysql')->table('menus')
+                ->where('id', $request->main_menu)
+                ->update([
+                    'url' => null,
+                    'slug' => $firstPart,
+                    'updated_at' => now(),
+                ]);
+
+            // Create the new menu in live DB
+            DB::connection('live_mysql')->table('menus')->insert([
+                'name' => $request->name,
+                'url' => $request->url,
+                'menuHeader' => $menuHeader->menuHeader,
+                'parent_id' => $request->main_menu,
+                'slug' => $request->slug,
+                'icon' => "menu-icon tf-icons mdi " . $request->icon,
+                'is_active' => 1,
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
+        }
             
             DB::commit();
     
