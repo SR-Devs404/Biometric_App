@@ -672,7 +672,8 @@ public function techUpdate(Request $request)
         
         $nonCategory = Status::where('category',0)->count();
 
-        $statusCategorys = StatusCategory::all();
+        $statusCategorys = StatusCategory::orderBy('id', 'desc')->get();
+
 
         return view('content.crm.status', compact('statues','statusCategorys','totalStatus','menuStatus','billingStatus','nonCategory'));
 

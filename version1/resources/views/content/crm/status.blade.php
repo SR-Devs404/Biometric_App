@@ -107,7 +107,7 @@
             <!-- Reset Filters Button -->
             <button type="button" class="btn btn-danger ms-2" onclick="resetFilters()">Reset Filters</button>
         </div>
-        <form method="GET" action="{{ route('status-category-list') }}" id="filterForm">
+        <form method="GET" action="{{ route('staus-list') }}" id="filterForm">
             
     </div>
 </div>
@@ -129,8 +129,15 @@
         <div class="d-flex align-items-center">
             <!-- Single Date Field for Date Range -->
             <div class="ms-2">
-                <input type="text" id="filterDateRange" name="filter_date_range" value="{{ request('filter_date_range') }}" class="form-control" placeholder="Select Date Range">
-            </div>
+              <select id="category" name="category" class="form-select text-capitalize" onchange="this.form.submit()">
+                    <option value="0">Select Category</option>
+                    @foreach($statusCategorys as $category)
+                            <option value="{{ $category->id }}" {{ request('category') == $category->id ? 'selected' : '' }}>
+                                {{ $category->name }}
+                            </option>
+                    @endforeach
+                </select>            
+              </div>
             <!-- Search Field -->
             <div class="ms-2">
                 <input type="search" name="search" value="{{ request('search') }}" class="form-control" placeholder="Search" id="searchInput">
