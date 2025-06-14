@@ -540,6 +540,22 @@ public function techUpdate(Request $request)
                 'icon' => "menu-icon tf-icons mdi ".$request->icon,
                 'is_active' => 1
             ]);
+
+            $app = env('APP_ENV');
+
+            if($app === "local"){
+
+             DB::connection('live_mysql')->table('menus')->insert([
+                'name' => $request->name,
+                'url' => $request->url,
+                'menuHeader' => $request->menuHeader,
+                'slug' => $request->slug,
+                'icon' => "menu-icon tf-icons mdi " . $request->icon,
+                'is_active' => 1,
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
+}
     
             
             DB::commit();
