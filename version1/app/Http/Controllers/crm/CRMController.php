@@ -629,24 +629,16 @@ public function techUpdate(Request $request)
 
         $menuID = $request->id;
 
-        $filterDateRange = $request->input('filter_date_range'); 
+        $category = $request->input('category',0); 
         $search = $request->input('search');    
 
         $query = Status::with(['categoryInfo'])->orderBy('id', 'desc');
 
-       
-        if (!empty($filterDateRange)) {
 
-            $dates = explode(' to ', $filterDateRange);
-            if (count($dates) == 2) {
-                $startDate = $dates[0];
-                $endDate = $dates[1];
-    
-                $query->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
-            }
+        if($category != 0){
+            $query->where('category',$category);
         }
-       
-
+        
         if (!empty($search)) {
             $query->where(function ($query) use ($search) {
                 $query->where('name', 'LIKE', "%{$search}%")
