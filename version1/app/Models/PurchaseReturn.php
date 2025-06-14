@@ -59,7 +59,7 @@ class PurchaseReturn extends Model
 
     public function prInfo()
     {
-            return $this->hasMany(PurchaseSr::class, 'pr_id', 'id');
+            return $this->belongsTo(PurchaseSr::class, 'pr_id', 'id');
     }
 
 }
