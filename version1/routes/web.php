@@ -15,34 +15,6 @@ use App\Http\Controllers\pages\MiscUnderMaintenance;
 use App\Http\Controllers\authentications\LoginBasic;
 use App\Http\Controllers\authentications\RegisterBasic;
 use App\Http\Controllers\authentications\ForgotPasswordBasic;
-use App\Http\Controllers\cards\CardBasic;
-use App\Http\Controllers\user_interface\Accordion;
-use App\Http\Controllers\user_interface\Alerts;
-use App\Http\Controllers\user_interface\Badges;
-use App\Http\Controllers\user_interface\Buttons;
-use App\Http\Controllers\user_interface\Carousel;
-use App\Http\Controllers\user_interface\Collapse;
-use App\Http\Controllers\user_interface\Dropdowns;
-use App\Http\Controllers\user_interface\Footer;
-use App\Http\Controllers\user_interface\ListGroups;
-use App\Http\Controllers\user_interface\Modals;
-use App\Http\Controllers\user_interface\Navbar;
-use App\Http\Controllers\user_interface\Offcanvas;
-use App\Http\Controllers\user_interface\PaginationBreadcrumbs;
-use App\Http\Controllers\user_interface\Progress;
-use App\Http\Controllers\user_interface\Spinners;
-use App\Http\Controllers\user_interface\TabsPills;
-use App\Http\Controllers\user_interface\Toasts;
-use App\Http\Controllers\user_interface\TooltipsPopovers;
-use App\Http\Controllers\user_interface\Typography;
-use App\Http\Controllers\extended_ui\PerfectScrollbar;
-use App\Http\Controllers\extended_ui\TextDivider;
-use App\Http\Controllers\icons\MdiIcons;
-use App\Http\Controllers\form_elements\BasicInput;
-use App\Http\Controllers\form_elements\InputGroups;
-use App\Http\Controllers\form_layouts\VerticalForm;
-use App\Http\Controllers\form_layouts\HorizontalForm;
-use App\Http\Controllers\tables\Basic as TablesBasic;
 use App\Http\Controllers\crm\TenantController;
 use App\Http\Controllers\crm\CRMController;
 use App\Http\Controllers\crm\LegerController;
@@ -64,8 +36,8 @@ use App\Exports\StockExportSr;
 use App\Exports\SalesExport;
 use App\Exports\ExpenseExport;
 use Maatwebsite\Excel\Facades\Excel;
-use App\Http\Controllers\srInfo\CallController;
 use App\Http\Controllers\amc\AmcController;
+use App\Http\Controllers\srInfo\PurchaseController;
 
 
 
@@ -139,7 +111,7 @@ Route::get('/bank-details/{id}', [UserManagementController::class, 'bankDetails'
 Route::post('/theme', [UserManagementController::class, 'theme'])->name('theme');
 
 
-//billingAkc
+
 //estimation
 Route::get('/billing-estimate', [EstimationController::class, 'estimationListAkc'])->name('estimate-list-akc');
 Route::get('/estimate/{client}/{temp}/{type}', [EstimationController::class, 'estimationAkc'])->name('estimate-akc');
@@ -217,12 +189,7 @@ Route::post('/order-create', [SRINFOController::class, 'orderCreation'])->name('
 Route::post('/order-update', [SRINFOController::class, 'orderUpdation'])->name('order-update-sr');
 Route::post('/order-status-update', [SRINFOController::class, 'orderStatusUpdate'])->name('order-status-update-sr');
 Route::post('/order-note-update', [SRINFOController::class, 'orderNoteUpdation'])->name('order-note-update-sr');
-Route::get('/purchase-list', [SRINFOController::class, 'purchaseList'])->name('purchase-list-sr');
-Route::post('/purchase-create', [SRINFOController::class, 'purchaseCreation'])->name('purchase-create-sr');
-Route::post('/purchase-update', [SRINFOController::class, 'purchaserUpdation'])->name('purchase-update-sr');
-Route::post('/purchase-status-update', [SRINFOController::class, 'purchaseSatausUpdation'])->name('purchase-status-update-sr');
-Route::post('/purchase-note-update', [SRINFOController::class, 'purchaseNoteUpdation'])->name('purchase-note-update-sr');
-Route::post('/purchase-bulk-pay', [SRINFOController::class, 'purchaseBulkPay'])->name('purchase-bulk-pay-sr');
+
 Route::get('/estimate-list-sr', [SRINFOController::class, 'estimateList'])->name('estimate-list-sr');
 Route::get('/estimate-new-sr/{clientId}/{temp}/{mobile}/{client}/{menuID}', [SRINFOController::class, 'newEstimate'])->name('estimate-new-sr');
 Route::post('/estimate-create', [SRINFOController::class, 'estimateCreation'])->name('estimate-create-sr');
@@ -254,6 +221,16 @@ Route::get('/fetch-product-stock', [SRINFOController::class, 'fetchProductStock'
 Route::get('/get-product-details', [SRINFOController::class, 'getProductDetails']);
 Route::post('/send-bill', [SRINFOController::class, 'sendBill'])->name('send-bill-sr');
 Route::get('/send-pdf-sr/{id}', [SRINFOController::class, 'sendBillPDF'])->name('send-pdf-sr');
+
+//purchase
+Route::get('/purchase-list', [SRINFOController::class, 'purchaseList'])->name('purchase-list-sr');
+Route::post('/purchase-create', [SRINFOController::class, 'purchaseCreation'])->name('purchase-create-sr');
+Route::post('/purchase-update', [SRINFOController::class, 'purchaserUpdation'])->name('purchase-update-sr');
+Route::post('/purchase-status-update', [SRINFOController::class, 'purchaseSatausUpdation'])->name('purchase-status-update-sr');
+Route::post('/purchase-note-update', [SRINFOController::class, 'purchaseNoteUpdation'])->name('purchase-note-update-sr');
+Route::post('/purchase-bulk-pay', [SRINFOController::class, 'purchaseBulkPay'])->name('purchase-bulk-pay-sr');
+
+Route::get('/purchase-return', [SRINFOController::class, 'purchaseReturn'])->name('purchase-return');
 
 
 //Ticket Management
@@ -339,47 +316,8 @@ Route::get('/laptop-list', [LaptopController::class, 'laptopList'])->name('lapto
 Route::post('/laptopList-update', [LaptopController::class, 'laptopListUpdation'])->name('laptopList-update');
 Route::post('/bankEntry-add', [LaptopController::class, 'bankEntryAdd'])->name('bank-add-sr');
 Route::get('/laptopAccount-list', [LaptopController::class, 'laptopAccount'])->name('laptopAccount-list');
-// cards
-Route::get('/cards/basic', [CardBasic::class, 'index'])->name('cards-basic');
 
-// User Interface
-Route::get('/ui/accordion', [Accordion::class, 'index'])->name('ui-accordion');
-Route::get('/ui/alerts', [Alerts::class, 'index'])->name('ui-alerts');
-Route::get('/ui/badges', [Badges::class, 'index'])->name('ui-badges');
-Route::get('/ui/buttons', [Buttons::class, 'index'])->name('ui-buttons');
-Route::get('/ui/carousel', [Carousel::class, 'index'])->name('ui-carousel');
-Route::get('/ui/collapse', [Collapse::class, 'index'])->name('ui-collapse');
-Route::get('/ui/dropdowns', [Dropdowns::class, 'index'])->name('ui-dropdowns');
-Route::get('/ui/footer', [Footer::class, 'index'])->name('ui-footer');
-Route::get('/ui/list-groups', [ListGroups::class, 'index'])->name('ui-list-groups');
-Route::get('/ui/modals', [Modals::class, 'index'])->name('ui-modals');
-Route::get('/ui/navbar', [Navbar::class, 'index'])->name('ui-navbar');
-Route::get('/ui/offcanvas', [Offcanvas::class, 'index'])->name('ui-offcanvas');
-Route::get('/ui/pagination-breadcrumbs', [PaginationBreadcrumbs::class, 'index'])->name('ui-pagination-breadcrumbs');
-Route::get('/ui/progress', [Progress::class, 'index'])->name('ui-progress');
-Route::get('/ui/spinners', [Spinners::class, 'index'])->name('ui-spinners');
-Route::get('/ui/tabs-pills', [TabsPills::class, 'index'])->name('ui-tabs-pills');
-Route::get('/ui/toasts', [Toasts::class, 'index'])->name('ui-toasts');
-Route::get('/ui/tooltips-popovers', [TooltipsPopovers::class, 'index'])->name('ui-tooltips-popovers');
-Route::get('/ui/typography', [Typography::class, 'index'])->name('ui-typography');
 
-// extended ui
-Route::get('/extended/ui-perfect-scrollbar', [PerfectScrollbar::class, 'index'])->name('extended-ui-perfect-scrollbar');
-Route::get('/extended/ui-text-divider', [TextDivider::class, 'index'])->name('extended-ui-text-divider');
-
-// icons
-Route::get('/icons/icons-mdi', [MdiIcons::class, 'index'])->name('icons-mdi');
-
-// form elements
-Route::get('/forms/basic-inputs', [BasicInput::class, 'index'])->name('forms-basic-inputs');
-Route::get('/forms/input-groups', [InputGroups::class, 'index'])->name('forms-input-groups');
-
-// form layouts
-Route::get('/form/layouts-vertical', [VerticalForm::class, 'index'])->name('form-layouts-vertical');
-Route::get('/form/layouts-horizontal', [HorizontalForm::class, 'index'])->name('form-layouts-horizontal');
-
-// tables
-Route::get('/tables/basic', [TablesBasic::class, 'index'])->name('tables-basic');
 Route::get('logout', [LoginBasic::class, 'logout'])->name('logout');
 Route::get('/session-check', function () {
     return response()->json(['active' => auth()->check()]);
