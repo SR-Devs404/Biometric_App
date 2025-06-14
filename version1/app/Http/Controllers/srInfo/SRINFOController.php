@@ -4870,11 +4870,14 @@ $commonTempName = "app_temp_com";
         $mobile = $job->clientInfo->mobile_no;
     }
 
-    $link = URL::temporarySignedRoute(
+    $fullUrl = URL::temporarySignedRoute(
     'magic.login',
     now()->addHours(6),
     ['mobile_no' => $mobile]
 );
+
+// Extract only the path and query string
+   $link = parse_url($fullUrl, PHP_URL_PATH) . '?' . parse_url($fullUrl, PHP_URL_QUERY);
 
     $content = "UserName: *".$mobile. "* | Password: *".$rawPassword."*";
 
