@@ -1215,7 +1215,7 @@ document.addEventListener('input', (event) => {
         document.querySelectorAll('.purchase-checkbox:checked').forEach(checkbox => {
             paymentAmount += parseFloat(checkbox.getAttribute('data-amount'));
         });
-        paymentAmountInput.value = paymentAmount - totalReturnAmount;
+        paymentAmountInput.value = paymentAmount - returnAmountInput.value;
     }
   });
 </script>
