@@ -1135,7 +1135,7 @@ document.addEventListener('input', (event) => {
   document.addEventListener('DOMContentLoaded', function () {
     const dealerInput = document.getElementById('pay_dealer');
     const totalAmountInput = document.getElementById('pay_total_amount');
-    const returnAmountInput = document.getElementById('return_total_amount');
+    const returnAmountInput = document.getElementById('pay_return_amount');
     const paymentAmountInput = document.getElementById('payment_amount');
     const payRows = document.getElementById('pay-rows');
 
