@@ -62,6 +62,7 @@ class PurchaseController extends Controller
         $paidAmountQuery = PurchaseSr::query();
         $purchaseAmountQuery = PurchaseSr::query();
         $pendingQuery = PurchaseSr::query();
+        $returnQuery = PurchaseReturn::query();
 
         $query = PurchaseSr::with(['statusInfo', 'dealerInfo:id,name','updatedByInfo:id,name','createdByInfo:id,name','orderInfo' => function($query) {
             $query->with(['productInfo:id,name', 'dealerInfo:id,name']);
@@ -77,11 +78,13 @@ class PurchaseController extends Controller
             $paidAmountQuery->where('supplier_id', $dealer);
             $purchaseAmountQuery->where('supplier_id', $dealer);
             $pendingQuery->where('supplier_id', $dealer);
+            $returnQuery->where('supplier_id', $dealer);
             
         }
      
         if ($inovice != 0) {
             $query->where('invoice_no', $inovice);
+            $returnQuery->where('invoice_no', $dealer);
         }
     
         if ($statusId != 0) {
@@ -101,6 +104,7 @@ class PurchaseController extends Controller
                 $paidAmountQuery->whereBetween('invoice_date', [$startDate, $endDate])->orderBy('invoice_date', 'asc');
                 $purchaseAmountQuery->whereBetween('invoice_date', [$startDate, $endDate])->orderBy('invoice_date', 'asc');
                 $pendingQuery->whereBetween('invoice_date', [$startDate, $endDate])->orderBy('invoice_date', 'asc');
+                $returnQuery->whereBetween('invoice_date', [$startDate, $endDate])->orderBy('invoice_date', 'asc');
 
             }
         }
@@ -126,7 +130,9 @@ class PurchaseController extends Controller
         $paidAmount = $paidAmountQuery->whereNot('status',19)->sum('paid_amount');
         $purchaseAmount = $purchaseAmountQuery->whereNot('status',19)->sum('total_amt');
         $pending = $pendingQuery->whereNull('invoice_no')->count();
-        $dueAmount = $purchaseAmount - $paidAmount;
+        $return = $returnQuery->sum('total_amt');
+        $dueAmount = $purchaseAmount - $paidAmount - $return;
+
 
         $paidAmount = NumberFormatter::formatIndian($paidAmount);
 
