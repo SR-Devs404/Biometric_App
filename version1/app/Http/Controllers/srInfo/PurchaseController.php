@@ -155,9 +155,11 @@ class PurchaseController extends Controller
 
         $productList = OrderSr::with('productInfo:id,name')->where('dealer',$dealer)->get();
 
-        $purchaseDue = PurchaseSr::where('status', 21)->get(['id', 'supplier_id', 'total_amt', 'invoice_no']);
+        $purchaseDue = PurchaseSr::where('status',[21,14])->get(['id', 'supplier_id', 'total_amt', 'invoice_no','paid_amount','status']);
 
-        return view('content.srinfo.purchase', compact('purchaseDue','purchaseList','dealers','statusList','productList','products','invoiceNo','clientList','pending','purchaseAmount','paidAmount','dueAmount','menuID'));
+        $purchaseReturn = PurchaseReturn::where('status',38)->get(['id', 'supplier_id', 'total_amt', 'invoice_no','paid_amount','status']); 
+
+        return view('content.srinfo.purchase', compact('purchaseDue','purchaseList','dealers','statusList','productList','products','invoiceNo','clientList','pending','purchaseAmount','paidAmount','dueAmount','menuID','purchaseReturn'));
 
     }
 
