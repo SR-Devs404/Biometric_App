@@ -4888,7 +4888,7 @@ $commonTempName = "app_temp_com";
         "type" => "text",
         "bodyValues" => [
                     "1" => $job->clientInfo->name,
-                    "2" => $link,
+                    "2" => "https://demoapp.srinfosolutions.com/".$link,
                 ],     
     ];
  }
