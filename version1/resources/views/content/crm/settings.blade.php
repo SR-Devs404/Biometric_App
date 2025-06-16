@@ -181,7 +181,7 @@
             <div class="col-sm-4">
               <div class="input-group input-group-merge">
                 <span id="basic-icon-default-fullname2" class="input-group-text"><i class="mdi mdi-account-outline"></i></span>
-                <input type="text" class="form-control" id="basic-icon-default-fullname" name="purchase_return_prefix	" value="{{ $settings->purchase_return_prefix ?? '' }}" placeholder="SR"  />
+                <input type="text" class="form-control" id="basic-icon-default-fullname" name="purchase_return_prefix" value="{{ $settings->purchase_return_prefix ?? '' }}" placeholder="SR"  />
               </div>
             </div>
             <label class="col-sm-2 col-form-label" for="basic-icon-default-fullname">Purchase Return Suffix</label>
