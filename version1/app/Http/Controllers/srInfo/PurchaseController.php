@@ -130,7 +130,7 @@ class PurchaseController extends Controller
         $paidAmount = $paidAmountQuery->whereNot('status',19)->sum('paid_amount');
         $purchaseAmount = $purchaseAmountQuery->whereNot('status',19)->sum('total_amt');
         $pending = $pendingQuery->whereNull('invoice_no')->count();
-        $return = $returnQuery->sum('total_amt');
+        $return = $returnQuery->where('status',38)->sum('total_amt');
         $dueAmount = $purchaseAmount - $paidAmount - $return;
 
 
