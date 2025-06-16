@@ -640,7 +640,7 @@ use Carbon\Carbon;
           <div id="pay-details-section">
             <!-- First Row -->
             <div class="row mb-4">
-              <div class="col-md-4">
+              <div class="col-md-3">
                 <label for="pay_dealer" class="form-label">Select Dealer</label>
                 <input type="text" list="pay_dealerSuggestions" id="pay_dealer" name="dealer" class="form-control" placeholder="Select Dealer" required>
                 <datalist id="pay_dealerSuggestions">
@@ -649,11 +649,15 @@ use Carbon\Carbon;
                   @endforeach
                 </datalist>
               </div>
-              <div class="col-md-4">
+              <div class="col-md-3">
                 <label for="pay_total_amount" class="form-label">Total Amount</label>
                 <input type="number" class="form-control" id="pay_total_amount" name="total_amount" placeholder="Total Amount" readonly/>
               </div>
-              <div class="col-md-4">
+              <div class="col-md-3">
+                <label for="pay_return_amount" class="form-label">Return Amount</label>
+                <input type="number" class="form-control" id="pay_return_amount" name="return_total_amount" placeholder="Return Amount" readonly/>
+              </div>
+              <div class="col-md-3">
                 <label for="payment_amount" class="form-label">Payment Amount</label>
                 <input type="number" class="form-control" id="payment_amount" name="payment_amount" placeholder="Payment Amount" readonly/>
               </div>
@@ -1131,12 +1135,13 @@ document.addEventListener('input', (event) => {
   document.addEventListener('DOMContentLoaded', function () {
     const dealerInput = document.getElementById('pay_dealer');
     const totalAmountInput = document.getElementById('pay_total_amount');
+    const returnAmountInput = document.getElementById('return_total_amount');
     const paymentAmountInput = document.getElementById('payment_amount');
     const payRows = document.getElementById('pay-rows');
 
     // Ensure purchaseDue is correctly formatted as an array of objects
     const purchaseDue = @json($purchaseDue);
-
+    const purchaseReturn = @json($purchaseReturn);
     dealerInput.addEventListener('input', function () {
         const selectedDealer = dealerInput.value;
         const selectedOption = document.querySelector(`#pay_dealerSuggestions option[value="${selectedDealer}"]`);
@@ -1146,10 +1151,23 @@ document.addEventListener('input', (event) => {
 
             // Filter purchases by supplier_id
             const filteredPurchases = purchaseDue.filter(p => p.supplier_id == dealerId);
+            const filteredPurchasesReturn = purchaseReturn.filter(p => p.supplier_id == dealerId);
 
             // Calculate total amount
-            const totalAmount = filteredPurchases.reduce((sum, p) => sum + parseFloat(p.total_amt), 0);
+            const totalAmount = filteredPurchases.reduce((sum, p) => {
+                if (p.status == 21) {
+                    return sum + parseFloat(p.total_amt || 0);
+                } else if (p.status == 14) {
+                    return sum + (parseFloat(p.total_amt || 0) - parseFloat(p.paid_amount || 0));
+                }
+                return sum;
+            }, 0);
+
             totalAmountInput.value = totalAmount;
+
+            const totalReturnAmount = filteredPurchasesReturn.reduce((sum, p) => sum + parseFloat(p.total_amt), 0);
+            returnAmountInput.value = totalReturnAmount;
+
 
             // Reset payment amount
             paymentAmountInput.value = 0;
@@ -1157,16 +1175,26 @@ document.addEventListener('input', (event) => {
             // Generate checkboxes dynamically
             payRows.innerHTML = ''; // Clear previous checkboxes
             filteredPurchases.forEach(p => {
-              const checkboxHtml = `
-                <div class="form-check">
-                    <input class="form-check-input purchase-checkbox" type="checkbox" name="purchase_ids[]" value="${p.id}" data-amount="${p.total_amt}" id="purchase_${p.id}">
-                    <label class="form-check-label" for="purchase_${p.id}">
-                        ${p.invoice_no} - ₹${p.total_amt}
-                    </label>
-                </div>
-            `;
+                let amount = 0;
+
+                if (p.status == 21) {
+                    amount = parseFloat(p.total_amt || 0);
+                } else if (p.status == 14) {
+                    amount = parseFloat(p.total_amt || 0) - parseFloat(p.paid_amount || 0);
+                }
+
+                amount = Math.max(0, amount); // prevent negative values, optional
+                const checkboxHtml = `
+                    <div class="form-check">
+                        <input class="form-check-input purchase-checkbox" type="checkbox" name="purchase_ids[]" value="${p.id}" data-amount="${amount}" id="purchase_${p.id}">
+                        <label class="form-check-label" for="purchase_${p.id}">
+                            ${p.invoice_no} - ₹${amount.toFixed(2)}
+                        </label>
+                    </div>
+                `;
                 payRows.innerHTML += checkboxHtml;
             });
+
 
             // Attach event listeners to checkboxes
             document.querySelectorAll('.purchase-checkbox').forEach(checkbox => {
@@ -1184,7 +1212,7 @@ document.addEventListener('input', (event) => {
         document.querySelectorAll('.purchase-checkbox:checked').forEach(checkbox => {
             paymentAmount += parseFloat(checkbox.getAttribute('data-amount'));
         });
-        paymentAmountInput.value = paymentAmount;
+        paymentAmountInput.value = paymentAmount - totalReturnAmount;
     }
   });
 </script>
