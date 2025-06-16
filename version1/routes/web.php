@@ -223,12 +223,12 @@ Route::post('/send-bill', [SRINFOController::class, 'sendBill'])->name('send-bil
 Route::get('/send-pdf-sr/{id}', [SRINFOController::class, 'sendBillPDF'])->name('send-pdf-sr');
 
 //purchase
-Route::get('/purchase-list', [PurchaseController::class, 'purchaseList'])->name('purchase-list-sr');
-Route::post('/purchase-create', [PurchaseController::class, 'purchaseCreation'])->name('purchase-create-sr');
-Route::post('/purchase-update', [PurchaseController::class, 'purchaserUpdation'])->name('purchase-update-sr');
-Route::post('/purchase-status-update', [PurchaseController::class, 'purchaseSatausUpdation'])->name('purchase-status-update-sr');
-Route::post('/purchase-note-update', [PurchaseController::class, 'purchaseNoteUpdation'])->name('purchase-note-update-sr');
-Route::post('/purchase-bulk-pay', [PurchaseController::class, 'purchaseBulkPay'])->name('purchase-bulk-pay-sr');
+Route::get('/purchase-list', [SRINFOController::class, 'purchaseList'])->name('purchase-list-sr');
+Route::post('/purchase-create', [SRINFOController::class, 'purchaseCreation'])->name('purchase-create-sr');
+Route::post('/purchase-update', [SRINFOController::class, 'purchaserUpdation'])->name('purchase-update-sr');
+Route::post('/purchase-status-update', [SRINFOController::class, 'purchaseSatausUpdation'])->name('purchase-status-update-sr');
+Route::post('/purchase-note-update', [SRINFOController::class, 'purchaseNoteUpdation'])->name('purchase-note-update-sr');
+Route::post('/purchase-bulk-pay', [SRINFOController::class, 'purchaseBulkPay'])->name('purchase-bulk-pay-sr');
 
 Route::get('/purchase-return', [PurchaseController::class, 'purchaseReturn'])->name('purchase-return');
 
