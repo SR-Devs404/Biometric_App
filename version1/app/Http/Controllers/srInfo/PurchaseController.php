@@ -622,6 +622,8 @@ class PurchaseController extends Controller
         $filterDateRange = $request->input('filter_date_range'); 
         $search = $request->input('search');    
 
+        $settings = $this->settings;
+
         $paidAmountQuery = PurchaseReturn::query();
         $purchaseAmountQuery = PurchaseReturn::query();
         $pendingQuery = PurchaseReturn::query();
@@ -710,10 +712,20 @@ class PurchaseController extends Controller
 
         $purchaseInvoiceNos = PurchaseSr::select('id','invoice_no')->whereNotNull('invoice_no')->get();
 
+        $startDate = now()->month >= 4 
+                ? now()->startOfYear()->addMonths(3) // April 1 of the current year
+                : now()->subYear()->startOfYear()->addMonths(3); // April 1 of the previous year
+
+            $endDate = $startDate->copy()->addYear()->subDay(); // March 31 of the next year
+
+            $billCount = PurchaseReturn::whereBetween('created_at', [$startDate, $endDate])->count();
+
+            $returnInvoiceNo = $settings->purchase_return_prefix. $settings->purchase_return_suffix . "/" . ($settings->purchase_return_count + $billCount);
+
 
         $purchaseDue = PurchaseReturn::where('status', 21)->get(['id', 'supplier_id', 'total_amt', 'invoice_no']);
 
-        return view('content.srinfo.purchase-return', compact('purchaseInvoiceNos','purchaseDue','purchaseList','dealers','statusList','products','invoiceNo','clientList','pending','purchaseAmount','paidAmount','dueAmount','menuID'));
+        return view('content.srinfo.purchase-return', compact('returnInvoiceNo','purchaseInvoiceNos','purchaseDue','purchaseList','dealers','statusList','products','invoiceNo','clientList','pending','purchaseAmount','paidAmount','dueAmount','menuID'));
 
 
     }

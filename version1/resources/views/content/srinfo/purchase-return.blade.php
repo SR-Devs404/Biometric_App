@@ -405,7 +405,7 @@ use Carbon\Carbon;
             <div class="row mb-4">
               <div class="col-md-4">
                 <label for="invoice_no" class="form-label">Invoice No</label>
-                <input type="text" class="form-control" id="invoice_no" name="invoice_no" placeholder="Invoice No" />
+                <input type="text" class="form-control" id="invoice_no" name="invoice_no" placeholder="Invoice No" value="{{ $returnInvoiceNo }}" />
               </div>
               <div class="col-md-4">
                 <label for="invoice_date" class="form-label">Invoice Date</label>
