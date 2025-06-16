@@ -708,10 +708,12 @@ class PurchaseController extends Controller
 
         $invoiceNo = PurchaseReturn::select('invoice_no')->whereNotNull('invoice_no')->get();
 
+        $purchaseInvoiceNos = PurchaseSr::select('id','invoice_no')->whereNotNull('invoice_no')->get();
+
 
         $purchaseDue = PurchaseReturn::where('status', 21)->get(['id', 'supplier_id', 'total_amt', 'invoice_no']);
 
-        return view('content.srinfo.purchase-return', compact('purchaseDue','purchaseList','dealers','statusList','products','invoiceNo','clientList','pending','purchaseAmount','paidAmount','dueAmount','menuID'));
+        return view('content.srinfo.purchase-return', compact('purchaseInvoiceNos','purchaseDue','purchaseList','dealers','statusList','products','invoiceNo','clientList','pending','purchaseAmount','paidAmount','dueAmount','menuID'));
 
 
     }

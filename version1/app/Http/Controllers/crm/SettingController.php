@@ -162,6 +162,9 @@ public function prefixSuffix(Request $request){
             'gst_percentage' => $request->gst_percentage,
             'invoice_count' => $request->invoice_count,
             'job_count' => $request->job_count,
+            'purchase_return_count' => $request->purchase_return_count,
+            'purchase_return_suffix' => $request->purchase_return_suffix,
+            'purchase_return_prefix	' => $request->purchase_return_prefix,
 
         ];
 

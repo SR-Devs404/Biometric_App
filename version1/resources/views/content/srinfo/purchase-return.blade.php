@@ -413,11 +413,14 @@ use Carbon\Carbon;
                   placeholder="Invoice Date" />
               </div>
               <div class="col-md-4">
-                <label for="purchase_type" class="form-label">Payment Type</label>
-                <select id="purchase_type" name="purchase_type" class="form-select">
-                <option value="credit">Credit</option>
-                <option value="cash">Current Date</option>
-                </select>
+                <label for="pr_invoice_no" class="form-label">PR Invoice No</label>
+                <input type="text" list="prSuggestions" class="form-control" id="pr_invoice_no" name="pr_invoice_no" placeholder="PR Invoice No" />
+                <input type="hidden" class="form-control" id="pr_id" name="pr_id"/>
+                <datalist id="prSuggestions">
+                  @foreach($purchaseInvoiceNos as $purchaseInvoiceNo)
+                    <option data-id="{{ $purchaseInvoiceNo->id }}" value="{{ $purchaseInvoiceNo->invoice_no }}"></option>
+                  @endforeach
+                </datalist>
               </div>
             </div>
 

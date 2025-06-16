@@ -35,7 +35,10 @@ class Settings extends Model
         'job_count',
         'live',
         'youtube_link',
-        'dateFormate'
+        'dateFormate',
+        'purchase_return_prefix',
+        'purchase_return_suffix',
+        'purchase_return_count',
     ];
     
     public function userInfo()
