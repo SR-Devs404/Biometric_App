@@ -1165,8 +1165,11 @@ document.addEventListener('input', (event) => {
 
             totalAmountInput.value = totalAmount;
 
-            const totalReturnAmount = filteredPurchasesReturn.reduce((sum, p) => sum + parseFloat(p.total_amt), 0);
-            returnAmountInput.value = totalReturnAmount;
+            const totalReturnAmount = filteredPurchasesReturn.reduce((sum, p) => {
+                return sum + parseFloat(p.total_amt || 0);
+            }, 0);
+
+            returnAmountInput.value = totalReturnAmount.toFixed(2); // Optional formatting to 2 decimals
 
 
             // Reset payment amount
