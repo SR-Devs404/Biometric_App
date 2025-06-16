@@ -1151,7 +1151,7 @@ document.addEventListener('input', (event) => {
 
             // Filter purchases by supplier_id
             const filteredPurchases = purchaseDue.filter(p => p.supplier_id == dealerId);
-            const filteredPurchasesReturn = purchaseReturn.filter(p => p.supplier_id == dealerId);
+            const filteredPurchasesReturn = (purchaseReturn || []).filter(p => p?.supplier_id == dealerId);
 
             // Calculate total amount
             const totalAmount = filteredPurchases.reduce((sum, p) => {
