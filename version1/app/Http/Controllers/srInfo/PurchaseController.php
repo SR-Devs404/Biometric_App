@@ -766,7 +766,7 @@ class PurchaseController extends Controller
             
             $purchaseCount = PurchaseSr::withTrashed()->count();
             $purchaseID = $settings->purchase_prefix . "-" . ($purchaseCount + 1);
-            $purchase = PurchaseSr::create([
+            $purchase = PurchaseReturn::create([
                         'pr_id' => $request->pr_id,
                         'invoice_no' => $request->invoice_no,
                         'invoice_date' => $request->invoice_date,
@@ -784,13 +784,7 @@ class PurchaseController extends Controller
                         'direct' => 1,
             ]);
 
-            $purchaseItemIDs = PurchaseItemSr::where('product_id',$request->product_id)->where('purchase_id',$request->pr_id)->pluck('id')->toArray();
-
-
-            if (!empty($purchaseItemIDs)) {
-
-                StockSr::whereIn('purchase_item_id',$purchaseItemIDs)->delete();
-            }
+    
             // Create orders if products are provided
             if ($request->has('product') && is_array($request->product)) {
 
@@ -813,7 +807,7 @@ class PurchaseController extends Controller
                             }
                         }
             
-                       $purchaseItem = PurchaseItemSr::create([
+                       $purchaseItem = PurchaseReturnItem::create([
                         'purchase_id' => $purchase->id,
                         'product_id' => $productID,
                         'hsncode' => $request->hsn_code[$index] ?? '',
