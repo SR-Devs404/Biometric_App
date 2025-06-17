@@ -729,4 +729,147 @@ class PurchaseController extends Controller
 
 
     }
+
+    public function purchaseReturnCreation(Request $request){
+    
+        $request->validate([
+            'dealer' => 'required|string|max:300',
+            'product_id' => 'nullable|array', 
+            'suplier_id' => 'required|integer',
+            'product' => 'nullable|array',
+            'qty' => 'nullable|array',
+            'tax' => 'nullable|array',
+            'rate' => 'nullable|array',
+            'purchase_amount' => 'nullable|array',
+            'sgst_amount' => 'nullable|array',
+            'cgst_amount' => 'nullable|array',
+            'total_rate' => 'nullable|array',
+            'net_amount' => 'required|numeric',
+            'tax_amount' => 'required|numeric',
+            'total_amount' => 'required|numeric',
+            'total_sgst' => 'required|numeric',
+            'total_cgst' => 'required|numeric',
+            'hsn_code' => 'nullable|array',
+        ]);
+
+        try {
+            DB::beginTransaction();
+            $user = Auth::user();
+            $settings = $this->settings;
+            $suplierId = $request->suplier_id;
+            // Handle client creation
+            
+            
+            if($suplierId == 0){
+                return response()->json(['success' => false, 'message' => 'Please Add the dealer first!'], 400);
+            }
+            
+            $purchaseCount = PurchaseSr::withTrashed()->count();
+            $purchaseID = $settings->purchase_prefix . "-" . ($purchaseCount + 1);
+            $purchase = PurchaseSr::create([
+                        'pr_id' => $request->pr_id,
+                        'invoice_no' => $request->invoice_no,
+                        'invoice_date' => $request->invoice_date,
+                        'purchase_no' => $purchaseID,
+                        'supplier_id' => $suplierId,
+                        'created_by' => $user->id,
+                        'total_amt' => $request->total_amount, 
+                        'toatal_tax' => $request->tax_amount,
+                        'net_amt' => $request->net_amount,
+                        'sgst_amt' => $request->total_sgst,
+                        'cgst_amt' => $request->total_cgst,
+                        'status' => 38,
+                        'courier_amount' => $request->courier,
+                        'courier_gst' => $request->courier_gst,
+                        'direct' => 1,
+            ]);
+
+            $purchaseItemIDs = PurchaseItemSr::whereIn('product_id',$request->product_id)->where('purchase_id',$request->pr_id)->pluck('id')->toArray();
+
+
+            if (!empty($purchaseItemIDs)) {
+
+                StockSr::whereIn('purchase_item_id',$purchaseItemIDs)->delete();
+            }
+            // Create orders if products are provided
+            if ($request->has('product') && is_array($request->product)) {
+
+                foreach ($request->product as $index => $productName) {
+                    if (!empty($productName)) {
+                        // Handle product creation if product_id is 0 or missing
+                        $productID = $request->product_id[$index] ?? 0;
+                        if ($productID == 0) {
+                            return response()->json(['success' => false, 'message' => 'Please Add the Product first!'], 400);
+                        }
+                        else{
+                            $productData = Productmaster::find($productID);
+
+                            if($productData){
+                                $productData->hsncode = $request->hsn_code[$index] ?? '';
+                                $productData->rate = $request->product_rate[$index] ?? 0;
+                                $productData->updated_by = $user->id;
+                                $productData->status = 1;
+                                $productData->save();
+                            }
+                        }
+            
+                       $purchaseItem = PurchaseItemSr::create([
+                        'purchase_id' => $purchase->id,
+                        'product_id' => $productID,
+                        'hsncode' => $request->hsn_code[$index] ?? '',
+                        'qty' => $request->qty[$index] ?? 0,
+                        'tax' => $request->tax[$index] ?? 0,
+                        'rate' => $request->rate[$index] ?? 0,
+                        'tax_amt' => $request->gst_amount[$index] ?? 0,
+                        'total_amt' => $request->purchase_amount[$index] ?? 0,
+                        'sgst' => $request->sgst_amount[$index] ?? 0,
+                        'cgst' => $request->cgst_amount[$index] ?? 0,
+                        'sgst_tax' => $request->sgst_tax[$index] ?? 0,
+                        'cgst_tax' => $request->cgst_tax[$index] ?? 0,
+                        'total_rate' => $request->total_rate[$index] ?? 0,
+                        'created_by' => $user->id,
+                       ]);
+
+                       $categoryIds = [50, 51];
+
+                        if (in_array($productData->categoryid, $categoryIds)) {
+                            $qty = 1;
+                        } else {
+                            $qty = $request->qty[$index] ?? 0;
+                        }
+
+                       
+
+                       $orderCount = OrderSr::where('purchase_id',$purchase->id)->count();
+
+                       if($orderCount == 0){
+
+                        for ($i = 0; $i < $qty; $i++) {
+
+                            StockSr::create([
+                                'purchase_item_id' => $purchaseItem->id,
+                                'product_id' => $productID,
+                                'dealer_id' => $suplierId,
+                                'created_by' => $user->id,
+                                'status' => 17,
+                            ]);
+                        }
+
+                       }
+                
+                }
+            }
+        }
+            
+            
+            DB::commit();
+            return response()->json(['success' => true, 'message' => 'Purchase created successfully!'], 200);
+    
+        } catch (\Exception $e) {
+            if (DB::transactionLevel() > 0) {
+                DB::rollBack();
+            }
+            return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 400);
+        }
+    }
 }
