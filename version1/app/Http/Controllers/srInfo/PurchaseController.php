@@ -710,7 +710,7 @@ class PurchaseController extends Controller
 
         $invoiceNo = PurchaseReturn::select('invoice_no')->whereNotNull('invoice_no')->get();
 
-        $purchaseInvoiceNos = PurchaseSr::select('id','invoice_no')->whereNotNull('invoice_no')->get();
+        $purchaseInvoiceNos = PurchaseSr::select('id','invoice_no','supplier_id')->with('dealerInfo')->whereNotNull('invoice_no')->get();
 
         $startDate = now()->month >= 4 
                 ? now()->startOfYear()->addMonths(3) // April 1 of the current year

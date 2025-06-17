@@ -401,6 +401,7 @@ use Carbon\Carbon;
 
           <div id="product-details-section">
             <input type="hidden" class="form-control" id="suplier_id" name="suplier_id" value="0" />
+            <input type="hidden" class="form-control" id="pr_id" name="pr_id" value="0"/>
             <!-- First Row -->
             <div class="row mb-4">
               <div class="col-md-4">
@@ -409,13 +410,13 @@ use Carbon\Carbon;
               </div>
               <div class="col-md-4">
                 <label for="invoice_date" class="form-label">Invoice Date</label>
-                <input type="date" class="form-control" id="invoice_date" name="invoice_date" 
-                  placeholder="Invoice Date" />
+                <input type="date" class="form-control" id="invoice_date" name="invoice_date" value="{{ Carbon::now()->format('Y-m-d') }}" placeholder="Invoice Date" />
+
               </div>
               <div class="col-md-4">
                 <label for="pr_invoice_no" class="form-label">PR Invoice No</label>
                 <input type="text" list="prSuggestions" class="form-control" id="pr_invoice_no" name="pr_invoice_no" placeholder="PR Invoice No" />
-                <input type="hidden" class="form-control" id="pr_id" name="pr_id"/>
+                
                 <datalist id="prSuggestions">
                   @foreach($purchaseInvoiceNos as $purchaseInvoiceNo)
                     <option data-id="{{ $purchaseInvoiceNo->id }}" value="{{ $purchaseInvoiceNo->invoice_no }}"></option>
@@ -428,12 +429,7 @@ use Carbon\Carbon;
             <div class="row mb-4">
             <div class="col-md-4">
                 <label for="dealer" class="form-label">Select Dealer</label>
-                <input type="text" list="dealerSuggestions" id="dealer" name="dealer" class="form-control" placeholder="Select Dealer" required>
-                <datalist id="dealerSuggestions">
-                  @foreach($dealers as $dealer)
-                    <option data-id="{{ $dealer->id }}" value="{{ $dealer->name }}"></option>
-                  @endforeach
-                </datalist>
+                <input type="text" id="dealer" name="dealer" class="form-control" placeholder="Select Dealer" required>
               </div>
               <div class="col-md-4">
                 <label for="courier" class="form-label">Courier Amount</label>
@@ -1105,26 +1101,36 @@ document.addEventListener('input', (event) => {
 
 <script>
   document.addEventListener('DOMContentLoaded', function () {
+    const prInvoice = document.getElementById('pr_invoice_no');
+    const prID = document.getElementById('pr_id');
     const dealer = document.getElementById('dealer');
-    
     const suplierIdInput = document.getElementById('suplier_id');
 
-    // Create a mapping of mobile numbers to client details (name and id)
-    const dealerList = {
-        @foreach($dealers as $dealer)
-            "{{ $dealer->name }}": { name: "{{ $dealer->name }}", id: "{{ $dealer->id }}" },
-        @endforeach
+    // Mapping of invoice numbers to dealer info
+    const invoiceList = {
+      @foreach($purchaseInvoiceNos as $purchaseInvoiceNo)
+        "{{ $purchaseInvoiceNo->invoice_no }}": {
+          invoice_no: "{{ $purchaseInvoiceNo->invoice_no }}",
+          id: "{{ $purchaseInvoiceNo->id }}",
+          dealer_name: "{{ $purchaseInvoiceNo->dealerInfo->name }}",
+          dealer_id: "{{ $purchaseInvoiceNo->supplier_id }}"
+        },
+      @endforeach
     };
 
-    // Listen for changes in the mobile input
-    dealer.addEventListener('input', function () {
-        const selectedDealer = dealer.value;
+    // Listen for changes in invoice number input
+    prInvoice.addEventListener('input', function () {
+      const selectedInvoice = prInvoice.value.trim();
 
-        if (dealerList[selectedDealer]) {
-          suplierIdInput.value = dealerList[selectedDealer].id;
-        } else { 
-          suplierIdInput.value = 0;
-        }
+      if (invoiceList[selectedInvoice]) {
+        suplierIdInput.value = invoiceList[selectedInvoice].dealer_id;
+        dealer.value = invoiceList[selectedInvoice].dealer_name;
+        prID.value = invoiceList[selectedInvoice].id;
+      } else {
+        suplierIdInput.value = '';
+        dealer.value = '';
+        prID.value = '';
+      }
     });
   });
 </script>
