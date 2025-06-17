@@ -289,8 +289,6 @@ Route::get('/pages/misc-under-maintenance', [MiscUnderMaintenance::class, 'index
 Route::middleware(['guest'])->group(function () {
 Route::get('/', [LoginBasic::class, 'index'])->name('auth-login-basic');
 Route::get('/magic-login', [LoginBasic::class, 'magicLogin'])->name('magic.login');
-Route::get('/agree-page', [Analytics::class, 'agreePage'])->name('agree-page');
-Route::get('/disagree-page', [Analytics::class, 'disagreePage'])->name('disagree-page');
 Route::get('/link-expired', [Analytics::class, 'linkExpired'])->name('link-expired');
 Route::post('/auth/login', [LoginBasic::class, 'login'])->name('login');
 Route::get('/auth/register-basic', [RegisterBasic::class, 'index'])->name('auth-register-basic');
@@ -322,6 +320,9 @@ Route::get('/laptopAccount-list', [LaptopController::class, 'laptopAccount'])->n
 
 
 Route::get('logout', [LoginBasic::class, 'logout'])->name('logout');
+Route::get('/agree-page', [Analytics::class, 'agreePage'])->name('agree-page');
+Route::get('/disagree-page', [Analytics::class, 'disagreePage'])->name('disagree-page');
+
 Route::get('/session-check', function () {
     return response()->json(['active' => auth()->check()]);
 })->name('session-check');
