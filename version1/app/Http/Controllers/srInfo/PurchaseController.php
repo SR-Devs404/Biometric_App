@@ -855,7 +855,6 @@ class PurchaseController extends Controller
             'id' => 'required|integer',
             'invoice_no' => 'nullable ',
             'invoice_date' => 'nullable',
-            'purchase_type' => 'required|string|max:300',  
             'qty' => 'nullable|array',
             'tax' => 'nullable|array',
             'rate' => 'nullable|array',
@@ -878,26 +877,16 @@ class PurchaseController extends Controller
             $id = $request->id;
             
             
-            $purchase = PurchaseSr::find($id);
-
-            if(empty($request->invoice_no) || empty($request->invoice_date)){
-                $status = 20;
-            }
-            else{
-                $status = 21;
-            }
+            $purchase = PurchaseReturn::find($id);
             
             if($purchase){
-                $purchase->invoice_no = $request->invoice_no;
                 $purchase->invoice_date = $request->invoice_date;
-                $purchase->purchase_type = $request->purchase_type;
                 $purchase->net_amt = $request->net_amount;
                 $purchase->toatal_tax = $request->tax_amount;
                 $purchase->total_amt = $request->total_amount;
                 $purchase->sgst_amt = $request->total_sgst;
                 $purchase->cgst_amt = $request->total_cgst;
                 $purchase->updated_by = $user->id;
-                $purchase->status = $status;
                 $purchase->courier_amount = $request->courier;
                 $purchase->courier_gst = $request->courier_gst;
                 $purchase->save();
@@ -909,9 +898,9 @@ class PurchaseController extends Controller
             $deleteIDs = array_diff($existingItemIds, $purchaseItemIDs);
 
             if (!empty($deleteIDs)) {
-                $purchase->purchaseItemInfo()->whereIn('id', $deleteIDs)->forceDelete();
+               $delete = $purchase->purchaseItemInfo()->whereIn('id', $deleteIDs)->pluck('purchase_item_id')->toArray();
 
-                StockSr::whereIn('purchase_item_id',$deleteIDs)->delete();
+                StockSr::whereIn('purchase_item_id',$delete)->restore();
             }
 
 
@@ -934,7 +923,7 @@ class PurchaseController extends Controller
                                     $productData->save();
                                 }
 
-                            $purchaseItem = PurchaseItemSr::find($purchaseID);
+                            $purchaseItem = PurchaseReturnItem::find($purchaseID);
 
                             if($purchaseItem){
                                 $purchaseItem->hsncode = $request->hsn_code[$index] ?? '';
@@ -968,7 +957,9 @@ class PurchaseController extends Controller
                                     $productData->save();
                                 }
 
-                    $purchaseItem = PurchaseItemSr::create([
+                    $purchaseItemID = PurchaseItemSr::where('product_id',$productID)->where('purchase_id',$request->pr_id)->first();
+
+                    $purchaseItem = PurchaseReturnItem::create([
                         'purchase_id' => $purchase->id,
                         'product_id' => $productID,
                         'hsncode' => $request->hsn_code[$index] ?? '',
@@ -983,32 +974,14 @@ class PurchaseController extends Controller
                         'cgst_tax' => $request->cgst_tax[$index] ?? 0,
                         'total_rate' => $request->total_rate[$index] ?? 0,
                         'created_by' => $user->id,
+                        'purchase_item_id' => $purchaseItemID->id,
                        ]);
 
-                       $categoryIds = [50, 51];
+                       
+                    if (!empty($purchaseItemID)) {
 
-                        if (in_array($productData->categoryid, $categoryIds)) {
-                            $qty = 1;
-                        } else {
-                            $qty = $request->qty[$index] ?? 0;
-                        }
-
-                    //    $orderCount = OrderSr::where('purchase_id',$purchase->id)->count();
-
-                    //    if($orderCount == 0){
-
-                        for ($i = 0; $i < $qty; $i++) {
-
-                            StockSr::create([
-                                'purchase_item_id' => $purchaseItem->id,
-                                'product_id' => $productID,
-                                'dealer_id' => $purchase->supplier_id,
-                                'created_by' => $user->id,
-                                'status' => 17,
-                            ]);
-                        // }
-
-                       }    
+                                StockSr::whereIn('purchase_item_id',$purchaseItemID->id)->delete();
+                            }
                     }
                 }
             }
