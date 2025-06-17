@@ -221,6 +221,8 @@ use Carbon\Carbon;
         @endif
         "
         data-id="{{ $purchase->id }}"
+        data-prID="{{ $purchase->pr_id }}"
+        data-prInvoiceNo="{{ $purchase->prInfo->invoice_no }}"
         data-invoiceNo="{{$purchase->invoice_no}}"
         data-courierAmount="{{$purchase->courier_amount}}"
         data-courierGST="{{$purchase->courier_gst}}"
@@ -552,11 +554,10 @@ use Carbon\Carbon;
                   placeholder="Invoice Date" value=""/>
               </div>
               <div class="col-md-4">
-                <label for="purchase_type_edit" class="form-label">Payment Type</label>
-                <select id="purchase_type_edit" name="purchase_type" class="form-select">
-                  <option value="credit">Credit</option>  
-                  <option value="cash">Cash</option>
-                </select>
+                <label for="purchase_pr_invoice_no" class="form-label">PR Invoice No</label>
+                <input type="text" list="prSuggestions" class="form-control" id="purchase_pr_invoice_no" name="pr_invoice_no" placeholder="PR Invoice No" readonly/>
+                <input type="hidden" class="form-control" id="purchase_pr_id" name="pr_id" value="0"/>
+                
               </div>
             </div>
 
@@ -1209,6 +1210,8 @@ document.addEventListener('input', (event) => {
             let id = row.getAttribute('data-id');
             let purchaseNo = row.getAttribute('data-purchaseId');
             let invoiceNo = row.getAttribute('data-invoiceNo');
+            let prID = row.getAttribute('data-prID');
+            let prInvoiceNo = row.getAttribute('data-prInvoiceNo');
             let invoiceDate = row.getAttribute('data-invoiceDate');
             let paidAmount = row.getAttribute('data-paidAmount');
             let purchaseAmount = row.getAttribute('data-purchaseAmount');
@@ -1219,7 +1222,6 @@ document.addEventListener('input', (event) => {
             let cgst = row.getAttribute('data-cgst');
             let netAmount = row.getAttribute('data-netAmount');
             let dealer = row.getAttribute('data-dealer');
-            let purchaseType = row.getAttribute('data-purchaseType');
             let purchaseItemInfos = row.getAttribute('data-purchaseItemInfo');
             let courierAmount = row.getAttribute('data-courierAmount');
             let courierGST = row.getAttribute('data-courierGST');
@@ -1232,8 +1234,9 @@ document.addEventListener('input', (event) => {
             }
             document.getElementById('id').value = id;
             document.getElementById('purchase_invoice_no').value = invoiceNo;
+            document.getElementById('purchase_pr_id').value = prID;
+            document.getElementById('purchase_pr_invoice_no').value = prInvoiceNo;
             document.getElementById('purchase_invoice_date').value = invoiceDate;
-            document.getElementById('purchase_type_edit').value = purchaseType;
             document.getElementById('purchase_dealer').value = dealer;
             document.getElementById('purchase_net_amount').value = netAmount;
             document.getElementById('purchase_tax_amount').value = totalTax;
@@ -1455,7 +1458,7 @@ $(document).ready(function () {
                 const formData = $(this).serialize();
                 showLoader();
                 $.ajax({
-                    url: "{{ route('purchase-update-sr') }}",
+                    url: "{{ route('purchase-return-update') }}",
                     type: 'POST',
                     data: formData,
                     success: function (response) {
