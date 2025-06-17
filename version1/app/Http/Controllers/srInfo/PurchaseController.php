@@ -764,7 +764,7 @@ class PurchaseController extends Controller
                 return response()->json(['success' => false, 'message' => 'Please Add the dealer first!'], 400);
             }
             
-            $purchaseCount = PurchaseSr::withTrashed()->count();
+            $purchaseCount = PurchaseReturn::withTrashed()->count();
             $purchaseID = $settings->purchase_prefix . "-" . ($purchaseCount + 1);
             $purchase = PurchaseReturn::create([
                         'pr_id' => $request->pr_id,
