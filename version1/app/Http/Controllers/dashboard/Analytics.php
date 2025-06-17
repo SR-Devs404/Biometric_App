@@ -410,4 +410,31 @@ private function cleaneName($name){
 
     }
 
+    public function agreePage(Request $request){
+
+        Auth::logout();
+
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
+
+
+        return view('content.authentications.agree');
+    }
+
+    public function disagreePage(Request $request){
+
+        Auth::logout();
+
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
+
+
+        return view('content.authentications.disagree');
+    }
+
+    public function linkExpired(Request $request){
+
+        return view('content.authentications.link-expired');
+    }
+
 }

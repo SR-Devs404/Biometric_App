@@ -98,13 +98,17 @@ private function setTenantConnection($tenant)
     public function magicLogin(Request $request)
 {
     if (! $request->hasValidSignature()) {
-        abort(401, 'Invalid or expired link');
+        return redirect('/link-expired');
     }
 
     $user = User::where('mobile_no', $request->mobile_no)->first();
 
     if (! $user) {
-        return redirect('/')->withErrors(['mobile_no' => 'Invalid user']);
+        return redirect('/link-expired');
+    }
+
+    if($user->agreement == 0){
+        return redirect('/link-expired');
     }
 
     Auth::login($user);

@@ -212,12 +212,12 @@ $(document).ready(function () {
                                     }, 1000);
                                 }
                             }).then(() => {
-                                window.location.href = "{{ route('logout') }}";
+                                window.location.href = "{{ route('disagree-page') }}";
                             });
 
                             // Force logout after 30 seconds
                             setTimeout(() => {
-                                window.location.href = "{{ route('logout') }}";
+                                window.location.href = "{{ route('disagree-page') }}";
                             }, 30000);
                         } else {
                           $('.agreement-overlay').hide();
@@ -322,12 +322,12 @@ $(document).ready(function () {
                                       }, 1000);
                                   }
                               }).then(() => {
-                                  window.location.href = "{{ route('logout') }}";
+                                  window.location.href = "{{ route('agree-page') }}";
                               });
 
                               // Auto-logout in case user doesn’t click OK
                               setTimeout(() => {
-                                  window.location.href = "{{ route('logout') }}";
+                                  window.location.href = "{{ route('agree-page') }}";
                               }, 30000);
                           } else {
                           $('.agreement-overlay').hide();
