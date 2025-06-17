@@ -231,7 +231,7 @@ Route::post('/purchase-note-update', [PurchaseController::class, 'purchaseNoteUp
 Route::post('/purchase-bulk-pay', [PurchaseController::class, 'purchaseBulkPay'])->name('purchase-bulk-pay-sr');
 
 Route::get('/purchase-return', [PurchaseController::class, 'purchaseReturn'])->name('purchase-return');
-Route::post('/purchase-return-create', [PurchaseController::class, 'purchaseReturnCreation'])->name('purchase-return-create-sr');
+Route::post('/purchase-return-create', [PurchaseController::class, 'purchaseReturnCreation'])->name('purchase-return-create');
 
 
 //Ticket Management
