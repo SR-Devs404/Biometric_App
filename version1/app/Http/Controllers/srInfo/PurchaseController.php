@@ -974,7 +974,7 @@ class PurchaseController extends Controller
                         'cgst_tax' => $request->cgst_tax[$index] ?? 0,
                         'total_rate' => $request->total_rate[$index] ?? 0,
                         'created_by' => $user->id,
-                        'purchase_item_id' => $purchaseItemID->id,
+                        'purchase_item_id' => $purchaseItemID->id ?? 0,
                        ]);
 
                        
