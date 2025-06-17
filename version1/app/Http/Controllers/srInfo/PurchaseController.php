@@ -898,10 +898,22 @@ class PurchaseController extends Controller
             $deleteIDs = array_diff($existingItemIds, $purchaseItemIDs);
 
             if (!empty($deleteIDs)) {
-               $delete = $purchase->purchaseItemInfo()->whereIn('id', $deleteIDs)->pluck('purchase_item_id')->toArray();
 
-                StockSr::whereIn('purchase_item_id',$delete)->restore();
-            }
+                $delete = $purchase->purchaseItemInfo()
+                            ->whereIn('id', $deleteIDs)
+                            ->pluck('purchase_item_id')
+                            ->toArray();
+
+                // Soft delete purchase items (make sure this model also uses SoftDeletes)
+                $purchase->purchaseItemInfo()
+                        ->whereIn('id', $deleteIDs)
+                        ->forceDelete();
+
+                // Restore the related StockSr records
+                StockSr::withTrashed()
+                    ->whereIn('purchase_item_id', $delete)
+                    ->restore();            
+        }
 
 
                 if ($request->has('purchaseItem_id') && is_array($request->purchaseItem_id)) {
