@@ -845,7 +845,7 @@ function updateProductDetails(input) {
     row.querySelector('.tax').value = selectedProduct.gst;
     row.querySelector('.sgst_tax').value = selectedProduct.sgst;
     row.querySelector('.cgst_tax').value = selectedProduct.cgst;
-    row.querySelector('.rate').value = selectedProduct.rate;;
+    row.querySelector('.rate').value = 0;
     row.querySelector('.qty').value = 1;
     } else {
     // Clear fields if no valid product is selected
@@ -874,7 +874,7 @@ function updateProductDetails1(input) {
     row.querySelector('.purchase-tax').value = selectedProduct.gst;
     row.querySelector('.purchase-sgst_tax').value = selectedProduct.sgst;
     row.querySelector('.purchase-cgst_tax').value = selectedProduct.cgst;
-    row.querySelector('.purchase-rate').value = selectedProduct.rate;
+    row.querySelector('.purchase-rate').value = 0;
     row.querySelector('.purchase-qty').value = 1;
     } else {
     // Clear fields if no valid product is selected
