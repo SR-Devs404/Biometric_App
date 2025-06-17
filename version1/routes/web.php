@@ -232,7 +232,7 @@ Route::post('/purchase-bulk-pay', [PurchaseController::class, 'purchaseBulkPay']
 
 Route::get('/purchase-return', [PurchaseController::class, 'purchaseReturn'])->name('purchase-return');
 Route::post('/purchase-return-create', [PurchaseController::class, 'purchaseReturnCreation'])->name('purchase-return-create');
-Route::post('/purchase-return-update', [PurchaseController::class, 'purchaserUpdation'])->name('purchase-return-update');
+Route::post('/purchase-return-update', [PurchaseController::class, 'purchaserReturnUpdation'])->name('purchase-return-update');
 
 
 
