@@ -957,7 +957,7 @@ class PurchaseController extends Controller
                                     $productData->save();
                                 }
 
-                    $purchaseItemID = PurchaseItemSr::where('product_id',$productID)->where('purchase_id',$request->pr_id)->first();
+                    $purchaseItemID = PurchaseItemSr::where('product_id',$productID)->where('purchase_id',$purchase->pr_id)->first();
 
                     $purchaseItem = PurchaseReturnItem::create([
                         'purchase_id' => $purchase->id,
