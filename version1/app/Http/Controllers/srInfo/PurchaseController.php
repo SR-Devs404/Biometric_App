@@ -806,6 +806,8 @@ class PurchaseController extends Controller
                                 $productData->save();
                             }
                         }
+
+                        $purchaseItemID = PurchaseItemSr::where('product_id',$productID)->where('purchase_id',$request->pr_id)->first();
             
                        $purchaseItem = PurchaseReturnItem::create([
                         'purchase_id' => $purchase->id,
@@ -822,13 +824,13 @@ class PurchaseController extends Controller
                         'cgst_tax' => $request->cgst_tax[$index] ?? 0,
                         'total_rate' => $request->total_rate[$index] ?? 0,
                         'created_by' => $user->id,
+                        'purchase_item_id' => $purchaseItemID->id,
                        ]);
 
-                        $purchaseItemIDs = PurchaseItemSr::where('product_id',$productID)->where('purchase_id',$request->pr_id)->pluck('id')->toArray();
 
-                            if (!empty($purchaseItemIDs)) {
+                            if (!empty($purchaseItemID)) {
 
-                                StockSr::whereIn('purchase_item_id',$purchaseItemIDs)->delete();
+                                StockSr::whereIn('purchase_item_id',$purchaseItemID->id)->delete();
                             }
                 
                 }

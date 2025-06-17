@@ -25,6 +25,7 @@ class PurchaseReturnItem extends Model
         'total_rate',
         'sgst_tax',
         'cgst_tax',
+        'purchase_item_id',
     ];
 
     public function productInfo(){
