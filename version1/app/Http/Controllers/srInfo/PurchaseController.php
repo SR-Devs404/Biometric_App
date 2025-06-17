@@ -784,7 +784,7 @@ class PurchaseController extends Controller
                         'direct' => 1,
             ]);
 
-            $purchaseItemIDs = PurchaseItemSr::whereIn('product_id',$request->product_id)->where('purchase_id',$request->pr_id)->pluck('id')->toArray();
+            $purchaseItemIDs = PurchaseItemSr::where('product_id',$request->product_id)->where('purchase_id',$request->pr_id)->pluck('id')->toArray();
 
 
             if (!empty($purchaseItemIDs)) {
@@ -830,32 +830,12 @@ class PurchaseController extends Controller
                         'created_by' => $user->id,
                        ]);
 
-                       $categoryIds = [50, 51];
+                        $purchaseItemIDs = PurchaseItemSr::where('product_id',$productID)->where('purchase_id',$request->pr_id)->pluck('id')->toArray();
 
-                        if (in_array($productData->categoryid, $categoryIds)) {
-                            $qty = 1;
-                        } else {
-                            $qty = $request->qty[$index] ?? 0;
-                        }
+                            if (!empty($purchaseItemIDs)) {
 
-                       
-
-                       $orderCount = OrderSr::where('purchase_id',$purchase->id)->count();
-
-                       if($orderCount == 0){
-
-                        for ($i = 0; $i < $qty; $i++) {
-
-                            StockSr::create([
-                                'purchase_item_id' => $purchaseItem->id,
-                                'product_id' => $productID,
-                                'dealer_id' => $suplierId,
-                                'created_by' => $user->id,
-                                'status' => 17,
-                            ]);
-                        }
-
-                       }
+                                StockSr::whereIn('purchase_item_id',$purchaseItemIDs)->delete();
+                            }
                 
                 }
             }
@@ -863,7 +843,7 @@ class PurchaseController extends Controller
             
             
             DB::commit();
-            return response()->json(['success' => true, 'message' => 'Purchase created successfully!'], 200);
+            return response()->json(['success' => true, 'message' => 'Purchase Return created successfully!'], 200);
     
         } catch (\Exception $e) {
             if (DB::transactionLevel() > 0) {
