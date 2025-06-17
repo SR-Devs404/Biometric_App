@@ -1372,7 +1372,7 @@ $(document).ready(function () {
                 const formData = $(this).serialize();
                 showLoader();
                 $.ajax({
-                    url: "{{ route('purchase-create-sr') }}",
+                    url: "{{ route('purchase-return-create') }}",
                     type: 'POST',
                     data: formData,
                     success: function (response) {
