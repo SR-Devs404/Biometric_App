@@ -29,9 +29,9 @@ use Carbon\Carbon;
       <div class="card-body">
         <div class="d-flex justify-content-between">
           <div class="me-1">
-            <p class="text-heading mb-1">Pending</p>
+            <p class="text-heading mb-1">Total Amount</p>
             <div class="d-flex align-items-center">
-              <h4 class="mb-1 me-2">{{$pending}}</h4>
+              <h4 class="mb-1 me-2">{{$totalPurchaseAmount}}</h4>
             </div>
           </div>
           <div class="avatar">
