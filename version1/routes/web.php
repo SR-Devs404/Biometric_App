@@ -199,10 +199,6 @@ Route::post('/estimate-update', [SRINFOController::class, 'estimateUpdate'])->na
 Route::post('/estimate-status-update', [SRINFOController::class, 'estimateStatusUpdate'])->name('estimate-status-update-sr');
 Route::post('/estimate-note-update', [SRINFOController::class, 'estimateNoteUpdation'])->name('estimate-note-update-sr');
 Route::post('/estimate-send-sr', [SRINFOController::class, 'estimateSend'])->name('estimate-send-sr');
-Route::get('/sales-list-sr', [SRINFOController::class, 'salesList'])->name('sales-list-sr');
-Route::get('/sales-new-sr/{clientId}/{temp}/{mobile}/{client}/{type}/{menuID}/{redirect}', [SRINFOController::class, 'newSales'])->name('sales-new-sr');
-Route::get('/job-sales-sr/{jobId}/{type}', [SRINFOController::class, 'jobSales'])->name('job-sales-sr');
-Route::post('/sales-create', [SRINFOController::class, 'salesCreation'])->name('sales-create-sr');
 Route::get('/stock-list-sr', [SRINFOController::class, 'stockList'])->name('stock-list-sr');
 Route::get('/stock-bulk-add-sr/{menuID}', [SRINFOController::class, 'stockBulkAdd'])->name('stock-bulk-add-sr');
 Route::post('/stock-bulk-creation-sr', [SRINFOController::class, 'stockBulkCreation'])->name('stock-bulk-creation-sr');
@@ -210,6 +206,14 @@ Route::post('/stock-create', [SRINFOController::class, 'stockCreation'])->name('
 Route::post('/stock-sno-update', [SRINFOController::class, 'stockSnoUpdation'])->name('stock-sno-update-sr');
 Route::post('/stock-status-update', [SRINFOController::class, 'stockStatusUpdation'])->name('stock-status-update-sr');
 Route::get('/estimate-pdf-sr/{id}', [SRINFOController::class, 'pdfEstimate'])->name('estimate-pdf-sr');
+Route::get('/fetch-product-stock', [SRINFOController::class, 'fetchProductStock'])->name('fetch-product-stock');
+Route::get('/get-product-details', [SRINFOController::class, 'getProductDetails']);
+
+//sales
+Route::get('/sales-list-sr', [SRINFOController::class, 'salesList'])->name('sales-list-sr');
+Route::get('/sales-new-sr/{clientId}/{temp}/{mobile}/{client}/{type}/{menuID}/{redirect}', [SRINFOController::class, 'newSales'])->name('sales-new-sr');
+Route::get('/job-sales-sr/{jobId}/{type}', [SRINFOController::class, 'jobSales'])->name('job-sales-sr');
+Route::post('/sales-create', [SRINFOController::class, 'salesCreation'])->name('sales-create-sr');
 Route::get('/sales-view/{id}/{menuID}', [SRINFOController::class, 'salesView'])->name('sales-view-sr');
 Route::get('/sales-edit/{id}/{menuID}', [SRINFOController::class, 'salesEdit'])->name('sales-edit-sr');
 Route::post('/sales-update', [SRINFOController::class, 'salesUpdation'])->name('sales-update-sr');
@@ -217,12 +221,10 @@ Route::get('/sales-pdf-sr/{id}', [SRINFOController::class, 'pdfSales'])->name('s
 Route::get('/direct-sales-pdf-sr/{id}', [SRINFOController::class, 'pdfSalesDirect'])->name('direct-sales-pdf-sr');
 Route::post('/sales-create-ngst', [SRINFOController::class, 'salesNGSTCreation'])->name('sales-create-ngst-sr');
 Route::post('/sales-status-update', [SRINFOController::class, 'saleStatusUpdate'])->name('sales-status-update-sr');
-Route::get('/fetch-product-stock', [SRINFOController::class, 'fetchProductStock'])->name('fetch-product-stock');
-Route::get('/get-product-details', [SRINFOController::class, 'getProductDetails']);
 Route::post('/send-bill', [SRINFOController::class, 'sendBill'])->name('send-bill-sr');
 Route::get('/send-pdf-sr/{id}', [SRINFOController::class, 'sendBillPDF'])->name('send-pdf-sr');
 
-//sales
+
 
 //purchase
 Route::get('/purchase-list', [PurchaseController::class, 'purchaseList'])->name('purchase-list-sr');
