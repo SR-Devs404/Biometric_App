@@ -172,9 +172,7 @@ use Carbon\Carbon;
 </div>
 
         <div class="d-flex align-items-center">
-        <button type="button" class="btn btn-primary ms-2 sm" data-bs-toggle="modal" data-bs-target="#PayModal">
-       BulkPay    
-        </button>
+        
             <!-- Single Date Field for Date Range -->
             <div class="ms-2">
                 <input type="text" id="filterDateRange" name="filter_date_range" value="{{ request('filter_date_range') }}" class="form-control" placeholder="Select Date Range">
@@ -731,10 +729,10 @@ use Carbon\Carbon;
     const paidAmountGroup = document.getElementById('paid-amount-group');
 
     purchaseStatus.addEventListener('change', function () {
-      if (this.value === '3') { // Show Paid Amount input if status value is 3
+      if (this.value === '39') { // Show Paid Amount input if status value is 3
         paidAmountGroup.classList.remove('d-none');
       } 
-      else if (this.value === '14') { // Show Paid Amount input if status value is 3
+      else if (this.value === '40') { // Show Paid Amount input if status value is 3
         paidAmountGroup.classList.remove('d-none');
       }
       else { // Hide Paid Amount input for other status values
@@ -1572,7 +1570,7 @@ $(document).ready(function () {
                 const formData = $(this).serialize();
                 showLoader();
                 $.ajax({
-                    url: "{{ route('purchase-status-update-sr') }}",
+                    url: "{{ route('purchase-return-status-update') }}",
                     type: 'POST',
                     data: formData,
                     success: function (response) {

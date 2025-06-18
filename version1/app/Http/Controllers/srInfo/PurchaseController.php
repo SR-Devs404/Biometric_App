@@ -1008,4 +1008,45 @@ class PurchaseController extends Controller
             return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 400);
         }
     }
+
+    public function purchaseReturnSatausUpdate(Request $request){
+
+        $request->validate([
+            'status' => 'required|numeric',
+            'purchase_id' => 'required|integer',
+        ]);
+    
+        $id = $request->purchase_id;
+        $user = Auth::user();
+        $status = $request->status;
+        try {
+            // Start the transaction
+            DB::beginTransaction();
+    
+                $purchase = PurchaseReturn::find($id);
+            
+                if ($purchase) {
+                    $purchase->status = $status;
+                    $purchase->updated_by = $user->id;
+                    $purchase->paid_date = Carbon::now();
+                    $purchase->paid_amount += $request->paid_amount;               
+                    $purchase->save();
+                }
+                    
+                
+        DB::commit();
+        
+            return response()->json(['success' => true, 'message' => 'Updated successfully!'], 200);
+        
+            } catch (\Exception $e) {
+                // Rollback the transaction on error uiuoirewruwoerwe
+                if (DB::transactionLevel() > 0) {
+                    DB::rollBack();
+                }
+        
+                return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 400);
+            }
+
+
+    }
 }
