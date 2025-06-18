@@ -50,6 +50,68 @@ class PurchaseController extends Controller
 
     }
 
+    private function dateFormat($date,$dateType){
+
+        if ($dateType == "d-F-Y") {
+            $dateFormat = Carbon::parse($date)->format('d-F-Y');
+        } elseif ($dateType == "d F Y") {
+            $dateFormat = Carbon::parse($date)->format('d F Y');
+        } elseif ($dateType == "Y-m-d") {
+            $dateFormat = Carbon::parse($date)->format('Y-m-d');
+        } elseif ($dateType == "Y/m/d") {
+            $dateFormat = Carbon::parse($date)->format('Y/m/d');
+        } elseif ($dateType == "d/m/Y") {
+            $dateFormat = Carbon::parse($date)->format('d/m/Y');
+        } elseif ($dateType == "d-m-Y") {
+            $dateFormat = Carbon::parse($date)->format('d-m-Y');
+        } elseif ($dateType == "Y M d") {
+            $dateFormat = Carbon::parse($date)->format('Y M d');
+        } elseif ($dateType == "Y F d") {
+            $dateFormat = Carbon::parse($date)->format('Y F d');
+        } elseif ($dateType == "d M Y") {
+            $dateFormat = Carbon::parse($date)->format('d M Y');
+        } elseif ($dateType == "d.m.Y") {
+            $dateFormat = Carbon::parse($date)->format('d.m.Y');
+        } elseif ($dateType == "Y.m.d") {
+            $dateFormat = Carbon::parse($date)->format('Y.m.d');
+        } elseif ($dateType == "m/d/Y") {
+            $dateFormat = Carbon::parse($date)->format('m/d/Y');
+        } elseif ($dateType == "m-d-Y") {
+            $dateFormat = Carbon::parse($date)->format('m-d-Y');
+        } elseif ($dateType == "m F Y") {
+            $dateFormat = Carbon::parse($date)->format('m F Y');
+        } elseif ($dateType == "m M Y") {
+            $dateFormat = Carbon::parse($date)->format('m M Y');
+        } elseif ($dateType == "d/m/y") {
+            $dateFormat = Carbon::parse($date)->format('d/m/y');
+        } elseif ($dateType == "d-m-y") {
+            $dateFormat = Carbon::parse($date)->format('d-m-y');
+        } elseif ($dateType == "d.m.y") {
+            $dateFormat = Carbon::parse($date)->format('d.m.y');
+        } elseif ($dateType == "y/m/d") {
+            $dateFormat = Carbon::parse($date)->format('y/m/d');
+        } elseif ($dateType == "y-m-d") {
+            $dateFormat = Carbon::parse($date)->format('y-m-d');
+        } else {
+            // Default format if none of the cases match
+            $dateFormat = Carbon::parse($date)->format('Y-m-d');
+        }
+
+        return $dateFormat;
+    }
+    private function cleaneName($name){
+
+        $cleanedName = preg_replace('/[^a-zA-Z0-9_]/', '_', $name);
+
+        $cleanedName = preg_replace('/_+/', '_', $cleanedName);
+
+        $cleanedName = trim($cleanedName, '_');
+
+        return $cleanedName;
+
+    }
+
+
     public function purchaseList(Request $request){
 
         $menuID = $request->id;
