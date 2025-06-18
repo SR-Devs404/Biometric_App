@@ -585,6 +585,8 @@ class PurchaseController extends Controller
             if (!empty($id)) {
                 $purchase = PurchaseSr::find($id);
 
+                $purchaseRetuns = PurchaseReturn::where('pr_id',$id)->get();
+
                 if ($purchase && $purchase->status != 3) {  // Check if the purchase exists and is not already marked as paid
                     // Update the payment details
                     $note = trim($purchase->note . " " . $request->note);  // Append note
@@ -594,6 +596,18 @@ class PurchaseController extends Controller
                     $purchase->updated_by = $user->id;
                     $purchase->note = $note;
                     $purchase->save();
+                }
+
+                foreach($purchaseRetuns as $purchaseRetrun){
+
+                    $purchaseRetrun->paid_amount = $purchaseRetrun->total_amt;
+                    $purchaseRetrun->status = 39;
+                    $purchaseRetrun->paid_date = Carbon::now();
+                    $purchaseRetrun->updated_by = $user->id;
+                    $purchaseRetrun->note = $note;
+                    $purchaseRetrun->save();
+
+
                 }
             }
         }
