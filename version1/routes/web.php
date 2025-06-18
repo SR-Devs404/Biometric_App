@@ -234,6 +234,7 @@ Route::get('/purchase-return', [PurchaseController::class, 'purchaseReturn'])->n
 Route::post('/purchase-return-create', [PurchaseController::class, 'purchaseReturnCreation'])->name('purchase-return-create');
 Route::post('/purchase-return-update', [PurchaseController::class, 'purchaserReturnUpdation'])->name('purchase-return-update');
 Route::post('/purchase-return-status-update', [PurchaseController::class, 'purchaseReturnSatausUpdate'])->name('purchase-return-status-update');
+Route::post('/purchase-return-note-update', [PurchaseController::class, 'purchaseReturnNoteUpdation'])->name('purchase-return-note-update');
 
 
 //Ticket Management
