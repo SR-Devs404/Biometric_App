@@ -1024,6 +1024,12 @@ class PurchaseController extends Controller
             DB::beginTransaction();
     
                 $purchase = PurchaseReturn::find($id);
+
+                if($request->paid_amount > $purchase->total_amt){
+
+                return response()->json(['success' => false, 'message' => 'Paid Amount is greater than Total Amount '], 400);
+
+                }
             
                 if ($purchase) {
                     $purchase->status = $status;
