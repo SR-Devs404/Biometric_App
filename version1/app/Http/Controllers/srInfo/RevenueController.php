@@ -45,6 +45,7 @@ use App\Models\EstimationSr;
 use App\Models\Expense;
 use App\Models\Productmaster;
 use App\Models\PurchaseItemSr;
+use App\Models\PurchaseReturn;
 use App\Models\PurchaseSr;
 use App\Models\StockSr;
 
@@ -198,7 +199,9 @@ class RevenueController extends Controller
     public function purchase($startDate,$endDate){
 
         $purchase = PurchaseSr::whereNot('status',11)->whereBetween('invoice_date', [$startDate, $endDate])->sum('total_amt');
+        $purchaseReturn = PurchaseReturn::whereBetween('invoice_date', [$startDate, $endDate])->sum('total_amt');
 
+        $purchase -= $purchaseReturn;
         return $purchase;
     }
 
