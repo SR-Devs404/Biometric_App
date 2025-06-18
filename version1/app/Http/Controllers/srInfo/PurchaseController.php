@@ -688,7 +688,7 @@ class PurchaseController extends Controller
 
         $paidAmount = $paidAmountQuery->whereNot('status',38)->sum('paid_amount');
         $purchaseAmount = $purchaseAmountQuery->sum('total_amt');
-        $totalPurchaseAmount = PurchaseReturn::sum('total_amt');
+        $totalPurchaseAmount = NumberFormatter::formatIndian(PurchaseReturn::sum('total_amt'));
         $dueAmount = $purchaseAmount - $paidAmount;
 
         $paidAmount = NumberFormatter::formatIndian($paidAmount);
