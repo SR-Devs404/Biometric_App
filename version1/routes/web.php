@@ -222,6 +222,8 @@ Route::get('/get-product-details', [SRINFOController::class, 'getProductDetails'
 Route::post('/send-bill', [SRINFOController::class, 'sendBill'])->name('send-bill-sr');
 Route::get('/send-pdf-sr/{id}', [SRINFOController::class, 'sendBillPDF'])->name('send-pdf-sr');
 
+//sales
+
 //purchase
 Route::get('/purchase-list', [PurchaseController::class, 'purchaseList'])->name('purchase-list-sr');
 Route::post('/purchase-create', [PurchaseController::class, 'purchaseCreation'])->name('purchase-create-sr');

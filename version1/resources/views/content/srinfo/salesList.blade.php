@@ -278,9 +278,13 @@ use Carbon\Carbon;
             <a href="javascript:void(0);" onclick="openSend('{{ $invoice->id }}','{{$invoice->clientInfo->mobile_no}}')" title="Edit" class="hover-link">
                 <i class="mdi mdi-send"></i>
             </a>
-            <a href="{{ route('direct-sales-pdf-sr', ['id' => $invoice->id]) }}" title="Download" class="hover-link" target="_blank">
-                    <i class="mdi mdi-download"></i>
-                </a>
+            <a href="javascript:void(0);" 
+              class="hover-link open-pdf-modal" 
+              data-id="{{ $invoice->id }}" 
+              data-mobile="{{ $invoice->clientInfo->mobile_no }}">
+                <i class="mdi mdi-download"></i>
+            </a>
+
               @if ($loop->first)
                   <!-- Delete icon only in the first row -->
                   <i class="hover-link mdi mdi-delete delete-icon" style="cursor:pointer;" title="Delete" data-id="{{ $invoice->id }}" data-type="sales"></i>
@@ -427,6 +431,49 @@ use Carbon\Carbon;
     </div>
   </div>
 </div>
+
+<!-- PDF Download Modal -->
+<div class="modal fade" id="pdfModal" tabindex="-1" aria-labelledby="pdfModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <form method="GET" id="pdfDownloadForm" target="_blank">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Download PDF</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+
+                <div class="modal-body">
+                    <input type="hidden" name="id" id="invoice_id">
+
+                    <div class="mb-3">
+                        <label for="mobile_no" class="form-label">Mobile Number</label>
+                        <input type="text" class="form-control" id="mobile_no" name="mobile_no" readonly>
+                    </div>
+
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" name="include_seal" id="include_seal" value="1" checked>
+                        <label class="form-check-label" for="include_seal">
+                            Include Seal
+                        </label>
+                    </div>
+
+                    <div class="form-check mt-2">
+                        <input class="form-check-input" type="checkbox" name="send_pdf" id="send_pdf" value="1">
+                        <label class="form-check-label" for="send_pdf">
+                            Send
+                        </label>
+                    </div>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Generate PDF</button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
 
 <!-- Pagination -->
 <!-- Pagination -->
@@ -1027,6 +1074,28 @@ $(document).ready(function () {
         serviceAmount.addEventListener("input", updatePaidAmount);
         billAmount.addEventListener("input", updatePaidAmount);
     });
+</script>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    document.querySelectorAll('.open-pdf-modal').forEach(item => {
+        item.addEventListener('click', function () {
+            let invoiceId = this.getAttribute('data-id');
+            let mobile = this.getAttribute('data-mobile');
+
+            // Set values in modal
+            document.getElementById('invoice_id').value = invoiceId;
+            document.getElementById('mobile_no').value = mobile;
+
+            // Set form action dynamically
+            const form = document.getElementById('pdfDownloadForm');
+            form.action = `/direct-sales-pdf-sr/${invoiceId}`; // or use route() if available
+
+            // Show modal
+            var modal = new bootstrap.Modal(document.getElementById('pdfModal'));
+            modal.show();
+        });
+    });
+});
 </script>
 
 @endsection
