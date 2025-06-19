@@ -4483,7 +4483,7 @@ public function getProductDetails(Request $request)
     
 }
 
-public function downloadPdf(Request $request,$id,$pdfType,$includeSeal,$includeStatus){
+public function downloadPdf($id,$pdfType,$includeSeal,$includeStatus){
 
 
         if ($pdfType == 1) {
