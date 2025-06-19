@@ -260,7 +260,7 @@
                 <td style=" min-width: 150px; max-width: 100%;">
                     <span class="badge" style="background-color: {{ $client->statusInfo->color ?? "" }};">{{ $client->statusInfo->name ?? ""}}</span>
                 </td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $client->createdByInfo->name }}</td>
+                <td style="min-width: 150px; max-width: 100%;">{{ $client->createdByInfo->name ?? '' }}</td>
                 <td style="min-width: 150px; max-width: 100%;">{{ $client->updatedByInfo->name ?? '' }}</td>
                 <td style="min-width: 150px; max-width: 100%;">{{ $client->created_at }}</td>
                 <td style="min-width: 150px; max-width: 100%;">{{ $client->updated_at }}</td>
