@@ -1178,6 +1178,42 @@ private function dateFormat($date,$dateType){
     
     }
 
+    public function salesNoteUpdation(Request $request){
+        $request->validate([
+            'note' => 'nullable|string',
+            'id' => 'required|integer',
+        ]);
+    
+        $id = $request->id;
+        $user = Auth::user();
+        $note = $request->note;
+        try {
+            // Start the transaction
+            DB::beginTransaction();
+    
+                $invoice = BillingSr::find($id);
+            
+                if ($invoice) {
+                    $invoice->note = $note;
+                    $invoice->updated_by = $user->id;
+                    $invoice->save();
+                }
+                     
+        DB::commit();
+        
+            return response()->json(['success' => true, 'message' => 'Note Updated successfully!'], 200);
+        
+            } catch (\Exception $e) {
+                // Rollback the transaction on error uiuoirewruwoerwe
+                if (DB::transactionLevel() > 0) {
+                    DB::rollBack();
+                }
+        
+                return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 400);
+            }
+
+    }
+
     public function sendBill(Request $request){
 
     $request->validate([
@@ -1570,8 +1606,13 @@ $html.='
 
                         }
                        $html .= '<p>Total Bill Amount: <span>' . NumberFormatter::formatIndian($invoice->total_amt) . '</span></p>
-                        <p>Amount in Words: <span>' . $grandTotalInWords . '</span></p>
-                    </td>
+                        <p>Amount in Words: <span>' . $grandTotalInWords . '</span></p>';
+
+                        if(!empty($invoice->note)){
+                          $html .='<p>Note: <span>' . $invoice->note. '</span></p>';
+                        }
+
+                    $html .='</td>
                 </tr>
             </tfoot>
         </table>';

@@ -223,6 +223,8 @@ Route::get('/sales-pdf-sr/{id}/{includeSeal}/{includeStatus}/{includeDownload}',
 Route::post('/sales-create-ngst', [SalesController::class, 'salesNGSTCreation'])->name('sales-create-ngst-sr');
 Route::post('/sales-status-update', [SalesController::class, 'saleStatusUpdate'])->name('sales-status-update-sr');
 Route::post('/send-bill', [SalesController::class, 'sendBill'])->name('send-bill-sr');
+Route::post('/sales-note-update', [SalesController::class, 'salesNoteUpdation'])->name('sales-note-update-sr');
+
 
 
 
