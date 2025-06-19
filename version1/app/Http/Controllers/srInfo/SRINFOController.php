@@ -4577,13 +4577,24 @@ $menuID = $request->id;
 
     $hostingList = $query->paginate(10)->appends($request->query());
 
+    $total = $totalQuery->count();
+
+    $active = $activeQuery->where('status', 1)->count();
+
+    $inactive = $inactiveQuery->where('status', 2)->count();
+
+    $fromDate = Carbon::today()->subDays(7);
+    $toDate = Carbon::today();
+
+    $expiring = $expiringQuery->whereBetween('exp_date', [$fromDate, $toDate])->count();
+
     
     $statusList = $this->status($menuID,[1]);
 
 
-    $client = User::where('type', 1)->get();
+    $clients = User::where('type', 1)->get();
 
-    return view('content.srinfo.hosting', compact('today','thisWeek','thisMonth','thisYear','statusList','employees','expenseList','headerList','menuID'));
+    return view('content.srinfo.hosting', compact('total','active','inactive','expiring','statusList','clients','hostingList','menuID'));
 
 }
 
