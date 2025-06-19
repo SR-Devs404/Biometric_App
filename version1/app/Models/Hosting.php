@@ -11,7 +11,7 @@ class Hosting extends Model
 
     protected $fillable = [
         'client_id',
-        'date',
+        'in_date',
         'exp_date',
         'note',
         'description',

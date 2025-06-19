@@ -4509,11 +4509,21 @@ public function downloadPdf($id,$pdfType,$includeSeal,$includeStatus){
 public function hosting(Request $request){
 $menuID = $request->id;
 
-    $header = $request->input('header', 0);  
-    $employee = $request->input('employee', 0);  
+    $client = $request->input('client', 0);  
     $statusId = $request->input('status_id', 0);  
     $filterDateRange = $request->input('filter_date_range'); 
     $search = $request->input('search');         
+
+    $today = Carbon::today();
+
+    // Get all hosting records that expire today
+    $expiringHostings = Hosting::whereDate('exp_date', $today)->get();
+
+    // Update each record's status to 2
+    foreach ($expiringHostings as $hosting) {
+        $hosting->status = 2;
+        $hosting->save();
+    }
 
     $totalQuery = Hosting::query();
     $activeQuery = Hosting::query();
@@ -4522,13 +4532,9 @@ $menuID = $request->id;
 
     $query = Hosting::with(['updatedByInfo:id,name','createdByInfo:id,name','clientInfo:id,name,mobile_no','statusInfo'])->orderBy('id', 'desc');
 
-    if ($header != 0) {
-        $query->where('headerid', $header);
-
-    }
  
-    if ($employee != 0) {
-        $query->where('created_by', $employee);
+    if ($client != 0) {
+        $query->where('client_id', $client);
 
     }
 
@@ -4544,7 +4550,7 @@ $menuID = $request->id;
             $endDate = Carbon::parse($dates[1])->toDateString();
     
             // Main query filtering
-            $query->whereBetween(DB::raw('DATE(date)'), [$startDate, $endDate]);
+            $query->whereBetween(DB::raw('DATE(in_date)'), [$startDate, $endDate]);
     
         }
     } 
