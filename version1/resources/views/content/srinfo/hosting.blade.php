@@ -23,9 +23,9 @@
       <div class="card-body">
         <div class="d-flex justify-content-between">
           <div class="me-1">
-            <p class="text-heading mb-1">Today</p>
+            <p class="text-heading mb-1">Total</p>
             <div class="d-flex align-items-center">
-              <h4 class="mb-1 me-2">{{$today}}</h4>
+              <h4 class="mb-1 me-2">{{$total}}</h4>
             </div>
           </div>
           <div class="avatar">
@@ -43,9 +43,9 @@
       <div class="card-body">
         <div class="d-flex justify-content-between">
           <div class="me-1">
-            <p class="text-heading mb-1">This Week</p>
+            <p class="text-heading mb-1">Active</p>
             <div class="d-flex align-items-center">
-              <h4 class="mb-1 me-2">{{$thisWeek}}</h4>
+              <h4 class="mb-1 me-2">{{$active}}</h4>
             </div>
           </div>
           <div class="avatar">
@@ -63,9 +63,9 @@
       <div class="card-body">
         <div class="d-flex justify-content-between">
           <div class="me-1">
-            <p class="text-heading mb-1">This Month</p>
+            <p class="text-heading mb-1">In Active</p>
             <div class="d-flex align-items-center">
-              <h4 class="mb-1 me-2">{{$thisMonth}}</h4>
+              <h4 class="mb-1 me-2">{{$inactive}}</h4>
             </div>
           </div>
           <div class="avatar">
@@ -83,9 +83,9 @@
       <div class="card-body">
         <div class="d-flex justify-content-between">
           <div class="me-1">
-            <p class="text-heading mb-1">This Year</p>
+            <p class="text-heading mb-1">Expiring</p>
             <div class="d-flex align-items-center"> 
-              <h4 class="mb-1 me-2">{{$thisYear}}</h4>
+              <h4 class="mb-1 me-2">{{$expiring}}</h4>
             </div>
           </div>
           <div class="avatar">
@@ -114,23 +114,13 @@
         <form method="GET" action="{{ route('expense-list') }}" id="filterForm">
             <div class="d-flex justify-content-between align-items-center row pt-4 pb-2 gap-4 gap-md-0 gx-5">
             <input type="hidden" id="filter_menu_id" name="id" value="{{ $menuID }}">
-            <div class="col-md-4 user_plan">
-                <select id="header" name="header" class="form-select text-capitalize" onchange="this.form.submit()">
-                    <option value="0">Select Header</option>
-                    @foreach($headerList as $header)
-                            <option value="{{ $header->id }}" {{ request('header') == $header->id ? 'selected' : '' }}>
-                                {{ $header->name }}
-                            </option>
-                    @endforeach
-                </select>
-                </div>
                 <!-- Client Filter -->
                 <div class="col-md-4 user_role">
-                <select id="employee" name="employee" class="form-select text-capitalize" onchange="this.form.submit()">
-                    <option value="0">Select Employee</option>
-                    @foreach($employees as $employee)
-                            <option value="{{ $employee->id }}" {{ request('employee') == $employee->id ? 'selected' : '' }}>
-                                {{ $employee->name }}
+                <select id="client" name="client" class="form-select text-capitalize" onchange="this.form.submit()">
+                    <option value="0">Select Client</option>
+                    @foreach($clients as $client)
+                            <option value="{{ $client->id }}" {{ request('client') == $client->id ? 'selected' : '' }}>
+                                {{ $client->name }}
                             </option>
                     @endforeach
                 </select>

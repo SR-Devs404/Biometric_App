@@ -4591,9 +4591,10 @@ $menuID = $request->id;
     
     $statusList = $this->status($menuID,[1]);
 
+    $clientIds = Hosting::distinct()->pluck('client_id')->toArray();
 
-    $clients = User::where('type', 1)->get();
-
+    $clients = User::whereIn('id', $clientIds)->where('type', 1)->get();
+    
     return view('content.srinfo.hosting', compact('total','active','inactive','expiring','statusList','clients','hostingList','menuID'));
 
 }
