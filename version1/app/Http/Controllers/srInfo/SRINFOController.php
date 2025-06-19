@@ -41,6 +41,7 @@ use App\Models\BillingItemSr;
 use App\Models\BillingSr;
 use App\Models\EstimationItemSr;
 use App\Models\EstimationSr;
+use App\Models\Hosting;
 use App\Models\Productmaster;
 use App\Models\PurchaseItemSr;
 use App\Models\PurchaseSr;
@@ -4503,6 +4504,81 @@ public function downloadPdf($id,$pdfType,$includeSeal,$includeStatus){
     }
 
     
+}
+
+public function hosting(Request $request){
+$menuID = $request->id;
+
+    $header = $request->input('header', 0);  
+    $employee = $request->input('employee', 0);  
+    $statusId = $request->input('status_id', 0);  
+    $filterDateRange = $request->input('filter_date_range'); 
+    $search = $request->input('search');         
+
+    $totalQuery = Hosting::query();
+    $activeQuery = Hosting::query();
+    $inactiveQuery = Hosting::query();
+    $expiringQuery = Hosting::query();
+
+    $query = Hosting::with(['updatedByInfo:id,name','createdByInfo:id,name','clientInfo:id,name,mobile_no','statusInfo'])->orderBy('id', 'desc');
+
+    if ($header != 0) {
+        $query->where('headerid', $header);
+
+    }
+ 
+    if ($employee != 0) {
+        $query->where('created_by', $employee);
+
+    }
+
+    if ($statusId != 0) {
+        $query->where('status', $statusId);
+    }
+
+    if (!empty($filterDateRange)) {
+        // Split the date range into start and end date
+        $dates = explode(' to ', $filterDateRange);
+        if (count($dates) == 2) {
+            $startDate = Carbon::parse($dates[0])->toDateString();
+            $endDate = Carbon::parse($dates[1])->toDateString();
+    
+            // Main query filtering
+            $query->whereBetween(DB::raw('DATE(date)'), [$startDate, $endDate]);
+    
+        }
+    } 
+    
+    if (!empty($search)) {
+        $query->where(function ($query) use ($search) {
+            $query->where('description', 'LIKE', "%{$search}%")
+            ->orWhere('note','LIKE',"%{$search}%")
+            ->orWhereHas('createdByInfo', function ($q) use ($search) {
+                      $q->where('name', 'LIKE', "%{$search}%");  
+                  })
+                  ->orWhereHas('dealerInfo', function ($q) use ($search) {
+                    $q->where('name', 'LIKE', "%{$search}%");  
+                  })
+                  ->orWhereHas('updatedByInfo', function ($q) use ($search) {
+                    $q->where('name', 'LIKE', "%{$search}%");  
+                  })
+                  ->orWhereHas('statusInfo', function ($q) use ($search) {
+                    $q->where('name', 'LIKE', "%{$search}%");  
+                });
+        });
+    }
+
+
+    $hostingList = $query->paginate(10)->appends($request->query());
+
+    
+    $statusList = $this->status($menuID,[1]);
+
+
+    $client = User::where('type', 1)->get();
+
+    return view('content.srinfo.hosting', compact('today','thisWeek','thisMonth','thisYear','statusList','employees','expenseList','headerList','menuID'));
+
 }
 
 
