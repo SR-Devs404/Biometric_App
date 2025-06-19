@@ -298,7 +298,7 @@ Route::middleware(['guest'])->group(function () {
 Route::get('/', [LoginBasic::class, 'index'])->name('auth-login-basic');
 Route::get('/magic-login', [LoginBasic::class, 'magicLogin'])->name('magic.login');
 Route::get('/link-expired', [Analytics::class, 'linkExpired'])->name('link-expired');
-Route::get('/downloadPdf', [SRINFOController::class, 'downloadPdf'])->name('downloadPdf');
+Route::get('/downloadPdf/{id}/{pdfType}/{includeSeal}/{includeStatus}', [SRINFOController::class, 'downloadPdf'])->name('downloadPdf');
 Route::post('/auth/login', [LoginBasic::class, 'login'])->name('login');
 Route::get('/auth/register-basic', [RegisterBasic::class, 'index'])->name('auth-register-basic');
 Route::post('/auth/register', [RegisterBasic::class, 'register'])->name('register');
