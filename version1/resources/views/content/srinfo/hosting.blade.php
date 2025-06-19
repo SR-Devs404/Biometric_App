@@ -158,11 +158,7 @@
 
 
         <div class="d-flex align-items-center">
-            <!-- Single Date Field for Date Range -->
-            <a href="{{ route('expense-add', ['menuID' => $menuID]) }}" title="Edit" class="btn btn-primary ms-2 sm">
-            Bulk Entry
-            </a>
-
+            
             <div class="ms-2">
                 <input type="text" id="filterDateRange" name="filter_date_range" value="{{ request('filter_date_range') }}" class="form-control" placeholder="Select Date Range">
             </div>
@@ -186,53 +182,60 @@
                 <th style="width: 4px"></th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Status</th>                
                 <th style="width: 18px; text-align: center;">S.NO</th>
-                <th style="min-width: 150px; max-width: 100%; text-align: center;">Date</th>
-                <th style="min-width: 150px; max-width: 100%; text-align: center;">Name</th>
-                <th style="min-width: 150px; max-width: 100%; text-align: center;">Amount</th>
-                <th style="min-width: 150px; max-width: 100%; text-align: center;">Description</th>                
+                <th style="min-width: 150px; max-width: 100%; text-align: center;">Client</th>
+                <th style="min-width: 150px; max-width: 100%; text-align: center;">Note</th>
+                <th style="min-width: 150px; max-width: 100%; text-align: center;">Description</th>
+                <th style="min-width: 150px; max-width: 100%; text-align: center;">In Date</th>
+                <th style="min-width: 150px; max-width: 100%; text-align: center;">Expiring Date</th>                
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Created By</th>
+                <th style="min-width: 150px; max-width: 100%; text-align: center;">Created At</th>
+                <th style="min-width: 150px; max-width: 100%; text-align: center;">Updated By</th>
+                <th style="min-width: 150px; max-width: 100%; text-align: center;">Updated At</th>
+
                
             </tr>
         </thead>
         <tbody>
-            @foreach($expenseList as $index => $expenselt)
+            @foreach($hostingList as $index => $hosting)
             <!-- Main row -->
           
             <tr class="clickable-row" 
-            data-id="{{ $expenselt->id }}" 
-            data-name="{{$expenselt->headerInfo->name}}" 
-            data-amount="{{$expenselt->amount}}" 
-            data-headerid="{{$expenselt->headerInfo->id}}" 
-             data-description="{{$expenselt->description}}" 
-             data-created="{{ $expenselt->created_at }}" 
-             data-updated="{{ $expenselt->updated_at }}" 
-             data-updatedby="{{ $expenselt->updatedByInfo->name ?? "" }}"
-             data-createdBy="{{$expenselt->userInfo->name}}" >
+            data-id="{{ $hosting->id }}" 
+            data-client="{{$hosting->clientInfo->name}}" 
+            data-clientId="{{ $hosting->client_id }}"
+            data-note="{{$hosting->note}}"
+             data-description="{{$hosting->description}}" 
+             data-inDate="{{ $hosting->in_date }}"
+             data-expDate="{{ $hosting->exp_date }}"
+             data-created="{{ $hosting->created_at }}" 
+             data-updated="{{ $hosting->updated_at }}" 
+             data-updatedby="{{ $hosting->updatedByInfo->name ?? "" }}"
+             data-createdBy="{{$hosting->userInfo->name}}" >
             <td>
             <div class="circle-btn">
                 <i class="mdi mdi-eye view-details" style="cursor:pointer;"></i>
                 @if (auth()->user()->id == 1)
-                  <i class="hover-link mdi mdi-delete delete-icon" style="cursor:pointer;" title="Delete" data-id="{{ $expenselt->id }}" data-type="expense"></i>
+                  <i class="hover-link mdi mdi-delete delete-icon" style="cursor:pointer;" title="Delete" data-id="{{ $hosting->id }}" data-type="expense"></i>
                 @endif
             </div>
                 </td> 
                 <td style="min-width: 150px; max-width: 100%;">
               <span 
                   class="badge status-badge" 
-                  style="background-color: {{ $expenselt->statusInfo->color }};" 
-                  onclick="openStatusModal('{{ $expenselt->id }}','{{$expenselt->status}}')">
-                  {{ $expenselt->statusInfo->name }}
+                  style="background-color: {{ $hosting->statusInfo->color }};" 
+                  onclick="openStatusModal('{{ $hosting->id }}','{{$hosting->status}}')">
+                  {{ $hosting->statusInfo->name }}
               </span>
           </td>
 
                 <td style="text-align: center;">
                     {{ ($expenseList->currentPage() - 1) * $expenseList->perPage() + $index + 1 }} <!-- Pagination S.NO -->
                 </td>
-                <td style="min-width: 150px; max-width: 100%;"> {{ \Carbon\Carbon::parse($expenselt->in_date)->format('d/m/Y') }}</td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $expenselt->headerInfo->name }}</td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $expenselt->amount }}</td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $expenselt->description }}</td>                           
-                <td style="min-width: 150px; max-width: 100%;">{{ $expenselt->userInfo->name }}</td>
+                <td style="min-width: 150px; max-width: 100%;"> {{ \Carbon\Carbon::parse($hosting->in_date)->format('d/m/Y') }}</td>
+                <td style="min-width: 150px; max-width: 100%;">{{ $hosting->headerInfo->name }}</td>
+                <td style="min-width: 150px; max-width: 100%;">{{ $hosting->amount }}</td>
+                <td style="min-width: 150px; max-width: 100%;">{{ $hosting->description }}</td>                           
+                <td style="min-width: 150px; max-width: 100%;">{{ $hosting->userInfo->name }}</td>
                 
             </tr>
             @endforeach
@@ -360,21 +363,21 @@
 
 <!-- Pagination -->
 @php
-    $currentPage = $expenseList->currentPage();
-    $lastPage = $expenseList->lastPage();
+    $currentPage = $hostingList->currentPage();
+    $lastPage = $hostingList->lastPage();
     $start = max(1, $currentPage - 4); // Ensure the first page starts correctly
     $end = min($lastPage, $start + 9); // Limit to 10 pages
 @endphp
 
 <div class="card-footer d-flex justify-content-between align-items-center p-3 bg-light border-top">
     <div>
-        Showing <strong>{{ $expenseList->firstItem() }}</strong> to <strong>{{ $expenseList->lastItem() }}</strong> of <strong>{{ $expenseList->total() }}</strong> entries
+        Showing <strong>{{ $hostingList->firstItem() }}</strong> to <strong>{{ $hostingList->lastItem() }}</strong> of <strong>{{ $hostingList->total() }}</strong> entries
     </div>
     <nav aria-label="Page navigation">
         <ul class="pagination mb-0">
             <!-- Previous Page Link -->
-            <li class="page-item {{ $expenseList->onFirstPage() ? 'disabled' : '' }}">
-                <a class="page-link" href="{{ $expenseList->previousPageUrl() }}" aria-label="Previous">
+            <li class="page-item {{ $hostingList->onFirstPage() ? 'disabled' : '' }}">
+                <a class="page-link" href="{{ $hostingList->previousPageUrl() }}" aria-label="Previous">
                     <span aria-hidden="true">&laquo;</span>
                 </a>
             </li>
@@ -382,13 +385,13 @@
             <!-- Pagination Links (Limited to 10) -->
             @for ($page = $start; $page <= $end; $page++)
                 <li class="page-item {{ $page == $currentPage ? 'active' : '' }}">
-                    <a class="page-link" href="{{ $expenseList->url($page) }}">{{ $page }}</a>
+                    <a class="page-link" href="{{ $hostingList->url($page) }}">{{ $page }}</a>
                 </li>
             @endfor
 
             <!-- Next Page Link -->
-            <li class="page-item {{ $expenseList->hasMorePages() ? '' : 'disabled' }}">
-                <a class="page-link" href="{{ $expenseList->nextPageUrl() }}" aria-label="Next">
+            <li class="page-item {{ $hostingList->hasMorePages() ? '' : 'disabled' }}">
+                <a class="page-link" href="{{ $hostingList->nextPageUrl() }}" aria-label="Next">
                     <span aria-hidden="true">&raquo;</span>
                 </a>
             </li>
