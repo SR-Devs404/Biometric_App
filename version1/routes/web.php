@@ -38,8 +38,7 @@ use App\Exports\ExpenseExport;
 use Maatwebsite\Excel\Facades\Excel;
 use App\Http\Controllers\amc\AmcController;
 use App\Http\Controllers\srInfo\PurchaseController;
-
-
+use App\Http\Controllers\srInfo\SalesController;
 
 // Main Page Route
 Route::middleware(['auth'])->group(function () {    
@@ -209,20 +208,21 @@ Route::get('/estimate-pdf-sr/{id}', [SRINFOController::class, 'pdfEstimate'])->n
 Route::get('/fetch-product-stock', [SRINFOController::class, 'fetchProductStock'])->name('fetch-product-stock');
 Route::get('/get-product-details', [SRINFOController::class, 'getProductDetails']);
 
+//pdf
+Route::get('/pdf', [SRINFOController::class, 'pdf'])->name('pdf');
+
 //sales
-Route::get('/sales-list-sr', [SRINFOController::class, 'salesList'])->name('sales-list-sr');
-Route::get('/sales-new-sr/{clientId}/{temp}/{mobile}/{client}/{type}/{menuID}/{redirect}', [SRINFOController::class, 'newSales'])->name('sales-new-sr');
-Route::get('/job-sales-sr/{jobId}/{type}', [SRINFOController::class, 'jobSales'])->name('job-sales-sr');
-Route::post('/sales-create', [SRINFOController::class, 'salesCreation'])->name('sales-create-sr');
-Route::get('/sales-view/{id}/{menuID}', [SRINFOController::class, 'salesView'])->name('sales-view-sr');
-Route::get('/sales-edit/{id}/{menuID}', [SRINFOController::class, 'salesEdit'])->name('sales-edit-sr');
-Route::post('/sales-update', [SRINFOController::class, 'salesUpdation'])->name('sales-update-sr');
-Route::get('/sales-pdf-sr/{id}', [SRINFOController::class, 'pdfSales'])->name('sales-pdf-sr');
-Route::get('/direct-sales-pdf-sr/{id}', [SRINFOController::class, 'pdfSalesDirect'])->name('direct-sales-pdf-sr');
-Route::post('/sales-create-ngst', [SRINFOController::class, 'salesNGSTCreation'])->name('sales-create-ngst-sr');
-Route::post('/sales-status-update', [SRINFOController::class, 'saleStatusUpdate'])->name('sales-status-update-sr');
-Route::post('/send-bill', [SRINFOController::class, 'sendBill'])->name('send-bill-sr');
-Route::get('/send-pdf-sr/{id}', [SRINFOController::class, 'sendBillPDF'])->name('send-pdf-sr');
+Route::get('/sales-list-sr', [SalesController::class, 'salesList'])->name('sales-list-sr');
+Route::get('/sales-new-sr/{clientId}/{temp}/{mobile}/{client}/{type}/{menuID}/{redirect}', [SalesController::class, 'newSales'])->name('sales-new-sr');
+Route::get('/job-sales-sr/{jobId}/{type}', [SalesController::class, 'jobSales'])->name('job-sales-sr');
+Route::post('/sales-create', [SalesController::class, 'salesCreation'])->name('sales-create-sr');
+Route::get('/sales-view/{id}/{menuID}', [SalesController::class, 'salesView'])->name('sales-view-sr');
+Route::get('/sales-edit/{id}/{menuID}', [SalesController::class, 'salesEdit'])->name('sales-edit-sr');
+Route::post('/sales-update', [SalesController::class, 'salesUpdation'])->name('sales-update-sr');
+Route::get('/sales-pdf-sr/{id}/{includeSeal}/{includeStatus}/{includeDownload}', [SalesController::class, 'pdfSales'])->name('sales-pdf-sr');
+Route::post('/sales-create-ngst', [SalesController::class, 'salesNGSTCreation'])->name('sales-create-ngst-sr');
+Route::post('/sales-status-update', [SalesController::class, 'saleStatusUpdate'])->name('sales-status-update-sr');
+Route::post('/send-bill', [SalesController::class, 'sendBill'])->name('send-bill-sr');
 
 
 
@@ -298,12 +298,12 @@ Route::middleware(['guest'])->group(function () {
 Route::get('/', [LoginBasic::class, 'index'])->name('auth-login-basic');
 Route::get('/magic-login', [LoginBasic::class, 'magicLogin'])->name('magic.login');
 Route::get('/link-expired', [Analytics::class, 'linkExpired'])->name('link-expired');
+Route::get('/downloadPdf', [SRINFOController::class, 'downloadPdf'])->name('downloadPdf');
 Route::post('/auth/login', [LoginBasic::class, 'login'])->name('login');
 Route::get('/auth/register-basic', [RegisterBasic::class, 'index'])->name('auth-register-basic');
 Route::post('/auth/register', [RegisterBasic::class, 'register'])->name('register');
 Route::get('/auth/forgot-password-basic', [ForgotPasswordBasic::class, 'index'])->name('auth-reset-password-basic');
-Route::get('/salespdfdownloadsr/{id}', [SRINFOController::class, 'pdfSalesDownload'])->name('sales-pdf-download-sr');
-Route::get('/send-pdf-sr/{id}', [SRINFOController::class, 'sendBillPDF'])->name('send-pdf-sr');
+Route::get('/salespdfdownloadsr/{id}/{includeSeal}/{includeStatus}', [SalesController::class, 'pdfSalesDownload'])->name('sales-pdf-download-sr');
 Route::get('/estimatepdfdownloadsr/{id}', [SRINFOController::class, 'pdfEstimateDownload'])->name('estimate-pdf-download-sr');
 Route::post('/auth/send-otp', [ForgotPasswordBasic::class, 'sendOTP'])->name('sendOTP');
 Route::get('/auth-otp/{userID}/{otp}', [ForgotPasswordBasic::class, 'authOTP'])->name('auth-otp');

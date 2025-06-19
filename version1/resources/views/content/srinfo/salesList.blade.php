@@ -269,7 +269,7 @@ use Carbon\Carbon;
     >
       <td>
           <div class="circle-btn">
-              <a href="{{ route('sales-view-sr', ['id' => $invoice->id,'menuID'=> $menuID]) }}" title="View" class="hover-link">
+              <a href="javascript:void(0);" onclick="openEditPage('{{ route('sales-edit-sr', ['id' => $invoice->id, 'menuID' => $menuID]) }}')" title="View" class="hover-link">
                   <i class="mdi mdi-eye" style="cursor:pointer;"></i>
               </a>
               <a href="javascript:void(0);" onclick="openEditPage('{{ route('sales-edit-sr', ['id' => $invoice->id, 'menuID' => $menuID]) }}')" title="Edit" class="hover-link">
@@ -280,8 +280,7 @@ use Carbon\Carbon;
             </a>
             <a href="javascript:void(0);" 
               class="hover-link open-pdf-modal" 
-              data-id="{{ $invoice->id }}" 
-              data-mobile="{{ $invoice->clientInfo->mobile_no }}">
+              data-id="{{ $invoice->id }}" >
                 <i class="mdi mdi-download"></i>
             </a>
 
@@ -417,10 +416,26 @@ use Carbon\Carbon;
         <form id="send-form">
           @csrf
           <input type="hidden" class="form-label" name="invoice_id" id="invoiceID" value="0">
+          <input type="hidden" name="pdf_type" id="send_pdf_type" value="1">
           <div class="mb-4">
             <label for="mobile-no" class="form-label">Mobile No</label>
             <input type="number" id="mobile-no" name="mobile" class="form-control" placeholder="Enter Mobile No">
 
+          </div>
+          <div class="d-flex align-items-center gap-4 mt-2">
+                      <div class="form-check">
+                          <input class="form-check-input" type="checkbox" name="include_seal" id="send_include_seal" value="1" checked>
+                          <label class="form-check-label" for="send_include_seal">
+                              Include Seal
+                          </label>
+                      </div>
+
+                      <div class="form-check">
+                          <input class="form-check-input" type="checkbox" name="include_status" id="send_include_status" value="1">
+                          <label class="form-check-label" for="send_include_status">
+                              Include Status
+                          </label>
+                      </div>
           </div>
         </form>
       </div>
@@ -444,25 +459,31 @@ use Carbon\Carbon;
 
                 <div class="modal-body">
                     <input type="hidden" name="id" id="invoice_id">
+                    <input type="hidden" name="pdf_type" id="pdf_type" value="1">
 
-                    <div class="mb-3">
-                        <label for="mobile_no" class="form-label">Mobile Number</label>
-                        <input type="text" class="form-control" id="mobile_no" name="mobile_no" readonly>
-                    </div>
+                    <div class="d-flex align-items-center gap-4 mt-2">
+                      <div class="form-check">
+                          <input class="form-check-input" type="checkbox" name="include_seal" id="include_seal" value="1" checked>
+                          <label class="form-check-label" for="include_seal">
+                              Include Seal
+                          </label>
+                      </div>
 
-                    <div class="form-check">
-                        <input class="form-check-input" type="checkbox" name="include_seal" id="include_seal" value="1" checked>
-                        <label class="form-check-label" for="include_seal">
-                            Include Seal
-                        </label>
-                    </div>
+                      <div class="form-check">
+                          <input class="form-check-input" type="checkbox" name="include_status" id="include_status" value="1">
+                          <label class="form-check-label" for="include_status">
+                              Include Status
+                          </label>
+                      </div>
 
-                    <div class="form-check mt-2">
-                        <input class="form-check-input" type="checkbox" name="send_pdf" id="send_pdf" value="1">
-                        <label class="form-check-label" for="send_pdf">
-                            Send
-                        </label>
-                    </div>
+                      <div class="form-check">
+                          <input class="form-check-input" type="checkbox" name="download_pdf" id="download_pdf" value="1">
+                          <label class="form-check-label" for="download_pdf">
+                              Download
+                          </label>
+                      </div>
+                  </div>
+
                 </div>
 
                 <div class="modal-footer">
@@ -1080,15 +1101,13 @@ document.addEventListener('DOMContentLoaded', function () {
     document.querySelectorAll('.open-pdf-modal').forEach(item => {
         item.addEventListener('click', function () {
             let invoiceId = this.getAttribute('data-id');
-            let mobile = this.getAttribute('data-mobile');
 
             // Set values in modal
             document.getElementById('invoice_id').value = invoiceId;
-            document.getElementById('mobile_no').value = mobile;
 
             // Set form action dynamically
             const form = document.getElementById('pdfDownloadForm');
-            form.action = `/direct-sales-pdf-sr/${invoiceId}`; // or use route() if available
+            form.action = `/pdf`; // or use route() if available
 
             // Show modal
             var modal = new bootstrap.Modal(document.getElementById('pdfModal'));

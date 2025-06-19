@@ -4463,4 +4463,39 @@ public function getProductDetails(Request $request)
         ]);
     }
 
+    public function pdf(Request $request){
+
+        $invoiceID = $request->input('id', 0);  
+        $pdfType = $request->input('pdf_type', 0);  
+        $includeSeal = $request->input('include_seal', 0);  
+        $includeStatus = $request->input('include_status', 0);
+        $includeDownload = $request->input('download_pdf', 0);
+
+        if ($pdfType == 1) {
+        return redirect()->route('sales-pdf-sr', [
+            'id' => $invoiceID,
+            'includeSeal' => $includeSeal,
+            'includeStatus' => $includeStatus,
+            'includeDownload' => $includeDownload,
+        ]);
+    }
+
+    
+}
+
+public function downloadPdf(Request $request,$id,$pdfType,$includeSeal,$includeStatus){
+
+
+        if ($pdfType == 1) {
+        return redirect()->route('sales-pdf-download-sr', [
+            'id' => $id,
+            'includeSeal' => $includeSeal,
+            'includeStatus' => $includeStatus,
+        ]);
+    }
+
+    
+}
+
+
 }
