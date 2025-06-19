@@ -241,6 +241,7 @@ Route::post('/purchase-return-create', [PurchaseController::class, 'purchaseRetu
 Route::post('/purchase-return-update', [PurchaseController::class, 'purchaserReturnUpdation'])->name('purchase-return-update');
 Route::post('/purchase-return-status-update', [PurchaseController::class, 'purchaseReturnSatausUpdate'])->name('purchase-return-status-update');
 Route::post('/purchase-return-note-update', [PurchaseController::class, 'purchaseReturnNoteUpdation'])->name('purchase-return-note-update');
+Route::get('/purchase-return-pdf-sr/{id}/{includeSeal}/{includeStatus}/{includeDownload}', [PurchaseController::class, 'pdfPurchase'])->name('purchase-return-pdf-sr');
 
 
 //Ticket Management

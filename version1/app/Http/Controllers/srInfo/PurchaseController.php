@@ -1170,18 +1170,115 @@ class PurchaseController extends Controller
 
     }
 
-    public function PurchaseReturnPdfDownload(Request $request,$id){
+    public function sendBill(Request $request){
 
-        try {
+    $request->validate([
+        'mobile' => 'required|numeric',
+        'invoice_id' => 'required|integer',
+    ]);
+
+    $pdfType = $request->input('pdf_type', 0);
+    $includeSeal = $request->input('include_seal', 0);  
+    $includeStatus = $request->input('include_status', 0);
+
+
+    $id = $request->invoice_id;
+    $mobile = $request->mobile;
+    $settings = $this->settings;
+    $user = Auth::user();
+    try {
+        // Start the transaction
+        DB::beginTransaction();
+
+            $sale = PurchaseReturn::find($id);
+        
+        
+        if($settings->live == 1){
+        
+                $templateName = "sr_link_inv";
+                $whatsAppResponse = $this->whatsAppMessage($id,$templateName,$mobile,$pdfType,$includeSeal,$includeStatus);
+    
+                if ($whatsAppResponse['status'] === 'error') {
+                    throw new \Exception($whatsAppResponse['message']);
+                }
+        }
+        
+        
+    DB::commit();
+    
+        return response()->json(['success' => true, 'message' => 'Invoice sent successfully!'], 200);
+    
+        } catch (\Exception $e) {
+            // Rollback the transaction on error uiuoirewruwoerwe
+            if (DB::transactionLevel() > 0) {
+                DB::rollBack();
+            }
+    
+            return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 400);
+        }
+
+}
+
+
+    public function pdfPurchase(Request $request, $id,$includeSeal,$includeStatus,$includeDownload)
+{
+    try {
+        
+            $settings = $this->settings;
+
+            $invoice = PurchaseReturn::findOrFail($id);
+        
+            $indianNumberTransformer = new IndianNumberTransformer();
+        
+            $grandTotalInWords = $indianNumberTransformer->toWords($invoice->total_amt);
+        
+            if (substr($invoice->total_amt, -1) == '0') {
+                $grandTotalInWords = rtrim($grandTotalInWords, ' zero');
+            }
+        
+            $grandTotalInWords = ucwords($grandTotalInWords);
+        
+            
+                $html = $this->salesPdf($invoice,$grandTotalInWords,$includeSeal,$includeStatus);
+        
+            
+
+            $pdf = App::make('dompdf.wrapper');
+            $pdf->loadHTML($html);
+        
+            $cleanedName = $this->cleaneName($invoice->clientInfo->billing_name);
+
+            $dateType = $settings->dateFormate;
+
+            $date = $this->dateFormat($invoice->created_at,$dateType);
+
+            if($includeDownload == 1){
+                return $pdf->download('SR-'. $cleanedName . '-' . $date.  '.pdf');
+            }
+            else{
+                return $pdf->stream('SR-'. $cleanedName . '-' . $date.  '.pdf');
+            }
+
+             // Stream the generated PDF to the browser
+    
+    } catch (\Exception $e) {
+        // Handle exceptions as needed
+        return response()->json(['error' => $e->getMessage()], 500);
+    }
+}
+
+public function pdfPurchaseDownload($id,$includeSeal,$includeStatus)
+{
+    try {
         // Retrieve the invoice or throw an exception if not found
-        $purchaseReturn = PurchaseReturn::findOrFail($id);
+        $invoice = PurchaseReturn::findOrFail($id);
 
         // Convert the total amount to words using the Indian number format
         $indianNumberTransformer = new IndianNumberTransformer();
-        $grandTotalInWords = $indianNumberTransformer->toWords($purchaseReturn->total_amt);
+        $grandTotalInWords = $indianNumberTransformer->toWords($invoice->total_amt);
 
         // Remove trailing "zero" if the total amount ends in '0'
-        if (substr($purchaseReturn->total_amt, -1) == '0') {
+        if (substr($invoice->total_amt, -1) == '0') {
             $grandTotalInWords = rtrim($grandTotalInWords, ' zero');
         }
 
@@ -1189,18 +1286,18 @@ class PurchaseController extends Controller
         $grandTotalInWords = ucwords($grandTotalInWords);
 
         // Generate the HTML for the PDF
-        $html = $this->purchaseReturnPdf($purchaseReturn, $grandTotalInWords);
+        $html = $this->purchasePdf($invoice, $grandTotalInWords, $includeSeal, $includeStatus);
 
         // Load the HTML into Dompdf
         $pdf = App::make('dompdf.wrapper');
         $pdf->loadHTML($html);
 
         // Clean the client's name for the file name
-        $cleanedName = $this->cleaneName($purchaseReturn->dealerInfo->name);
+        $cleanedName = $this->cleaneName($invoice->clientInfo->billing_name);
 
         // Format the invoice creation date
         $dateType = "d-F-Y";
-        $formattedDate = $this->dateFormat($purchaseReturn->created_at, $dateType);
+        $formattedDate = $this->dateFormat($invoice->created_at, $dateType);
 
         // Return the generated PDF as a downloadable file
         $fileName = sprintf('SR-%s-%s.pdf', $cleanedName, $formattedDate);
@@ -1212,11 +1309,17 @@ class PurchaseController extends Controller
         // Handle other exceptions
         return response()->json(['error' => 'An error occurred: ' . $e->getMessage()], 500);
     }
-    }
+}
 
-    public function purchaseReturnPdf($purchaseReturn, $grandTotalInWords){
-        $headerPath = public_path('assets/img/icons/brands/SR_PDF_HEADER.png');
+private function purchasePdf($invoice, $grandTotalInWords, $includeSeal, $includeStatus)
+{
+    $headerPath = public_path('assets/img/icons/brands/SR_PDF_HEADER.png');
+    if($includeSeal == 1){
     $footerPath = public_path('assets/img/icons/brands/SR_PDF_FOOTER.png');
+    }
+    else{
+    $footerPath = public_path('assets/img/icons/brands/SR_PDF_FOOTER_witout_seal.png');
+    }
     $watermarkPath = public_path('assets/img/icons/brands/watermark.png');
 
     $theme = $this->theme;
@@ -1310,9 +1413,15 @@ class PurchaseController extends Controller
     </div>
         <div class="header">
             <img src="' . $headerPath . '" alt="Header Image">
-        </div>
-<!-- Title -->
-<h3 style="text-align: center; color: ' . $theme->primaryColor . '; margin: 5px 0;"> PURCHASE RETURN</h3>';
+        </div>';
+if($includeStatus == 1){
+$html .='<h3 style="text-align: center; color: ' . $theme->primaryColor . '; margin: 5px 0;"> SALES INVOICE - '. $invoice->statusInfo->name .'</h3>';
+
+}
+else{
+$html .='<h3 style="text-align: center; color: ' . $theme->primaryColor . '; margin: 5px 0;"> SALES INVOICE</h3>';
+
+}
 
 $html.='
 <!-- Table -->
@@ -1322,24 +1431,24 @@ $html.='
         <table style="width: 100%; border-collapse: collapse; font-family: DejaVu Sans; border:none; margin-top: 1px;">
             <tr>
                 <td style="font-size: 13px; font-weight: bold; white-space: nowrap; vertical-align: top; width: 90px; border:none;">Name</td>
-                <td style="font-size: 13px; vertical-align: top; border:none;"><strong>: </strong> '. strtoupper($purchaseReturn->dealerInfo->billing_name) .'</td>
+                <td style="font-size: 13px; vertical-align: top; border:none;"><strong>: </strong> '. strtoupper($invoice->clientInfo->billing_name) .'</td>
             </tr>
             <tr>
                 <td style="font-size: 13px; font-weight: bold; white-space: nowrap; vertical-align: top; border:none;">Mobile</td>
-                <td style="font-size: 13px; vertical-align: top; border:none;"><strong>: </strong> '. $purchaseReturn->dealerInfo->billing_mobile .'</td>
+                <td style="font-size: 13px; vertical-align: top; border:none;"><strong>: </strong> '. $invoice->clientInfo->billing_mobile .'</td>
             </tr>';
-         if (!empty($purchaseReturn->dealerInfo->billing_address)) { 
+         if (!empty($invoice->clientInfo->billing_address)) { 
             $html .= '<tr>
                 <td style="font-size: 13px; font-weight: bold; vertical-align: top; border:none;">Address</td>
-                <td style="font-size: 13px; vertical-align: top; border:none;"><strong>: </strong>'. $purchaseReturn->dealerInfo->billing_address .'</td>
+                <td style="font-size: 13px; vertical-align: top; border:none;"><strong>: </strong>'. $invoice->clientInfo->billing_address .'</td>
             </tr>';
             } 
-    
+            if ($invoice->type != 2 && !empty($invoice->clientInfo->gst_no)) { 
            $html .=' <tr>
                 <td style="font-size: 13px; font-weight: bold; white-space: nowrap; vertical-align: top; border:none;">GST</td>
-                <td style="font-size: 13px; vertical-align: top; border:none;"><strong>: </strong>'. $purchaseReturn->dealerInfo->gst_no .'</td>
+                <td style="font-size: 13px; vertical-align: top; border:none;"><strong>: </strong>'. $invoice->clientInfo->gst_no .'</td>
             </tr>';
-             
+             } 
         $html .='</table>
     </td>
 
@@ -1347,11 +1456,11 @@ $html.='
         <table style="width: 100%; border-collapse: collapse; font-family: DejaVu Sans; margin-top: 1px;">
             <tr>
                 <td style="font-size: 13px; font-weight: bold; white-space: nowrap; vertical-align: top; width: 100px; border:none;">Invoice No</td>
-                <td style="font-size: 13px; vertical-align: top; border:none;"><strong>: </strong> '. $purchaseReturn->invoice_no .'</td>
+                <td style="font-size: 13px; vertical-align: top; border:none;"><strong>: </strong> '. $invoice->invoice_no .'</td>
             </tr>
             <tr>
                 <td style="font-size: 13px; font-weight: bold; white-space: nowrap; vertical-align: top; border:none;">Invoice Date</td>
-                <td style="font-size: 13px; vertical-align: top; border:none;"><strong>: </strong> '.Carbon::parse($purchaseReturn->invoice_date)->format('d-m-Y').'</td>
+                <td style="font-size: 13px; vertical-align: top; border:none;"><strong>: </strong> '.Carbon::parse($invoice->created_at)->format('d-m-Y').'</td>
             </tr>
         </table>
     </td>
@@ -1367,7 +1476,11 @@ $html.='
     <th style="width: 44%; font-family: DejaVu Sans; font-size: 13px; font-weight: bold; text-align: center; vertical-align: middle; padding: 5px;">Item Description</th>
     <th style="width: 12%; font-family: DejaVu Sans; font-size: 13px; font-weight: bold; text-align: center; vertical-align: middle; padding: 5px;">HSN/SAC</th>';
     
+    if ($invoice->type == 3) {
+        $html .= '<th style="width: 8%; font-family: DejaVu Sans; font-size: 13px; font-weight: bold; text-align: center; vertical-align: middle; padding: 5px;">IGST%</th>';
+    } else {
         $html .= '<th style="width: 8%; font-family: DejaVu Sans; font-size: 13px; font-weight: bold; text-align: center; vertical-align: middle; padding: 5px;">GST%</th>';
+    }
 
     $html .= '<th style="width: 6%; font-family: DejaVu Sans; font-size: 13px; font-weight: bold; text-align: center; vertical-align: middle; padding: 5px;">Qty</th>
     <th style="width: 13%; font-family: DejaVu Sans; font-size: 13px; font-weight: bold; text-align: center; vertical-align: middle; padding: 5px;">Rate</th>
@@ -1376,11 +1489,25 @@ $html.='
 
 </thead>
             <tbody>';
-            foreach ($purchaseReturn->purchaseItemInfo as $item) {
+            foreach ($invoice->billingItemInfo as $item) {
                 $html .= '<tr>
                             <td style="font-family: DejaVu Sans; font-size: 12px; font-weight: bold; text-align: left; vertical-align: middle; padding: 6px;">' . $item->s_no . '</td>
                             <td style="font-family: DejaVu Sans; font-size: 12px; font-weight: bold; text-align: left; vertical-align: middle; padding: 6px;">
                                 ' . $item->product . '<br>';
+                                
+                            $validSnos = array_filter(
+                                explode(',', $item->sno),
+                                fn($sno) => !Str::startsWith(Str::lower($sno), 'no-') && !Str::startsWith(Str::lower($sno), 'nill')
+                            );
+
+                            if (!empty($validSnos)) {
+                                $html .= '<ul>';
+                                foreach ($validSnos as $sno) {
+                                    $html .= '<li>' . trim($sno) . '</li>';
+                                }
+                                $html .= '</ul>';
+                            }
+
 
                 $html .= '</ul></td>
                             <td style="font-family: DejaVu Sans; font-size: 12px; font-weight: bold; text-align: center; vertical-align: middle; padding: 6px;">' . ($item->hsn =="nill" ? ' ' : $item->hsn ). '</td>
@@ -1405,7 +1532,7 @@ $html.='
                         <strong style="color: red; vertical-align: middle;">Total Taxable:</strong> 
                         <span style="color: black; vertical-align: middle;">' . NumberFormatter::formatIndian($invoice->toatal_tax) . '</span>
                     </td>';
-            
+                    if($invoice->type != 3){
                        $html .= ' <td style="text-align: center; border: none; padding: 0;font-family: DejaVu Sans; font-size:12px; vertical-align: middle;">
                         <strong style="color: red; vertical-align: middle;">CGST:</strong> 
                         <span style="color: black; vertical-align: middle;">' . NumberFormatter::formatIndian($invoice->cgst_amt) . '</span>
@@ -1414,6 +1541,7 @@ $html.='
                         <strong style="color: red; vertical-align: middle;">SGST:</strong> 
                         <span style="color: black; vertical-align: middle;">' . NumberFormatter::formatIndian($invoice->sgst_amt) . '</span>
                     </td>';
+                    }
                     
                    $html .= ' <td style="text-align: center; border: none; padding: 0;font-family: DejaVu Sans; font-size:12px; vertical-align: middle;">
                         <strong style="color: red; vertical-align: middle;">Round Off:</strong> 
@@ -1429,10 +1557,18 @@ $html.='
 
                 <tr>
                     <td colspan="7" class="net-value" style="padding: 0;font-family: DejaVu Sans; font-size:13px;">';
-                        
+                        if($invoice->discount != 0){
+                           $html .= '<p>Discount: <span>' . NumberFormatter::formatIndian($invoice->discount) . '</span></p>';
+
+                        }
                        $html .= '<p>Total Bill Amount: <span>' . NumberFormatter::formatIndian($invoice->total_amt) . '</span></p>
-                        <p>Amount in Words: <span>' . $grandTotalInWords . '</span></p>
-                    </td>
+                        <p>Amount in Words: <span>' . $grandTotalInWords . '</span></p>';
+
+                        if(!empty($invoice->note)){
+                          $html .='<p>Note: <span>' . $invoice->note. '</span></p>';
+                        }
+
+                    $html .='</td>
                 </tr>
             </tfoot>
         </table>';
@@ -1454,5 +1590,95 @@ $html.='<script type="text/php">
     </body>
     </html>';
     return $html;
+}
+
+
+
+public function whatsAppMessage($id,$templateName,$mobile,$pdfType,$includeSeal,$includeStatus)
+{
+    try {
+        $url = 'https://authkey.io/restapi/requestjson.php';
+        $wabaNumber = '919385992862';  // WhatsApp Business Account number
+        $apiKey = '0e6adb73cdc8063c';      // API Key
+
+       $data = $this->whatsAppData($id,$templateName,$mobile,$pdfType,$includeSeal,$includeStatus);
+
+        $jsonData = json_encode($data);
+
+        // Initialize cURL session
+        $ch = curl_init($url);
+
+        // Set cURL options
+        curl_setopt($ch, CURLOPT_POST, true);
+        curl_setopt($ch, CURLOPT_POSTFIELDS, $jsonData);
+        curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+        curl_setopt($ch, CURLOPT_HTTPHEADER, [
+            'Authorization: Basic ' . $apiKey, // add space after 'Basic'
+            'Content-Type: application/json'
+        ]);
+
+$apiResponse = curl_exec($ch);
+$httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+
+
+        if ($apiResponse === false) {
+            throw new \Exception('Request failed: ' . curl_error($ch));
+        }
+
+        if ($httpCode >= 200 && $httpCode < 300) {
+            return [
+                'status' => 'success',
+                'message' => 'Message sent successfully.',
+                'response' => json_decode($apiResponse, true)
+            ];
+        } else {
+            throw new \Exception('Failed to send message. API Response: ' . $apiResponse);
+        }
+    } catch (\Exception $e) {
+        return [
+            'status' => 'error',
+            'message' => $e->getMessage()
+        ];
+    } finally {
+        if (isset($ch)) {
+            curl_close($ch);
+        }
     }
+}
+public function whatsAppData($id,$templateName,$mobile,$pdfType,$includeSeal,$includeStatus){
+ // Prepare the JSON data
+$commonTempName = "app_temp_com";
+
+ 
+ if ($templateName == "sr_link_inv") {
+    $billing = PurchaseReturn::find($id);
+
+    if($mobile == 0){
+        $mobile = $billing->clientInfo->mobile_no;
+    }
+
+    $url = env('BILL_URL').$id.'/'.$pdfType.'/'.$includeSeal.'/'.$includeStatus;
+    
+    $data = [
+        "country_code" => "91",
+        "mobile" => $mobile,
+        "wid" => "8642",
+        "type" => "text",
+        "bodyValues" => [
+                    "1" => $billing->clientInfo->name,
+                    "2" => "Invoice",
+                    "3" => $billing->invoice_no,
+                    "4" => $url,
+                ],
+    ];
+
+    
+}
+
+
+ 
+return $data;
+
+}
+
 }
