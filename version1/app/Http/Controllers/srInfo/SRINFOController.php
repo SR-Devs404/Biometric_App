@@ -4583,8 +4583,8 @@ $menuID = $request->id;
 
     $inactive = $inactiveQuery->where('status', 2)->count();
 
-    $fromDate = Carbon::today()->subDays(7);
-    $toDate = Carbon::today();
+    $fromDate = Carbon::today();             
+    $toDate = Carbon::today()->addDays(7);   
 
     $expiring = $expiringQuery->whereBetween('exp_date', [$fromDate, $toDate])->count();
 

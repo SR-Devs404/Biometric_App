@@ -232,16 +232,16 @@ use Carbon\Carbon;
           </td>
 
                 <td style="text-align: center;">
-                    {{ ($expenseList->currentPage() - 1) * $expenseList->perPage() + $index + 1 }} <!-- Pagination S.NO -->
+                    {{ ($hostingList->currentPage() - 1) * $hostingList->perPage() + $index + 1 }} <!-- Pagination S.NO -->
                 </td>
                 <td style="min-width: 150px; max-width: 100%;">{{ $hosting->clientInfo->name }}</td>
                 <td style="min-width: 150px; max-width: 100%;">{{ $hosting->note }}</td>
                 <td style="min-width: 150px; max-width: 100%;">{{ $hosting->description }}</td>
                 <td style="min-width: 150px; max-width: 100%;"> {{ Carbon::parse($hosting->in_date)->format('d/m/Y') }}</td>
                 <td style="min-width: 150px; max-width: 100%;"> {{ Carbon::parse($hosting->exp_date)->format('d/m/Y') }}</td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $hosting->createdByInfo->name }}</td>
+                <td style="min-width: 150px; max-width: 100%;">{{ $hosting->createdByInfo->name  ?? ''}}</td>
                 <td style="min-width: 150px; max-width: 100%;">{{ Carbon::parse($hosting->created_at)->format('d/m/Y')}}</td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $hosting->updatedByInfo->name }}</td>                           
+                <td style="min-width: 150px; max-width: 100%;">{{ $hosting->updatedByInfo->name ?? '' }}</td>                           
                 <td style="min-width: 150px; max-width: 100%;">{{ Carbon::parse($hosting->updated_at)->format('d/m/Y')}}</td>
                 
             </tr>
