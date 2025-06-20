@@ -476,18 +476,73 @@ use Carbon\Carbon;
 </div>
 
 
-<!-- Alert container -->
-<div id="alertContainer" class="alert alert-fixed" style="display:none;">
-  <div class="d-flex align-items-center">
-    <div class="icon-left">
-      <i class="mdi mdi-bell-ring-outline"></i>
-    </div>
-    <span id="alertMessage">Something went wrong</span>
+<div class="modal fade" id="hostingModal" tabindex="-1" aria-labelledby="hostingModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="hostingModalLabel">New Hosting</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+      <form id="hosting-form">
+  @csrf
+
+  <!-- Mobile Number with Floating Label and MDI Icon -->
+  <div class="form-floating form-floating-outline mb-4">
+    <input type="text" list="mobileSuggestions" class="form-control" id="hosting_mobile" name="mobile" 
+      placeholder="Mobile No" aria-label="Mobile No" required 
+      pattern=".{10,10}" maxlength="10" minlength="10" title="Enter exactly 10 digits"
+      oninput="this.value = this.value.slice(0, 10);" />
+    <datalist id="mobileSuggestions">
+      @foreach($clientList as $client)
+        <option value="{{ $client->mobile_no }}">{{ $client->name }}</option>
+      @endforeach
+    </datalist>
+    <label for="hosting_mobile"><i class="mdi mdi-phone"></i> Mobile</label>
   </div>
-  <div class="progress-container">
-    <div class="progress-bar"></div>
+
+  <!-- Client Name with Floating Label and MDI Icon -->
+  <div class="form-floating form-floating-outline mb-4">
+    <input type="text" class="form-control" id="hosting_client" name="client" placeholder="Client Name" required />
+    <label for="hosting_client"><i class="mdi mdi-account"></i> Client</label>
+    <input type="hidden" id="hosting_client_id" name="client_id" value="0">
+  </div>
+
+  <!-- In Date with Icon -->
+  <div class="form-floating form-floating-outline mb-4">
+    <input class="form-control" type="date" id="hosting_in_date" name="in_date" required />
+    <label for="hosting_in_date"><i class="mdi mdi-calendar"></i>In Date</label>
+  </div>
+
+  <!-- Expiry Date with Icon -->
+  <div class="form-floating form-floating-outline mb-4">
+    <input class="form-control" type="date" id="hosting_expiry_date" name="expiry_date" />
+    <label for="hosting_expiry_date"><i class="mdi mdi-calendar-remove-outline"></i>Expiry Date</label>
+  </div>
+
+  <!-- Note Field -->
+  <div class="form-floating mb-4">
+    <textarea id="hosting_note" name="note" class="form-control" rows="5" placeholder="Note" style="height: 90px;"></textarea>
+    <label for="hosting_note">Note</label>
+  </div>
+
+  <!-- Description Field -->
+  <div class="form-floating mb-4">
+    <textarea id="hosting_description" name="description" class="form-control" rows="5" placeholder="Description" style="height: 90px;"></textarea>
+    <label for="hosting_description">Description</label>
+  </div>
+</form>
+
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+        <button type="submit" class="btn btn-primary" form="hosting-form">Submit</button>
+      </div>
+    </div>
   </div>
 </div>
+</div>
+
 
 <!-- Alert container -->
 @include('content.alert.alert')

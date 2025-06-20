@@ -4640,5 +4640,9 @@ try{
 
 }
 
+public function hostingUpdation(Request $request){
+
+}
+
 
 }
