@@ -1,3 +1,6 @@
+@php
+use Carbon\Carbon;
+@endphp
 @extends('layouts/contentNavbarLayout')
 @section('title', 'Expense')
 @section('content')
@@ -168,7 +171,7 @@
             </div>
 
             <button type="button" class="btn btn-primary ms-2" data-bs-toggle="modal" data-bs-target="#tenantRegistrationModal">
-             New Expense
+             New Hosting
            </button>
         </div>
     </div>
@@ -210,7 +213,7 @@
              data-created="{{ $hosting->created_at }}" 
              data-updated="{{ $hosting->updated_at }}" 
              data-updatedby="{{ $hosting->updatedByInfo->name ?? "" }}"
-             data-createdBy="{{$hosting->userInfo->name}}" >
+             data-createdBy="{{$hosting->createdByInfo->name}}" >
             <td>
             <div class="circle-btn">
                 <i class="mdi mdi-eye view-details" style="cursor:pointer;"></i>
@@ -231,11 +234,15 @@
                 <td style="text-align: center;">
                     {{ ($expenseList->currentPage() - 1) * $expenseList->perPage() + $index + 1 }} <!-- Pagination S.NO -->
                 </td>
-                <td style="min-width: 150px; max-width: 100%;"> {{ \Carbon\Carbon::parse($hosting->in_date)->format('d/m/Y') }}</td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $hosting->headerInfo->name }}</td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $hosting->amount }}</td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $hosting->description }}</td>                           
-                <td style="min-width: 150px; max-width: 100%;">{{ $hosting->userInfo->name }}</td>
+                <td style="min-width: 150px; max-width: 100%;">{{ $hosting->clientInfo->name }}</td>
+                <td style="min-width: 150px; max-width: 100%;">{{ $hosting->note }}</td>
+                <td style="min-width: 150px; max-width: 100%;">{{ $hosting->description }}</td>
+                <td style="min-width: 150px; max-width: 100%;"> {{ Carbon::parse($hosting->in_date)->format('d/m/Y') }}</td>
+                <td style="min-width: 150px; max-width: 100%;"> {{ Carbon::parse($hosting->exp_date)->format('d/m/Y') }}</td>
+                <td style="min-width: 150px; max-width: 100%;">{{ $hosting->createdByInfo->name }}</td>
+                <td style="min-width: 150px; max-width: 100%;">{{ Carbon::parse($hosting->created_at)->format('d/m/Y')}}</td>
+                <td style="min-width: 150px; max-width: 100%;">{{ $hosting->updatedByInfo->name }}</td>                           
+                <td style="min-width: 150px; max-width: 100%;">{{ Carbon::parse($hosting->updated_at)->format('d/m/Y')}}</td>
                 
             </tr>
             @endforeach
@@ -405,7 +412,7 @@
   <div class="modal-dialog">
     <div class="modal-content">
       <div class="modal-header">
-        <h5 class="modal-title" id="tenantRegistrationModalLabel">Expense Creations</h5>
+        <h5 class="modal-title" id="tenantRegistrationModalLabel">New Hosting</h5>
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
       <div class="modal-body">
@@ -430,6 +437,7 @@
   <div class="form-floating form-floating-outline mb-4">
     <input type="text" class="form-control" id="client" name="client" placeholder="Client Name" required />
     <label for="client"><i class="mdi mdi-account"></i> Client</label>
+    <input type="hidden" id="client_id" name="client_id" value="0">
   </div>
 
   <!-- In Date with Icon -->
@@ -576,6 +584,38 @@
 });
 
 </script>
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    const mobileInput = document.getElementById('mobile');
+    const clientInput = document.getElementById('client');
+    const clientIdInput = document.getElementById('client_id');
+
+    const clientList = {
+        @foreach($clientList as $client)
+            "{{ $client->mobile_no }}": { name: "{{ $client->name }}", id: "{{ $client->id }}" },
+        @endforeach
+    };
+
+    
+    mobileInput.addEventListener('input', function () {
+        const selectedMobile = mobileInput.value;
+
+        // Check if the mobile number exists in the client list
+        if (clientList[selectedMobile]) {
+            const clientDetails = clientList[selectedMobile];
+            clientInput.value = clientDetails.name;
+            clientIdInput.value = clientList[selectedMobile].id;
+
+        } else {
+
+            clientInput.value = '';
+            clientIdInput.value = 0;
+            
+        }
+    });
+  });
+  
+</script>
 
 <script>
 $(document).ready(function () {
@@ -648,38 +688,42 @@ $(document).ready(function () {
 $(document).ready(function () {
     $('#tenant-form').on('submit', function (e) {
         e.preventDefault();
+        
+        $('#tenantRegistrationModal').modal('hide');
+        
+        Swal.fire({
+            title: 'Are you sure?',
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonText: 'Submit',
+            cancelButtonText: 'Cancel',
+            reverseButtons: true,
+            
+        }).then((result) => {
+            if (result.isConfirmed) {
+                showLoader();
 
-        const formData = $(this).serialize();
-        $('#tenantRegistrationModal').modal('hide');
-        showLoader();
-        $.ajax({
-            url: "{{ route('expense-create') }}",
-            type: 'POST',
-            data: formData,
-            success: function (response) {
-                if (response.success) {
-                  hideLoader();
-                  showAlert(response.message, 'alert-success', 'mdi mdi-check-circle-outline');
-          setTimeout(() => {
-            location.reload();
-          }, 3000);
-        } else {
-          hideLoader();
-          $('#tenantRegistrationModal').modal('hide');
-          showAlert(response.message, 'alert-danger', 'mdi mdi-alert-outline');
-          setTimeout(() => {
-          // location.reload();
-          }, 3000);
-        }
-      },
-      error: function (xhr, status, error) {
-        hideLoader();
-        $('#tenantRegistrationModal').modal('hide');
-        const message = xhr.responseJSON?.message || 'An unexpected error occurred.';
-        showAlert(message, 'alert-danger', 'mdi mdi-alert-outline');
-        setTimeout(() => {
-        // location.reload();
-        }, 3000);
+                const formData = $(this).serialize();
+
+                $.ajax({
+                    url: "{{ route('hosting-create') }}",
+                    type: 'POST',
+                    data: formData,
+                    success: function (response) {
+                        hideLoader();
+                        if (response.success) {
+                            showAlert(response.message, 'alert-success', 'mdi mdi-check-circle-outline');
+                        } else {
+                            showAlert(response.message, 'alert-danger', 'mdi mdi-alert-outline');
+                        }
+                        setTimeout(() => location.reload(), 3000);
+                    },
+                    error: function (xhr) {
+                        hideLoader();
+                        const message = xhr.responseJSON?.message || 'An unexpected error occurred.';
+                        showAlert(message, 'alert-danger', 'mdi mdi-alert-outline');
+                    }
+                });
             }
         });
     });
@@ -692,27 +736,18 @@ $(document).ready(function () {
         $('#loadingOverlay').fadeOut();
     }
 
-
     function showAlert(message, alertType, iconClass) {
-    $('#alertMessage').text(message);
-    $('#alertContainer').removeClass('alert-success alert-danger').addClass(alertType);
-    $('#alertContainer').show();
-    $('#alertContainer .icon-left i').attr('class', iconClass);
-
-    $('.progress-bar').css('width', '100%');
-    setTimeout(() => {
-      $('.progress-bar').css('width', '0%');
-    }, 50);
-
-    setTimeout(() => {
-      $('#alertContainer').fadeOut();
-    }, 3000);
-  }
+        $('#alertMessage').text(message);
+        $('#alertContainer').removeClass('alert-success alert-danger').addClass(alertType);
+        $('#alertContainer').show();
+        $('#alertContainer .icon-left i').attr('class', iconClass);
+        $('.progress-bar').css('width', '100%');
+        setTimeout(() => $('.progress-bar').css('width', '0%'), 50);
+        setTimeout(() => $('#alertContainer').fadeOut(), 3000);
+    }
 });
 
 </script>
-  
-
 
 <script>
   function openStatusModal(expenseID,status) {

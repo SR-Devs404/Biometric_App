@@ -4601,5 +4601,44 @@ $menuID = $request->id;
 
 }
 
+public function hostingCreation(Request $request){
+
+$request->validate([
+        'client' => 'required|string',
+        'client_id' => 'required|integer',
+        'mobile' => 'required|string',
+        'note' => 'required|string',
+        'description' => 'required|string'
+    ]);
+
+try{
+    
+    $user = Auth::user();
+    $hosting = Hosting::create([
+                    'client_id' => $request->client_id,
+                    'in_date' => $request->in_date,
+                    'exp_date' => $request->expiry_date,
+                    'note' => $request->note ?? '',
+                    'description' => $request->description ?? '',
+                    'status' => 1,
+                    'created_by' => $user->id,
+                ]);
+
+                DB::commit();
+        
+        return response()->json(['success' => true, 'message' => 'Hosting Added successfully!'], 200);
+    
+        } catch (\Exception $e) {
+            // Rollback the transaction on error uiuoirewruwoerwe
+            if (DB::transactionLevel() > 0) {
+                DB::rollBack();
+            }
+    
+            return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 400);
+        }
+
+
+}
+
 
 }

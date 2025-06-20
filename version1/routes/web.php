@@ -245,7 +245,7 @@ Route::get('/purchase-return-pdf-sr/{id}/{includeSeal}/{includeStatus}/{includeD
 
 //Hosting
 Route::get('/hosting', [SRINFOController::class, 'hosting'])->name('hosting');
-
+Route::post('/hosting-create', [SRINFOController::class, 'hostingCreation'])->name('hosting-create');
 
 //Ticket Management
 Route::get('/ticket-management', [TicketController::class, 'ticketManagerList'])->name('ticket-management');
