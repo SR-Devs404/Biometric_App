@@ -2,7 +2,7 @@
 use Carbon\Carbon;
 @endphp
 @extends('layouts/contentNavbarLayout')
-@section('title', 'Expense')
+@section('title', 'Hosting')
 @section('content')
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
 
@@ -475,7 +475,6 @@ use Carbon\Carbon;
 </div>
 </div>
 
-
 <div class="modal fade" id="hostingModal" tabindex="-1" aria-labelledby="hostingModalLabel" aria-hidden="true">
   <div class="modal-dialog">
     <div class="modal-content">
@@ -540,7 +539,6 @@ use Carbon\Carbon;
       </div>
     </div>
   </div>
-</div>
 </div>
 
 

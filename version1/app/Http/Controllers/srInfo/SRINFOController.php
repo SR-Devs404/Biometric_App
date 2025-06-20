@@ -4589,7 +4589,7 @@ $menuID = $request->id;
     $expiring = $expiringQuery->whereBetween('exp_date', [$fromDate, $toDate])->count();
 
     
-    $statusList = $this->status($menuID,[1]);
+    $statusList = $this->status($menuID,[9]);
 
     $clientIds = Hosting::distinct()->pluck('client_id')->toArray();
 
