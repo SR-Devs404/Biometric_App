@@ -116,10 +116,10 @@
             <input type="hidden" id="filter_menu_id" name="id" value="{{ $menuID }}">
                 <!-- Client Filter -->
                 <div class="col-md-4 user_role">
-                <select id="client" name="client" class="form-select text-capitalize" onchange="this.form.submit()">
+                <select id="clientID" name="clientID" class="form-select text-capitalize" onchange="this.form.submit()">
                     <option value="0">Select Client</option>
                     @foreach($clients as $client)
-                            <option value="{{ $client->id }}" {{ request('client') == $client->id ? 'selected' : '' }}>
+                            <option value="{{ $client->id }}" {{ request('clientID') == $client->id ? 'selected' : '' }}>
                                 {{ $client->name }}
                             </option>
                     @endforeach
@@ -409,35 +409,54 @@
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
       <div class="modal-body">
-        <form id="tenant-form">
-          @csrf
-          <!-- Form fields here -->
-          <div class="input-group input-group-merge mb-4">
-            <select id="headerid" name="headerid" class="form-select text-capitalize" required>
-                <option value="" disabled selected>Select  Header</option> <!-- Placeholder option -->
-                @foreach($headerList as $headerlt)
-                    <option value="{{ $headerlt->id }}">{{ $headerlt->name }}</option>
-                @endforeach
-            </select>
-        </div>
-        <div class="form-floating form-floating-outline mb-4">
-          <input class="form-control" type="date" id="in_date" name="in_date" required/>
-          <label for="in_date">Date</label>
-        </div>
-          <div class="input-group input-group-merge mb-4">
-            <span id="input-group-text" class="input-group-text"><i class="mdi mdi-account-group"></i></span>
-            <input type="text" class="form-control" id="amount" name="amount" placeholder="Expense Amount" aria-label="Expense Amount" required />
-          </div>
+      <form id="tenant-form">
+  @csrf
 
-          <!-- Other fields -->
-         
-          <div class="input-group input-group-merge mb-4">
-          <span id="input-group-text" class="input-group-text"><i class="mdi mdi-account-group"></i></span>
-              <textarea id="description" name="description" class="form-control" rows="3" placeholder="Description"></textarea>
-            </div>
-         
+  <!-- Mobile Number with Floating Label and MDI Icon -->
+  <div class="form-floating form-floating-outline mb-4">
+    <input type="text" list="mobileSuggestions" class="form-control" id="mobile" name="mobile" 
+      placeholder="Mobile No" aria-label="Mobile No" required 
+      pattern=".{10,10}" maxlength="10" minlength="10" title="Enter exactly 10 digits"
+      oninput="this.value = this.value.slice(0, 10);" />
+    <datalist id="mobileSuggestions">
+      @foreach($clientList as $client)
+        <option value="{{ $client->mobile_no }}">{{ $client->name }}</option>
+      @endforeach
+    </datalist>
+    <label for="mobile"><i class="mdi mdi-phone"></i> Mobile</label>
+  </div>
 
-        </form>
+  <!-- Client Name with Floating Label and MDI Icon -->
+  <div class="form-floating form-floating-outline mb-4">
+    <input type="text" class="form-control" id="client" name="client" placeholder="Client Name" required />
+    <label for="client"><i class="mdi mdi-account"></i> Client</label>
+  </div>
+
+  <!-- In Date with Icon -->
+  <div class="form-floating form-floating-outline mb-4">
+    <input class="form-control" type="date" id="in_date" name="in_date" required />
+    <label for="in_date"><i class="mdi mdi-calendar"></i>In Date</label>
+  </div>
+
+  <!-- Expiry Date with Icon -->
+  <div class="form-floating form-floating-outline mb-4">
+    <input class="form-control" type="date" id="expiry_date" name="expiry_date" />
+    <label for="expiry_date"><i class="mdi mdi-calendar-remove-outline"></i>Expiry Date</label>
+  </div>
+
+  <!-- Note Field -->
+  <div class="form-floating mb-4">
+    <textarea id="note" name="note" class="form-control" rows="5" placeholder="Note" style="height: 90px;"></textarea>
+    <label for="note">Note</label>
+  </div>
+
+  <!-- Description Field -->
+  <div class="form-floating mb-4">
+    <textarea id="description" name="description" class="form-control" rows="5" placeholder="Description" style="height: 90px;"></textarea>
+    <label for="description">Description</label>
+  </div>
+</form>
+
       </div>
       <div class="modal-footer">
         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>

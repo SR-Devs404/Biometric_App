@@ -243,6 +243,9 @@ Route::post('/purchase-return-status-update', [PurchaseController::class, 'purch
 Route::post('/purchase-return-note-update', [PurchaseController::class, 'purchaseReturnNoteUpdation'])->name('purchase-return-note-update');
 Route::get('/purchase-return-pdf-sr/{id}/{includeSeal}/{includeStatus}/{includeDownload}', [PurchaseController::class, 'pdfPurchase'])->name('purchase-return-pdf-sr');
 
+//Hosting
+Route::get('/hosting', [SRINFOController::class, 'hosting'])->name('hosting');
+
 
 //Ticket Management
 Route::get('/ticket-management', [TicketController::class, 'ticketManagerList'])->name('ticket-management');

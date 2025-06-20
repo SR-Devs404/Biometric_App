@@ -4509,7 +4509,7 @@ public function downloadPdf($id,$pdfType,$includeSeal,$includeStatus){
 public function hosting(Request $request){
 $menuID = $request->id;
 
-    $client = $request->input('client', 0);  
+    $client = $request->input('clientID', 0);  
     $statusId = $request->input('status_id', 0);  
     $filterDateRange = $request->input('filter_date_range'); 
     $search = $request->input('search');         
@@ -4594,8 +4594,10 @@ $menuID = $request->id;
     $clientIds = Hosting::distinct()->pluck('client_id')->toArray();
 
     $clients = User::whereIn('id', $clientIds)->where('type', 1)->get();
+
+    $clientList = User::where('type', 1)->get();
     
-    return view('content.srinfo.hosting', compact('total','active','inactive','expiring','statusList','clients','hostingList','menuID'));
+    return view('content.srinfo.hosting', compact('clientList','total','active','inactive','expiring','statusList','clients','hostingList','menuID'));
 
 }
 
