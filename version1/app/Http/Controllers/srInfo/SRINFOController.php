@@ -4550,7 +4550,7 @@ $menuID = $request->id;
             $endDate = Carbon::parse($dates[1])->toDateString();
     
             // Main query filtering
-            $query->whereBetween(DB::raw('DATE(in_date)'), [$startDate, $endDate]);
+            $query->whereBetween('in_date', [$startDate, $endDate]);
     
         }
     } 
