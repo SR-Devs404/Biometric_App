@@ -210,6 +210,7 @@ use Carbon\Carbon;
              data-description="{{$hosting->description}}" 
              data-inDate="{{ $hosting->in_date }}"
              data-expDate="{{ $hosting->exp_date }}"
+             data-mobile="{{ $hosting->clientInfo->mobile_no }}"
              data-created="{{ $hosting->created_at }}" 
              data-updated="{{ $hosting->updated_at }}" 
              data-updatedby="{{ $hosting->updatedByInfo->name ?? "" }}"
@@ -251,92 +252,6 @@ use Carbon\Carbon;
 </div>
 </div>
 
-<div class="modal fade" id="productModal" tabindex="-1" aria-labelledby="productModalLabel" aria-hidden="true">
-  <div class="modal-dialog modal-Xg-custom">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h5 class="modal-title" id="productModalLabel">Product</h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-      </div>
-      <div class="modal-body">
-        <form id="product-form">
-          @csrf
-          <!-- Product Name -->
-          <input type="hidden" class="form-control" id="id" name="id" value="" required />
-          
-          <div class="row mb-4">
-        
-            <div class="form-floating form-floating-outline ">             
-            <input type="text" class="form-control" id="name_edit" name="name" placeholder="Entry Name" aria-label="Entry Name" value="" readonly />
-            <label for="name_edit" class="form-label">Name</label>
-            </div>
-          
-          </div>
-          <div class="row mb-4">
-          
-            <div class="form-floating form-floating-outline">
-              <input class="form-control" type="text" id="amount_edit" name="amount" />
-              <label for="amount_edit">Amount</label>
-            </div>
-          </div>
-          <div class="row mb-4">
-          
-          <div class="form-floating form-floating-outline">
-          <textarea id="description_edit" name="description" class="form-control" rows="3" placeholder="Description"></textarea>
-                   
-
-            <label for="description_edit">Description</label>
-          </div>
-        </div>
-           <!-- Created By and Created At -->
-           <div class="row mb-4">
-            <div class="col-md-6">
-              <div class="form-floating form-floating-outline">
-         
-                <input type="text" class="form-control" id="createdBy_edit" name="createdBy" placeholder="Created By" aria-label="Created By" readonly />
-                <label for="createdBy_edit"><i class="mdi mdi-account-circle"></i> Created By</label>
-              </div>
-            </div>
-
-            <div class="col-md-6">
-              <div class="form-floating form-floating-outline">
-               
-                <input type="text" class="form-control" id="createdAt_edit" name="createdAt" placeholder="Created At" aria-label="Created At" readonly />
-                <label for="createdAt_edit"><i class="mdi mdi-clock"></i> Created At</label>
-              </div>
-            </div>
-          </div>
-
-          <!-- Updated By and Updated At -->
-          <div class="row mb-4">
-            <div class="col-md-6">
-              <div class="form-floating form-floating-outline">
-                
-                <input type="text" class="form-control" id="updatedBy_edit" name="updatedBy" placeholder="Updated By" aria-label="Updated By" readonly />
-                <label for="updatedBy_edit"><i class="mdi mdi-account-edit"></i> Updated By</label>
-              </div>
-            </div>
-
-            <div class="col-md-6">
-              <div class="form-floating form-floating-outline">
-             
-                <input type="text" class="form-control" id="updatedAt_edit" name="updatedAt" placeholder="Updated At" aria-label="Updated At" readonly />
-                <label for="updatedAt_edit"><i class="mdi mdi-clock"></i> Updated At</label>
-              </div>
-            </div>
-          </div>
-
-       
-
-        </form>
-      </div>
-      <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-        <button type="submit" class="btn btn-primary" form="product-form">Update</button>
-      </div>
-    </div>
-  </div>
-</div>
 
 <div class="modal fade" id="statusModal" tabindex="-1" aria-labelledby="statusModalLabel" aria-hidden="true">
   <div class="modal-dialog">
@@ -485,13 +400,13 @@ use Carbon\Carbon;
       <div class="modal-body">
       <form id="hosting-form">
   @csrf
-
+<input type="hidden" id="hosting_id" name="id" value="0">
   <!-- Mobile Number with Floating Label and MDI Icon -->
   <div class="form-floating form-floating-outline mb-4">
     <input type="text" list="mobileSuggestions" class="form-control" id="hosting_mobile" name="mobile" 
       placeholder="Mobile No" aria-label="Mobile No" required 
       pattern=".{10,10}" maxlength="10" minlength="10" title="Enter exactly 10 digits"
-      oninput="this.value = this.value.slice(0, 10);" />
+      oninput="this.value = this.value.slice(0, 10);"  readonly/>
     <datalist id="mobileSuggestions">
       @foreach($clientList as $client)
         <option value="{{ $client->mobile_no }}">{{ $client->name }}</option>
@@ -502,7 +417,7 @@ use Carbon\Carbon;
 
   <!-- Client Name with Floating Label and MDI Icon -->
   <div class="form-floating form-floating-outline mb-4">
-    <input type="text" class="form-control" id="hosting_client" name="client" placeholder="Client Name" required />
+    <input type="text" class="form-control" id="hosting_client" name="client" placeholder="Client Name" readonly required />
     <label for="hosting_client"><i class="mdi mdi-account"></i> Client</label>
     <input type="hidden" id="hosting_client_id" name="client_id" value="0">
   </div>
@@ -607,28 +522,28 @@ use Carbon\Carbon;
             let row = this.closest('tr');
 
             // Get data from row attributes
-            let expenseName = row.getAttribute('data-name');
-            let amount = row.getAttribute('data-amount');
+            let clientName = row.getAttribute('data-client');
+            let clientID = row.getAttribute('data-clientId');
+            let inDate = row.getAttribute('data-inDate');
+            let mobile = row.getAttribute('data-mobile');
+            let expDate = row.getAttribute('data-expDate');
+            let note = row.getAttribute('data-note');
             let description = row.getAttribute('data-description');
-            let createdAt = row.getAttribute('data-created');
-            let createdBy = row.getAttribute('data-createdby');
-            let updatedAt = row.getAttribute('data-updated');
-            let updatedBy = row.getAttribute('data-updatedby');
             let id = row.getAttribute('data-id');
            
             // Populate modal fields  Test
-            document.getElementById('amount_edit').value= amount;
-            document.getElementById('id').value = id;
-            document.getElementById('name_edit').value = expenseName;
-            document.getElementById('description_edit').value = description;    
-            document.getElementById('createdBy_edit').value = createdBy;                   
-            document.getElementById('createdAt_edit').value = createdAt;
-            document.getElementById('updatedBy_edit').value= updatedBy;
-            document.getElementById('updatedAt_edit').value = updatedAt;
+            document.getElementById('hosting_id').value = id;
+            document.getElementById('hosting_client_id').value = clientID;
+            document.getElementById('hosting_in_date').value = inDate;
+            document.getElementById('hosting_expiry_date').value = expDate;    
+            document.getElementById('hosting_note').value = note;                   
+            document.getElementById('hosting_description').value = description;
+            document.getElementById('hosting_client').value= clientName;
+            document.getElementById('hosting_mobile').value = mobile;
 
 
             // Show the modal
-            var modal = new bootstrap.Modal(document.getElementById('productModal'), {});
+            var modal = new bootstrap.Modal(document.getElementById('hostingModal'), {});
             modal.show();
         });
     });
@@ -672,14 +587,14 @@ use Carbon\Carbon;
 
 <script>
 $(document).ready(function () {
-    $('#product-form').on('submit', function (e) {
+    $('#hosting-form').on('submit', function (e) {
         e.preventDefault();
 
         const formData = $(this).serialize();
-        $('#productModal').modal('hide');
+        $('#hostingModal').modal('hide');
         showLoader();
         $.ajax({
-            url: "{{ route('expense-update') }}",
+            url: "{{ route('hosting-update') }}",
             type: 'POST',
             data: formData,
             success: function (response) {
