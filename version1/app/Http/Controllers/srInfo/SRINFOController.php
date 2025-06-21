@@ -4559,18 +4559,12 @@ $menuID = $request->id;
         $query->where(function ($query) use ($search) {
             $query->where('description', 'LIKE', "%{$search}%")
             ->orWhere('note','LIKE',"%{$search}%")
-            ->orWhereHas('createdByInfo', function ($q) use ($search) {
-                      $q->where('name', 'LIKE', "%{$search}%");  
-                  })
                   ->orWhereHas('clientInfo', function ($q) use ($search) {
                     $q->where('name', 'LIKE', "%{$search}%");
                   })
                   ->orWhereHas('clientInfo', function ($q) use ($search) {
                         $q->where('mobile_no', 'LIKE', "%{$search}%");  
                       })
-                  ->orWhereHas('updatedByInfo', function ($q) use ($search) {
-                    $q->where('name', 'LIKE', "%{$search}%");  
-                  })
                   ->orWhereHas('statusInfo', function ($q) use ($search) {
                     $q->where('name', 'LIKE', "%{$search}%");  
                 });
