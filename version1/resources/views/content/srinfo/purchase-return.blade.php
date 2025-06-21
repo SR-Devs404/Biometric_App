@@ -1921,6 +1921,14 @@ document.addEventListener('DOMContentLoaded', function () {
     });
 });
 </script>
+<script>
+  function openSend(invoiceID,mobile) {
+    document.getElementById('invoiceID').value = invoiceID;
+    document.getElementById('mobile-no').value = mobile;
+    var modal = new bootstrap.Modal(document.getElementById('sendBill'), {});
+    modal.show();
+}
 
+</script>
 @endsection
 

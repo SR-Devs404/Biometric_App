@@ -704,7 +704,7 @@ class PurchaseController extends Controller
         $purchaseAmountQuery = PurchaseReturn::query();
         $pendingQuery = PurchaseReturn::query();
 
-        $query = PurchaseReturn::with(['statusInfo', 'dealerInfo:id,name','updatedByInfo:id,name','createdByInfo:id,name','prInfo:id,invoice_no',
+        $query = PurchaseReturn::with(['statusInfo', 'dealerInfo:id,name,mobile_no','updatedByInfo:id,name','createdByInfo:id,name','prInfo:id,invoice_no',
             'purchaseItemInfo'=> function($query) {
                 $query->with(['productInfo:id,name']);
                 },
@@ -901,7 +901,7 @@ class PurchaseController extends Controller
                         'total_rate' => $request->total_rate[$index] ?? 0,
                         'round_off' => $request->round_off[$index] ?? 0,
                         'created_by' => $user->id,
-                        'purchase_item_id' => $purchaseItemID->id,
+                        'purchase_item_id' => $purchaseItemID->id ?? 0,
                        ]);
 
 
