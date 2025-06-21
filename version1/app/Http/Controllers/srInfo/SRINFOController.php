@@ -4642,6 +4642,44 @@ try{
 
 public function hostingUpdation(Request $request){
 
+$request->validate([
+            'note' => 'required|string',
+            'id' => 'required|integer',
+        ]);
+    
+        $id = $request->id;
+        $user = Auth::user();
+    
+        try {
+            // Start the transaction
+            DB::beginTransaction();
+    
+                $hosting = Hosting::find($id);
+            
+                if ($hosting) {
+                    $hosting->note = $request->note;
+                    $hosting->description = $request->description;
+                    $hosting->in_date = $request->in_date;
+                    $hosting->exp_date = $request->expiry_date;
+                    $hosting->updated_by = $user->id;
+                    $hosting->save();
+                }
+                    
+                
+        DB::commit();
+        
+            return response()->json(['success' => true, 'message' => 'Hosting Updated successfully!'], 200);
+        
+            } catch (\Exception $e) {
+                // Rollback the transaction on error uiuoirewruwoerwe
+                if (DB::transactionLevel() > 0) {
+                    DB::rollBack();
+                }
+        
+                return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 400);
+            }
+
+
 }
 
 
