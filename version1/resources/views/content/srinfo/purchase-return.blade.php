@@ -1018,7 +1018,7 @@ function calculatePurchaseAmount(input) {
  let gst = sGst + cGst;
 
 //  let purchaseAmount = totalRate + gst;
- purchaseAmount = purchaseAmount;
+ purchaseAmount = Math.round(purchaseAmount);
 
   row.querySelector('.purchase-amount').value = purchaseAmount;
   row.querySelector('.sgst').value = sGst;
@@ -1055,10 +1055,10 @@ window.updateProductId = function (input) {
 
  // let gstAmount = sgstAmount + cgstAmount;
   
-  product_rate = Math.round(product_rate);
+  product_rate = product_rate;
 
- let sGst = Math.round(sgstAmount);
- let cGst = Math.round(cgstAmount);
+ let sGst = sgstAmount;
+ let cGst = cgstAmount;
  let gst = sGst + cGst;
 
 //  let purchaseAmount = totalRate + gst;
@@ -1115,8 +1115,8 @@ window.updateProductId = function (input) {
     totalAmount += courier_rate;
 
     // Calculate round off
-    let finalTotal = totalAmount;
-    let roundedTotal = Math.round(finalTotal);
+    let finalTotal = netAmount + taxAmount;
+    let roundedTotal = Math.round(totalAmount);
     let roundOff = (roundedTotal - finalTotal).toFixed(2);
     
     // Update summary fields
@@ -1184,6 +1184,11 @@ window.updateProductId = function (input) {
   // Update summary fields
   totalAmount =totalAmount + courier_rate;
 
+    let finalTotal = netAmount + taxAmount + courier_rate;
+    let roundedTotal = Math.round(totalAmount);
+    let roundOff = (roundedTotal - finalTotal).toFixed(2);
+
+  document.querySelector('input[id="purchase_round_off"]').value = roundOff.toFixed(2);  
   document.querySelector('input[id="purchase_net_amount"]').value = netAmount.toFixed(2);
   document.querySelector('input[id="purchase_tax_amount"]').value = taxAmount.toFixed(2);
   document.querySelector('input[id="purchase_total_amount"]').value = totalAmount.toFixed(2);
