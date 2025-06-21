@@ -21,6 +21,7 @@ use App\Models\EstimateAkc;
 use App\Models\EstimateServiceAkc;
 use App\Models\EstimationSr;
 use App\Models\Expense;
+use App\Models\Hosting;
 use App\Models\JobListSr;
 use App\Models\OrderSr;
 use App\Models\PurchaseSr;
@@ -1129,6 +1130,24 @@ public function dataDeletion(Request $request)
         $expense = Expense::find($id);
         if($expense){
             $expense->delete();   
+
+            DB::commit();
+    
+            return response()->json(['success' => true, 'message' => 'Deleted successfully!'], 200);
+
+        }
+        else{
+            return response()->json([
+                'success' => false,
+                'message' => 'Data Not Found',
+            ], 404);
+    
+        }
+    }
+    elseif($type == "hosting"){
+        $hosting = Hosting::find($id);
+        if($hosting){
+            $hosting->delete();   
 
             DB::commit();
     

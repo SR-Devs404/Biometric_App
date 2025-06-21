@@ -219,7 +219,7 @@ use Carbon\Carbon;
             <div class="circle-btn">
                 <i class="mdi mdi-eye view-details" style="cursor:pointer;"></i>
                 @if (auth()->user()->id == 1)
-                  <i class="hover-link mdi mdi-delete delete-icon" style="cursor:pointer;" title="Delete" data-id="{{ $hosting->id }}" data-type="expense"></i>
+                  <i class="hover-link mdi mdi-delete delete-icon" style="cursor:pointer;" title="Delete" data-id="{{ $hosting->id }}" data-type="hosting"></i>
                 @endif
             </div>
                 </td> 
@@ -508,7 +508,7 @@ use Carbon\Carbon;
   var menuID = "{{ $menuID }}";
   window.routes = {
       dataDelete: "{{ route('data-delete') }}",
-      clientList: "{{ route('expense-list') }}?id=" + menuID  // Corrected the concatenation
+      clientList: "{{ route('hosting') }}?id=" + menuID  // Corrected the concatenation
   };
   csrfToken = "{{ csrf_token() }}";  // Corrected the variable name
 </script>
