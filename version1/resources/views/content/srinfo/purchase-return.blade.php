@@ -587,7 +587,7 @@ use Carbon\Carbon;
             <!-- Fourth Row -->
             <div id="summary">
                 <div class="row mb-4">
-                  <div class="col-md-3">
+                  <div class="col-md-2">
                     <label class="form-label">Net Amount</label>
                     <input type="number" class="form-control" name="net_amount" placeholder="Net Amount" readonly />
                   </div>
@@ -603,7 +603,11 @@ use Carbon\Carbon;
                     <label class="form-label">Tax Amount</label>
                     <input type="number" class="form-control" name="tax_amount" placeholder="Tax Amount" readonly />
                   </div>
-                  <div class="col-md-3">
+                  <div class="col-md-2">
+                    <label for="round_off" class="form-label">Round Off</label>
+                    <input type="number" class="form-control" id="round_off" name="round_off" placeholder="Round Off" value="" readonly />
+                  </div>
+                  <div class="col-md-2">
                     <label class="form-label">Total Amount</label>
                     <input type="number" class="form-control" name="total_amount" placeholder="Total" readonly />
                   </div>
@@ -684,7 +688,7 @@ use Carbon\Carbon;
             <!-- Fourth Row -->
             <div id="summary">
                 <div class="row mb-4">
-                  <div class="col-md-3">
+                  <div class="col-md-2">
                     <label for="purchase_net_amount" class="form-label">Net Amount</label>
                     <input type="number" class="form-control" id="purchase_net_amount" name="net_amount" placeholder="Net Amount" value="" readonly />
                   </div>
@@ -700,7 +704,11 @@ use Carbon\Carbon;
                     <label for="purchase_tax_amount" class="form-label">Tax Amount</label>
                     <input type="number" class="form-control" id="purchase_tax_amount" name="tax_amount" placeholder="Tax Amount" value="" readonly />
                   </div>
-                  <div class="col-md-3">
+                  <div class="col-md-2">
+                    <label for="purchase_round_off" class="form-label">Round Off</label>
+                    <input type="number" class="form-control" id="purchase_round_off" name="round_off" placeholder="Round Off" value="" readonly />
+                  </div>
+                  <div class="col-md-2">
                     <label for="purchase_total_amount" class="form-label">Total Amount</label>
                     <input type="number" class="form-control" id="purchase_total_amount" name="total_amount" placeholder="Total" value="" readonly />
 
@@ -956,7 +964,6 @@ function updateProductDetails(input) {
   }
   
   calculatePurchaseAmount(row.querySelector('.qty'));
-  calculatePurchaseAmount1(row.querySelector('.purchase-qty'));
 }
 
 function updateProductDetails1(input) {
@@ -984,7 +991,6 @@ function updateProductDetails1(input) {
     
   }
   
-  calculatePurchaseAmount(row.querySelector('.qty'));
   calculatePurchaseAmount1(row.querySelector('.purchase-qty'));
 }
 
@@ -1005,17 +1011,14 @@ function calculatePurchaseAmount(input) {
   let sgstAmount = (totalRate * sgst_tax) / 100;
   let cgstAmount = (totalRate * cgst_tax) / 100;
 
-  //let gstAmount = sgstAmount + cgstAmount;
-  // Round purchase amount to the nearest integer if above .50
 
-  product_rate = Math.round(product_rate);
 
- let sGst = Math.round(sgstAmount);
- let cGst = Math.round(cgstAmount);
+ let sGst = sgstAmount;
+ let cGst = cgstAmount;
  let gst = sGst + cGst;
 
 //  let purchaseAmount = totalRate + gst;
- purchaseAmount = Math.round(purchaseAmount);
+ purchaseAmount = purchaseAmount;
 
   row.querySelector('.purchase-amount').value = purchaseAmount;
   row.querySelector('.sgst').value = sGst;
@@ -1073,64 +1076,71 @@ window.updateProductId = function (input) {
 </script>
 <script>
   function calculateSummary() {
-  let netAmount = 0;
-  let taxAmount = 0;
-  let totalAmount = 0;
-  let totalsgst = 0;
-  let totalcgst = 0;
+    let netAmount = 0;
+    let taxAmount = 0;
+    let totalAmount = 0;
+    let totalsgst = 0;
+    let totalcgst = 0;
 
-  const courierAmount = parseFloat(document.getElementById('courier').value) || 0;
-  const courierGST = parseFloat(document.getElementById('courier_gst').value) || 0;
+    const courierAmount = parseFloat(document.getElementById('courier').value) || 0;
+    const courierGST = parseFloat(document.getElementById('courier_gst').value) || 0;
 
-  let courier_rate = courierAmount + (courierAmount * courierGST / 100);
-  courier_rate = Math.round(courier_rate);
+    let courier_rate = courierAmount + (courierAmount * courierGST / 100);
+    courier_rate = Math.round(courier_rate);
 
-  // Loop through each product row to calculate sums
-  document.querySelectorAll('#product-rows .row').forEach(row => {
-    const purchaseAmount = parseFloat(row.querySelector('.purchase-amount')?.value || 0);
-    const tax = parseFloat(row.querySelector('.tax')?.value || 0);
-    const rate = parseFloat(row.querySelector('.rate')?.value || 0);
-    const quantity = parseFloat(row.querySelector('.qty')?.value || 0);
-    const sgst = parseFloat(row.querySelector('.sgst')?.value || 0);
-    const cgst = parseFloat(row.querySelector('.cgst')?.value || 0);
-    const gst = parseFloat(row.querySelector('.gst')?.value || 0);
+    // Loop through each product row to calculate sums
+    document.querySelectorAll('#product-rows .row').forEach(row => {
+      const purchaseAmount = parseFloat(row.querySelector('.purchase-amount')?.value || 0);
+      const tax = parseFloat(row.querySelector('.tax')?.value || 0);
+      const rate = parseFloat(row.querySelector('.rate')?.value || 0);
+      const quantity = parseFloat(row.querySelector('.qty')?.value || 0);
+      const sgst = parseFloat(row.querySelector('.sgst')?.value || 0);
+      const cgst = parseFloat(row.querySelector('.cgst')?.value || 0);
+      const gst = parseFloat(row.querySelector('.gst')?.value || 0);
 
-    // Add up rate * quantity for Net Amount
-    netAmount += rate * quantity;
+      // Add up rate * quantity for Net Amount
+      netAmount += rate * quantity;
 
-    // Add up tax * quantity for Tax Amount
-    taxAmount += gst;
+      // Add up tax for Tax Amount
+      taxAmount += gst;
 
-    // Add up total purchase amounts
-    totalAmount += purchaseAmount;
+      // Add up total purchase amounts
+      totalAmount += purchaseAmount;
+
+      totalsgst += sgst;
+      totalcgst += cgst;
+    });
+
+    // Add courier charge to total
+    totalAmount += courier_rate;
+
+    // Calculate round off
+    let finalTotal = totalAmount;
+    let roundedTotal = Math.round(finalTotal);
+    let roundOff = (roundedTotal - finalTotal).toFixed(2);
     
-    totalAmount = Math.round(totalAmount);
-
-    totalsgst += sgst;
-    totalcgst += cgst;
-  });
-
-  totalAmount =totalAmount + courier_rate;
-  // Update summary fields
-  document.querySelector('input[name="net_amount"]').value = netAmount.toFixed(2);
-  document.querySelector('input[name="tax_amount"]').value = taxAmount.toFixed(2);
-  document.querySelector('input[name="total_amount"]').value = totalAmount.toFixed(2);
-  document.querySelector('input[name="total_sgst"]').value = totalsgst.toFixed(2);
-  document.querySelector('input[name="total_cgst"]').value = totalcgst.toFixed(2);
-}
-
-// Attach `calculateSummary` to relevant events
-document.addEventListener('input', (event) => {
-  if (
-    event.target.matches('.rate') || 
-    event.target.matches('.qty') || 
-    event.target.matches('.tax') || 
-    event.target.matches('.purchase-amount')
-  ) {
-    calculateSummary();
+    // Update summary fields
+    document.querySelector('input[name="round_off"]').value = roundOff;
+    document.querySelector('input[name="net_amount"]').value = netAmount.toFixed(2);
+    document.querySelector('input[name="tax_amount"]').value = taxAmount.toFixed(2);
+    document.querySelector('input[name="total_amount"]').value = roundedTotal.toFixed(2);
+    document.querySelector('input[name="total_sgst"]').value = totalsgst.toFixed(2);
+    document.querySelector('input[name="total_cgst"]').value = totalcgst.toFixed(2);
   }
-});
 
+  // Attach `calculateSummary` to relevant input events
+  document.addEventListener('input', (event) => {
+    if (
+      event.target.matches('.rate') || 
+      event.target.matches('.qty') || 
+      event.target.matches('.tax') || 
+      event.target.matches('.purchase-amount') || 
+      event.target.matches('#courier') || 
+      event.target.matches('#courier_gst')
+    ) {
+      calculateSummary();
+    }
+  });
 </script>
 
 <script>

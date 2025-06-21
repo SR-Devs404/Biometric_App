@@ -32,7 +32,8 @@ class PurchaseReturn extends Model
         'courier_amount',
         'courier_gst',
         'deleted_by',
-        'direct'
+        'direct',
+        'round_off'
     ];
 
     public function statusInfo(){
