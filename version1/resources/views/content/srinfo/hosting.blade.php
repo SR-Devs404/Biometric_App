@@ -263,10 +263,10 @@ use Carbon\Carbon;
       <div class="modal-body">
         <form id="status-form">
           @csrf
-          <input type="hidden" class="form-label" name="expense_id" id="expense-id" value="0"> 
+          <input type="hidden" class="form-label" name="hosting_id" id="hosting-id" value="0"> 
           <div class="mb-4">
-              <label for="expense-status" class="form-label">Status</label>
-              <select id="expense-status" name="status" class="form-select text-capitalize w-100">
+              <label for="hosting-status" class="form-label">Status</label>
+              <select id="hosting-status" name="status" class="form-select text-capitalize w-100">
                 <option value="" disabled selected>Select Status</option>
                 @foreach($statusList as $status)
                   <option value="{{ $status->id }}">{{ $status->name }}</option>
@@ -718,14 +718,10 @@ $(document).ready(function () {
 
 <script>
   function openStatusModal(expenseID,status) {
-    document.getElementById('expense-id').value = expenseID;
-    $('#expense-status').val(status);
-    var authUserId = {{ auth()->id() }};
-    if (authUserId == 1){
+    document.getElementById('hosting-id').value = expenseID;
+    $('#hosting-status').val(status);
       var modal = new bootstrap.Modal(document.getElementById('statusModal'), {});
       modal.show();
-
-    }
 }
 
 </script>
@@ -751,7 +747,7 @@ $(document).ready(function () {
                 const formData = $(this).serialize();
                 showLoader();
                 $.ajax({
-                    url: "{{ route('expense-status-update') }}",
+                    url: "{{ route('hosting-status-update') }}",
                     type: 'POST',
                     data: formData,
                     success: function (response) {

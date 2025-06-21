@@ -4679,5 +4679,45 @@ $request->validate([
 
 }
 
+public function hostingStatusUpdation(Request $request){
+
+        $request->validate([
+            'status' => 'required|numeric',
+            'hosting_id' => 'required|integer',
+        ]);
+    
+        $id = $request->hosting_id;
+        $user = Auth::user();
+        $status = $request->status;
+        try {
+            // Start the transaction
+            DB::beginTransaction();
+    
+                $hosting = Hosting::find($id);
+            
+                if ($hosting) {
+                    $hosting->status = $status;
+                    $hosting->updated_by = $user->id;
+                    $hosting->save();
+                }
+                    
+                
+        DB::commit();
+        
+            return response()->json(['success' => true, 'message' => 'Status Updated successfully!'], 200);
+        
+            } catch (\Exception $e) {
+                // Rollback the transaction on error uiuoirewruwoerwe
+                if (DB::transactionLevel() > 0) {
+                    DB::rollBack();
+                }
+        
+                return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 400);
+            }
+
+
+    }
+
+
 
 }
