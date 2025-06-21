@@ -467,8 +467,7 @@ use Carbon\Carbon;
 <script>
     function resetFilters() {
         // Reset select fields
-        document.getElementById('header').value = "0";
-        document.getElementById('employee').value = "0";
+        document.getElementById('clientID').value = "0";
         document.getElementById('FilterTransaction').value = "0";
 
         // Reset input fields (Date Range and Search)
