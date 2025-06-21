@@ -899,6 +899,7 @@ class PurchaseController extends Controller
                         'sgst_tax' => $request->sgst_tax[$index] ?? 0,
                         'cgst_tax' => $request->cgst_tax[$index] ?? 0,
                         'total_rate' => $request->total_rate[$index] ?? 0,
+                        'round_off' => $request->round_off[$index] ?? 0,
                         'created_by' => $user->id,
                         'purchase_item_id' => $purchaseItemID->id,
                        ]);
@@ -1025,6 +1026,7 @@ class PurchaseController extends Controller
                                 $purchaseItem->sgst_tax = $request->sgst_tax[$index] ?? 0;
                                 $purchaseItem->cgst_tax = $request->cgst_tax[$index] ?? 0;
                                 $purchaseItem->total_rate = $request->total_rate[$index] ?? 0;
+                                $purchaseItem->round_off = $request->round_off[$index] ?? 0;
                                 $purchaseItem->updated_by = $user->id;
                                 $purchaseItem->save();
                             }
@@ -1061,6 +1063,7 @@ class PurchaseController extends Controller
                         'sgst_tax' => $request->sgst_tax[$index] ?? 0,
                         'cgst_tax' => $request->cgst_tax[$index] ?? 0,
                         'total_rate' => $request->total_rate[$index] ?? 0,
+                        'round_off' => $request->round_off[$index] ?? 0,
                         'created_by' => $user->id,
                         'purchase_item_id' => $purchaseItemID->id ?? 0,
                        ]);
