@@ -589,37 +589,49 @@ $(document).ready(function () {
     $('#hosting-form').on('submit', function (e) {
         e.preventDefault();
 
-        const formData = $(this).serialize();
+        // Show SweetAlert confirmation
         $('#hostingModal').modal('hide');
-        showLoader();
-        $.ajax({
-            url: "{{ route('hosting-update') }}",
-            type: 'POST',
-            data: formData,
-            success: function (response) {
-                if (response.success) {
-                  hideLoader();
-                  showAlert(response.message, 'alert-success', 'mdi mdi-check-circle-outline');
-          setTimeout(() => {
-            location.reload();
-          }, 3000);
-        } else {
-          $('#productModal').modal('hide');
-          hideLoader();
-          showAlert(response.message, 'alert-danger', 'mdi mdi-alert-outline');
-          setTimeout(() => {
-          // location.reload();
-          }, 3000);
-        }
-      },
-      error: function (xhr, status, error) {
-        $('#productModal').modal('hide');
-        hideLoader();
-        const message = xhr.responseJSON?.message || 'An unexpected error occurred.';
-        showAlert(message, 'alert-danger', 'mdi mdi-alert-outline');
-        setTimeout(() => {
-        // location.reload();
-        }, 3000);
+        Swal.fire({
+            title: 'Are you sure?',
+            text: "You won't be able to revert this!",
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#3085d6',
+            cancelButtonColor: '#d33',
+            confirmButtonText: 'Yes, submit it!',
+            reverseButtons: true,
+        }).then((result) => {
+            if (result.isConfirmed) {
+                const formData = $(this).serialize();
+                showLoader();
+                $.ajax({
+                    url: "{{ route('hosting-update') }}",
+                    type: 'POST',
+                    data: formData,
+                    success: function (response) {
+                        if (response.success) {
+                          hideLoader();
+                            showAlert(response.message, 'alert-success', 'mdi mdi-check-circle-outline');
+                            setTimeout(() => {
+                                location.reload();
+                            }, 3000);
+                        } else {
+                          hideLoader();
+                            showAlert(response.message, 'alert-danger', 'mdi mdi-alert-outline');
+                            setTimeout(() => {
+                                // location.reload();
+                            }, 3000);
+                        }
+                    },
+                    error: function (xhr, status, error) {
+                      hideLoader();
+                        const message = xhr.responseJSON?.message || 'An unexpected error occurred.';
+                        showAlert(message, 'alert-danger', 'mdi mdi-alert-outline');
+                        setTimeout(() => {
+                            // location.reload();
+                        }, 3000);
+                    }
+                });
             }
         });
     });
@@ -633,22 +645,21 @@ $(document).ready(function () {
     }
 
     function showAlert(message, alertType, iconClass) {
-    $('#alertMessage').text(message);
-    $('#alertContainer').removeClass('alert-success alert-danger').addClass(alertType);
-    $('#alertContainer').show();
-    $('#alertContainer .icon-left i').attr('class', iconClass);
+        $('#alertMessage').text(message);
+        $('#alertContainer').removeClass('alert-success alert-danger').addClass(alertType);
+        $('#alertContainer').show();
+        $('#alertContainer .icon-left i').attr('class', iconClass);
 
-    $('.progress-bar').css('width', '100%');
-    setTimeout(() => {
-      $('.progress-bar').css('width', '0%');
-    }, 50);
+        $('.progress-bar').css('width', '100%');
+        setTimeout(() => {
+            $('.progress-bar').css('width', '0%');
+        }, 50);
 
-    setTimeout(() => {
-      $('#alertContainer').fadeOut();
-    }, 3000);
-  }
+        setTimeout(() => {
+            $('#alertContainer').fadeOut();
+        }, 3000);
+    }
 });
-
 </script>
 
 <script>
