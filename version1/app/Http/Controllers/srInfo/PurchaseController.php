@@ -1295,7 +1295,7 @@ public function pdfPurchaseDownload($id,$includeSeal,$includeStatus)
         $pdf->loadHTML($html);
 
         // Clean the client's name for the file name
-        $cleanedName = $this->cleaneName($invoice->clientInfo->billing_name);
+        $cleanedName = $this->cleaneName($invoice->dealerInfo->billing_name);
 
         // Format the invoice creation date
         $dateType = "d-F-Y";
