@@ -164,7 +164,10 @@ public function prefixSuffix(Request $request){
             'job_count' => $request->job_count,
             'purchase_return_count' => $request->purchase_return_count,
             'purchase_return_suffix' => $request->purchase_return_suffix,
-            'purchase_return_prefix' => $request->purchase_return_prefix
+            'purchase_return_prefix' => $request->purchase_return_prefix,
+            'purchase_order_count' => $request->purchase_order_count,
+            'purchase_order_suffix' => $request->purchase_order_suffix,
+            'purchase_order_prefix' => $request->purchase_order_prefix,
 
         ];
 

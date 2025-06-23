@@ -29,6 +29,7 @@ use App\Models\PurchaseReturn;
 use App\Models\PurchaseReturnItem;
 use App\Models\StockSr;
 use App\Models\OrderSr;
+use App\Models\PurchaseOrder;
 use Illuminate\Support\Facades\URL;
 
 use Illuminate\Support\Str;
@@ -1579,6 +1580,483 @@ $html.='<script type="text/php">
     return $html;
 }
 
+
+public function purchaseOrder(Request $request){
+
+        $menuID = $request->id;
+        $dealer = $request->input('order_dealer', 0);  
+        $inovice = $request->input('purchase_invoice', 0);  
+        $statusId = $request->input('status_id', 0);  
+        $filterDateRange = $request->input('filter_date_range'); 
+        $search = $request->input('search');    
+
+        $settings = $this->settings;
+
+        $totalOrderQuery = PurchaseOrder::query();
+        $wOrderQuery = PurchaseOrder::query();
+        $aOrderQuery = PurchaseOrder::query();
+        $rOrderQuery = PurchaseOrder::query();
+
+        $query = PurchaseOrder::with(['statusInfo', 'dealerInfo:id,name,mobile_no,billing_name,billing_mobile,billing_address,gst_no','updatedByInfo:id,name','createdByInfo:id,name',
+            'purchaseItemInfo'=> function($query) {
+                $query->with(['productInfo:id,name']);
+                },
+            ]);
+
+        if ($dealer != 0) {
+            $query->where('supplier_id', $dealer); 
+
+            $totalOrderQuery->where('supplier_id', $dealer);
+            $wOrderQuery->where('supplier_id', $dealer);
+            $aOrderQuery->where('supplier_id', $dealer);
+            $rOrderQuery->where('supplier_id', $dealer);
+            
+        }
+     
+        if ($inovice != 0) {
+            $query->where('invoice_no', $inovice);
+        }
+    
+        if ($statusId != 0) {
+            $query->where('status', $statusId);
+        }
+
+        if (!empty($filterDateRange)) {
+            // Split the date range into start and end date
+            $dates = explode(' to ', $filterDateRange);
+            if (count($dates) == 2) {
+                $startDate = $dates[0];
+                $endDate = $dates[1];
+    
+                // Filter the query based on the date range
+                $query->whereBetween('invoice_date', [$startDate, $endDate])->orderBy('invoice_date', 'asc');
+
+                $totalOrderQuery->whereBetween('invoice_date', [$startDate, $endDate])->orderBy('invoice_date', 'asc');
+                $wOrderQuery->whereBetween('invoice_date', [$startDate, $endDate])->orderBy('invoice_date', 'asc');
+                $aOrderQuery->whereBetween('invoice_date', [$startDate, $endDate])->orderBy('invoice_date', 'asc');
+                $rOrderQuery->whereBetween('invoice_date', [$startDate, $endDate])->orderBy('invoice_date', 'asc');
+            
+            }
+        }
+        else{
+            $query->orderBy('id', 'desc');
+        }
+       
+
+        if (!empty($search)) {
+            $query->where(function ($query) use ($search) {
+                $query->where('purchase_no', 'LIKE', "%{$search}%")
+                      ->orWhere('invoice_no', 'LIKE', "%{$search}%")
+                      ->orWhere('ref_no', 'LIKE', "%{$search}%")
+                      ->orWhereHas('dealerInfo', function ($q) use ($search) {
+                          $q->where('name', 'LIKE', "%{$search}%");
+                      })
+                      ->orWhereHas('statusInfo', function ($q) use ($search) {
+                          $q->where('name', 'LIKE', "%{$search}%");
+                      });
+            });
+        }
+        
+
+        $totalOrder = $totalOrderQuery->count();
+        $wOrder = $wOrderQuery->where('status',41)->count();
+        $aOrder = $aOrderQuery->where('status',42)->count();
+        $rOrder = $rOrderQuery->where('status',43)->count();
+
+        $purchaseList = $query->paginate(10)->appends($request->query());
+
+        
+        $statusList = $this->status($menuID,[0]);
+
+
+        $dealers = User::all();
+
+        $products = Productmaster::all();
+
+        $invoiceNo = PurchaseOrder::select('invoice_no')->whereNotNull('invoice_no')->get();
+
+        
+        $startDate = now()->month >= 4 
+                ? now()->startOfYear()->addMonths(3) // April 1 of the current year
+                : now()->subYear()->startOfYear()->addMonths(3); // April 1 of the previous year
+
+            $endDate = $startDate->copy()->addYear()->subDay(); // March 31 of the next year
+
+            $billCount = PurchaseOrder::whereBetween('created_at', [$startDate, $endDate])->count();
+
+            $orderInvoiceNo = $settings->purchase_order_prefix. $settings->purchase_order_suffix . "/" . ($settings->purchase_order_count + $billCount);
+
+
+        return view('content.srinfo.purchase-order', compact('orderInvoiceNo', 'purchaseList','dealers','statusList','products','invoiceNo','menuID'));
+
+
+    }
+
+    public function purchaseOrderCreation(Request $request){
+    
+        $request->validate([
+            'dealer' => 'required|string|max:300',
+            'product_id' => 'nullable|array', 
+            'suplier_id' => 'required|integer',
+            'product' => 'nullable|array',
+            'qty' => 'nullable|array',
+            'tax' => 'nullable|array',
+            'rate' => 'nullable|array',
+            'purchase_amount' => 'nullable|array',
+            'sgst_amount' => 'nullable|array',
+            'cgst_amount' => 'nullable|array',
+            'total_rate' => 'nullable|array',
+            'net_amount' => 'required|numeric',
+            'tax_amount' => 'required|numeric',
+            'total_amount' => 'required|numeric',
+            'total_sgst' => 'required|numeric',
+            'total_cgst' => 'required|numeric',
+            'hsn_code' => 'nullable|array',
+        ]);
+
+        try {
+            DB::beginTransaction();
+            $user = Auth::user();
+            $settings = $this->settings;
+            $suplierId = $request->suplier_id;
+            // Handle client creation
+            
+            
+            if($suplierId == 0){
+                return response()->json(['success' => false, 'message' => 'Please Add the dealer first!'], 400);
+            }
+            
+            $purchaseCount = PurchaseReturn::withTrashed()->count();
+            $purchaseID = $settings->purchase_prefix . "-" . ($purchaseCount + 1);
+            $purchase = PurchaseReturn::create([
+                        'pr_id' => $request->pr_id,
+                        'invoice_no' => $request->invoice_no,
+                        'invoice_date' => $request->invoice_date,
+                        'purchase_no' => $purchaseID,
+                        'supplier_id' => $suplierId,
+                        'created_by' => $user->id,
+                        'total_amt' => $request->total_amount, 
+                        'toatal_tax' => $request->tax_amount,
+                        'net_amt' => $request->net_amount,
+                        'sgst_amt' => $request->total_sgst,
+                        'cgst_amt' => $request->total_cgst,
+                        'round_off' => $request->round_off,
+                        'status' => 38,
+                        'courier_amount' => $request->courier,
+                        'courier_gst' => $request->courier_gst,
+                        'direct' => 1,
+            ]);
+
+    
+            // Create orders if products are provided
+            if ($request->has('product') && is_array($request->product)) {
+
+                foreach ($request->product as $index => $productName) {
+                    if (!empty($productName)) {
+                        // Handle product creation if product_id is 0 or missing
+                        $productID = $request->product_id[$index] ?? 0;
+                        if ($productID == 0) {
+                            return response()->json(['success' => false, 'message' => 'Please Add the Product first!'], 400);
+                        }
+                        else{
+                            $productData = Productmaster::find($productID);
+
+                            if($productData){
+                                $productData->hsncode = $request->hsn_code[$index] ?? '';
+                                $productData->rate = $request->product_rate[$index] ?? 0;
+                                $productData->updated_by = $user->id;
+                                $productData->status = 1;
+                                $productData->save();
+                            }
+                        }
+
+                        $purchaseItemID = PurchaseItemSr::where('product_id',$productID)->where('purchase_id',$request->pr_id)->first();
+            
+                       $purchaseItem = PurchaseReturnItem::create([
+                        'purchase_id' => $purchase->id,
+                        'product_id' => $productID,
+                        'hsncode' => $request->hsn_code[$index] ?? '',
+                        'qty' => $request->qty[$index] ?? 0,
+                        'tax' => $request->tax[$index] ?? 0,
+                        'rate' => $request->rate[$index] ?? 0,
+                        'tax_amt' => $request->gst_amount[$index] ?? 0,
+                        'total_amt' => $request->purchase_amount[$index] ?? 0,
+                        'sgst' => $request->sgst_amount[$index] ?? 0,
+                        'cgst' => $request->cgst_amount[$index] ?? 0,
+                        'sgst_tax' => $request->sgst_tax[$index] ?? 0,
+                        'cgst_tax' => $request->cgst_tax[$index] ?? 0,
+                        'total_rate' => $request->total_rate[$index] ?? 0,
+                        'created_by' => $user->id,
+                        'purchase_item_id' => $purchaseItemID->id ?? 0,
+                       ]);
+
+
+                            if (!empty($purchaseItemID)) {
+
+                                StockSr::whereIn('purchase_item_id',$purchaseItemID->id)->delete();
+                            }
+                
+                }
+            }
+        }
+            
+            
+            DB::commit();
+            return response()->json(['success' => true, 'message' => 'Purchase Return created successfully!'], 200);
+    
+        } catch (\Exception $e) {
+            if (DB::transactionLevel() > 0) {
+                DB::rollBack();
+            }
+            return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 400);
+        }
+    }
+
+    public function purchaserOrderUpdation(Request $request){
+    
+        $request->validate([
+            'id' => 'required|integer',
+            'invoice_no' => 'nullable ',
+            'invoice_date' => 'nullable',
+            'qty' => 'nullable|array',
+            'tax' => 'nullable|array',
+            'rate' => 'nullable|array',
+            'purchase_amount' => 'nullable|array',
+            'sgst_amount' => 'nullable|array',
+            'cgst_amount' => 'nullable|array',
+            'total_rate' => 'nullable|array',
+            'net_amount' => 'required|numeric',
+            'tax_amount' => 'required|numeric',
+            'total_amount' => 'required|numeric',
+            'total_sgst' => 'required|numeric',
+            'total_cgst' => 'required|numeric',
+            'hsn_code' => 'nullable|array',
+        ]);
+
+        try {
+            DB::beginTransaction();
+            $user = Auth::user();
+            $settings = $this->settings;
+            $id = $request->id;
+            
+            
+            $purchase = PurchaseReturn::find($id);
+            
+            if($purchase){
+                $purchase->invoice_date = $request->invoice_date;
+                $purchase->net_amt = $request->net_amount;
+                $purchase->toatal_tax = $request->tax_amount;
+                $purchase->total_amt = $request->total_amount;
+                $purchase->sgst_amt = $request->total_sgst;
+                $purchase->cgst_amt = $request->total_cgst;
+                $purchase->round_off = $request->round_off;
+                $purchase->updated_by = $user->id;
+                $purchase->courier_amount = $request->courier;
+                $purchase->courier_gst = $request->courier_gst;
+                $purchase->save();
+
+                $purchaseItemIDs = $request->purchaseItem_id;
+                $existingItemIds = $purchase->purchaseItemInfo()->pluck('id')->toArray();
+    
+            // Identify and force delete the services that are no longer needed
+            $deleteIDs = array_diff($existingItemIds, $purchaseItemIDs);
+
+            if (!empty($deleteIDs)) {
+
+                $delete = $purchase->purchaseItemInfo()
+                            ->whereIn('id', $deleteIDs)
+                            ->pluck('purchase_item_id')
+                            ->toArray();
+
+                // Soft delete purchase items (make sure this model also uses SoftDeletes)
+                $purchase->purchaseItemInfo()
+                        ->whereIn('id', $deleteIDs)
+                        ->forceDelete();
+
+                // Restore the related StockSr records
+                StockSr::withTrashed()
+                    ->whereIn('purchase_item_id', $delete)
+                    ->restore();            
+        }
+
+
+                if ($request->has('purchaseItem_id') && is_array($request->purchaseItem_id)) {
+
+                    foreach ($request->purchaseItem_id as $index => $purchaseID) {
+                        if ($purchaseID != 0) {
+
+                            $productID = $request->product_id[$index];
+
+                            $productData = Productmaster::find($productID);
+
+                                if($productData){
+                                    $productData->hsncode = $request->hsn_code[$index] ?? '';
+                                    if($request->product_rate[$index] != 0 || !empty($request->product_rate[$index])){
+                                        $productData->rate = $request->product_rate[$index];
+                                        $productData->status = 1;
+                                    }
+                                    $productData->updated_by = $user->id;
+                                    $productData->save();
+                                }
+
+                            $purchaseItem = PurchaseReturnItem::find($purchaseID);
+
+                            if($purchaseItem){
+                                $purchaseItem->hsncode = $request->hsn_code[$index] ?? '';
+                                $purchaseItem->qty = $request->qty[$index] ?? 0;
+                                $purchaseItem->tax = $request->tax[$index] ?? 0;
+                                $purchaseItem->rate = $request->rate[$index] ?? 0;
+                                $purchaseItem->tax_amt = $request->gst_amount[$index];
+                                $purchaseItem->total_amt = $request->purchase_amount[$index] ?? 0;
+                                $purchaseItem->sgst = $request->sgst_amount[$index] ?? 0;
+                                $purchaseItem->cgst = $request->cgst_amount[$index] ?? 0;
+                                $purchaseItem->sgst_tax = $request->sgst_tax[$index] ?? 0;
+                                $purchaseItem->cgst_tax = $request->cgst_tax[$index] ?? 0;
+                                $purchaseItem->total_rate = $request->total_rate[$index] ?? 0;
+                                $purchaseItem->updated_by = $user->id;
+                                $purchaseItem->save();
+                            }
+                            
+                    }
+                    else{ 
+                            $productID = $request->product_id[$index];
+
+                            $productData = Productmaster::find($productID);
+
+                                if($productData){
+                                    $productData->hsncode = $request->hsn_code[$index] ?? '';
+                                    if($request->product_rate[$index] != 0 || !empty($request->product_rate[$index])){
+                                        $productData->rate = $request->product_rate[$index];
+                                        $productData->status = 1;
+                                    }
+                                    $productData->updated_by = $user->id;
+                                    $productData->save();
+                                }
+
+                    $purchaseItemID = PurchaseItemSr::where('product_id',$productID)->where('purchase_id',$purchase->pr_id)->first();
+
+                    $purchaseItem = PurchaseReturnItem::create([
+                        'purchase_id' => $purchase->id,
+                        'product_id' => $productID,
+                        'hsncode' => $request->hsn_code[$index] ?? '',
+                        'qty' => $request->qty[$index] ?? 0,
+                        'tax' => $request->tax[$index] ?? 0,
+                        'rate' => $request->rate[$index] ?? 0,
+                        'tax_amt' => $request->gst_amount[$index] ?? 0,
+                        'total_amt' => $request->purchase_amount[$index] ?? 0,
+                        'sgst' => $request->sgst_amount[$index] ?? 0,
+                        'cgst' => $request->cgst_amount[$index] ?? 0,
+                        'sgst_tax' => $request->sgst_tax[$index] ?? 0,
+                        'cgst_tax' => $request->cgst_tax[$index] ?? 0,
+                        'total_rate' => $request->total_rate[$index] ?? 0,
+                        'created_by' => $user->id,
+                        'purchase_item_id' => $purchaseItemID->id ?? 0,
+                       ]);
+
+                       
+                    if (!empty($purchaseItemID)) {
+
+                                StockSr::whereIn('purchase_item_id',$purchaseItemID->id)->delete();
+                            }
+                    }
+                }
+            }
+            }
+            DB::commit();
+            return response()->json(['success' => true, 'message' => 'Purchase updated successfully!'], 200);
+    
+        } catch (\Exception $e) {
+            if (DB::transactionLevel() > 0) {
+                DB::rollBack();
+            }
+            return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 400);
+        }
+    }
+
+    public function purchaseOrderSatausUpdate(Request $request){
+
+        $request->validate([
+            'status' => 'required|numeric',
+            'purchase_id' => 'required|integer',
+        ]);
+    
+        $id = $request->purchase_id;
+        $user = Auth::user();
+        $status = $request->status;
+        try {
+            // Start the transaction
+            DB::beginTransaction();
+    
+                $purchase = PurchaseReturn::find($id);
+
+                $totalPaidAmount = $purchase->paid_amount + $request->paid_amount;
+
+                if($totalPaidAmount > $purchase->total_amt){
+
+                return response()->json(['success' => false, 'message' => 'Paid Amount is greater than Total Amount '], 400);
+
+                }
+            
+                if ($purchase) {
+                    $purchase->status = $status;
+                    $purchase->updated_by = $user->id;
+                    $purchase->paid_date = Carbon::now();
+                    $purchase->paid_amount += $request->paid_amount;               
+                    $purchase->save();
+                }
+                    
+                
+        DB::commit();
+        
+            return response()->json(['success' => true, 'message' => 'Updated successfully!'], 200);
+        
+            } catch (\Exception $e) {
+                // Rollback the transaction on error uiuoirewruwoerwe
+                if (DB::transactionLevel() > 0) {
+                    DB::rollBack();
+                }
+        
+                return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 400);
+            }
+
+
+    }
+
+    public function purchaseOrderNoteUpdation(Request $request){
+        $request->validate([
+            'note' => 'nullable|string',
+            'id' => 'required|integer',
+        ]);
+    
+        $id = $request->id;
+        $user = Auth::user();
+        $note = $request->note;
+        try {
+            // Start the transaction
+            DB::beginTransaction();
+    
+                $purchase = PurchaseReturn::find($id);
+            
+                if ($purchase) {
+                    $purchase->note = $note;
+                    $purchase->updated_by = $user->id;
+                    $purchase->save();
+                }
+                     
+        DB::commit();
+        
+            return response()->json(['success' => true, 'message' => 'Note Updated successfully!'], 200);
+        
+            } catch (\Exception $e) {
+                // Rollback the transaction on error uiuoirewruwoerwe
+                if (DB::transactionLevel() > 0) {
+                    DB::rollBack();
+                }
+        
+                return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 400);
+            }
+
+    }
 
 
 public function whatsAppMessage($id,$templateName,$mobile,$pdfType,$includeSeal,$includeStatus)

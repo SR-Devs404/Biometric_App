@@ -193,6 +193,23 @@
             </div>
           </div>
           <div class="row mb-4">
+            <label class="col-sm-2 col-form-label" for="basic-icon-default-fullname">Purchase Order Prefix</label>
+            
+            <div class="col-sm-4">
+              <div class="input-group input-group-merge">
+                <span id="basic-icon-default-fullname2" class="input-group-text"><i class="mdi mdi-account-outline"></i></span>
+                <input type="text" class="form-control" id="basic-icon-default-fullname" name="purchase_order_prefix" value="{{ $settings->purchase_order_prefix ?? '' }}" placeholder="SR"  />
+              </div>
+            </div>
+            <label class="col-sm-2 col-form-label" for="basic-icon-default-fullname">Purchase Order Suffix</label>
+            <div class="col-sm-4">
+              <div class="input-group input-group-merge">
+                <span id="basic-icon-default-fullname2" class="input-group-text"><i class="mdi mdi-account-outline"></i></span>
+                <input type="text" class="form-control" id="basic-icon-default-fullname" name="purchase_order_suffix" value="{{ $settings->purchase_order_suffix ?? '' }}" placeholder="/24-25"  />
+              </div>
+            </div>
+          </div>
+          <div class="row mb-4">
             <label class="col-sm-2 col-form-label" for="basic-icon-default-fullname">Job Prefix</label>
             
             <div class="col-sm-4">
@@ -252,6 +269,14 @@
                   <div class="input-group input-group-merge">
                       <span class="input-group-text"><i class="mdi mdi-file-document-outline"></i></span>
                       <input type="text" class="form-control" id="purchase_return_count" name="purchase_return_count" value="{{ $settings->purchase_return_count ?? '' }}" placeholder="0" />
+                  </div>
+              </div>
+
+              <label class="col-sm-2 col-form-label" for="purchase_order_count">Purchase Order Count</label>
+              <div class="col-sm-4">
+                  <div class="input-group input-group-merge">
+                      <span class="input-group-text"><i class="mdi mdi-file-document-outline"></i></span>
+                      <input type="text" class="form-control" id="purchase_order_count" name="purchase_order_count" value="{{ $settings->purchase_order_count ?? '' }}" placeholder="0" />
                   </div>
               </div>
               
