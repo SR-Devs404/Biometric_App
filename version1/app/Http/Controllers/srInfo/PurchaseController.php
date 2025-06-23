@@ -1834,6 +1834,7 @@ public function purchaseOrder(Request $request){
             $purchase = PurchaseOrder::find($id);
             
             if($purchase){
+                $purchase->ref_no = $request->ref_no;
                 $purchase->invoice_date = $request->invoice_date;
                 $purchase->net_amt = $request->net_amount;
                 $purchase->toatal_tax = $request->tax_amount;
