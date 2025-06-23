@@ -1844,6 +1844,16 @@ public function purchaseOrder(Request $request){
                 $purchase->updated_by = $user->id;
                 $purchase->save();
 
+                $purchaseItemIDs = $request->purchaseItem_id;
+                $existingItemIds = $purchase->purchaseItemInfo()->pluck('id')->toArray();
+    
+            // Identify and force delete the services that are no longer needed
+            $deleteIDs = array_diff($existingItemIds, $purchaseItemIDs);
+
+            if (!empty($deleteIDs)) {
+                $purchase->purchaseItemInfo()->whereIn('id', $deleteIDs)->forceDelete();
+            }
+
 
                 if ($request->has('purchaseItem_id') && is_array($request->purchaseItem_id)) {
 
