@@ -28,8 +28,7 @@ class PurchaseOrder extends Model
         'update_by',
         'status',
         'note',
-        'paid_amount',
-        'paid_date',
+        'approved_date',
         'deleted_by',
         'direct',
         'round_off'
