@@ -202,8 +202,7 @@ use Carbon\Carbon;
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Invoice No</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Dealer</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Total Amount</th>
-                <th style="min-width: 150px; max-width: 100%; text-align: center;">Paid Amount</th>
-                <th style="min-width: 150px; max-width: 100%; text-align: center;">Paid Date</th>
+                <th style="min-width: 150px; max-width: 100%; text-align: center;">Approved Date</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Created By</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Updated By</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Created At</th>
@@ -230,7 +229,6 @@ use Carbon\Carbon;
         data-roundOff="{{$purchase->round_off}}"
         data-saleAmount="{{$purchase->sale_amount}}"
         data-purchaseAmount="{{$purchase->purchase_amount}}"
-        data-paidAmount="{{$purchase->paid_amount}}"
         data-dealer="{{$purchase->dealerInfo->name ?? ""}}"
         data-purchaseItemInfo="{{ json_encode($purchase->purchaseItemInfo) }}"
     >
@@ -275,9 +273,8 @@ use Carbon\Carbon;
         <td style="min-width: 150px; max-width: 100%;">{{ $purchase->invoice_date ? Carbon::parse($purchase->invoice_date)->format($settings->dateFormate) : '' }}</td>
         <td style="min-width: 150px; max-width: 100%;">{{ $purchase->invoice_no }}</td>
         <td style="min-width: 150px; max-width: 100%;">{{ $purchase->dealerInfo->name ?? ''}}</td>
-        <td style="min-width: 150px; max-width: 100%;">{{ $purchase->total_amt }}</td>                
-        <td style="min-width: 150px; max-width: 100%;">{{ $purchase->paid_amount}}</td>
-        <td style="min-width: 150px; max-width: 100%;">{{ $purchase->paid_date ? Carbon::parse($purchase->paid_date)->format($settings->dateFormate) : '' }}</td>
+        <td style="min-width: 150px; max-width: 100%;">{{ $purchase->total_amt }}</td>
+        <td style="min-width: 150px; max-width: 100%;">{{ $purchase->approved_date ? Carbon::parse($purchase->approved_date)->format($settings->dateFormate) : '' }}</td>
         <td style="min-width: 150px; max-width: 100%;">{{ $purchase->createdByInfo->name ?? '' }}</td>
         <td style="min-width: 150px; max-width: 100%;">{{ $purchase->updatedByInfo->name ?? '' }}</td>
         <td style="min-width: 150px; max-width: 100%;">{{ $purchase->created_at ? Carbon::parse($purchase->created_at)->format($settings->dateFormate) : '' }}</td>
