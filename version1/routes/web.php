@@ -245,6 +245,10 @@ Route::post('/purchase-return-note-update', [PurchaseController::class, 'purchas
 Route::get('/purchase-return-pdf/{id}/{includeSeal}/{includeStatus}/{includeDownload}', [PurchaseController::class, 'pdfPurchase'])->name('purchase-return-pdf');
 Route::post('/send-purchase_return', [PurchaseController::class, 'sendBill'])->name('send-purchase_return');
 
+Route::get('/purchase-order', [PurchaseController::class, 'purchaseOrder'])->name('purchase-order');
+Route::post('/purchase-order-create', [PurchaseController::class, 'purchaseOrderCreation'])->name('purchase-order-create');
+
+
 //Hosting
 Route::get('/hosting', [SRINFOController::class, 'hosting'])->name('hosting');
 Route::post('/hosting-create', [SRINFOController::class, 'hostingCreation'])->name('hosting-create');

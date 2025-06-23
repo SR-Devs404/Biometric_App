@@ -30,6 +30,7 @@ use App\Models\PurchaseReturnItem;
 use App\Models\StockSr;
 use App\Models\OrderSr;
 use App\Models\PurchaseOrder;
+use App\Models\PurchaseOrderItem;
 use Illuminate\Support\Facades\URL;
 
 use Illuminate\Support\Str;
@@ -1687,7 +1688,7 @@ public function purchaseOrder(Request $request){
             $orderInvoiceNo = $settings->purchase_order_prefix. $settings->purchase_order_suffix . "/" . ($settings->purchase_order_count + $billCount);
 
 
-        return view('content.srinfo.purchase-order', compact('orderInvoiceNo', 'purchaseList','dealers','statusList','products','invoiceNo','menuID'));
+        return view('content.srinfo.purchase-order', compact('totalOrder','rOrder','aOrder','wOrder','orderInvoiceNo', 'purchaseList','dealers','statusList','products','invoiceNo','menuID'));
 
 
     }
@@ -1726,10 +1727,10 @@ public function purchaseOrder(Request $request){
                 return response()->json(['success' => false, 'message' => 'Please Add the dealer first!'], 400);
             }
             
-            $purchaseCount = PurchaseReturn::withTrashed()->count();
+            $purchaseCount = PurchaseOrder::withTrashed()->count();
             $purchaseID = $settings->purchase_prefix . "-" . ($purchaseCount + 1);
-            $purchase = PurchaseReturn::create([
-                        'pr_id' => $request->pr_id,
+            $purchase = PurchaseOrder::create([
+                        'ref_no' => $request->ref_no,
                         'invoice_no' => $request->invoice_no,
                         'invoice_date' => $request->invoice_date,
                         'purchase_no' => $purchaseID,
@@ -1741,9 +1742,7 @@ public function purchaseOrder(Request $request){
                         'sgst_amt' => $request->total_sgst,
                         'cgst_amt' => $request->total_cgst,
                         'round_off' => $request->round_off,
-                        'status' => 38,
-                        'courier_amount' => $request->courier,
-                        'courier_gst' => $request->courier_gst,
+                        'status' => 41,
                         'direct' => 1,
             ]);
 
@@ -1769,10 +1768,8 @@ public function purchaseOrder(Request $request){
                                 $productData->save();
                             }
                         }
-
-                        $purchaseItemID = PurchaseItemSr::where('product_id',$productID)->where('purchase_id',$request->pr_id)->first();
             
-                       $purchaseItem = PurchaseReturnItem::create([
+                       $purchaseItem = PurchaseOrderItem::create([
                         'purchase_id' => $purchase->id,
                         'product_id' => $productID,
                         'hsncode' => $request->hsn_code[$index] ?? '',
@@ -1787,14 +1784,8 @@ public function purchaseOrder(Request $request){
                         'cgst_tax' => $request->cgst_tax[$index] ?? 0,
                         'total_rate' => $request->total_rate[$index] ?? 0,
                         'created_by' => $user->id,
-                        'purchase_item_id' => $purchaseItemID->id ?? 0,
                        ]);
 
-
-                            if (!empty($purchaseItemID)) {
-
-                                StockSr::whereIn('purchase_item_id',$purchaseItemID->id)->delete();
-                            }
                 
                 }
             }
@@ -1840,7 +1831,7 @@ public function purchaseOrder(Request $request){
             $id = $request->id;
             
             
-            $purchase = PurchaseReturn::find($id);
+            $purchase = PurchaseOrder::find($id);
             
             if($purchase){
                 $purchase->invoice_date = $request->invoice_date;
@@ -1851,33 +1842,7 @@ public function purchaseOrder(Request $request){
                 $purchase->cgst_amt = $request->total_cgst;
                 $purchase->round_off = $request->round_off;
                 $purchase->updated_by = $user->id;
-                $purchase->courier_amount = $request->courier;
-                $purchase->courier_gst = $request->courier_gst;
                 $purchase->save();
-
-                $purchaseItemIDs = $request->purchaseItem_id;
-                $existingItemIds = $purchase->purchaseItemInfo()->pluck('id')->toArray();
-    
-            // Identify and force delete the services that are no longer needed
-            $deleteIDs = array_diff($existingItemIds, $purchaseItemIDs);
-
-            if (!empty($deleteIDs)) {
-
-                $delete = $purchase->purchaseItemInfo()
-                            ->whereIn('id', $deleteIDs)
-                            ->pluck('purchase_item_id')
-                            ->toArray();
-
-                // Soft delete purchase items (make sure this model also uses SoftDeletes)
-                $purchase->purchaseItemInfo()
-                        ->whereIn('id', $deleteIDs)
-                        ->forceDelete();
-
-                // Restore the related StockSr records
-                StockSr::withTrashed()
-                    ->whereIn('purchase_item_id', $delete)
-                    ->restore();            
-        }
 
 
                 if ($request->has('purchaseItem_id') && is_array($request->purchaseItem_id)) {
@@ -1899,7 +1864,7 @@ public function purchaseOrder(Request $request){
                                     $productData->save();
                                 }
 
-                            $purchaseItem = PurchaseReturnItem::find($purchaseID);
+                            $purchaseItem = PurchaseOrderItem::find($purchaseID);
 
                             if($purchaseItem){
                                 $purchaseItem->hsncode = $request->hsn_code[$index] ?? '';
@@ -1933,9 +1898,7 @@ public function purchaseOrder(Request $request){
                                     $productData->save();
                                 }
 
-                    $purchaseItemID = PurchaseItemSr::where('product_id',$productID)->where('purchase_id',$purchase->pr_id)->first();
-
-                    $purchaseItem = PurchaseReturnItem::create([
+                    $purchaseItem = PurchaseOrderItem::create([
                         'purchase_id' => $purchase->id,
                         'product_id' => $productID,
                         'hsncode' => $request->hsn_code[$index] ?? '',
@@ -1953,11 +1916,6 @@ public function purchaseOrder(Request $request){
                         'purchase_item_id' => $purchaseItemID->id ?? 0,
                        ]);
 
-                       
-                    if (!empty($purchaseItemID)) {
-
-                                StockSr::whereIn('purchase_item_id',$purchaseItemID->id)->delete();
-                            }
                     }
                 }
             }

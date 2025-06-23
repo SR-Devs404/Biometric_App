@@ -29,9 +29,9 @@ use Carbon\Carbon;
       <div class="card-body">
         <div class="d-flex justify-content-between">
           <div class="me-1">
-            <p class="text-heading mb-1">Total Amount</p>
+            <p class="text-heading mb-1">Total Order</p>
             <div class="d-flex align-items-center">
-              <h4 class="mb-1 me-2">{{$totalPurchaseAmount}}</h4>
+              <h4 class="mb-1 me-2">{{$totalOrder}}</h4>
             </div>
           </div>
           <div class="avatar">
@@ -49,9 +49,9 @@ use Carbon\Carbon;
       <div class="card-body">
         <div class="d-flex justify-content-between">
           <div class="me-1">
-            <p class="text-heading mb-1">Purchase Amount</p>
+            <p class="text-heading mb-1">Waiting</p>
             <div class="d-flex align-items-center">
-              <h4 class="mb-1 me-2">{{$purchaseAmount}}</h4>
+              <h4 class="mb-1 me-2">{{$wOrder}}</h4>
             </div>
           </div>
           <div class="avatar">
@@ -69,9 +69,9 @@ use Carbon\Carbon;
       <div class="card-body">
         <div class="d-flex justify-content-between">
           <div class="me-1">
-            <p class="text-heading mb-1">Paid Amount</p>
+            <p class="text-heading mb-1">Approved</p>
             <div class="d-flex align-items-center">
-              <h4 class="mb-1 me-2">{{$paidAmount}}</h4>
+              <h4 class="mb-1 me-2">{{$aOrder}}</h4>
             </div>
           </div>
           <div class="avatar">
@@ -89,9 +89,9 @@ use Carbon\Carbon;
       <div class="card-body">
         <div class="d-flex justify-content-between">
           <div class="me-1">
-            <p class="text-heading mb-1">Due Amount</p>
+            <p class="text-heading mb-1">Rejected</p>
             <div class="d-flex align-items-center">
-              <h4 class="mb-1 me-2">{{$dueAmount}}</h4>
+              <h4 class="mb-1 me-2">{{$rOrder}}</h4>
             </div>
           </div>
           <div class="avatar">
@@ -201,7 +201,7 @@ use Carbon\Carbon;
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Invoice Date</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Invoice No</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Dealer</th>
-                <th style="min-width: 150px; max-width: 100%; text-align: center;">Total Purchase Amount</th>
+                <th style="min-width: 150px; max-width: 100%; text-align: center;">Total Amount</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Paid Amount</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Paid Date</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Created By</th>
@@ -213,17 +213,10 @@ use Carbon\Carbon;
         <tbody>
     @foreach($purchaseList as $index => $purchase)
     <!-- Main row -->
-    <tr class="clickable-row
-       @if(empty($purchase->invoice_no) || $purchase->total_amt == 0 || empty($purchase->invoice_date))
-            bg-light 
-        @endif
-        "
+    <tr class="clickable-row"
         data-id="{{ $purchase->id }}"
-        data-prID="{{ $purchase->pr_id }}"
-        data-prInvoiceNo="{{ $purchase->prInfo->invoice_no }}"
+        data-refNo="{{ $purchase->prInfo->ref_no }}"
         data-invoiceNo="{{$purchase->invoice_no}}"
-        data-courierAmount="{{$purchase->courier_amount}}"
-        data-courierGST="{{$purchase->courier_gst}}"
         data-invoiceDate="{{$purchase->invoice_date}}"
         data-purchaseId="{{ $purchase->purchase_no }}"
         data-status="{{$purchase->statusInfo->name ?? ''}}"
@@ -490,7 +483,7 @@ use Carbon\Carbon;
   <div class="modal-dialog modal-lg-custom">
     <div class="modal-content">
       <div class="modal-header">
-        <h5 class="modal-title" id="tenantRegistrationModalLabel">New Purchase</h5>
+        <h5 class="modal-title" id="tenantRegistrationModalLabel">New Purchase Order</h5>
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
       <div class="modal-body">
@@ -499,47 +492,34 @@ use Carbon\Carbon;
 
           <div id="product-details-section">
             <input type="hidden" class="form-control" id="suplier_id" name="suplier_id" value="0" />
-            <input type="hidden" class="form-control" id="pr_id" name="pr_id" value="0"/>
             <!-- First Row -->
             <div class="row mb-4">
-              <div class="col-md-4">
+              <div class="col-md-3">
                 <label for="invoice_no" class="form-label">Invoice No</label>
-                <input type="text" class="form-control" id="invoice_no" name="invoice_no" placeholder="Invoice No" value="{{ $returnInvoiceNo }}" readonly  />
+                <input type="text" class="form-control" id="invoice_no" name="invoice_no" placeholder="Invoice No" value="{{ $orderInvoiceNo }}" readonly  />
               </div>
-              <div class="col-md-4">
+              <div class="col-md-3">
                 <label for="invoice_date" class="form-label">Invoice Date</label>
                 <input type="date" class="form-control" id="invoice_date" name="invoice_date" value="{{ Carbon::now()->format('Y-m-d') }}" placeholder="Invoice Date" />
 
               </div>
-              <div class="col-md-4">
-                <label for="pr_invoice_no" class="form-label">PR Invoice No</label>
-                <input type="text" list="prSuggestions" class="form-control" id="pr_invoice_no" name="pr_invoice_no" placeholder="PR Invoice No" />
-                
-                <datalist id="prSuggestions">
-                  @foreach($purchaseInvoiceNos as $purchaseInvoiceNo)
-                    <option data-id="{{ $purchaseInvoiceNo->id }}" value="{{ $purchaseInvoiceNo->invoice_no }}"></option>
+              <div class="col-md-3">
+                <label for="dealer" class="form-label">Select Dealer</label>
+                <input type="text" list="dealerSuggestions" id="dealer" name="dealer" class="form-control" placeholder="Select Dealer" required>
+                <datalist id="dealerSuggestions">
+                  @foreach($dealers as $dealer)
+                    <option data-id="{{ $dealer->id }}" value="{{ $dealer->name }}"></option>
                   @endforeach
                 </datalist>
               </div>
+              <div class="col-md-3">
+                <label for="ref_no" class="form-label">Ref No</label>
+                <input type="text"  class="form-control" id="ref_no" name="ref_no" placeholder="Ref No" />
+                
+              </div>
+              
             </div>
 
-            <!-- Second Row -->
-            <div class="row mb-4">
-            <div class="col-md-4">
-                <label for="dealer" class="form-label">Select Dealer</label>
-                <input type="text" id="dealer" name="dealer" class="form-control" placeholder="Select Dealer" required>
-              </div>
-              <div class="col-md-4">
-                <label for="courier" class="form-label">Courier Amount</label>
-                <input type="number"  class="form-control" id="courier" name="courier" step="0.01" placeholder="Courier Amount" value="0" oninput="calculateSummary()"/>
-              </div>
-              <div class="col-md-4">
-                <label for="courier_gst" class="form-label">Courier GST</label>
-                <input type="number" class="form-control" id="courier_gst" name="courier_gst" step="0.01" placeholder="Courier GST" value="18" oninput="calculateSummary()"/>
-              </div>
-            </div>
-
-            <!-- Third Row -->
             <div id="product-rows">
             <div class="row mb-4 align-items-end">
               <div class="col-md-3">
@@ -654,30 +634,16 @@ use Carbon\Carbon;
                   placeholder="Invoice Date" value=""/>
               </div>
               <div class="col-md-4">
-                <label for="purchase_pr_invoice_no" class="form-label">PR Invoice No</label>
-                <input type="text" list="prSuggestions" class="form-control" id="purchase_pr_invoice_no" name="pr_invoice_no" placeholder="PR Invoice No" readonly/>
-                <input type="hidden" class="form-control" id="purchase_pr_id" name="pr_id" value="0"/>
-                
-              </div>
-            </div>
-
-            <!-- Second Row -->
-            <div class="row mb-4">
-              <div class="col-md-4">
                 <label for="purchase_dealer" class="form-label">Dealer</label>
                 <input type="text" list="dealerSuggestions" id="purchase_dealer" name="dealer" class="form-control" placeholder="Select Dealer" readonly>
               </div>
               <div class="col-md-4">
-                <label for="purchase_courier" class="form-label">Courier Amount</label>
-                <input type="number"  class="form-control" id="purchase_courier" name="courier" step="0.01" placeholder="Courier Amount" value="0" oninput="calculateSummary1()"/>
-              </div>
-              <div class="col-md-4">
-                <label for="purchase_courier_gst" class="form-label">Courier GST</label>
-                <input type="number" class="form-control" id="purchase_courier_gst" name="courier_gst" step="0.01" placeholder="Courier GST" value="18" oninput="calculateSummary1()" />
+                <label for="purchase_ref_no" class="form-label">Ref No</label>
+                <input type="text" class="form-control" id="purchase_ref_no" name="ref_no" placeholder="Ref No" readonly/>
+                
               </div>
             </div>
 
-            <!-- Third Row -->
             <div id="purchase-product-rows">
                 <!-- Purchase Item -->
           </div>
@@ -729,59 +695,6 @@ use Carbon\Carbon;
   </div>
 </div>
 
-<div class="modal fade" id="PayModal" tabindex="-1" aria-labelledby="PayModalLabel" aria-hidden="true">
-  <div class="modal-dialog modal-lg-custom2">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h5 class="modal-title" id="PayModalLabel">Bulk Payment</h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-      </div>
-      <div class="modal-body">
-        <form id="pay-form">
-          @csrf
-
-          <div id="pay-details-section">
-            <!-- First Row -->
-            <div class="row mb-4">
-              <div class="col-md-4">
-                <label for="pay_dealer" class="form-label">Select Dealer</label>
-                <input type="text" list="pay_dealerSuggestions" id="pay_dealer" name="dealer" class="form-control" placeholder="Select Dealer" required>
-                <datalist id="pay_dealerSuggestions">
-                  @foreach($dealers as $dealer)
-                    <option data-id="{{ $dealer->id }}" value="{{ $dealer->name }}"></option>
-                  @endforeach
-                </datalist>
-              </div>
-              <div class="col-md-4">
-                <label for="pay_total_amount" class="form-label">Total Amount</label>
-                <input type="number" class="form-control" id="pay_total_amount" name="total_amount" placeholder="Total Amount" readonly/>
-              </div>
-              <div class="col-md-4">
-                <label for="payment_amount" class="form-label">Payment Amount</label>
-                <input type="number" class="form-control" id="payment_amount" name="payment_amount" placeholder="Payment Amount" readonly/>
-              </div>
-            </div>
-
-            <div id="pay-rows"></div> <!-- Checkboxes will be loaded here -->
-
-            <div id="summary">
-              <div class="mb-4">
-                <label for="pay_note" class="form-label">Note</label>
-                <textarea id="pay_note" name="note" class="form-control" rows="3" placeholder="Enter Note" required></textarea>
-              </div>
-            </div>
-
-          </div>
-        </form>
-      </div>
-
-      <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-        <button type="submit" class="btn btn-primary" form="pay-form">Update</button>
-      </div>
-    </div>
-  </div>
-</div>
 
 @include('content.alert.alert')
 
@@ -847,6 +760,32 @@ use Carbon\Carbon;
     });
   });
 </script>
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    const dealer = document.getElementById('dealer');
+    
+    const suplierIdInput = document.getElementById('suplier_id');
+
+    // Create a mapping of mobile numbers to client details (name and id)
+    const dealerList = {
+        @foreach($dealers as $dealer)
+            "{{ $dealer->name }}": { name: "{{ $dealer->name }}", id: "{{ $dealer->id }}" },
+        @endforeach
+    };
+
+    // Listen for changes in the mobile input
+    dealer.addEventListener('input', function () {
+        const selectedDealer = dealer.value;
+
+        if (dealerList[selectedDealer]) {
+          suplierIdInput.value = dealerList[selectedDealer].id;
+        } else { 
+          suplierIdInput.value = 0;
+        }
+    });
+  });
+</script>
+
 <script>
 let products = @json($products); // Pass the products data to JavaScript
 
@@ -1083,12 +1022,7 @@ window.updateProductId = function (input) {
     let totalsgst = 0;
     let totalcgst = 0;
 
-    const courierAmount = parseFloat(document.getElementById('courier').value) || 0;
-    const courierGST = parseFloat(document.getElementById('courier_gst').value) || 0;
-
-    let courier_rate = courierAmount + (courierAmount * courierGST / 100);
-    courier_rate = Math.round(courier_rate);
-
+    
     // Loop through each product row to calculate sums
     document.querySelectorAll('#product-rows .row').forEach(row => {
       const purchaseAmount = parseFloat(row.querySelector('.purchase-amount')?.value || 0);
@@ -1112,8 +1046,6 @@ window.updateProductId = function (input) {
       totalcgst += cgst;
     });
 
-    // Add courier charge to total
-    totalAmount += courier_rate;
 
     // Calculate round off
     let finalTotal = netAmount + taxAmount;
@@ -1152,11 +1084,7 @@ window.updateProductId = function (input) {
   let totalsgst = 0;
   let totalcgst = 0;
   // Loop through each product row to calculate sums
-  const courierAmount = parseFloat(document.getElementById('purchase_courier').value) || 0;
-  const courierGST = parseFloat(document.getElementById('purchase_courier_gst').value) || 0;
 
-  let courier_rate = courierAmount + (courierAmount * courierGST / 100);
-  courier_rate = Math.round(courier_rate);
 
   document.querySelectorAll('#purchase-product-rows .row').forEach(row => {
     const purchaseAmount = parseFloat(row.querySelector('.purchaseitem-amount')?.value || 0);
@@ -1183,10 +1111,10 @@ window.updateProductId = function (input) {
   });
 
   // Update summary fields
-  totalAmount = totalAmount + courier_rate;
+  totalAmount = totalAmount
 
     let roundOff = 0;
-    let finalTotal = netAmount + taxAmount + courier_rate;
+    let finalTotal = netAmount + taxAmount;
     let roundedTotal = Math.round(totalAmount);
     roundOff = (roundedTotal - finalTotal).toFixed(2);
 
@@ -1213,106 +1141,6 @@ document.addEventListener('input', (event) => {
 </script>
 
 <script>
-  document.addEventListener('DOMContentLoaded', function () {
-    const prInvoice = document.getElementById('pr_invoice_no');
-    const prID = document.getElementById('pr_id');
-    const dealer = document.getElementById('dealer');
-    const suplierIdInput = document.getElementById('suplier_id');
-
-    // Mapping of invoice numbers to dealer info
-    const invoiceList = {
-      @foreach($purchaseInvoiceNos as $purchaseInvoiceNo)
-        "{{ $purchaseInvoiceNo->invoice_no }}": {
-          invoice_no: "{{ $purchaseInvoiceNo->invoice_no }}",
-          id: "{{ $purchaseInvoiceNo->id }}",
-          dealer_name: "{{ $purchaseInvoiceNo->dealerInfo->name }}",
-          dealer_id: "{{ $purchaseInvoiceNo->supplier_id }}"
-        },
-      @endforeach
-    };
-
-    // Listen for changes in invoice number input
-    prInvoice.addEventListener('input', function () {
-      const selectedInvoice = prInvoice.value.trim();
-
-      if (invoiceList[selectedInvoice]) {
-        suplierIdInput.value = invoiceList[selectedInvoice].dealer_id;
-        dealer.value = invoiceList[selectedInvoice].dealer_name;
-        prID.value = invoiceList[selectedInvoice].id;
-      } else {
-        suplierIdInput.value = '';
-        dealer.value = '';
-        prID.value = '';
-      }
-    });
-  });
-</script>
-
-<script>
-  document.addEventListener('DOMContentLoaded', function () {
-    const dealerInput = document.getElementById('pay_dealer');
-    const totalAmountInput = document.getElementById('pay_total_amount');
-    const paymentAmountInput = document.getElementById('payment_amount');
-    const payRows = document.getElementById('pay-rows');
-
-    // Ensure purchaseDue is correctly formatted as an array of objects
-    const purchaseDue = @json($purchaseDue);
-
-    dealerInput.addEventListener('input', function () {
-        const selectedDealer = dealerInput.value;
-        const selectedOption = document.querySelector(`#pay_dealerSuggestions option[value="${selectedDealer}"]`);
-
-        if (selectedOption) {
-            const dealerId = selectedOption.getAttribute('data-id');
-
-            // Filter purchases by supplier_id
-            const filteredPurchases = purchaseDue.filter(p => p.supplier_id == dealerId);
-
-            // Calculate total amount
-            const totalAmount = filteredPurchases.reduce((sum, p) => sum + parseFloat(p.total_amt), 0);
-            totalAmountInput.value = totalAmount;
-
-            // Reset payment amount
-            paymentAmountInput.value = 0;
-
-            // Generate checkboxes dynamically
-            payRows.innerHTML = ''; // Clear previous checkboxes
-            filteredPurchases.forEach(p => {
-              const checkboxHtml = `
-                <div class="form-check">
-                    <input class="form-check-input purchase-checkbox" type="checkbox" name="purchase_ids[]" value="${p.id}" data-amount="${p.total_amt}" id="purchase_${p.id}">
-                    <label class="form-check-label" for="purchase_${p.id}">
-                        ${p.invoice_no} - ₹${p.total_amt}
-                    </label>
-                </div>
-            `;
-                payRows.innerHTML += checkboxHtml;
-            });
-
-            // Attach event listeners to checkboxes
-            document.querySelectorAll('.purchase-checkbox').forEach(checkbox => {
-                checkbox.addEventListener('change', updatePaymentAmount);
-            });
-        } else {
-            totalAmountInput.value = '';
-            paymentAmountInput.value = '';
-            payRows.innerHTML = '';
-        }
-    });
-
-    function updatePaymentAmount() {
-        let paymentAmount = 0;
-        document.querySelectorAll('.purchase-checkbox:checked').forEach(checkbox => {
-            paymentAmount += parseFloat(checkbox.getAttribute('data-amount'));
-        });
-        paymentAmountInput.value = paymentAmount;
-    }
-  });
-</script>
-
-
-
-<script>
     document.addEventListener('DOMContentLoaded', function () {
     document.querySelectorAll('.view-details').forEach(item => {
         item.addEventListener('click', function () {
@@ -1322,8 +1150,7 @@ document.addEventListener('input', (event) => {
             let id = row.getAttribute('data-id');
             let purchaseNo = row.getAttribute('data-purchaseId');
             let invoiceNo = row.getAttribute('data-invoiceNo');
-            let prID = row.getAttribute('data-prID');
-            let prInvoiceNo = row.getAttribute('data-prInvoiceNo');
+            let refNo = row.getAttribute('data-refNo');
             let invoiceDate = row.getAttribute('data-invoiceDate');
             let paidAmount = row.getAttribute('data-paidAmount');
             let purchaseAmount = row.getAttribute('data-purchaseAmount');
@@ -1336,19 +1163,10 @@ document.addEventListener('input', (event) => {
             let netAmount = row.getAttribute('data-netAmount');
             let dealer = row.getAttribute('data-dealer');
             let purchaseItemInfos = row.getAttribute('data-purchaseItemInfo');
-            let courierAmount = row.getAttribute('data-courierAmount');
-            let courierGST = row.getAttribute('data-courierGST');
 
-            if (courierGST == 0){
-              courier_GST = 18;
-            }
-            else{
-              courier_GST = courierGST;
-            }
             document.getElementById('id').value = id;
             document.getElementById('purchase_invoice_no').value = invoiceNo;
-            document.getElementById('purchase_pr_id').value = prID;
-            document.getElementById('purchase_pr_invoice_no').value = prInvoiceNo;
+            document.getElementById('purchase_ref_no').value = refNo;
             document.getElementById('purchase_invoice_date').value = invoiceDate;
             document.getElementById('purchase_dealer').value = dealer;
             document.getElementById('purchase_net_amount').value = netAmount;
@@ -1356,8 +1174,6 @@ document.addEventListener('input', (event) => {
             document.getElementById('purchase_total_amount').value = totalAmount;
             document.getElementById('purchase_total_sgst').value = sgst;
             document.getElementById('purchase_total_cgst').value = cgst;
-            document.getElementById('purchase_courier').value = courierAmount;
-            document.getElementById('purchase_courier_gst').value = courier_GST;
             document.getElementById('purchase_round_off').value = roundOff;
           
 let purchaseItems = JSON.parse(purchaseItemInfos);
@@ -1489,7 +1305,7 @@ $(document).ready(function () {
                 const formData = $(this).serialize();
                 showLoader();
                 $.ajax({
-                    url: "{{ route('purchase-return-create') }}",
+                    url: "{{ route('purchase-order-create') }}",
                     type: 'POST',
                     data: formData,
                     success: function (response) {

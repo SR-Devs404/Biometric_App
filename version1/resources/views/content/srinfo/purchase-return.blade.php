@@ -1116,7 +1116,7 @@ window.updateProductId = function (input) {
     totalAmount += courier_rate;
 
     // Calculate round off
-    let finalTotal = netAmount + taxAmount;
+    let finalTotal = netAmount + taxAmount + courier_rate;
     let roundedTotal = Math.round(totalAmount);
     let roundOff = (roundedTotal - finalTotal).toFixed(2);
     
