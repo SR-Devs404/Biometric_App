@@ -248,6 +248,10 @@ Route::post('/send-purchase_return', [PurchaseController::class, 'sendBill'])->n
 Route::get('/purchase-order', [PurchaseController::class, 'purchaseOrder'])->name('purchase-order');
 Route::post('/purchase-order-create', [PurchaseController::class, 'purchaseOrderCreation'])->name('purchase-order-create');
 Route::post('/purchase-order-update', [PurchaseController::class, 'purchaserOrderUpdation'])->name('purchase-order-update');
+Route::post('/purchase-order-status-update', [PurchaseController::class, 'purchaseOrderSatausUpdate'])->name('purchase-order-status-update');
+Route::post('/purchase-order-note-update', [PurchaseController::class, 'purchaseOrderNoteUpdation'])->name('purchase-order-note-update');
+
+
 
 
 

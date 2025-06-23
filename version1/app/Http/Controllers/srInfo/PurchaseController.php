@@ -1793,7 +1793,7 @@ public function purchaseOrder(Request $request){
             
             
             DB::commit();
-            return response()->json(['success' => true, 'message' => 'Purchase Return created successfully!'], 200);
+            return response()->json(['success' => true, 'message' => 'Purchase Order created successfully!'], 200);
     
         } catch (\Exception $e) {
             if (DB::transactionLevel() > 0) {
@@ -1932,7 +1932,7 @@ public function purchaseOrder(Request $request){
             }
             }
             DB::commit();
-            return response()->json(['success' => true, 'message' => 'Purchase updated successfully!'], 200);
+            return response()->json(['success' => true, 'message' => 'Order updated successfully!'], 200);
     
         } catch (\Exception $e) {
             if (DB::transactionLevel() > 0) {
@@ -1956,21 +1956,15 @@ public function purchaseOrder(Request $request){
             // Start the transaction
             DB::beginTransaction();
     
-                $purchase = PurchaseReturn::find($id);
+                $purchase = PurchaseOrder::find($id);
 
-                $totalPaidAmount = $purchase->paid_amount + $request->paid_amount;
-
-                if($totalPaidAmount > $purchase->total_amt){
-
-                return response()->json(['success' => false, 'message' => 'Paid Amount is greater than Total Amount '], 400);
-
-                }
-            
+                
                 if ($purchase) {
                     $purchase->status = $status;
                     $purchase->updated_by = $user->id;
-                    $purchase->paid_date = Carbon::now();
-                    $purchase->paid_amount += $request->paid_amount;               
+                    if($status == 42){
+                        $purchase->approved_date = Carbon::now();
+                    }                             
                     $purchase->save();
                 }
                     
@@ -2004,7 +1998,7 @@ public function purchaseOrder(Request $request){
             // Start the transaction
             DB::beginTransaction();
     
-                $purchase = PurchaseReturn::find($id);
+                $purchase = PurchaseOrder::find($id);
             
                 if ($purchase) {
                     $purchase->note = $note;

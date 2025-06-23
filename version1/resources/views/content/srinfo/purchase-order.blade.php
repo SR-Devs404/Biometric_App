@@ -308,12 +308,6 @@ use Carbon\Carbon;
               @endforeach
             </select>
           </div>
-          <div class="mb-4 d-none" id="paid-amount-group">
-            <label for="paid-amount" class="form-label">Paid Amount</label>
-            <input type="number" id="paid-amount" name="paid_amount" class="form-control" placeholder="Enter Paid Amount">
-          </div>
-        </form>
-      </div>
       <div class="modal-footer">
         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
         <button type="submit" class="btn btn-primary" form="status-form">Update</button>
@@ -738,24 +732,6 @@ use Carbon\Carbon;
 
     // Attach the debounce function to the search input
     document.getElementById('searchInput').addEventListener('input', debounceSearch);
-</script>
-<script>
-  document.addEventListener('DOMContentLoaded', function () {
-    const purchaseStatus = document.getElementById('purchase-status');
-    const paidAmountGroup = document.getElementById('paid-amount-group');
-
-    purchaseStatus.addEventListener('change', function () {
-      if (this.value === '39') { // Show Paid Amount input if status value is 3
-        paidAmountGroup.classList.remove('d-none');
-      } 
-      else if (this.value === '40') { // Show Paid Amount input if status value is 3
-        paidAmountGroup.classList.remove('d-none');
-      }
-      else { // Hide Paid Amount input for other status values
-        paidAmountGroup.classList.add('d-none');
-      }
-    });
-  });
 </script>
 <script>
   document.addEventListener('DOMContentLoaded', function () {
@@ -1501,7 +1477,7 @@ $(document).ready(function () {
                 const formData = $(this).serialize();
                 showLoader();
                 $.ajax({
-                    url: "{{ route('purchase-return-status-update') }}",
+                    url: "{{ route('purchase-order-status-update') }}",
                     type: 'POST',
                     data: formData,
                     success: function (response) {
@@ -1576,7 +1552,7 @@ $(document).ready(function () {
                 const formData = $(this).serialize();
                 showLoader();
                 $.ajax({
-                    url: "{{ route('purchase-return-note-update') }}",
+                    url: "{{ route('purchase-order-note-update') }}",
                     type: 'POST',
                     data: formData,
                     success: function (response) {
