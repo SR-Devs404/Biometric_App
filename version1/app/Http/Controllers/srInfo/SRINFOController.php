@@ -4488,6 +4488,14 @@ public function getProductDetails(Request $request)
             'includeDownload' => $includeDownload,
         ]);
     }
+    elseif ($pdfType == 4){
+        return redirect()->route('purchase-order-pdf', [
+            'id' => $invoiceID,
+            'includeSeal' => $includeSeal,
+            'includeStatus' => $includeStatus,
+            'includeDownload' => $includeDownload,
+        ]);
+    }
 
     
 }
@@ -4504,6 +4512,13 @@ public function downloadPdf($id,$pdfType,$includeSeal,$includeStatus){
     }
     elseif ($pdfType == 3) {
         return redirect()->route('pr-pdf-download', [
+            'id' => $id,
+            'includeSeal' => $includeSeal,
+            'includeStatus' => $includeStatus,
+        ]);
+    }
+    elseif ($pdfType == 4) {
+        return redirect()->route('po-pdf-download', [
             'id' => $id,
             'includeSeal' => $includeSeal,
             'includeStatus' => $includeStatus,

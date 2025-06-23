@@ -355,7 +355,7 @@ use Carbon\Carbon;
         <form id="send-form">
           @csrf
           <input type="hidden" class="form-label" name="invoice_id" id="invoiceID" value="0">
-          <input type="hidden" name="pdf_type" id="send_pdf_type" value="3">
+          <input type="hidden" name="pdf_type" id="send_pdf_type" value="4">
           <div class="mb-4">
             <label for="mobile-no" class="form-label">Mobile No</label>
             <input type="number" id="mobile-no" name="mobile" class="form-control" placeholder="Enter Mobile No">
@@ -397,7 +397,7 @@ use Carbon\Carbon;
 
                 <div class="modal-body">
                     <input type="hidden" name="id" id="invoice_id">
-                    <input type="hidden" name="pdf_type" id="pdf_type" value="3">
+                    <input type="hidden" name="pdf_type" id="pdf_type" value="4">
 
                     <div class="d-flex align-items-center gap-4 mt-2">
                       <div class="form-check">

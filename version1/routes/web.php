@@ -250,6 +250,8 @@ Route::post('/purchase-order-create', [PurchaseController::class, 'purchaseOrder
 Route::post('/purchase-order-update', [PurchaseController::class, 'purchaserOrderUpdation'])->name('purchase-order-update');
 Route::post('/purchase-order-status-update', [PurchaseController::class, 'purchaseOrderSatausUpdate'])->name('purchase-order-status-update');
 Route::post('/purchase-order-note-update', [PurchaseController::class, 'purchaseOrderNoteUpdation'])->name('purchase-order-note-update');
+Route::get('/purchase-order-pdf/{id}/{includeSeal}/{includeStatus}/{includeDownload}', [PurchaseController::class, 'pdfPurchaseOrder'])->name('purchase-order-pdf');
+
 
 
 
@@ -325,6 +327,7 @@ Route::post('/auth/register', [RegisterBasic::class, 'register'])->name('registe
 Route::get('/auth/forgot-password-basic', [ForgotPasswordBasic::class, 'index'])->name('auth-reset-password-basic');
 Route::get('/salespdfdownloadsr/{id}/{includeSeal}/{includeStatus}', [SalesController::class, 'pdfSalesDownload'])->name('sales-pdf-download-sr');
 Route::get('/prpdfdownload/{id}/{includeSeal}/{includeStatus}', [PurchaseController::class, 'pdfPurchaseDownload'])->name('pr-pdf-download');
+Route::get('/popdfdownload/{id}/{includeSeal}/{includeStatus}', [PurchaseController::class, 'pdfPurchaseOrderDownload'])->name('po-pdf-download');
 Route::get('/estimatepdfdownloadsr/{id}', [SRINFOController::class, 'pdfEstimateDownload'])->name('estimate-pdf-download-sr');
 Route::post('/auth/send-otp', [ForgotPasswordBasic::class, 'sendOTP'])->name('sendOTP');
 Route::get('/auth-otp/{userID}/{otp}', [ForgotPasswordBasic::class, 'authOTP'])->name('auth-otp');
