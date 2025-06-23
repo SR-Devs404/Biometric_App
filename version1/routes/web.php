@@ -314,7 +314,7 @@ Route::get('/auth/register-basic', [RegisterBasic::class, 'index'])->name('auth-
 Route::post('/auth/register', [RegisterBasic::class, 'register'])->name('register');
 Route::get('/auth/forgot-password-basic', [ForgotPasswordBasic::class, 'index'])->name('auth-reset-password-basic');
 Route::get('/salespdfdownloadsr/{id}/{includeSeal}/{includeStatus}', [SalesController::class, 'pdfSalesDownload'])->name('sales-pdf-download-sr');
-Route::get('/prpdfdownload/{id}/{includeSeal}/{includeStatus}', [PurchaseReturn::class, 'pdfPurchaseDownload'])->name('pr-pdf-download');
+Route::get('/prpdfdownload/{id}/{includeSeal}/{includeStatus}', [PurchaseController::class, 'pdfPurchaseDownload'])->name('pr-pdf-download');
 Route::get('/estimatepdfdownloadsr/{id}', [SRINFOController::class, 'pdfEstimateDownload'])->name('estimate-pdf-download-sr');
 Route::post('/auth/send-otp', [ForgotPasswordBasic::class, 'sendOTP'])->name('sendOTP');
 Route::get('/auth-otp/{userID}/{otp}', [ForgotPasswordBasic::class, 'authOTP'])->name('auth-otp');
