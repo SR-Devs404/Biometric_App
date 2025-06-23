@@ -873,6 +873,8 @@ function addProductRow1() {
 
 function removeProductRow(button) {
   button.closest('.row').remove();
+  calculateSummary();
+  calculateSummary1();
 }
 
 function updateProductDetails(input) {
