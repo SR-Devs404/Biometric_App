@@ -2438,7 +2438,7 @@ public function whatsAppData($id,$templateName,$mobile,$pdfType,$includeSeal,$in
     else{
     $billing = PurchaseOrder::find($id);
 
-    $type = "Purchase Order"
+    $type = "Purchase Order";
     }
 
     if($mobile == 0){
