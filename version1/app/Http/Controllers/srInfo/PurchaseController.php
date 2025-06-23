@@ -2433,10 +2433,12 @@ public function whatsAppData($id,$templateName,$mobile,$pdfType,$includeSeal,$in
     if($pdfType == 3){
     $billing = PurchaseReturn::find($id);
 
+    $type = "Purchase Return";
     }
     else{
     $billing = PurchaseOrder::find($id);
 
+    $type = "Purchase Order"
     }
 
     if($mobile == 0){
