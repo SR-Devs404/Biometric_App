@@ -2217,11 +2217,11 @@ private function purchaseOrderPdf($invoice, $grandTotalInWords, $includeSeal, $i
             <img src="' . $headerPath . '" alt="Header Image">
         </div>';
 if($includeStatus == 1){
-$html .='<h3 style="text-align: center; color: ' . $theme->primaryColor . '; margin: 5px 0;"> PURCHASE Order - '. $invoice->statusInfo->name .'</h3>';
+$html .='<h3 style="text-align: center; color: ' . $theme->primaryColor . '; margin: 5px 0;"> PURCHASE ORDER - '. $invoice->statusInfo->name .'</h3>';
 
 }
 else{
-$html .='<h3 style="text-align: center; color: ' . $theme->primaryColor . '; margin: 5px 0;"> PURCHASE Order </h3>';
+$html .='<h3 style="text-align: center; color: ' . $theme->primaryColor . '; margin: 5px 0;"> PURCHASE ORDER </h3>';
 
 }
 
