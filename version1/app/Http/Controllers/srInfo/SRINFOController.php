@@ -4481,7 +4481,7 @@ public function getProductDetails(Request $request)
         ]);
     }
     elseif ($pdfType == 3){
-        return redirect()->route('sales-pdf-sr', [
+        return redirect()->route('purchase-return-pdf', [
             'id' => $invoiceID,
             'includeSeal' => $includeSeal,
             'includeStatus' => $includeStatus,
@@ -4497,6 +4497,13 @@ public function downloadPdf($id,$pdfType,$includeSeal,$includeStatus){
 
         if ($pdfType == 1) {
         return redirect()->route('sales-pdf-download-sr', [
+            'id' => $id,
+            'includeSeal' => $includeSeal,
+            'includeStatus' => $includeStatus,
+        ]);
+    }
+    elseif ($pdfType == 3) {
+        return redirect()->route('pr-pdf-download', [
             'id' => $id,
             'includeSeal' => $includeSeal,
             'includeStatus' => $includeStatus,

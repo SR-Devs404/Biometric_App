@@ -234,6 +234,7 @@ use Carbon\Carbon;
         data-totalAmount="{{$purchase->total_amt}}"
         data-sgst="{{$purchase->sgst_amt}}"
         data-cgst="{{$purchase->cgst_amt}}"
+        data-roundOff="{{$purchase->round_off}}"
         data-saleAmount="{{$purchase->sale_amount}}"
         data-purchaseAmount="{{$purchase->purchase_amount}}"
         data-paidAmount="{{$purchase->paid_amount}}"
@@ -252,7 +253,7 @@ use Carbon\Carbon;
             </a>
             <a href="javascript:void(0);" 
               class="hover-link open-pdf-modal" 
-              data-id="{{ $invoice->id }}" >
+              data-id="{{ $purchase->id }}" >
                 <i class="mdi mdi-download"></i>
             </a>
 
@@ -702,15 +703,15 @@ use Carbon\Carbon;
                   </div>
                   <div class="col-md-2">
                     <label for="purchase_tax_amount" class="form-label">Tax Amount</label>
-                    <input type="number" class="form-control" id="purchase_tax_amount" name="tax_amount" placeholder="Tax Amount" value="" readonly />
+                    <input type="number" class="form-control" id="purchase_tax_amount" name="tax_amount" placeholder="Tax Amount" value="0" readonly />
                   </div>
                   <div class="col-md-2">
                     <label for="purchase_round_off" class="form-label">Round Off</label>
-                    <input type="number" class="form-control" id="purchase_round_off" name="round_off" placeholder="Round Off" value="" readonly />
+                    <input type="number" class="form-control" id="purchase_round_off" name="round_off" placeholder="Round Off" value="0" readonly />
                   </div>
                   <div class="col-md-2">
                     <label for="purchase_total_amount" class="form-label">Total Amount</label>
-                    <input type="number" class="form-control" id="purchase_total_amount" name="total_amount" placeholder="Total" value="" readonly />
+                    <input type="number" class="form-control" id="purchase_total_amount" name="total_amount" placeholder="Total" value="0" readonly />
 
                   </div>
                 </div>
@@ -1182,13 +1183,14 @@ window.updateProductId = function (input) {
   });
 
   // Update summary fields
-  totalAmount =totalAmount + courier_rate;
+  totalAmount = totalAmount + courier_rate;
 
+    let roundOff = 0;
     let finalTotal = netAmount + taxAmount + courier_rate;
     let roundedTotal = Math.round(totalAmount);
-    let roundOff = (roundedTotal - finalTotal).toFixed(2);
+    roundOff = (roundedTotal - finalTotal).toFixed(2);
 
-  document.querySelector('input[id="purchase_round_off"]').value = roundOff.toFixed(2);  
+  document.querySelector('input[id="purchase_round_off"]').value = roundOff;  
   document.querySelector('input[id="purchase_net_amount"]').value = netAmount.toFixed(2);
   document.querySelector('input[id="purchase_tax_amount"]').value = taxAmount.toFixed(2);
   document.querySelector('input[id="purchase_total_amount"]').value = totalAmount.toFixed(2);
@@ -1330,6 +1332,7 @@ document.addEventListener('input', (event) => {
             let totalTax = row.getAttribute('data-totalTax');
             let sgst = row.getAttribute('data-sgst');
             let cgst = row.getAttribute('data-cgst');
+            let roundOff = row.getAttribute('data-roundOff');
             let netAmount = row.getAttribute('data-netAmount');
             let dealer = row.getAttribute('data-dealer');
             let purchaseItemInfos = row.getAttribute('data-purchaseItemInfo');
@@ -1355,6 +1358,7 @@ document.addEventListener('input', (event) => {
             document.getElementById('purchase_total_cgst').value = cgst;
             document.getElementById('purchase_courier').value = courierAmount;
             document.getElementById('purchase_courier_gst').value = courier_GST;
+            document.getElementById('purchase_round_off').value = roundOff;
           
 let purchaseItems = JSON.parse(purchaseItemInfos);
 let purchaseItemDetailsContainer = document.getElementById('purchase-product-rows');
@@ -1930,5 +1934,83 @@ document.addEventListener('DOMContentLoaded', function () {
 }
 
 </script>
+<script>
+$(document).ready(function () {
+    $('#send-form').on('submit', function (e) {
+        e.preventDefault();
+
+        // Show SweetAlert confirmation
+        $('#sendBill').modal('hide');
+        Swal.fire({
+            title: 'Are you sure?',
+            text: "You won't be able to revert this!",
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#3085d6',
+            cancelButtonColor: '#d33',
+            confirmButtonText: 'Yes, submit it!',
+            reverseButtons: true,
+        }).then((result) => {
+            if (result.isConfirmed) {
+                const formData = $(this).serialize();
+                showLoader();
+                $.ajax({
+                    url: "{{ route('send-purchase_return') }}",
+                    type: 'POST',
+                    data: formData,
+                    success: function (response) {
+                        if (response.success) {
+                          hideLoader();
+                            showAlert(response.message, 'alert-success', 'mdi mdi-check-circle-outline');
+                            setTimeout(() => {
+                                location.reload();
+                            }, 3000);
+                        } else {
+                          hideLoader();
+                            showAlert(response.message, 'alert-danger', 'mdi mdi-alert-outline');
+                            setTimeout(() => {
+                                // location.reload();
+                            }, 3000);
+                        }
+                    },
+                    error: function (xhr, status, error) {
+                      hideLoader();
+                        const message = xhr.responseJSON?.message || 'An unexpected error occurred.';
+                        showAlert(message, 'alert-danger', 'mdi mdi-alert-outline');
+                        setTimeout(() => {
+                            // location.reload();
+                        }, 3000);
+                    }
+                });
+            }
+        });
+    });
+
+    function showLoader() {
+        $('#loadingOverlay').fadeIn();
+    }
+
+    function hideLoader() {
+        $('#loadingOverlay').fadeOut();
+    }
+
+    function showAlert(message, alertType, iconClass) {
+        $('#alertMessage').text(message);
+        $('#alertContainer').removeClass('alert-success alert-danger').addClass(alertType);
+        $('#alertContainer').show();
+        $('#alertContainer .icon-left i').attr('class', iconClass);
+
+        $('.progress-bar').css('width', '100%');
+        setTimeout(() => {
+            $('.progress-bar').css('width', '0%');
+        }, 50);
+
+        setTimeout(() => {
+            $('#alertContainer').fadeOut();
+        }, 3000);
+    }
+});
+</script>
+
 @endsection
 

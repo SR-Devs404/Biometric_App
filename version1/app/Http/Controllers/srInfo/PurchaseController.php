@@ -704,7 +704,7 @@ class PurchaseController extends Controller
         $purchaseAmountQuery = PurchaseReturn::query();
         $pendingQuery = PurchaseReturn::query();
 
-        $query = PurchaseReturn::with(['statusInfo', 'dealerInfo:id,name,mobile_no','updatedByInfo:id,name','createdByInfo:id,name','prInfo:id,invoice_no',
+        $query = PurchaseReturn::with(['statusInfo', 'dealerInfo:id,name,mobile_no,billing_name,billing_mobile,billing_address,gst_no','updatedByInfo:id,name','createdByInfo:id,name','prInfo:id,invoice_no',
             'purchaseItemInfo'=> function($query) {
                 $query->with(['productInfo:id,name']);
                 },
@@ -854,6 +854,7 @@ class PurchaseController extends Controller
                         'net_amt' => $request->net_amount,
                         'sgst_amt' => $request->total_sgst,
                         'cgst_amt' => $request->total_cgst,
+                        'round_off' => $request->round_off,
                         'status' => 38,
                         'courier_amount' => $request->courier,
                         'courier_gst' => $request->courier_gst,
@@ -899,7 +900,6 @@ class PurchaseController extends Controller
                         'sgst_tax' => $request->sgst_tax[$index] ?? 0,
                         'cgst_tax' => $request->cgst_tax[$index] ?? 0,
                         'total_rate' => $request->total_rate[$index] ?? 0,
-                        'round_off' => $request->round_off[$index] ?? 0,
                         'created_by' => $user->id,
                         'purchase_item_id' => $purchaseItemID->id ?? 0,
                        ]);
@@ -963,6 +963,7 @@ class PurchaseController extends Controller
                 $purchase->total_amt = $request->total_amount;
                 $purchase->sgst_amt = $request->total_sgst;
                 $purchase->cgst_amt = $request->total_cgst;
+                $purchase->round_off = $request->round_off;
                 $purchase->updated_by = $user->id;
                 $purchase->courier_amount = $request->courier;
                 $purchase->courier_gst = $request->courier_gst;
@@ -1026,7 +1027,6 @@ class PurchaseController extends Controller
                                 $purchaseItem->sgst_tax = $request->sgst_tax[$index] ?? 0;
                                 $purchaseItem->cgst_tax = $request->cgst_tax[$index] ?? 0;
                                 $purchaseItem->total_rate = $request->total_rate[$index] ?? 0;
-                                $purchaseItem->round_off = $request->round_off[$index] ?? 0;
                                 $purchaseItem->updated_by = $user->id;
                                 $purchaseItem->save();
                             }
@@ -1063,7 +1063,6 @@ class PurchaseController extends Controller
                         'sgst_tax' => $request->sgst_tax[$index] ?? 0,
                         'cgst_tax' => $request->cgst_tax[$index] ?? 0,
                         'total_rate' => $request->total_rate[$index] ?? 0,
-                        'round_off' => $request->round_off[$index] ?? 0,
                         'created_by' => $user->id,
                         'purchase_item_id' => $purchaseItemID->id ?? 0,
                        ]);
@@ -1242,14 +1241,14 @@ class PurchaseController extends Controller
             $grandTotalInWords = ucwords($grandTotalInWords);
         
             
-                $html = $this->salesPdf($invoice,$grandTotalInWords,$includeSeal,$includeStatus);
+                $html = $this->purchasePdf($invoice,$grandTotalInWords,$includeSeal,$includeStatus);
         
             
 
             $pdf = App::make('dompdf.wrapper');
             $pdf->loadHTML($html);
         
-            $cleanedName = $this->cleaneName($invoice->clientInfo->billing_name);
+            $cleanedName = $this->cleaneName($invoice->dealerInfo->billing_name);
 
             $dateType = $settings->dateFormate;
 
@@ -1326,6 +1325,8 @@ private function purchasePdf($invoice, $grandTotalInWords, $includeSeal, $includ
     $watermarkPath = public_path('assets/img/icons/brands/watermark.png');
 
     $theme = $this->theme;
+
+    $sno = 1;
 
     $html = '
     <!DOCTYPE html>
@@ -1418,11 +1419,11 @@ private function purchasePdf($invoice, $grandTotalInWords, $includeSeal, $includ
             <img src="' . $headerPath . '" alt="Header Image">
         </div>';
 if($includeStatus == 1){
-$html .='<h3 style="text-align: center; color: ' . $theme->primaryColor . '; margin: 5px 0;"> SALES INVOICE - '. $invoice->statusInfo->name .'</h3>';
+$html .='<h3 style="text-align: center; color: ' . $theme->primaryColor . '; margin: 5px 0;"> PURCHASE RETURN - '. $invoice->statusInfo->name .'</h3>';
 
 }
 else{
-$html .='<h3 style="text-align: center; color: ' . $theme->primaryColor . '; margin: 5px 0;"> SALES INVOICE</h3>';
+$html .='<h3 style="text-align: center; color: ' . $theme->primaryColor . '; margin: 5px 0;"> PURCHASE RETURN </h3>';
 
 }
 
@@ -1434,22 +1435,22 @@ $html.='
         <table style="width: 100%; border-collapse: collapse; font-family: DejaVu Sans; border:none; margin-top: 1px;">
             <tr>
                 <td style="font-size: 13px; font-weight: bold; white-space: nowrap; vertical-align: top; width: 90px; border:none;">Name</td>
-                <td style="font-size: 13px; vertical-align: top; border:none;"><strong>: </strong> '. strtoupper($invoice->clientInfo->billing_name) .'</td>
+                <td style="font-size: 13px; vertical-align: top; border:none;"><strong>: </strong> '. strtoupper($invoice->dealerInfo->billing_name) .'</td>
             </tr>
             <tr>
                 <td style="font-size: 13px; font-weight: bold; white-space: nowrap; vertical-align: top; border:none;">Mobile</td>
-                <td style="font-size: 13px; vertical-align: top; border:none;"><strong>: </strong> '. $invoice->clientInfo->billing_mobile .'</td>
+                <td style="font-size: 13px; vertical-align: top; border:none;"><strong>: </strong> '. $invoice->dealerInfo->billing_mobile .'</td>
             </tr>';
-         if (!empty($invoice->clientInfo->billing_address)) { 
+         if (!empty($invoice->dealerInfo->billing_address)) { 
             $html .= '<tr>
                 <td style="font-size: 13px; font-weight: bold; vertical-align: top; border:none;">Address</td>
-                <td style="font-size: 13px; vertical-align: top; border:none;"><strong>: </strong>'. $invoice->clientInfo->billing_address .'</td>
+                <td style="font-size: 13px; vertical-align: top; border:none;"><strong>: </strong>'. $invoice->dealerInfo->billing_address .'</td>
             </tr>';
             } 
-            if ($invoice->type != 2 && !empty($invoice->clientInfo->gst_no)) { 
+            if ($invoice->type != 2 && !empty($invoice->dealerInfo->gst_no)) { 
            $html .=' <tr>
                 <td style="font-size: 13px; font-weight: bold; white-space: nowrap; vertical-align: top; border:none;">GST</td>
-                <td style="font-size: 13px; vertical-align: top; border:none;"><strong>: </strong>'. $invoice->clientInfo->gst_no .'</td>
+                <td style="font-size: 13px; vertical-align: top; border:none;"><strong>: </strong>'. $invoice->dealerInfo->gst_no .'</td>
             </tr>';
              } 
         $html .='</table>
@@ -1458,12 +1459,16 @@ $html.='
     <td style="width: 40%; vertical-align: top; padding: 6px; margin-top: 1px;">
         <table style="width: 100%; border-collapse: collapse; font-family: DejaVu Sans; margin-top: 1px;">
             <tr>
-                <td style="font-size: 13px; font-weight: bold; white-space: nowrap; vertical-align: top; width: 100px; border:none;">Invoice No</td>
+                <td style="font-size: 13px; font-weight: bold; white-space: nowrap; vertical-align: top; width: 100px; border:none;">Return No</td>
                 <td style="font-size: 13px; vertical-align: top; border:none;"><strong>: </strong> '. $invoice->invoice_no .'</td>
             </tr>
             <tr>
-                <td style="font-size: 13px; font-weight: bold; white-space: nowrap; vertical-align: top; border:none;">Invoice Date</td>
+                <td style="font-size: 13px; font-weight: bold; white-space: nowrap; vertical-align: top; border:none;">Return Date</td>
                 <td style="font-size: 13px; vertical-align: top; border:none;"><strong>: </strong> '.Carbon::parse($invoice->created_at)->format('d-m-Y').'</td>
+            </tr>
+            <tr>
+                <td style="font-size: 13px; font-weight: bold; white-space: nowrap; vertical-align: top; border:none;">Invoice No</td>
+                <td style="font-size: 13px; vertical-align: top; border:none;"><strong>: </strong> '.$invoice->prInfo->invoice_no.'</td>
             </tr>
         </table>
     </td>
@@ -1479,11 +1484,8 @@ $html.='
     <th style="width: 44%; font-family: DejaVu Sans; font-size: 13px; font-weight: bold; text-align: center; vertical-align: middle; padding: 5px;">Item Description</th>
     <th style="width: 12%; font-family: DejaVu Sans; font-size: 13px; font-weight: bold; text-align: center; vertical-align: middle; padding: 5px;">HSN/SAC</th>';
     
-    if ($invoice->type == 3) {
-        $html .= '<th style="width: 8%; font-family: DejaVu Sans; font-size: 13px; font-weight: bold; text-align: center; vertical-align: middle; padding: 5px;">IGST%</th>';
-    } else {
         $html .= '<th style="width: 8%; font-family: DejaVu Sans; font-size: 13px; font-weight: bold; text-align: center; vertical-align: middle; padding: 5px;">GST%</th>';
-    }
+    
 
     $html .= '<th style="width: 6%; font-family: DejaVu Sans; font-size: 13px; font-weight: bold; text-align: center; vertical-align: middle; padding: 5px;">Qty</th>
     <th style="width: 13%; font-family: DejaVu Sans; font-size: 13px; font-weight: bold; text-align: center; vertical-align: middle; padding: 5px;">Rate</th>
@@ -1492,28 +1494,13 @@ $html.='
 
 </thead>
             <tbody>';
-            foreach ($invoice->billingItemInfo as $item) {
+            foreach ($invoice->purchaseItemInfo as $item) {
                 $html .= '<tr>
-                            <td style="font-family: DejaVu Sans; font-size: 12px; font-weight: bold; text-align: left; vertical-align: middle; padding: 6px;">' . $item->s_no . '</td>
+                            <td style="font-family: DejaVu Sans; font-size: 12px; font-weight: bold; text-align: left; vertical-align: middle; padding: 6px;">' . $sno++ . '</td>
                             <td style="font-family: DejaVu Sans; font-size: 12px; font-weight: bold; text-align: left; vertical-align: middle; padding: 6px;">
-                                ' . $item->product . '<br>';
-                                
-                            $validSnos = array_filter(
-                                explode(',', $item->sno),
-                                fn($sno) => !Str::startsWith(Str::lower($sno), 'no-') && !Str::startsWith(Str::lower($sno), 'nill')
-                            );
-
-                            if (!empty($validSnos)) {
-                                $html .= '<ul>';
-                                foreach ($validSnos as $sno) {
-                                    $html .= '<li>' . trim($sno) . '</li>';
-                                }
-                                $html .= '</ul>';
-                            }
-
-
-                $html .= '</ul></td>
-                            <td style="font-family: DejaVu Sans; font-size: 12px; font-weight: bold; text-align: center; vertical-align: middle; padding: 6px;">' . ($item->hsn =="nill" ? ' ' : $item->hsn ). '</td>
+                                ' . $item->productInfo->name . ' ';
+                $html .= '</td>
+                            <td style="font-family: DejaVu Sans; font-size: 12px; font-weight: bold; text-align: center; vertical-align: middle; padding: 6px;">' . ($item->productInfo->hsncode =="nill" ? ' ' : $item->productInfo->hsncode ). '</td>
                             <td style="font-family: DejaVu Sans; font-size: 12px; font-weight: bold; text-align: center; vertical-align: middle; padding: 6px;">' . ($item->tax == 0 ? '' : $item->tax) . '</td>
                             <td style="font-family: DejaVu Sans; font-size: 12px; font-weight: bold; text-align: right; vertical-align: middle; padding: 6px;">' . ($item->qty == 0 ? '' : $item->qty) . '</td>
                             <td style="font-family: DejaVu Sans; font-size: 12px; font-weight: bold; text-align: right; vertical-align: middle; padding: 6px;">' . ($item->total_amt == 0 ? '' : NumberFormatter::formatIndian($item->rate)) . '</td>
@@ -1535,7 +1522,7 @@ $html.='
                         <strong style="color: red; vertical-align: middle;">Total Taxable:</strong> 
                         <span style="color: black; vertical-align: middle;">' . NumberFormatter::formatIndian($invoice->toatal_tax) . '</span>
                     </td>';
-                    if($invoice->type != 3){
+            
                        $html .= ' <td style="text-align: center; border: none; padding: 0;font-family: DejaVu Sans; font-size:12px; vertical-align: middle;">
                         <strong style="color: red; vertical-align: middle;">CGST:</strong> 
                         <span style="color: black; vertical-align: middle;">' . NumberFormatter::formatIndian($invoice->cgst_amt) . '</span>
@@ -1544,7 +1531,7 @@ $html.='
                         <strong style="color: red; vertical-align: middle;">SGST:</strong> 
                         <span style="color: black; vertical-align: middle;">' . NumberFormatter::formatIndian($invoice->sgst_amt) . '</span>
                     </td>';
-                    }
+                    
                     
                    $html .= ' <td style="text-align: center; border: none; padding: 0;font-family: DejaVu Sans; font-size:12px; vertical-align: middle;">
                         <strong style="color: red; vertical-align: middle;">Round Off:</strong> 
@@ -1560,10 +1547,7 @@ $html.='
 
                 <tr>
                     <td colspan="7" class="net-value" style="padding: 0;font-family: DejaVu Sans; font-size:13px;">';
-                        if($invoice->discount != 0){
-                           $html .= '<p>Discount: <span>' . NumberFormatter::formatIndian($invoice->discount) . '</span></p>';
-
-                        }
+                       
                        $html .= '<p>Total Bill Amount: <span>' . NumberFormatter::formatIndian($invoice->total_amt) . '</span></p>
                         <p>Amount in Words: <span>' . $grandTotalInWords . '</span></p>';
 
@@ -1649,15 +1633,12 @@ $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
     }
 }
 public function whatsAppData($id,$templateName,$mobile,$pdfType,$includeSeal,$includeStatus){
- // Prepare the JSON data
-$commonTempName = "app_temp_com";
-
  
  if ($templateName == "sr_link_inv") {
     $billing = PurchaseReturn::find($id);
 
     if($mobile == 0){
-        $mobile = $billing->clientInfo->mobile_no;
+        $mobile = $billing->dealerInfo->mobile_no;
     }
 
     $url = env('BILL_URL').$id.'/'.$pdfType.'/'.$includeSeal.'/'.$includeStatus;
@@ -1668,8 +1649,8 @@ $commonTempName = "app_temp_com";
         "wid" => "8642",
         "type" => "text",
         "bodyValues" => [
-                    "1" => $billing->clientInfo->name,
-                    "2" => "Invoice",
+                    "1" => $billing->dealerInfo->name,
+                    "2" => "Purchase Return",
                     "3" => $billing->invoice_no,
                     "4" => $url,
                 ],

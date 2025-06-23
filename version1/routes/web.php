@@ -39,6 +39,7 @@ use Maatwebsite\Excel\Facades\Excel;
 use App\Http\Controllers\amc\AmcController;
 use App\Http\Controllers\srInfo\PurchaseController;
 use App\Http\Controllers\srInfo\SalesController;
+use App\Models\PurchaseReturn;
 
 // Main Page Route
 Route::middleware(['auth'])->group(function () {    
@@ -241,7 +242,8 @@ Route::post('/purchase-return-create', [PurchaseController::class, 'purchaseRetu
 Route::post('/purchase-return-update', [PurchaseController::class, 'purchaserReturnUpdation'])->name('purchase-return-update');
 Route::post('/purchase-return-status-update', [PurchaseController::class, 'purchaseReturnSatausUpdate'])->name('purchase-return-status-update');
 Route::post('/purchase-return-note-update', [PurchaseController::class, 'purchaseReturnNoteUpdation'])->name('purchase-return-note-update');
-Route::get('/purchase-return-pdf-sr/{id}/{includeSeal}/{includeStatus}/{includeDownload}', [PurchaseController::class, 'pdfPurchase'])->name('purchase-return-pdf-sr');
+Route::get('/purchase-return-pdf/{id}/{includeSeal}/{includeStatus}/{includeDownload}', [PurchaseController::class, 'pdfPurchase'])->name('purchase-return-pdf');
+Route::post('/send-purchase_return', [PurchaseController::class, 'sendBill'])->name('send-purchase_return');
 
 //Hosting
 Route::get('/hosting', [SRINFOController::class, 'hosting'])->name('hosting');
@@ -312,6 +314,7 @@ Route::get('/auth/register-basic', [RegisterBasic::class, 'index'])->name('auth-
 Route::post('/auth/register', [RegisterBasic::class, 'register'])->name('register');
 Route::get('/auth/forgot-password-basic', [ForgotPasswordBasic::class, 'index'])->name('auth-reset-password-basic');
 Route::get('/salespdfdownloadsr/{id}/{includeSeal}/{includeStatus}', [SalesController::class, 'pdfSalesDownload'])->name('sales-pdf-download-sr');
+Route::get('/prpdfdownload/{id}/{includeSeal}/{includeStatus}', [PurchaseReturn::class, 'pdfPurchaseDownload'])->name('pr-pdf-download');
 Route::get('/estimatepdfdownloadsr/{id}', [SRINFOController::class, 'pdfEstimateDownload'])->name('estimate-pdf-download-sr');
 Route::post('/auth/send-otp', [ForgotPasswordBasic::class, 'sendOTP'])->name('sendOTP');
 Route::get('/auth-otp/{userID}/{otp}', [ForgotPasswordBasic::class, 'authOTP'])->name('auth-otp');
