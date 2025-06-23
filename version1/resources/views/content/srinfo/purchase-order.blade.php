@@ -215,7 +215,7 @@ use Carbon\Carbon;
     <!-- Main row -->
     <tr class="clickable-row"
         data-id="{{ $purchase->id }}"
-        data-refNo="{{ $purchase->prInfo->ref_no }}"
+        data-refNo="{{ $purchase->ref_no }}"
         data-invoiceNo="{{$purchase->invoice_no}}"
         data-invoiceDate="{{$purchase->invoice_date}}"
         data-purchaseId="{{ $purchase->purchase_no }}"
