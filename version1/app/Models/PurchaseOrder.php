@@ -53,6 +53,6 @@ class PurchaseOrder extends Model
 
     public function purchaseItemInfo()
     {
-            return $this->hasMany(PurchaseReturnItem::class, 'purchase_id', 'id');
+            return $this->hasMany(PurchaseOrderItem::class, 'purchase_id', 'id');
     }
 }

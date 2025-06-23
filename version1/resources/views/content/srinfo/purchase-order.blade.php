@@ -623,21 +623,21 @@ use Carbon\Carbon;
           <div id="product-details-section">
             <!-- First Row -->
             <div class="row mb-4">
-              <div class="col-md-4">
+              <div class="col-md-3">
               <input type="hidden" id="id" name="id" class="form-control id"  value="0">
                 <label for="purchase_invoice_no" class="form-label">Invoice No</label>
                 <input type="text" class="form-control" id="purchase_invoice_no" name="invoice_no" placeholder="Invoice No" value="" readonly/>
               </div>
-              <div class="col-md-4">
+              <div class="col-md-3">
                 <label for="purchase_invoice_date" class="form-label">Invoice Date</label>
                 <input type="date" class="form-control" id="purchase_invoice_date" name="invoice_date" 
                   placeholder="Invoice Date" value=""/>
               </div>
-              <div class="col-md-4">
+              <div class="col-md-3">
                 <label for="purchase_dealer" class="form-label">Dealer</label>
                 <input type="text" list="dealerSuggestions" id="purchase_dealer" name="dealer" class="form-control" placeholder="Select Dealer" readonly>
               </div>
-              <div class="col-md-4">
+              <div class="col-md-3">
                 <label for="purchase_ref_no" class="form-label">Ref No</label>
                 <input type="text" class="form-control" id="purchase_ref_no" name="ref_no" placeholder="Ref No" readonly/>
                 
