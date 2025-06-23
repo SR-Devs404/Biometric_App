@@ -8,4 +8,27 @@ use Illuminate\Database\Eloquent\Model;
 class PurchaseOrderItem extends Model
 {
     use HasFactory;
+
+    protected $fillable = [
+        'purchase_id',
+        'product_id',
+        'hsncode',
+        'qty',
+        'tax',
+        'rate',
+        'tax_amt',
+        'total_amt',
+        'created_by',
+        'update_by',
+        'sgst',
+        'cgst',
+        'total_rate',
+        'sgst_tax',
+        'cgst_tax',
+    ];
+
+    public function productInfo(){
+        return $this->belongsTo(Productmaster::class, 'product_id', 'id');
+
+    }
 }
