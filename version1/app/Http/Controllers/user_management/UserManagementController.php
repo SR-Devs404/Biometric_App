@@ -1183,9 +1183,26 @@ public function dataDeletion(Request $request)
         }
     }
     elseif($type == "purchase_return"){
-        $purchaseOrder = PurchaseReturn::find($id);
-        if($purchaseOrder){
-            $purchaseOrder->delete();   
+        $purchaseReturn = PurchaseReturn::find($id);
+        if($purchaseReturn){
+
+
+            $existingItemIds = $purchaseReturn->purchaseItemInfo()->pluck('id')->toArray();
+    
+
+            if (!empty($existingItemIds)) {
+
+                $delete = $purchaseReturn->purchaseItemInfo()
+                            ->whereIn('id', $existingItemIds)
+                            ->pluck('purchase_item_id')
+                            ->toArray();
+                // Restore the related StockSr records
+                StockSr::withTrashed()
+                    ->whereIn('purchase_item_id', $delete)
+                    ->restore();            
+        }
+
+            $purchaseReturn->delete();   
 
             DB::commit();
     
