@@ -633,7 +633,7 @@ use Carbon\Carbon;
               </div>
               <div class="col-md-3">
                 <label for="purchase_ref_no" class="form-label">Ref No</label>
-                <input type="text" class="form-control" id="purchase_ref_no" name="ref_no" placeholder="Ref No" required/>
+                <input type="text" class="form-control" id="purchase_ref_no" name="ref_no" placeholder="Ref No" />
                 
               </div>
             </div>
