@@ -249,7 +249,7 @@ use Carbon\Carbon;
             </a>
 
                 <!-- Delete icon -->
-                <i class="hover-link mdi mdi-delete delete-icon" style="cursor:pointer;" title="Delete" data-id="{{ $purchase->id }}" data-type="purchase"></i>
+                <i class="hover-link mdi mdi-delete delete-icon" style="cursor:pointer;" title="Delete" data-id="{{ $purchase->id }}" data-type="purchase_order"></i>
             </div>
         </td>
         <td style="min-width: 150px; max-width: 100%;">
@@ -1427,7 +1427,7 @@ $(document).ready(function () {
   var menuID = "{{ $menuID }}";
     window.routes = {
         dataDelete: "{{ route('data-delete') }}",
-        clientList: "{{ route('purchase-list-sr') }}?id=" + menuID
+        clientList: "{{ route('purchase-order') }}?id=" + menuID
     };
     csrfToken = "{{ csrf_token() }}";  // Corrected the variable name
 </script>

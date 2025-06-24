@@ -28,6 +28,8 @@ use App\Models\PurchaseSr;
 use App\Models\StockSr;
 use App\Models\LaptopDetails;
 use App\Models\LaptopSr;
+use App\Models\PurchaseOrder;
+use App\Models\PurchaseReturn;
 use App\Models\StatusCategory;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\DB;
@@ -1148,6 +1150,42 @@ public function dataDeletion(Request $request)
         $hosting = Hosting::find($id);
         if($hosting){
             $hosting->delete();   
+
+            DB::commit();
+    
+            return response()->json(['success' => true, 'message' => 'Deleted successfully!'], 200);
+
+        }
+        else{
+            return response()->json([
+                'success' => false,
+                'message' => 'Data Not Found',
+            ], 404);
+    
+        }
+    }
+    elseif($type == "purchase_order"){
+        $purchaseOrder = PurchaseOrder::find($id);
+        if($purchaseOrder){
+            $purchaseOrder->delete();   
+
+            DB::commit();
+    
+            return response()->json(['success' => true, 'message' => 'Deleted successfully!'], 200);
+
+        }
+        else{
+            return response()->json([
+                'success' => false,
+                'message' => 'Data Not Found',
+            ], 404);
+    
+        }
+    }
+    elseif($type == "purchase_return"){
+        $purchaseOrder = PurchaseReturn::find($id);
+        if($purchaseOrder){
+            $purchaseOrder->delete();   
 
             DB::commit();
     
