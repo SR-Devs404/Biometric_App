@@ -668,7 +668,6 @@ class PurchaseController extends Controller
                     $purchaseRetrun->status = 39;
                     $purchaseRetrun->paid_date = Carbon::now();
                     $purchaseRetrun->updated_by = $user->id;
-                    $purchaseRetrun->note = $note;
                     $purchaseRetrun->save();
 
 
