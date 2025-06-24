@@ -205,7 +205,7 @@ Route::post('/stock-bulk-creation-sr', [SRINFOController::class, 'stockBulkCreat
 Route::post('/stock-create', [SRINFOController::class, 'stockCreation'])->name('stock-create-sr');
 Route::post('/stock-sno-update', [SRINFOController::class, 'stockSnoUpdation'])->name('stock-sno-update-sr');
 Route::post('/stock-status-update', [SRINFOController::class, 'stockStatusUpdation'])->name('stock-status-update-sr');
-Route::get('/estimate-pdf-sr/{id}', [SRINFOController::class, 'pdfEstimate'])->name('estimate-pdf-sr');
+Route::get('/estimate-pdf-sr/{id}/{includeSeal}/{includeStatus}/{includeDownload}', [SRINFOController::class, 'pdfEstimate'])->name('estimate-pdf-sr');
 Route::get('/fetch-product-stock', [SRINFOController::class, 'fetchProductStock'])->name('fetch-product-stock');
 Route::get('/get-product-details', [SRINFOController::class, 'getProductDetails']);
 
@@ -328,7 +328,7 @@ Route::get('/auth/forgot-password-basic', [ForgotPasswordBasic::class, 'index'])
 Route::get('/salespdfdownloadsr/{id}/{includeSeal}/{includeStatus}', [SalesController::class, 'pdfSalesDownload'])->name('sales-pdf-download-sr');
 Route::get('/prpdfdownload/{id}/{includeSeal}/{includeStatus}', [PurchaseController::class, 'pdfPurchaseDownload'])->name('pr-pdf-download');
 Route::get('/popdfdownload/{id}/{includeSeal}/{includeStatus}', [PurchaseController::class, 'pdfPurchaseOrderDownload'])->name('po-pdf-download');
-Route::get('/estimatepdfdownloadsr/{id}', [SRINFOController::class, 'pdfEstimateDownload'])->name('estimate-pdf-download-sr');
+Route::get('/estimatepdfdownloadsr/{id}/{includeSeal}/{includeStatus}', [SRINFOController::class, 'pdfEstimateDownload'])->name('estimate-pdf-download-sr');
 Route::post('/auth/send-otp', [ForgotPasswordBasic::class, 'sendOTP'])->name('sendOTP');
 Route::get('/auth-otp/{userID}/{otp}', [ForgotPasswordBasic::class, 'authOTP'])->name('auth-otp');
 Route::post('/auth/resend-otp', [ForgotPasswordBasic::class, 'resendOTP'])->name('resendOTP');

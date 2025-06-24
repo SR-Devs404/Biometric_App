@@ -256,6 +256,11 @@
                 <a href="javascript:void(0);" onclick="openSend('{{ $estimation->id }}','{{$estimation->clientInfo->mobile_no}}')" title="Edit" class="hover-link">
                 <i class="mdi mdi-send"></i>
                </a>
+               <a href="javascript:void(0);" 
+              class="hover-link open-pdf-modal" 
+              data-id="{{ $estimation->id }}" >
+                <i class="mdi mdi-download"></i>
+              </a>
             </div>
         </td>
         <td style="min-width: 150px; max-width: 100%;">
@@ -361,10 +366,26 @@
         <form id="send-form">
           @csrf
           <input type="hidden" class="form-label" name="est_id" id="estID" value="0">
+          <input type="hidden" name="pdf_type" id="send_pdf_type" value="2">
           <div class="mb-4">
             <label for="mobile-no" class="form-label">Mobile No</label>
             <input type="number" id="mobile-no" name="mobile" class="form-control" placeholder="Enter Mobile No">
 
+          </div>
+          <div class="d-flex align-items-center gap-4 mt-2">
+                      <div class="form-check">
+                          <input class="form-check-input" type="checkbox" name="include_seal" id="send_include_seal" value="1" checked>
+                          <label class="form-check-label" for="send_include_seal">
+                              Include Seal
+                          </label>
+                      </div>
+
+                      <div class="form-check">
+                          <input class="form-check-input" type="checkbox" name="include_status" id="send_include_status" value="1">
+                          <label class="form-check-label" for="send_include_status">
+                              Include Status
+                          </label>
+                      </div>
           </div>
         </form>
       </div>
@@ -376,6 +397,52 @@
   </div>
 </div>
 
+<div class="modal fade" id="pdfModal" tabindex="-1" aria-labelledby="pdfModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <form method="GET" id="pdfDownloadForm" target="_blank">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Download PDF</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+
+                <div class="modal-body">
+                    <input type="hidden" name="id" id="invoice_id">
+                    <input type="hidden" name="pdf_type" id="pdf_type" value="2">
+
+                    <div class="d-flex align-items-center gap-4 mt-2">
+                      <div class="form-check">
+                          <input class="form-check-input" type="checkbox" name="include_seal" id="include_seal" value="1" checked>
+                          <label class="form-check-label" for="include_seal">
+                              Include Seal
+                          </label>
+                      </div>
+
+                      <div class="form-check">
+                          <input class="form-check-input" type="checkbox" name="include_status" id="include_status" value="1">
+                          <label class="form-check-label" for="include_status">
+                              Include Status
+                          </label>
+                      </div>
+
+                      <div class="form-check">
+                          <input class="form-check-input" type="checkbox" name="download_pdf" id="download_pdf" value="1">
+                          <label class="form-check-label" for="download_pdf">
+                              Download
+                          </label>
+                      </div>
+                  </div>
+
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary" data-bs-dismiss="modal">Generate PDF</button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
 
 
 <!-- Pagination -->
@@ -917,6 +984,26 @@ $(document).ready(function () {
             $('#alertContainer').fadeOut();
         }, 3000);
     }
+});
+</script>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    document.querySelectorAll('.open-pdf-modal').forEach(item => {
+        item.addEventListener('click', function () {
+            let invoiceId = this.getAttribute('data-id');
+
+            // Set values in modal
+            document.getElementById('invoice_id').value = invoiceId;
+
+            // Set form action dynamically
+            const form = document.getElementById('pdfDownloadForm');
+            form.action = `/pdf`; // or use route() if available
+
+            // Show modal
+            var modal = new bootstrap.Modal(document.getElementById('pdfModal'));
+            modal.show();
+        });
+    });
 });
 </script>
 

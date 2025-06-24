@@ -1664,6 +1664,10 @@ public function jobStatusUpdate(Request $request){
         $mobile = $request->mobile;
 
         $settings = $this->settings;
+        $pdfType = $request->input('pdf_type', 0);
+    $includeSeal = $request->input('include_seal', 0);  
+    $includeStatus = $request->input('include_status', 0);
+
 
         try {
        
@@ -2064,7 +2068,7 @@ public function jobStatusUpdate(Request $request){
 
     }
 
-    public function pdfEstimate(Request $request, $id)
+    public function pdfEstimate(Request $request, $id,$includeSeal,$includeStatus,$includeDownload)
 {
     try {
         
@@ -2082,7 +2086,7 @@ public function jobStatusUpdate(Request $request){
             $grandTotalInWords = ucwords($grandTotalInWords);
         
             
-                $html = $this->estimatePdf($estimate,$grandTotalInWords);
+                $html = $this->estimatePdf($estimate,$grandTotalInWords,$includeSeal,$includeStatus);
         
             
 
@@ -2095,8 +2099,13 @@ public function jobStatusUpdate(Request $request){
 
             $date = $this->dateFormat($estimate->created_at,$dateType);
 
-            return $pdf->stream('SR-'. $cleanedName . '-' . $date.  '.pdf'); // Stream the generated PDF to the browser
-    
+            if($includeDownload == 1){
+                return $pdf->download('SR-'. $cleanedName . '-' . $date.  '.pdf');
+            }
+            else{
+                return $pdf->stream('SR-'. $cleanedName . '-' . $date.  '.pdf');
+            }
+
     } catch (\Exception $e) {
         // Handle exceptions as needed
         return response()->json(['error' => $e->getMessage()], 500);
@@ -2166,10 +2175,15 @@ public function jobStatusUpdate(Request $request){
 
     }
 
-    private function estimatePdf($estimate, $grandTotalInWords)
+    private function estimatePdf($estimate, $grandTotalInWords, $includeSeal, $includeStatus)
 {
     $headerPath = public_path('assets/img/icons/brands/SR_PDF_HEADER.png');
+    if($includeSeal == 1){
     $footerPath = public_path('assets/img/icons/brands/SR_PDF_FOOTER.png');
+    }
+    else{
+    $footerPath = public_path('assets/img/icons/brands/SR_PDF_FOOTER_witout_seal.png');
+    }
     $watermarkPath = public_path('assets/img/icons/brands/watermark.png');
 
     $theme = $this->theme;
@@ -2263,31 +2277,55 @@ public function jobStatusUpdate(Request $request){
     </div>
         <div class="header">
             <img src="' . $headerPath . '" alt="Header Image">
-        </div>
+        </div>';
 
-        <!-- Title -->
-        <h3 style="text-align: center; color: ' . $theme->primaryColor . '; margin: 5px 0;">Estimation</h3>
+if($includeStatus == 1){
+$html .='<h3 style="text-align: center; color: ' . $theme->primaryColor . '; margin: 5px 0;"> ESTIMATION - '. $estimate->statusInfo->name .'</h3>';
 
-        <!-- Table -->
-        <table style="width: 100%; border-collapse: collapse; border: 1px solid #ddd; margin-top: 5px;">
+}
+else{
+$html .='<h3 style="text-align: center; color: ' . $theme->primaryColor . '; margin: 5px 0;"> ESTIMATION</h3>';
+
+}
+
+       $html .= '<table style="width: 100%; border-collapse: collapse; border: 1px solid #000; margin-top: 1px;">
+    <tr margin-top: 1px;>
+    <td style="width: 60%; border-right: 1px solid rgb(105, 105, 105); vertical-align: top; padding: 6px; margin-top: 1px;">
+        <table style="width: 100%; border-collapse: collapse; font-family: DejaVu Sans; border:none; margin-top: 1px;">
             <tr>
-                <!-- Left Column (Client Details) -->
-                <td style="vertical-align: top; width: 50%; padding: 10px; border-right: 2px solid #ddd;">
-                    <p style="margin: 0;font-family: DejaVu Sans; font-size: 13px;"><strong>Name:</strong> ' . strtoupper($estimate->clientInfo->billing_name) . '</p>
-                    <p style="margin: 0;font-family: DejaVu Sans; font-size: 13px;"><strong>Mobile:</strong> ' . $estimate->clientInfo->billing_mobile . '</p>';
-    if (!empty($estimate->clientInfo->billing_address)) {
-        $html .= '<p style="margin: 0;font-family: DejaVu Sans; font-size: 13px;"><strong>Address:</strong> ' . $estimate->clientInfo->billing_address . '</p>';
-    }
-    $html .= '
-                </td>
+                <td style="font-size: 13px; font-weight: bold; white-space: nowrap; vertical-align: top; width: 90px; border:none;">Name</td>
+                <td style="font-size: 13px; vertical-align: top; border:none;"><strong>: </strong> '. strtoupper($estimate->clientInfo->billing_name) .'</td>
+            </tr>
+            <tr>
+                <td style="font-size: 13px; font-weight: bold; white-space: nowrap; vertical-align: top; border:none;">Mobile</td>
+                <td style="font-size: 13px; vertical-align: top; border:none;"><strong>: </strong> '. $estimate->clientInfo->billing_mobile .'</td>
+            </tr>';
+         if (!empty($estimate->clientInfo->billing_address)) { 
+            $html .= '<tr>
+                <td style="font-size: 13px; font-weight: bold; vertical-align: top; border:none;">Address</td>
+                <td style="font-size: 13px; vertical-align: top; border:none;"><strong>: </strong>'. $estimate->clientInfo->billing_address .'</td>
+            </tr>';
+            } 
+             
+        $html .='</table>
+    </td>
 
-                <!-- Right Column (Estimation Details) -->
-                <td style="vertical-align: top; width: 50%; text-align: center;">
-                    <p style="margin: 0;font-family: DejaVu Sans; font-size: 13px;"><strong>Estimation No:</strong> ' . $estimate->estimation_no . '</p><br>
-                    <p style="margin: 0;font-family: DejaVu Sans; font-size: 13px;"><strong>Estimation Date:</strong> ' . Carbon::parse($estimate->date)->format('d-m-Y') . '</p>
-                </td>
+    <td style="width: 40%; vertical-align: top; padding: 6px; margin-top: 1px;">
+        <table style="width: 100%; border-collapse: collapse; font-family: DejaVu Sans; margin-top: 1px;">
+            <tr>
+                <td style="font-size: 13px; font-weight: bold; white-space: nowrap; vertical-align: top; width: 100px; border:none;">Estimation No</td>
+                <td style="font-size: 13px; vertical-align: top; border:none;"><strong>: </strong> '. $estimate->estimation_no .'</td>
+            </tr>
+            <tr>
+                <td style="font-size: 13px; font-weight: bold; white-space: nowrap; vertical-align: top; border:none;">Estimation Date</td>
+                <td style="font-size: 13px; vertical-align: top; border:none;"><strong>: </strong> '.Carbon::parse($estimate->created_at)->format('d-m-Y').'</td>
             </tr>
         </table>
+    </td>
+</tr>
+
+</table>
+
 
         <table style="margin-top: 6px;">
             <thead>
@@ -2318,8 +2356,11 @@ public function jobStatusUpdate(Request $request){
                 <tr>
                     <td colspan="7" class="net-value" style="padding: 0;font-family: DejaVu Sans; font-size:13px;">
                         <p>Net Quotation Value: <span>' . NumberFormatter::formatIndian($estimate->total_amt) . '</span></p>
-                        <p>Amount in Words: <span>' . $grandTotalInWords . '</span></p>
-                    </td>
+                        <p>Amount in Words: <span>' . $grandTotalInWords . '</span></p>';
+                        if(!empty($estimate->note)){
+                          $html .='<p>Note: <span>' . $estimate->note. '</span></p>';
+                        }
+                   $html .='</td>
                 </tr>
             </tfoot>
         </table>
@@ -2352,7 +2393,7 @@ public function jobStatusUpdate(Request $request){
 
 
 
-public function pdfEstimateDownload($id)
+public function pdfEstimateDownload($id,$includeSeal,$includeStatus)
 {
     
     try {
@@ -2371,7 +2412,7 @@ public function pdfEstimateDownload($id)
         $grandTotalInWords = ucwords($grandTotalInWords);
     
         
-            $html = $this->estimatePdf($estimate,$grandTotalInWords);
+            $html = $this->estimatePdf($estimate, $grandTotalInWords, $includeSeal, $includeStatus);
     
         
 
@@ -2618,7 +2659,7 @@ $commonTempName = "app_temp_com";
 elseif ($templateName == "sr_link_est") {
     $estimate = EstimationSr::find($id);
 
-    $url = env('EST_URL').$id;
+    $url = env('BILL_URL').$id.'/2/1/0';
 
     if($mobile == 0){
         $mobile = $estimate->clientInfo->mobile_no;
@@ -2717,6 +2758,14 @@ public function getProductDetails(Request $request)
             'includeDownload' => $includeDownload,
         ]);
     }
+     elseif ($pdfType == 2){
+        return redirect()->route('estimate-pdf-sr', [
+            'id' => $invoiceID,
+            'includeSeal' => $includeSeal,
+            'includeStatus' => $includeStatus,
+            'includeDownload' => $includeDownload,
+        ]);
+    }
     elseif ($pdfType == 3){
         return redirect()->route('purchase-return-pdf', [
             'id' => $invoiceID,
@@ -2742,6 +2791,13 @@ public function downloadPdf($id,$pdfType,$includeSeal,$includeStatus){
 
         if ($pdfType == 1) {
         return redirect()->route('sales-pdf-download-sr', [
+            'id' => $id,
+            'includeSeal' => $includeSeal,
+            'includeStatus' => $includeStatus,
+        ]);
+    }
+    elseif ($pdfType == 2) {
+        return redirect()->route('estimate-pdf-download-sr', [
             'id' => $id,
             'includeSeal' => $includeSeal,
             'includeStatus' => $includeStatus,
