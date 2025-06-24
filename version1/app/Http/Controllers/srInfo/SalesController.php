@@ -612,7 +612,7 @@ private function dateFormat($date,$dateType){
                     'bill_round_off' => $request->bill_roundOff ?? 0,
     
                     'type' => $request->type,
-                    'status' => 13,
+                    'status' => 44,
                     'created_by' => $user->id,
                 ]);
 
