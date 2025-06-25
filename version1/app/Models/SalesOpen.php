@@ -44,7 +44,7 @@ class SalesOpen extends Model
 
     public function billItemInfo()
     {
-            return $this->hasMany(PurchaseOrderItem::class, 'invoice_id', 'id');
+            return $this->hasMany(SalesOpenItem::class, 'invoice_id', 'id');
     }
 
 }
