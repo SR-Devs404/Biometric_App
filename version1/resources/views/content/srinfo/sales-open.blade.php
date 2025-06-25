@@ -215,7 +215,7 @@ use Carbon\Carbon;
     <tr class="clickable-row"
         data-id="{{ $invoice->id }}"
         data-invoiceNo="{{$invoice->invoice_no}}"
-        data-invoiceDate="{{$invoice->invoice_date}}""
+        data-invoiceDate="{{$invoice->invoice_date}}"
         data-status="{{$invoice->statusInfo->name ?? ''}}"
         data-statusId="{{$invoice->statusInfo->id}}"
         data-note="{{$invoice->note}}"
