@@ -227,8 +227,8 @@ Route::post('/send-bill', [SalesController::class, 'sendBill'])->name('send-bill
 Route::post('/sales-note-update', [SalesController::class, 'salesNoteUpdation'])->name('sales-note-update-sr');
 
 //salesOpen
-Route::get('/slaes-open', [SalesController::class, 'salesOpen'])->name('slaes-open');
-
+Route::get('/sales-open', [SalesController::class, 'salesOpen'])->name('sales-open');
+Route::post('/sales-open-create', [SalesController::class, 'salesOpenCreation'])->name('sales-open-create');
 
 //purchase
 Route::get('/purchase-list', [PurchaseController::class, 'purchaseList'])->name('purchase-list-sr');
