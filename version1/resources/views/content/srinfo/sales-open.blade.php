@@ -520,7 +520,7 @@ use Carbon\Carbon;
               </div>
               <div class="col-md-3">
               <label for="des" class="form-label">Description</label>
-                <input type="text" class="form-control hsn-code" id="des" name="des[]" placeholder="Description"/>
+                <input type="text" class="form-control description" id="description" name="description[]" placeholder="Description"/>
               </div>
               <div class="col-md-1">
               <label for="qty" class="form-label">Qty/Hrs</label>

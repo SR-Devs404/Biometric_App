@@ -1859,5 +1859,75 @@ public function salesOpen(Request $request){
 
 }
 
+public function salesOpenCreation(Request $request){
+
+    $request->validate([ 
+            'client_id' => 'required|integer',
+            'product' => 'nullable|array',
+            'qty' => 'nullable|array',
+            'tax' => 'nullable|array',
+            'rate' => 'nullable|array',
+            'amount' => 'nullable|array',
+            'total_amount' => 'required|numeric',
+        ]);
+
+        try {
+            DB::beginTransaction();
+            $user = Auth::user();
+            $settings = $this->settings;
+            $clientId = $request->client_id;
+            // Handle client creation
+            
+            
+            if($clientId == 0){
+                return response()->json(['success' => false, 'message' => 'Please Add the Client first!'], 400);
+            }
+            
+            $salesOpen = SalesOpen::create([
+                        'invoice_no' => $request->invoice_no,
+                        'invoice_date' => $request->invoice_date,
+                        'client_id' => $clientId,
+                        'created_by' => $user->id,
+                        'total_amount' => $request->total_amount, 
+                        'status' => 45,
+            ]);
+
+    
+            // Create orders if products are provided
+            if ($request->has('product') && is_array($request->product)) {
+
+                foreach ($request->product as $index => $productName) {
+                    if (!empty($productName)) {
+                        // Handle product creation if product_id is 0 or missing
+                        
+            
+                       $salesOpenItem = SalesOpenItem::create([
+                        'invoice_id' => $salesOpen->id,
+                        'product' => $productName,
+                        'description' => $request->description[$index] ?? '',
+                        'qty' => $request->qty[$index] ?? 0,
+                        'rate' => $request->rate[$index] ?? 0,
+                        'tax_amt' => $request->gst_amount[$index] ?? 0,
+                        'total_amount' => $request->amount[$index] ?? 0,
+                        'created_by' => $user->id,
+                       ]);
+
+                
+                }
+            }
+        }
+            
+            
+            DB::commit();
+            return response()->json(['success' => true, 'message' => 'Sales Open created successfully!'], 200);
+    
+        } catch (\Exception $e) {
+            if (DB::transactionLevel() > 0) {
+                DB::rollBack();
+            }
+            return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 400);
+        }
+}
+
 
 }
