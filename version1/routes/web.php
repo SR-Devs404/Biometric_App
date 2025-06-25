@@ -226,7 +226,8 @@ Route::post('/sales-status-update', [SalesController::class, 'saleStatusUpdate']
 Route::post('/send-bill', [SalesController::class, 'sendBill'])->name('send-bill-sr');
 Route::post('/sales-note-update', [SalesController::class, 'salesNoteUpdation'])->name('sales-note-update-sr');
 
-
+//salesOpen
+Route::get('/slaes-open', [SalesController::class, 'salesOpen'])->name('slaes-open');
 
 
 //purchase

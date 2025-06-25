@@ -210,6 +210,23 @@
             </div>
           </div>
           <div class="row mb-4">
+            <label class="col-sm-2 col-form-label" for="basic-icon-default-fullname">Open Invoice Prefix</label>
+            
+            <div class="col-sm-4">
+              <div class="input-group input-group-merge">
+                <span id="basic-icon-default-fullname2" class="input-group-text"><i class="mdi mdi-account-outline"></i></span>
+                <input type="text" class="form-control" id="basic-icon-default-fullname" name="sales_open_prefix" value="{{ $settings->sales_open_prefix ?? '' }}" placeholder="SR"  />
+              </div>
+            </div>
+            <label class="col-sm-2 col-form-label" for="basic-icon-default-fullname">Open Invoice Suffix</label>
+            <div class="col-sm-4">
+              <div class="input-group input-group-merge">
+                <span id="basic-icon-default-fullname2" class="input-group-text"><i class="mdi mdi-account-outline"></i></span>
+                <input type="text" class="form-control" id="basic-icon-default-fullname" name="sales_open_suffix" value="{{ $settings->sales_open_suffix ?? '' }}" placeholder="/24-25"  />
+              </div>
+            </div>
+          </div>
+          <div class="row mb-4">
             <label class="col-sm-2 col-form-label" for="basic-icon-default-fullname">Job Prefix</label>
             
             <div class="col-sm-4">
@@ -280,6 +297,16 @@
                   </div>
               </div>
               
+          </div>
+          <div class="row mb-4">
+              <!-- Invoice Count -->
+              <label class="col-sm-2 col-form-label" for="sales_open_count">Open Invoice Count</label>
+              <div class="col-sm-4">
+                  <div class="input-group input-group-merge">
+                      <span class="input-group-text"><i class="mdi mdi-file-document-outline"></i></span>
+                      <input type="text" class="form-control" id="sales_open_count" name="sales_open_count" value="{{ $settings->sales_open_count ?? '' }}" placeholder="0" />
+                  </div>
+              </div>
           </div>
           <div class="row justify-content-end">
             <div class="col-sm-10">

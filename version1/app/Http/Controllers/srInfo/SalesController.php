@@ -45,10 +45,13 @@ use App\Models\EstimationSr;
 use App\Models\Productmaster;
 use App\Models\PurchaseItemSr;
 use App\Models\PurchaseSr;
+use App\Models\SalesOpen;
+use App\Models\SalesOpenItem;
 use App\Models\StockSr;
 use Illuminate\Support\Facades\URL;
 
 use Illuminate\Support\Str;
+use PhpOffice\PhpSpreadsheet\Reader\Xml\Style\NumberFormat;
 
 class SalesController extends Controller
 {
@@ -1722,6 +1725,137 @@ $commonTempName = "app_temp_com";
 
  
 return $data;
+
+}
+
+public function salesOpen(Request $request){
+
+        $menuID = $request->id;
+        $settings = $this->settings;
+        $user = Auth::user();
+        $client = $request->input('invoice_client', 0);   
+        $invoiceNo = $request->input('open_invoice', 0);  
+        $statusId = $request->input('status_id', 0);  
+        $filterDateRange = $request->input('filter_date_range'); 
+        $search = $request->input('search');    
+
+        $totalAmountQuery = SalesOpen::query();
+        $waitingAmountQuery = SalesOpen::query();
+        $paidAmountQuery = SalesOpen::query();
+        $partialAmountQuery = SalesOpen::query();
+
+        $query = SalesOpen::with(['statusInfo','updatedByInfo:id,name','createdByInfo:id,name','clientInfo:id,name,mobile_no','billItemInfo'])->orderBy('id', 'desc');
+
+        if ($client != 0) {
+            $query->where('client_id', $client); 
+
+            $totalAmountQuery->where('client_id', $client);
+            $waitingAmountQuery->where('client_id', $client);
+            $paidAmountQuery->where('client_id', $client);
+            $partialAmountQuery->where('client_id', $client);
+
+            
+        }
+     
+        
+
+        if ($invoiceNo != 0) {
+            $query->where('invoice_no', $invoiceNo);
+
+            $totalAmountQuery->where('client_id', $client);
+            $waitingAmountQuery->where('client_id', $client);
+            $paidAmountQuery->where('client_id', $client);
+            $partialAmountQuery->where('client_id', $client);
+
+        }
+    
+    
+        if ($statusId != 0) {
+            $query->where('status', $statusId);
+
+            $totalAmountQuery->where('status', $statusId);
+            $waitingAmountQuery->where('status', $statusId);
+            $paidAmountQuery->where('status', $statusId);
+            $partialAmountQuery->where('status', $statusId);
+        }
+
+        if (!empty($filterDateRange)) {
+            // Split the date range into start and end date
+            $dates = explode(' to ', $filterDateRange);
+            if (count($dates) == 2) {
+                $startDate = $dates[0];
+                $endDate = $dates[1];
+    
+                // Filter the query based on the date range
+                $query->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
+
+                $totalAmountQuery->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
+                $waitingAmountQuery->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
+                $paidAmountQuery->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
+                $partialAmountQuery->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
+
+            }
+        }
+        
+       
+
+        if (!empty($search)) {
+            $query->where(function ($query) use ($search) {
+                $query->where('invoice_no', 'LIKE', "%{$search}%")
+                      ->orWhereHas('clientInfo', function ($q) use ($search) {
+                          $q->where('mobile_no', 'LIKE', "%{$search}%")
+                            ->orWhere('name', 'LIKE', "%{$search}%"); // Combined these into one 'orWhere'
+                      })
+                      ->orWhereHas('statusInfo', function ($q) use ($search) {
+                          $q->where('name', 'LIKE', "%{$search}%");
+                      });
+            });
+        }
+        
+
+        $totalAmount = $totalAmountQuery->whereNot('status',45)->sum('total_amount');
+        $waitingAmount = $waitingAmountQuery->where('status', 45)->sum('total_amount');
+        $paidAmount = $paidAmountQuery->where('status',47)->sum('total_amount');
+        $partialAmount = $partialAmountQuery->where('status',48)->sum('paid_amount');
+        $dueAmount = $totalAmount - ($paidAmount + $partialAmount);
+
+        $totalAmount =  NumberFormatter::formatIndian($totalAmount);
+        $waitingAmount =  NumberFormatter::formatIndian($waitingAmount);
+        $paidAmount =  NumberFormatter::formatIndian($paidAmount);
+        $dueAmount =  NumberFormatter::formatIndian($dueAmount);
+        
+        $invoiceList = $query->paginate(10)->appends($request->query());
+
+        
+        $statusList = $this->status($menuID,[0]);
+
+        $clientIDs = SalesOpen::distinct()->pluck('client_id')->toArray();
+
+        $clientList = User::whereIn('id',$clientIDs)->orderBy('id', 'desc')->get();
+
+        $products = SalesOpenItem::distinct()->pluck('product');
+
+        if ($client != 0) {
+            $invoiceNo = SalesOpen::select('invoice_no')->whereNotNull('invoice_no')->where('client_id',$client)->get();
+
+        }
+        else{
+            $invoiceNo = SalesOpen::select('invoice_no')->whereNotNull('invoice_no')->get();
+        }  
+        
+        $startDate = now()->month >= 4 
+                ? now()->startOfYear()->addMonths(3) // April 1 of the current year
+                : now()->subYear()->startOfYear()->addMonths(3); // April 1 of the previous year
+
+            $endDate = $startDate->copy()->addYear()->subDay(); // March 31 of the next year
+
+            $billCount = SalesOpen::whereBetween('created_at', [$startDate, $endDate])->count();
+
+            $saleInvoiceNo = $settings->sales_open_prefix. $settings->sales_open_suffix . "/" . ($settings->sales_open_count + $billCount);
+
+
+
+        return view('content.srinfo.sales-open', compact('saleInvoiceNo','totalAmount','waitingAmount','paidAmount','dueAmount','invoiceList','statusList','products','invoiceNo','clientList','menuID'));
 
 }
 

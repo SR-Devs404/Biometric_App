@@ -20,6 +20,8 @@ class SalesOpen extends Model
         'update_by',
         'status',
         'note',
+        'paid_amount',
+        'paid_date',
         'deleted_by',
     ];
 

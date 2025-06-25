@@ -29,9 +29,9 @@ use Carbon\Carbon;
       <div class="card-body">
         <div class="d-flex justify-content-between">
           <div class="me-1">
-            <p class="text-heading mb-1">Total Order</p>
+            <p class="text-heading mb-1">Bill Generated</p>
             <div class="d-flex align-items-center">
-              <h4 class="mb-1 me-2">{{$totalOrder}}</h4>
+              <h4 class="mb-1 me-2">{{$waitingAmount}}</h4>
             </div>
           </div>
           <div class="avatar">
@@ -49,9 +49,9 @@ use Carbon\Carbon;
       <div class="card-body">
         <div class="d-flex justify-content-between">
           <div class="me-1">
-            <p class="text-heading mb-1">Waiting</p>
+            <p class="text-heading mb-1">Total Amount</p>
             <div class="d-flex align-items-center">
-              <h4 class="mb-1 me-2">{{$wOrder}}</h4>
+              <h4 class="mb-1 me-2">{{$totalAmount}}</h4>
             </div>
           </div>
           <div class="avatar">
@@ -69,9 +69,9 @@ use Carbon\Carbon;
       <div class="card-body">
         <div class="d-flex justify-content-between">
           <div class="me-1">
-            <p class="text-heading mb-1">Approved</p>
+            <p class="text-heading mb-1">Paid Amount</p>
             <div class="d-flex align-items-center">
-              <h4 class="mb-1 me-2">{{$aOrder}}</h4>
+              <h4 class="mb-1 me-2">{{$paidAmount}}</h4>
             </div>
           </div>
           <div class="avatar">
@@ -89,9 +89,9 @@ use Carbon\Carbon;
       <div class="card-body">
         <div class="d-flex justify-content-between">
           <div class="me-1">
-            <p class="text-heading mb-1">Rejected</p>
+            <p class="text-heading mb-1">Due Amount</p>
             <div class="d-flex align-items-center">
-              <h4 class="mb-1 me-2">{{$rOrder}}</h4>
+              <h4 class="mb-1 me-2">{{$dueAmount}}</h4>
             </div>
           </div>
           <div class="avatar">
@@ -116,26 +116,26 @@ use Carbon\Carbon;
             <!-- Reset Filters Button -->
             <button type="button" class="btn btn-danger ms-2" onclick="resetFilters()">Reset Filters</button>
         </div>
-        <form method="GET" action="{{ route('purchase-order') }}" id="filterForm">
+        <form method="GET" action="{{ route('slaes-open') }}" id="filterForm">
             <div class="d-flex justify-content-between align-items-center row pt-4 pb-2 gap-4 gap-md-0 gx-5">
                 <!-- Client Filter -->
                 <input type="hidden" id="filter_menu_id" name="id" value="{{ $menuID }}">
                 <div class="col-md-4 user_role">
-                <select id="orderDealer" name="order_dealer" class="form-select text-capitalize" onchange="this.form.submit()">
-                    <option value="0">Select Dealer</option>
-                    @foreach($dealers as $dealer)
-                            <option value="{{ $dealer->id }}" {{ request('order_dealer') == $dealer->id ? 'selected' : '' }}>
-                                {{ $dealer->name }}
+                <select id="invoice_client" name="invoice_client" class="form-select text-capitalize" onchange="this.form.submit()">
+                    <option value="0">Select Client</option>
+                    @foreach($clientList as $client)
+                            <option value="{{ $client->id }}" {{ request('invoice_client') == $client->id ? 'selected' : '' }}>
+                                {{ $client->name }}
                             </option>
                     @endforeach
                 </select>
                 </div>
                 <!-- Bill Type Filter -->
                 <div class="col-md-4 user_plan">
-                <select id="purchase_invoice" name="purchase_invoice" class="form-select text-capitalize" onchange="this.form.submit()">
+                <select id="open_invoice" name="open_invoice" class="form-select text-capitalize" onchange="this.form.submit()">
                     <option value="0">Select Invoice</option>
                     @foreach($invoiceNo as $invoice)
-                            <option value="{{ $invoice->invoice_no }}" {{ request('purchase_invoice') == $invoice->invoice_no ? 'selected' : '' }}>
+                            <option value="{{ $invoice->invoice_no }}" {{ request('open_invoice') == $invoice->invoice_no ? 'selected' : '' }}>
                                 {{ $invoice->invoice_no }}
                             </option>
                     @endforeach
@@ -183,7 +183,7 @@ use Carbon\Carbon;
             </div>
 
             <button type="button" class="btn btn-primary ms-2" data-bs-toggle="modal" data-bs-target="#tenantRegistrationModal">
-             New Purchase
+             New Sales
            </button>
         </div>
     </div>
@@ -197,12 +197,12 @@ use Carbon\Carbon;
                 <th style="width: 4px"></th>                
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Status</th>
                 <th style="width: 18px; text-align: center;">S.NO</th>
-                <th style="min-width: 150px; max-width: 100%; text-align: center;">Purchase No</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Invoice Date</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Invoice No</th>
-                <th style="min-width: 150px; max-width: 100%; text-align: center;">Dealer</th>
+                <th style="min-width: 150px; max-width: 100%; text-align: center;">Client</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Total Amount</th>
-                <th style="min-width: 150px; max-width: 100%; text-align: center;">Approved Date</th>
+                <th style="min-width: 150px; max-width: 100%; text-align: center;">Paid Amount</th>
+                <th style="min-width: 150px; max-width: 100%; text-align: center;">Paid Date</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Created By</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Updated By</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Created At</th>
@@ -210,27 +210,18 @@ use Carbon\Carbon;
             </tr>
         </thead>
         <tbody>
-    @foreach($purchaseList as $index => $purchase)
+    @foreach($invoiceList as $index => $invoice)
     <!-- Main row -->
     <tr class="clickable-row"
-        data-id="{{ $purchase->id }}"
-        data-refNo="{{ $purchase->ref_no }}"
-        data-invoiceNo="{{$purchase->invoice_no}}"
-        data-invoiceDate="{{$purchase->invoice_date}}"
-        data-purchaseId="{{ $purchase->purchase_no }}"
-        data-status="{{$purchase->statusInfo->name ?? ''}}"
-        data-statusId="{{$purchase->statusInfo->id}}"
-        data-note="{{$purchase->note}}"
-        data-totalTax="{{$purchase->toatal_tax}}"
-        data-netAmount="{{$purchase->net_amt}}"
-        data-totalAmount="{{$purchase->total_amt}}"
-        data-sgst="{{$purchase->sgst_amt}}"
-        data-cgst="{{$purchase->cgst_amt}}"
-        data-roundOff="{{$purchase->round_off}}"
-        data-saleAmount="{{$purchase->sale_amount}}"
-        data-purchaseAmount="{{$purchase->purchase_amount}}"
-        data-dealer="{{$purchase->dealerInfo->name ?? ""}}"
-        data-purchaseItemInfo="{{ json_encode($purchase->purchaseItemInfo) }}"
+        data-id="{{ $invoice->id }}"
+        data-invoiceNo="{{$invoice->invoice_no}}"
+        data-invoiceDate="{{$invoice->invoice_date}}""
+        data-status="{{$invoice->statusInfo->name ?? ''}}"
+        data-statusId="{{$invoice->statusInfo->id}}"
+        data-note="{{$invoice->note}}"
+        data-totalAmount="{{$invoice->total_amount}}"
+        data-client="{{$invoice->clientInfo->name ?? ""}}"
+        data-invoiceItemInfo="{{ json_encode($invoice->billItemInfo) }}"
     >
         <td>
             <div class="circle-btn">
@@ -239,46 +230,45 @@ use Carbon\Carbon;
 
                 <i class="hover-link mdi mdi-pencil note-details " style="cursor:pointer;" title="Note"></i>
 
-                <a href="javascript:void(0);" onclick="openSend('{{ $purchase->id }}','{{$purchase->dealerInfo->mobile_no}}')" title="Edit" class="hover-link">
+                <a href="javascript:void(0);" onclick="openSend('{{ $invoice->id }}','{{$invoice->clientInfo->mobile_no}}')" title="Edit" class="hover-link">
                 <i class="mdi mdi-send"></i>
             </a>
             <a href="javascript:void(0);" 
               class="hover-link open-pdf-modal" 
-              data-id="{{ $purchase->id }}" >
+              data-id="{{ $invoice->id }}" >
                 <i class="mdi mdi-download"></i>
             </a>
 
                 <!-- Delete icon -->
-                <i class="hover-link mdi mdi-delete delete-icon" style="cursor:pointer;" title="Delete" data-id="{{ $purchase->id }}" data-type="purchase_order"></i>
+                <i class="hover-link mdi mdi-delete delete-icon" style="cursor:pointer;" title="Delete" data-id="{{ $invoice->id }}" data-type="invoice_order"></i>
             </div>
         </td>
         <td style="min-width: 150px; max-width: 100%;">
               <span 
                   class="badge status-badge" 
-                  style="background-color: {{ $purchase->statusInfo->color }};" 
-                  onclick="openStatusModal('{{ $purchase->id }}','{{$purchase->status}}')">
-                  {{ $purchase->statusInfo->name }}
+                  style="background-color: {{ $invoice->statusInfo->color }};" 
+                  onclick="openStatusModal('{{ $invoice->id }}','{{$invoice->status}}')">
+                  {{ $invoice->statusInfo->name }}
               </span>
           </td>
 
         <td style="text-align: center;">
-            {{ ($purchaseList->currentPage() - 1) * $purchaseList->perPage() + $index + 1 }} <!-- Pagination S.NO -->
+            {{ ($invoiceList->currentPage() - 1) * $invoiceList->perPage() + $index + 1 }} <!-- Pagination S.NO -->
         </td>
-        
+        <td style="min-width: 150px; max-width: 100%;">{{ $invoice->invoice_date ? Carbon::parse($invoice->invoice_date)->format($settings->dateFormate) : '' }}</td>
         <td style="min-width: 150px; max-width: 100%;">
         <i class="hover-link view-details " style="cursor:pointer;" title="View">
-          {{ $purchase->purchase_no }}
+          {{ $invoice->invoice_no }}
         </i>
         </td>
-        <td style="min-width: 150px; max-width: 100%;">{{ $purchase->invoice_date ? Carbon::parse($purchase->invoice_date)->format($settings->dateFormate) : '' }}</td>
-        <td style="min-width: 150px; max-width: 100%;">{{ $purchase->invoice_no }}</td>
-        <td style="min-width: 150px; max-width: 100%;">{{ $purchase->dealerInfo->name ?? ''}}</td>
-        <td style="min-width: 150px; max-width: 100%;">{{ $purchase->total_amt }}</td>
-        <td style="min-width: 150px; max-width: 100%;">{{ $purchase->approved_date ? Carbon::parse($purchase->approved_date)->format($settings->dateFormate) : '' }}</td>
-        <td style="min-width: 150px; max-width: 100%;">{{ $purchase->createdByInfo->name ?? '' }}</td>
-        <td style="min-width: 150px; max-width: 100%;">{{ $purchase->updatedByInfo->name ?? '' }}</td>
-        <td style="min-width: 150px; max-width: 100%;">{{ $purchase->created_at ? Carbon::parse($purchase->created_at)->format($settings->dateFormate) : '' }}</td>
-        <td style="min-width: 150px; max-width: 100%;">{{ $purchase->updated_at ? Carbon::parse($purchase->updated_at)->format($settings->dateFormate) : '' }}</td>
+        <td style="min-width: 150px; max-width: 100%;">{{ $invoice->clientInfo->name ?? ''}}</td>
+        <td style="min-width: 150px; max-width: 100%;">{{ $invoice->total_amount }}</td>
+        <td style="min-width: 150px; max-width: 100%;">{{ $invoice->paid_amount }}</td>
+        <td style="min-width: 150px; max-width: 100%;">{{ $invoice->paid_date ? Carbon::parse($invoice->paid_date)->format($settings->dateFormate) : '' }}</td>
+        <td style="min-width: 150px; max-width: 100%;">{{ $invoice->createdByInfo->name ?? '' }}</td>
+        <td style="min-width: 150px; max-width: 100%;">{{ $invoice->updatedByInfo->name ?? '' }}</td>
+        <td style="min-width: 150px; max-width: 100%;">{{ $invoice->created_at ? Carbon::parse($invoice->created_at)->format($settings->dateFormate) : '' }}</td>
+        <td style="min-width: 150px; max-width: 100%;">{{ $invoice->updated_at ? Carbon::parse($invoice->updated_at)->format($settings->dateFormate) : '' }}</td>
     </tr>
     @endforeach
 </tbody>
@@ -435,21 +425,21 @@ use Carbon\Carbon;
 
 <!-- Pagination -->
 @php
-    $currentPage = $purchaseList->currentPage();
-    $lastPage = $purchaseList->lastPage();
+    $currentPage = $invoiceList->currentPage();
+    $lastPage = $invoiceList->lastPage();
     $start = max(1, $currentPage - 4); // Ensure the first page starts correctly
     $end = min($lastPage, $start + 9); // Limit to 10 pages
 @endphp
 
 <div class="card-footer d-flex justify-content-between align-items-center p-3 bg-light border-top">
     <div>
-        Showing <strong>{{ $purchaseList->firstItem() }}</strong> to <strong>{{ $purchaseList->lastItem() }}</strong> of <strong>{{ $purchaseList->total() }}</strong> entries
+        Showing <strong>{{ $invoiceList->firstItem() }}</strong> to <strong>{{ $invoiceList->lastItem() }}</strong> of <strong>{{ $invoiceList->total() }}</strong> entries
     </div>
     <nav aria-label="Page navigation">
         <ul class="pagination mb-0">
             <!-- Previous Page Link -->
-            <li class="page-item {{ $purchaseList->onFirstPage() ? 'disabled' : '' }}">
-                <a class="page-link" href="{{ $purchaseList->previousPageUrl() }}" aria-label="Previous">
+            <li class="page-item {{ $invoiceList->onFirstPage() ? 'disabled' : '' }}">
+                <a class="page-link" href="{{ $invoiceList->previousPageUrl() }}" aria-label="Previous">
                     <span aria-hidden="true">&laquo;</span>
                 </a>
             </li>
@@ -457,13 +447,13 @@ use Carbon\Carbon;
             <!-- Pagination Links (Limited to 10) -->
             @for ($page = $start; $page <= $end; $page++)
                 <li class="page-item {{ $page == $currentPage ? 'active' : '' }}">
-                    <a class="page-link" href="{{ $purchaseList->url($page) }}">{{ $page }}</a>
+                    <a class="page-link" href="{{ $invoiceList->url($page) }}">{{ $page }}</a>
                 </li>
             @endfor
 
             <!-- Next Page Link -->
-            <li class="page-item {{ $purchaseList->hasMorePages() ? '' : 'disabled' }}">
-                <a class="page-link" href="{{ $purchaseList->nextPageUrl() }}" aria-label="Next">
+            <li class="page-item {{ $invoiceList->hasMorePages() ? '' : 'disabled' }}">
+                <a class="page-link" href="{{ $invoiceList->nextPageUrl() }}" aria-label="Next">
                     <span aria-hidden="true">&raquo;</span>
                 </a>
             </li>
@@ -485,68 +475,64 @@ use Carbon\Carbon;
           @csrf
 
           <div id="product-details-section">
-            <input type="hidden" class="form-control" id="suplier_id" name="suplier_id" value="0" />
+            <input type="hidden" class="form-control" id="client_id" name="client_id" value="0" />
             <!-- First Row -->
             <div class="row mb-4">
               <div class="col-md-3">
+              <datalist id="mobileSuggestions">
+                    @foreach($clientList as $client)
+                        <option value="{{ $client->mobile_no }}">{{ $client->name }}</option>
+                    @endforeach
+                </datalist>
+                <label for="invoice_no" class="form-label">Mobile No</label>
+                <div class="input-group input-group-merge">
+                    <span class="input-group-text"><i class="mdi mdi-phone"></i></span>
+                    <input type="text" list="mobileSuggestions" class="form-control" id="mobile" name="mobile" 
+                          placeholder="Mobile No" aria-label="Mobile No" required 
+                          pattern=".{10,10}" maxlength="10" minlength="10" title="Enter exactly 10 characters"
+                          oninput="this.value = this.value.slice(0, 10);" />
+
+                </div>
+              </div>
+              <div class="col-md-3">
+                <label for="invoice_no" class="form-label">Client</label>
+                <div class="input-group input-group-merge">
+                  <span class="input-group-text"><i class="mdi mdi-account"></i></span>
+                  <input type="text" class="form-control" id="client" name="client" placeholder="Client Name" aria-label="Client Name" required />
+                </div>
+              </div>
+              <div class="col-md-3">
                 <label for="invoice_no" class="form-label">Invoice No</label>
-                <input type="text" class="form-control" id="invoice_no" name="invoice_no" placeholder="Invoice No" value="{{ $orderInvoiceNo }}" readonly  />
+                <input type="text" class="form-control" id="invoice_no" name="invoice_no" placeholder="Invoice No" value="{{ $saleInvoiceNo }}" readonly  />
               </div>
               <div class="col-md-3">
                 <label for="invoice_date" class="form-label">Invoice Date</label>
                 <input type="date" class="form-control" id="invoice_date" name="invoice_date" value="{{ Carbon::now()->format('Y-m-d') }}" placeholder="Invoice Date" />
 
               </div>
-              <div class="col-md-3">
-                <label for="dealer" class="form-label">Select Dealer</label>
-                <input type="text" list="dealerSuggestions" id="dealer" name="dealer" class="form-control" placeholder="Select Dealer" required>
-                <datalist id="dealerSuggestions">
-                  @foreach($dealers as $dealer)
-                    <option data-id="{{ $dealer->id }}" value="{{ $dealer->name }}"></option>
-                  @endforeach
-                </datalist>
-              </div>
-              <div class="col-md-3">
-                <label for="ref_no" class="form-label">Ref No</label>
-                <input type="text"  class="form-control" id="ref_no" name="ref_no" placeholder="Ref No" />
-                
-              </div>
-              
             </div>
 
             <div id="product-rows">
             <div class="row mb-4 align-items-end">
               <div class="col-md-3">
-              <label for="product" class="form-label">Select Product</label>
-                <input type="text" list="productSuggestions" id="product" name="product[]" class="form-control" placeholder="Select Product" oninput="updateProductDetails(this)" required>
-                <input type="hidden" name="product_id[]" class="product-id">
+              <label for="product" class="form-label">Select Item</label>
+                <input type="text" list="productSuggestions" id="product" name="product[]" class="form-control" placeholder="Select Item"  required>
               </div>
-              <div class="col-md-2">
-              <label for="hsn_code" class="form-label">HSN Code</label>
-                <input type="text" class="form-control hsn-code" id="hsn_code" name="hsn_code[]" placeholder="HSN Code" required />
+              <div class="col-md-3">
+              <label for="des" class="form-label">Description</label>
+                <input type="text" class="form-control hsn-code" id="des" name="des[]" placeholder="Description"/>
               </div>
               <div class="col-md-1">
-              <label for="qty" class="form-label">Quantity</label>
+              <label for="qty" class="form-label">Qty/Hrs</label>
                 <input type="number" class="form-control qty" id="qty" name="qty[]" placeholder="Nos" oninput="calculatePurchaseAmount(this)" required />
               </div>
-              <div class="col-md-1">
-              <label for="tax" class="form-label">Tax %</label>
-                <input type="number" class="form-control tax" id="tax" name="tax[]" placeholder="%"  readonly required />
-                <input type="hidden" class="form-control sgst_tax" id="sgst_tax" name="sgst_tax[]" />
-                <input type="hidden" class="form-control cgst_tax" id="cgst_tax" name="cgst_tax[]" />
-              </div>
-              <div class="col-md-2">
+                           <div class="col-md-2">
               <label for="rate" class="form-label">Rate</label>
                 <input type="number" class="form-control rate" id="rate" name="rate[]" step="0.01" placeholder="Rate Amount" oninput="calculatePurchaseAmount(this)" required />
               </div>
               <div class="col-md-2">
-              <label for="purchase_amount" class="form-label">Purchase Amount</label>
-                <input type="number" class="form-control purchase-amount" id="purchase_amount" name="purchase_amount[]" placeholder="Purchase Amount" readonly required />
-                <input type="hidden" name="sgst_amount[]" class="form-control sgst"  value="0">
-                <input type="hidden" name="cgst_amount[]" class="form-control cgst"  value="0">
-                <input type="hidden" name="gst_amount[]" class="form-control gst"  value="0">
-                <input type="hidden" name="product_rate[]" class="form-control product_rate"  value="0">
-                <input type="hidden" name="total_rate[]" class="form-control total_rate"  value="0">
+              <label for="amount" class="form-label">Amount</label>
+                <input type="number" class="form-control amount" id="amount" name="amount[]" placeholder="Amount" required />
               </div>
               <div class="col-md-1 d-flex justify-content-between align-items-center"  style="padding-left: 6px;">
                 <button type="button" class="btn btn-outline-primary btn-lm me-1" onclick="addProductRow()">+</button>
@@ -556,33 +542,13 @@ use Carbon\Carbon;
 
           <datalist id="productSuggestions">
             @foreach($products as $product)
-              <option data-id="{{ $product->id }}" value="{{ $product->name }}"></option>
+              <option value="{{ $product }}"></option>
             @endforeach
           </datalist>
             <!-- Fourth Row -->
             <div id="summary">
                 <div class="row mb-4">
-                  <div class="col-md-2">
-                    <label class="form-label">Net Amount</label>
-                    <input type="number" class="form-control" name="net_amount" placeholder="Net Amount" readonly />
-                  </div>
-                  <div class="col-md-2">
-                    <label class="form-label">SGST</label>
-                    <input type="number" class="form-control total_sgst" name="total_sgst" placeholder="SGST Amount" readonly />
-                  </div>
-                  <div class="col-md-2">
-                    <label class="form-label">CGST</label>
-                    <input type="number" class="form-control total_cgst" name="total_cgst" placeholder="CGST Amount" readonly />
-                  </div>
-                  <div class="col-md-2">
-                    <label class="form-label">Tax Amount</label>
-                    <input type="number" class="form-control" name="tax_amount" placeholder="Tax Amount" readonly />
-                  </div>
-                  <div class="col-md-2">
-                    <label for="round_off" class="form-label">Round Off</label>
-                    <input type="number" class="form-control" id="round_off" name="round_off" placeholder="Round Off" value="" readonly />
-                  </div>
-                  <div class="col-md-2">
+                  <div class="col-md-3 ms-auto">
                     <label class="form-label">Total Amount</label>
                     <input type="number" class="form-control" name="total_amount" placeholder="Total" readonly />
                   </div>
@@ -738,25 +704,30 @@ use Carbon\Carbon;
 </script>
 <script>
   document.addEventListener('DOMContentLoaded', function () {
-    const dealer = document.getElementById('dealer');
-    
-    const suplierIdInput = document.getElementById('suplier_id');
+    const mobileInput = document.getElementById('mobile');
+    const clientInput = document.getElementById('client');
+    const clientIdInput = document.getElementById('client_id');
 
     // Create a mapping of mobile numbers to client details (name and id)
-    const dealerList = {
-        @foreach($dealers as $dealer)
-            "{{ $dealer->name }}": { name: "{{ $dealer->name }}", id: "{{ $dealer->id }}" },
+    const clientList = {
+        @foreach($clientList as $client)
+            "{{ $client->mobile_no }}": { name: "{{ $client->name }}", id: "{{ $client->id }}" },
         @endforeach
     };
 
     // Listen for changes in the mobile input
-    dealer.addEventListener('input', function () {
-        const selectedDealer = dealer.value;
+    mobileInput.addEventListener('input', function () {
+        const selectedMobile = mobileInput.value;
 
-        if (dealerList[selectedDealer]) {
-          suplierIdInput.value = dealerList[selectedDealer].id;
-        } else { 
-          suplierIdInput.value = 0;
+        // Check if the mobile number exists in the client list
+        if (clientList[selectedMobile]) {
+            // Set the client name and ID based on the selected mobile number
+            clientInput.value = clientList[selectedMobile].name;
+            clientIdInput.value = clientList[selectedMobile].id;
+        } else {
+            // Clear the client name and ID if no match is found
+            clientInput.value = '';
+            clientIdInput.value = 0;
         }
     });
   });
@@ -770,31 +741,25 @@ function addProductRow() {
   newRow.classList.add('row', 'mb-4', 'align-items-end');
   newRow.innerHTML = `
       <div class="col-md-3">
-          <input type="text" list="productSuggestions" name="product[]" class="form-control" placeholder="Select Product" oninput="updateProductDetails(this)" required>
-          <input type="hidden" name="product_id[]" class="product-id">
-      </div>
-      <div class="col-md-2">
-          <input type="text" class="form-control hsn-code" name="hsn_code[]" placeholder="HSN Code" readonly required />
-      </div>
-      <div class="col-md-1">
-          <input type="number" class="form-control qty" name="qty[]" placeholder="Nos" oninput="calculatePurchaseAmount(this)" required />
-      </div>
-      <div class="col-md-1">
-          <input type="number" class="form-control tax" name="tax[]" placeholder="%" readonly required />
-          <input type="hidden" class="form-control sgst_tax" id="sgst_tax" name="sgst_tax[]" />
-          <input type="hidden" class="form-control cgst_tax" id="cgst_tax" name="cgst_tax[]" />
-      </div>
-      <div class="col-md-2">
-          <input type="number" class="form-control rate" name="rate[]" step="0.01" placeholder="Rate Amount" oninput="calculatePurchaseAmount(this)" required />
-      </div>
-      <div class="col-md-2">
-          <input type="number" class="form-control purchase-amount" name="purchase_amount[]" placeholder="Purchase Amount" readonly required />
-          <input type="hidden" name="sgst_amount[]" class="sgst"  value="0">
-          <input type="hidden" name="cgst_amount[]" class="cgst"  value="0">
-          <input type="hidden" name="gst_amount[]" class="gst"  value="0">
-          <input type="hidden" name="product_rate[]" class="product_rate"  value="0">
-          <input type="hidden" name="total_rate[]" class="total_rate"  value="0">
-      </div>
+              <label for="product" class="form-label">Select Item</label>
+                <input type="text" list="productSuggestions" id="product" name="product[]" class="form-control" placeholder="Select Item"  required>
+              </div>
+              <div class="col-md-3">
+              <label for="des" class="form-label">Description</label>
+                <input type="text" class="form-control hsn-code" id="des" name="des[]" placeholder="Description"/>
+              </div>
+              <div class="col-md-1">
+              <label for="qty" class="form-label">Qty/Hrs</label>
+                <input type="number" class="form-control qty" id="qty" name="qty[]" placeholder="Nos" oninput="calculatePurchaseAmount(this)" required />
+              </div>
+              <div class="col-md-2">
+              <label for="rate" class="form-label">Rate</label>
+                <input type="number" class="form-control rate" id="rate" name="rate[]" step="0.01" placeholder="Rate Amount" oninput="calculatePurchaseAmount(this)" required />
+              </div>
+              <div class="col-md-2">
+              <label for="amount" class="form-label">Amount</label>
+                <input type="number" class="form-control amount" id="amount" name="amount[]" placeholder="Amount" required />
+              </div>
       
       <div class="col-md-1 d-flex justify-content-between align-items-center"  style="padding-left: 6px;">
                 <button type="button" class="btn btn-outline-primary btn-sm me-1" onclick="addProductRow()">+</button>
@@ -856,94 +821,22 @@ function removeProductRow(button) {
   calculateSummary1();
 }
 
-function updateProductDetails(input) {
-  const selectedProduct = products.find(product => product.name === input.value);
 
-  const row = input.closest('.row');
-  if (selectedProduct) {
-    row.querySelector('.product-id').value = selectedProduct.id;
-    row.querySelector('.hsn-code').value = selectedProduct.hsncode;
-    row.querySelector('.tax').value = selectedProduct.gst;
-    row.querySelector('.sgst_tax').value = selectedProduct.sgst;
-    row.querySelector('.cgst_tax').value = selectedProduct.cgst;
-    row.querySelector('.rate').value = 0;
-    row.querySelector('.qty').value = 1;
-    } else {
-    // Clear fields if no valid product is selected
-    row.querySelector('.product-id').value = '';
-    row.querySelector('.hsn-code').value = '';
-    row.querySelector('.tax').value = '';
-    row.querySelector('.sgst_tax').value = '';
-    row.querySelector('.cgst_tax').value = '';
-    row.querySelector('.rate').value = 0;
-    row.querySelector('.purchase-amount').value = '';
-    row.querySelector('.qty').value = 1;
-    
-  }
-  
-  calculatePurchaseAmount(row.querySelector('.qty'));
-}
 
-function updateProductDetails1(input) {
-  const selectedProduct = products.find(product => product.name === input.value);
-
-  const row = input.closest('.row');
-  if (selectedProduct) {
-    row.querySelector('.purchase-product-id').value = selectedProduct.id;
-    row.querySelector('.purchase-hsn-code').value = selectedProduct.hsncode;
-    row.querySelector('.purchase-tax').value = selectedProduct.gst;
-    row.querySelector('.purchase-sgst_tax').value = selectedProduct.sgst;
-    row.querySelector('.purchase-cgst_tax').value = selectedProduct.cgst;
-    row.querySelector('.purchase-rate').value = 0;
-    row.querySelector('.purchase-qty').value = 1;
-    } else {
-    // Clear fields if no valid product is selected
-    row.querySelector('.purchase-product-id').value = '';
-    row.querySelector('.purchase-hsn-code').value = '';
-    row.querySelector('.purchase-tax').value = '';
-    row.querySelector('.purchase-sgst_tax').value = '';
-    row.querySelector('.purchase-cgst_tax').value = '';
-    row.querySelector('.purchase-rate').value = 0;
-    row.querySelector('.purchase-purchase-amount').value = '';
-    row.querySelector('.purchase-qty').value = 1;
-    
-  }
-  
-  calculatePurchaseAmount1(row.querySelector('.purchase-qty'));
-}
 
 function calculatePurchaseAmount(input) {
   const row = input.closest('.row');
   const quantity = parseFloat(row.querySelector('.qty').value) || 0;
   const rate = parseFloat(row.querySelector('.rate').value) || 0;
-  const tax = parseFloat(row.querySelector('.tax').value) || 0;
-  const sgst_tax = parseFloat(row.querySelector('.sgst_tax').value) || 0;
-  const cgst_tax = parseFloat(row.querySelector('.cgst_tax').value) || 0;
 
   // Calculate purchase amount: quantity * (rate + (rate * tax / 100))
-  let purchaseAmount = quantity * (rate + (rate * tax / 100));
+
   let totalRate =quantity * rate;
 
-  let product_rate  = rate + (rate * tax /100);
-
-  let sgstAmount = (totalRate * sgst_tax) / 100;
-  let cgstAmount = (totalRate * cgst_tax) / 100;
-
-
-
- let sGst = sgstAmount;
- let cGst = cgstAmount;
- let gst = sGst + cGst;
-
 //  let purchaseAmount = totalRate + gst;
- purchaseAmount = Math.round(purchaseAmount);
+ purchaseAmount = Math.round(totalRate);
 
-  row.querySelector('.purchase-amount').value = purchaseAmount;
-  row.querySelector('.sgst').value = sGst;
-  row.querySelector('.cgst').value = cGst;
-  row.querySelector('.gst').value = gst;
-  row.querySelector('.product_rate').value = product_rate;
-  row.querySelector('.total_rate').value = totalRate;
+  row.querySelector('.amount').value = purchaseAmount;
   calculateSummary()
   
 }
@@ -994,49 +887,23 @@ window.updateProductId = function (input) {
 </script>
 <script>
   function calculateSummary() {
-    let netAmount = 0;
-    let taxAmount = 0;
     let totalAmount = 0;
-    let totalsgst = 0;
-    let totalcgst = 0;
 
     
     // Loop through each product row to calculate sums
     document.querySelectorAll('#product-rows .row').forEach(row => {
-      const purchaseAmount = parseFloat(row.querySelector('.purchase-amount')?.value || 0);
-      const tax = parseFloat(row.querySelector('.tax')?.value || 0);
-      const rate = parseFloat(row.querySelector('.rate')?.value || 0);
-      const quantity = parseFloat(row.querySelector('.qty')?.value || 0);
-      const sgst = parseFloat(row.querySelector('.sgst')?.value || 0);
-      const cgst = parseFloat(row.querySelector('.cgst')?.value || 0);
-      const gst = parseFloat(row.querySelector('.gst')?.value || 0);
-
-      // Add up rate * quantity for Net Amount
-      netAmount += rate * quantity;
-
-      // Add up tax for Tax Amount
-      taxAmount += gst;
+      const purchaseAmount = parseFloat(row.querySelector('.amount')?.value || 0);
 
       // Add up total purchase amounts
       totalAmount += purchaseAmount;
 
-      totalsgst += sgst;
-      totalcgst += cgst;
     });
 
 
-    // Calculate round off
-    let finalTotal = netAmount + taxAmount;
-    let roundedTotal = Math.round(totalAmount);
-    let roundOff = (roundedTotal - finalTotal).toFixed(2);
+  
+    let total = Math.round(totalAmount);
     
-    // Update summary fields
-    document.querySelector('input[name="round_off"]').value = roundOff;
-    document.querySelector('input[name="net_amount"]').value = netAmount.toFixed(2);
-    document.querySelector('input[name="tax_amount"]').value = taxAmount.toFixed(2);
-    document.querySelector('input[name="total_amount"]').value = roundedTotal.toFixed(2);
-    document.querySelector('input[name="total_sgst"]').value = totalsgst.toFixed(2);
-    document.querySelector('input[name="total_cgst"]').value = totalcgst.toFixed(2);
+    document.querySelector('input[name="total_amount"]').value = total.toFixed(2);
   }
 
   // Attach `calculateSummary` to relevant input events
@@ -1044,10 +911,7 @@ window.updateProductId = function (input) {
     if (
       event.target.matches('.rate') || 
       event.target.matches('.qty') || 
-      event.target.matches('.tax') || 
-      event.target.matches('.purchase-amount') || 
-      event.target.matches('#courier') || 
-      event.target.matches('#courier_gst')
+      event.target.matches('.amount')
     ) {
       calculateSummary();
     }

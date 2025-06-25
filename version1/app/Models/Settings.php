@@ -41,7 +41,10 @@ class Settings extends Model
         'purchase_return_count',
         'purchase_order_prefix',
         'purchase_order_suffix',
-        'purchase_order_count'
+        'purchase_order_count',
+        'sales_open_prefix',
+        'sales_open_suffix',
+        'sales_open_count'
     ];
     
     public function userInfo()

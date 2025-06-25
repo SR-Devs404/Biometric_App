@@ -168,6 +168,10 @@ public function prefixSuffix(Request $request){
             'purchase_order_count' => $request->purchase_order_count,
             'purchase_order_suffix' => $request->purchase_order_suffix,
             'purchase_order_prefix' => $request->purchase_order_prefix,
+            'sales_open_prefix' => $request->sales_open_prefix,
+            'sales_open_suffix' => $request->sales_open_suffix,
+            'sales_open_count' => $request->sales_open_count,
+
 
         ];
 
