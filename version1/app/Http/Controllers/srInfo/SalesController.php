@@ -1831,7 +1831,8 @@ public function salesOpen(Request $request){
 
         $clientIDs = SalesOpen::distinct()->pluck('client_id')->toArray();
 
-        $clientList = User::whereIn('id',$clientIDs)->orderBy('id', 'desc')->get();
+        // $clientList = User::whereIn('id',$clientIDs)->orderBy('id', 'desc')->get();
+        $clientList = User::orderBy('id', 'desc')->get();
 
         $products = SalesOpenItem::distinct()->pluck('product');
 
