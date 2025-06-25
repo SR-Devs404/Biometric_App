@@ -609,7 +609,7 @@ use Carbon\Carbon;
           </div>
           <datalist id="purchase_productSuggestions">
             @foreach($products as $product)
-              <option data-id="{{ $product->id }}" value="{{ $product->name }}"></option>
+              <option value="{{ $product }}"></option>
             @endforeach
           </datalist>
             <!-- Fourth Row -->
