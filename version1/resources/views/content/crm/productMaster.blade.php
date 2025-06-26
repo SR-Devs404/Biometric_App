@@ -179,7 +179,7 @@
     </form>
 
   <!-- Scrollable table -->
-  <div class="card-datatable table-responsive" style="max-height: 500px; overflow-y: auto; overflow-x: auto;">
+  <div class="card-datatable table-responsive" style="max-height: 500px; overflow-y: hidden; overflow-x: auto;">
     <table class="table table-hover">
         <thead>
             <tr>
@@ -225,7 +225,7 @@
                 <td style="text-align: center;">
                     {{ ($productList->currentPage() - 1) * $productList->perPage() + $index + 1 }} <!-- Pagination S.NO -->
                 </td>
-                <td style="min-width: 150px; max-width: 1000px; word-break: break-word; white-space: normal; overflow-wrap: anywhere;">
+                <td style="min-width: 150px; max-width: 100%;">
                     {{ $productlt->name }}
                 </td>
 
