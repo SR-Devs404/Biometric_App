@@ -2356,11 +2356,11 @@ $html.='
 
 </thead>
             <tbody>';
-            foreach ($invoice->purchaseItemInfo as $item) {
+            foreach ($invoice->billItemInfo as $item) {
                 $html .= '<tr>
                             <td style="font-family: DejaVu Sans; font-size: 12px; font-weight: bold; text-align: left; vertical-align: middle; padding: 6px;">' . $sno++ . '</td>
                             <td style="font-family: DejaVu Sans; font-size: 12px; font-weight: bold; text-align: left; vertical-align: middle; padding: 6px;">
-                                ' . $item->productInfo->name . ' ';
+                                ' . $item->product . ' ';
                 $html .= '</td>
                             <td style="font-family: DejaVu Sans; font-size: 12px; font-weight: bold; text-align: right; vertical-align: middle; padding: 6px;">' . ($item->qty == 0 ? '' : $item->qty) . '</td>
                             <td style="font-family: DejaVu Sans; font-size: 12px; font-weight: bold; text-align: right; vertical-align: middle; padding: 6px;">' . ($item->total_amt == 0 ? '' : NumberFormatter::formatIndian($item->rate)) . '</td>
