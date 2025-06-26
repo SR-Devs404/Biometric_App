@@ -2321,7 +2321,7 @@ $html.='
                 <td style="font-size: 13px; vertical-align: top; border:none;"><strong>: </strong>'. $invoice->clientInfo->billing_address .'</td>
             </tr>';
             } 
-            
+             
         $html .='</table>
     </td>
 
@@ -2343,12 +2343,13 @@ $html.='
 </table>
 
 
-        <table style="margin-top: 12px;">
+        <table style="margin-top: 12px; width: 100%; border-collapse: collapse;">
            <thead>
     <tr>
-    <th style="font-family: DejaVu Sans; font-size: 13px; font-weight: bold; text-align: center; vertical-align: middle; padding: 5px;">#</th>
+    <th style="width: 4%; font-family: DejaVu Sans; font-size: 13px; font-weight: bold; text-align: center; vertical-align: middle; padding: 5px;">#</th>
     <th style="width: 56%; font-family: DejaVu Sans; font-size: 13px; font-weight: bold; text-align: center; vertical-align: middle; padding: 5px;">Item Description</th>';
     
+
     $html .= '<th style="width: 10%; font-family: DejaVu Sans; font-size: 13px; font-weight: bold; text-align: center; vertical-align: middle; padding: 5px;">Qty/Hrs</th>
     <th style="width: 15%; font-family: DejaVu Sans; font-size: 13px; font-weight: bold; text-align: center; vertical-align: middle; padding: 5px;">Rate</th>
     <th style="width: 15%; font-family: DejaVu Sans; font-size: 13px; font-weight: bold; text-align: center; vertical-align: middle; padding: 5px;">Amount</th>
@@ -2360,16 +2361,8 @@ $html.='
                 $html .= '<tr>
                             <td style="font-family: DejaVu Sans; font-size: 12px; font-weight: bold; text-align: left; vertical-align: middle; padding: 6px;">' . $sno++ . '</td>
                             <td style="font-family: DejaVu Sans; font-size: 12px; font-weight: bold; text-align: left; vertical-align: middle; padding: 6px;">
-                                ' . $item->product . '<br>';
-                                
-                            if (!empty($item->description)) {
-                                $html .= '<ul>';
-                                $html .= '<li>' . trim($item->description) . '</li>';
-                                $html .= '</ul>';
-                            }
-
-
-                $html .= '</ul></td>
+                                ' . $item->product . ' ';
+                $html .= '</td>
                             <td style="font-family: DejaVu Sans; font-size: 12px; font-weight: bold; text-align: right; vertical-align: middle; padding: 6px;">' . ($item->qty == 0 ? '' : $item->qty) . '</td>
                             <td style="font-family: DejaVu Sans; font-size: 12px; font-weight: bold; text-align: right; vertical-align: middle; padding: 6px;">' . ($item->rate == 0 ? '' : NumberFormatter::formatIndian($item->rate)) . '</td>
                             <td style="font-family: DejaVu Sans; font-size: 12px; font-weight: bold; text-align: right; vertical-align: middle; padding: 6px;">' . ($item->total_amount == 0 ? '' : NumberFormatter::formatIndian($item->total_amount)) . '</td>
@@ -2377,7 +2370,6 @@ $html.='
             }
     $html .= '</tbody>
             <tfoot>
-            
                 <tr>
                     <td colspan="7" class="net-value" style="padding: 0;font-family: DejaVu Sans; font-size:13px;">';
                        
@@ -2411,5 +2403,4 @@ $html.='<script type="text/php">
     </html>';
     return $html;
 }
-
 }
