@@ -829,7 +829,7 @@ class PurchaseController extends Controller
             'hsn_code' => 'nullable|array',
         ]);
 
-        try {
+        // try {
             DB::beginTransaction();
             $user = Auth::user();
             $settings = $this->settings;
@@ -908,7 +908,7 @@ class PurchaseController extends Controller
 
                             if (!empty($purchaseItemID)) {
 
-                                StockSr::whereIn('purchase_item_id',$purchaseItemID->id)->delete();
+                                StockSr::where('purchase_item_id',$purchaseItemID->id)->delete();
                             }
                 
                 }
@@ -919,12 +919,12 @@ class PurchaseController extends Controller
             DB::commit();
             return response()->json(['success' => true, 'message' => 'Purchase Return created successfully!'], 200);
     
-        } catch (\Exception $e) {
-            if (DB::transactionLevel() > 0) {
-                DB::rollBack();
-            }
-            return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 400);
-        }
+        // } catch (\Exception $e) {
+        //     if (DB::transactionLevel() > 0) {
+        //         DB::rollBack();
+        //     }
+        //     return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 400);
+        // }
     }
 
     public function purchaserReturnUpdation(Request $request){
