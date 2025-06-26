@@ -2360,8 +2360,16 @@ $html.='
                 $html .= '<tr>
                             <td style="font-family: DejaVu Sans; font-size: 12px; font-weight: bold; text-align: left; vertical-align: middle; padding: 6px;">' . $sno++ . '</td>
                             <td style="font-family: DejaVu Sans; font-size: 12px; font-weight: bold; text-align: left; vertical-align: middle; padding: 6px;">
-                                ' . $item->product . ' ';
-                $html .= '</td>
+                                ' . $item->product . '<br>';
+                                
+                            if (!empty($item->description)) {
+                                $html .= '<ul>';
+                                $html .= '<li>' . trim($item->description) . '</li>';
+                                $html .= '</ul>';
+                            }
+
+
+                $html .= '</ul></td>
                             <td style="font-family: DejaVu Sans; font-size: 12px; font-weight: bold; text-align: right; vertical-align: middle; padding: 6px;">' . ($item->qty == 0 ? '' : $item->qty) . '</td>
                             <td style="font-family: DejaVu Sans; font-size: 12px; font-weight: bold; text-align: right; vertical-align: middle; padding: 6px;">' . ($item->total_amt == 0 ? '' : NumberFormatter::formatIndian($item->rate)) . '</td>
                             <td style="font-family: DejaVu Sans; font-size: 12px; font-weight: bold; text-align: right; vertical-align: middle; padding: 6px;">' . ($item->total_amt == 0 ? '' : NumberFormatter::formatIndian($item->total_amount)) . '</td>
