@@ -246,9 +246,10 @@
     >
         <td>
             <div class="circle-btn">
-            <a href="{{ route('estimate-edit-sr', ['id' => $estimation->id,'menuID' => $menuID]) }}" title="View" class="hover-link">
+            <a href="{{ route('estimate-edit-sr', ['id' => $estimation->id, 'menuID' => $menuID]) }}" title="View" class="hover-link" target="_blank">
                 <i class="mdi mdi-eye" style="cursor:pointer;"></i>
             </a>
+
                <i class="hover-link mdi mdi-pencil note-details" style="cursor:pointer;" title="Note"></i>
                 <!-- Delete icon -->
                 <i class="hover-link mdi mdi-delete delete-icon" style="cursor:pointer;" title="Delete" data-id="{{ $estimation->id }}" data-type="estimate_sr"></i>
