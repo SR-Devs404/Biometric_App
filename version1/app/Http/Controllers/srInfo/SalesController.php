@@ -1982,7 +1982,6 @@ public function salesOpenUpdate(Request $request){
                                 $salesOpenItem->qty = $request->qty[$index] ?? 0;
                                 $salesOpenItem->rate = $request->rate[$index] ?? 0;
                                 $salesOpenItem->total_amount = $request->purchase_amount[$index] ?? 0;
-                                $salesOpenItem->updated_by = $user->id;
                                 $salesOpenItem->save();
                             }
                             
