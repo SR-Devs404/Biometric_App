@@ -2782,6 +2782,14 @@ public function getProductDetails(Request $request)
             'includeDownload' => $includeDownload,
         ]);
     }
+    elseif ($pdfType == 5){
+        return redirect()->route('sales-open-pdf', [
+            'id' => $invoiceID,
+            'includeSeal' => $includeSeal,
+            'includeStatus' => $includeStatus,
+            'includeDownload' => $includeDownload,
+        ]);
+    }
 
     
 }

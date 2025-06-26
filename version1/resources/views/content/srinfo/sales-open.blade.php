@@ -391,7 +391,7 @@ use Carbon\Carbon;
 
                 <div class="modal-body">
                     <input type="hidden" name="id" id="invoice_id">
-                    <input type="hidden" name="pdf_type" id="pdf_type" value="4">
+                    <input type="hidden" name="pdf_type" id="pdf_type" value="5">
 
                     <div class="d-flex align-items-center gap-4 mt-2">
                       <div class="form-check">

@@ -2096,19 +2096,19 @@ public function salesOpenSatausUpdate(Request $request){
     }
 
 
-    public function pdfPurchaseOrder(Request $request, $id,$includeSeal,$includeStatus,$includeDownload)
+    public function pdfSalesOpen(Request $request, $id,$includeSeal,$includeStatus,$includeDownload)
 {
     try {
         
             $settings = $this->settings;
 
-            $invoice = PurchaseOrder::findOrFail($id);
+            $invoice = SalesOpen::findOrFail($id);
         
             $indianNumberTransformer = new IndianNumberTransformer();
         
-            $grandTotalInWords = $indianNumberTransformer->toWords($invoice->total_amt);
+            $grandTotalInWords = $indianNumberTransformer->toWords($invoice->total_amount);
         
-            if (substr($invoice->total_amt, -1) == '0') {
+            if (substr($invoice->total_amount, -1) == '0') {
                 $grandTotalInWords = rtrim($grandTotalInWords, ' zero');
             }
         
@@ -2122,7 +2122,7 @@ public function salesOpenSatausUpdate(Request $request){
             $pdf = App::make('dompdf.wrapper');
             $pdf->loadHTML($html);
         
-            $cleanedName = $this->cleaneName($invoice->dealerInfo->billing_name);
+            $cleanedName = $this->cleaneName($invoice->clientInfo->billing_name);
 
             $dateType = $settings->dateFormate;
 
@@ -2143,18 +2143,18 @@ public function salesOpenSatausUpdate(Request $request){
     }
 }
 
-public function pdfPurchaseOrderDownload($id,$includeSeal,$includeStatus)
+public function pdfSalesOpenDownload($id,$includeSeal,$includeStatus)
 {
     try {
         // Retrieve the invoice or throw an exception if not found
-        $invoice = PurchaseOrder::findOrFail($id);
+        $invoice = SalesOpen::findOrFail($id);
 
         // Convert the total amount to words using the Indian number format
         $indianNumberTransformer = new IndianNumberTransformer();
-        $grandTotalInWords = $indianNumberTransformer->toWords($invoice->total_amt);
+        $grandTotalInWords = $indianNumberTransformer->toWords($invoice->total_amount);
 
         // Remove trailing "zero" if the total amount ends in '0'
-        if (substr($invoice->total_amt, -1) == '0') {
+        if (substr($invoice->total_amount, -1) == '0') {
             $grandTotalInWords = rtrim($grandTotalInWords, ' zero');
         }
 
@@ -2162,7 +2162,7 @@ public function pdfPurchaseOrderDownload($id,$includeSeal,$includeStatus)
         $grandTotalInWords = ucwords($grandTotalInWords);
 
         // Generate the HTML for the PDF
-        $html = $this->purchaseOrderPdf($invoice, $grandTotalInWords, $includeSeal, $includeStatus);
+        $html = $this->salesOpenPdf($invoice, $grandTotalInWords, $includeSeal, $includeStatus);
 
         // Load the HTML into Dompdf
         $pdf = App::make('dompdf.wrapper');
@@ -2187,7 +2187,7 @@ public function pdfPurchaseOrderDownload($id,$includeSeal,$includeStatus)
     }
 }
 
-private function purchaseOrderPdf($invoice, $grandTotalInWords, $includeSeal, $includeStatus)
+private function salesOpenPdf($invoice, $grandTotalInWords, $includeSeal, $includeStatus)
 {
     $headerPath = public_path('assets/img/icons/brands/SR_PDF_HEADER.png');
     if($includeSeal == 1){
@@ -2309,24 +2309,19 @@ $html.='
         <table style="width: 100%; border-collapse: collapse; font-family: DejaVu Sans; border:none; margin-top: 1px;">
             <tr>
                 <td style="font-size: 13px; font-weight: bold; white-space: nowrap; vertical-align: top; width: 90px; border:none;">Name</td>
-                <td style="font-size: 13px; vertical-align: top; border:none;"><strong>: </strong> '. strtoupper($invoice->dealerInfo->billing_name) .'</td>
+                <td style="font-size: 13px; vertical-align: top; border:none;"><strong>: </strong> '. strtoupper($invoice->clientInfo->billing_name) .'</td>
             </tr>
             <tr>
                 <td style="font-size: 13px; font-weight: bold; white-space: nowrap; vertical-align: top; border:none;">Mobile</td>
-                <td style="font-size: 13px; vertical-align: top; border:none;"><strong>: </strong> '. $invoice->dealerInfo->billing_mobile .'</td>
+                <td style="font-size: 13px; vertical-align: top; border:none;"><strong>: </strong> '. $invoice->clientInfo->billing_mobile .'</td>
             </tr>';
-         if (!empty($invoice->dealerInfo->billing_address)) { 
+         if (!empty($invoice->clientInfo->billing_address)) { 
             $html .= '<tr>
                 <td style="font-size: 13px; font-weight: bold; vertical-align: top; border:none;">Address</td>
-                <td style="font-size: 13px; vertical-align: top; border:none;"><strong>: </strong>'. $invoice->dealerInfo->billing_address .'</td>
+                <td style="font-size: 13px; vertical-align: top; border:none;"><strong>: </strong>'. $invoice->clientInfo->billing_address .'</td>
             </tr>';
             } 
-            if ($invoice->type != 2 && !empty($invoice->dealerInfo->gst_no)) { 
-           $html .=' <tr>
-                <td style="font-size: 13px; font-weight: bold; white-space: nowrap; vertical-align: top; border:none;">GST</td>
-                <td style="font-size: 13px; vertical-align: top; border:none;"><strong>: </strong>'. $invoice->dealerInfo->gst_no .'</td>
-            </tr>';
-             } 
+            
         $html .='</table>
     </td>
 
@@ -2340,10 +2335,7 @@ $html.='
                 <td style="font-size: 13px; font-weight: bold; white-space: nowrap; vertical-align: top; border:none;">Order Date</td>
                 <td style="font-size: 13px; vertical-align: top; border:none;"><strong>: </strong> '.Carbon::parse($invoice->created_at)->format('d-m-Y').'</td>
             </tr>
-            <tr>
-                <td style="font-size: 13px; font-weight: bold; white-space: nowrap; vertical-align: top; border:none;">Ref No</td>
-                <td style="font-size: 13px; vertical-align: top; border:none;"><strong>: </strong> '.$invoice->ref_no.'</td>
-            </tr>
+            
         </table>
     </td>
 </tr>
@@ -2355,15 +2347,11 @@ $html.='
            <thead>
     <tr>
     <th style="font-family: DejaVu Sans; font-size: 13px; font-weight: bold; text-align: center; vertical-align: middle; padding: 5px;">#</th>
-    <th style="width: 44%; font-family: DejaVu Sans; font-size: 13px; font-weight: bold; text-align: center; vertical-align: middle; padding: 5px;">Item Description</th>
-    <th style="width: 12%; font-family: DejaVu Sans; font-size: 13px; font-weight: bold; text-align: center; vertical-align: middle; padding: 5px;">HSN/SAC</th>';
+    <th style="width: 56%; font-family: DejaVu Sans; font-size: 13px; font-weight: bold; text-align: center; vertical-align: middle; padding: 5px;">Item Description</th>';
     
-        $html .= '<th style="width: 8%; font-family: DejaVu Sans; font-size: 13px; font-weight: bold; text-align: center; vertical-align: middle; padding: 5px;">GST%</th>';
-    
-
-    $html .= '<th style="width: 6%; font-family: DejaVu Sans; font-size: 13px; font-weight: bold; text-align: center; vertical-align: middle; padding: 5px;">Qty</th>
-    <th style="width: 13%; font-family: DejaVu Sans; font-size: 13px; font-weight: bold; text-align: center; vertical-align: middle; padding: 5px;">Rate</th>
-    <th style="width: 13%; font-family: DejaVu Sans; font-size: 13px; font-weight: bold; text-align: center; vertical-align: middle; padding: 5px;">Amount</th>
+    $html .= '<th style="width: 10%; font-family: DejaVu Sans; font-size: 13px; font-weight: bold; text-align: center; vertical-align: middle; padding: 5px;">Qty/Hrs</th>
+    <th style="width: 15%; font-family: DejaVu Sans; font-size: 13px; font-weight: bold; text-align: center; vertical-align: middle; padding: 5px;">Rate</th>
+    <th style="width: 15%; font-family: DejaVu Sans; font-size: 13px; font-weight: bold; text-align: center; vertical-align: middle; padding: 5px;">Amount</th>
 </tr>
 
 </thead>
@@ -2374,55 +2362,18 @@ $html.='
                             <td style="font-family: DejaVu Sans; font-size: 12px; font-weight: bold; text-align: left; vertical-align: middle; padding: 6px;">
                                 ' . $item->productInfo->name . ' ';
                 $html .= '</td>
-                            <td style="font-family: DejaVu Sans; font-size: 12px; font-weight: bold; text-align: center; vertical-align: middle; padding: 6px;">' . ($item->productInfo->hsncode =="nill" ? ' ' : $item->productInfo->hsncode ). '</td>
-                            <td style="font-family: DejaVu Sans; font-size: 12px; font-weight: bold; text-align: center; vertical-align: middle; padding: 6px;">' . ($item->tax == 0 ? '' : $item->tax) . '</td>
                             <td style="font-family: DejaVu Sans; font-size: 12px; font-weight: bold; text-align: right; vertical-align: middle; padding: 6px;">' . ($item->qty == 0 ? '' : $item->qty) . '</td>
                             <td style="font-family: DejaVu Sans; font-size: 12px; font-weight: bold; text-align: right; vertical-align: middle; padding: 6px;">' . ($item->total_amt == 0 ? '' : NumberFormatter::formatIndian($item->rate)) . '</td>
-                            <td style="font-family: DejaVu Sans; font-size: 12px; font-weight: bold; text-align: right; vertical-align: middle; padding: 6px;">' . ($item->total_amt == 0 ? '' : NumberFormatter::formatIndian($item->total_amt)) . '</td>
+                            <td style="font-family: DejaVu Sans; font-size: 12px; font-weight: bold; text-align: right; vertical-align: middle; padding: 6px;">' . ($item->total_amt == 0 ? '' : NumberFormatter::formatIndian($item->total_amount)) . '</td>
                         </tr>';
             }
     $html .= '</tbody>
             <tfoot>
-               <tr>
-    <td colspan="7">
-        <div class="amount-summary" style="text-align: center;">
-            <table style="width: 100%; border-collapse: collapse; border: none; margin: 0; padding: 0;  line-height: 2;">
-                <tr>
-                    <td style="text-align: center; border: none; padding:0;font-family: DejaVu Sans; font-size:12px; vertical-align: middle;">
-                        <strong style="color: red; vertical-align: middle;">Total Amount:</strong> 
-                        <span style="color: black; vertical-align: middle;">' . NumberFormatter::formatIndian($invoice->net_amt) . '</span>
-                    </td>
-                    <td style="text-align: center; border: none; padding: 0;font-family: DejaVu Sans; font-size:12px; vertical-align: middle;">
-                        <strong style="color: red; vertical-align: middle;">Total Taxable:</strong> 
-                        <span style="color: black; vertical-align: middle;">' . NumberFormatter::formatIndian($invoice->toatal_tax) . '</span>
-                    </td>';
             
-                       $html .= ' <td style="text-align: center; border: none; padding: 0;font-family: DejaVu Sans; font-size:12px; vertical-align: middle;">
-                        <strong style="color: red; vertical-align: middle;">CGST:</strong> 
-                        <span style="color: black; vertical-align: middle;">' . NumberFormatter::formatIndian($invoice->cgst_amt) . '</span>
-                    </td>
-                    <td style="text-align: center; border: none; padding: 0;font-family: DejaVu Sans; font-size:12px; vertical-align: middle;">
-                        <strong style="color: red; vertical-align: middle;">SGST:</strong> 
-                        <span style="color: black; vertical-align: middle;">' . NumberFormatter::formatIndian($invoice->sgst_amt) . '</span>
-                    </td>';
-                    
-                    
-                   $html .= ' <td style="text-align: center; border: none; padding: 0;font-family: DejaVu Sans; font-size:12px; vertical-align: middle;">
-                        <strong style="color: red; vertical-align: middle;">Round Off:</strong> 
-                        <span style="color: black; vertical-align: middle;">' . NumberFormatter::formatIndian($invoice->round_off) . '</span>
-                    </td>
-                </tr>
-            </table>
-        </div>
-    </td>
-</tr>
-
-
-
                 <tr>
                     <td colspan="7" class="net-value" style="padding: 0;font-family: DejaVu Sans; font-size:13px;">';
                        
-                       $html .= '<p>Total Bill Amount: <span>' . NumberFormatter::formatIndian($invoice->total_amt) . '</span></p>
+                       $html .= '<p>Total Bill Amount: <span>' . NumberFormatter::formatIndian($invoice->total_amount) . '</span></p>
                         <p>Amount in Words: <span>' . $grandTotalInWords . '</span></p>';
 
                         if(!empty($invoice->note)){
