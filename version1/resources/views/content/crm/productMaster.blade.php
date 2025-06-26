@@ -225,7 +225,7 @@
                 <td style="text-align: center;">
                     {{ ($productList->currentPage() - 1) * $productList->perPage() + $index + 1 }} <!-- Pagination S.NO -->
                 </td>
-                <td style="min-width: 150px; max-width: 800px; word-break: break-word; white-space: normal; overflow-wrap: anywhere;">
+                <td style="min-width: 150px; max-width: 1000px; word-break: break-word; white-space: normal; overflow-wrap: anywhere;">
                     {{ $productlt->name }}
                 </td>
 
