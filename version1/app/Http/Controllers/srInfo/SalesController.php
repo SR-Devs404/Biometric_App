@@ -2200,7 +2200,7 @@ public function pdfSalesOpenDownload($id,$includeSeal,$includeStatus)
 
 private function salesOpenPdf($invoice, $grandTotalInWords, $includeSeal, $includeStatus)
 {
-    $headerPath = public_path('assets/img/icons/brands/SR_PDF_HEADER.png');
+    $headerPath = public_path('assets/img/icons/brands/SR_PDF_HEADER_SO.png');
     if($includeSeal == 1){
     $footerPath = public_path('assets/img/icons/brands/SR_PDF_FOOTER.png');
     }
