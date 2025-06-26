@@ -310,7 +310,7 @@ use App\Helpers\NumberFormatter;
             </p>
              @if (!empty($invoice->note))
             <p class="centered-text" style="font-weight: bold;">
-            <span style="color: red;"> Note: <span style="color: black;">{{ $estimate->note }}</span></span>
+            <span style="color: red;"> Note: <span style="color: black;">{{ $invoice->note }}</span></span>
             </p>
             @endif
         </td>
