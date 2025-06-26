@@ -231,9 +231,9 @@ use Carbon\Carbon;
 
                 <i class="hover-link mdi mdi-pencil note-details " style="cursor:pointer;" title="Note"></i>
 
-                <a href="javascript:void(0);" onclick="openSend('{{ $invoice->id }}','{{$invoice->clientInfo->mobile_no}}')" title="Edit" class="hover-link">
+                <!-- <a href="javascript:void(0);" onclick="openSend('{{ $invoice->id }}','{{$invoice->clientInfo->mobile_no}}')" title="Edit" class="hover-link">
                 <i class="mdi mdi-send"></i>
-            </a>
+            </a> -->
             <a href="javascript:void(0);" 
               class="hover-link open-pdf-modal" 
               data-id="{{ $invoice->id }}" >
