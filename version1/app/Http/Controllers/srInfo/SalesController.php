@@ -2115,7 +2115,7 @@ public function salesOpenSatausUpdate(Request $request){
             $grandTotalInWords = ucwords($grandTotalInWords);
         
             
-                $html = $this->purchaseOrderPdf($invoice,$grandTotalInWords,$includeSeal,$includeStatus);
+                $html = $this->salesOpenPdf($invoice,$grandTotalInWords,$includeSeal,$includeStatus);
         
             
 
