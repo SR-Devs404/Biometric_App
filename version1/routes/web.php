@@ -230,6 +230,8 @@ Route::post('/sales-note-update', [SalesController::class, 'salesNoteUpdation'])
 Route::get('/sales-open', [SalesController::class, 'salesOpen'])->name('sales-open');
 Route::post('/sales-open-create', [SalesController::class, 'salesOpenCreation'])->name('sales-open-create');
 Route::post('/sales-open-update', [SalesController::class, 'salesOpenUpdate'])->name('sales-open-update');
+Route::post('/sales-open-status-update', [SalesController::class, 'salesOpenSatausUpdate'])->name('sales-open-status-update');
+
 
 //purchase
 Route::get('/purchase-list', [PurchaseController::class, 'purchaseList'])->name('purchase-list-sr');

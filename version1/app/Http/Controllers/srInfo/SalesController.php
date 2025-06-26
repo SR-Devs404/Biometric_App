@@ -2036,6 +2036,7 @@ public function salesOpenSatausUpdate(Request $request){
                     $salesOpen->status = $status;
                     $salesOpen->updated_by = $user->id;
                     if($status == 47 || $status == 48){
+                        $salesOpen->paid_amount += $request->paid_amount;
                         $salesOpen->paid_date = Carbon::now();
                     }                             
                     $salesOpen->save();
