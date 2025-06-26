@@ -1125,7 +1125,7 @@ $(document).ready(function () {
                 const formData = $(this).serialize();
                 showLoader();
                 $.ajax({
-                    url: "{{ route('purchase-order-update') }}",
+                    url: "{{ route('sales-open-update') }}",
                     type: 'POST',
                     data: formData,
                     success: function (response) {
