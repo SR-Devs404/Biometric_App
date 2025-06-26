@@ -2006,7 +2006,7 @@ public function salesOpenUpdate(Request $request){
             }
             }
             DB::commit();
-            return response()->json(['success' => true, 'message' => 'Order updated successfully!'], 200);
+            return response()->json(['success' => true, 'message' => 'Sales Open updated successfully!'], 200);
     
         } catch (\Exception $e) {
             if (DB::transactionLevel() > 0) {
