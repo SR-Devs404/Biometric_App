@@ -1335,7 +1335,7 @@ $(document).ready(function () {
                 const formData = $(this).serialize();
                 showLoader();
                 $.ajax({
-                    url: "{{ route('purchase-order-note-update') }}",
+                    url: "{{ route('sales-open-note-update') }}",
                     type: 'POST',
                     data: formData,
                     success: function (response) {
