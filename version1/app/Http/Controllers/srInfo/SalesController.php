@@ -1831,7 +1831,7 @@ public function salesOpen(Request $request){
 
         $clientIDs = SalesOpen::distinct()->pluck('client_id')->toArray();
 
-        // $clientList = User::whereIn('id',$clientIDs)->orderBy('id', 'desc')->get();
+        $clients = User::whereIn('id',$clientIDs)->orderBy('id', 'desc')->get();
         $clientList = User::orderBy('id', 'desc')->get();
 
         $products = SalesOpenItem::distinct()->pluck('product');
@@ -1856,7 +1856,7 @@ public function salesOpen(Request $request){
 
 
 
-        return view('content.srinfo.sales-open', compact('saleInvoiceNo','totalAmount','waitingAmount','paidAmount','dueAmount','invoiceList','statusList','products','invoiceNo','clientList','menuID'));
+        return view('content.srinfo.sales-open', compact('clients','saleInvoiceNo','totalAmount','waitingAmount','paidAmount','dueAmount','invoiceList','statusList','products','invoiceNo','clientList','menuID'));
 
 }
 

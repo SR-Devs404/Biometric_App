@@ -123,7 +123,7 @@ use Carbon\Carbon;
                 <div class="col-md-4 user_role">
                 <select id="invoice_client" name="invoice_client" class="form-select text-capitalize" onchange="this.form.submit()">
                     <option value="0">Select Client</option>
-                    @foreach($clientList as $client)
+                    @foreach($clients as $client)
                             <option value="{{ $client->id }}" {{ request('invoice_client') == $client->id ? 'selected' : '' }}>
                                 {{ $client->name }}
                             </option>
