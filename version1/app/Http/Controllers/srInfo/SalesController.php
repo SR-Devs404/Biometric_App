@@ -1908,7 +1908,6 @@ public function salesOpenCreation(Request $request){
                         'description' => $request->description[$index] ?? '',
                         'qty' => $request->qty[$index] ?? 0,
                         'rate' => $request->rate[$index] ?? 0,
-                        'tax_amt' => $request->gst_amount[$index] ?? 0,
                         'total_amount' => $request->amount[$index] ?? 0,
                         'created_by' => $user->id,
                        ]);
@@ -1930,5 +1929,91 @@ public function salesOpenCreation(Request $request){
         }
 }
 
+public function salesOpenUpdate(Request $request){
+
+    $request->validate([
+            'id' => 'required|integer',
+            'invoice_no' => 'nullable ',
+            'invoice_date' => 'nullable',
+            'qty' => 'nullable|array',
+            'rate' => 'nullable|array',
+            'purchase_amount' => 'nullable|array',
+            'total_amount' => 'required|numeric',
+        ]);
+
+        try {
+            DB::beginTransaction();
+            $user = Auth::user();
+            $settings = $this->settings;
+            $id = $request->id;
+            
+            
+            $salesOpen = SalesOpen::find($id);
+            
+            if($salesOpen){
+                $salesOpen->invoice_date = $request->invoice_date;
+                $salesOpen->total_amount = $request->total_amount;
+                $salesOpen->updated_by = $user->id;
+                $salesOpen->save();
+
+                $salesOpenItemIDs = $request->billItem_id;
+                $existingItemIds = $salesOpen->billItemInfo()->pluck('id')->toArray();
+    
+            // Identify and force delete the services that are no longer needed
+            $deleteIDs = array_diff($existingItemIds, $salesOpenItemIDs);
+
+            if (!empty($deleteIDs)) {
+                $salesOpen->billItemInfo()->whereIn('id', $deleteIDs)->forceDelete();
+            }
+
+
+                if ($request->has('billItem_id') && is_array($request->billItem_id)) {
+
+                    foreach ($request->billItem_id as $index => $billID) {
+                        if ($billID != 0) {
+
+                            
+
+                            $salesOpenItem = SalesOpenItem::find($billID);
+
+                            if($salesOpenItem){
+                                $salesOpenItem->product = $request->product[$index] ?? '';
+                                $salesOpenItem->description = $request->description[$index] ?? '';
+                                $salesOpenItem->qty = $request->qty[$index] ?? 0;
+                                $salesOpenItem->rate = $request->rate[$index] ?? 0;
+                                $salesOpenItem->total_amount = $request->purchase_amount[$index] ?? 0;
+                                $salesOpenItem->updated_by = $user->id;
+                                $salesOpenItem->save();
+                            }
+                            
+                    }
+                    else{ 
+                            
+
+                    $salesOpenItem = SalesOpenItem::create([
+                        'invoice_id' => $salesOpen->id,
+                        'product' => $request->product[$index] ?? '',
+                        'description' => $request->description[$index] ?? '',
+                        'qty' => $request->qty[$index] ?? 0,
+                        'rate' => $request->rate[$index] ?? 0,
+                        'total_amount' => $request->amount[$index] ?? 0,
+                        'created_by' => $user->id,
+                       ]);
+
+
+                    }
+                }
+            }
+            }
+            DB::commit();
+            return response()->json(['success' => true, 'message' => 'Order updated successfully!'], 200);
+    
+        } catch (\Exception $e) {
+            if (DB::transactionLevel() > 0) {
+                DB::rollBack();
+            }
+            return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 400);
+        }
+}
 
 }

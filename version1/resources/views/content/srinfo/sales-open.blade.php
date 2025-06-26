@@ -580,7 +580,6 @@ use Carbon\Carbon;
       <div class="modal-body">
         <form id="purchase-form">
           @csrf
-
           <div id="product-details-section">
             <!-- First Row -->
             <div class="row mb-4">
@@ -766,7 +765,7 @@ function addProductRow1() {
   newRow.classList.add('row', 'mb-4', 'align-items-end');
   newRow.innerHTML = `
       <div class="col-md-3">
-              <label for="purchase_product" class="form-label">Product</label>
+              <label for="purchase_product" class="form-label">Item</label>
                 <input type="text" list="purchase_productSuggestions" id="purchase_product" name="product[]" class="form-control" placeholder="Product"  oninput="updateProductDetails1(this)">
                 <input type="hidden" name="billItem_id[]" class="billItem-id" value="0">
       </div>
