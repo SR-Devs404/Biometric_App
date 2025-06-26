@@ -2272,6 +2272,16 @@ public function jobStatusUpdate(Request $request){
         </style>
     </head>
     <body>
+    <div style="
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    border: 1px solid ' . $theme->hoverColor . ';
+    z-index: 100;
+">
+</div>
     <div class="watermark">
         <img src="' . $watermarkPath . '" alt="Watermark">
     </div>
