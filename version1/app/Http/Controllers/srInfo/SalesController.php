@@ -2286,6 +2286,17 @@ private function salesOpenPdf($invoice, $grandTotalInWords, $includeSeal, $inclu
 
     </head>
     <body>
+    <div style="
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    border: 1px solid ' . $theme->hoverColor . ';
+    z-index: 100;
+">
+</div>
+
     <div class="watermark">
         <img src="' . $watermarkPath . '" alt="Watermark">
     </div>
@@ -2293,11 +2304,11 @@ private function salesOpenPdf($invoice, $grandTotalInWords, $includeSeal, $inclu
             <img src="' . $headerPath . '" alt="Header Image">
         </div>';
 if($includeStatus == 1){
-$html .='<h3 style="text-align: center; color: ' . $theme->primaryColor . '; margin: 5px 0;"> PURCHASE ORDER - '. $invoice->statusInfo->name .'</h3>';
+$html .='<h3 style="text-align: center; color: ' . $theme->primaryColor . '; margin: 5px 0;"> INVOICE - '. $invoice->statusInfo->name .'</h3>';
 
 }
 else{
-$html .='<h3 style="text-align: center; color: ' . $theme->primaryColor . '; margin: 5px 0;"> PURCHASE ORDER </h3>';
+$html .='<h3 style="text-align: center; color: ' . $theme->primaryColor . '; margin: 5px 0;"> INVOICE </h3>';
 
 }
 
@@ -2328,11 +2339,11 @@ $html.='
     <td style="width: 40%; vertical-align: top; padding: 6px; margin-top: 1px;">
         <table style="width: 100%; border-collapse: collapse; font-family: DejaVu Sans; margin-top: 1px;">
             <tr>
-                <td style="font-size: 13px; font-weight: bold; white-space: nowrap; vertical-align: top; width: 100px; border:none;">Order No</td>
+                <td style="font-size: 13px; font-weight: bold; white-space: nowrap; vertical-align: top; width: 100px; border:none;">Invoice No</td>
                 <td style="font-size: 13px; vertical-align: top; border:none;"><strong>: </strong> '. $invoice->invoice_no .'</td>
             </tr>
             <tr>
-                <td style="font-size: 13px; font-weight: bold; white-space: nowrap; vertical-align: top; border:none;">Order Date</td>
+                <td style="font-size: 13px; font-weight: bold; white-space: nowrap; vertical-align: top; border:none;">Inovice Date</td>
                 <td style="font-size: 13px; vertical-align: top; border:none;"><strong>: </strong> '.Carbon::parse($invoice->created_at)->format('d-m-Y').'</td>
             </tr>
             
@@ -2343,7 +2354,7 @@ $html.='
 </table>
 
 
-        <table style="margin-top: 12px; width: 100%; border-collapse: collapse;">
+        <table style="margin-top: 12px;">
            <thead>
     <tr>
     <th style="width: 4%; font-family: DejaVu Sans; font-size: 13px; font-weight: bold; text-align: center; vertical-align: middle; padding: 5px;">#</th>
@@ -2361,11 +2372,17 @@ $html.='
                 $html .= '<tr>
                             <td style="font-family: DejaVu Sans; font-size: 12px; font-weight: bold; text-align: left; vertical-align: middle; padding: 6px;">' . $sno++ . '</td>
                             <td style="font-family: DejaVu Sans; font-size: 12px; font-weight: bold; text-align: left; vertical-align: middle; padding: 6px;">
-                                ' . $item->product . ' ';
+                                ' . $item->product . '<br>';
+                            if (!empty($item->description)) {
+                                $html .= '<ul>';
+                                    $html .= '<li>' . trim($item->description) . '</li>';
+                                
+                                $html .= '</ul>';
+                            }
                 $html .= '</td>
                             <td style="font-family: DejaVu Sans; font-size: 12px; font-weight: bold; text-align: right; vertical-align: middle; padding: 6px;">' . ($item->qty == 0 ? '' : $item->qty) . '</td>
                             <td style="font-family: DejaVu Sans; font-size: 12px; font-weight: bold; text-align: right; vertical-align: middle; padding: 6px;">' . ($item->rate == 0 ? '' : NumberFormatter::formatIndian($item->rate)) . '</td>
-                            <td style="font-family: DejaVu Sans; font-size: 12px; font-weight: bold; text-align: right; vertical-align: middle; padding: 6px;">' . ($item->total_amount == 0 ? '' : NumberFormatter::formatIndian($item->total_amount)) . '</td>
+                            <td style="font-family: DejaVu Sans; font-size: 12px; font-weight: bold; text-align: right; vertical-align: middle; padding: 6px; position: relative; border: none;">' . ($item->total_amount == 0 ? '' : NumberFormatter::formatIndian($item->total_amount)) . '</td>
                         </tr>';
             }
     $html .= '</tbody>
