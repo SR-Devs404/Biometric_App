@@ -2371,8 +2371,8 @@ $html.='
 
                 $html .= '</ul></td>
                             <td style="font-family: DejaVu Sans; font-size: 12px; font-weight: bold; text-align: right; vertical-align: middle; padding: 6px;">' . ($item->qty == 0 ? '' : $item->qty) . '</td>
-                            <td style="font-family: DejaVu Sans; font-size: 12px; font-weight: bold; text-align: right; vertical-align: middle; padding: 6px;">' . ($item->total_amt == 0 ? '' : NumberFormatter::formatIndian($item->rate)) . '</td>
-                            <td style="font-family: DejaVu Sans; font-size: 12px; font-weight: bold; text-align: right; vertical-align: middle; padding: 6px;">' . ($item->total_amt == 0 ? '' : NumberFormatter::formatIndian($item->total_amount)) . '</td>
+                            <td style="font-family: DejaVu Sans; font-size: 12px; font-weight: bold; text-align: right; vertical-align: middle; padding: 6px;">' . ($item->rate == 0 ? '' : NumberFormatter::formatIndian($item->rate)) . '</td>
+                            <td style="font-family: DejaVu Sans; font-size: 12px; font-weight: bold; text-align: right; vertical-align: middle; padding: 6px;">' . ($item->total_amount == 0 ? '' : NumberFormatter::formatIndian($item->total_amount)) . '</td>
                         </tr>';
             }
     $html .= '</tbody>
