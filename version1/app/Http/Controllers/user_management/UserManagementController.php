@@ -30,6 +30,7 @@ use App\Models\LaptopDetails;
 use App\Models\LaptopSr;
 use App\Models\PurchaseOrder;
 use App\Models\PurchaseReturn;
+use App\Models\SalesOpen;
 use App\Models\StatusCategory;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\DB;
@@ -1203,6 +1204,24 @@ public function dataDeletion(Request $request)
         }
 
             $purchaseReturn->delete();   
+
+            DB::commit();
+    
+            return response()->json(['success' => true, 'message' => 'Deleted successfully!'], 200);
+
+        }
+        else{
+            return response()->json([
+                'success' => false,
+                'message' => 'Data Not Found',
+            ], 404);
+    
+        }
+    }
+    elseif($type == "salesOpen"){
+        $salesOpen = SalesOpen::find($id);
+        if($salesOpen){
+            $salesOpen->delete();   
 
             DB::commit();
     
