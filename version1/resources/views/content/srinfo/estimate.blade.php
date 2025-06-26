@@ -246,7 +246,7 @@
     >
         <td>
             <div class="circle-btn">
-            <a href="{{ route('estimate-view-sr', ['id' => $estimation->id,'menuID' => $menuID]) }}" title="View" class="hover-link">
+            <a href="{{ route('estimate-edit-sr', ['id' => $estimation->id,'menuID' => $menuID]) }}" title="View" class="hover-link">
                 <i class="mdi mdi-eye" style="cursor:pointer;"></i>
             </a>
                <i class="hover-link mdi mdi-pencil note-details" style="cursor:pointer;" title="Note"></i>

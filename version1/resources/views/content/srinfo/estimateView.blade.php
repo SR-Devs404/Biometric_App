@@ -228,16 +228,6 @@ $isNavbar = false;
              <div class="text-center flex-grow-1">
                 <h4 style="color:#611e19; font-weight:bold;">{{ \App\Helpers\NumberFormatter::formatIndian($estimate->total_amt) }} - {{$estimate->statusInfo->name}}</h4>
              </div>
-
-             <!-- Action Buttons -->
-             <div class="text-end">
-                <a href="{{ route('estimate-edit-sr', ['id' => $estimate->id,'menuID' => $menuID]) }}" title="Edit" class="btn-neon">
-                    <i class="mdi mdi-pencil"></i> Edit
-                </a>
-                <a href="{{ route('estimate-pdf-sr', ['id' => $estimate->id]) }}" title="Download" class="btn-neon">
-                    <i class="mdi mdi-download"></i> Download
-                </a>
-             </div>
          </div>
      </div>
 
