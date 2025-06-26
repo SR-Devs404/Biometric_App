@@ -2059,7 +2059,7 @@ public function salesOpenSatausUpdate(Request $request){
 
     }
 
-    public function purchaseOrderNoteUpdation(Request $request){
+    public function salesOpenNoteUpdation(Request $request){
         $request->validate([
             'note' => 'nullable|string',
             'id' => 'required|integer',
@@ -2072,12 +2072,12 @@ public function salesOpenSatausUpdate(Request $request){
             // Start the transaction
             DB::beginTransaction();
     
-                $purchase = PurchaseOrder::find($id);
+                $salesOpen = SalesOpen::find($id);
             
-                if ($purchase) {
-                    $purchase->note = $note;
-                    $purchase->updated_by = $user->id;
-                    $purchase->save();
+                if ($salesOpen) {
+                    $salesOpen->note = $note;
+                    $salesOpen->updated_by = $user->id;
+                    $salesOpen->save();
                 }
                      
         DB::commit();
