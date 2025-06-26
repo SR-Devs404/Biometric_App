@@ -772,7 +772,7 @@ function addProductRow1() {
       </div>
       <div class="col-md-3">
               <label for="purchase_hsn_code" class="form-label">Description</label>
-                <input type="text" class="form-control purchase-description" id="purchase_description" name="description[]" placeholder="HSN Code"/>
+                <input type="text" class="form-control purchase-description" id="purchase_description" name="description[]" placeholder="Description"/>
       </div>
       <div class="col-md-1">
         <label for="purchase-qty" class="form-label">Qty/Hrs</label>
@@ -784,6 +784,8 @@ function addProductRow1() {
       </div>
       <div class="col-md-2">
               <label for="purchaseitem_amount" class="form-label">Purchase Amount</label>
+              <input type="number" class="form-control purchaseitem-amount" id="purchaseitem_amount" name="purchase_amount[]" placeholder="Purchase Amount" value="0" readonly required />
+
               </div>
       
       <div class="col-md-1 d-flex justify-content-between align-items-center"  style="padding-left: 6px;">
@@ -922,7 +924,7 @@ document.addEventListener('input', (event) => {
 
             document.getElementById('id').value = id;
             document.getElementById('purchase_invoice_no').value = invoiceNo;
-            document.getElementById('purchase_mobile').value = refNo;
+            document.getElementById('purchase_mobile').value = mobile;
             document.getElementById('purchase_invoice_date').value = invoiceDate;
             document.getElementById('purchase_client').value = dealer;
             document.getElementById('purchase_total_amount').value = totalAmount;
@@ -938,8 +940,8 @@ purchaseItems.forEach(purchaseItem => {
     // Product field
     let productField = `
         <div class="col-md-3">
-              <label for="purchase_product" class="form-label">Product</label>
-                <input type="text" list="purchase_productSuggestions" id="purchase_product" name="product[]" class="form-control" placeholder="Product" value="${purchaseItem.name ? purchaseItem.name : ''}" oninput="updateProductDetails1(this)">
+              <label for="purchase_product" class="form-label">Item</label>
+                <input type="text" list="purchase_productSuggestions" id="purchase_product" name="product[]" class="form-control" placeholder="Product" value="${purchaseItem.product ? purchaseItem.product : ''}" oninput="updateProductDetails1(this)">
                 <input type="hidden" name="billItem_id[]" class="billItem-id" value="${purchaseItem.id ? purchaseItem.id : 0}">
         </div>
     `;
