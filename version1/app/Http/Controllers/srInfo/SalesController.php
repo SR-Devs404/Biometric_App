@@ -1995,7 +1995,7 @@ public function salesOpenUpdate(Request $request){
                         'description' => $request->description[$index] ?? '',
                         'qty' => $request->qty[$index] ?? 0,
                         'rate' => $request->rate[$index] ?? 0,
-                        'total_amount' => $request->amount[$index] ?? 0,
+                        'total_amount' => $request->purchase_amount[$index] ?? 0,
                         'created_by' => $user->id,
                        ]);
 

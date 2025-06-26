@@ -628,7 +628,7 @@ use Carbon\Carbon;
                 <div class="row mb-4">
                   <div class="col-md-3 ms-auto">
                     <label for="purchase_total_amount" class="form-label">Total Amount</label>
-                    <input type="number" class="form-control" id="purchase_total_amount" name="total_amount" placeholder="Total" value="0" readonly />
+                    <input type="number" class="form-control" id="purchase_total_amount" name="total_amount" placeholder="Total" value="0" />
 
                   </div>
                 </div>
@@ -782,8 +782,8 @@ function addProductRow1() {
                 <input type="number" class="form-control purchase-rate" id="purchase_rate" name="rate[]" step="0.01" placeholder="Rate Amount"  oninput="calculatePurchaseAmount1(this)"/>
       </div>
       <div class="col-md-2">
-              <label for="purchaseitem_amount" class="form-label">Purchase Amount</label>
-              <input type="number" class="form-control purchaseitem-amount" id="purchaseitem_amount" name="purchase_amount[]" placeholder="Purchase Amount" value="0" readonly required />
+              <label for="purchaseitem_amount" class="form-label">Amount</label>
+              <input type="number" class="form-control purchaseitem-amount" id="purchaseitem_amount" name="purchase_amount[]" placeholder="Purchase Amount" value="0" required />
 
               </div>
       
@@ -970,8 +970,8 @@ purchaseItems.forEach(purchaseItem => {
 
     let purchaseAmountField = `
             <div class="col-md-2">
-              <label for="purchaseitem_amount" class="form-label">Purchase Amount</label>
-                <input type="number" class="form-control purchaseitem-amount" id="purchaseitem_amount" name="purchase_amount[]" placeholder="Purchase Amount" value="${purchaseItem.total_amount ? purchaseItem.total_amount : 0}" readonly required />
+              <label for="purchaseitem_amount" class="form-label">Amount</label>
+                <input type="number" class="form-control purchaseitem-amount" id="purchaseitem_amount" name="purchase_amount[]" placeholder="Purchase Amount" value="${purchaseItem.total_amount ? purchaseItem.total_amount : 0}" required />
               </div>
     `;
 
