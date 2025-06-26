@@ -309,11 +309,11 @@ use App\Helpers\NumberFormatter;
             <span style="color: red;"> Amount in Words: <span style="color: black;">{{ $grandTotalInWords }}</span></span>
             </p>
              @if (!empty($invoice->note))
-                <p class="centered-text" style="font-weight: bold; word-wrap: break-word;">
-                    <span style="color: red;">Note:</span>
-                    <span style="color: black;"> {{ $invoice->note }}</span>
+                <p class="centered-text" style="font-weight: bold; color: black; word-break: break-word; white-space: normal;">
+                    <span style="color: red;">Note:</span> {{ $invoice->note }}
                 </p>
-             @endif
+            @endif
+
 
         </td>
     </tr>
