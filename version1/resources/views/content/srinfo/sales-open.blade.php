@@ -299,7 +299,10 @@ use Carbon\Carbon;
               @endforeach
             </select>
           </div>
-          
+          <div class="mb-4 d-none" id="paid-amount-group">
+            <label for="paid-amount" class="form-label">Paid Amount</label>
+            <input type="number" id="paid-amount" name="paid_amount" class="form-control" placeholder="Enter Paid Amount">
+          </div>
         </form>
       </div>
       <div class="modal-footer">
@@ -468,7 +471,7 @@ use Carbon\Carbon;
   <div class="modal-dialog modal-lg-custom">
     <div class="modal-content">
       <div class="modal-header">
-        <h5 class="modal-title" id="tenantRegistrationModalLabel">New Purchase Order</h5>
+        <h5 class="modal-title" id="tenantRegistrationModalLabel">New Sales Open</h5>
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
       <div class="modal-body">
@@ -574,7 +577,7 @@ use Carbon\Carbon;
   <div class="modal-dialog modal-lg-custom">
     <div class="modal-content">
       <div class="modal-header">
-        <h5 class="modal-title" id="PurchaseModalLabel">New Purchase</h5>
+        <h5 class="modal-title" id="PurchaseModalLabel">Sales Open</h5>
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
       <div class="modal-body">
@@ -692,6 +695,24 @@ use Carbon\Carbon;
 
     // Attach the debounce function to the search input
     document.getElementById('searchInput').addEventListener('input', debounceSearch);
+</script>
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    const purchaseStatus = document.getElementById('purchase-status');
+    const paidAmountGroup = document.getElementById('paid-amount-group');
+
+    purchaseStatus.addEventListener('change', function () {
+      if (this.value === '47') { // Show Paid Amount input if status value is 3
+        paidAmountGroup.classList.remove('d-none');
+      } 
+      else if (this.value === '48') { // Show Paid Amount input if status value is 3
+        paidAmountGroup.classList.remove('d-none');
+      }
+      else { // Hide Paid Amount input for other status values
+        paidAmountGroup.classList.add('d-none');
+      }
+    });
+  });
 </script>
 <script>
   document.addEventListener('DOMContentLoaded', function () {
