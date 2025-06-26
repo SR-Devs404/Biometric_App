@@ -204,17 +204,6 @@ use App\Helpers\NumberFormatter;
                 <h4 style="color:#611e19; font-weight:bold;">{{ NumberFormatter::formatIndian($invoice->total_amt) }} - {{$invoice->statusInfo->name}}</h4>
              </div>
 
-             <!-- Action Buttons -->
-             <div class="text-end">
-                
-             <a href="javascript:void(0);" onclick="openEditPage('{{ route('sales-edit-sr', ['id' => $invoice->id, 'menuID' => $menuID]) }}')" title="Edit" class="btn-neon">
-                <i class="mdi mdi-pencil"></i> Edit
-            </a>
-                
-                <a href="{{ route('sales-pdf-sr', ['id' => $invoice->id]) }}" title="Download" class="btn-neon" target="_blank">
-                    <i class="mdi mdi-download"></i> Download
-                </a>
-             </div>
          </div>
      </div>
 
