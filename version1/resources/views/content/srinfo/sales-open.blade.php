@@ -221,6 +221,7 @@ use Carbon\Carbon;
         data-note="{{$invoice->note}}"
         data-totalAmount="{{$invoice->total_amount}}"
         data-client="{{$invoice->clientInfo->name ?? ""}}"
+        data-mobile="{{$invoice->clientInfo->mobile_no ?? ""}}"
         data-invoiceItemInfo="{{ json_encode($invoice->billItemInfo) }}"
     >
         <td>
@@ -584,6 +585,26 @@ use Carbon\Carbon;
             <!-- First Row -->
             <div class="row mb-4">
               <div class="col-md-3">
+              <datalist id="mobileSuggestions">
+                    @foreach($clientList as $client)
+                        <option value="{{ $client->mobile_no }}">{{ $client->name }}</option>
+                    @endforeach
+                </datalist>
+                <label for="invoice_no" class="form-label">Mobile No</label>
+                <div class="input-group input-group-merge">
+                    <span class="input-group-text"><i class="mdi mdi-phone"></i></span>
+                    <input type="text" class="form-control" id="purchase_mobile" name="mobile" 
+                          placeholder="Mobile No" aria-label="Mobile No" readonly/>
+                </div>
+              </div>
+              <div class="col-md-3">
+                <label for="invoice_no" class="form-label">Client</label>
+                <div class="input-group input-group-merge">
+                  <span class="input-group-text"><i class="mdi mdi-account"></i></span>
+                  <input type="text" class="form-control" id="purchase_client" name="client" placeholder="Client Name" aria-label="Client Name" readonly />
+                </div>
+              </div>
+              <div class="col-md-3">
               <input type="hidden" id="id" name="id" class="form-control id"  value="0">
                 <label for="purchase_invoice_no" class="form-label">Invoice No</label>
                 <input type="text" class="form-control" id="purchase_invoice_no" name="invoice_no" placeholder="Invoice No" value="" readonly/>
@@ -592,15 +613,6 @@ use Carbon\Carbon;
                 <label for="purchase_invoice_date" class="form-label">Invoice Date</label>
                 <input type="date" class="form-control" id="purchase_invoice_date" name="invoice_date" 
                   placeholder="Invoice Date" value=""/>
-              </div>
-              <div class="col-md-3">
-                <label for="purchase_dealer" class="form-label">Dealer</label>
-                <input type="text" list="dealerSuggestions" id="purchase_dealer" name="dealer" class="form-control" placeholder="Select Dealer" readonly>
-              </div>
-              <div class="col-md-3">
-                <label for="purchase_ref_no" class="form-label">Ref No</label>
-                <input type="text" class="form-control" id="purchase_ref_no" name="ref_no" placeholder="Ref No" />
-                
               </div>
             </div>
 
@@ -615,27 +627,7 @@ use Carbon\Carbon;
             <!-- Fourth Row -->
             <div id="summary">
                 <div class="row mb-4">
-                  <div class="col-md-2">
-                    <label for="purchase_net_amount" class="form-label">Net Amount</label>
-                    <input type="number" class="form-control" id="purchase_net_amount" name="net_amount" placeholder="Net Amount" value="" readonly />
-                  </div>
-                  <div class="col-md-2">
-                    <label for="purchase_net_amount" class="form-label">SGST Amount</label>
-                    <input type="number" id="purchase_total_sgst" name="total_sgst" class="form-control purchase_total_sgst"  value="0" readonly>
-                  </div>
-                  <div class="col-md-2">
-                    <label for="purchase_net_amount" class="form-label">CGST Amount</label>
-                    <input type="number" id="purchase_total_cgst" name="total_cgst" class="form-control purchase_total_cgst"  value="0" readonly>
-                  </div>
-                  <div class="col-md-2">
-                    <label for="purchase_tax_amount" class="form-label">Tax Amount</label>
-                    <input type="number" class="form-control" id="purchase_tax_amount" name="tax_amount" placeholder="Tax Amount" value="0" readonly />
-                  </div>
-                  <div class="col-md-2">
-                    <label for="purchase_round_off" class="form-label">Round Off</label>
-                    <input type="number" class="form-control" id="purchase_round_off" name="round_off" placeholder="Round Off" value="0" readonly />
-                  </div>
-                  <div class="col-md-2">
+                  <div class="col-md-3 ms-auto">
                     <label for="purchase_total_amount" class="form-label">Total Amount</label>
                     <input type="number" class="form-control" id="purchase_total_amount" name="total_amount" placeholder="Total" value="0" readonly />
 
@@ -776,35 +768,22 @@ function addProductRow1() {
       <div class="col-md-3">
               <label for="purchase_product" class="form-label">Product</label>
                 <input type="text" list="purchase_productSuggestions" id="purchase_product" name="product[]" class="form-control" placeholder="Product"  oninput="updateProductDetails1(this)">
-                <input type="hidden" name="purchaseItem_id[]" class="purchaseItem-id" value="0">
-                <input type="hidden" name="product_id[]" class="purchase-product-id">
+                <input type="hidden" name="billItem_id[]" class="billItem-id" value="0">
       </div>
-      <div class="col-md-2">
-              <label for="purchase_hsn_code" class="form-label">HSN Code</label>
-                <input type="text" class="form-control purchase-hsn-code" id="purchase_hsn_code" name="hsn_code[]" placeholder="HSN Code"/>
+      <div class="col-md-3">
+              <label for="purchase_hsn_code" class="form-label">Description</label>
+                <input type="text" class="form-control purchase-description" id="purchase_description" name="description[]" placeholder="HSN Code"/>
       </div>
       <div class="col-md-1">
-        <label for="purchase-qty" class="form-label">Quantity</label>
+        <label for="purchase-qty" class="form-label">Qty/Hrs</label>
           <input type="number" class="form-control purchase-qty" name="qty[]" placeholder="Nos" oninput="calculatePurchaseAmount1(this)"/>
       </div>
-      <div class="col-md-1">
-              <label for="purchase_tax" class="form-label">Tax %</label>
-                <input type="number" class="form-control purchase-tax" id="purchase_tax" name="tax[]" placeholder="%" readonly/>
-                <input type="hidden" class="form-control purchase-sgst_tax" id="pruchase_sgst_tax" name="sgst_tax[]" />
-                <input type="hidden" class="form-control purchase-cgst_tax" id="purchase_cgst_tax" name="cgst_tax[]"  />
-      </div>
-      <div class="col-md-2">
+            <div class="col-md-2">
               <label for="purchase_rate" class="form-label">Rate</label>
                 <input type="number" class="form-control purchase-rate" id="purchase_rate" name="rate[]" step="0.01" placeholder="Rate Amount"  oninput="calculatePurchaseAmount1(this)"/>
       </div>
       <div class="col-md-2">
               <label for="purchaseitem_amount" class="form-label">Purchase Amount</label>
-                <input type="number" class="form-control purchaseitem-amount" id="purchaseitem_amount" name="purchase_amount[]" placeholder="Purchase Amount" readonly required />
-                <input type="hidden" name="sgst_amount[]" class="form-control purchase-sgst">
-                <input type="hidden" name="cgst_amount[]" class="form-control purchase-cgst">
-                <input type="hidden" name="gst_amount[]" class="form-control purchase-gst">
-                <input type="hidden" name="product_rate[]" class="form-control purchase-product_rate">
-                <input type="hidden" name="total_rate[]" class="form-control purchase-total_rate">
               </div>
       
       <div class="col-md-1 d-flex justify-content-between align-items-center"  style="padding-left: 6px;">
@@ -849,38 +828,14 @@ window.updateProductId = function (input) {
   const row = input.closest('.row');
   const quantity = parseFloat(row.querySelector('.purchase-qty').value) || 0;
   const rate = parseFloat(row.querySelector('.purchase-rate').value) || 0;
-  const tax = parseFloat(row.querySelector('.purchase-tax').value) || 0;
-  const sgst_tax = parseFloat(row.querySelector('.purchase-sgst_tax').value) || 0;
-  const cgst_tax = parseFloat(row.querySelector('.purchase-cgst_tax').value) || 0;
 
 
-  let purchaseAmount = quantity * (rate + (rate * tax / 100));
   let totalRate =quantity * rate;
 
-  let product_rate  = rate + (rate * tax /100);
-  
-  
-  let sgstAmount = (totalRate * sgst_tax) / 100;
-  let cgstAmount = (totalRate * cgst_tax) / 100;
-  // Round purchase amount to the nearest integer if above .50
-
- // let gstAmount = sgstAmount + cgstAmount;
-  
-  product_rate = product_rate;
-
- let sGst = sgstAmount;
- let cGst = cgstAmount;
- let gst = sGst + cGst;
-
 //  let purchaseAmount = totalRate + gst;
- purchaseAmount = Math.round(purchaseAmount);
+ let purchaseAmount = Math.round(totalRate);
 
   row.querySelector('.purchaseitem-amount').value = purchaseAmount;
-  row.querySelector('.purchase-sgst').value = sGst;
-  row.querySelector('.purchase-cgst').value = cGst;
-  row.querySelector('.purchase-gst').value = gst;
-  row.querySelector('.purchase-product_rate').value = product_rate;
-  row.querySelector('.purchase-total_rate').value = totalRate;
   calculateSummary1()
 }
 
@@ -920,52 +875,21 @@ window.updateProductId = function (input) {
 
 <script>
   function calculateSummary1() {
-  let netAmount = 0;
-  let taxAmount = 0;
   let totalAmount = 0;
-  let totalsgst = 0;
-  let totalcgst = 0;
   // Loop through each product row to calculate sums
 
 
   document.querySelectorAll('#purchase-product-rows .row').forEach(row => {
     const purchaseAmount = parseFloat(row.querySelector('.purchaseitem-amount')?.value || 0);
-    const tax = parseFloat(row.querySelector('.purchase-tax')?.value || 0);
-    const rate = parseFloat(row.querySelector('.purchase-rate')?.value || 0);
-    const quantity = parseFloat(row.querySelector('.purchase-qty')?.value || 0);
-    const sgst = parseFloat(row.querySelector('.purchase-sgst')?.value || 0);
-    const cgst = parseFloat(row.querySelector('.purchase-cgst')?.value || 0);
-    const gst = parseFloat(row.querySelector('.purchase-gst')?.value || 0);
 
-    // Add up rate * quantity for Net Amount
-    netAmount += rate * quantity;
-
-    // Add up tax * quantity for Tax Amount
-    taxAmount += gst;
-
-    // Add up total purchase amounts
     totalAmount += purchaseAmount;
-    
-    totalAmount = Math.round(totalAmount);
 
-    totalsgst += sgst;
-    totalcgst += cgst;
   });
 
   // Update summary fields
-  totalAmount = totalAmount
+  totalAmount = Math.round(totalAmount);
 
-    let roundOff = 0;
-    let finalTotal = netAmount + taxAmount;
-    let roundedTotal = Math.round(totalAmount);
-    roundOff = (roundedTotal - finalTotal).toFixed(2);
-
-  document.querySelector('input[id="purchase_round_off"]').value = roundOff;  
-  document.querySelector('input[id="purchase_net_amount"]').value = netAmount.toFixed(2);
-  document.querySelector('input[id="purchase_tax_amount"]').value = taxAmount.toFixed(2);
   document.querySelector('input[id="purchase_total_amount"]').value = totalAmount.toFixed(2);
-  document.querySelector('input[id="purchase_total_sgst"]').value = totalsgst.toFixed(2);
-  document.querySelector('input[id="purchase_total_cgst"]').value = totalcgst.toFixed(2);
 }
 
 // Attach `calculateSummary` to relevant events
@@ -973,7 +897,6 @@ document.addEventListener('input', (event) => {
   if (
     event.target.matches('.purchase-rate') || 
     event.target.matches('.purchase-qty') || 
-    event.target.matches('.purchase-tax') || 
     event.target.matches('.purchaseitem-amount')
   ) {
     calculateSummary1();
@@ -990,33 +913,19 @@ document.addEventListener('input', (event) => {
 
           
             let id = row.getAttribute('data-id');
-            let purchaseNo = row.getAttribute('data-purchaseId');
             let invoiceNo = row.getAttribute('data-invoiceNo');
-            let refNo = row.getAttribute('data-refNo');
+            let mobile = row.getAttribute('data-mobile');
             let invoiceDate = row.getAttribute('data-invoiceDate');
-            let paidAmount = row.getAttribute('data-paidAmount');
-            let purchaseAmount = row.getAttribute('data-purchaseAmount');
-            let saleAmout = row.getAttribute('data-saleAmout');
             let totalAmount = row.getAttribute('data-totalAmount');
-            let totalTax = row.getAttribute('data-totalTax');
-            let sgst = row.getAttribute('data-sgst');
-            let cgst = row.getAttribute('data-cgst');
-            let roundOff = row.getAttribute('data-roundOff');
-            let netAmount = row.getAttribute('data-netAmount');
-            let dealer = row.getAttribute('data-dealer');
-            let purchaseItemInfos = row.getAttribute('data-purchaseItemInfo');
+            let dealer = row.getAttribute('data-client');
+            let purchaseItemInfos = row.getAttribute('data-invoiceItemInfo');
 
             document.getElementById('id').value = id;
             document.getElementById('purchase_invoice_no').value = invoiceNo;
-            document.getElementById('purchase_ref_no').value = refNo;
+            document.getElementById('purchase_mobile').value = refNo;
             document.getElementById('purchase_invoice_date').value = invoiceDate;
-            document.getElementById('purchase_dealer').value = dealer;
-            document.getElementById('purchase_net_amount').value = netAmount;
-            document.getElementById('purchase_tax_amount').value = totalTax;
+            document.getElementById('purchase_client').value = dealer;
             document.getElementById('purchase_total_amount').value = totalAmount;
-            document.getElementById('purchase_total_sgst').value = sgst;
-            document.getElementById('purchase_total_cgst').value = cgst;
-            document.getElementById('purchase_round_off').value = roundOff;
           
 let purchaseItems = JSON.parse(purchaseItemInfos);
 let purchaseItemDetailsContainer = document.getElementById('purchase-product-rows');
@@ -1030,35 +939,25 @@ purchaseItems.forEach(purchaseItem => {
     let productField = `
         <div class="col-md-3">
               <label for="purchase_product" class="form-label">Product</label>
-                <input type="text" list="purchase_productSuggestions" id="purchase_product" name="product[]" class="form-control" placeholder="Product" value="${purchaseItem.product_info ? purchaseItem.product_info.name : ''}" oninput="updateProductDetails1(this)">
-                <input type="hidden" name="purchaseItem_id[]" class="purchaseItem-id" value="${purchaseItem.id ? purchaseItem.id : 0}">
-                <input type="hidden" name="product_id[]" class="purchase-product-id" value="${purchaseItem.product_id ? purchaseItem.product_id : 0}">
+                <input type="text" list="purchase_productSuggestions" id="purchase_product" name="product[]" class="form-control" placeholder="Product" value="${purchaseItem.name ? purchaseItem.name : ''}" oninput="updateProductDetails1(this)">
+                <input type="hidden" name="billItem_id[]" class="billItem-id" value="${purchaseItem.id ? purchaseItem.id : 0}">
         </div>
     `;
 
     // Dealer field
     let hsnField = `
-        <div class="col-md-2">
-              <label for="purchase_hsn_code" class="form-label">HSN Code</label>
-                <input type="text" class="form-control purchase-hsn-code" id="purchase_hsn_code" name="hsn_code[]" placeholder="HSN Code" value="${purchaseItem.hsncode ? purchaseItem.hsncode : ''}"/>
+        <div class="col-md-3">
+              <label for="purchase_description" class="form-label">Description</label>
+                <input type="text" class="form-control purchase-description" id="purchase_description" name="description[]" placeholder="Description" value="${purchaseItem.description ? purchaseItem.description : ''}"/>
         </div>
     `;
 
     // Amount field
     let qtyField = `
         <div class="col-md-1">
-        <label for="purchase-qty" class="form-label">Quantity</label>
+        <label for="purchase-qty" class="form-label">Qty/Hrs</label>
           <input type="number" class="form-control purchase-qty" name="qty[]" placeholder="Nos" value="${purchaseItem.qty ? purchaseItem.qty : 0}" oninput="calculatePurchaseAmount1(this)"/>
       </div>
-    `;
-
-    let taxField = `
-          <div class="col-md-1">
-              <label for="purchase_tax" class="form-label">Tax %</label>
-                <input type="number" class="form-control purchase-tax" id="purchase_tax" name="tax[]" placeholder="%" value="${purchaseItem.tax ? purchaseItem.tax : 0}" readonly/>
-                <input type="hidden" class="form-control purchase-sgst_tax" id="pruchase_sgst_tax" name="sgst_tax[]" value="${purchaseItem.tax ? purchaseItem.sgst_tax : 0}" />
-                <input type="hidden" class="form-control purchase-cgst_tax" id="purchase_cgst_tax" name="cgst_tax[]" value="${purchaseItem.tax ? purchaseItem.cgst_tax : 0}" />
-          </div>
     `;
 
     let rateField = `
@@ -1071,12 +970,7 @@ purchaseItems.forEach(purchaseItem => {
     let purchaseAmountField = `
             <div class="col-md-2">
               <label for="purchaseitem_amount" class="form-label">Purchase Amount</label>
-                <input type="number" class="form-control purchaseitem-amount" id="purchaseitem_amount" name="purchase_amount[]" placeholder="Purchase Amount" value="${purchaseItem.total_amt ? purchaseItem.total_amt : 0}" readonly required />
-                <input type="hidden" name="sgst_amount[]" class="form-control purchase-sgst"  value="${purchaseItem.sgst ? purchaseItem.sgst : 0}">
-                <input type="hidden" name="cgst_amount[]" class="form-control purchase-cgst"  value="${purchaseItem.cgst ? purchaseItem.cgst : 0}">
-                <input type="hidden" name="gst_amount[]" class="form-control purchase-gst"  value="${purchaseItem.tax_amt ? purchaseItem.tax_amt : 0}">
-                <input type="hidden" name="product_rate[]" class="form-control purchase-product_rate"  value="0">
-                <input type="hidden" name="total_rate[]" class="form-control purchase-total_rate"  value="${purchaseItem.total_rate ? purchaseItem.total_rate : 0}">
+                <input type="number" class="form-control purchaseitem-amount" id="purchaseitem_amount" name="purchase_amount[]" placeholder="Purchase Amount" value="${purchaseItem.total_amount ? purchaseItem.total_amount : 0}" readonly required />
               </div>
     `;
 
@@ -1088,7 +982,7 @@ purchaseItems.forEach(purchaseItem => {
     `;
 
     // Append fields to the orderRow div
-    purchaseItemRow.innerHTML = productField + hsnField + qtyField + taxField + rateField + purchaseAmountField + buttonField;
+    purchaseItemRow.innerHTML = productField + hsnField + qtyField + rateField + purchaseAmountField + buttonField;
     
     // Append the orderRow to the orderDetailsContainer
     purchaseItemDetailsContainer.appendChild(purchaseItemRow);
