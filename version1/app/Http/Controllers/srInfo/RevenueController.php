@@ -219,7 +219,7 @@ class RevenueController extends Controller
 
     public function purchase($startDate,$endDate){
 
-        $purchase = PurchaseSr::whereNot('status',11)->whereBetween('invoice_date', [$startDate, $endDate])->sum('total_amt');
+        $purchase = PurchaseSr::whereBetween('invoice_date', [$startDate, $endDate])->sum('total_amt');
         $purchaseReturn = PurchaseReturn::whereBetween('invoice_date', [$startDate, $endDate])->sum('total_amt');
 
         $purchase -= $purchaseReturn;
