@@ -145,6 +145,27 @@ class RevenueController extends Controller
 
     }
 
+    public function salesProfitCost($startDate,$endDate){
+
+        $paidAmount = BillingSr::where('status', 3)->whereBetween('d_paid_date', [$startDate, $endDate])->sum('total_amt');
+        $paidAmountPC = BillingSr::where('status', 3)->whereBetween('d_paid_date', [$startDate, $endDate])->sum('purchase_cost');
+
+        $partialAmount = BillingSr::where('status', 14)->whereBetween('d_paid_date', [$startDate, $endDate])->sum('paid_amt');
+        $partialAmountPC = BillingSr::where('status', 14)->whereBetween('d_paid_date', [$startDate, $endDate])->sum('purchase_cost');
+
+        $canceledAmount = BillingSr::where('status', 6)->whereBetween('d_paid_date', [$startDate, $endDate])->sum('total_amt');
+        $canceledAmountPC = BillingSr::where('status', 6)->whereBetween('d_paid_date', [$startDate, $endDate])->sum('purchase_cost');
+
+
+        $totalAmount = $paidAmount + $partialAmount + $canceledAmount;
+        $purchaseCost = $paidAmountPC + $partialAmountPC + $canceledAmountPC;
+
+        $salesAmount = $totalAmount - $purchaseCost;
+
+        return $salesAmount;
+
+    }
+
     public function service($startDate,$endDate){
 
         $serviceAmount = JobListSr::whereIn('status',[8, 11, 19])->where('gst',0)->whereBetween('delivered_date', [$startDate, $endDate])->sum('service_amount');
@@ -207,13 +228,14 @@ class RevenueController extends Controller
 
     public function companyProfit($startDate,$endDate){
 
-        $salesAmount = $this->sales($startDate,$endDate);
+        // $salesAmount = $this->sales($startDate,$endDate);
+        $salesAmount = $this->salesProfitCost($startDate,$endDate);
         $serviceAmount = $this->service($startDate,$endDate);
         $expense = $this->expense($startDate,$endDate);
-        $purchase = $this->purchase($startDate,$endDate);
+        // $purchase = $this->purchase($startDate,$endDate);
 
         $profitAmount = $salesAmount + $serviceAmount;
-        $lossAmount = $expense + $purchase;
+        $lossAmount = $expense;
         $companyProfit = $profitAmount - $lossAmount;
 
         return $companyProfit;
@@ -242,14 +264,16 @@ class RevenueController extends Controller
 
     public function salesProfit($startDate,$endDate){
 
-        $salesAmount = $this->sales($startDate,$endDate);
-        $purchase = $this->purchase($startDate,$endDate);
+        $salesAmount = $this->salesProfitCost($startDate,$endDate);
+        // $purchase = $this->purchase($startDate,$endDate);
 
-        $salesProfit = $salesAmount - $purchase;
+        $salesProfit = $salesAmount;
 
         return $salesProfit;
 
     }
+
+    
 
     public function dailySales($startDate, $endDate)
 {
