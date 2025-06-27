@@ -537,6 +537,8 @@ private function dateFormat($date,$dateType){
                     'bill_toatal_tax'=> $request->total_tax,
                     'bill_net_amt'=> $request->total_rate,
                     'bill_round_off' => $request->roundOff ?? 0,
+
+                    'purchase_cost' => $request->purchase_cost ?? 0,
     
                     'type' => $request->type,
                     'status' => 13,
@@ -569,6 +571,9 @@ private function dateFormat($date,$dateType){
                         'bill_tax_amt' => $request->tax[$key] ?? 0,
                         'bill_total_amt' => $request->amount[$key] ?? 0,
                         'bill_total_rate' => $request->totalRate[$key] ?? 0,
+
+                        'cost' => $request->cost[$key] ?? 0,
+                        'purchase_cost' => $request->total_cost[$key] ?? 0,
 
                         'net_amount' => $request->netAmount[$key] ?? 0,
                         'bill_net_amount' => $request->bill_netAmount[$key] ?? 0,
