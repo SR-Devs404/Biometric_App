@@ -507,6 +507,8 @@ private function dateFormat($date,$dateType){
             'tax.*' => 'nullable|string',
             'totalRate.*' => 'nullable|string',
         ]);
+
+        dd($request);
     
         $user = Auth::user();
         $type = $request->type;

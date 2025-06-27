@@ -735,6 +735,7 @@ $(document).on('click', '.sno-input', function () {
                 const productRate = matchingStocks[0].purchase_cost;
                 const selectedProduct = products.find(product => product.id === productId);
 
+                alert(productRate);
                 if (selectedProduct) {
                     row.querySelector('.product-input').value = selectedProduct.name || '';
                     row.querySelector('.hsn-input').value = selectedProduct.hsncode || '';
