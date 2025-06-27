@@ -416,7 +416,7 @@
         const billrate = billnetAmount / (1 + (gstPercentage / 100));
         // Calculate total rate and tax values
 
-        const totalCost = rate * cost;
+        const totalCost = qty * cost;
         const totalRate = rate * qty;
         const sgstValue = (totalRate * sgstPercentage) / 100;
         const cgstValue = (totalRate * cgstPercentage) / 100;
