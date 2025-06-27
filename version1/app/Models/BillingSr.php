@@ -48,7 +48,8 @@ class BillingSr extends Model
         'given',
         'paid_date',
         'd_paid_date',
-        'job_id'
+        'job_id',
+        'purchase_cost'
     
     ];
 

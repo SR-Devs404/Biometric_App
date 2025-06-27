@@ -38,6 +38,7 @@ class BillingItemSr extends Model
         'updated_by',
         'net_amount',
         'bill_net_amount',
+        'purchase_cost'
 
     ];
 
