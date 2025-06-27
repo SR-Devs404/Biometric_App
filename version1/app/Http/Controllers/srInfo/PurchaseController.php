@@ -347,6 +347,7 @@ class PurchaseController extends Controller
                                 'dealer_id' => $suplierId,
                                 'created_by' => $user->id,
                                 'status' => 17,
+                                'purchase_cost' => $productData->rate,
                             ]);
                         }
 
@@ -469,6 +470,9 @@ class PurchaseController extends Controller
                                 $purchaseItem->total_rate = $request->total_rate[$index] ?? 0;
                                 $purchaseItem->updated_by = $user->id;
                                 $purchaseItem->save();
+
+                                    StockSr::where('purchase_item_id', $purchaseID)
+                                        ->update(['purchase_cost' => $productData->rate]);
                             }
                             
                     }
@@ -524,6 +528,7 @@ class PurchaseController extends Controller
                                 'dealer_id' => $purchase->supplier_id,
                                 'created_by' => $user->id,
                                 'status' => 17,
+                                'purchase_cost' => $productData->rate,
                             ]);
                         // }
 

@@ -21,7 +21,8 @@ class StockSr extends Model
         'created_by',
         'updated_by',
         'deleted_by',
-        'purchase_item_id'
+        'purchase_item_id',
+        'purchase_cost'
     ];
 
     public function productInfo(){
