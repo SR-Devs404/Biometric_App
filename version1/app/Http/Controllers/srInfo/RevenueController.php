@@ -517,10 +517,10 @@ class RevenueController extends Controller
             $salesAmount = $this->salesProfitCost($monthStart,$monthEnd);
             $serviceAmount = $this->service($monthStart,$monthEnd);
             $expense = $this->expense($monthStart,$monthEnd);
-            $purchase = $this->purchase($monthStart,$monthEnd);
+            // $purchase = $this->purchase($monthStart,$monthEnd);
 
             $profitAmount = $salesAmount + $serviceAmount;
-            $lossAmount = $expense + $purchase;
+            $lossAmount = $expense;
             $monthProfit = $profitAmount - $lossAmount;
 
             $monthlyProfit[] = $monthProfit;
