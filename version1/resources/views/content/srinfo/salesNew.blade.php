@@ -429,8 +429,6 @@
         const billgstAmount = billsgstValue + billcgstValue;
         const billtotalAmount = qty * billnetAmount;
 
-
-        alert(totalCost);
         // Update row values
         row.querySelector('.total-cost-input').value = totalCost.toFixed(2);
         row.querySelector('.rate-input').value = rate.toFixed(2);

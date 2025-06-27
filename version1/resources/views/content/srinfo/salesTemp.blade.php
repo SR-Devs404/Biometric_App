@@ -419,7 +419,7 @@
 
         const billrate = billnetAmount / (1 + (gstPercentage / 100));
         // Calculate total rate and tax values
-        const totalCost = rate * cost;
+        const totalCost = qty * cost;
         const totalRate = rate * qty;
         const sgstValue = (totalRate * sgstPercentage) / 100;
         const cgstValue = (totalRate * cgstPercentage) / 100;
@@ -541,8 +541,10 @@
 
                 // Generate the options for the custom suggestion list
                 let snoOptions = '';
+                let productRate = 0;
                 snos.forEach(sno => {
                     snoOptions += `<li class="sno-option" data-id="${sno.id}" data-sno="${sno.sno}">${sno.sno}</li>`;
+                    productRate = sno.purchase_cost;
                 });
 
                 // Insert the generated options into the suggestion list
@@ -559,6 +561,7 @@
                 row.querySelector('.net-amount-input').value = selectedProduct.rate || 0;
                 row.querySelector('.bill-net-amount-input').value = ((selectedProduct.rate || 0) * (1 + (gstPercentage || 0) / 100)).toFixed(2);
                 row.querySelector('.product-id').value = selectedProduct.id || 0;
+                row.querySelector('.cost-input').value = productRate || 0;
 
                 calculateRowTotals(row);
                 updateGrandTotal();
