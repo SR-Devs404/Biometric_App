@@ -223,6 +223,7 @@
         data-soldTo="{{ $stock->soldInfo->name ?? ''}}"
         data-soldDate="{{ $stock->sold_at}}"
         data-dealer="{{$stock->dealer_id}}"
+        data-purchaseCost="{{$stock->purchase_cost}}"
     >
         <td>
             <div class="circle-btn">
@@ -552,6 +553,7 @@
             let soldTo = row.getAttribute('data-soldTo');
             let soldDate = row.getAttribute('data-soldDate');
             let dealer = row.getAttribute('data-dealer');
+            let purchaseCost = row.getAttribute('data-purchaseCost');
         
             document.getElementById('id').value = id;
             document.getElementById('product_edit').value = product;
@@ -560,6 +562,7 @@
             document.getElementById('soldTo').value = soldTo;
             document.getElementById('soldAt').value = soldDate;
             document.getElementById('dealer_edit').value = dealer; 
+            document.getElementById('purchase_cost_edit').value = purchaseCost;
             
             var modal = new bootstrap.Modal(document.getElementById('stockModal'), {});
             modal.show();
