@@ -430,6 +430,7 @@
         const billtotalAmount = qty * billnetAmount;
 
 
+        alert(totalCost);
         // Update row values
         row.querySelector('.total-cost-input').value = totalCost.toFixed(2);
         row.querySelector('.rate-input').value = rate.toFixed(2);
@@ -568,7 +569,6 @@ function updateProductDetails(inputElement) {
                     snoOptions += `<li class="sno-option" data-id="${sno.id}" data-sno="${sno.sno}">${sno.sno}</li>`;
                     productRate = sno.purchase_cost;
                 });
-                alert(productRate);
 
                 // Insert the generated options into the suggestion list
                 const snoSuggestions = row.querySelector('.sno-suggestions');
@@ -739,7 +739,6 @@ $(document).on('click', '.sno-input', function () {
                 const productRate = matchingStocks[0].purchase_cost;
                 const selectedProduct = products.find(product => product.id === productId);
 
-                alert(productRate);
                 if (selectedProduct) {
                     row.querySelector('.product-input').value = selectedProduct.name || '';
                     row.querySelector('.hsn-input').value = selectedProduct.hsncode || '';
