@@ -308,6 +308,7 @@
                 <input type="hidden" class="form-control bill-net-amount-input" name="bill_netAmount[]" placeholder="Net Amount">
                 <input type="hidden" class="form-control rate-input" name="rate[]">
                 <input type="hidden" class="form-control bill-rate-input" name="bill_rate[]">
+                <input type="hidden" class="form-control cost-input" name="cost[]">
             </td>
 
             <td style="padding-left: 1px; padding-right: 1px">
@@ -322,6 +323,7 @@
                 <input type="hidden" class="form-control bill-tax-input" name="bill_tax[]" value="0">
                 <input type="hidden" class="form-control bill-total-rate-input" name="bill_totalRate[]" value="0">
                 <input type="hidden" class="form-control bill-amount-input" name="bill_amount[]" value="0">
+                <input type="hidden" class="form-control total-cost-input" name="total_cost[]" value="0">
             </td>
             <td>
                 <button class="btn btn-glow add-row">+</button>
@@ -372,6 +374,7 @@
                     <label for="totalAmount" style="font-weight: bold; color: {{ $theme->textColor}};">Total Amount:</label>
                     <input type="text" class="form-control" id="totalAmount" name="total_amount" readonly>
                     <input type="hidden" class="form-control" id="bill_totalAmount" name="bill_total_amount">
+                    <input type="hidden" class="form-control" id="purchase_cost" name="purchase_cost">
                 </div>
             </div>
         </td>
@@ -410,11 +413,13 @@
         const sgstPercentage = parseFloat(row.querySelector('.sgst-percent').value) || 9;
         const cgstPercentage = parseFloat(row.querySelector('.cgst-percent').value) || 9;
 
+        const cost = parseFloat(row.querySelector('.cost-input').value) || 0;
         // Calculate rate excluding GST
         const rate = netAmount / (1 + (gstPercentage / 100));
 
         const billrate = billnetAmount / (1 + (gstPercentage / 100));
         // Calculate total rate and tax values
+        const totalCost = rate * cost;
         const totalRate = rate * qty;
         const sgstValue = (totalRate * sgstPercentage) / 100;
         const cgstValue = (totalRate * cgstPercentage) / 100;
@@ -429,6 +434,7 @@
 
 
         // Update row values
+        row.querySelector('.total-cost-input').value = totalCost.toFixed(2);
         row.querySelector('.rate-input').value = rate.toFixed(2);
         row.querySelector('.total-rate-input').value = totalRate.toFixed(2);
         row.querySelector('.tax-input').value = gstAmount.toFixed(2);
@@ -459,6 +465,8 @@
         let billtotalSGST = 0;
         let billtotalCGST = 0;
 
+        let purchaseCost = 0;
+
 
         // Loop through table rows to calculate totals
         document.querySelectorAll('#estimationTable tbody tr').forEach(row => {
@@ -473,6 +481,8 @@
             billtotalAmount += parseFloat(row.querySelector('.bill-amount-input').value) || 0;
             billtotalSGST += parseFloat(row.querySelector('.bill-sgst-input').value) || 0;
             billtotalCGST += parseFloat(row.querySelector('.bill-cgst-input').value) || 0;
+
+            purchaseCost += parseFloat(row.querySelector('.total-cost-input').value) || 0;
         });
 
         // Get the discount value
@@ -492,6 +502,7 @@
 
 
         // Update values in the respective input fields
+        document.getElementById('purchase_cost').value = purchaseCost.toFixed(2);
         document.getElementById('totalRate').value = totalRate.toFixed(2);
         document.getElementById('totalTax').value = totalTax.toFixed(2);
         document.getElementById('totalAmount').value = roundedTotal.toFixed(2);
@@ -700,6 +711,7 @@ $(document).on('click', '.sno-input', function () {
 
             if (matchingStocks.length > 0) {
                 const productId = matchingStocks[0].product_id; // Assume all SNOs belong to the same product
+                const productRate = matchingStocks[0].purchase_cost;
                 const selectedProduct = products.find(product => product.id === productId);
 
                 if (selectedProduct) {
@@ -712,7 +724,7 @@ $(document).on('click', '.sno-input', function () {
                     row.querySelector('.net-amount-input').value = selectedProduct.rate || 0;
                     row.querySelector('.bill-net-amount-input').value = ((selectedProduct.rate || 0) * (1 + (gst_percentage || 0) / 100)).toFixed(2);
                     row.querySelector('.product-id').value = selectedProduct.id || 0;
-
+                    row.querySelector('.cost-input').value = productRate || 0;
                     calculateRowTotals(row);
                     updateGrandTotal();
                 }

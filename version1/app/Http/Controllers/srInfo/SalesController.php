@@ -778,6 +778,7 @@ private function dateFormat($date,$dateType){
                         $invoice->bill_toatal_tax = $request->total_tax;
                         $invoice->bill_net_amt = $request->total_rate;
                         $invoice->bill_round_off = $request->roundOff ?? 0;
+                        $invoice->purchase_cost = $request->purchase_cost ?? 0;
     
                         $invoice->save();
                 }
@@ -836,6 +837,10 @@ private function dateFormat($date,$dateType){
                                 'bill_total_amt' => $request->amount[$key] ?? 0,
                                 'bill_total_rate' => $request->totalRate[$key] ?? 0,
 
+                                'cost' => $request->cost[$key] ?? 0,
+                                'purchase_cost' => $request->total_cost[$key] ?? 0,
+
+
                                 'net_amount' => $request->netAmount[$key] ?? 0,
                                 'bill_net_amount' => $request->bill_netAmount[$key] ?? 0,
 
@@ -865,6 +870,9 @@ private function dateFormat($date,$dateType){
                                 'bill_tax_amt' => $request->tax[$key] ?? 0,
                                 'bill_total_amt' => $request->amount[$key] ?? 0,
                                 'bill_total_rate' => $request->totalRate[$key] ?? 0,
+
+                                'cost' => $request->cost[$key] ?? 0,
+                                'purchase_cost' => $request->total_cost[$key] ?? 0,
 
                                 'net_amount' => $request->netAmount[$key] ?? 0,
                                 'bill_net_amount' => $request->bill_netAmount[$key] ?? 0,
@@ -903,6 +911,7 @@ private function dateFormat($date,$dateType){
                         $invoice->bill_toatal_tax = $request->bill_total_tax;
                         $invoice->bill_net_amt = $request->bill_total_rate;
                         $invoice->bill_round_off = $request->bill_roundOff ?? 0;
+                        $invoice->purchase_cost = $request->purchase_cost ?? 0;
 
                         
                         $invoice->save();
@@ -962,6 +971,9 @@ private function dateFormat($date,$dateType){
                                 'bill_total_amt' => $request->bill_amount[$key] ?? 0,
                                 'bill_total_rate' => $request->bill_totalRate[$key] ?? 0,
 
+                                'cost' => $request->cost[$key] ?? 0,
+                                'purchase_cost' => $request->total_cost[$key] ?? 0,
+
                                 'net_amount' => $request->netAmount[$key] ?? 0,
                                 'bill_net_amount' => $request->bill_netAmount[$key] ?? 0,
 
@@ -991,6 +1003,9 @@ private function dateFormat($date,$dateType){
                                 'bill_tax_amt' => $request->bill_tax[$key] ?? 0,
                                 'bill_total_amt' => $request->bill_amount[$key] ?? 0,
                                 'bill_total_rate' => $request->bill_totalRate[$key] ?? 0,
+
+                                'cost' => $request->cost[$key] ?? 0,
+                                'purchase_cost' => $request->total_cost[$key] ?? 0,
 
                                 'net_amount' => $request->netAmount[$key] ?? 0,
                                 'bill_net_amount' => $request->bill_netAmount[$key] ?? 0,
