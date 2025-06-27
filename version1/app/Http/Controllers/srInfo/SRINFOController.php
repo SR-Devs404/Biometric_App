@@ -1867,6 +1867,7 @@ public function jobStatusUpdate(Request $request){
                     'sno' => $sno,
                     'status' => 17,
                     'dealer_id' => $request->dealer,
+                    'purchase_cost' => $request->purchase_cost,
                     'created_by' => $user->id,
                 ]);
             }
@@ -1998,6 +1999,7 @@ public function jobStatusUpdate(Request $request){
 
                 $stock->sno = $sno;
                 $stock->dealer_id = $request->dealer;
+                $stock->purchase_cost = $request->purchase_cost;
                 $stock->updated_by = $user->id;
                 $stock->save();
                 

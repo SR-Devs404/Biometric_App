@@ -375,6 +375,10 @@
                 <label for="sno" class="form-label">Serial No</label>
                 <input type="text"  class="form-control" id="sno" name="sno" placeholder="#123ABC" required />
             </div>
+            <div class="row mb-4">
+                <label for="purchase_cost" class="form-label">Purchase Cost</label>
+                <input type="number"  class="form-control" id="purchase_cost" name="purchase_cost" placeholder="1000" required />
+            </div>
           </div>
         </form>
       </div>
@@ -443,6 +447,10 @@
           <div class="input-group input-group-merge mb-4">
             <span id="input-group-text" class="input-group-text"><i class="mdi mdi-barcode"></i></span>
             <input type="text" class="form-control" id="sno_edit" name="sno" placeholder="#123ABC" aria-label="#123ABC" required/>
+          </div>
+          <div class="input-group input-group-merge mb-4">
+            <span id="input-group-text" class="input-group-text"><i class="mdi mdi-barcode"></i></span>
+            <input type="number" class="form-control" id="purchase_cost_edit" name="purchase_cost" placeholder="1000" aria-label="1000" required/>
           </div>
         </form>
       </div>
