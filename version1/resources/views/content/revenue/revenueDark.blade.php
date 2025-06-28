@@ -191,7 +191,7 @@ h5 {
         <div>
             <h5>Sales Amount</h5>
             <h3 class="amount" id="sales-amount">Loading...</h3>
-            <small>🛒 Total Sales</small>
+            <small>🛒 Paid Amount</small>
         </div>
     </div>
 
@@ -200,7 +200,7 @@ h5 {
         <div>
             <h5>Service Amount</h5>
             <h3 class="amount" id="service-amount">Loading...</h3>
-            <small>💼 Total Services</small>
+            <small>💼 Paid Amount</small>
         </div>
     </div>
 
@@ -209,7 +209,7 @@ h5 {
         <div>
             <h5>Online Amount</h5>
             <h3 class="amount" id="online-amount">Loading...</h3>
-            <small>🌍 Online Payments</small>
+            <small>🌍 Paid Amount</small>
         </div>
     </div>
 
@@ -218,16 +218,16 @@ h5 {
         <div>
             <h5>Cash Amount</h5>
             <h3 class="amount" id="cash-amount">Loading...</h3>
-            <small>💵 Cash Payments</small>
+            <small>💵 Paid Amount</small>
         </div>
     </div>
 </div>
 
 <div class="widget-row">
     <div class="info-card company-card">
-        <h5>Company</h5>
+        <h5>Total Sales</h5>
         <h3 class="amount" id="company-revenue">Loading...</h3>
-        <small>Total Sales Company</small>
+        <small>Bill Wise</small>
     </div>
 
     <div class="info-card billing-card">
@@ -239,7 +239,7 @@ h5 {
     <div class="info-card purchase-card">
         <h5>Purchase</h5>
         <h3 class="amount" id="expenses">Loading...</h3>
-        <small>Expenses</small>
+        <small>Bill Wise</small>
     </div>
     <div class="profit-card billing-profit-card">
         <h5>Taxing Amount</h5>
@@ -253,13 +253,13 @@ h5 {
     <div class="profit-card company-profit-card">
         <h5>Company Profit</h5>
         <h3 class="amount" id="company-profit">Loading...</h3>
-        <small>Net Earnings</small>
+        <small>Sales + Service</small>
     </div>
 
     <div class="profit-card sales-profit-card">
         <h5>Sales Profit</h5>
         <h3 class="amount" id="sales-profit">Loading...</h3>
-        <small>Sales Net Earnings</small>
+        <small>Sales-ProductCost-Tax</small>
     </div>
 
     <div class="profit-card total-expense-card">
