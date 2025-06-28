@@ -762,7 +762,7 @@ private function dateFormat($date,$dateType){
             $type = $request->type;
             // Find the estimate record
             $invoice = BillingSr::find($id);
-            if($type == 1 && $type == 3){
+            if($type == 1 || $type == 3){
                 if($invoice){
                         $invoice->sgst_amt = $request->total_sgst;
                         $invoice->cgst_amt = $request->total_cgst;
