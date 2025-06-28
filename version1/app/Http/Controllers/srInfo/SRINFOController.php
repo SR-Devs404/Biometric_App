@@ -2207,6 +2207,7 @@ public function jobStatusUpdate(Request $request){
                 margin: 0;
                 padding: 0;
                 position: relative;
+                padding-bottom: 150px;
             }
 
             .watermark {
@@ -2249,7 +2250,7 @@ public function jobStatusUpdate(Request $request){
                 
             }
             .footer {
-                position: fixed;
+                position: absolute;
                 bottom: 0;
                 left: 0;
                 width: 100%;
