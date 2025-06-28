@@ -172,7 +172,8 @@ use Carbon\Carbon;
               'status_id' => request('status_id') ?? 0,
               'filter_date_range' => request('filter_date_range') ?? "",
               'search' => request('search') ?? "",
-              'type' => 1 // Dealer Export
+              'type' => 1, // Dealer Export
+              'gst_type' => request('gst_type') ?? 0
           ]) }}">
               Audit Export
         </a>
@@ -185,7 +186,8 @@ use Carbon\Carbon;
               'status_id' => request('status_id') ?? 0,
               'filter_date_range' => request('filter_date_range') ?? "",
               'search' => request('search') ?? "",
-              'type' => 0
+              'type' => 0,
+              'gst_type' => request('gst_type') ?? 0
           ]) }}">
               Self Export
         </a>
@@ -705,6 +707,7 @@ use Carbon\Carbon;
         document.getElementById('invoice_client').value = "0";
         document.getElementById('invoice_no').value = "0";
         document.getElementById('FilterTransaction').value = "0";
+        document.getElementById('gst_type').value = "0";
 
         // Reset input fields (Date Range and Search)
         document.getElementById('filterDateRange').value = "";
