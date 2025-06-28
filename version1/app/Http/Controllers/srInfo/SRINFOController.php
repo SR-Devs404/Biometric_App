@@ -2197,7 +2197,7 @@ public function jobStatusUpdate(Request $request){
         <title>Estimate PDF</title>
         <style>
             @page {
-                margin-top: 20px;
+                margin-top: 30px;
                 margin-right: 30px;
                 margin-left: 30px;
                 margin-bottom: 40px;
