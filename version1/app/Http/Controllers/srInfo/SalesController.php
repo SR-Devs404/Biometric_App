@@ -1445,9 +1445,8 @@ private function salesPdf($invoice, $grandTotalInWords, $includeSeal, $includeSt
                 margin: 0;
                 padding: 0;
                 position: relative;
-                min-height: 100vh;
-                padding-bottom: 150px;
             }
+
             .watermark {
                 position: fixed;
                 top: 50%;
