@@ -147,18 +147,16 @@ class RevenueController extends Controller
 
     public function salesProfitCost($startDate,$endDate){
 
-        $paidAmount = BillingSr::where('status', 3)->whereBetween('d_paid_date', [$startDate, $endDate])->sum('total_amt');
-        $paidAmountPC = BillingSr::where('status', 3)->whereBetween('d_paid_date', [$startDate, $endDate])->sum('purchase_cost');
+        $paidAmount = BillingSr::where('status', 3)->whereBetween('d_paid_date', [$startDate, $endDate])->sum('profit');
 
-        $partialAmount = BillingSr::where('status', 14)->whereBetween('d_paid_date', [$startDate, $endDate])->sum('paid_amt');
-        $partialAmountPC = BillingSr::where('status', 14)->whereBetween('d_paid_date', [$startDate, $endDate])->sum('purchase_cost');
+        $partialAmountP = BillingSr::where('status', 14)->whereBetween('d_paid_date', [$startDate, $endDate])->sum('paid_amt');
+        $partialAmount = BillingSr::where('status', 14)->whereBetween('d_paid_date', [$startDate, $endDate])->sum('profit');
 
-        $canceledAmount = BillingSr::where('status', 6)->whereBetween('d_paid_date', [$startDate, $endDate])->sum('total_amt');
-        $canceledAmountPC = BillingSr::where('status', 6)->whereBetween('d_paid_date', [$startDate, $endDate])->sum('purchase_cost');
+        $canceledAmount = BillingSr::where('status', 6)->whereBetween('d_paid_date', [$startDate, $endDate])->sum('profit');
 
 
         $totalAmount = $paidAmount + $partialAmount + $canceledAmount;
-        $purchaseCost = $paidAmountPC + $partialAmountPC + $canceledAmountPC;
+        $purchaseCost = $partialAmount - $partialAmountP;
 
         $salesAmount = $totalAmount - $purchaseCost;
 

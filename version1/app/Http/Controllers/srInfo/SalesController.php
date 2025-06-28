@@ -518,6 +518,12 @@ private function dateFormat($date,$dateType){
                 if ($job = JobListSr::find($request->job_id)) {
                     $job->update(['gst' => 1]);
                 }
+
+                $profit = $request->total_amount - $request->purchase_cost;
+
+                // Deduct 18% of the profit
+                $profitAmount = $profit - ($profit * 0.18);
+
                 
                 $sales = BillingSr::create([
                     'job_id' => $request->job_id ?? 0,
@@ -539,6 +545,8 @@ private function dateFormat($date,$dateType){
                     'bill_round_off' => $request->roundOff ?? 0,
 
                     'purchase_cost' => $request->purchase_cost ?? 0,
+
+                    'profit' => $profitAmount,
     
                     'type' => $request->type,
                     'status' => 13,
@@ -600,6 +608,13 @@ private function dateFormat($date,$dateType){
                 if($billTotalAmount == 0){
                     return response()->json(['success' => false, 'message' => 'Please Add the Purchase Entry for the Product!'], 400);
                 }
+
+                $profit = $request->total_amount - $request->purchase_cost;
+
+                // Deduct 18% of the profit
+                $profitAmount = $profit;
+
+
                 $sales = BillingSr::create([
                     'job_id' => $request->job_id ?? 0,
                     'client_id' => $request->id,
@@ -620,6 +635,8 @@ private function dateFormat($date,$dateType){
                     'bill_round_off' => $request->bill_roundOff ?? 0,
     
                     'purchase_cost' => $request->purchase_cost ?? 0,
+
+                    'profit' => $profitAmount,
 
                     'type' => $request->type,
                     'status' => 44,
@@ -764,6 +781,11 @@ private function dateFormat($date,$dateType){
             $invoice = BillingSr::find($id);
             if($type == 1 || $type == 3){
                 if($invoice){
+                    $profit = $request->total_amount - $request->purchase_cost;
+
+                // Deduct 18% of the profit
+                $profitAmount = $profit - ($profit * 0.18);
+
                         $invoice->sgst_amt = $request->total_sgst;
                         $invoice->cgst_amt = $request->total_cgst;
                         $invoice->net_amt = $request->total_rate;
@@ -779,6 +801,8 @@ private function dateFormat($date,$dateType){
                         $invoice->bill_net_amt = $request->total_rate;
                         $invoice->bill_round_off = $request->roundOff ?? 0;
                         $invoice->purchase_cost = $request->purchase_cost ?? 0;
+
+                        $invoice->profit = $profitAmount;
     
                         $invoice->save();
                 }
@@ -897,6 +921,12 @@ private function dateFormat($date,$dateType){
                         if($billTotalAmount == 0){
                             return response()->json(['success' => false, 'message' => 'Please Add the Purchase Entry for the Product!'], 400);
                         }
+
+                        $profit = $request->total_amount - $request->purchase_cost;
+
+                        // Deduct 18% of the profit
+                        $profitAmount = $profit;
+
                         $invoice->sgst_amt = $request->total_sgst;
                         $invoice->cgst_amt = $request->total_cgst;
                         $invoice->net_amt = $request->total_rate;
@@ -913,6 +943,7 @@ private function dateFormat($date,$dateType){
                         $invoice->bill_round_off = $request->bill_roundOff ?? 0;
                         $invoice->purchase_cost = $request->purchase_cost ?? 0;
 
+                        $invoice->profit = $profitAmount;
                         
                         $invoice->save();
                 }
