@@ -210,7 +210,9 @@ class RevenueController extends Controller
         $billingAmount = $this->billingRevenue($startDate,$endDate);
         $purchase = $this->purchase($startDate,$endDate);
 
-        $billingProfit = $billingAmount - $purchase;
+        $billing = $billingAmount - $purchase;
+
+        $billingProfit = $billing - ($billing * 0.18);
 
         return $billingProfit;
     }
