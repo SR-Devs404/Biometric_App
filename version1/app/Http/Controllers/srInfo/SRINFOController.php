@@ -2339,7 +2339,7 @@ $html .='<h3 style="text-align: center; color: ' . $theme->primaryColor . '; mar
 </table>
 
 
-        <table style="margin-top: 6px; padding-bottom: 50px;">
+        <table style="margin-top: 6px;">
             <thead>
                 <tr>
                     <th style="font-family: DejaVu Sans; font-size: 13px;">#</th>
@@ -2364,7 +2364,7 @@ $html .='<h3 style="text-align: center; color: ' . $theme->primaryColor . '; mar
                 </tr>';
     }
     $html .= '</tbody>
-            <tfoot>
+            <tfoot style="margin-bottom: 80px;">
                 <tr>
                     <td colspan="7" class="net-value" style="padding: 0;font-family: DejaVu Sans; font-size:13px;">
                         <p>Net Quotation Value: <span>' . NumberFormatter::formatIndian($estimate->total_amt) . '</span></p>
