@@ -2198,8 +2198,8 @@ public function jobStatusUpdate(Request $request){
         <style>
             @page {
                 margin-top: 20px;
-                margin-right: 20px;
-                margin-left: 20px;
+                margin-right: 30px;
+                margin-left: 30px;
                 margin-bottom: 40px;
             }
             body {
@@ -2339,7 +2339,7 @@ $html .='<h3 style="text-align: center; color: ' . $theme->primaryColor . '; mar
 </table>
 
 
-        <table style="margin-top: 6px;">
+        <table style="margin-top: 6px; padding-bottom: 100px;">
             <thead>
                 <tr>
                     <th style="font-family: DejaVu Sans; font-size: 13px;">#</th>
