@@ -514,7 +514,7 @@ private function dateFormat($date,$dateType){
             // Start the transaction
             DB::beginTransaction();
     
-            if($type == 1 && $type == 3){
+            if($type == 1 || $type == 3){
                 if ($job = JobListSr::find($request->job_id)) {
                     $job->update(['gst' => 1]);
                 }
