@@ -160,7 +160,7 @@ Route::get('/export-header', function () {
     return Excel::download(new HeaderExport($filters), 'Sr_Header_List.xlsx');
 })->name('export-header');
 Route::get('/export-sales', function () {
-    $filters = request()->only(['invoice_client','invoice_no','status_id','filter_date_range','search','type']); // Get the filters from the request
+    $filters = request()->only(['invoice_client','invoice_no','status_id','filter_date_range','search','type','gst_type']); // Get the filters from the request
     return Excel::download(new SalesExport($filters), 'SR_Sales_Report_' . date('d-M-Y') . '.xlsx');
 })->name('export-sales');
 Route::get('/export-purchase', function () {

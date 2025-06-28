@@ -40,6 +40,11 @@ class SalesExport implements FromCollection, WithHeadings, WithColumnWidths, Wit
             $query->where('invoice_no', $this->filters['invoice_no']);
 
         }
+
+        if ($this->filters['gst_type'] != 0) {
+            $query->where('type', $this->filters['gst_type']);
+
+        }
     
         if ($this->filters['status_id'] != 0) {
             $query->where('status', $this->filters['status_id']);
