@@ -2207,7 +2207,7 @@ public function jobStatusUpdate(Request $request){
                 margin: 0;
                 padding: 0;
                 position: relative;
-                padding-bottom: 40px;
+                padding-bottom: 50px;
             }
 
             .watermark {
