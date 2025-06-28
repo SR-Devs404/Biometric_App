@@ -212,7 +212,7 @@ class RevenueController extends Controller
 
         $billing = $billingAmount - $purchase;
 
-        $billingProfit = $billing - ($billing * 0.18);
+        $billingProfit = ($billing * 18) / 100;
 
         return $billingProfit;
     }
