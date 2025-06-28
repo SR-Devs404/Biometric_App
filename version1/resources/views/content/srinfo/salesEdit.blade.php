@@ -246,7 +246,7 @@
         
         <!-- Right Side: Date and Estimate No. -->
         <div class="card-right">
-            <p class="estimate-detail"><strong>Date:</strong> {{ date('Y-m-d') }}</p>
+            <p class="estimate-detail"><strong>Date:</strong>  {{ \Carbon\Carbon::parse($invoice->created_at)->format('d/m/Y') }}</p>
             <p class="estimate-detail"><strong>Invoice No:</strong> {{$invoice->invoice_no}}</p>
         </div>
     </div>
