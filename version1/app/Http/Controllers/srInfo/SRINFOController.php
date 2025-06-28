@@ -2339,7 +2339,7 @@ $html .='<h3 style="text-align: center; color: ' . $theme->primaryColor . '; mar
 </table>
 
 
-        <table style="margin-top: 6px;">
+        <table style="margin-top: 6px; padding-bottom: 80px;">
             <thead>
                 <tr>
                     <th style="font-family: DejaVu Sans; font-size: 13px;">#</th>

@@ -1583,7 +1583,7 @@ $html.='
 </table>
 
 
-        <table style="margin-top: 12px;">
+        <table style="margin-top: 12px; padding-bottom: 80px;">
            <thead>
     <tr>
     <th style="font-family: DejaVu Sans; font-size: 13px; font-weight: bold; text-align: center; vertical-align: middle; padding: 5px;">#</th>
