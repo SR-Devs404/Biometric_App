@@ -2207,6 +2207,7 @@ public function jobStatusUpdate(Request $request){
                 margin: 0;
                 padding: 0;
                 position: relative;
+                padding-bottom: 40px;
             }
 
             .watermark {
@@ -2338,7 +2339,7 @@ $html .='<h3 style="text-align: center; color: ' . $theme->primaryColor . '; mar
 </table>
 
 
-        <table style="margin-top: 6px; padding-bottom: 40px;">
+        <table style="margin-top: 6px; ">
             <thead>
                 <tr>
                     <th style="font-family: DejaVu Sans; font-size: 13px;">#</th>
