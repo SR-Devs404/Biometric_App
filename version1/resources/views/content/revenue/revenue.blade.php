@@ -272,6 +272,12 @@ h5 {
         <small>Sales-ProductCost-Tax</small>
     </div>
 
+    <div class="profit-card billing-profit-card">
+        <h5>Taxing Amount</h5>
+        <h3 class="amount" id="billing-profit">Loading...</h3>
+        <small>Tax Filing Amount</small>
+    </div>
+    
     <div class="profit-card total-expense-card">
         <h5>Office Expenses</h5>
         <h3 class="amount" id="total-expense">Loading...</h3>
