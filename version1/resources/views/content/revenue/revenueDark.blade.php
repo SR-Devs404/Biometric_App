@@ -91,11 +91,11 @@
 .company-card { background-color: #2980b9; }
 .billing-card { background-color: #27ae60; }
 .purchase-card { background-color: #d35400; }
-.company-profit-card { background-color: #3498db; }
-.billing-profit-card { background-color: #e74c3c; }
-.sales-profit-card { background-color: #2ecc71; }
-.total-expense-card { background-color: #e74c3c; }
-.in-stock-card { background-color: #e67e22; }
+.company-profit-card { background-color: #2980b9; }
+.billing-profit-card { background-color: #bd2130; }
+.sales-profit-card { background-color: #27ae60; }
+.total-expense-card { background-color: #bd2130; }
+.in-stock-card { background-color: #d35400; }
 
 /* Amount Style */
 .amount {
