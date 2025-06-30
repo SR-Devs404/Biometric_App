@@ -35,7 +35,7 @@ class RevenueController extends Controller
 
     public function revenueData(Request $request){
 
-        $sales = $service = $online = $cash = $companyProfit = $companyRevenue = $billingRevenue = $purchase = $billingProfit = $expense = $saleProfit = 0;
+        $sales = $service = $online = $cash = $companyProfit = $companyRevenue = $billingRevenue = $purchase = $billingProfit = $expense = $saleProfit = $inStock = 0;
         
         try {
             $startDate = $request->start_date ?? null;
@@ -53,6 +53,7 @@ class RevenueController extends Controller
                 $companyProfit = $this->companyProfit($startDate,$endDate);
                 $saleProfit = $this->salesProfit($startDate,$endDate);
                 $expense = $this->expense($startDate,$endDate);
+                $inStock = $this->inStock($startDate,$endDate);
 
                 //chart
                 $dailySales = $this->dailySales($startDate,$endDate);
@@ -78,6 +79,7 @@ class RevenueController extends Controller
             'billingProfit' => NumberFormatter::formatIndian($billingProfit),
             'saleProfit' => NumberFormatter::formatIndian(number_format($saleProfit, 2, '.', '')),
             'expense' => NumberFormatter::formatIndian($expense),
+            'inStock' => NumberFormatter::formatIndian($inStock),
             'dailySales' => $dailySales, 
             'monthlyRevenue' => $monthlyRevenue, 
             'yearlyRevenue' => $yearlyRevenue,
@@ -132,6 +134,16 @@ class RevenueController extends Controller
         return $salesAmount;
 
     }
+
+    public function inStock($startDate,$endDate){
+
+        
+        $inStock = StockSr::where('status', 17)->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate])->sum('purchase_cost');
+
+        return $inStock;
+
+    }
+
 
     public function service($startDate,$endDate){
 

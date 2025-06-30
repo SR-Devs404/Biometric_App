@@ -108,6 +108,8 @@ body {
 
 .total-expense-card { background-color: #3498db; }
 
+.in-stock-card { background-color: #e74c3c; }
+
 /* Amount Style */
 .amount {
     font-size: 24px;
@@ -272,12 +274,12 @@ h5 {
         <small>Sales-ProductCost-Tax</small>
     </div>
 
-    <div class="profit-card billing-profit-card">
-        <h5>Taxing Amount</h5>
-        <h3 class="amount" id="billing-profit">Loading...</h3>
-        <small>Tax Filing Amount</small>
+    <div class="profit-card in-stock-card">
+        <h5>In Stock</h5>
+        <h3 class="amount" id="in-stock">Loading...</h3>
+        <small>In Stock Amount</small>
     </div>
-    
+
     <div class="profit-card total-expense-card">
         <h5>Office Expenses</h5>
         <h3 class="amount" id="total-expense">Loading...</h3>
@@ -431,6 +433,7 @@ h5 {
             document.querySelector(".billing-profit-card .amount").textContent = data.billingProfit;
             document.querySelector(".sales-profit-card .amount").textContent = data.saleProfit;
             document.querySelector(".total-expense-card .amount").textContent = data.expense;
+            document.querySelector(".in-stock-card .amount").textContent = data.inStock;
 
             updateCharts(data);
         })
