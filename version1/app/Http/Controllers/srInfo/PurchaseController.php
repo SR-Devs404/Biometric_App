@@ -448,10 +448,20 @@ class PurchaseController extends Controller
 
                             $productData = Productmaster::find($productID);
 
+                            
+                        $categoryIds = [50, 51];
+
+                        if (in_array($productData->categoryid, $categoryIds)) {
+                            $qty = 1;
+                            $purchaseCost = $request->purchase_amount[$index] ?? 0;
+                        } else {
+                            $qty = $request->qty[$index] ?? 0;
+                            $purchaseCost = $request->product_rate[$index] ?? 0;
+                        }
                                 if($productData){
                                     $productData->hsncode = $request->hsn_code[$index] ?? '';
                                     if($request->product_rate[$index] != 0 || !empty($request->product_rate[$index])){
-                                        $productData->rate = $request->product_rate[$index];
+                                        $productData->rate = $purchaseCost;
                                         $productData->status = 1;
                                     }
                                     $productData->updated_by = $user->id;
@@ -485,10 +495,20 @@ class PurchaseController extends Controller
 
                             $productData = Productmaster::find($productID);
 
+                            $categoryIds = [50, 51];
+
+                        if (in_array($productData->categoryid, $categoryIds)) {
+                            $qty = 1;
+                            $purchaseCost = $request->purchase_amount[$index] ?? 0;
+                        } else {
+                            $qty = $request->qty[$index] ?? 0;
+                            $purchaseCost = $request->product_rate[$index] ?? 0;
+                        }
+
                                 if($productData){
                                     $productData->hsncode = $request->hsn_code[$index] ?? '';
                                     if($request->product_rate[$index] != 0 || !empty($request->product_rate[$index])){
-                                        $productData->rate = $request->product_rate[$index];
+                                        $productData->rate = $purchaseCost;
                                         $productData->status = 1;
                                     }
                                     $productData->updated_by = $user->id;
@@ -512,14 +532,7 @@ class PurchaseController extends Controller
                         'created_by' => $user->id,
                        ]);
 
-                       $categoryIds = [50, 51];
-
-                        if (in_array($productData->categoryid, $categoryIds)) {
-                            $qty = 1;
-                        } else {
-                            $qty = $request->qty[$index] ?? 0;
-                        }
-
+                       
                     //    $orderCount = OrderSr::where('purchase_id',$purchase->id)->count();
 
                     //    if($orderCount == 0){
