@@ -108,7 +108,7 @@ body {
 
 .total-expense-card { background-color: #e74c3c; }
 
-.in-stock-card { background-color: #f39c12; }
+.in-stock-card { background-color: #e67e22; }
 
 /* Amount Style */
 .amount {
