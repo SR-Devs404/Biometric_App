@@ -255,6 +255,7 @@ use Carbon\Carbon;
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Total Amount</th>
                 @if (auth()->user()->id == 1)
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Purchase Cost</th>
+                <th style="min-width: 150px; max-width: 100%; text-align: center;">Profit</th>
                 @endif
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Paid Amount</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Paid Date</th>
@@ -325,6 +326,7 @@ use Carbon\Carbon;
         <td style="min-width: 150px; max-width: 100%;">{{ $invoice->total_amt }}</td>
         @if (auth()->user()->id == 1)
         <td style="min-width: 150px; max-width: 100%;">{{ $invoice->purchase_cost }}</td>
+        <td style="min-width: 150px; max-width: 100%;">{{ $invoice->profit }}</td>
         @endif
         <td style="min-width: 150px; max-width: 100%;">{{ $invoice->paid_amt }}</td>
         <td style="min-width: 150px; max-width: 100%;">{{ $invoice->paid_date ? Carbon::parse($invoice->paid_date)->format($settings->dateFormate) : '' }}</td>
