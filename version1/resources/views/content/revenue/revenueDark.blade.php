@@ -51,7 +51,7 @@
 .sales { background-color: #2980b9; }
 .service { background-color: #27ae60; }
 .online { background-color: #d35400; }
-.cash { background-color: #c0392b; }
+.cash { background-color: #bd2130; }
 
 .warning { background-color: #e1b000; }
 .success { background-color: #1e7e34; }
