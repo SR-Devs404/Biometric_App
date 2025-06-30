@@ -195,88 +195,79 @@ h5 {
 
 
 
-<div class="widget-row">
-    <div class="widget-card sales">
-        <i class="fas fa-shopping-cart"></i>
-        <div>
-            <h5>Today Job</h5>
-            <h3 class="amount" id="today-job">Loading...</h3>
-            <small>Job of Days</small>
-        </div>
-    </div>
-
-    <div class="widget-card service">
-        <i class="fas fa-tools"></i>
-        <div>
-            <h5>Open Job</h5>
-            <h3 class="amount" id="open-job">Loading...</h3>
-            <small>Job Yet to Start</small>
-        </div>
-    </div>
-
-    <div class="widget-card online">
-        <i class="fas fa-globe"></i>
-        <div>
-            <h5>Completed Job</h5>
-            <h3 class="amount" id="completed-job">Loading...</h3>
-            <small>Job Ready To Deliver</small>
-        </div>
-    </div>
-
-    <div class="widget-card cash">
-        <i class="fas fa-wallet"></i>
-        <div>
-            <h5>Deliver Job</h5>
-            <h3 class="amount" id="cash-amount">Loading...</h3>
-            <small>Job Deliverd</small>
-        </div>
+<div class="widget-card sales">
+    <i class="fas fa-shopping-cart"></i>
+    <div>
+        <h5>All Jobs</h5>
+        <h3 class="amount" id="today-job">Loading...</h3>
+        <small>Total Jobs Created</small>
     </div>
 </div>
 
-<div class="widget-row">
+<div class="widget-card service">
+    <i class="fas fa-tools"></i>
+    <div>
+        <h5>Open Jobs</h5>
+        <h3 class="amount" id="open-job">Loading...</h3>
+        <small>Jobs Yet to Start</small>
+    </div>
+</div>
+
+<div class="widget-card online">
+    <i class="fas fa-globe"></i>
+    <div>
+        <h5>Completed Jobs</h5>
+        <h3 class="amount" id="completed-job">Loading...</h3>
+        <small>Jobs Ready for Delivery</small>
+    </div>
+</div>
+
+<div class="widget-card cash">
     <div class="info-card company-card">
-        <h5>Waiting For Approval</h5>
-        <h3 class="amount" id="approval-waiting">Loading...</h3>
-        <small>Job Waitng for Approval</small>
-    </div>
+    <h5>Pending Approval</h5>
+    <h3 class="amount" id="approval-waiting">Loading...</h3>
+    <small>Jobs Awaiting Approval</small>
+</div>
 
-    <div class="info-card billing-card">
-        <h5>Approved</h5>
-        <h3 class="amount" id="pending-payments">Loading...</h3>
-        <small>Total Sales Auditing</small>
-    </div>
+<div class="info-card billing-card">
+    <h5>Approved Jobs</h5>
+    <h3 class="amount" id="job-approved">Loading...</h3>
+    <small>Jobs Approved and Ready</small>
+</div>
 
-    <div class="info-card purchase-card">
-        <h5>Purchase</h5>
-        <h3 class="amount" id="expenses">Loading...</h3>
-        <small>Bill Wise</small>
-    </div>
-    <div class="profit-card billing-profit-card">
-        <h5>Taxing Amount</h5>
-        <h3 class="amount" id="billing-profit">Loading...</h3>
-        <small>Tax Filing Amount</small>
-    </div>
+<div class="info-card purchase-card">
+    <h5>Returned Jobs</h5>
+    <h3 class="amount" id="job-return">Loading...</h3>
+    <small>Jobs Returned for Rework</small>
+</div>
+
+<div class="profit-card billing-profit-card">
+    <h5>Warnings</h5>
+    <h3 class="amount" id="warning">Loading...</h3>
+    <small>Jobs with Issues or Alerts</small>
+</div>
 
 </div>
 
 <div class="widget-row">
     <div class="profit-card company-profit-card">
-        <h5>Company Profit</h5>
-        <h3 class="amount" id="company-profit">Loading...</h3>
-        <small>Sales + Service</small>
-    </div>
+    <h5>Total Services</h5>
+    <h3 class="amount" id="total-service">Loading...</h3>
+    <small>All Services Recorded</small>
+</div>
 
-    <div class="profit-card sales-profit-card">
-        <h5>Sales Profit</h5>
-        <h3 class="amount" id="sales-profit">Loading...</h3>
-        <small>Sales-ProductCost-Tax</small>
-    </div>
+<div class="profit-card sales-profit-card">
+    <h5>Completed Services</h5>
+    <h3 class="amount" id="completed-Service">Loading...</h3>
+    <small>Services Successfully Completed</small>
+</div>
 
-    <div class="profit-card total-expense-card">
-        <h5>Office Expenses</h5>
-        <h3 class="amount" id="total-expense">Loading...</h3>
-        <small>Company Expenses</small>
-    </div>
+<div class="profit-card total-expense-card">
+    <h5>Ongoing Services</h5>
+    <h3 class="amount" id="not-competed-service">Loading...</h3>
+    <small>Services In Progress or Pending</small>
+</div>
+
 </div>
 
 
