@@ -115,6 +115,9 @@ class RevenueController extends Controller
 
     public function salesProfitCost($startDate,$endDate){
 
+        $inStock = 0;
+        $start = Carbon::parse($startDate);
+        $end = Carbon::parse($endDate);
         $paidAmount = BillingSr::where('status', 3)->whereBetween('d_paid_date', [$startDate, $endDate])->sum('profit');
 
         $partialAmountP = BillingSr::where('status', 14)->whereBetween('d_paid_date', [$startDate, $endDate])->sum('paid_amt');
@@ -122,7 +125,9 @@ class RevenueController extends Controller
 
         $canceledAmount = BillingSr::where('status', 6)->whereBetween('d_paid_date', [$startDate, $endDate])->sum('profit');
 
-        $inStock = StockSr::where('status', 17)->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate])->sum('purchase_cost');
+        if ($start->diffInDays($end) >= 25) {
+        $inStock = $this->inStock($startDate, $endDate);
+        }
 
         $totalAmount = $paidAmount + $partialAmount + $canceledAmount;
         $purchaseCost = $partialAmount - $partialAmountP;
@@ -137,10 +142,15 @@ class RevenueController extends Controller
 
     public function inStock($startDate,$endDate){
 
+         $start = Carbon::parse($startDate)->startOfMonth();
+         $monthEnd = Carbon::parse($startDate)->endOfMonth();
         
         $inStock = StockSr::where('status', 17)->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate])->sum('purchase_cost');
+        $soldStock = StockSr::where('status', 18) ->whereDate('sold_at', '>', $monthEnd)->sum('purchase_cost');
 
-        return $inStock;
+        $stock = $inStock + $soldStock;
+
+        return $stock;
 
     }
 
