@@ -142,11 +142,13 @@ class RevenueController extends Controller
 
     public function inStock($startDate,$endDate){
 
-         $start = Carbon::parse($startDate)->startOfMonth();
-         $monthEnd = Carbon::parse($startDate)->endOfMonth();
+         $start = Carbon::parse($startDate)->startOfMonth();    
+         $end = Carbon::parse($endDate)->endOfMonth();           
+         $nextMonthStart = $end->copy()->addDay()->startOfDay(); 
+
         
         $inStock = StockSr::where('status', 17)->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate])->sum('purchase_cost');
-        $soldStock = StockSr::where('status', 18)->whereDate('sold_at', '>', $monthEnd)->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate])->sum('purchase_cost');
+        $soldStock = StockSr::where('status', 18)->whereDate('sold_at', '>=', $nextMonthStart)->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate])->sum('purchase_cost');
 
         $stock = $inStock + $soldStock;
 
