@@ -91,10 +91,11 @@
 .company-card { background-color: #2980b9; }
 .billing-card { background-color: #27ae60; }
 .purchase-card { background-color: #d35400; }
-.company-profit-card { background-color: #8e44ad; }
-.billing-profit-card { background-color: #c0392b; }
-.sales-profit-card { background-color: #e67e22; }
-.total-expense-card { background-color: #2980b9; }
+.company-profit-card { background-color: #3498db; }
+.billing-profit-card { background-color: #e74c3c; }
+.sales-profit-card { background-color: #2ecc71; }
+.total-expense-card { background-color: #e74c3c; }
+.in-stock-card { background-color: #e67e22; }
 
 /* Amount Style */
 .amount {
@@ -262,6 +263,13 @@ h5 {
         <small>Sales-ProductCost-Tax</small>
     </div>
 
+    <div class="profit-card in-stock-card">
+        <h5>In Stock</h5>
+        <h3 class="amount" id="in-stock">Loading...</h3>
+        <small>In Stock Amount</small>
+    </div>
+
+
     <div class="profit-card total-expense-card">
         <h5>Office Expenses</h5>
         <h3 class="amount" id="total-expense">Loading...</h3>
@@ -415,6 +423,7 @@ h5 {
             document.querySelector(".billing-profit-card .amount").textContent = data.billingProfit;
             document.querySelector(".sales-profit-card .amount").textContent = data.saleProfit;
             document.querySelector(".total-expense-card .amount").textContent = data.expense;
+            document.querySelector(".in-stock-card .amount").textContent = data.inStock;
 
             updateCharts(data);
         })
