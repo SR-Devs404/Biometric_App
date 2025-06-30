@@ -24,6 +24,7 @@ use Carbon\Carbon;
 }
 </style>
 <div class="row g-4 mb-6">
+  @if (auth()->user()->id == 1)
   <div class="col-sm-6 col-xl-3 mb-4">
     <div class="card">
       <div class="card-body">
@@ -103,6 +104,7 @@ use Carbon\Carbon;
       </div>
     </div>
   </div>
+  @endif
 </div>
 
 <!-- Divider -->
