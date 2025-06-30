@@ -79,7 +79,7 @@ class RevenueController extends Controller
             'billingProfit' => NumberFormatter::formatIndian($billingProfit),
             'saleProfit' => NumberFormatter::formatIndian(number_format($saleProfit, 2, '.', '')),
             'expense' => NumberFormatter::formatIndian($expense),
-            'inStock' => NumberFormatter::formatIndian($inStock),
+            'inStock' => NumberFormatter::formatIndian(number_format($inStock, 2, '.', '')),
             'dailySales' => $dailySales, 
             'monthlyRevenue' => $monthlyRevenue, 
             'yearlyRevenue' => $yearlyRevenue,
