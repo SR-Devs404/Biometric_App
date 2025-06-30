@@ -14,7 +14,7 @@ use App\Models\BillingSr;
 use App\Models\Expense;
 use App\Models\PurchaseReturn;
 use App\Models\PurchaseSr;
-
+use App\Models\StockSr;
 use Illuminate\Support\Str;
 
 
@@ -120,11 +120,14 @@ class RevenueController extends Controller
 
         $canceledAmount = BillingSr::where('status', 6)->whereBetween('d_paid_date', [$startDate, $endDate])->sum('profit');
 
+        $inStock = StockSr::where('status', 17)->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate])->sum('purchase_cost');
 
         $totalAmount = $paidAmount + $partialAmount + $canceledAmount;
         $purchaseCost = $partialAmount - $partialAmountP;
 
         $salesAmount = $totalAmount - $purchaseCost;
+
+        $salesAmount -= $inStock;
 
         return $salesAmount;
 
