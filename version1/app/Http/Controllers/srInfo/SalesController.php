@@ -158,7 +158,7 @@ private function dateFormat($date,$dateType){
 
         $today = now()->toDateString();
 
-        $query = BillingSr::with(['statusInfo','updatedByInfo:id,name','createdByInfo:id,name','clientInfo:id,name,mobile_no','billingItemInfo','jobInfo'])->orderBy('id', 'desc');
+        $query = BillingSr::with(['statusInfo','updatedByInfo:id,name','createdByInfo:id,name','clientInfo:id,name,mobile_no','billingItemInfo','jobInfo']);
 
         if ($client != 0) {
             $query->where('client_id', $client); 
@@ -219,7 +219,7 @@ private function dateFormat($date,$dateType){
                 $endDate = $dates[1];
     
                 // Filter the query based on the date range
-                $query->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
+                $query->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate])->orderBy('created_at', 'asc');
 
                 $saleAmountQuery->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
                 $paidAmountQuery->whereBetween('d_paid_date', [$startDate, $endDate]);
@@ -232,6 +232,9 @@ private function dateFormat($date,$dateType){
                 
 
             }
+        }
+        else{
+            $query->orderBy('id', 'desc');
         }
         
        
