@@ -138,7 +138,8 @@ private function dateFormat($date,$dateType){
         $menuID = $request->id;
         $user = Auth::user();
         $client = $request->input('invoice_client', 0);  
-        $gstType = $request->input('gst_type', 0);  
+        $gstType = $request->input('gst_type', 0);
+        $dateType = $request->input('date_type', 1);  
         $invoiceNo = $request->input('invoice_no', 0);  
         $statusId = $request->input('status_id', 0);  
         $filterDateRange = $request->input('filter_date_range'); 
@@ -219,7 +220,12 @@ private function dateFormat($date,$dateType){
                 $endDate = $dates[1];
     
                 // Filter the query based on the date range
-                $query->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate])->orderBy('created_at', 'asc');
+                if($dateType != 2){
+                    $query->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate])->orderBy('created_at', 'asc');
+                }
+                else{
+                    $query->whereBetween('paid_date', [$startDate, $endDate])->orderBy('paid_date', 'asc');
+                }
 
                 $saleAmountQuery->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
                 $paidAmountQuery->whereBetween('d_paid_date', [$startDate, $endDate]);

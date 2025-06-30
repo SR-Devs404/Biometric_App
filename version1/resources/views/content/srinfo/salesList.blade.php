@@ -142,6 +142,16 @@ use Carbon\Carbon;
                     @endforeach
                 </select>
                 </div>
+                <div class="col-md-4 user_plan">
+                <select id="date_type" name="date_type" class="form-select text-capitalize" onchange="this.form.submit()">
+                    <option value="1" {{ request('date_type') == "1" ? 'selected' : '' }}>
+                        Invoice Date
+                    </option>
+                    <option value="2" {{ request('date_type') == "2" ? 'selected' : '' }}>
+                        Paid Date
+                    </option>
+                  </select>
+                </div>
                 <!-- Status Filter -->
                 <div class="col-md-4 user_status">
                     <select id="FilterTransaction" name="status_id" class="form-select text-capitalize" onchange="this.form.submit()">
@@ -714,6 +724,7 @@ use Carbon\Carbon;
         document.getElementById('invoice_no').value = "0";
         document.getElementById('FilterTransaction').value = "0";
         document.getElementById('gst_type').value = "0";
+        document.getElementById('date_type').value = "1";
 
         // Reset input fields (Date Range and Search)
         document.getElementById('filterDateRange').value = "";
