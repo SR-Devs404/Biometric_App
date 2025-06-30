@@ -299,9 +299,20 @@ class PurchaseController extends Controller
                         else{
                             $productData = Productmaster::find($productID);
 
+                            $categoryIds = [50, 51];
+
+                        if (in_array($productData->categoryid, $categoryIds)) {
+                            $qty = 1;
+                            $purchaseCost = $request->purchase_amount[$index] ?? 0;
+                        } else {
+                            $qty = $request->qty[$index] ?? 0;
+                            $purchaseCost = $request->product_rate[$index] ?? 0;
+                        }
+
+
                             if($productData){
                                 $productData->hsncode = $request->hsn_code[$index] ?? '';
-                                $productData->rate = $request->product_rate[$index] ?? 0;
+                                $productData->rate = $purchaseCost;
                                 $productData->updated_by = $user->id;
                                 $productData->status = 1;
                                 $productData->save();
@@ -325,14 +336,7 @@ class PurchaseController extends Controller
                         'created_by' => $user->id,
                        ]);
 
-                       $categoryIds = [50, 51];
-
-                        if (in_array($productData->categoryid, $categoryIds)) {
-                            $qty = 1;
-                        } else {
-                            $qty = $request->qty[$index] ?? 0;
-                        }
-
+                       
                        
 
                        $orderCount = OrderSr::where('purchase_id',$purchase->id)->count();
