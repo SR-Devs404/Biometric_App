@@ -99,16 +99,16 @@ body {
 .purchase-card { background-color: #e67e22; }
 
 /* Company Profit - Purple */
-.company-profit-card { background-color: #9b59b6; }
+.company-profit-card { background-color: #3498db; }
 
 /* Billing Profit - Red */
 .billing-profit-card { background-color: #e74c3c; }
 
-.sales-profit-card { background-color: #f39c12; }
+.sales-profit-card { background-color: #2ecc71; }
 
-.total-expense-card { background-color: #3498db; }
+.total-expense-card { background-color: #e74c3c; }
 
-.in-stock-card { background-color: #e74c3c; }
+.in-stock-card { background-color: #f39c12; }
 
 /* Amount Style */
 .amount {
