@@ -121,7 +121,7 @@ use Carbon\Carbon;
             <input type="hidden" id="filter_menu_id" name="id" value="{{ $menuID }}">
             <div class="d-flex justify-content-between align-items-center row pt-4 pb-2 gap-4 gap-md-0 gx-5">
                 <!-- Client Filter -->
-                <div class="col-md-4 user_role">
+                <div class="col-md-3 user_role">
                 <select id="invoice_client" name="invoice_client" class="form-select text-capitalize" onchange="this.form.submit()">
                     <option value="0">Select Client</option>
                     @foreach($clientList as $client)
@@ -132,7 +132,7 @@ use Carbon\Carbon;
                 </select>
                 </div>
                 <!-- Bill Type Filter -->
-                <div class="col-md-4 user_plan">
+                <div class="col-md-3 user_plan">
                 <select id="invoice_no" name="invoice_no" class="form-select text-capitalize" onchange="this.form.submit()">
                     <option value="0">Select Invoice</option>
                     @foreach($invoiceNo as $invNo)
@@ -142,7 +142,7 @@ use Carbon\Carbon;
                     @endforeach
                 </select>
                 </div>
-                <div class="col-md-4 user_plan">
+                <div class="col-md-3 user_plan">
                 <select id="date_type" name="date_type" class="form-select text-capitalize" onchange="this.form.submit()">
                     <option value="1" {{ request('date_type') == "1" ? 'selected' : '' }}>
                         Invoice Date
@@ -153,7 +153,7 @@ use Carbon\Carbon;
                   </select>
                 </div>
                 <!-- Status Filter -->
-                <div class="col-md-4 user_status">
+                <div class="col-md-3 user_status">
                     <select id="FilterTransaction" name="status_id" class="form-select text-capitalize" onchange="this.form.submit()">
                         <option value="0">Select Status</option>
                         @foreach($statusList as $status)
