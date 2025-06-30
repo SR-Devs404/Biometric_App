@@ -243,6 +243,7 @@ use Carbon\Carbon;
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Invoice No</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Client</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Total Amount</th>
+                <th style="min-width: 150px; max-width: 100%; text-align: center;">Purchase Cost</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Paid Amount</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Paid Date</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Note</th>
@@ -310,6 +311,7 @@ use Carbon\Carbon;
         </td>
         <td style="min-width: 150px; max-width: 100%;">{{ $invoice->clientInfo->name ?? '' }}</td>
         <td style="min-width: 150px; max-width: 100%;">{{ $invoice->total_amt }}</td>
+        <td style="min-width: 150px; max-width: 100%;">{{ $invoice->purchase_cost }}</td>
         <td style="min-width: 150px; max-width: 100%;">{{ $invoice->paid_amt }}</td>
         <td style="min-width: 150px; max-width: 100%;">{{ $invoice->paid_date ? Carbon::parse($invoice->paid_date)->format($settings->dateFormate) : '' }}</td>
         <td style="min-width: 150px; max-width: 100%;">{{ $invoice->note }}</td>
