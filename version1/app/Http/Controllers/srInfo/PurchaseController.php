@@ -486,7 +486,7 @@ class PurchaseController extends Controller
                                 $purchaseItem->save();
 
                                     StockSr::where('purchase_item_id', $purchaseID)
-                                        ->update(['purchase_cost' => $purchaseCost]);
+                                        ->update(['purchase_cost' => $productData->rate]);
                             }
                             
                     }
