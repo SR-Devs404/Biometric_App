@@ -30,15 +30,12 @@
 /* Four Main Cards */
 .widget-card {
     flex: 1;
-    display: flex;
-    align-items: center;
     padding: 20px;
-    gap: 15px;
     border-radius: 8px;
+    text-align: center;
     font-weight: bold;
-    background-color: #1e1e1e;
     color: #ffffff;
-    box-shadow: 2px 2px 10px rgba(255, 255, 255, 0.05);
+    box-shadow: 3px 3px 10px rgba(255, 255, 255, 0.05);
 }
 
 .widget-card i {
