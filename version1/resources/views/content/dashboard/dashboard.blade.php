@@ -1,5 +1,5 @@
 @extends('layouts/contentNavbarLayout')
-@section('title', 'Revenue')
+@section('title', 'Dashboard')
 @section('content')
 @include('content.alert.alert')
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
@@ -30,15 +30,12 @@ body {
 /* Four Main Cards */
 .widget-card {
     flex: 1;
-    display: flex;
-    align-items: center;
     padding: 20px;
-    gap: 15px;
     border-radius: 8px;
-    /* color: white; */
+    text-align: center;
     font-weight: bold;
-    box-shadow: 2px 2px 10px rgba(0, 0, 0, 0.1);
-}
+    /* color: white; */
+    box-shadow: 3px 3px 10px #d1d1d1, -3px -3px 10px #ffffff;}
 
 .widget-card i {
     font-size: 24px;
@@ -99,14 +96,16 @@ body {
 .purchase-card { background-color: #e67e22; }
 
 /* Company Profit - Purple */
-.company-profit-card { background-color: #9b59b6; }
+.company-profit-card { background-color: #3498db; }
 
 /* Billing Profit - Red */
 .billing-profit-card { background-color: #e74c3c; }
 
-.sales-profit-card { background-color: #f39c12; }
+.sales-profit-card { background-color: #2ecc71; }
 
-.total-expense-card { background-color: #3498db; }
+.total-expense-card { background-color: #e74c3c; }
+
+.in-stock-card { background-color: #e67e22; }
 
 /* Amount Style */
 .amount {
@@ -195,8 +194,8 @@ h5 {
 
 
 
-<div class="widget-card sales">
-    <i class="fas fa-shopping-cart"></i>
+<div class="widget-row">
+    <div class="widget-card sales">
     <div>
         <h5>All Jobs</h5>
         <h3 class="amount" id="today-job">Loading...</h3>
@@ -205,7 +204,6 @@ h5 {
 </div>
 
 <div class="widget-card service">
-    <i class="fas fa-tools"></i>
     <div>
         <h5>Open Jobs</h5>
         <h3 class="amount" id="open-job">Loading...</h3>
@@ -214,7 +212,6 @@ h5 {
 </div>
 
 <div class="widget-card online">
-    <i class="fas fa-globe"></i>
     <div>
         <h5>Completed Jobs</h5>
         <h3 class="amount" id="completed-job">Loading...</h3>
@@ -223,6 +220,16 @@ h5 {
 </div>
 
 <div class="widget-card cash">
+    <div>
+        <h5>Delivered Jobs</h5>
+        <h3 class="amount" id="delivered-job">Loading...</h3>
+        <small>Jobs Successfully Delivered</small>
+    </div>
+</div>
+
+</div>
+
+<div class="widget-row">
     <div class="info-card company-card">
     <h5>Pending Approval</h5>
     <h3 class="amount" id="approval-waiting">Loading...</h3>
@@ -263,11 +270,10 @@ h5 {
 </div>
 
 <div class="profit-card total-expense-card">
-    <h5>Ongoing Services</h5>
+    <h5>Uncompleted Services</h5>
     <h3 class="amount" id="not-competed-service">Loading...</h3>
-    <small>Services In Progress or Pending</small>
+    <small>Service Not Completed</small>
 </div>
-
 </div>
 
 
@@ -416,6 +422,7 @@ h5 {
             document.querySelector(".billing-profit-card .amount").textContent = data.billingProfit;
             document.querySelector(".sales-profit-card .amount").textContent = data.saleProfit;
             document.querySelector(".total-expense-card .amount").textContent = data.expense;
+            document.querySelector(".in-stock-card .amount").textContent = data.inStock;
 
             updateCharts(data);
         })

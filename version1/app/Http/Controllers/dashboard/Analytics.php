@@ -25,7 +25,14 @@ class Analytics extends Controller
 
     }
     else{
-    return view('content.dashboard.dashboards-analytics');
+    $user = Auth::user();
+
+        if($user->theme == 1){
+            return view('content.dashboard.dashboard');
+        }
+        else{
+            return view('content.dashboard.dashboard');
+        }
 
     }
   }
@@ -435,6 +442,191 @@ private function cleaneName($name){
     public function linkExpired(Request $request){
 
         return view('content.authentications.link-expired');
+    }
+
+    public function dashboardData(Request $request){
+
+        $todayJob = $openJob = $completedJob = $deliveredJob = $approvalWaiting = $approvedJob = $returnJob = $warning = $totalService = $completedService = $notCompletedService = 0;
+
+        try {
+            $startDate = $request->start_date ?? null;
+            $endDate = $request->end_date ?? null;
+            
+            if ($startDate && $endDate) {
+                $todayJob = $this->todayJob($startDate,$endDate);
+                $openJob = $this->openJob($startDate,$endDate);
+                $completedJob = $this->completedJob($startDate,$endDate);
+                $deliveredJob = $this->deliveredJob($startDate,$endDate);
+                $approvalWaiting = $this->approvalWaiting($startDate,$endDate);
+                $approvedJob = $this->approvedJob($startDate,$endDate);
+                $returnJob = $this->returnJob($startDate,$endDate);
+                $warning = $this->warning($startDate,$endDate);
+                $companyProfit = $this->companyProfit($startDate,$endDate);
+                $saleProfit = $this->salesProfit($startDate,$endDate);
+                $expense = $this->expense($startDate,$endDate);
+                $inStock = $this->inStock($startDate,$endDate);
+
+                //chart
+                $dailySales = $this->dailySales($startDate,$endDate);
+                $dailyService = $this->dailyService($startDate,$endDate);
+                $monthlyRevenue = $this->monthlyRevenue($startDate,$endDate);
+                $monthlyService = $this->monthlyService($startDate,$endDate);
+                $yearlyRevenue = $this->yearlyRevenue($startDate,$endDate);
+                $yearlyService = $this->yearlyService($startDate,$endDate);
+                $yearlyExpense = $this->yearlyExpense($startDate,$endDate);
+                $yearlyProfit = $this->yearlyProfit($startDate,$endDate);
+            }
+
+        return response()->json([
+            'success' => true,
+            'todayJob' => $todayJob,
+            'openJob' => $openJob,
+            'completedJob' => $completedJob,
+            'deliveredJob' => $deliveredJob,
+            'approvalWaiting' => $approvalWaiting,
+            'approvedJob' => $approvedJob,
+            'returnJob' => $returnJob,
+            'warning' => $warning,
+            'billingProfit' => NumberFormatter::formatIndian($billingProfit),
+            'saleProfit' => NumberFormatter::formatIndian(number_format($saleProfit, 2, '.', '')),
+            'expense' => NumberFormatter::formatIndian($expense),
+            'inStock' => NumberFormatter::formatIndian(number_format($inStock, 2, '.', '')),
+            'dailySales' => $dailySales, 
+            'monthlyRevenue' => $monthlyRevenue, 
+            'yearlyRevenue' => $yearlyRevenue,
+            'dailyService' => $dailyService, 
+            'monthlyService' => $monthlyService, 
+            'yearlyService' => $yearlyService,
+            'yearlyExpense' => $yearlyExpense,
+            'yearlyProfit' => $yearlyProfit
+        ],200);
+
+    } catch (\Exception $e) {
+        // Rollback the transaction on error uiuoirewruwoerwe
+        if (DB::transactionLevel() > 0) {
+            DB::rollBack();
+        }
+
+        return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 400);
+    }
+    }
+
+    public function todayJob($startDate,$endDate){
+
+        $todayJob = JobListSr::whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate])->count();
+
+        return $todayJob;
+
+    }
+
+    public function openJob($startDate,$endDate){
+
+        $start = Carbon::parse($startDate);
+        $end = Carbon::parse($endDate);
+
+        $query  = JobListSr::where('status',5);
+
+        if ($start->diffInDays($end) >= 28) {
+        $query->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
+        }
+
+        $openJob = $query->count();
+
+        return $openJob;
+
+    }
+
+    public function completedJob($startDate,$endDate){
+
+        $start = Carbon::parse($startDate);
+        $end = Carbon::parse($endDate);
+
+        $query = JobListSr::where('status',7);
+
+        if ($start->diffInDays($end) >= 28) {
+        $query->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
+        }
+
+        $completedJob = $query->count();
+
+
+        return $completedJob;
+    }
+
+    public function deliveredJob($startDate,$endDate){
+
+        $deliveredJob = JobListSr::where('status',8)->whereBetween('delivered_date', [$startDate, $endDate])->count();
+
+        return $deliveredJob;
+
+    }
+
+    public function approvalWaiting($startDate,$endDate){
+
+        $start = Carbon::parse($startDate);
+        $end = Carbon::parse($endDate);
+
+        $query = JobListSr::where('status',36);
+
+        if ($start->diffInDays($end) >= 28) {
+        $query->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
+        }
+
+        $approvalWaiting = $query->count();
+
+        return $approvalWaiting;
+    }
+
+    public function approvedJob($startDate,$endDate){
+
+
+        $start = Carbon::parse($startDate);
+        $end = Carbon::parse($endDate);
+
+        $query = JobListSr::where('status',37);
+
+        // if ($start->diffInDays($end) >= 28) {
+        $query->whereBetween('agree_date', [$startDate, $endDate]);
+        // }
+
+        $approvedJob = $query->count();
+
+        return $approvedJob;
+
+    }
+
+    public function returnJob($startDate,$endDate){
+
+        $start = Carbon::parse($startDate);
+        $end = Carbon::parse($endDate);
+
+        $query = JobListSr::where('status',11);
+
+        if ($start->diffInDays($end) >= 28) {
+        $query->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
+        }
+
+        $returnJob = $query->count();
+
+
+        return $returnJob;
+    }
+
+    public function warning($startDate,$endDate){
+
+        $start = Carbon::parse($startDate);
+        $end = Carbon::parse($endDate);
+
+        $query = JobListSr::where('status',11);
+
+        if ($start->diffInDays($end) >= 28) {
+        $query->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
+        }
+
+        $warning = $query->count();
+
+
+        return $warning;
     }
 
 }

@@ -1147,6 +1147,7 @@ public function jobStatusUpdate(Request $request){
                                     return response()->json(['success' => false, 'message' => 'The Serial No is already exists!'], 400);
                                 }
                 
+                                $productData = Productmaster::find($order->product);
 
                             $stock = StockSr::create([
                                 'product_id' => $order->product,
@@ -1154,6 +1155,7 @@ public function jobStatusUpdate(Request $request){
                                 'dealer_id' => $order->dealer,
                                 'sno' => $sno,
                                 'status' => 17,
+                                'purchase_cost' => $productData->rate,
                             ]);
 
                             break;
