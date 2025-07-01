@@ -551,7 +551,7 @@ private function cleaneName($name){
 
     public function deliveredJob($startDate,$endDate){
 
-        $deliveredJob = JobListSr::whereIn('status',[8,19])->whereBetween('delivered_date', [$startDate, $endDate])->count();
+        $deliveredJob = JobListSr::whereIn('status',[8,19,34])->whereBetween('delivered_date', [$startDate, $endDate])->count();
 
         return $deliveredJob;
 
@@ -646,7 +646,7 @@ private function cleaneName($name){
         $start = Carbon::parse($startDate);
         $end = Carbon::parse($endDate);
 
-        $query = JobListSr::whereIn('status',[7,8,19]);
+        $query = JobListSr::whereIn('status',[7,8,19,34]);
 
         if ($start->diffInDays($end) >= 364) {
         $query->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
@@ -665,7 +665,7 @@ private function cleaneName($name){
         $start = Carbon::parse($startDate);
         $end = Carbon::parse($endDate);
 
-        $query = JobListSr::whereNotIn('status',[7,8,19]);
+        $query = JobListSr::whereNotIn('status',[7,8,19,34]);
 
         if ($start->diffInDays($end) >= 364) {
         $query->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
