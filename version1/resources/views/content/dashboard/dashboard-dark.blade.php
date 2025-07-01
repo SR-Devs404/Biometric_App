@@ -514,7 +514,7 @@ h5 {
                     { label: "Yearly Open", data: [], borderColor: "#FFC107", backgroundColor: "rgba(255, 193, 7, 0.2)", fill: true },
                     { label: "Yearly Completed", data: [], borderColor: "#dc3545", backgroundColor: "rgba(190, 17, 17, 0.2)", fill: true },
                     { label: "Yearly Deliverd", data: [], borderColor: "#28a745", backgroundColor: "rgba(23, 219, 68, 0.2)", fill: true },
-                    { label: "Yearly Return", data: [], borderColor: "#6f42c1", backgroundColor: "rgb(68, 3, 125)", fill: true }
+                    { label: "Yearly Return", data: [], borderColor: "#6f42c1", backgroundColor: "rgb(58, 27, 116)", fill: true }
                 ]
             },
             options
