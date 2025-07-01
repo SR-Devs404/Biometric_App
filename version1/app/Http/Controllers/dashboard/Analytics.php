@@ -617,7 +617,7 @@ private function cleaneName($name){
         $start = Carbon::parse($startDate);
         $end = Carbon::parse($endDate);
 
-        $query = JobListSr::where('status',11);
+        $query = JobListSr::where('status',35);
 
         if ($start->diffInDays($end) >= 28) {
         $query->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
