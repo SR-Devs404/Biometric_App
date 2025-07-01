@@ -456,7 +456,7 @@ h5 {
             callbacks: {
                 label: function(context) {
                     const value = context.raw;
-                    return `₹${value.toLocaleString('en-IN')}`;
+                    return `${value.toLocaleString('en-IN')}`;
                 }
             }
         }
@@ -466,7 +466,7 @@ h5 {
             beginAtZero: true,
             ticks: {
                 callback: function(value) {
-                    return `₹${value.toLocaleString('en-IN')}`;
+                    return `${value.toLocaleString('en-IN')}`;
                 }
             },
         }
@@ -610,7 +610,7 @@ h5 {
                                 titleColor: 'rgba(0, 0, 0, 0.8)',
                                 label: function (context) {
                                     let value = context.parsed.y || 0;
-                                    return '₹ ' + value.toLocaleString('en-IN');
+                                    return value.toLocaleString('en-IN');
                                 }
                             }
                         },
@@ -621,12 +621,12 @@ h5 {
                             beginAtZero: true,
                             ticks: {
                                     callback: function(value) {
-                                        return `₹${value.toLocaleString('en-IN')}`;
+                                        return `${value.toLocaleString('en-IN')}`;
                                     }
                                 },
                             title: {
                                 display: true,
-                                text: 'Profit'
+                                text: 'Service'
                             },
                             grid: {
                                 color: 'rgba(0, 0, 0, 0.1)',
