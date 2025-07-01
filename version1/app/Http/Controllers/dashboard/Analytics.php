@@ -28,7 +28,7 @@ class Analytics extends Controller
     $user = Auth::user();
 
         if($user->theme == 1){
-            return view('content.dashboard.dashboard');
+            return view('content.dashboard-dark.dashboard');
         }
         else{
             return view('content.dashboard.dashboard');
