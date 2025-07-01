@@ -399,7 +399,7 @@ h5 {
 
     // Function to fetch revenue data
     const fetchRevenueData = (startDate, endDate) => {
-        fetch("{{ route('revenue-data') }}", {
+        fetch("{{ route('dashboard-data') }}", {
             method: "POST",
             headers: {
                 "Content-Type": "application/json",
@@ -409,20 +409,19 @@ h5 {
         })
         .then(response => response.json())
         .then(data => {
-            document.querySelector(".sales .amount").textContent = data.sales;
-            document.querySelector(".service .amount").textContent = data.service;
-            document.querySelector(".online .amount").textContent = data.online;
-            document.querySelector(".cash .amount").textContent = data.cash;
+            document.querySelector(".sales .amount").textContent = data.todayJob;
+            document.querySelector(".service .amount").textContent = data.openJob;
+            document.querySelector(".online .amount").textContent = data.completedJob;
+            document.querySelector(".cash .amount").textContent = data.deliveredJob;
 
-            document.querySelector(".company-card .amount").textContent = data.companyRevenue;
-            document.querySelector(".billing-card .amount").textContent = data.billingRevenue;
-            document.querySelector(".purchase-card .amount").textContent = data.purchase;
+            document.querySelector(".company-card .amount").textContent = data.approvalWaiting;
+            document.querySelector(".billing-card .amount").textContent = data.approvedJob;
+            document.querySelector(".purchase-card .amount").textContent = data.returnJob;
+            document.querySelector(".billing-profit-card .amount").textContent = data.warning;
 
-            document.querySelector(".company-profit-card .amount").textContent = data.companyProfit;
-            document.querySelector(".billing-profit-card .amount").textContent = data.billingProfit;
-            document.querySelector(".sales-profit-card .amount").textContent = data.saleProfit;
-            document.querySelector(".total-expense-card .amount").textContent = data.expense;
-            document.querySelector(".in-stock-card .amount").textContent = data.inStock;
+            document.querySelector(".company-profit-card .amount").textContent = data.totalService;
+            document.querySelector(".sales-profit-card .amount").textContent = data.completedService;
+            document.querySelector(".total-expense-card .amount").textContent = data.notCompletedService;
 
             updateCharts(data);
         })
@@ -432,20 +431,19 @@ h5 {
     // Function to update charts with both Sales and Service data
     const updateCharts = (data) => {
         // Update daily chart
-        dailyChart.data.datasets[0].data = data.dailySales;
-        dailyChart.data.datasets[1].data = data.dailyService; // Add service data to the chart
+        dailyChart.data.datasets[0].data = data.dailyService; // Add service data to the chart
         dailyChart.update();
 
         // Update monthly chart
-        monthlyChart.data.datasets[0].data = data.monthlyRevenue;
-        monthlyChart.data.datasets[1].data = data.monthlyService; // Add service data to the chart
+        monthlyChart.data.datasets[0].data = data.monthlyService; // Add service data to the chart
         monthlyChart.update();
 
         // Update yearly chart
-        yearlyChart.data.datasets[0].data = data.yearlyRevenue;
-        yearlyChart.data.datasets[1].data = data.yearlyService; // Add service data to the chart
-        yearlyChart.data.datasets[2].data = data.yearlyExpense; // Add service data to the chart
-        yearlyChart.data.datasets[3].data = data.yearlyProfit; // Add service data to the chart
+        yearlyChart.data.datasets[0].data = data.yearlyService;
+        yearlyChart.data.datasets[1].data = data.yearlyOpen; // Add service data to the chart
+        yearlyChart.data.datasets[2].data = data.yearlyCompleted; // Add service data to the chart
+        yearlyChart.data.datasets[3].data = data.yearlyDeliver; // Add service data to the chart
+        yearlyChart.data.datasets[4].data = data.yearlyReturn; // Add service data to the chart
         yearlyChart.update();
     };
 
@@ -481,7 +479,6 @@ h5 {
             data: {
                 labels: ["M", "T", "W", "T", "F", "S", "S"],
                 datasets: [
-                    { label: "Daily Sales", data: [], borderColor: "#007bff", backgroundColor: "rgba(0, 123, 255, 0.2)", fill: true },
                     { label: "Daily Service", data: [], borderColor: "#28a745", backgroundColor: "rgba(40, 167, 69, 0.2)", fill: true }
                 ]
             },
@@ -494,7 +491,6 @@ h5 {
             data: {
                 labels: ["Week 1", "Week 2", "Week 3", "Week 4"],
                 datasets: [
-                    { label: "Monthly Sales", data: [], backgroundColor: "#f39c12" },
                     { label: "Monthly Service", data: [], backgroundColor: "#28a745" }
                 ]
             },
@@ -507,10 +503,11 @@ h5 {
             data: {
                 labels: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
                 datasets: [
-                    { label: "Yearly Sales", data: [], borderColor: "#007bff", backgroundColor: "rgba(0, 123, 255, 0.2)", fill: true },
-                    { label: "Yearly Service", data: [], borderColor: "#FFC107", backgroundColor: "rgba(255, 193, 7, 0.2)", fill: true },
-                    { label: "Yearly Expense", data: [], borderColor: "#dc3545", backgroundColor: "rgba(190, 17, 17, 0.2)", fill: true },
-                    { label: "Yearly Profit", data: [], borderColor: "#28a745", backgroundColor: "rgba(23, 219, 68, 0.2)", fill: true }
+                    { label: "Yearly Service", data: [], borderColor: "#007bff", backgroundColor: "rgba(0, 123, 255, 0.2)", fill: true },
+                    { label: "Yearly Open", data: [], borderColor: "#FFC107", backgroundColor: "rgba(255, 193, 7, 0.2)", fill: true },
+                    { label: "Yearly Completed", data: [], borderColor: "#dc3545", backgroundColor: "rgba(190, 17, 17, 0.2)", fill: true },
+                    { label: "Yearly Deliverd", data: [], borderColor: "#28a745", backgroundColor: "rgba(23, 219, 68, 0.2)", fill: true },
+                    { label: "Yearly Return", data: [], borderColor: "#6f42c1", backgroundColor: "rgba(111, 66, 193, 0.2)", fill: true }
                 ]
             },
             options
@@ -543,7 +540,7 @@ h5 {
         // Fetch the profit data dynamically for each year in the range
         function fetchChartData(startYear, endYear) {
             return $.ajax({
-                url: '/profit-data', // Endpoint for fetching the profit data
+                url: '/service-data', // Endpoint for fetching the profit data
                 method: 'POST',
                 data: {
                     startYear: startYear,
@@ -585,7 +582,7 @@ h5 {
                 data: {
                     labels: years,
                     datasets: [{
-                        label: 'Yearly Profit',
+                        label: 'Yearly Service',
                         data: profits,
                         backgroundColor: (ctx) => {
                             const value = ctx.dataset.data[ctx.dataIndex];

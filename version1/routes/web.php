@@ -289,6 +289,10 @@ Route::get('/revenue', [RevenueController::class, 'revenue'])->name('revenue');
 Route::post('/revenue-data', [RevenueController::class, 'revenueData'])->name('revenue-data');
 Route::post('/profit-data', [RevenueController::class, 'profit'])->name('profit-data');
 
+//dashboard
+Route::post('/dashboard-data', [Analytics::class, 'dashboardData'])->name('dashboard-data');
+Route::post('/service-data', [Analytics::class, 'service'])->name('service-data');
+
 //Leger
 Route::get('/expense-list', [LegerController::class, 'expenseList'])->name('expense-list');
 Route::post('/expense-creation', [LegerController::class, 'expenseCreation'])->name('expense-create');

@@ -867,4 +867,43 @@ public function yearlyReturn($startDate, $endDate)
     return $monthlyRevenue;
 }
 
+public function service(Request $request)
+{
+    try {
+        $startYear = $request->startYear;
+        $endYear = $request->endYear;
+
+        // Prepare an array to hold the profits for each year
+        $profits = [];
+
+        // Loop through each year in the range
+        for ($year = $startYear; $year <= $endYear; $year++) {
+            $startDate = "{$year}-01-01 00:00:00"; // First day of the year
+            $endDate = "{$year}-12-31 23:59:59";   // Last day of the year
+
+            // Fetch the profit for this year using the companyProfit method
+            $profit = $this->todayJob($startDate, $endDate);
+
+            // Store the result in the profits array
+            $profits[] = [
+                'year' => $year,
+                'profit' => $profit,
+            ];
+        }
+
+        // Return the profit data as JSON
+        return response()->json([
+            'success' => true,
+            'data' => $profits
+        ], 200);
+
+    } catch (\Exception $e) {
+        // If there's an error, return an error response with status 400
+        return response()->json([
+            'success' => false, 
+            'message' => 'Error: ' . $e->getMessage()
+        ], 400);
+    }
+}
+
 }
