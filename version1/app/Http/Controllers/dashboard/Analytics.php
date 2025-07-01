@@ -598,7 +598,7 @@ private function cleaneName($name){
 
         $query = JobListSr::where('status',11);
 
-        if ($start->diffInDays($end) >= 28) {
+        if ($start->diffInDays($end) >= 27) {
         $query->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
         }
 
@@ -615,7 +615,7 @@ private function cleaneName($name){
 
         $query = JobListSr::where('status',35);
 
-        if ($start->diffInDays($end) >= 28) {
+        if ($start->diffInDays($end) >= 27) {
         $query->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
         }
 
