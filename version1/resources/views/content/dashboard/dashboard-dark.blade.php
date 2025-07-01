@@ -294,8 +294,8 @@ h5 {
 
     <div class="chart-card">
         <canvas id="wholeChart"></canvas>
-        <h5>Yearly Profit</h5>
-        <p>Profits of whole year</p>
+        <h5>Yearly Service</h5>
+        <p>Service of whole year</p>
     </div>
 
 
