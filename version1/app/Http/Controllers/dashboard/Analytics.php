@@ -461,20 +461,18 @@ private function cleaneName($name){
                 $approvedJob = $this->approvedJob($startDate,$endDate);
                 $returnJob = $this->returnJob($startDate,$endDate);
                 $warning = $this->warning($startDate,$endDate);
-                $companyProfit = $this->companyProfit($startDate,$endDate);
-                $saleProfit = $this->salesProfit($startDate,$endDate);
-                $expense = $this->expense($startDate,$endDate);
-                $inStock = $this->inStock($startDate,$endDate);
+                $totalService = $this->totalService($startDate,$endDate);
+                $completedService = $this->completedService($startDate,$endDate);
+                $notCompletedService = $this->notCompletedService($startDate,$endDate);
 
                 //chart
-                $dailySales = $this->dailySales($startDate,$endDate);
                 $dailyService = $this->dailyService($startDate,$endDate);
-                $monthlyRevenue = $this->monthlyRevenue($startDate,$endDate);
                 $monthlyService = $this->monthlyService($startDate,$endDate);
-                $yearlyRevenue = $this->yearlyRevenue($startDate,$endDate);
                 $yearlyService = $this->yearlyService($startDate,$endDate);
-                $yearlyExpense = $this->yearlyExpense($startDate,$endDate);
-                $yearlyProfit = $this->yearlyProfit($startDate,$endDate);
+                $yearlyOpen = $this->yearlyOpen($startDate,$endDate);
+                $yearlyCompleted = $this->yearlyCompleted($startDate,$endDate);
+                $yearlyDeliver = $this->yearlyDeliver($startDate,$endDate);
+                $yearlyReturn = $this->yearlyReturn($startDate,$endDate);
             }
 
         return response()->json([
@@ -487,18 +485,16 @@ private function cleaneName($name){
             'approvedJob' => $approvedJob,
             'returnJob' => $returnJob,
             'warning' => $warning,
-            'billingProfit' => NumberFormatter::formatIndian($billingProfit),
-            'saleProfit' => NumberFormatter::formatIndian(number_format($saleProfit, 2, '.', '')),
-            'expense' => NumberFormatter::formatIndian($expense),
-            'inStock' => NumberFormatter::formatIndian(number_format($inStock, 2, '.', '')),
-            'dailySales' => $dailySales, 
-            'monthlyRevenue' => $monthlyRevenue, 
-            'yearlyRevenue' => $yearlyRevenue,
+            'totalService' => $totalService,
+            'completedService' => $completedService,
+            'notCompletedService' => $notCompletedService,
             'dailyService' => $dailyService, 
             'monthlyService' => $monthlyService, 
             'yearlyService' => $yearlyService,
-            'yearlyExpense' => $yearlyExpense,
-            'yearlyProfit' => $yearlyProfit
+            'yearlyOpen' => $yearlyOpen,
+            'yearlyCompleted' => $yearlyCompleted,
+            'yearlyDeliver' => $yearlyDeliver,
+            'yearlyReturn' => $yearlyReturn,
         ],200);
 
     } catch (\Exception $e) {
@@ -628,5 +624,247 @@ private function cleaneName($name){
 
         return $warning;
     }
+
+    public function totalService($startDate,$endDate){
+
+        $start = Carbon::parse($startDate);
+        $end = Carbon::parse($endDate);
+
+        $query = JobListSr::query();
+
+        if ($start->diffInDays($end) >= 364) {
+        $query->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
+        }
+
+        $totalService = $query->count();
+
+        return $totalService;
+    }
+
+    public function completedService($startDate,$endDate){
+
+        $start = Carbon::parse($startDate);
+        $end = Carbon::parse($endDate);
+
+        $query = JobListSr::whereIn('status',[7,8]);
+
+        if ($start->diffInDays($end) >= 364) {
+        $query->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
+        }
+
+        $completedService = $query->count();
+
+
+
+        return $completedService;
+
+    }
+
+    public function notCompletedService($startDate,$endDate){
+
+        $start = Carbon::parse($startDate);
+        $end = Carbon::parse($endDate);
+
+        $query = JobListSr::whereNotIn('status',[7,8]);
+
+        if ($start->diffInDays($end) >= 364) {
+        $query->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
+        }
+
+        $notCompletedService = $query->count();
+
+
+
+        return $notCompletedService;
+
+    }
+
+    public function dailyService($startDate,$endDate){
+
+        $startDate = $startDate ? Carbon::parse($startDate)->startOfDay() : null;
+    $endDate = $endDate ? Carbon::parse($endDate)->endOfDay() : null;
+
+    // Get the current week range (Monday to Sunday)
+    $currentWeekStart = Carbon::now()->startOfWeek(); // Monday 00:00:00
+    $currentWeekEnd = Carbon::now()->endOfWeek();     // Sunday 23:59:59
+
+    // Validate if the given range is exactly one full week (Monday–Sunday)
+    $isFullWeek = $startDate && $endDate &&
+                  $startDate->copy()->startOfWeek()->eq($startDate) &&
+                  $endDate->copy()->endOfWeek()->eq($endDate);
+
+    // If not a full week, default to the current week
+    if (!$isFullWeek) {
+        $startDate = $currentWeekStart;
+        $endDate = $currentWeekEnd;
+    }
+
+
+    $dailyService = [];
+
+    // Loop through each day in the selected range
+    for ($date = $startDate->copy(); $date->lte($endDate); $date->addDay()) {
+        
+        $todayJob = JobListSr::whereDate('created_at', $date)->count();
+
+
+        $dailyService[] = $todayJob;
+    }
+
+    return $dailyService;
+
+    }
+
+    public function monthlyService($startDate,$endDate){
+
+        $startDate = $startDate ? Carbon::parse($startDate)->startOfMonth() : Carbon::now()->startOfMonth();
+    $endDate = $endDate ? Carbon::parse($endDate)->endOfMonth() : Carbon::now()->endOfMonth();
+
+
+    $weeklyService = [];
+    $totalDays = $startDate->daysInMonth; // Total days in the month
+    $weekDays = ceil($totalDays / 4); // Divide the month into exactly 4 weeks
+
+    $weekStart = $startDate->copy();
+
+    for ($i = 0; $i < 4; $i++) {
+        $weekEnd = $weekStart->copy()->addDays($weekDays - 1); // Ensure equal weeks
+
+        // Make sure the last week doesn't exceed the month
+        if ($weekEnd->gt($endDate)) {
+            $weekEnd = $endDate;
+        }
+
+        
+        $weekService = $this->todayJob($weekStart,$weekEnd);
+        $weeklyService[] = $weekService;
+
+        // Move to the next period
+        $weekStart = $weekEnd->copy()->addDay();
+    }
+
+    return $weeklyService;
+
+    }
+
+    public function yearlyService($startDate, $endDate)
+{
+    $startDate = $startDate ? Carbon::parse($startDate)->startOfYear() : Carbon::now()->startOfYear();
+    $endDate = $endDate ? Carbon::parse($endDate)->endOfYear() : Carbon::now()->endOfYear();
+
+    $monthlyRevenue = [];
+
+    for ($month = 1; $month <= 12; $month++) {
+        $monthStart = Carbon::create($startDate->year, $month, 1)->startOfMonth();
+        $monthEnd = Carbon::create($startDate->year, $month, 1)->endOfMonth();
+
+        // Ensure we stay within the selected date range
+        if ($monthEnd->gt($endDate)) {
+            $monthEnd = $endDate;
+        }
+        
+        $monthRevenue = $this->todayJob($monthStart,$monthEnd);
+        $monthlyRevenue[] = $monthRevenue;
+
+    }
+
+    return $monthlyRevenue;
+}
+
+public function yearlyOpen($startDate, $endDate)
+{
+    $startDate = $startDate ? Carbon::parse($startDate)->startOfYear() : Carbon::now()->startOfYear();
+    $endDate = $endDate ? Carbon::parse($endDate)->endOfYear() : Carbon::now()->endOfYear();
+
+    $monthlyRevenue = [];
+
+    for ($month = 1; $month <= 12; $month++) {
+        $monthStart = Carbon::create($startDate->year, $month, 1)->startOfMonth();
+        $monthEnd = Carbon::create($startDate->year, $month, 1)->endOfMonth();
+
+        // Ensure we stay within the selected date range
+        if ($monthEnd->gt($endDate)) {
+            $monthEnd = $endDate;
+        }
+        
+        $monthRevenue = $this->openJob($monthStart,$monthEnd);
+        $monthlyRevenue[] = $monthRevenue;
+
+    }
+
+    return $monthlyRevenue;
+}
+
+public function yearlyCompleted($startDate, $endDate)
+{
+    $startDate = $startDate ? Carbon::parse($startDate)->startOfYear() : Carbon::now()->startOfYear();
+    $endDate = $endDate ? Carbon::parse($endDate)->endOfYear() : Carbon::now()->endOfYear();
+
+    $monthlyRevenue = [];
+
+    for ($month = 1; $month <= 12; $month++) {
+        $monthStart = Carbon::create($startDate->year, $month, 1)->startOfMonth();
+        $monthEnd = Carbon::create($startDate->year, $month, 1)->endOfMonth();
+
+        // Ensure we stay within the selected date range
+        if ($monthEnd->gt($endDate)) {
+            $monthEnd = $endDate;
+        }
+        
+        $monthRevenue = $this->completedJob($monthStart,$monthEnd);
+        $monthlyRevenue[] = $monthRevenue;
+
+    }
+
+    return $monthlyRevenue;
+}
+
+public function yearlyDeliver($startDate, $endDate)
+{
+    $startDate = $startDate ? Carbon::parse($startDate)->startOfYear() : Carbon::now()->startOfYear();
+    $endDate = $endDate ? Carbon::parse($endDate)->endOfYear() : Carbon::now()->endOfYear();
+
+    $monthlyRevenue = [];
+
+    for ($month = 1; $month <= 12; $month++) {
+        $monthStart = Carbon::create($startDate->year, $month, 1)->startOfMonth();
+        $monthEnd = Carbon::create($startDate->year, $month, 1)->endOfMonth();
+
+        // Ensure we stay within the selected date range
+        if ($monthEnd->gt($endDate)) {
+            $monthEnd = $endDate;
+        }
+        
+        $monthRevenue = $this->deliveredJob($monthStart,$monthEnd);
+        $monthlyRevenue[] = $monthRevenue;
+
+    }
+
+    return $monthlyRevenue;
+}
+
+public function yearlyReturn($startDate, $endDate)
+{
+    $startDate = $startDate ? Carbon::parse($startDate)->startOfYear() : Carbon::now()->startOfYear();
+    $endDate = $endDate ? Carbon::parse($endDate)->endOfYear() : Carbon::now()->endOfYear();
+
+    $monthlyRevenue = [];
+
+    for ($month = 1; $month <= 12; $month++) {
+        $monthStart = Carbon::create($startDate->year, $month, 1)->startOfMonth();
+        $monthEnd = Carbon::create($startDate->year, $month, 1)->endOfMonth();
+
+        // Ensure we stay within the selected date range
+        if ($monthEnd->gt($endDate)) {
+            $monthEnd = $endDate;
+        }
+        
+        $monthRevenue = $this->returnJob($monthStart,$monthEnd);
+        $monthlyRevenue[] = $monthRevenue;
+
+    }
+
+    return $monthlyRevenue;
+}
 
 }
