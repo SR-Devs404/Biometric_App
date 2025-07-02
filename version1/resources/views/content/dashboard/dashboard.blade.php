@@ -195,7 +195,7 @@ h5 {
 
 
 <div class="widget-row">
-    <div class="widget-card sales">
+    <div class="widget-card sales" data-type="all">
     <div>
         <h5>All Jobs</h5>
         <h3 class="amount" id="today-job">Loading...</h3>
@@ -203,7 +203,7 @@ h5 {
     </div>
 </div>
 
-<div class="widget-card service">
+<div class="widget-card service" data-type="open">
     <div>
         <h5>Open Jobs</h5>
         <h3 class="amount" id="open-job">Loading...</h3>
@@ -211,7 +211,7 @@ h5 {
     </div>
 </div>
 
-<div class="widget-card online">
+<div class="widget-card online" data-type="completed">
     <div>
         <h5>Completed Jobs</h5>
         <h3 class="amount" id="completed-job">Loading...</h3>
@@ -219,7 +219,7 @@ h5 {
     </div>
 </div>
 
-<div class="widget-card cash">
+<div class="widget-card cash" data-type="delivered">
     <div>
         <h5>Delivered Jobs</h5>
         <h3 class="amount" id="delivered-job">Loading...</h3>
@@ -306,6 +306,26 @@ h5 {
         <p>Service of whole year</p>
     </div>
 
+<div id="jobModal" class="modal" style="display:none;">
+    <div class="modal-content" style="padding: 20px; background: white; border-radius: 8px;">
+        <h4>Job Details</h4>
+        <table border="1" width="100%" id="jobTable">
+            <thead>
+                <tr>
+                    <th>S.No</th>
+                    <th>Status</th>
+                    <th>Job ID</th>
+                    <th>Client Name</th>
+                    <th>Mobile No</th>
+                    <th>Complaint</th>
+                    <th>Service Amount</th>
+                </tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+        <button onclick="closeModal()">Close</button>
+    </div>
+</div>
 
 
 </div>
@@ -665,6 +685,63 @@ h5 {
                 fetchChartData(startYear, endYear);
             }
         }, 1000);  // Check every second if we need to update the chart
+    });
+</script>
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        // When a widget-card is clicked
+        document.querySelectorAll('.widget-card').forEach(card => {
+            card.addEventListener('click', function () {
+                const type = this.getAttribute('data-type');
+                const dateRangeValue = document.getElementById("filterDateRange").value;
+                
+                if (!dateRangeValue.includes('to')) {
+                    alert('Please select a valid date range first.');
+                    return;
+                }
+
+                const [startDate, endDate] = dateRangeValue.split(' to ');
+
+                // Send AJAX request with type, startDate, and endDate
+                fetch("{{ route('card-data') }}", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "X-CSRF-TOKEN": document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+                    },
+                    body: JSON.stringify({
+                        type: type,
+                        start_date: startDate.trim(),
+                        end_date: endDate.trim()
+                    })
+                })
+                .then(response => response.json())
+                .then(data => {
+                    let rows = '';
+                    if (data.length === 0) {
+                        rows = '<tr><td colspan="7">No jobs found for the selected filter.</td></tr>';
+                    } else {
+                        data.forEach((job, index) => {
+                            rows += `<tr>
+                                <td>${index + 1}</td>
+                                <td>${job.status_info.name}</td>
+                                <td>${job.job_id}</td>
+                                <td>${job.client_info.name}</td>
+                                <td>${job.client_infomobile_no}</td>
+                                <td>${job.complaints}</td>
+                                <td>${job.total_amount}</td>
+                            </tr>`;
+                        });
+                    }
+
+                    document.querySelector("#jobTable tbody").innerHTML = rows;
+                    document.getElementById("jobModal").style.display = "flex";
+                })
+                .catch(error => {
+                    console.error("Error fetching job data:", error);
+                });
+            });
+        });
     });
 </script>
 

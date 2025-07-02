@@ -906,4 +906,38 @@ public function service(Request $request)
     }
 }
 
+public function cardData(Request $request){
+
+    $type = $request->input('type');
+    $startDate = $request->input('start_date');
+    $endDate = $request->input('end_date');
+
+    
+    if($type == "all"){
+
+        $jobs = $this->todayJobData($startDate,$endDate);
+
+    }
+    elseif($type == "open"){
+
+    }
+    elseif($type == "completed"){
+
+    }
+    elseif($type == "delivered"){
+
+    }
+
+    return response()->json($jobs);
+
+}
+
+public function todayJobData($startDate,$endDate){
+
+        $todayJob = JobListSr::with(['statusInfo','clientInfo'])->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate])->get();
+
+        return $todayJob;
+
+    }
+
 }
