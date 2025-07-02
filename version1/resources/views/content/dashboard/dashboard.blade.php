@@ -878,7 +878,7 @@ h5 {
                                 <td>${job.job_id}</td>
                                 <td style="word-wrap: break-word; white-space: normal;">${job.client_info.name}</td>
                                 <td>${job.client_info.mobile_no}</td>
-                                <td>${job.complaints}</td>
+                                <td style="word-wrap: break-word; white-space: normal;">${job.complaints}</td>
                                 <td>${job.total_amount}</td>
                             </tr>`;
                         });
