@@ -922,10 +922,10 @@ public function cardData(Request $request){
         $jobs = $this->openJobData($startDate,$endDate);
     }
     elseif($type == "completed"){
-
+        $jobs = $this->completedJobData($startDate,$endDate);
     }
     elseif($type == "delivered"){
-
+        $jobs = $this->deliveredJobData($startDate,$endDate);
     }
 
     return response()->json($jobs);
@@ -956,6 +956,32 @@ public function todayJobData($startDate,$endDate){
         return $openJob;
 
     }
+
+    public function completedJobData($startDate,$endDate){
+
+        $start = Carbon::parse($startDate);
+        $end = Carbon::parse($endDate);
+
+        $query = JobListSr::with(['statusInfo','clientInfo'])->where('status',7);
+
+        if ($start->diffInDays($end) >= 28) {
+        $query->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
+        }
+
+        $completedJob = $query->get();
+
+
+        return $completedJob;
+    }
+
+    public function deliveredJobData($startDate,$endDate){
+
+        $deliveredJob = JobListSr::with(['statusInfo','clientInfo'])->whereIn('status',[8,19,34])->whereBetween('delivered_date', [$startDate, $endDate])->get();
+
+        return $deliveredJob;
+
+    }
+
 
 
 }

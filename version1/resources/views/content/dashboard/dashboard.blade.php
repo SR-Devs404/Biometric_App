@@ -214,6 +214,13 @@ h5 {
     color: #333;
 }
 
+.table-wrapper {
+    max-height: 400px; /* Adjust height as per 10 rows */
+    overflow-y: auto;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+}
+
 #jobTable {
     width: 100%;
     border-collapse: collapse;
@@ -250,6 +257,13 @@ h5 {
     transition: background 0.3s ease;
 }
 
+#jobTable thead th {
+    position: sticky;
+    top: 0;
+    background-color: #f4f4f4;
+    z-index: 1;
+}
+
 .modal-content button:hover {
     background-color: #c82333;
 }
@@ -259,6 +273,41 @@ h5 {
     box-shadow: 0 10px 20px rgba(0,0,0,0.1);
 }
 
+#scrollable-container {
+    overflow-x: auto;
+    overflow-y: auto; /* Allow vertical scroll */
+    position: relative;
+}
+.table-responsive {
+    overflow-x: auto;
+    overflow-y: auto;
+    max-height: 400px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+}
+
+/* Fixed table header while scrolling */
+#jobTable thead th {
+    position: sticky;
+    top: 0;
+    background-color: #f4f4f4;
+    z-index: 1;
+}
+
+/* Custom scrollbar styling */
+.table-responsive::-webkit-scrollbar {
+    width: 2px;
+    height: 4px;
+}
+
+.table-responsive::-webkit-scrollbar-thumb {
+    background-color: var(--primary-color); /* Replace with a color like #007bff if needed */
+    border-radius: 10px;
+}
+
+.table-responsive::-webkit-scrollbar-track {
+    background-color: #f1f1f1;
+}
 
 
 </style>
@@ -397,32 +446,37 @@ h5 {
         <p>Service of whole year</p>
     </div>
 
+</div>
+
 <div id="jobModal" class="modal" style="display:none;">
     <div class="modal-content">
         <h4>Job Details</h4>
-        <table id="jobTable">
-            <thead>
-                <tr>
-                    <th>S.No</th>
-                    <th>Status</th>
-                    <th>Job ID</th>
-                    <th>Client Name</th>
-                    <th>Mobile No</th>
-                    <th>Complaint</th>
-                    <th>Service Amount</th>
-                </tr>
-            </thead>
-            <tbody>
-                <!-- Rows will be inserted dynamically -->
-            </tbody>
-        </table>
-        <div style="text-align: right;">
+        
+        <div class="table-responsive">
+            <table id="jobTable">
+                <thead>
+                    <tr>
+                        <th>S.No</th>
+                        <th>Status</th>
+                        <th>Job ID</th>
+                        <th>Client Name</th>
+                        <th>Mobile No</th>
+                        <th>Complaint</th>
+                        <th>Service Amount</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- Job rows here -->
+                </tbody>
+            </table>
+        </div>
+
+        <div style="text-align: right; margin-top: 20px;">
             <button onclick="closeModal()">Close</button>
         </div>
     </div>
 </div>
 
-</div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/js/all.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
