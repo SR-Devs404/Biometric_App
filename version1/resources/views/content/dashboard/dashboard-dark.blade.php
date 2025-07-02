@@ -856,7 +856,7 @@ h5 {
                 .then(data => {
                     let rows = '';
                     if (data.length === 0) {
-                        rows = '<tr><td colspan="7">No jobs found for the selected filter.</td></tr>';
+                        rows = '<tr><td colspan="7" style="text-align: center">No jobs found for the selected filter.</td></tr>';
                     } else {
                         data.forEach((job, index) => {
                             rows += `<tr>
@@ -919,7 +919,7 @@ h5 {
                 .then(data => {
                     let rows = '';
                     if (data.length === 0) {
-                        rows = '<tr><td colspan="7">No jobs found for the selected filter.</td></tr>';
+                        rows = '<tr><td colspan="7" style="text-align: center">No jobs found for the selected filter.</td></tr>';
                     } else {
                         data.forEach((job, index) => {
                             rows += `<tr>
@@ -982,7 +982,7 @@ h5 {
                 .then(data => {
                     let rows = '';
                     if (data.length === 0) {
-                        rows = '<tr><td colspan="7">No jobs found for the selected filter.</td></tr>';
+                        rows = '<tr><td colspan="7" style="text-align: center">No jobs found for the selected filter.</td></tr>';
                     } else {
                         data.forEach((job, index) => {
                             rows += `<tr>
