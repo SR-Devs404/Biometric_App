@@ -86,6 +86,8 @@ body {
     border-radius: 8px;
     text-align: center;
     font-weight: bold;
+    cursor: pointer;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
     /* color: white; */
     box-shadow: 3px 3px 10px #d1d1d1, -3px -3px 10px #ffffff;
 }
@@ -839,6 +841,132 @@ h5 {
     document.addEventListener('DOMContentLoaded', function () {
         // When a widget-card is clicked
         document.querySelectorAll('.widget-card').forEach(card => {
+            card.addEventListener('click', function () {
+                const type = this.getAttribute('data-type');
+                const dateRangeValue = document.getElementById("filterDateRange").value;
+                
+                if (!dateRangeValue.includes('to')) {
+                    alert('Please select a valid date range first.');
+                    return;
+                }
+
+                const [startDate, endDate] = dateRangeValue.split(' to ');
+
+                // Send AJAX request with type, startDate, and endDate
+                fetch("{{ route('card-data') }}", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "X-CSRF-TOKEN": document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+                    },
+                    body: JSON.stringify({
+                        type: type,
+                        start_date: startDate.trim(),
+                        end_date: endDate.trim()
+                    })
+                })
+                .then(response => response.json())
+                .then(data => {
+                    let rows = '';
+                    if (data.length === 0) {
+                        rows = '<tr><td colspan="7">No jobs found for the selected filter.</td></tr>';
+                    } else {
+                        data.forEach((job, index) => {
+                            rows += `<tr>
+                                <td>${index + 1}</td>
+                                <td>
+                                <span class="badge status-badge" 
+                                style="background-color: ${ job.status_info.color };">${job.status_info.name}</span></td>
+                                <td>${job.job_id}</td>
+                                <td style="word-wrap: break-word; white-space: normal;">${job.client_info.name}</td>
+                                <td>${job.client_info.mobile_no}</td>
+                                <td style="word-wrap: break-word; white-space: normal;">${job.complaints}</td>
+                                <td>${job.total_amount}</td>
+                            </tr>`;
+                        });
+                    }
+
+                    document.querySelector("#jobTable tbody").innerHTML = rows;
+                    document.getElementById("jobModal").style.display = "flex";
+                })
+                .catch(error => {
+                    console.error("Error fetching job data:", error);
+                });
+            });
+        });
+    });
+    function closeModal() {
+    $('#jobModal').hide();
+}
+</script>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        // When a widget-card is clicked
+        document.querySelectorAll('.info-card').forEach(card => {
+            card.addEventListener('click', function () {
+                const type = this.getAttribute('data-type');
+                const dateRangeValue = document.getElementById("filterDateRange").value;
+                
+                if (!dateRangeValue.includes('to')) {
+                    alert('Please select a valid date range first.');
+                    return;
+                }
+
+                const [startDate, endDate] = dateRangeValue.split(' to ');
+
+                // Send AJAX request with type, startDate, and endDate
+                fetch("{{ route('card-data') }}", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "X-CSRF-TOKEN": document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+                    },
+                    body: JSON.stringify({
+                        type: type,
+                        start_date: startDate.trim(),
+                        end_date: endDate.trim()
+                    })
+                })
+                .then(response => response.json())
+                .then(data => {
+                    let rows = '';
+                    if (data.length === 0) {
+                        rows = '<tr><td colspan="7">No jobs found for the selected filter.</td></tr>';
+                    } else {
+                        data.forEach((job, index) => {
+                            rows += `<tr>
+                                <td>${index + 1}</td>
+                                <td>
+                                <span class="badge status-badge" 
+                                style="background-color: ${ job.status_info.color };">${job.status_info.name}</span></td>
+                                <td>${job.job_id}</td>
+                                <td style="word-wrap: break-word; white-space: normal;">${job.client_info.name}</td>
+                                <td>${job.client_info.mobile_no}</td>
+                                <td style="word-wrap: break-word; white-space: normal;">${job.complaints}</td>
+                                <td>${job.total_amount}</td>
+                            </tr>`;
+                        });
+                    }
+
+                    document.querySelector("#jobTable tbody").innerHTML = rows;
+                    document.getElementById("jobModal").style.display = "flex";
+                })
+                .catch(error => {
+                    console.error("Error fetching job data:", error);
+                });
+            });
+        });
+    });
+    function closeModal() {
+    $('#jobModal').hide();
+}
+</script>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        // When a widget-card is clicked
+        document.querySelectorAll('.profit-card').forEach(card => {
             card.addEventListener('click', function () {
                 const type = this.getAttribute('data-type');
                 const dateRangeValue = document.getElementById("filterDateRange").value;
