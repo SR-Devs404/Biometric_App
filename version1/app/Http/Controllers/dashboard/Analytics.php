@@ -919,7 +919,7 @@ public function cardData(Request $request){
 
     }
     elseif($type == "open"){
-
+        $jobs = $this->openJobData($startDate,$endDate);
     }
     elseif($type == "completed"){
 
@@ -939,5 +939,23 @@ public function todayJobData($startDate,$endDate){
         return $todayJob;
 
     }
+
+    public function openJobData($startDate,$endDate){
+
+        $start = Carbon::parse($startDate);
+        $end = Carbon::parse($endDate);
+
+        $query  = JobListSr::with(['statusInfo','clientInfo'])->where('status',5);
+
+        if ($start->diffInDays($end) >= 28) {
+        $query->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
+        }
+
+        $openJob = $query->get();
+
+        return $openJob;
+
+    }
+
 
 }

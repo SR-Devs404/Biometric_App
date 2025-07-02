@@ -34,8 +34,11 @@ body {
     border-radius: 8px;
     text-align: center;
     font-weight: bold;
+    cursor: pointer;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
     /* color: white; */
     box-shadow: 3px 3px 10px #d1d1d1, -3px -3px 10px #ffffff;}
+    
 
 .widget-card i {
     font-size: 24px;
@@ -175,20 +178,87 @@ h5 {
     left: 0;
     width: 100%;
     height: 100%;
-    background: rgba(0,0,0,0.4);
+    background: rgba(0, 0, 0, 0.6);
     display: flex;
     justify-content: center;
     align-items: center;
-    z-index: 1000;
+    z-index: 10000;
+    transition: opacity 0.3s ease;
 }
 
 .modal-content {
     width: 90%;
-    max-width: 800px;
-    background: white;
-    padding: 20px;
-    border-radius: 10px;
+    max-width: 900px;
+    background: #fff;
+    padding: 30px;
+    border-radius: 16px;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.2);
+    animation: slideIn 0.3s ease-out;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
 }
+
+@keyframes slideIn {
+    from {
+        transform: translateY(-30px);
+        opacity: 0;
+    }
+    to {
+        transform: translateY(0);
+        opacity: 1;
+    }
+}
+
+.modal-content h4 {
+    margin-bottom: 20px;
+    font-size: 24px;
+    color: #333;
+}
+
+#jobTable {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 20px;
+}
+
+#jobTable th, #jobTable td {
+    padding: 12px 16px;
+    text-align: left;
+    border-bottom: 1px solid #e0e0e0;
+    font-size: 14px;
+}
+
+#jobTable th {
+    background-color: #f4f4f4;
+    font-weight: 600;
+    color: #333;
+    text-transform: uppercase;
+    font-size: 13px;
+}
+
+#jobTable tbody tr:hover {
+    background-color: #f9f9f9;
+}
+
+.modal-content button {
+    background-color: #dc3545;
+    color: white;
+    border: none;
+    padding: 10px 18px;
+    border-radius: 8px;
+    font-size: 14px;
+    cursor: pointer;
+    transition: background 0.3s ease;
+}
+
+.modal-content button:hover {
+    background-color: #c82333;
+}
+
+.widget-card:hover {
+    transform: scale(1.02);
+    box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+}
+
 
 
 </style>
@@ -328,9 +398,9 @@ h5 {
     </div>
 
 <div id="jobModal" class="modal" style="display:none;">
-    <div class="modal-content" style="padding: 20px; background: white; border-radius: 8px;">
+    <div class="modal-content">
         <h4>Job Details</h4>
-        <table border="1" width="100%" id="jobTable">
+        <table id="jobTable">
             <thead>
                 <tr>
                     <th>S.No</th>
@@ -342,12 +412,15 @@ h5 {
                     <th>Service Amount</th>
                 </tr>
             </thead>
-            <tbody></tbody>
+            <tbody>
+                <!-- Rows will be inserted dynamically -->
+            </tbody>
         </table>
-        <button onclick="closeModal()">Close</button>
+        <div style="text-align: right;">
+            <button onclick="closeModal()">Close</button>
+        </div>
     </div>
 </div>
-
 
 </div>
 
@@ -745,10 +818,12 @@ h5 {
                         data.forEach((job, index) => {
                             rows += `<tr>
                                 <td>${index + 1}</td>
-                                <td>${job.status_info.name}</td>
+                                <td>
+                                <span class="badge status-badge" 
+                                style="background-color: ${ job.status_info.color };">${job.status_info.name}</span></td>
                                 <td>${job.job_id}</td>
                                 <td>${job.client_info.name}</td>
-                                <td>${job.client_infomobile_no}</td>
+                                <td>${job.client_info.mobile_no}</td>
                                 <td>${job.complaints}</td>
                                 <td>${job.total_amount}</td>
                             </tr>`;
