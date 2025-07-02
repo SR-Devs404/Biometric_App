@@ -1048,7 +1048,7 @@ public function approvedJobData($startDate,$endDate){
         $query->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
         }
 
-        $returnJob = $query->count();
+        $returnJob = $query->get();
 
 
         return $returnJob;
