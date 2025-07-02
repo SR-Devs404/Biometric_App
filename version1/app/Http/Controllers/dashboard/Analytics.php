@@ -927,7 +927,27 @@ public function cardData(Request $request){
     elseif($type == "delivered"){
         $jobs = $this->deliveredJobData($startDate,$endDate);
     }
-
+    elseif($type == "waiting"){
+        $jobs = $this->approvalWaitingData($startDate,$endDate);
+    }
+    elseif($type == "approved"){
+        $jobs = $this->approvedJobData($startDate,$endDate);
+    }
+    elseif($type == "return"){
+        $jobs = $this->returnJobData($startDate,$endDate);
+    }
+    elseif($type == "warning"){
+        $jobs = $this->warningData($startDate,$endDate);
+    }
+    elseif($type == "total_service"){
+        $jobs = $this->totalServiceData($startDate,$endDate);
+    }
+    elseif($type == "completed_service"){
+        $jobs = $this->completedServiceData($startDate,$endDate);
+    }
+    elseif($type == "not_completed_service"){
+        $jobs = $this->notCompletedServiceData($startDate,$endDate);
+    }
     return response()->json($jobs);
 
 }
@@ -976,12 +996,134 @@ public function todayJobData($startDate,$endDate){
 
     public function deliveredJobData($startDate,$endDate){
 
-        $deliveredJob = JobListSr::with(['statusInfo','clientInfo'])->whereIn('status',[8,19,34])->whereBetween('delivered_date', [$startDate, $endDate])->get();
+        $deliveredJob = JobListSr::with(['statusInfo','clientInfo:id,name,mobile_no'])->whereIn('status',[8,19,34])->whereBetween('delivered_date', [$startDate, $endDate])->get();
 
         return $deliveredJob;
 
     }
 
+    public function approvalWaitingData($startDate,$endDate){
+
+        $start = Carbon::parse($startDate);
+        $end = Carbon::parse($endDate);
+
+        $query = JobListSr::with(['statusInfo','clientInfo:id,name,mobile_no'])->where('status',36);
+
+        if ($start->diffInDays($end) >= 28) {
+        $query->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
+        }
+
+        $approvalWaiting = $query->get();
+
+        return $approvalWaiting;
+    }
+
+
+public function approvedJobData($startDate,$endDate){
+
+
+        $start = Carbon::parse($startDate);
+        $end = Carbon::parse($endDate);
+
+        $query = JobListSr::with(['statusInfo','clientInfo:id,name,mobile_no'])->where('status',37);
+
+        // if ($start->diffInDays($end) >= 28) {
+        $query->whereBetween('agree_date', [$startDate, $endDate]);
+        // }
+
+        $approvedJob = $query->get();
+
+        return $approvedJob;
+
+    }
+
+    public function returnJobData($startDate,$endDate){
+
+        $start = Carbon::parse($startDate);
+        $end = Carbon::parse($endDate);
+
+        $query = JobListSr::with(['statusInfo','clientInfo:id,name,mobile_no'])->where('status',11);
+
+        if ($start->diffInDays($end) >= 27) {
+        $query->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
+        }
+
+        $returnJob = $query->count();
+
+
+        return $returnJob;
+    }
+
+    public function warningData($startDate,$endDate){
+
+        $start = Carbon::parse($startDate);
+        $end = Carbon::parse($endDate);
+
+        $query = JobListSr::with(['statusInfo','clientInfo:id,name,mobile_no'])->where('status',35);
+
+        if ($start->diffInDays($end) >= 27) {
+        $query->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
+        }
+
+        $warning = $query->get();
+
+
+        return $warning;
+    }
+
+    public function totalServiceData($startDate,$endDate){
+
+        $start = Carbon::parse($startDate);
+        $end = Carbon::parse($endDate);
+
+        $query = JobListSr::query();
+
+        if ($start->diffInDays($end) >= 364) {
+        $query->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
+        }
+
+        $totalService = $query->with(['statusInfo','clientInfo:id,name,mobile_no'])->get();
+
+        return $totalService;
+    }
+
+    public function completedServiceData($startDate,$endDate){
+
+        $start = Carbon::parse($startDate);
+        $end = Carbon::parse($endDate);
+
+        $query = JobListSr::with(['statusInfo','clientInfo:id,name,mobile_no'])->whereIn('status',[7,8,19,34]);
+
+        if ($start->diffInDays($end) >= 364) {
+        $query->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
+        }
+
+        $completedService = $query->get();
+
+
+
+        return $completedService;
+
+    }
+
+    public function notCompletedServiceData($startDate,$endDate){
+
+        $start = Carbon::parse($startDate);
+        $end = Carbon::parse($endDate);
+
+        $query = JobListSr::with(['statusInfo','clientInfo:id,name,mobile_no'])->whereNotIn('status',[7,8,19,34]);
+
+        if ($start->diffInDays($end) >= 364) {
+        $query->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
+        }
+
+        $notCompletedService = $query->get();
+
+
+
+        return $notCompletedService;
+
+    }
 
 
 }

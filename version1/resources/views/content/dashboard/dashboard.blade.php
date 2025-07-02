@@ -370,25 +370,25 @@ h5 {
 </div>
 
 <div class="widget-row">
-    <div class="info-card company-card">
+    <div class="info-card company-card" data-type="waiting">
     <h5>Pending Approval</h5>
     <h3 class="amount" id="approval-waiting">Loading...</h3>
     <small>Jobs Awaiting Approval</small>
 </div>
 
-<div class="info-card billing-card">
+<div class="info-card billing-card" data-type="approved">
     <h5>Approved Jobs</h5>
     <h3 class="amount" id="job-approved">Loading...</h3>
     <small>Jobs Approved and Ready</small>
 </div>
 
-<div class="info-card purchase-card">
+<div class="info-card purchase-card" data-type="return">
     <h5>Returned Jobs</h5>
     <h3 class="amount" id="job-return">Loading...</h3>
     <small>Jobs Returned for Rework</small>
 </div>
 
-<div class="profit-card billing-profit-card">
+<div class="profit-card billing-profit-card" data-type="warning">
     <h5>Warnings</h5>
     <h3 class="amount" id="warning">Loading...</h3>
     <small>Jobs with Issues or Alerts</small>
@@ -397,19 +397,19 @@ h5 {
 </div>
 
 <div class="widget-row">
-    <div class="profit-card company-profit-card">
+    <div class="profit-card company-profit-card" data-type="total_service">
     <h5>Total Services</h5>
     <h3 class="amount" id="total-service">Loading...</h3>
     <small>All Services Recorded</small>
 </div>
 
-<div class="profit-card sales-profit-card">
+<div class="profit-card sales-profit-card" data-type="completed_service">
     <h5>Completed Services</h5>
     <h3 class="amount" id="completed-Service">Loading...</h3>
     <small>Services Successfully Completed</small>
 </div>
 
-<div class="profit-card total-expense-card">
+<div class="profit-card total-expense-card" data-type="not_completed_service">
     <h5>Uncompleted Services</h5>
     <h3 class="amount" id="not-competed-service">Loading...</h3>
     <small>Service Not Completed</small>
