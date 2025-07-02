@@ -169,6 +169,27 @@ h5 {
     border-color: #007bff;
     box-shadow: 0 0 5px rgba(0, 123, 255, 0.5);
 }
+.modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0,0,0,0.4);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 999;
+}
+
+.modal-content {
+    width: 90%;
+    max-width: 800px;
+    background: white;
+    padding: 20px;
+    border-radius: 10px;
+}
+
 
 </style>
 
@@ -743,6 +764,9 @@ h5 {
             });
         });
     });
+    function closeModal() {
+    $('#jobModal').hide();
+}
 </script>
 
 @endsection
