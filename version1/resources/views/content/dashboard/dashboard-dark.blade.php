@@ -36,6 +36,8 @@
     font-weight: bold;
     color: #ffffff;
     box-shadow: 3px 3px 10px rgba(255, 255, 255, 0.05);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    cursor: pointer;
 }
 
 .widget-card i {
@@ -82,6 +84,8 @@
     font-weight: bold;
     color: #ffffff;
     box-shadow: 3px 3px 10px rgba(255, 255, 255, 0.05);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    cursor: pointer;
 }
 
 /* Specific Profit Cards */
@@ -159,6 +163,113 @@ h5 {
     box-shadow: 0 0 5px rgba(0, 123, 255, 0.5);
 }
 
+.modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.6);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 10000;
+    transition: opacity 0.3s ease;
+}
+
+
+.modal-content {
+    width: 90%;
+    max-width: 1000px;
+    background: #1c1c1c;
+    padding: 30px;
+    border-radius: 16px;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+    animation: slideIn 0.3s ease-out;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    color: #f1f1f1;
+}
+
+.table-responsive {
+    overflow-x: auto;
+    overflow-y: auto;
+    max-height: 400px;
+    border: 1px solid #333;
+    border-radius: 6px;
+}
+
+#jobTable {
+    width: 100%;
+    border-collapse: collapse;
+    color: #fff;
+}
+
+#jobTable thead th {
+    background-color: #2b2b2b;
+    color: #ffffff;
+    text-transform: uppercase;
+    font-weight: 600;
+    font-size: 13px;
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    padding: 12px;
+}
+
+#jobTable tbody td {
+    padding: 14px;
+    font-size: 14px;
+    color: #ffffff;
+    font-weight: 500;
+    border-bottom: 1px solid #444;
+    white-space: normal;
+    word-break: break-word;
+}
+
+#jobTable tbody tr:hover {
+    background-color: rgb(63, 62, 62);
+}
+
+/* Close Button */
+.modal-content button {
+    background-color: #dc3545;
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: background 0.3s ease;
+}
+.modal-content button:hover {
+    background-color: #c82333;
+}
+
+/* Scrollbar */
+.table-responsive::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+.table-responsive::-webkit-scrollbar-thumb {
+    background-color: #555;
+    border-radius: 10px;
+}
+.table-responsive::-webkit-scrollbar-track {
+    background-color: #1c1c1c;
+}
+@keyframes slideIn {
+    from {
+        transform: translateY(-30px);
+        opacity: 0;
+    }
+    to {
+        transform: translateY(0);
+        opacity: 1;
+    }
+}
+
+
 </style>
 
 <div class="dashboard-container">
@@ -184,7 +295,7 @@ h5 {
 
 
 <div class="widget-row">
-    <div class="widget-card sales">
+    <div class="widget-card sales" data-type="all">
     <div>
         <h5>All Jobs</h5>
         <h3 class="amount" id="today-job">Loading...</h3>
@@ -192,7 +303,7 @@ h5 {
     </div>
 </div>
 
-<div class="widget-card service">
+<div class="widget-card service" data-type="open">
     <div>
         <h5>Open Jobs</h5>
         <h3 class="amount" id="open-job">Loading...</h3>
@@ -200,7 +311,7 @@ h5 {
     </div>
 </div>
 
-<div class="widget-card online">
+<div class="widget-card online" data-type="completed">
     <div>
         <h5>Completed Jobs</h5>
         <h3 class="amount" id="completed-job">Loading...</h3>
@@ -208,7 +319,7 @@ h5 {
     </div>
 </div>
 
-<div class="widget-card cash">
+<div class="widget-card cash" data-type="delivered">
     <div>
         <h5>Delivered Jobs</h5>
         <h3 class="amount" id="delivered-job">Loading...</h3>
@@ -219,25 +330,25 @@ h5 {
 </div>
 
 <div class="widget-row">
-    <div class="info-card company-card">
+    <div class="info-card company-card" data-type="waiting">
     <h5>Pending Approval</h5>
     <h3 class="amount" id="approval-waiting">Loading...</h3>
     <small>Jobs Awaiting Approval</small>
 </div>
 
-<div class="info-card billing-card">
+<div class="info-card billing-card" data-type="approved">
     <h5>Approved Jobs</h5>
     <h3 class="amount" id="job-approved">Loading...</h3>
     <small>Jobs Approved and Ready</small>
 </div>
 
-<div class="info-card purchase-card">
+<div class="info-card purchase-card" data-type="return">
     <h5>Returned Jobs</h5>
     <h3 class="amount" id="job-return">Loading...</h3>
     <small>Jobs Returned for Rework</small>
 </div>
 
-<div class="profit-card billing-profit-card">
+<div class="profit-card billing-profit-card" data-type="warning">
     <h5>Warnings</h5>
     <h3 class="amount" id="warning">Loading...</h3>
     <small>Jobs with Issues or Alerts</small>
@@ -246,19 +357,19 @@ h5 {
 </div>
 
 <div class="widget-row">
-    <div class="profit-card company-profit-card">
+    <div class="profit-card company-profit-card" data-type="total_service">
     <h5>Total Services</h5>
     <h3 class="amount" id="total-service">Loading...</h3>
     <small>All Services Recorded</small>
 </div>
 
-<div class="profit-card sales-profit-card">
+<div class="profit-card sales-profit-card" data-type="completed_service">
     <h5>Completed Services</h5>
     <h3 class="amount" id="completed-Service">Loading...</h3>
     <small>Services Successfully Completed</small>
 </div>
 
-<div class="profit-card total-expense-card">
+<div class="profit-card total-expense-card" data-type="not_completed_service">
     <h5>Uncompleted Services</h5>
     <h3 class="amount" id="not-competed-service">Loading...</h3>
     <small>Service Not Completed</small>
@@ -295,8 +406,35 @@ h5 {
         <p>Service of whole year</p>
     </div>
 
+</div>
 
+<div id="jobModal" class="modal" style="display:none;">
+    <div class="modal-content">
+        <h4>Job Details</h4>
+        
+        <div class="table-responsive">
+            <table id="jobTable">
+                <thead>
+                    <tr>
+                        <th>S.No</th>
+                        <th>Status</th>
+                        <th>Job ID</th>
+                        <th>Client Name</th>
+                        <th>Mobile No</th>
+                        <th>Complaint</th>
+                        <th>Service Amount</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- Job rows here -->
+                </tbody>
+            </table>
+        </div>
 
+        <div style="text-align: right; margin-top: 20px;">
+            <button onclick="closeModal()">Close</button>
+        </div>
+    </div>
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/js/all.min.js"></script>
@@ -671,6 +809,194 @@ h5 {
             }
         }, 1000);  // Check every second if we need to update the chart
     });
+</script>
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        // When a widget-card is clicked
+        document.querySelectorAll('.widget-card').forEach(card => {
+            card.addEventListener('click', function () {
+                const type = this.getAttribute('data-type');
+                const dateRangeValue = document.getElementById("filterDateRange").value;
+                
+                if (!dateRangeValue.includes('to')) {
+                    alert('Please select a valid date range first.');
+                    return;
+                }
+
+                const [startDate, endDate] = dateRangeValue.split(' to ');
+
+                // Send AJAX request with type, startDate, and endDate
+                fetch("{{ route('card-data') }}", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "X-CSRF-TOKEN": document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+                    },
+                    body: JSON.stringify({
+                        type: type,
+                        start_date: startDate.trim(),
+                        end_date: endDate.trim()
+                    })
+                })
+                .then(response => response.json())
+                .then(data => {
+                    let rows = '';
+                    if (data.length === 0) {
+                        rows = '<tr><td colspan="7">No jobs found for the selected filter.</td></tr>';
+                    } else {
+                        data.forEach((job, index) => {
+                            rows += `<tr>
+                                <td>${index + 1}</td>
+                                <td>
+                                <span class="badge status-badge" 
+                                style="background-color: ${ job.status_info.color };">${job.status_info.name}</span></td>
+                                <td>${job.job_id}</td>
+                                <td style="word-wrap: break-word; white-space: normal;">${job.client_info.name}</td>
+                                <td>${job.client_info.mobile_no}</td>
+                                <td style="word-wrap: break-word; white-space: normal;">${job.complaints}</td>
+                                <td>${job.total_amount}</td>
+                            </tr>`;
+                        });
+                    }
+
+                    document.querySelector("#jobTable tbody").innerHTML = rows;
+                    document.getElementById("jobModal").style.display = "flex";
+                })
+                .catch(error => {
+                    console.error("Error fetching job data:", error);
+                });
+            });
+        });
+    });
+    function closeModal() {
+    $('#jobModal').hide();
+}
+</script>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        // When a widget-card is clicked
+        document.querySelectorAll('.info-card').forEach(card => {
+            card.addEventListener('click', function () {
+                const type = this.getAttribute('data-type');
+                const dateRangeValue = document.getElementById("filterDateRange").value;
+                
+                if (!dateRangeValue.includes('to')) {
+                    alert('Please select a valid date range first.');
+                    return;
+                }
+
+                const [startDate, endDate] = dateRangeValue.split(' to ');
+
+                // Send AJAX request with type, startDate, and endDate
+                fetch("{{ route('card-data') }}", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "X-CSRF-TOKEN": document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+                    },
+                    body: JSON.stringify({
+                        type: type,
+                        start_date: startDate.trim(),
+                        end_date: endDate.trim()
+                    })
+                })
+                .then(response => response.json())
+                .then(data => {
+                    let rows = '';
+                    if (data.length === 0) {
+                        rows = '<tr><td colspan="7">No jobs found for the selected filter.</td></tr>';
+                    } else {
+                        data.forEach((job, index) => {
+                            rows += `<tr>
+                                <td>${index + 1}</td>
+                                <td>
+                                <span class="badge status-badge" 
+                                style="background-color: ${ job.status_info.color };">${job.status_info.name}</span></td>
+                                <td>${job.job_id}</td>
+                                <td style="word-wrap: break-word; white-space: normal;">${job.client_info.name}</td>
+                                <td>${job.client_info.mobile_no}</td>
+                                <td style="word-wrap: break-word; white-space: normal;">${job.complaints}</td>
+                                <td>${job.total_amount}</td>
+                            </tr>`;
+                        });
+                    }
+
+                    document.querySelector("#jobTable tbody").innerHTML = rows;
+                    document.getElementById("jobModal").style.display = "flex";
+                })
+                .catch(error => {
+                    console.error("Error fetching job data:", error);
+                });
+            });
+        });
+    });
+    function closeModal() {
+    $('#jobModal').hide();
+}
+</script>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        // When a widget-card is clicked
+        document.querySelectorAll('.profit-card').forEach(card => {
+            card.addEventListener('click', function () {
+                const type = this.getAttribute('data-type');
+                const dateRangeValue = document.getElementById("filterDateRange").value;
+                
+                if (!dateRangeValue.includes('to')) {
+                    alert('Please select a valid date range first.');
+                    return;
+                }
+
+                const [startDate, endDate] = dateRangeValue.split(' to ');
+
+                // Send AJAX request with type, startDate, and endDate
+                fetch("{{ route('card-data') }}", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "X-CSRF-TOKEN": document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+                    },
+                    body: JSON.stringify({
+                        type: type,
+                        start_date: startDate.trim(),
+                        end_date: endDate.trim()
+                    })
+                })
+                .then(response => response.json())
+                .then(data => {
+                    let rows = '';
+                    if (data.length === 0) {
+                        rows = '<tr><td colspan="7">No jobs found for the selected filter.</td></tr>';
+                    } else {
+                        data.forEach((job, index) => {
+                            rows += `<tr>
+                                <td>${index + 1}</td>
+                                <td>
+                                <span class="badge status-badge" 
+                                style="background-color: ${ job.status_info.color };">${job.status_info.name}</span></td>
+                                <td>${job.job_id}</td>
+                                <td style="word-wrap: break-word; white-space: normal;">${job.client_info.name}</td>
+                                <td>${job.client_info.mobile_no}</td>
+                                <td style="word-wrap: break-word; white-space: normal;">${job.complaints}</td>
+                                <td>${job.total_amount}</td>
+                            </tr>`;
+                        });
+                    }
+
+                    document.querySelector("#jobTable tbody").innerHTML = rows;
+                    document.getElementById("jobModal").style.display = "flex";
+                })
+                .catch(error => {
+                    console.error("Error fetching job data:", error);
+                });
+            });
+        });
+    });
+    function closeModal() {
+    $('#jobModal').hide();
+}
 </script>
 
 @endsection
