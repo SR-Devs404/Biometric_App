@@ -38,6 +38,8 @@ body {
     /* color: white; */
     font-weight: bold;
     box-shadow: 2px 2px 10px rgba(0, 0, 0, 0.1);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    cursor: pointer;
 }
 
 .widget-card i {
@@ -88,6 +90,8 @@ body {
     font-weight: bold;
     /* color: white; */
     box-shadow: 3px 3px 10px #d1d1d1, -3px -3px 10px #ffffff;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    cursor: pointer;
 }
 
 .company-card { background-color: #3498db; }
