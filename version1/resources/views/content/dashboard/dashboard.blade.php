@@ -876,7 +876,7 @@ h5 {
                                 <span class="badge status-badge" 
                                 style="background-color: ${ job.status_info.color };">${job.status_info.name}</span></td>
                                 <td>${job.job_id}</td>
-                                <td>${job.client_info.name}</td>
+                                <td style="word-wrap: break-word; white-space: normal;">${job.client_info.name}</td>
                                 <td>${job.client_info.mobile_no}</td>
                                 <td>${job.complaints}</td>
                                 <td>${job.total_amount}</td>
