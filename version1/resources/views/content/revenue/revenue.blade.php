@@ -191,6 +191,139 @@ h5 {
     box-shadow: 0 10px 20px rgba(0,0,0,0.1);
 }
 
+.modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.6);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 10000;
+    transition: opacity 0.3s ease;
+}
+
+.modal-content {
+    width: 90%;
+    max-width: 900px;
+    background: #fff;
+    padding: 30px;
+    border-radius: 16px;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.2);
+    animation: slideIn 0.3s ease-out;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+@keyframes slideIn {
+    from {
+        transform: translateY(-30px);
+        opacity: 0;
+    }
+    to {
+        transform: translateY(0);
+        opacity: 1;
+    }
+}
+
+.modal-content h4 {
+    margin-bottom: 20px;
+    font-size: 24px;
+    color: #333;
+}
+
+.table-wrapper {
+    max-height: 400px; /* Adjust height as per 10 rows */
+    overflow-y: auto;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+}
+
+#jobTable {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 20px;
+}
+
+#jobTable th, #jobTable td {
+    padding: 12px 16px;
+    text-align: left;
+    border-bottom: 1px solid #e0e0e0;
+    font-size: 14px;
+}
+
+#jobTable th {
+    background-color: #f4f4f4;
+    font-weight: 600;
+    color: #333;
+    text-transform: uppercase;
+    font-size: 13px;
+}
+
+#jobTable tbody tr:hover {
+    background-color: #f9f9f9;
+}
+
+.modal-content button {
+    background-color: #dc3545;
+    color: white;
+    border: none;
+    padding: 10px 18px;
+    border-radius: 8px;
+    font-size: 14px;
+    cursor: pointer;
+    transition: background 0.3s ease;
+}
+
+#jobTable thead th {
+    position: sticky;
+    top: 0;
+    background-color: #f4f4f4;
+    z-index: 1;
+}
+
+.modal-content button:hover {
+    background-color: #c82333;
+}
+
+#scrollable-container {
+    overflow-x: auto;
+    overflow-y: auto; /* Allow vertical scroll */
+    position: relative;
+}
+.table-responsive {
+    overflow-x: auto;
+    overflow-y: auto;
+    max-height: 400px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+}
+
+/* Fixed table header while scrolling */
+#jobTable thead th {
+    position: sticky;
+    top: 0;
+    background-color: #f4f4f4;
+    z-index: 1;
+}
+
+/* Custom scrollbar styling */
+.table-responsive::-webkit-scrollbar {
+    width: 2px;
+    height: 4px;
+}
+
+.table-responsive::-webkit-scrollbar-thumb {
+    background-color: var(--primary-color); /* Replace with a color like #007bff if needed */
+    border-radius: 10px;
+}
+
+.table-responsive::-webkit-scrollbar-track {
+    background-color: #f1f1f1;
+}
+
+
 </style>
 
 <div class="dashboard-container">
@@ -335,8 +468,35 @@ h5 {
         <p>Profits of whole year</p>
     </div>
 
+</div>
 
+<div id="salesAmount" class="modal" style="display:none;">
+    <div class="modal-content">
+        <h4>Sales Amount</h4>
+        
+        <div class="table-responsive">
+            <table id="jobTable">
+                <thead>
+                    <tr>
+                        <th>S.No</th>
+                        <th>Invoice No</th>
+                        <th>Invoice Date</th>
+                        <th>Client Name</th>
+                        <th>Total Amount</th>
+                        <th>Paid Amount</th>
+                        <th>Paid Date</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- Job rows here -->
+                </tbody>
+            </table>
+        </div>
 
+        <div style="text-align: right; margin-top: 20px;">
+            <button onclick="closeModal()">Close</button>
+        </div>
+    </div>
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/js/all.min.js"></script>
