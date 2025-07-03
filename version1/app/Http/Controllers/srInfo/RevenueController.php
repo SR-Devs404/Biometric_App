@@ -579,7 +579,7 @@ public function revenueCardData(Request $request){
     elseif($type == "serviceAmount"){
         $cardData = $this->serviceData($startDate,$endDate);
     }
-    elseif($type == "completed"){
+    elseif($type == "onlineAmount"){
         $jobs = $this->completedJobData($startDate,$endDate);
     }
     elseif($type == "delivered"){
@@ -625,6 +625,44 @@ public function salesData($startDate,$endDate){
         $serviceData = JobListSr::with(['statusInfo','clientInfo:id,name,mobile_no'])->whereIn('status',[8, 11, 19])->where('gst',0)->whereBetween('delivered_date', [$startDate, $endDate])->get();
 
         return $serviceData;
+    }
+
+    public function onlineData($startDate,$endDate){
+
+        $jobIDs = BillingSr::whereNot('job_id', 0)->pluck('job_id')->toArray();
+
+    $salesData = BillingSr::whereBetween('d_paid_date', [$startDate, $endDate])->get()->map(function ($item) {
+        return [
+            'refNo'   => $item->invoice_no,
+            'client'  => optional($item->clientInfo)->name,
+            'mobile'  => optional($item->clientInfo)->mobile_no,
+            'amount'  => $item->gpay,
+            'date'    => $item->d_paid_date,
+            'status'  => optional($item->statusInfo)->name ?? 'N/A',  // Optional: include status if needed
+            'color'   => optional($item->statusInfo)->color ?? '#ccc', // Optional: include color if needed
+            'type'    => 'Sales',
+        ];
+    });
+
+    $serviceData = JobListSr::whereNotIn('id', $jobIDs)
+        ->whereBetween('delivered_date', [$startDate, $endDate])
+        ->get()
+        ->map(function ($item) {
+            return [
+                'refNo'   => $item->job_id,
+                'client'  => optional($item->clientInfo)->name,
+                'mobile'  => optional($item->clientInfo)->mobile_no,
+                'amount'  => $item->gpay,
+                'date'    => $item->delivered_date,
+                'status'  => optional($item->statusInfo)->name ?? 'N/A', // Optional: include status if needed
+                'color'   => optional($item->statusInfo)->color ?? '#ccc', // Optional: include color if needed
+                'type'    => 'Service',
+            ];
+        });
+
+    $onlineData = $salesData->merge($serviceData)->sortByDesc('date')->values();
+
+        return $onlineData;
     }
 
 }

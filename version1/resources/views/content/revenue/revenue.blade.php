@@ -484,7 +484,7 @@ h5 {
                         <th>Status</th>
                         <th>Invoice No</th>
                         <th>Invoice Date</th>
-                        <th>Client Name</th>
+                        <th>Client</th>
                         <th>Total Amount</th>
                         <th>Paid Amount</th>
                         <th>Paid Date</th>
@@ -513,11 +513,41 @@ h5 {
                         <th>S.No</th>
                         <th>Status</th>
                         <th>JOB No</th>
-                        <th>Client Name</th>
-                        <th>Mobile No</th>
+                        <th>Client</th>
+                        <th>Mobile</th>
                         <th>Service Amount</th>
                         <th>Paid Amount</th>
                         <th>Delivered Date</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- Job rows here -->
+                </tbody>
+            </table>
+        </div>
+
+        <div style="text-align: right; margin-top: 20px;">
+            <button onclick="closeModal()">Close</button>
+        </div>
+    </div>
+</div>
+
+<div id="onlineAmount" class="modal" style="display:none;">
+    <div class="modal-content">
+        <h4>Sales Amount</h4>
+        
+        <div class="table-responsive">
+            <table id="jobTable" class="onlineAmount">
+                <thead>
+                    <tr>
+                        <th>S.No</th>
+                        <th>Status</th>
+                        <th>Ref No</th>
+                        <th>Client</th>
+                        <th>Mobile</th>
+                        <th>Type</th>
+                        <th>Amount</th>
+                        <th>Date</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -959,6 +989,23 @@ h5 {
                             </tr>`;
                         });
                     }
+                    else if (type == "onlineAmount") {
+                        data.forEach((cardData, index) => {
+                            rows += `<tr>
+                                <td>${index + 1}</td>
+                                <td>
+                                    <span class="badge status-badge" 
+                                    style="background-color: ${cardData.color};">${cardData.status}</span>
+                                </td>
+                                <td>${cardData.refNo}</td>
+                                <td style="word-wrap: break-word; white-space: normal;">${cardData.client}</td>
+                                <td>${cardData.mobile}</td>
+                                <td>${cardData.type}</td>
+                                <td>${cardData.amount}</td>
+                                <td>${formatDate(cardData.date)}</td>
+                            </tr>`;
+                        });
+                    }
                     }
 
                     if (type == "salesAmount") {
@@ -967,8 +1014,13 @@ h5 {
 
                     }
                    else if (type == "serviceAmount") {
-                     document.querySelector(".serviceAmount tbody").innerHTML = rows;
+                    document.querySelector(".serviceAmount tbody").innerHTML = rows;
                     document.getElementById("serviceAmount").style.display = "flex";
+
+                    }
+                    else if (type == "onlineAmount") {
+                    document.querySelector(".onlineAmount tbody").innerHTML = rows;
+                    document.getElementById("onlineAmount").style.display = "flex";
 
                     }
                 })
