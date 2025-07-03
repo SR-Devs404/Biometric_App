@@ -677,6 +677,32 @@ h5 {
     </div>
 </div>
 
+<div id="taxAmount" class="modal" style="display:none;">
+    <div class="modal-content">
+        <h4>Purchase Amount</h4>
+        
+        <div class="table-responsive">
+            <table id="jobTable" class="taxAmount">
+                <thead>
+                    <tr>
+                        <th>S.No</th>
+                        <th>Billing</th>
+                        <th>Purchase</th>
+                        <th>Profit (Billing - Purchase)</th>
+                        <th>Tax (18% of Profit)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- Job rows here -->
+                </tbody>
+            </table>
+        </div>
+
+        <div style="text-align: right; margin-top: 20px;">
+            <button onclick="closeModal()">Close</button>
+        </div>
+    </div>
+</div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/js/all.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
@@ -1251,6 +1277,18 @@ function formatDate(dateString) {
                             </tr>`;
                         });
                     }
+                    else if (type == "taxAmount") {
+                        data.forEach((cardData, index) => {
+                            rows += `<tr>
+                                 <tr>
+                                    <td>${index + 1}</td>
+                                    <td>${item.billing}</td>
+                                    <td>${item.purchase}</td>
+                                    <td>${item.profit}</td>
+                                    <td>${item.tax}</td>
+                            </tr>`;
+                        });
+                    }
                     }
 
                     if (type == "companySales") {
@@ -1268,6 +1306,11 @@ function formatDate(dateString) {
                     document.getElementById("purchaseAmount").style.display = "flex";
 
                     }
+                    else if (type == "taxAmount") {
+                    document.querySelector(".taxAmount tbody").innerHTML = rows;
+                    document.getElementById("taxAmount").style.display = "flex";
+
+                    }
                 })
                 .catch(error => {
                     console.error("Error fetching job data:", error);
@@ -1277,7 +1320,9 @@ function formatDate(dateString) {
     });
     function closeModal() {
     $('#companySales').hide();
+    $('#bilingAmount').hide();
     $('#purchaseAmount').hide();
+    $('#taxAmount').hide();
 }
 function formatDate(dateString) {
     if (!dateString) return '';

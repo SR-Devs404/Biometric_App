@@ -594,8 +594,8 @@ public function revenueCardData(Request $request){
     elseif($type == "purchaseAmount"){
         $cardData = $this->purchaseData($startDate,$endDate);
     }
-    elseif($type == "warning"){
-        $jobs = $this->warningData($startDate,$endDate);
+    elseif($type == "taxAmount"){
+        $cardData = $this->taxData($startDate,$endDate);
     }
     elseif($type == "total_service"){
         $jobs = $this->totalServiceData($startDate,$endDate);
@@ -728,6 +728,27 @@ public function salesData($startDate,$endDate){
 
         return $purchaseData;
     }
+
+    public function taxData($startDate, $endDate)
+{
+    $billingAmount = $this->billingRevenue($startDate, $endDate);  
+    $purchase = $this->purchase($startDate, $endDate);              
+
+    $billing = $billingAmount - $purchase;                          
+    $billingProfit = ($billing * 18) / 100;     
+
+    $taxData = [
+        [
+            'billing'  => $billingAmount,
+            'purchase' => $purchase,
+            'profit'   => $billing,
+            'tax'      => round($billingProfit, 2),
+        ]
+    ];
+
+    return response()->json($taxData);
+}
+
 
 
 
