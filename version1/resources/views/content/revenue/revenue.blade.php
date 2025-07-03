@@ -893,7 +893,7 @@ h5 {
                 .then(data => {
                     let rows = '';
                     if (data.length === 0) {
-                        rows = '<tr><td colspan="7" style="text-align: center">No jobs found for the selected filter.</td></tr>';
+                        rows = '<tr><td colspan="8" style="text-align: center">No jobs found for the selected filter.</td></tr>';
                     } else {
                         if (type == "salesAmount") {
                         data.forEach((cardData, index) => {
