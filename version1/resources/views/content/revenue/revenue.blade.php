@@ -1033,6 +1033,7 @@ h5 {
     function closeModal() {
     $('#salesAmount').hide();
     $('#serviceAmount').hide();
+    $('#onlineAmount').hide();
 }
 function formatDate(dateString) {
     if (!dateString) return '';

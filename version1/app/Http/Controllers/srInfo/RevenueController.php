@@ -580,7 +580,7 @@ public function revenueCardData(Request $request){
         $cardData = $this->serviceData($startDate,$endDate);
     }
     elseif($type == "onlineAmount"){
-        $jobs = $this->completedJobData($startDate,$endDate);
+        $cardData = $this->onlineData($startDate,$endDate);
     }
     elseif($type == "delivered"){
         $jobs = $this->deliveredJobData($startDate,$endDate);
