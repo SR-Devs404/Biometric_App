@@ -620,6 +620,35 @@ h5 {
     </div>
 </div>
 
+<div id="bilingAmount" class="modal" style="display:none;">
+    <div class="modal-content">
+        <h4>Billing Amount</h4>
+        
+        <div class="table-responsive">
+            <table id="jobTable" class="bilingAmount">
+                <thead>
+                    <tr>
+                        <th>S.No</th>
+                        <th>Status</th>
+                        <th>Invoice No</th>
+                        <th>Invoice Date</th>
+                        <th>Client</th>
+                        <th>Type</th>
+                        <th>Amount</th>
+                        <th>Bill Amount</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- Job rows here -->
+                </tbody>
+            </table>
+        </div>
+
+        <div style="text-align: right; margin-top: 20px;">
+            <button onclick="closeModal()">Close</button>
+        </div>
+    </div>
+</div>
 
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/js/all.min.js"></script>
@@ -1179,11 +1208,36 @@ function formatDate(dateString) {
                             </tr>`;
                         });
                     }
+                    if (type == "bilingAmount") {
+                        data.forEach((cardData, index) => {
+                            rows += `<tr>
+                                <td>${index + 1}</td>
+                                <td>
+                                <span class="badge status-badge" 
+                                style="background-color: ${ cardData.status_info.color };">${cardData.status_info.name}</span></td>
+                                <td>${cardData.invoice_no}</td>
+                                <td>${formatDate(cardData.created_at)}</td>
+                                <td style="word-wrap: break-word; white-space: normal;">${cardData.client_info.name}</td>
+                                <td>${
+                                    cardData.type == 1 ? 'GST' : 
+                                    cardData.type == 2 ? 'Non GST' : 
+                                    cardData.type == 3 ? 'IGST' : ''
+                                }</td>
+                                <td>${cardData.total_amt}</td>
+                                <td>${cardData.bill_total_amt}</td>
+                            </tr>`;
+                        });
+                    }
                     }
 
                     if (type == "companySales") {
                     document.querySelector(".companySales tbody").innerHTML = rows;
                     document.getElementById("companySales").style.display = "flex";
+
+                    }
+                    else if (type == "bilingAmount") {
+                    document.querySelector(".bilingAmount tbody").innerHTML = rows;
+                    document.getElementById("bilingAmount").style.display = "flex";
 
                     }
                 })
@@ -1195,6 +1249,7 @@ function formatDate(dateString) {
     });
     function closeModal() {
     $('#companySales').hide();
+    $('#bilingAmount').hide();
 }
 function formatDate(dateString) {
     if (!dateString) return '';

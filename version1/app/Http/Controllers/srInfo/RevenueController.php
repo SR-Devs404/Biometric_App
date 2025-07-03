@@ -588,8 +588,8 @@ public function revenueCardData(Request $request){
     elseif($type == "companySales"){
         $cardData = $this->companyRevenueData($startDate,$endDate);
     }
-    elseif($type == "approved"){
-        $jobs = $this->approvedJobData($startDate,$endDate);
+    elseif($type == "bilingAmount"){
+        $cardData = $this->billingRevenueData($startDate,$endDate);
     }
     elseif($type == "return"){
         $jobs = $this->returnJobData($startDate,$endDate);
@@ -713,6 +713,13 @@ public function salesData($startDate,$endDate){
         $companySales = $salesData->merge($cancelData);
 
         return $companySales;
+    }
+
+    public function billingRevenueData($startDate,$endDate){
+
+        $billingRevenue = BillingSr::with(['statusInfo','clientInfo:id,name,mobile_no'])->whereNot('status',6)->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate])->get();
+
+        return $billingRevenue;
     }
 
 
