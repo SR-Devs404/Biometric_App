@@ -406,7 +406,7 @@ h5 {
         <h3 class="amount" id="expenses">Loading...</h3>
         <small>Bill Wise</small>
     </div>
-    <div class="profit-card billing-profit-card" data-type="taxAmount">
+    <div class="info-card billing-profit-card" data-type="taxAmount">
         <h5>Taxing Amount</h5>
         <h3 class="amount" id="billing-profit">Loading...</h3>
         <small>Tax Filing Amount</small>
