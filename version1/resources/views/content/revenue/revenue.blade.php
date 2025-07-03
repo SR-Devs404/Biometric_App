@@ -476,7 +476,7 @@ h5 {
         <h4>Sales Amount</h4>
         
         <div class="table-responsive">
-            <table id="jobTable">
+            <table id="jobTable" class="salesAmount">
                 <thead>
                     <tr>
                         <th>S.No</th>
@@ -913,8 +913,11 @@ h5 {
                     }
                     }
 
-                    document.querySelector("#jobTable tbody").innerHTML = rows;
-                    document.getElementById("jobModal").style.display = "flex";
+                    if (type == "salesAmount") {
+                     document.querySelector(".salesAmount tbody").innerHTML = rows;
+                    document.getElementById("salesAmount").style.display = "flex";
+
+                    }
                 })
                 .catch(error => {
                     console.error("Error fetching job data:", error);
