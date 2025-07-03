@@ -585,8 +585,8 @@ public function revenueCardData(Request $request){
     elseif($type == "cashAmount"){
         $cardData = $this->cashData($startDate,$endDate);
     }
-    elseif($type == "waiting"){
-        $jobs = $this->approvalWaitingData($startDate,$endDate);
+    elseif($type == "companySales"){
+        $cardData = $this->companyRevenueData($startDate,$endDate);
     }
     elseif($type == "approved"){
         $jobs = $this->approvedJobData($startDate,$endDate);
@@ -698,5 +698,22 @@ public function salesData($startDate,$endDate){
 
         return $cashData;
     }
+
+    public function companyRevenueData($startDate,$endDate){
+
+        $salesData = BillingSr::whereNot('status', 6)
+        ->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate])
+        ->get();
+
+        $cancelData = BillingSr::where('status', 6)
+            ->whereNotNull('d_paid_date')
+            ->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate])
+            ->get();
+
+        $companySales = $salesData->merge($cancelData);
+
+        return $companySales;
+    }
+
 
 }
