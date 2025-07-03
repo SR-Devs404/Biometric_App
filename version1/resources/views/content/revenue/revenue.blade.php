@@ -1512,18 +1512,25 @@ function formatDate(dateString) {
                         });
                     }
                     else if (type == "stockAmount") {
-                        data.forEach((cardData, index) => {
-                            rows += `<tr>
-                                <td>${index + 1}</td>
-                                <td>
-                                <span class="badge status-badge" 
-                                style="background-color: ${ cardData.status_info.color };">${cardData.status_info.name ?? ''}</span></td>
-                                 <td style="word-wrap: break-word; white-space: normal;">${cardData.product_info.name ?? ''}</td>
-                                <td style="word-wrap: break-word; white-space: normal;">${cardData.dealer_info.name ?? ''}</td>
-                                <td>${cardData.purchase_cost}</td>
-                            </tr>`;
-                        });
-                    }
+                            data.forEach((cardData, index) => {
+                                rows += `<tr>
+                                    <td>${index + 1}</td>
+                                    <td>
+                                        <span class="badge status-badge" 
+                                        style="background-color: ${cardData.status_info?.color ?? '#ccc'};">
+                                            ${cardData.status_info?.name ?? ''}
+                                        </span>
+                                    </td>
+                                    <td style="word-wrap: break-word; white-space: normal;">
+                                        ${cardData.product_info?.name ?? ''}
+                                    </td>
+                                    <td style="word-wrap: break-word; white-space: normal;">
+                                        ${cardData.dealer_info?.name ?? ''}
+                                    </td>
+                                    <td>${cardData.purchase_cost ?? 0}</td>
+                                </tr>`;
+                            });
+                        }
                     else if (type == "expenseAmount") {
                         data.forEach((cardData, index) => {
                             rows += `<tr>
