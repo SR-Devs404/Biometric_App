@@ -631,7 +631,7 @@ public function salesData($startDate,$endDate){
 
         $jobIDs = BillingSr::whereNot('job_id', 0)->pluck('job_id')->toArray();
 
-    $salesData = BillingSr::whereBetween('d_paid_date', [$startDate, $endDate])->get()->map(function ($item) {
+    $salesData = BillingSr::whereNot('gpay',0)->whereBetween('d_paid_date', [$startDate, $endDate])->get()->map(function ($item) {
         return [
             'refNo'   => $item->invoice_no,
             'client'  => optional($item->clientInfo)->name,
@@ -644,7 +644,7 @@ public function salesData($startDate,$endDate){
         ];
     });
 
-    $serviceData = JobListSr::whereNotIn('id', $jobIDs)
+    $serviceData = JobListSr::whereNot('gpay',0)->whereNotIn('id', $jobIDs)
         ->whereBetween('delivered_date', [$startDate, $endDate])
         ->get()
         ->map(function ($item) {
@@ -669,7 +669,7 @@ public function salesData($startDate,$endDate){
 
         $jobID = BillingSr::whereNot('job_id',0)->pluck('job_id')->toArray();
 
-        $salesData = BillingSr::whereBetween('d_paid_date', [$startDate, $endDate])->get()->map(function ($item) {
+        $salesData = BillingSr::whereNot('cash',0)->whereBetween('d_paid_date', [$startDate, $endDate])->get()->map(function ($item) {
         return [
             'refNo'   => $item->invoice_no,
             'client'  => optional($item->clientInfo)->name,
@@ -681,7 +681,7 @@ public function salesData($startDate,$endDate){
             'type'    => 'Sales',
         ];
     });
-        $serviceData = JobListSr::whereNotIn('id',$jobID)->whereBetween('delivered_date', [$startDate, $endDate])->get()->map(function ($item) {
+        $serviceData = JobListSr::whereNotIn('id',$jobID)->whereNot('cash',0)->whereBetween('delivered_date', [$startDate, $endDate])->get()->map(function ($item) {
             return [
                 'refNo'   => $item->job_id,
                 'client'  => optional($item->clientInfo)->name,
