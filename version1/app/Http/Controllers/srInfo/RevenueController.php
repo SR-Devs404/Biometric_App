@@ -813,7 +813,7 @@ public function inStockData($startDate,$endDate){
         $inStock = StockSr::with(['statusInfo','productInfo','dealerInfo:id,name,mobile_no'])->where('status', 17)->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate])->get();
         $soldStock = StockSr::with(['statusInfo','productInfo','dealerInfo:id,name,mobile_no'])->where('status', 18)->whereDate('sold_at', '>=', $nextMonthStart)->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate])->get();
 
-        $stock = $inStock;
+        $stock = $inStock->merge($soldStock);
 
         return $stock;
 
