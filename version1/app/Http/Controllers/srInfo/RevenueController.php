@@ -591,8 +591,8 @@ public function revenueCardData(Request $request){
     elseif($type == "bilingAmount"){
         $cardData = $this->billingRevenueData($startDate,$endDate);
     }
-    elseif($type == "return"){
-        $jobs = $this->returnJobData($startDate,$endDate);
+    elseif($type == "purchaseAmount"){
+        $cardData = $this->purchaseData($startDate,$endDate);
     }
     elseif($type == "warning"){
         $jobs = $this->warningData($startDate,$endDate);
@@ -721,6 +721,14 @@ public function salesData($startDate,$endDate){
 
         return $billingRevenue;
     }
+
+    public function purchaseData($startDate,$endDate){
+
+        $purchaseData = PurchaseSr::with(['statusInfo','dealerInfo:id,name,mobile_no'])->whereBetween('invoice_date', [$startDate, $endDate])->get();
+
+        return $purchaseData;
+    }
+
 
 
 }

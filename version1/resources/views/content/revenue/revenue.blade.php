@@ -649,6 +649,33 @@ h5 {
         </div>
     </div>
 </div>
+<div id="purchaseAmount" class="modal" style="display:none;">
+    <div class="modal-content">
+        <h4>Purchase Amount</h4>
+        
+        <div class="table-responsive">
+            <table id="jobTable" class="purchaseAmount">
+                <thead>
+                    <tr>
+                        <th>S.No</th>
+                        <th>Status</th>
+                        <th>Invoice No</th>
+                        <th>Invoice Date</th>
+                        <th>Dealer</th>
+                        <th>Total Amount</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- Job rows here -->
+                </tbody>
+            </table>
+        </div>
+
+        <div style="text-align: right; margin-top: 20px;">
+            <button onclick="closeModal()">Close</button>
+        </div>
+    </div>
+</div>
 
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/js/all.min.js"></script>
@@ -1094,20 +1121,7 @@ h5 {
                             </tr>`;
                         });
                     }
-                    else if (type == "companySales") {
-                        data.forEach((cardData, index) => {
-                            rows += `<tr>
-                                <td>${index + 1}</td>
-                                <td>
-                                <span class="badge status-badge" 
-                                style="background-color: ${ cardData.status_info.color };">${cardData.status_info.name}</span></td>
-                                <td>${cardData.invoice_no}</td>
-                                <td>${formatDate(cardData.created_at)}</td>
-                                <td style="word-wrap: break-word; white-space: normal;">${cardData.client_info.name}</td>
-                                <td>${cardData.total_amt}</td>
-                            </tr>`;
-                        });
-                    }
+                    
                     }
 
                     if (type == "salesAmount") {
@@ -1130,11 +1144,7 @@ h5 {
                     document.getElementById("cashAmount").style.display = "flex";
 
                     }
-                    else if (type == "companySales") {
-                    document.querySelector(".companySales tbody").innerHTML = rows;
-                    document.getElementById("companySales").style.display = "flex";
-
-                    }
+                    
                 })
                 .catch(error => {
                     console.error("Error fetching job data:", error);
@@ -1147,7 +1157,6 @@ h5 {
     $('#serviceAmount').hide();
     $('#onlineAmount').hide();
     $('#cashAmount').hide();
-    $('#companySales').hide();
 }
 function formatDate(dateString) {
     if (!dateString) return '';
@@ -1228,6 +1237,20 @@ function formatDate(dateString) {
                             </tr>`;
                         });
                     }
+                    else if (type == "purchaseAmount") {
+                        data.forEach((cardData, index) => {
+                            rows += `<tr>
+                                <td>${index + 1}</td>
+                                <td>
+                                <span class="badge status-badge" 
+                                style="background-color: ${ cardData.status_info.color };">${cardData.status_info.name}</span></td>
+                                <td>${cardData.invoice_no}</td>
+                                <td>${formatDate(cardData.invoice_date)}</td>
+                                <td style="word-wrap: break-word; white-space: normal;">${cardData.dealer_info.name}</td>
+                                <td>${cardData.total_amt}</td>
+                            </tr>`;
+                        });
+                    }
                     }
 
                     if (type == "companySales") {
@@ -1240,6 +1263,11 @@ function formatDate(dateString) {
                     document.getElementById("bilingAmount").style.display = "flex";
 
                     }
+                    else if (type == "purchaseAmount") {
+                    document.querySelector(".purchaseAmount tbody").innerHTML = rows;
+                    document.getElementById("purchaseAmount").style.display = "flex";
+
+                    }
                 })
                 .catch(error => {
                     console.error("Error fetching job data:", error);
@@ -1249,7 +1277,7 @@ function formatDate(dateString) {
     });
     function closeModal() {
     $('#companySales').hide();
-    $('#bilingAmount').hide();
+    $('#purchaseAmount').hide();
 }
 function formatDate(dateString) {
     if (!dateString) return '';
