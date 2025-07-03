@@ -631,12 +631,12 @@ public function salesData($startDate,$endDate){
 
         $jobIDs = BillingSr::whereNot('job_id', 0)->pluck('job_id')->toArray();
 
-    $salesData = BillingSr::whereNot('gpay',0)->whereBetween('d_paid_date', [$startDate, $endDate])->get()->map(function ($item) {
+    $salesData = BillingSr::whereNot('g_pay',0)->whereBetween('d_paid_date', [$startDate, $endDate])->get()->map(function ($item) {
         return [
             'refNo'   => $item->invoice_no,
             'client'  => optional($item->clientInfo)->name,
             'mobile'  => optional($item->clientInfo)->mobile_no,
-            'amount'  => $item->gpay,
+            'amount'  => $item->g_pay,
             'date'    => $item->d_paid_date,
             'status'  => optional($item->statusInfo)->name ?? 'N/A',  // Optional: include status if needed
             'color'   => optional($item->statusInfo)->color ?? '#ccc', // Optional: include color if needed
@@ -644,7 +644,7 @@ public function salesData($startDate,$endDate){
         ];
     });
 
-    $serviceData = JobListSr::whereNot('gpay',0)->whereNotIn('id', $jobIDs)
+    $serviceData = JobListSr::whereNot('g_pay',0)->whereNotIn('id', $jobIDs)
         ->whereBetween('delivered_date', [$startDate, $endDate])
         ->get()
         ->map(function ($item) {
@@ -652,7 +652,7 @@ public function salesData($startDate,$endDate){
                 'refNo'   => $item->job_id,
                 'client'  => optional($item->clientInfo)->name,
                 'mobile'  => optional($item->clientInfo)->mobile_no,
-                'amount'  => $item->gpay,
+                'amount'  => $item->g_pay,
                 'date'    => $item->delivered_date,
                 'status'  => optional($item->statusInfo)->name ?? 'N/A', // Optional: include status if needed
                 'color'   => optional($item->statusInfo)->color ?? '#ccc', // Optional: include color if needed
