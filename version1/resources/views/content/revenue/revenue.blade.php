@@ -562,6 +562,37 @@ h5 {
     </div>
 </div>
 
+<div id="cashAmount" class="modal" style="display:none;">
+    <div class="modal-content">
+        <h4>Cash Amount</h4>
+        
+        <div class="table-responsive">
+            <table id="jobTable" class="cashAmount">
+                <thead>
+                    <tr>
+                        <th>S.No</th>
+                        <th>Status</th>
+                        <th>Ref No</th>
+                        <th>Client</th>
+                        <th>Mobile</th>
+                        <th>Type</th>
+                        <th>Amount</th>
+                        <th>Date</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- Job rows here -->
+                </tbody>
+            </table>
+        </div>
+
+        <div style="text-align: right; margin-top: 20px;">
+            <button onclick="closeModal()">Close</button>
+        </div>
+    </div>
+</div>
+
+
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/js/all.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
@@ -989,7 +1020,7 @@ h5 {
                             </tr>`;
                         });
                     }
-                    else if (type == "onlineAmount") {
+                    else if (type == "onlineAmount" || type == "cashAmount") {
                         data.forEach((cardData, index) => {
                             rows += `<tr>
                                 <td>${index + 1}</td>
@@ -1034,6 +1065,7 @@ h5 {
     $('#salesAmount').hide();
     $('#serviceAmount').hide();
     $('#onlineAmount').hide();
+    $('#cashAmount').hide();
 }
 function formatDate(dateString) {
     if (!dateString) return '';
