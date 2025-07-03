@@ -208,7 +208,6 @@ h5 {
 
 .modal-content {
     width: 90%;
-    height: 90%;
     max-width: 1020px;
     background: #fff;
     padding: 30px;
