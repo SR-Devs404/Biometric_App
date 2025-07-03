@@ -822,7 +822,7 @@ public function inStockData($startDate,$endDate){
 public function expenseData($startDate,$endDate){
 
         //$purchase = $this->purchase($startDate,$endDate);
-        $expence = Expense::with(['statusInfo','headerInfo'])->where('status',29)->whereBetween('in_date', [$startDate, $endDate])->sum('amount');
+        $expence = Expense::with(['statusInfo','headerInfo'])->where('status',29)->whereBetween('in_date', [$startDate, $endDate])->get();
 
 
         return $expence;
