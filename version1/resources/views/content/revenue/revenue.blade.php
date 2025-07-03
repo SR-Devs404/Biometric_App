@@ -927,7 +927,7 @@ h5 {
         });
     });
     function closeModal() {
-    $('#jobModal').hide();
+    $('#salesAmount').hide();
 }
 function formatDate(dateString) {
     if (!dateString) return '';
