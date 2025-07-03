@@ -1278,7 +1278,7 @@ function formatDate(dateString) {
                         });
                     }
                     else if (type == "taxAmount") {
-                        data.forEach((cardData, index) => {
+                        data.forEach((item, index) => {
                             rows += `<tr>
                                  <tr>
                                     <td>${index + 1}</td>
