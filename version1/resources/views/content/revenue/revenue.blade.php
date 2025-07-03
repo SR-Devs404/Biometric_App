@@ -679,7 +679,7 @@ h5 {
 
 <div id="taxAmount" class="modal" style="display:none;">
     <div class="modal-content">
-        <h4>Purchase Amount</h4>
+        <h4>Tax Amount</h4>
         
         <div class="table-responsive">
             <table id="jobTable" class="taxAmount">
