@@ -576,7 +576,7 @@ public function revenueCardData(Request $request){
         $cardData = $this->salesData($startDate,$endDate);
 
     }
-    elseif($type == "open"){
+    elseif($type == "serviceAmount"){
         $jobs = $this->openJobData($startDate,$endDate);
     }
     elseif($type == "completed"){
@@ -618,6 +618,13 @@ public function salesData($startDate,$endDate){
 
         return $salesData;
 
+    }
+
+    public function serviceData($startDate,$endDate){
+
+        $serviceData = JobListSr::with(['statusInfo','clientInfo:id,name,mobile_no'])->whereIn('status',[8, 11, 19])->where('gst',0)->whereBetween('delivered_date', [$startDate, $endDate])->get();
+
+        return $serviceData;
     }
 
 }

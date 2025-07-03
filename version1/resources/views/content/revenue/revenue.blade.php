@@ -502,6 +502,37 @@ h5 {
     </div>
 </div>
 
+<div id="serviceAmount" class="modal" style="display:none;">
+    <div class="modal-content">
+        <h4>Sales Amount</h4>
+        
+        <div class="table-responsive">
+            <table id="jobTable" class="serviceAmount">
+                <thead>
+                    <tr>
+                        <th>S.No</th>
+                        <th>Status</th>
+                        <th>JOB No</th>
+                        <th>Client Name</th>
+                        <th>Mobile No</th>
+                        <th>Service Amount</th>
+                        <th>Paid Amount</th>
+                        <th>Delivered Date</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- Job rows here -->
+                </tbody>
+            </table>
+        </div>
+
+        <div style="text-align: right; margin-top: 20px;">
+            <button onclick="closeModal()">Close</button>
+        </div>
+    </div>
+</div>
+
+
 <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/js/all.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
@@ -912,11 +943,32 @@ h5 {
                             </tr>`;
                         });
                     }
+                   else if (type == "serviceAmount") {
+                        data.forEach((cardData, index) => {
+                            rows += `<tr>
+                                <td>${index + 1}</td>
+                                <td>
+                                <span class="badge status-badge" 
+                                style="background-color: ${ job.status_info.color };">${job.status_info.name}</span></td>
+                                <td>${job.job_id}</td>
+                                <td style="word-wrap: break-word; white-space: normal;">${job.client_info.name}</td>
+                                <td>${job.client_info.mobile_no}</td>
+                                <td>${job.total_amount}</td>
+                                <td>${job.paid_amount}</td>
+                                <td>${formatDate(job.delivered_date)}</td>
+                            </tr>`;
+                        });
+                    }
                     }
 
                     if (type == "salesAmount") {
                      document.querySelector(".salesAmount tbody").innerHTML = rows;
                     document.getElementById("salesAmount").style.display = "flex";
+
+                    }
+                   else if (type == "serviceAmount") {
+                     document.querySelector(".serviceAmount tbody").innerHTML = rows;
+                    document.getElementById("serviceAmount").style.display = "flex";
 
                     }
                 })
@@ -928,6 +980,7 @@ h5 {
     });
     function closeModal() {
     $('#salesAmount').hide();
+    $('#serviceAmount').hide();
 }
 function formatDate(dateString) {
     if (!dateString) return '';
