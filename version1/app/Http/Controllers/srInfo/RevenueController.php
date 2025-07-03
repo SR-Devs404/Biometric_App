@@ -739,7 +739,7 @@ public function salesData($startDate,$endDate){
 
     $taxData = [
         [
-            'billing'  => $billingAmount,
+            'billing'  => round($billingAmount, 2),
             'purchase' => $purchase,
             'profit'   => $billing,
             'tax'      => round($billingProfit, 2),
