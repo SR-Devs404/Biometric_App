@@ -944,7 +944,7 @@ h5 {
                         });
                     }
                    else if (type == "serviceAmount") {
-                        data.forEach((cardData, index) => {
+                        data.forEach((job, index) => {
                             rows += `<tr>
                                 <td>${index + 1}</td>
                                 <td>
