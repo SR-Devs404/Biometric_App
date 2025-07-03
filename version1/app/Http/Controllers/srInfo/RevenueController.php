@@ -763,7 +763,7 @@ public function companyProfitData($startDate,$endDate){
 
         $companyProfitData = [
         [
-            'sales'  => $salesAmount,
+            'sales'  => round($salesAmount, 2),
             'service' => $serviceAmount,
             'expense'   => $expense,
             'profit'      => round($companyProfit, 2),
