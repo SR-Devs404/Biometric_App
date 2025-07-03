@@ -1130,5 +1130,82 @@ function formatDate(dateString) {
 }
 </script>
 
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        // When a widget-card is clicked
+        document.querySelectorAll('.info-card').forEach(card => {
+            card.addEventListener('click', function () {
+                const type = this.getAttribute('data-type');
+                const dateRangeValue = document.getElementById("filterDateRange").value;
+                
+                if (!dateRangeValue.includes('to')) {
+                    alert('Please select a valid date range first.');
+                    return;
+                }
+
+                const [startDate, endDate] = dateRangeValue.split(' to ');
+
+                // Send AJAX request with type, startDate, and endDate
+                fetch("{{ route('revenue-card-data') }}", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "X-CSRF-TOKEN": document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+                    },
+                    body: JSON.stringify({
+                        type: type,
+                        start_date: startDate.trim(),
+                        end_date: endDate.trim()
+                    })
+                })
+                .then(response => response.json())
+                .then(data => {
+                    let rows = '';
+                    if (data.length === 0) {
+                        rows = '<tr><td colspan="8" style="text-align: center">No data found for the selected filter.</td></tr>';
+                    } else {
+                        
+                        if (type == "companySales") {
+                        data.forEach((cardData, index) => {
+                            rows += `<tr>
+                                <td>${index + 1}</td>
+                                <td>
+                                <span class="badge status-badge" 
+                                style="background-color: ${ cardData.status_info.color };">${cardData.status_info.name}</span></td>
+                                <td>${cardData.invoice_no}</td>
+                                <td>${formatDate(cardData.created_at)}</td>
+                                <td style="word-wrap: break-word; white-space: normal;">${cardData.client_info.name}</td>
+                                <td>${cardData.total_amt}</td>
+                            </tr>`;
+                        });
+                    }
+                    }
+
+                    if (type == "companySales") {
+                    document.querySelector(".companySales tbody").innerHTML = rows;
+                    document.getElementById("companySales").style.display = "flex";
+
+                    }
+                })
+                .catch(error => {
+                    console.error("Error fetching job data:", error);
+                });
+            });
+        });
+    });
+    function closeModal() {
+    $('#companySales').hide();
+}
+function formatDate(dateString) {
+    if (!dateString) return '';
+    const date = new Date(dateString);
+    const day = String(date.getDate()).padStart(2, '0');
+    const month = String(date.getMonth() + 1).padStart(2, '0');  // Months are 0-based
+    const year = date.getFullYear();  // Full year (4 digits)
+    return `${day}-${month}-${year}`;
+}
+</script>
+
+
 @endsection
 
