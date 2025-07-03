@@ -797,7 +797,7 @@ public function salesProfitCostData($startDate, $endDate)
 
     $salesProfitCostData = $paidData->merge($partialData)->merge($canceledData);
 
-    return response()->json($salesProfitCostData);
+    return $salesProfitCostData;
 }
 
 
