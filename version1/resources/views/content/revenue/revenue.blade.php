@@ -731,6 +731,35 @@ h5 {
     </div>
 </div>
 
+<div id="salesProfitAmount" class="modal" style="display:none;">
+    <div class="modal-content">
+        <h4>Sales Amount</h4>
+        
+        <div class="table-responsive">
+            <table id="jobTable" class="salesProfitAmount">
+                <thead>
+                    <tr>
+                        <th>S.No</th>
+                        <th>Status</th>
+                        <th>Invoice No</th>
+                        <th>Invoice Date</th>
+                        <th>Client</th>
+                        <th>Total Amount</th>
+                        <th>Purchase Cost</th>
+                        <th>Profit</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- Job rows here -->
+                </tbody>
+            </table>
+        </div>
+
+        <div style="text-align: right; margin-top: 20px;">
+            <button onclick="closeModal()">Close</button>
+        </div>
+    </div>
+</div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/js/all.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
@@ -1419,13 +1448,9 @@ function formatDate(dateString) {
                                 <td>${cardData.invoice_no}</td>
                                 <td>${formatDate(cardData.created_at)}</td>
                                 <td style="word-wrap: break-word; white-space: normal;">${cardData.client_info.name}</td>
-                                <td>${
-                                    cardData.type == 1 ? 'GST' : 
-                                    cardData.type == 2 ? 'Non GST' : 
-                                    cardData.type == 3 ? 'IGST' : ''
-                                }</td>
                                 <td>${cardData.total_amt}</td>
-                                <td>${cardData.bill_total_amt}</td>
+                                <td>${cardData.purchase_cost}</td>
+                                <td>${cardData.profit}</td>
                             </tr>`;
                         });
                     }

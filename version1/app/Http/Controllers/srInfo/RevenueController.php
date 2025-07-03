@@ -600,8 +600,8 @@ public function revenueCardData(Request $request){
     elseif($type == "companyProfitAmount"){
         $cardData = $this->companyProfitData($startDate,$endDate);
     }
-    elseif($type == "completed_service"){
-        $jobs = $this->completedServiceData($startDate,$endDate);
+    elseif($type == "salesProfitAmount"){
+        $cardData = $this->salesProfitCostData($startDate,$endDate);
     }
     elseif($type == "not_completed_service"){
         $jobs = $this->notCompletedServiceData($startDate,$endDate);
@@ -775,6 +775,30 @@ public function companyProfitData($startDate,$endDate){
     }
 
 
+public function salesProfitCostData($startDate, $endDate)
+{
+    $start = Carbon::parse($startDate);
+    $end = Carbon::parse($endDate);
+
+    $paidData = BillingSr::with(['statusInfo', 'clientInfo:id,name,mobile_no'])
+        ->where('status', 3)
+        ->whereBetween('d_paid_date', [$startDate, $endDate])
+        ->get();
+
+    $partialData = BillingSr::with(['statusInfo', 'clientInfo:id,name,mobile_no'])
+        ->where('status', 14)
+        ->whereBetween('d_paid_date', [$startDate, $endDate])
+        ->get();
+
+    $canceledData = BillingSr::with(['statusInfo', 'clientInfo:id,name,mobile_no'])
+        ->where('status', 6)
+        ->whereBetween('d_paid_date', [$startDate, $endDate])
+        ->get();
+
+    $salesProfitCostData = $paidData->merge($partialData)->merge($canceledData);
+
+    return response()->json($salesProfitCostData);
+}
 
 
 
