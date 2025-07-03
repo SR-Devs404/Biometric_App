@@ -597,8 +597,8 @@ public function revenueCardData(Request $request){
     elseif($type == "taxAmount"){
         $cardData = $this->taxData($startDate,$endDate);
     }
-    elseif($type == "total_service"){
-        $jobs = $this->totalServiceData($startDate,$endDate);
+    elseif($type == "companyProfitAmount"){
+        $cardData = $this->companyProfitData($startDate,$endDate);
     }
     elseif($type == "completed_service"){
         $jobs = $this->completedServiceData($startDate,$endDate);
@@ -748,6 +748,32 @@ public function salesData($startDate,$endDate){
 
     return $taxData;
 }
+
+public function companyProfitData($startDate,$endDate){
+
+        // $salesAmount = $this->sales($startDate,$endDate);
+        $salesAmount = $this->salesProfitCost($startDate,$endDate);
+        $serviceAmount = $this->service($startDate,$endDate);
+        $expense = $this->expense($startDate,$endDate);
+        // $purchase = $this->purchase($startDate,$endDate);
+
+        $profitAmount = $salesAmount + $serviceAmount;
+        $lossAmount = $expense;
+        $companyProfit = $profitAmount - $lossAmount;
+
+        $companyProfitData = [
+        [
+            'sales'  => $salesAmount,
+            'service' => $serviceAmount,
+            'expense'   => $expense,
+            'profit'      => round($companyProfit, 2),
+        ]
+    ];
+
+
+        return $companyProfitData;
+    }
+
 
 
 

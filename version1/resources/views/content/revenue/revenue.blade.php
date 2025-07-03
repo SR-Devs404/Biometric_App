@@ -704,6 +704,34 @@ h5 {
     </div>
 </div>
 
+<div id="companyProfitAmount" class="modal" style="display:none;">
+    <div class="modal-content">
+        <h4>Company Profit</h4>
+        
+        <div class="table-responsive">
+            <table id="jobTable" class="companyProfitAmount">
+                <thead>
+                    <tr>
+                        <th>S.No</th>
+                        <th>Sales</th>
+                        <th>Service</th>
+                        <th>Expense</th>
+                        <th>Profit (Sales + Service) - Expense</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- Job rows here -->
+                </tbody>
+            </table>
+        </div>
+
+        <div style="text-align: right; margin-top: 20px;">
+            <button onclick="closeModal()">Close</button>
+        </div>
+    </div>
+</div>
+
+
 <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/js/all.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
@@ -1333,6 +1361,145 @@ function formatDate(dateString) {
     return `${day}-${month}-${year}`;
 }
 </script>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        // When a widget-card is clicked
+        document.querySelectorAll('.profit-card').forEach(card => {
+            card.addEventListener('click', function () {
+                const type = this.getAttribute('data-type');
+                const dateRangeValue = document.getElementById("filterDateRange").value;
+                
+                if (!dateRangeValue.includes('to')) {
+                    alert('Please select a valid date range first.');
+                    return;
+                }
+
+                const [startDate, endDate] = dateRangeValue.split(' to ');
+
+                // Send AJAX request with type, startDate, and endDate
+                fetch("{{ route('revenue-card-data') }}", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "X-CSRF-TOKEN": document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+                    },
+                    body: JSON.stringify({
+                        type: type,
+                        start_date: startDate.trim(),
+                        end_date: endDate.trim()
+                    })
+                })
+                .then(response => response.json())
+                .then(data => {
+                    let rows = '';
+                    if (data.length === 0) {
+                        rows = '<tr><td colspan="8" style="text-align: center">No data found for the selected filter.</td></tr>';
+                    } else {
+                        
+                        if (type == "companyProfitAmount") {
+                        data.forEach((item, index) => {
+                            rows += `<tr>
+                                 <tr>
+                                    <td>${index + 1}</td>
+                                    <td>${item.sales}</td>
+                                    <td>${item.service}</td>
+                                    <td>${item.expense}</td>
+                                    <td>${item.profit}</td>
+                            </tr>`;
+                        });
+                    }
+                    if (type == "salesProfitAmount") {
+                        data.forEach((cardData, index) => {
+                            rows += `<tr>
+                                <td>${index + 1}</td>
+                                <td>
+                                <span class="badge status-badge" 
+                                style="background-color: ${ cardData.status_info.color };">${cardData.status_info.name}</span></td>
+                                <td>${cardData.invoice_no}</td>
+                                <td>${formatDate(cardData.created_at)}</td>
+                                <td style="word-wrap: break-word; white-space: normal;">${cardData.client_info.name}</td>
+                                <td>${
+                                    cardData.type == 1 ? 'GST' : 
+                                    cardData.type == 2 ? 'Non GST' : 
+                                    cardData.type == 3 ? 'IGST' : ''
+                                }</td>
+                                <td>${cardData.total_amt}</td>
+                                <td>${cardData.bill_total_amt}</td>
+                            </tr>`;
+                        });
+                    }
+                    else if (type == "stockAmount") {
+                        data.forEach((cardData, index) => {
+                            rows += `<tr>
+                                <td>${index + 1}</td>
+                                <td>
+                                <span class="badge status-badge" 
+                                style="background-color: ${ cardData.status_info.color };">${cardData.status_info.name}</span></td>
+                                <td>${cardData.invoice_no}</td>
+                                <td>${formatDate(cardData.invoice_date)}</td>
+                                <td style="word-wrap: break-word; white-space: normal;">${cardData.dealer_info.name}</td>
+                                <td>${cardData.total_amt}</td>
+                            </tr>`;
+                        });
+                    }
+                    else if (type == "expenseAmount") {
+                        data.forEach((item, index) => {
+                            rows += `<tr>
+                                 <tr>
+                                    <td>${index + 1}</td>
+                                    <td>${item.billing}</td>
+                                    <td>${item.purchase}</td>
+                                    <td>${item.profit}</td>
+                                    <td>${item.tax}</td>
+                            </tr>`;
+                        });
+                    }
+                    }
+
+                    if (type == "companyProfitAmount") {
+                    document.querySelector(".companyProfitAmount tbody").innerHTML = rows;
+                    document.getElementById("companyProfitAmount").style.display = "flex";
+
+                    }
+                    else if (type == "salesProfitAmount") {
+                    document.querySelector(".salesProfitAmount tbody").innerHTML = rows;
+                    document.getElementById("salesProfitAmount").style.display = "flex";
+
+                    }
+                    else if (type == "stockAmount") {
+                    document.querySelector(".stockAmount tbody").innerHTML = rows;
+                    document.getElementById("stockAmount").style.display = "flex";
+
+                    }
+                    else if (type == "expenseAmount") {
+                    document.querySelector(".expenseAmount tbody").innerHTML = rows;
+                    document.getElementById("expenseAmount").style.display = "flex";
+
+                    }
+                })
+                .catch(error => {
+                    console.error("Error fetching job data:", error);
+                });
+            });
+        });
+    });
+    function closeModal() {
+    $('#companyProfitAmount').hide();
+    $('#salesProfitAmount').hide();
+    $('#stockAmount').hide();
+    $('#expenseAmount').hide();
+}
+function formatDate(dateString) {
+    if (!dateString) return '';
+    const date = new Date(dateString);
+    const day = String(date.getDate()).padStart(2, '0');
+    const month = String(date.getMonth() + 1).padStart(2, '0');  // Months are 0-based
+    const year = date.getFullYear();  // Full year (4 digits)
+    return `${day}-${month}-${year}`;
+}
+</script>
+
 
 
 @endsection
