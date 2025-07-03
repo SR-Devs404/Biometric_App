@@ -1054,6 +1054,11 @@ h5 {
                     document.getElementById("onlineAmount").style.display = "flex";
 
                     }
+                    else if (type == "cashAmount") {
+                    document.querySelector(".cashAmount tbody").innerHTML = rows;
+                    document.getElementById("cashAmount").style.display = "flex";
+
+                    }
                 })
                 .catch(error => {
                     console.error("Error fetching job data:", error);
