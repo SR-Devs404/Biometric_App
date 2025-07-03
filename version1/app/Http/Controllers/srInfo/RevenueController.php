@@ -701,11 +701,11 @@ public function salesData($startDate,$endDate){
 
     public function companyRevenueData($startDate,$endDate){
 
-        $salesData = BillingSr::whereNot('status', 6)
+        $salesData = BillingSr::with(['statusInfo','clientInfo:id,name,mobile_no'])->whereNot('status', 6)
         ->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate])
         ->get();
 
-        $cancelData = BillingSr::where('status', 6)
+        $cancelData = BillingSr::with(['statusInfo','clientInfo:id,name,mobile_no'])->where('status', 6)
             ->whereNotNull('d_paid_date')
             ->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate])
             ->get();
