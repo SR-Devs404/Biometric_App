@@ -35,11 +35,12 @@ body {
     padding: 20px;
     gap: 15px;
     border-radius: 8px;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    cursor: pointer;
     /* color: white; */
     font-weight: bold;
     box-shadow: 2px 2px 10px rgba(0, 0, 0, 0.1);
-    transition: transform 0.3s ease, box-shadow 0.3s ease;
-    cursor: pointer;
+    
 }
 
 .widget-card i {
@@ -349,7 +350,7 @@ h5 {
 
 
 <div class="widget-row">
-    <div class="widget-card sales">
+    <div class="widget-card sales" data-type="salesAmount">
         <i class="fas fa-shopping-cart"></i>
         <div>
             <h5>Sales Amount</h5>
@@ -358,7 +359,7 @@ h5 {
         </div>
     </div>
 
-    <div class="widget-card service">
+    <div class="widget-card service" data-type="serviceAmount">
         <i class="fas fa-tools"></i>
         <div>
             <h5>Service Amount</h5>
@@ -367,7 +368,7 @@ h5 {
         </div>
     </div>
 
-    <div class="widget-card online">
+    <div class="widget-card online" data-type="onlineAmount">
         <i class="fas fa-globe"></i>
         <div>
             <h5>Online Amount</h5>
@@ -376,7 +377,7 @@ h5 {
         </div>
     </div>
 
-    <div class="widget-card cash">
+    <div class="widget-card cash" data-type="cashAmount">
         <i class="fas fa-wallet"></i>
         <div>
             <h5>Cash Amount</h5>
@@ -387,24 +388,24 @@ h5 {
 </div>
 
 <div class="widget-row">
-    <div class="info-card company-card">
+    <div class="info-card company-card" data-type="companySales">
         <h5>Total Sales</h5>
         <h3 class="amount" id="company-revenue">Loading...</h3>
         <small>Bill Wise</small>
     </div>
 
-    <div class="info-card billing-card">
+    <div class="info-card billing-card" data-type="bilingAmount">
         <h5>Billing</h5>
         <h3 class="amount" id="pending-payments">Loading...</h3>
         <small>Total Sales Auditing</small>
     </div>
 
-    <div class="info-card purchase-card">
+    <div class="info-card purchase-card" data-type="purchaseAmount">
         <h5>Purchase</h5>
         <h3 class="amount" id="expenses">Loading...</h3>
         <small>Bill Wise</small>
     </div>
-    <div class="profit-card billing-profit-card">
+    <div class="profit-card billing-profit-card" data-type="taxAmount">
         <h5>Taxing Amount</h5>
         <h3 class="amount" id="billing-profit">Loading...</h3>
         <small>Tax Filing Amount</small>
@@ -413,25 +414,25 @@ h5 {
 </div>
 
 <div class="widget-row">
-    <div class="profit-card company-profit-card">
+    <div class="profit-card company-profit-card" data-type="companyProfitAmount">
         <h5>Company Profit</h5>
         <h3 class="amount" id="company-profit">Loading...</h3>
         <small>Sales + Service</small>
     </div>
 
-    <div class="profit-card sales-profit-card">
+    <div class="profit-card sales-profit-card" data-type="salesProfitAmount">
         <h5>Sales Profit</h5>
         <h3 class="amount" id="sales-profit">Loading...</h3>
         <small>Sales-ProductCost-Tax</small>
     </div>
 
-    <div class="profit-card in-stock-card">
+    <div class="profit-card in-stock-card" data-type="stockAmount">
         <h5>In Stock</h5>
         <h3 class="amount" id="in-stock">Loading...</h3>
         <small>In Stock Amount</small>
     </div>
 
-    <div class="profit-card total-expense-card">
+    <div class="profit-card total-expense-card" data-type="expenseAmount">
         <h5>Office Expenses</h5>
         <h3 class="amount" id="total-expense">Loading...</h3>
         <small>Company Expenses</small>
@@ -479,6 +480,7 @@ h5 {
                 <thead>
                     <tr>
                         <th>S.No</th>
+                        <th>Status</th>
                         <th>Invoice No</th>
                         <th>Invoice Date</th>
                         <th>Client Name</th>
@@ -858,6 +860,79 @@ h5 {
             }
         }, 1000);  // Check every second if we need to update the chart
     });
+</script>
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        // When a widget-card is clicked
+        document.querySelectorAll('.widget-card').forEach(card => {
+            card.addEventListener('click', function () {
+                const type = this.getAttribute('data-type');
+                const dateRangeValue = document.getElementById("filterDateRange").value;
+                
+                if (!dateRangeValue.includes('to')) {
+                    alert('Please select a valid date range first.');
+                    return;
+                }
+
+                const [startDate, endDate] = dateRangeValue.split(' to ');
+
+                // Send AJAX request with type, startDate, and endDate
+                fetch("{{ route('revenue-card-data') }}", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "X-CSRF-TOKEN": document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+                    },
+                    body: JSON.stringify({
+                        type: type,
+                        start_date: startDate.trim(),
+                        end_date: endDate.trim()
+                    })
+                })
+                .then(response => response.json())
+                .then(data => {
+                    let rows = '';
+                    if (data.length === 0) {
+                        rows = '<tr><td colspan="7" style="text-align: center">No jobs found for the selected filter.</td></tr>';
+                    } else {
+                        if (type == "salesAmount") {
+                        data.forEach((cardData, index) => {
+                            rows += `<tr>
+                                <td>${index + 1}</td>
+                                <td>
+                                <span class="badge status-badge" 
+                                style="background-color: ${ cardData.status_info.color };">${cardData.status_info.name}</span></td>
+                                <td>${cardData.invoice_no}</td>
+                                <td>${formatDate(cardData.created_at)}</td>
+                                <td style="word-wrap: break-word; white-space: normal;">${cardData.client_info.name}</td>
+                                <td>${cardData.total_amt}</td>
+                                <td>${cardData.paid_amt}</td>
+                                <td>${formatDate(cardData.paid_date)}</td>
+                            </tr>`;
+                        });
+                    }
+                    }
+
+                    document.querySelector("#jobTable tbody").innerHTML = rows;
+                    document.getElementById("jobModal").style.display = "flex";
+                })
+                .catch(error => {
+                    console.error("Error fetching job data:", error);
+                });
+            });
+        });
+    });
+    function closeModal() {
+    $('#jobModal').hide();
+}
+function formatDate(dateString) {
+    if (!dateString) return '';
+    const date = new Date(dateString);
+    const day = String(date.getDate()).padStart(2, '0');
+    const month = String(date.getMonth() + 1).padStart(2, '0');  // Months are 0-based
+    const year = date.getFullYear();  // Full year (4 digits)
+    return `${day}-${month}-${year}`;
+}
 </script>
 
 @endsection

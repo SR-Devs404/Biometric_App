@@ -564,4 +564,60 @@ class RevenueController extends Controller
     }
 }
 
+public function revenueCardData(Request $request){
+
+    $type = $request->input('type');
+    $startDate = $request->input('start_date');
+    $endDate = $request->input('end_date');
+
+    
+    if($type == "salesAmount"){
+
+        $cardData = $this->salesData($startDate,$endDate);
+
+    }
+    elseif($type == "open"){
+        $jobs = $this->openJobData($startDate,$endDate);
+    }
+    elseif($type == "completed"){
+        $jobs = $this->completedJobData($startDate,$endDate);
+    }
+    elseif($type == "delivered"){
+        $jobs = $this->deliveredJobData($startDate,$endDate);
+    }
+    elseif($type == "waiting"){
+        $jobs = $this->approvalWaitingData($startDate,$endDate);
+    }
+    elseif($type == "approved"){
+        $jobs = $this->approvedJobData($startDate,$endDate);
+    }
+    elseif($type == "return"){
+        $jobs = $this->returnJobData($startDate,$endDate);
+    }
+    elseif($type == "warning"){
+        $jobs = $this->warningData($startDate,$endDate);
+    }
+    elseif($type == "total_service"){
+        $jobs = $this->totalServiceData($startDate,$endDate);
+    }
+    elseif($type == "completed_service"){
+        $jobs = $this->completedServiceData($startDate,$endDate);
+    }
+    elseif($type == "not_completed_service"){
+        $jobs = $this->notCompletedServiceData($startDate,$endDate);
+    }
+    return response()->json($cardData);
+
+
+}
+
+public function salesData($startDate,$endDate){
+
+        $salesData = BillingSr::with(['statusInfo','clientInfo:id,name,mobile_no'])->whereIn('status', [3,14,6])->whereBetween('d_paid_date', [$startDate, $endDate])->orderBy('d_paid_date', 'asc')->get();
+
+
+        return $salesData;
+
+    }
+
 }
