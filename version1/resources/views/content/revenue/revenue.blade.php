@@ -497,7 +497,7 @@ h5 {
         </div>
 
         <div style="text-align: right; margin-top: 20px;">
-            <button onclick="closeModal()">Close</button>
+            <button onclick="closeModal1()">Close</button>
         </div>
     </div>
 </div>
@@ -527,7 +527,7 @@ h5 {
         </div>
 
         <div style="text-align: right; margin-top: 20px;">
-            <button onclick="closeModal()">Close</button>
+            <button onclick="closeModal1()">Close</button>
         </div>
     </div>
 </div>
@@ -557,7 +557,7 @@ h5 {
         </div>
 
         <div style="text-align: right; margin-top: 20px;">
-            <button onclick="closeModal()">Close</button>
+            <button onclick="closeModal1()">Close</button>
         </div>
     </div>
 </div>
@@ -587,7 +587,7 @@ h5 {
         </div>
 
         <div style="text-align: right; margin-top: 20px;">
-            <button onclick="closeModal()">Close</button>
+            <button onclick="closeModal1()">Close</button>
         </div>
     </div>
 </div>
@@ -615,7 +615,7 @@ h5 {
         </div>
 
         <div style="text-align: right; margin-top: 20px;">
-            <button onclick="closeModal()">Close</button>
+            <button onclick="closeModal2()">Close</button>
         </div>
     </div>
 </div>
@@ -645,7 +645,7 @@ h5 {
         </div>
 
         <div style="text-align: right; margin-top: 20px;">
-            <button onclick="closeModal()">Close</button>
+            <button onclick="closeModal2()">Close</button>
         </div>
     </div>
 </div>
@@ -673,7 +673,7 @@ h5 {
         </div>
 
         <div style="text-align: right; margin-top: 20px;">
-            <button onclick="closeModal()">Close</button>
+            <button onclick="closeModal2()">Close</button>
         </div>
     </div>
 </div>
@@ -700,7 +700,7 @@ h5 {
         </div>
 
         <div style="text-align: right; margin-top: 20px;">
-            <button onclick="closeModal()">Close</button>
+            <button onclick="closeModal2()">Close</button>
         </div>
     </div>
 </div>
@@ -727,7 +727,7 @@ h5 {
         </div>
 
         <div style="text-align: right; margin-top: 20px;">
-            <button onclick="closeModal()">Close</button>
+            <button onclick="closeModal3()">Close</button>
         </div>
     </div>
 </div>
@@ -757,14 +757,14 @@ h5 {
         </div>
 
         <div style="text-align: right; margin-top: 20px;">
-            <button onclick="closeModal()">Close</button>
+            <button onclick="closeModal3()">Close</button>
         </div>
     </div>
 </div>
 
 <div id="stockAmount" class="modal" style="display:none;">
     <div class="modal-content">
-        <h4>Sales Amount</h4>
+        <h4>In Stock Amount</h4>
         
         <div class="table-responsive">
             <table id="jobTable" class="stockAmount">
@@ -784,14 +784,14 @@ h5 {
         </div>
 
         <div style="text-align: right; margin-top: 20px;">
-            <button onclick="closeModal()">Close</button>
+            <button onclick="closeModal3()">Close</button>
         </div>
     </div>
 </div>
 
 <div id="expenseAmount" class="modal" style="display:none;">
     <div class="modal-content">
-        <h4>Sales Amount</h4>
+        <h4>Expense Amount</h4>
         
         <div class="table-responsive">
             <table id="jobTable" class="expenseAmount">
@@ -811,7 +811,7 @@ h5 {
         </div>
 
         <div style="text-align: right; margin-top: 20px;">
-            <button onclick="closeModal()">Close</button>
+            <button onclick="closeModal3()">Close</button>
         </div>
     </div>
 </div>
@@ -1292,7 +1292,7 @@ h5 {
             });
         });
     });
-    function closeModal() {
+    function closeModal1() {
     $('#salesAmount').hide();
     $('#serviceAmount').hide();
     $('#onlineAmount').hide();
@@ -1432,7 +1432,7 @@ function formatDate(dateString) {
             });
         });
     });
-    function closeModal() {
+    function closeModal2() {
     $('#companySales').hide();
     $('#bilingAmount').hide();
     $('#purchaseAmount').hide();
@@ -1568,7 +1568,7 @@ function formatDate(dateString) {
             });
         });
     });
-    function closeModal() {
+    function closeModal3() {
     $('#companyProfitAmount').hide();
     $('#salesProfitAmount').hide();
     $('#stockAmount').hide();
