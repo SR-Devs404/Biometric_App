@@ -196,8 +196,8 @@ h5 {
     position: fixed;
     top: 0;
     left: 0;
-    width: 150%;
-    height: 80%;
+    width: 100%;
+    height: 100%;
     background: rgba(0, 0, 0, 0.6);
     display: flex;
     justify-content: center;
@@ -208,7 +208,7 @@ h5 {
 
 .modal-content {
     width: 90%;
-    max-width: 900px;
+    max-width: 1020px;
     background: #fff;
     padding: 30px;
     border-radius: 16px;
