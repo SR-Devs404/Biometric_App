@@ -603,8 +603,11 @@ public function revenueCardData(Request $request){
     elseif($type == "salesProfitAmount"){
         $cardData = $this->salesProfitCostData($startDate,$endDate);
     }
-    elseif($type == "not_completed_service"){
-        $jobs = $this->notCompletedServiceData($startDate,$endDate);
+    elseif($type == "stockAmount"){
+        $cardData = $this->inStockData($startDate,$endDate);
+    }
+    elseif($type == "expenseAmount"){
+        $cardData = $this->expenseData($startDate,$endDate);
     }
     return response()->json($cardData);
 
@@ -800,6 +803,30 @@ public function salesProfitCostData($startDate, $endDate)
     return $salesProfitCostData;
 }
 
+public function inStockData($startDate,$endDate){
+
+         $start = Carbon::parse($startDate)->startOfMonth();    
+         $end = Carbon::parse($endDate)->endOfMonth();           
+         $nextMonthStart = $end->copy()->addDay()->startOfDay(); 
+
+        
+        $inStock = StockSr::with(['statusInfo','productInfo','dealerInfo:id,name,mobile_no'])->where('status', 17)->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate])->get();
+        $soldStock = StockSr::with(['statusInfo','productInfo','dealerInfo:id,name,mobile_no'])->where('status', 18)->whereDate('sold_at', '>=', $nextMonthStart)->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate])->get();
+
+        $stock = $inStock->merge($soldStock);
+
+        return $stock;
+
+    }
+
+public function expenseData($startDate,$endDate){
+
+        //$purchase = $this->purchase($startDate,$endDate);
+        $expence = Expense::with(['statusInfo','headerInfo'])->where('status',29)->whereBetween('in_date', [$startDate, $endDate])->sum('amount');
+
+
+        return $expence;
+    }
 
 
 }

@@ -649,6 +649,7 @@ h5 {
         </div>
     </div>
 </div>
+
 <div id="purchaseAmount" class="modal" style="display:none;">
     <div class="modal-content">
         <h4>Purchase Amount</h4>
@@ -760,6 +761,62 @@ h5 {
         </div>
     </div>
 </div>
+
+<div id="stockAmount" class="modal" style="display:none;">
+    <div class="modal-content">
+        <h4>Sales Amount</h4>
+        
+        <div class="table-responsive">
+            <table id="jobTable" class="stockAmount">
+                <thead>
+                    <tr>
+                        <th>S.No</th>
+                        <th>Status</th>
+                        <th>Product</th>
+                        <th>Dealer</th>
+                        <th>Purchase Cost</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- Job rows here -->
+                </tbody>
+            </table>
+        </div>
+
+        <div style="text-align: right; margin-top: 20px;">
+            <button onclick="closeModal()">Close</button>
+        </div>
+    </div>
+</div>
+
+<div id="expenseAmount" class="modal" style="display:none;">
+    <div class="modal-content">
+        <h4>Sales Amount</h4>
+        
+        <div class="table-responsive">
+            <table id="jobTable" class="expenseAmount">
+                <thead>
+                    <tr>
+                        <th>S.No</th>
+                        <th>Status</th>
+                        <th>Name</th>
+                        <th>Description</th>
+                        <th>Amount</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- Job rows here -->
+                </tbody>
+            </table>
+        </div>
+
+        <div style="text-align: right; margin-top: 20px;">
+            <button onclick="closeModal()">Close</button>
+        </div>
+    </div>
+</div>
+
+
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/js/all.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
@@ -1461,22 +1518,24 @@ function formatDate(dateString) {
                                 <td>
                                 <span class="badge status-badge" 
                                 style="background-color: ${ cardData.status_info.color };">${cardData.status_info.name}</span></td>
-                                <td>${cardData.invoice_no}</td>
-                                <td>${formatDate(cardData.invoice_date)}</td>
+                                <td style="word-wrap: break-word; white-space: normal;">${cardData.product_info.name}</td>
                                 <td style="word-wrap: break-word; white-space: normal;">${cardData.dealer_info.name}</td>
-                                <td>${cardData.total_amt}</td>
+                                <td>${cardData.purchase_cost}</td>
                             </tr>`;
                         });
                     }
                     else if (type == "expenseAmount") {
-                        data.forEach((item, index) => {
+                        data.forEach((cardData, index) => {
                             rows += `<tr>
                                  <tr>
                                     <td>${index + 1}</td>
-                                    <td>${item.billing}</td>
-                                    <td>${item.purchase}</td>
-                                    <td>${item.profit}</td>
-                                    <td>${item.tax}</td>
+                                <td>
+                                <span class="badge status-badge" 
+                                style="background-color: ${ cardData.status_info.color };">${cardData.status_info.name}</span></td>
+                                <td style="word-wrap: break-word; white-space: normal;">${cardData.header_info.name}</td>
+                                <td style="word-wrap: break-word; white-space: normal;">${cardData.description}</td>
+                                <td>${cardData.amount}</td>
+
                             </tr>`;
                         });
                     }
