@@ -1517,9 +1517,9 @@ function formatDate(dateString) {
                                 <td>${index + 1}</td>
                                 <td>
                                 <span class="badge status-badge" 
-                                style="background-color: ${ cardData.status_info.color };">${cardData.status_info.name ?? ""}</span></td>
-                                <td style="word-wrap: break-word; white-space: normal;">${cardData.product_info.name ?? ""}</td>
-                                <td style="word-wrap: break-word; white-space: normal;">${cardData.dealer_info.name ?? ""}</td>
+                                style="background-color: ${ cardData.status_info.color };">${cardData.status_info.name ?? ''}</span></td>
+                                <td style="word-wrap: break-word; white-space: normal;">${cardData.product_info.name ?? ''}</td>
+                                <td style="word-wrap: break-word; white-space: normal;">${cardData.dealer_info.name ?? ''}</td>
                                 <td>${cardData.purchase_cost}</td>
                             </tr>`;
                         });
