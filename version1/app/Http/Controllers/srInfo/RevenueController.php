@@ -746,7 +746,7 @@ public function salesData($startDate,$endDate){
         ]
     ];
 
-    return response()->json($taxData);
+    return $taxData;
 }
 
 
