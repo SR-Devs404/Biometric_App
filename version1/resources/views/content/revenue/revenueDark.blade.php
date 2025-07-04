@@ -39,6 +39,8 @@
     background-color: #1e1e1e;
     color: #ffffff;
     box-shadow: 2px 2px 10px rgba(255, 255, 255, 0.05);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    cursor: pointer;
 }
 
 .widget-card i {
@@ -85,6 +87,8 @@
     font-weight: bold;
     color: #ffffff;
     box-shadow: 3px 3px 10px rgba(255, 255, 255, 0.05);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    cursor: pointer;
 }
 
 /* Specific Profit Cards */
