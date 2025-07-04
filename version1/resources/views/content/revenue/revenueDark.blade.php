@@ -176,6 +176,127 @@ h5 {
     box-shadow: 0 10px 20px rgba(0,0,0,0.1);
 }
 
+.modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.6);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 10000;
+    transition: opacity 0.3s ease;
+}
+
+
+.modal-content {
+    width: 90%;
+    max-width: 1020px;
+    max-height: 500px;
+    background: #1c1c1c;
+    padding: 30px;
+    border-radius: 16px;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+    animation: slideIn 0.3s ease-out;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    color: #f1f1f1;
+}
+
+.table-responsive {
+    overflow-x: auto;
+    overflow-y: auto;
+    max-height: 400px;
+    border: 1px solid #333;
+    border-radius: 6px;
+}
+
+#jobTable {
+    width: 100%;
+    border-collapse: collapse;
+    color: #fff;
+}
+
+#jobTable thead th {
+    background-color: #2b2b2b;
+    color: #ffffff;
+    text-transform: uppercase;
+    font-weight: 600;
+    font-size: 13px;
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    padding: 12px;
+}
+
+#jobTable tbody td {
+    padding: 14px;
+    font-size: 14px;
+    color: #ffffff;
+    font-weight: 500;
+    border-bottom: 1px solid #444;
+    white-space: normal;
+    word-break: break-word;
+}
+
+#jobTable tbody tr:hover {
+    background-color: rgb(63, 62, 62);
+}
+
+/* Close Button */
+.modal-content button {
+    background-color: #dc3545;
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: background 0.3s ease;
+}
+.modal-content button:hover {
+    background-color: #c82333;
+}
+
+/* Scrollbar */
+.table-responsive::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+.table-responsive::-webkit-scrollbar-thumb {
+    background-color: #555;
+    border-radius: 10px;
+}
+.table-responsive::-webkit-scrollbar-track {
+    background-color: #1c1c1c;
+}
+@keyframes slideIn {
+    from {
+        transform: translateY(-30px);
+        opacity: 0;
+    }
+    to {
+        transform: translateY(0);
+        opacity: 1;
+    }
+}
+.widget-card:hover {
+    transform: scale(1.02);
+    box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+}
+
+.info-card:hover {
+    transform: scale(1.02);
+    box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+}
+
+.profit-card:hover {
+    transform: scale(1.02);
+    box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+}
+
 </style>
 
 <div class="dashboard-container">
@@ -201,7 +322,7 @@ h5 {
 
 
 <div class="widget-row">
-    <div class="widget-card sales">
+    <div class="widget-card sales" data-type="salesAmount">
         <i class="fas fa-shopping-cart"></i>
         <div>
             <h5>Sales Amount</h5>
@@ -210,7 +331,7 @@ h5 {
         </div>
     </div>
 
-    <div class="widget-card service">
+    <div class="widget-card service" data-type="serviceAmount">
         <i class="fas fa-tools"></i>
         <div>
             <h5>Service Amount</h5>
@@ -219,7 +340,7 @@ h5 {
         </div>
     </div>
 
-    <div class="widget-card online">
+    <div class="widget-card online" data-type="onlineAmount">
         <i class="fas fa-globe"></i>
         <div>
             <h5>Online Amount</h5>
@@ -228,7 +349,7 @@ h5 {
         </div>
     </div>
 
-    <div class="widget-card cash">
+    <div class="widget-card cash" data-type="cashAmount">
         <i class="fas fa-wallet"></i>
         <div>
             <h5>Cash Amount</h5>
@@ -239,24 +360,24 @@ h5 {
 </div>
 
 <div class="widget-row">
-    <div class="info-card company-card">
+    <div class="info-card company-card" data-type="companySales">
         <h5>Total Sales</h5>
         <h3 class="amount" id="company-revenue">Loading...</h3>
         <small>Bill Wise</small>
     </div>
 
-    <div class="info-card billing-card">
+    <div class="info-card billing-card" data-type="bilingAmount">
         <h5>Billing</h5>
         <h3 class="amount" id="pending-payments">Loading...</h3>
         <small>Total Sales Auditing</small>
     </div>
 
-    <div class="info-card purchase-card">
+    <div class="info-card purchase-card" data-type="purchaseAmount">
         <h5>Purchase</h5>
         <h3 class="amount" id="expenses">Loading...</h3>
         <small>Bill Wise</small>
     </div>
-    <div class="profit-card billing-profit-card">
+    <div class="info-card billing-profit-card" data-type="taxAmount">
         <h5>Taxing Amount</h5>
         <h3 class="amount" id="billing-profit">Loading...</h3>
         <small>Tax Filing Amount</small>
@@ -265,26 +386,25 @@ h5 {
 </div>
 
 <div class="widget-row">
-    <div class="profit-card company-profit-card">
+    <div class="profit-card company-profit-card" data-type="companyProfitAmount">
         <h5>Company Profit</h5>
         <h3 class="amount" id="company-profit">Loading...</h3>
         <small>Sales + Service</small>
     </div>
 
-    <div class="profit-card sales-profit-card">
+    <div class="profit-card sales-profit-card" data-type="salesProfitAmount">
         <h5>Sales Profit</h5>
         <h3 class="amount" id="sales-profit">Loading...</h3>
         <small>Sales-ProductCost-Tax</small>
     </div>
 
-    <div class="profit-card in-stock-card">
+    <div class="profit-card in-stock-card" data-type="stockAmount">
         <h5>In Stock</h5>
         <h3 class="amount" id="in-stock">Loading...</h3>
         <small>In Stock Amount</small>
     </div>
 
-
-    <div class="profit-card total-expense-card">
+    <div class="profit-card total-expense-card" data-type="expenseAmount">
         <h5>Office Expenses</h5>
         <h3 class="amount" id="total-expense">Loading...</h3>
         <small>Company Expenses</small>
@@ -297,13 +417,13 @@ h5 {
    
         <div class="chart-card">
             <canvas id="dailyChart"></canvas>
-            <h5 style="color: white;">Daily Basis</h5>
+            <h5>Daily Basis</h5>
             <p class="text-success"></p>
         </div>
 
         <div class="chart-card">
             <canvas id="monthlyChart"></canvas>
-            <h5 style="color: white;">Monthly Basis</h5>
+            <h5>Monthly Basis</h5>
             <p></p>
         </div>
     </div>
@@ -311,18 +431,360 @@ h5 {
     <!-- Yearly Chart (Separate Row) -->
     <div class="chart-card">
         <canvas id="yearlyChart"></canvas>
-        <h5 style="color: white;">Yearly Basis</h5>
+        <h5>Yearly Basis</h5>
         <p>Performance over the past year</p>
     </div>
 
     <div class="chart-card">
         <canvas id="wholeChart"></canvas>
-        <h5 style="color: white;">Yearly Profit</h5>
+        <h5>Yearly Profit</h5>
         <p>Profits of whole year</p>
     </div>
 
+</div>
 
+<div id="salesAmount" class="modal" style="display:none;">
+    <div class="modal-content">
+        <h4>Sales Amount</h4>
+        
+        <div class="table-responsive">
+            <table id="jobTable" class="salesAmount">
+                <thead>
+                    <tr>
+                        <th>S.No</th>
+                        <th>Status</th>
+                        <th>Invoice No</th>
+                        <th>Invoice Date</th>
+                        <th>Client</th>
+                        <th>Total Amount</th>
+                        <th>Paid Amount</th>
+                        <th>Paid Date</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- Job rows here -->
+                </tbody>
+            </table>
+        </div>
 
+        <div style="text-align: right; margin-top: 20px;">
+            <button onclick="closeModal1()">Close</button>
+        </div>
+    </div>
+</div>
+
+<div id="serviceAmount" class="modal" style="display:none;">
+    <div class="modal-content">
+        <h4>Service Amount</h4>
+        
+        <div class="table-responsive">
+            <table id="jobTable" class="serviceAmount">
+                <thead>
+                    <tr>
+                        <th>S.No</th>
+                        <th>Status</th>
+                        <th>JOB No</th>
+                        <th>Client</th>
+                        <th>Mobile</th>
+                        <th>Service Amount</th>
+                        <th>Paid Amount</th>
+                        <th>Delivered Date</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- Job rows here -->
+                </tbody>
+            </table>
+        </div>
+
+        <div style="text-align: right; margin-top: 20px;">
+            <button onclick="closeModal1()">Close</button>
+        </div>
+    </div>
+</div>
+
+<div id="onlineAmount" class="modal" style="display:none;">
+    <div class="modal-content">
+        <h4>Online Amount</h4>
+        
+        <div class="table-responsive">
+            <table id="jobTable" class="onlineAmount">
+                <thead>
+                    <tr>
+                        <th>S.No</th>
+                        <th>Status</th>
+                        <th>Ref No</th>
+                        <th>Client</th>
+                        <th>Mobile</th>
+                        <th>Type</th>
+                        <th>Amount</th>
+                        <th>Date</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- Job rows here -->
+                </tbody>
+            </table>
+        </div>
+
+        <div style="text-align: right; margin-top: 20px;">
+            <button onclick="closeModal1()">Close</button>
+        </div>
+    </div>
+</div>
+
+<div id="cashAmount" class="modal" style="display:none;">
+    <div class="modal-content">
+        <h4>Cash Amount</h4>
+        
+        <div class="table-responsive">
+            <table id="jobTable" class="cashAmount">
+                <thead>
+                    <tr>
+                        <th>S.No</th>
+                        <th>Status</th>
+                        <th>Ref No</th>
+                        <th>Client</th>
+                        <th>Mobile</th>
+                        <th>Type</th>
+                        <th>Amount</th>
+                        <th>Date</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- Job rows here -->
+                </tbody>
+            </table>
+        </div>
+
+        <div style="text-align: right; margin-top: 20px;">
+            <button onclick="closeModal1()">Close</button>
+        </div>
+    </div>
+</div>
+
+<div id="companySales" class="modal" style="display:none;">
+    <div class="modal-content">
+        <h4>Sales Amount</h4>
+        
+        <div class="table-responsive">
+            <table id="jobTable" class="companySales">
+                <thead>
+                    <tr>
+                        <th>S.No</th>
+                        <th>Status</th>
+                        <th>Invoice No</th>
+                        <th>Invoice Date</th>
+                        <th>Client</th>
+                        <th>Total Amount</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- Job rows here -->
+                </tbody>
+            </table>
+        </div>
+
+        <div style="text-align: right; margin-top: 20px;">
+            <button onclick="closeModal2()">Close</button>
+        </div>
+    </div>
+</div>
+
+<div id="bilingAmount" class="modal" style="display:none;">
+    <div class="modal-content">
+        <h4>Billing Amount</h4>
+        
+        <div class="table-responsive">
+            <table id="jobTable" class="bilingAmount">
+                <thead>
+                    <tr>
+                        <th>S.No</th>
+                        <th>Status</th>
+                        <th>Invoice No</th>
+                        <th>Invoice Date</th>
+                        <th>Client</th>
+                        <th>Type</th>
+                        <th>Amount</th>
+                        <th>Bill Amount</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- Job rows here -->
+                </tbody>
+            </table>
+        </div>
+
+        <div style="text-align: right; margin-top: 20px;">
+            <button onclick="closeModal2()">Close</button>
+        </div>
+    </div>
+</div>
+
+<div id="purchaseAmount" class="modal" style="display:none;">
+    <div class="modal-content">
+        <h4>Purchase Amount</h4>
+        
+        <div class="table-responsive">
+            <table id="jobTable" class="purchaseAmount">
+                <thead>
+                    <tr>
+                        <th>S.No</th>
+                        <th>Status</th>
+                        <th>Invoice No</th>
+                        <th>Invoice Date</th>
+                        <th>Dealer</th>
+                        <th>Total Amount</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- Job rows here -->
+                </tbody>
+            </table>
+        </div>
+
+        <div style="text-align: right; margin-top: 20px;">
+            <button onclick="closeModal2()">Close</button>
+        </div>
+    </div>
+</div>
+
+<div id="taxAmount" class="modal" style="display:none;">
+    <div class="modal-content">
+        <h4>Tax Amount</h4>
+        
+        <div class="table-responsive">
+            <table id="jobTable" class="taxAmount">
+                <thead>
+                    <tr>
+                        <th>S.No</th>
+                        <th>Billing</th>
+                        <th>Purchase</th>
+                        <th>Profit (Billing - Purchase)</th>
+                        <th>Tax (18% of Profit)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- Job rows here -->
+                </tbody>
+            </table>
+        </div>
+
+        <div style="text-align: right; margin-top: 20px;">
+            <button onclick="closeModal2()">Close</button>
+        </div>
+    </div>
+</div>
+
+<div id="companyProfitAmount" class="modal" style="display:none;">
+    <div class="modal-content">
+        <h4>Company Profit</h4>
+        
+        <div class="table-responsive">
+            <table id="jobTable" class="companyProfitAmount">
+                <thead>
+                    <tr>
+                        <th>S.No</th>
+                        <th>Sales</th>
+                        <th>Service</th>
+                        <th>Expense</th>
+                        <th>Profit (Sales + Service) - Expense</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- Job rows here -->
+                </tbody>
+            </table>
+        </div>
+
+        <div style="text-align: right; margin-top: 20px;">
+            <button onclick="closeModal3()">Close</button>
+        </div>
+    </div>
+</div>
+
+<div id="salesProfitAmount" class="modal" style="display:none;">
+    <div class="modal-content">
+        <h4>Sales Amount</h4>
+        
+        <div class="table-responsive">
+            <table id="jobTable" class="salesProfitAmount">
+                <thead>
+                    <tr>
+                        <th>S.No</th>
+                        <th>Status</th>
+                        <th>Invoice No</th>
+                        <th>Invoice Date</th>
+                        <th>Client</th>
+                        <th>Total Amount</th>
+                        <th>Purchase Cost</th>
+                        <th>Profit</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- Job rows here -->
+                </tbody>
+            </table>
+        </div>
+
+        <div style="text-align: right; margin-top: 20px;">
+            <button onclick="closeModal3()">Close</button>
+        </div>
+    </div>
+</div>
+
+<div id="stockAmount" class="modal" style="display:none;">
+    <div class="modal-content">
+        <h4>In Stock Amount</h4>
+        
+        <div class="table-responsive">
+            <table id="jobTable" class="stockAmount">
+                <thead>
+                    <tr>
+                        <th>S.No</th>
+                        <th>Status</th>
+                        <th>Product</th>
+                        <th>Dealer</th>
+                        <th>Purchase Cost</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- Job rows here -->
+                </tbody>
+            </table>
+        </div>
+
+        <div style="text-align: right; margin-top: 20px;">
+            <button onclick="closeModal3()">Close</button>
+        </div>
+    </div>
+</div>
+
+<div id="expenseAmount" class="modal" style="display:none;">
+    <div class="modal-content">
+        <h4>Expense Amount</h4>
+        
+        <div class="table-responsive">
+            <table id="jobTable" class="expenseAmount">
+                <thead>
+                    <tr>
+                        <th>S.No</th>
+                        <th>Status</th>
+                        <th>Name</th>
+                        <th>Description</th>
+                        <th>Amount</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- Job rows here -->
+                </tbody>
+            </table>
+        </div>
+
+        <div style="text-align: right; margin-top: 20px;">
+            <button onclick="closeModal3()">Close</button>
+        </div>
+    </div>
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/js/all.min.js"></script>
@@ -700,6 +1162,418 @@ h5 {
             }
         }, 1000);  // Check every second if we need to update the chart
     });
+</script>
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        // When a widget-card is clicked
+        document.querySelectorAll('.widget-card').forEach(card => {
+            card.addEventListener('click', function () {
+                const type = this.getAttribute('data-type');
+                const dateRangeValue = document.getElementById("filterDateRange").value;
+                
+                if (!dateRangeValue.includes('to')) {
+                    alert('Please select a valid date range first.');
+                    return;
+                }
+
+                const [startDate, endDate] = dateRangeValue.split(' to ');
+
+                // Send AJAX request with type, startDate, and endDate
+                fetch("{{ route('revenue-card-data') }}", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "X-CSRF-TOKEN": document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+                    },
+                    body: JSON.stringify({
+                        type: type,
+                        start_date: startDate.trim(),
+                        end_date: endDate.trim()
+                    })
+                })
+                .then(response => response.json())
+                .then(data => {
+                    let rows = '';
+                    if (data.length === 0) {
+                        rows = '<tr><td colspan="8" style="text-align: center">No data found for the selected filter.</td></tr>';
+                    } else {
+                        if (type == "salesAmount") {
+                        data.forEach((cardData, index) => {
+                            rows += `<tr>
+                                <td>${index + 1}</td>
+                                <td>
+                                <span class="badge status-badge" 
+                                style="background-color: ${ cardData.status_info.color };">${cardData.status_info.name}</span></td>
+                                <td>${cardData.invoice_no}</td>
+                                <td>${formatDate(cardData.created_at)}</td>
+                                <td style="word-wrap: break-word; white-space: normal;">${cardData.client_info.name}</td>
+                                <td>${cardData.total_amt}</td>
+                                <td>${cardData.paid_amt}</td>
+                                <td>${formatDate(cardData.paid_date)}</td>
+                            </tr>`;
+                        });
+                    }
+                   else if (type == "serviceAmount") {
+                        data.forEach((job, index) => {
+                            rows += `<tr>
+                                <td>${index + 1}</td>
+                                <td>
+                                <span class="badge status-badge" 
+                                style="background-color: ${ job.status_info.color };">${job.status_info.name}</span></td>
+                                <td>${job.job_id}</td>
+                                <td style="word-wrap: break-word; white-space: normal;">${job.client_info.name}</td>
+                                <td>${job.client_info.mobile_no}</td>
+                                <td>${job.service_amount}</td>
+                                <td>${job.paid_amount}</td>
+                                <td>${formatDate(job.delivered_date)}</td>
+                            </tr>`;
+                        });
+                    }
+                    else if (type == "onlineAmount" || type == "cashAmount") {
+                        data.forEach((cardData, index) => {
+                            rows += `<tr>
+                                <td>${index + 1}</td>
+                                <td>
+                                    <span class="badge status-badge" 
+                                    style="background-color: ${cardData.color};">${cardData.status}</span>
+                                </td>
+                                <td>${cardData.refNo}</td>
+                                <td style="word-wrap: break-word; white-space: normal;">${cardData.client}</td>
+                                <td>${cardData.mobile}</td>
+                                <td>${cardData.type}</td>
+                                <td>${cardData.amount}</td>
+                                <td>${formatDate(cardData.date)}</td>
+                            </tr>`;
+                        });
+                    }
+                    
+                    }
+
+                    if (type == "salesAmount") {
+                     document.querySelector(".salesAmount tbody").innerHTML = rows;
+                    document.getElementById("salesAmount").style.display = "flex";
+
+                    }
+                   else if (type == "serviceAmount") {
+                    document.querySelector(".serviceAmount tbody").innerHTML = rows;
+                    document.getElementById("serviceAmount").style.display = "flex";
+
+                    }
+                    else if (type == "onlineAmount") {
+                    document.querySelector(".onlineAmount tbody").innerHTML = rows;
+                    document.getElementById("onlineAmount").style.display = "flex";
+
+                    }
+                    else if (type == "cashAmount") {
+                    document.querySelector(".cashAmount tbody").innerHTML = rows;
+                    document.getElementById("cashAmount").style.display = "flex";
+
+                    }
+                    
+                })
+                .catch(error => {
+                    console.error("Error fetching job data:", error);
+                });
+            });
+        });
+    });
+    function closeModal1() {
+    $('#salesAmount').hide();
+    $('#serviceAmount').hide();
+    $('#onlineAmount').hide();
+    $('#cashAmount').hide();
+}
+function formatDate(dateString) {
+    if (!dateString) return '';
+    const date = new Date(dateString);
+    const day = String(date.getDate()).padStart(2, '0');
+    const month = String(date.getMonth() + 1).padStart(2, '0');  // Months are 0-based
+    const year = date.getFullYear();  // Full year (4 digits)
+    return `${day}-${month}-${year}`;
+}
+</script>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        // When a widget-card is clicked
+        document.querySelectorAll('.info-card').forEach(card => {
+            card.addEventListener('click', function () {
+                const type = this.getAttribute('data-type');
+                const dateRangeValue = document.getElementById("filterDateRange").value;
+                
+                if (!dateRangeValue.includes('to')) {
+                    alert('Please select a valid date range first.');
+                    return;
+                }
+
+                const [startDate, endDate] = dateRangeValue.split(' to ');
+
+                // Send AJAX request with type, startDate, and endDate
+                fetch("{{ route('revenue-card-data') }}", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "X-CSRF-TOKEN": document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+                    },
+                    body: JSON.stringify({
+                        type: type,
+                        start_date: startDate.trim(),
+                        end_date: endDate.trim()
+                    })
+                })
+                .then(response => response.json())
+                .then(data => {
+                    let rows = '';
+                    if (data.length === 0) {
+                        rows = '<tr><td colspan="8" style="text-align: center">No data found for the selected filter.</td></tr>';
+                    } else {
+                        
+                        if (type == "companySales") {
+                        data.forEach((cardData, index) => {
+                            rows += `<tr>
+                                <td>${index + 1}</td>
+                                <td>
+                                <span class="badge status-badge" 
+                                style="background-color: ${ cardData.status_info.color };">${cardData.status_info.name}</span></td>
+                                <td>${cardData.invoice_no}</td>
+                                <td>${formatDate(cardData.created_at)}</td>
+                                <td style="word-wrap: break-word; white-space: normal;">${cardData.client_info.name}</td>
+                                <td>${cardData.total_amt}</td>
+                            </tr>`;
+                        });
+                    }
+                    if (type == "bilingAmount") {
+                        data.forEach((cardData, index) => {
+                            rows += `<tr>
+                                <td>${index + 1}</td>
+                                <td>
+                                <span class="badge status-badge" 
+                                style="background-color: ${ cardData.status_info.color };">${cardData.status_info.name}</span></td>
+                                <td>${cardData.invoice_no}</td>
+                                <td>${formatDate(cardData.created_at)}</td>
+                                <td style="word-wrap: break-word; white-space: normal;">${cardData.client_info.name}</td>
+                                <td>${
+                                    cardData.type == 1 ? 'GST' : 
+                                    cardData.type == 2 ? 'Non GST' : 
+                                    cardData.type == 3 ? 'IGST' : ''
+                                }</td>
+                                <td>${cardData.total_amt}</td>
+                                <td>${cardData.bill_total_amt}</td>
+                            </tr>`;
+                        });
+                    }
+                    else if (type == "purchaseAmount") {
+                        data.forEach((cardData, index) => {
+                            rows += `<tr>
+                                <td>${index + 1}</td>
+                                <td>
+                                <span class="badge status-badge" 
+                                style="background-color: ${ cardData.status_info.color };">${cardData.status_info.name}</span></td>
+                                <td>${cardData.invoice_no}</td>
+                                <td>${formatDate(cardData.invoice_date)}</td>
+                                <td style="word-wrap: break-word; white-space: normal;">${cardData.dealer_info.name}</td>
+                                <td>${cardData.total_amt}</td>
+                            </tr>`;
+                        });
+                    }
+                    else if (type == "taxAmount") {
+                        data.forEach((item, index) => {
+                            rows += `<tr>
+                                 <tr>
+                                    <td>${index + 1}</td>
+                                    <td>${item.billing}</td>
+                                    <td>${item.purchase}</td>
+                                    <td>${item.profit}</td>
+                                    <td>${item.tax}</td>
+                            </tr>`;
+                        });
+                    }
+                    }
+
+                    if (type == "companySales") {
+                    document.querySelector(".companySales tbody").innerHTML = rows;
+                    document.getElementById("companySales").style.display = "flex";
+
+                    }
+                    else if (type == "bilingAmount") {
+                    document.querySelector(".bilingAmount tbody").innerHTML = rows;
+                    document.getElementById("bilingAmount").style.display = "flex";
+
+                    }
+                    else if (type == "purchaseAmount") {
+                    document.querySelector(".purchaseAmount tbody").innerHTML = rows;
+                    document.getElementById("purchaseAmount").style.display = "flex";
+
+                    }
+                    else if (type == "taxAmount") {
+                    document.querySelector(".taxAmount tbody").innerHTML = rows;
+                    document.getElementById("taxAmount").style.display = "flex";
+
+                    }
+                })
+                .catch(error => {
+                    console.error("Error fetching job data:", error);
+                });
+            });
+        });
+    });
+    function closeModal2() {
+    $('#companySales').hide();
+    $('#bilingAmount').hide();
+    $('#purchaseAmount').hide();
+    $('#taxAmount').hide();
+}
+function formatDate(dateString) {
+    if (!dateString) return '';
+    const date = new Date(dateString);
+    const day = String(date.getDate()).padStart(2, '0');
+    const month = String(date.getMonth() + 1).padStart(2, '0');  // Months are 0-based
+    const year = date.getFullYear();  // Full year (4 digits)
+    return `${day}-${month}-${year}`;
+}
+</script>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        // When a widget-card is clicked
+        document.querySelectorAll('.profit-card').forEach(card => {
+            card.addEventListener('click', function () {
+                const type = this.getAttribute('data-type');
+                const dateRangeValue = document.getElementById("filterDateRange").value;
+                
+                if (!dateRangeValue.includes('to')) {
+                    alert('Please select a valid date range first.');
+                    return;
+                }
+
+                const [startDate, endDate] = dateRangeValue.split(' to ');
+
+                // Send AJAX request with type, startDate, and endDate
+                fetch("{{ route('revenue-card-data') }}", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "X-CSRF-TOKEN": document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+                    },
+                    body: JSON.stringify({
+                        type: type,
+                        start_date: startDate.trim(),
+                        end_date: endDate.trim()
+                    })
+                })
+                .then(response => response.json())
+                .then(data => {
+                    let rows = '';
+                    if (data.length === 0) {
+                        rows = '<tr><td colspan="8" style="text-align: center">No data found for the selected filter.</td></tr>';
+                    } else {
+                        
+                        if (type == "companyProfitAmount") {
+                        data.forEach((item, index) => {
+                            rows += `<tr>
+                                 <tr>
+                                    <td>${index + 1}</td>
+                                    <td>${item.sales}</td>
+                                    <td>${item.service}</td>
+                                    <td>${item.expense}</td>
+                                    <td>${item.profit}</td>
+                            </tr>`;
+                        });
+                    }
+                    if (type == "salesProfitAmount") {
+                        data.forEach((cardData, index) => {
+                            rows += `<tr>
+                                <td>${index + 1}</td>
+                                <td>
+                                <span class="badge status-badge" 
+                                style="background-color: ${ cardData.status_info.color };">${cardData.status_info.name}</span></td>
+                                <td>${cardData.invoice_no}</td>
+                                <td>${formatDate(cardData.created_at)}</td>
+                                <td style="word-wrap: break-word; white-space: normal;">${cardData.client_info.name}</td>
+                                <td>${cardData.total_amt}</td>
+                                <td>${cardData.purchase_cost}</td>
+                                <td>${cardData.profit}</td>
+                            </tr>`;
+                        });
+                    }
+                    else if (type == "stockAmount") {
+                            data.forEach((cardData, index) => {
+                                rows += `<tr>
+                                    <td>${index + 1}</td>
+                                    <td>
+                                        <span class="badge status-badge" 
+                                        style="background-color: ${cardData.status_info?.color ?? '#ccc'};">
+                                            ${cardData.status_info?.name ?? ''}
+                                        </span>
+                                    </td>
+                                    <td style="word-wrap: break-word; white-space: normal;">
+                                        ${cardData.product_info?.name ?? ''}
+                                    </td>
+                                    <td style="word-wrap: break-word; white-space: normal;">
+                                        ${cardData.dealer_info?.name ?? ''}
+                                    </td>
+                                    <td>${cardData.purchase_cost ?? 0}</td>
+                                </tr>`;
+                            });
+                        }
+                    else if (type == "expenseAmount") {
+                        data.forEach((cardData, index) => {
+                            rows += `<tr>
+                                 <tr>
+                                    <td>${index + 1}</td>
+                                <td>
+                                <span class="badge status-badge" 
+                                style="background-color: ${ cardData.status_info.color };">${cardData.status_info.name}</span></td>
+                                <td style="word-wrap: break-word; white-space: normal;">${cardData.header_info.name}</td>
+                                <td style="word-wrap: break-word; white-space: normal;">${cardData.description}</td>
+                                <td>${cardData.amount}</td>
+
+                            </tr>`;
+                        });
+                    }
+                    }
+
+                    if (type == "companyProfitAmount") {
+                    document.querySelector(".companyProfitAmount tbody").innerHTML = rows;
+                    document.getElementById("companyProfitAmount").style.display = "flex";
+
+                    }
+                    else if (type == "salesProfitAmount") {
+                    document.querySelector(".salesProfitAmount tbody").innerHTML = rows;
+                    document.getElementById("salesProfitAmount").style.display = "flex";
+
+                    }
+                    else if (type == "stockAmount") {
+                    document.querySelector(".stockAmount tbody").innerHTML = rows;
+                    document.getElementById("stockAmount").style.display = "flex";
+
+                    }
+                    else if (type == "expenseAmount") {
+                    document.querySelector(".expenseAmount tbody").innerHTML = rows;
+                    document.getElementById("expenseAmount").style.display = "flex";
+
+                    }
+                })
+                .catch(error => {
+                    console.error("Error fetching job data:", error);
+                });
+            });
+        });
+    });
+    function closeModal3() {
+    $('#companyProfitAmount').hide();
+    $('#salesProfitAmount').hide();
+    $('#stockAmount').hide();
+    $('#expenseAmount').hide();
+}
+function formatDate(dateString) {
+    if (!dateString) return '';
+    const date = new Date(dateString);
+    const day = String(date.getDate()).padStart(2, '0');
+    const month = String(date.getMonth() + 1).padStart(2, '0');  // Months are 0-based
+    const year = date.getFullYear();  // Full year (4 digits)
+    return `${day}-${month}-${year}`;
+}
 </script>
 
 @endsection
