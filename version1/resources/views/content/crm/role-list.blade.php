@@ -220,23 +220,13 @@
         <form id="role-form">
           @csrf
           <input type="hidden" class="form-label" name="role_id" id="role-id" value="0"> 
+          <input type="hidden" class="form-label" name="type" id="role_type" value="1">
           <div class="mb-4">
           <div class="form-floating form-floating-outline">
                 <input type="text" class="form-control" id="role-role" name="role" value="" />
                 <label for="role-role"><i class="mdi mdi-account"></i> Role</label>
           </div>
-            </div>
-            <div class="row mb-4">
-            <div class="form-floating form-floating-outline">
-                <select id="role_type" name="type" class="form-select text-capitalize" required>
-                  <option value="" disabled selected>Select Type</option>
-                  @foreach($types as $type)
-                    <option value="{{ $type->id }}">{{ $type->name }}</option>
-                  @endforeach
-                </select> 
-                <label for="role_type">Type</label>
-            </div>         
-          </div>  
+            </div>  
         </form>
       </div>
       <div class="modal-footer">
@@ -424,21 +414,11 @@
         <form id="tenant-form">
           @csrf
           <!-- Role Input -->
+           <input type="hidden" class="form-label" name="type" id="type" value="1">
           <div class="input-group input-group-merge mb-4">
             <span id="input-group-text" class="input-group-text"><i class="mdi mdi-account-outline"></i></span>
             <input type="text" class="form-control" id="role" name="role" placeholder="Role" aria-label="Role" required />
           </div>
-
-          <div class="row mb-4">
-               <label for="type" class="form-label">Type</label>
-                <select id="type" name="type" class="form-select text-capitalize" required>
-                  <option value="" disabled selected>Select Type</option>
-                  @foreach($types as $type)
-                    <option value="{{ $type->id }}">{{ $type->name }}</option>
-                  @endforeach
-                </select>          
-          </div>
-
           <!-- Main Menu -->
           <div class="mb-4">
           <label class="form-label d-flex align-items-center">
