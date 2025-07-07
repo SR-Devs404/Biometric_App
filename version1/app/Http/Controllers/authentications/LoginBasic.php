@@ -26,12 +26,6 @@ class LoginBasic extends Controller
         'password' => 'required|string',
     ]);
 
-    $currentHour = now()->format('H');
-    $currentDay = now()->format('l');
-
-    // Determine the tenant based on the request URL
-    $host = $request->getHost();
-
     // Prepare credentials for authentication
     $credentials = [
         filter_var($request->input('email-username'), FILTER_VALIDATE_EMAIL) ? 'email' : 'mobile_no' => $request->input('email-username'),
@@ -39,16 +33,6 @@ class LoginBasic extends Controller
     ];
 
     if (Auth::attempt($credentials)) {
-        // Check login time restriction for users who are not role_id = 1
-        if (($currentDay === 'Sunday' || $currentHour < 10 || $currentHour >= 20) && Auth::user()->role_id != 1) {
-            Auth::logout(); // Logout the user
-            if($currentDay === 'Sunday'){
-                return response()->json(['success' => false, 'message' => 'Login allowed only on Working Days.'], 400);
-            }
-            else{
-                return response()->json(['success' => false, 'message' => 'Login allowed only between 10 AM and 8 PM.'], 400);
-            }
-        }
 
         $request->session()->regenerate();
         return response()->json(['success' => true, 'message' => 'Login Successful!'], 200);
