@@ -117,8 +117,7 @@ class UserManagementController extends Controller
 
     public function userCreation(Request $request){
         $request->validate([
-            'first_name' => 'required|string',
-            'last_name' => 'required|string',
+            'name' => 'required|string',
             'email' => 'nullable|string|unique:users,email',
             'mobile' => 'required|numeric|unique:users,mobile_no',
             'role' => 'required',
@@ -135,16 +134,14 @@ class UserManagementController extends Controller
             // Start the transaction
             DB::beginTransaction();
 
-            $profileImagePath = $this->generateProfileImage($request->first_name, $request->last_name);
+            $profileImagePath = $this->generateProfileImage($request->name);
 
             $UserCount = User::where('type',2)->withTrashed()->count();
 
             $userID = "E-". $UserCount + 1;
 
             $client = User::create([
-                'first_name' => $request->first_name,
-                'last_name' => $request->last_name,
-                'name' => trim($request->first_name . " " . $request->last_name),
+                'name' => $request->name,
                 'user_id' => $userID,
                 'menu'=> $roleData->menu,
                 'sub_menu'=> $roleData->sub_menu,
@@ -235,15 +232,14 @@ class UserManagementController extends Controller
             }
     }
 
-    public function generateProfileImage($firstName, $lastName)
+    public function generateProfileImage($name)
 {
     // Set the image size
     $width = 120;
     $height = 120;
 
     // Generate initials from first and last name
-    $initials = strtoupper(substr($firstName, 0, 1) . substr($lastName, 0, 1));
-
+    $initials = strtoupper(substr($name, 0, 2));
     // Create a blank image
     $image = imagecreatetruecolor($width, $height);
     if ($image === false) {
