@@ -178,8 +178,7 @@ class UserManagementController extends Controller
     public function userUpdation(Request $request){
 
         $request->validate([
-            'first_name' => 'required|string',
-            'last_name' => 'required|string',
+            'name' => 'required|string',
             'email' => 'nullable|string|email|unique:users,email,' . $request->id,
             'mobile' => 'required|string|unique:users,mobile_no,' . $request->id,
             'role' => 'required',
@@ -195,16 +194,10 @@ class UserManagementController extends Controller
     
             $roleData = Role::find($request->role);
 
-            if(!empty($request->first_name)){
-                $name = trim($request->first_name . " " . $request->last_name);
-            }
-            else{
                 $name = $request->name;
-            }
+            
     
             if ($user) {
-                $user->first_name = $request->first_name;
-                $user->last_name =  $request->last_name;
                 $user->name = $name;
                 $user->menu = $roleData->menu;
                 $user->sub_menu = $roleData->sub_menu;
