@@ -659,14 +659,14 @@ public function statusCategoryCreation(Request $request){
 
         $app = env('APP_ENV');
 
-                if($app === "local"){ 
-                         DB::connection('live_mysql')->table('status_categories')->insert([
-        'name' => $request->name,
-        'menu_id' => $request->menu,
-        'created_at' => now(),
-        'updated_at' => now(),
-    ]);
-        }    
+    //             if($app === "local"){ 
+    //                      DB::connection('live_mysql')->table('status_categories')->insert([
+    //     'name' => $request->name,
+    //     'menu_id' => $request->menu,
+    //     'created_at' => now(),
+    //     'updated_at' => now(),
+    // ]);
+    //     }    
                 
         
         DB::commit();
@@ -705,16 +705,16 @@ public function statusCategoryUpdation(Request $request){
 
         $app = env('APP_ENV');
 
-                if($app === "local"){ 
-                        DB::connection('live_mysql')
-                        ->table('status_categories')
-                        ->where('id', $statusCategory->id)
-                        ->update([
-                            'name' => $request->name,
-                            'menu_id' => $request->menu,
-                            'updated_at' => now(),
-                        ]);
-                }    
+    //             if($app === "local"){ 
+    //                     DB::connection('live_mysql')
+    //                     ->table('status_categories')
+    //                     ->where('id', $statusCategory->id)
+    //                     ->update([
+    //                         'name' => $request->name,
+    //                         'menu_id' => $request->menu,
+    //                         'updated_at' => now(),
+    //                     ]);
+    //             }    
                 
     }
 
