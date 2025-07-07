@@ -206,8 +206,6 @@
             <tr class="clickable-row" 
             data-id="{{ $user->id }}" 
             data-name="{{ $user->name }}" 
-            data-first_name="{{ $user->first_name }}" 
-            data-last_name="{{ $user->last_name }}"
             data-userID="{{ $user->user_id}}" 
             data-email="{{ $user->email}}"
             data-address="{{ $user->address}}"
@@ -522,9 +520,7 @@
             let mobile = row.getAttribute('data-mobileNo');
             // Populate modal fields
             
-            document.getElementById('name').value = name;
-            document.getElementById('edit_first_name').value = first_name;
-            document.getElementById('edit_last_name').value = last_name;
+            document.getElementById('edit_name').value = name;
             document.getElementById('edit_mobile_no').value = mobile;
             document.getElementById('edit_address').value = address;
             document.getElementById('id').value = id;
