@@ -323,7 +323,7 @@
 
                 <!-- Mobile Number and Email -->
                 <div class="row mb-4">
-                  <div class="col-md-6">
+                  <div class="col-md-12">
                     <div class="input-group input-group-merge">
                       <span class="input-group-text"><i class="mdi mdi-phone"></i></span>
                       <input type="text" class="form-control" id="mobile_no" name="mobile" 
@@ -332,7 +332,12 @@
                         oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 10);" />
                                           </div>
                   </div>
-                  <div class="col-md-6">
+                  
+                </div>
+
+                <div class="row mb-4">
+                  
+                  <div class="col-md-12">
                     <div class="input-group input-group-merge">
                       <span class="input-group-text"><i class="mdi mdi-email"></i></span>
                       <input type="email" class="form-control" id="email" name="email" placeholder="example@gmail.com" aria-label="example@gmail.com" />
@@ -397,7 +402,7 @@
 
                 <!-- Mobile Number and Email -->
                 <div class="row mb-4">
-                  <div class="col-md-6">
+                  <div class="col-md-12">
                     <div class="input-group input-group-merge">
                       <span class="input-group-text"><i class="mdi mdi-phone"></i></span>
                       <input type="text" class="form-control" id="edit_mobile_no" name="mobile" 
@@ -406,7 +411,12 @@
                         oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 10);" />
                                           </div>
                   </div>
-                  <div class="col-md-6">
+                  
+                </div>
+
+                <div class="row mb-4">
+                  
+                  <div class="col-md-12">
                     <div class="input-group input-group-merge">
                       <span class="input-group-text"><i class="mdi mdi-email"></i></span>
                       <input type="email" class="form-control" id="edit_email" name="email" placeholder="example@gmail.com" aria-label="example@gmail.com" />
