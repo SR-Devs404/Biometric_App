@@ -115,15 +115,7 @@
 <div class="card" style="margin-top: -10px;">
     <div class="card-header d-flex justify-content-between align-items-center">
     <div>
-    <a href="{{ route('export-job-sr', [
-                'category' => request('category'),
-                'product' => request('product'),
-                'status_id' => request('status_id'),
-                'filter_date_range' => request('filter_date_range'),
-                'search' => request('search')
-            ]) }}" class="btn btn-secondary">
-                <i class="mdi mdi-file-excel-outline"></i> Export
-            </a>
+    
 </div>
 
         <div class="d-flex align-items-center">
