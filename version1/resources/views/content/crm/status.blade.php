@@ -107,7 +107,7 @@
             <!-- Reset Filters Button -->
             <button type="button" class="btn btn-danger ms-2" onclick="resetFilters()">Reset Filters</button>
         </div>
-        <form method="GET" action="{{ route('staus-list') }}" id="filterForm">
+        <form method="GET" action="{{ route('status-list') }}" id="filterForm">
             
     </div>
 </div>
@@ -220,7 +220,7 @@
   <div class="modal-dialog">
     <div class="modal-content">
       <div class="modal-header">
-        <h5 class="modal-title" id="tenantRegistrationModalLabel">Staus Creations</h5>
+        <h5 class="modal-title" id="tenantRegistrationModalLabel">Status Creations</h5>
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
       <div class="modal-body">
@@ -262,7 +262,7 @@
   <div class="modal-dialog">
     <div class="modal-content">
       <div class="modal-header">
-        <h5 class="modal-title" id="statusModalLabel">Staus Updation</h5>
+        <h5 class="modal-title" id="statusModalLabel">Status Updation</h5>
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
       <div class="modal-body">
@@ -383,7 +383,7 @@ $(document).ready(function () {
 
                   showAlert(response.message, 'alert-success', 'mdi mdi-check-circle-outline');
           setTimeout(() => {
-            window.location.href = "{{ route('staus-list') }}";
+            window.location.href = "{{ route('status-list') }}";
           }, 3000);
         } else {
           $('#tenantRegistrationModal').modal('hide');
@@ -504,7 +504,7 @@ showLoader();
 <script>
     window.routes = {
         dataDelete: "{{ route('data-delete') }}",
-        clientList: "{{ route('staus-list') }}"
+        clientList: "{{ route('status-list') }}"
     };
     csrfToken = "{{ csrf_token() }}";  // Corrected the variable name
 </script>
