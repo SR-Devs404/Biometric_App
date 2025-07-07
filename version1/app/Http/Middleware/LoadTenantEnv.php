@@ -20,12 +20,7 @@ class LoadTenantEnv
     public function handle($request, Closure $next)
     {
         $host = $request->getHost(); // or use $request->url() if needed
-        $tenant = Tenant::where('url', $host)->first();
-
-        if ($tenant) {
-            // Load the tenant-specific .env file
-            $this->loadTenantEnv($tenant->name);
-        }
+        
 
         return $next($request);
     }
