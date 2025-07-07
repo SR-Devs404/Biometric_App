@@ -238,6 +238,14 @@
                     {{ ($userList->currentPage() - 1) * $userList->perPage() + $index + 1 }} <!-- Pagination S.NO -->
                 </td>
                 <td style="min-width: 150px; max-width: 100%;">
+                      <span 
+                          class="badge status-badge" 
+                          style="background-color: {{ $user->statusInfo->color }};" 
+                          onclick="openStatusModal('{{ $user->id }}','{{$user->status}}')">
+                          {{ $user->statusInfo->name }}
+                      </span>
+                  </td>
+                <td style="min-width: 150px; max-width: 100%;">
                     <a href="#" 
                       onclick="handleClick(event, '{{ route('account-settings', ['id' => $user->id]) }}')" 
                       title="Edit" 
@@ -251,9 +259,7 @@
                 <td style="min-width: 150px; max-width: 100%;">{{ $user->menuNames }}</td>
                 <td style="min-width: 150px; max-width: 100%;">{{ $user->subMenuNames }}</td>
                 <td style="min-width: 150px; max-width: 100%;">{{ $user->optionNames }}</td>
-                <td style=" min-width: 150px; max-width: 100%;">
-                    <span class="badge" style="background-color: {{ $user->statusInfo->color }};">{{ $user->statusInfo->name }}</span>
-                </td>
+                
                 <td style="min-width: 150px; max-width: 100%;">{{ $user->createdByInfo->name }}</td>
                 <td style="min-width: 150px; max-width: 100%;">{{ $user->updatedByInfo->name ?? '' }}</td>
                 <td style="min-width: 150px; max-width: 100%;">{{ $user->created_at }}</td>
@@ -267,7 +273,45 @@
 
 </div>
 
+<div class="modal fade" id="statusModal" tabindex="-1" aria-labelledby="statusModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="statusModalLabel">Staus Updations</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <form id="status-form">
+          @csrf
+          <input type="hidden" class="form-label" name="user_id" id="status-id" value="0"> 
+          <div class="mb-4">
+              <label for="user-status" class="form-label">Status</label>
+              <select id="user-status" name="status" class="form-select text-capitalize w-100">
+                <option value="" disabled selected>Select Status</option>
+                @foreach($statusList as $status)
+                  <option value="{{ $status->id }}">{{ $status->name }}</option>
+                @endforeach
+              </select>
+            </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+        <button type="submit" class="btn btn-primary" form="status-form">Update</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+
 <!-- Pagination -->
+@php
+    $currentPage = $userList->currentPage();
+    $lastPage = $userList->lastPage();
+    $start = max(1, $currentPage - 4); // Ensure the first page starts correctly
+    $end = min($lastPage, $start + 9); // Limit to 10 pages
+@endphp
+
 <div class="card-footer d-flex justify-content-between align-items-center p-3 bg-light border-top">
     <div>
         Showing <strong>{{ $userList->firstItem() }}</strong> to <strong>{{ $userList->lastItem() }}</strong> of <strong>{{ $userList->total() }}</strong> entries
@@ -281,12 +325,12 @@
                 </a>
             </li>
 
-            <!-- Pagination Links -->
-            @foreach ($userList->getUrlRange(1, $userList->lastPage()) as $page => $url)
-                <li class="page-item {{ $page == $userList->currentPage() ? 'active' : '' }}">
-                    <a class="page-link" href="{{ $url }}">{{ $page }}</a>
+            <!-- Pagination Links (Limited to 10) -->
+            @for ($page = $start; $page <= $end; $page++)
+                <li class="page-item {{ $page == $currentPage ? 'active' : '' }}">
+                    <a class="page-link" href="{{ $userList->url($page) }}">{{ $page }}</a>
                 </li>
-            @endforeach
+            @endfor
 
             <!-- Next Page Link -->
             <li class="page-item {{ $userList->hasMorePages() ? '' : 'disabled' }}">
@@ -733,6 +777,20 @@ $(document).ready(function () {
             }, 300); // Time duration to distinguish between single and double click
         }
     }
+</script>
+<script>
+  function openStatusModal(roleID, status) {
+
+
+    // Clear previous values
+    document.getElementById('status-id').value = roleID;
+
+    $('#role-status').val(status).trigger('change');
+
+    // Show the modal
+    var modal = new bootstrap.Modal(document.getElementById('statusModal'), {});
+    modal.show();
+}
 </script>
 
 @endsection
