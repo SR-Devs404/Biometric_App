@@ -27,9 +27,9 @@ Route::post('/role-updation', [CRMController::class, 'roleUpdation'])->name('rol
 Route::post('/role-status-update', [CRMController::class, 'roleStatusUpdate'])->name('role-status-update');
 Route::get('/menu-sublist', [CRMController::class, 'subMenuList'])->name('menu-sublist');
 Route::post('/sub-menu-creation', [CRMController::class, 'subMenuCreation'])->name('sub-menu-create');
-Route::get('/staus-list', [CRMController::class, 'statusList'])->name('staus-list');
-Route::post('/staus-update', [CRMController::class, 'statusUpdation'])->name('status-update');
-Route::post('/staus-creation', [CRMController::class, 'statusCreate'])->name('status-create');
+Route::get('/status-list', [CRMController::class, 'statusList'])->name('status-list');
+Route::post('/status-update', [CRMController::class, 'statusUpdation'])->name('status-update');
+Route::post('/status-creation', [CRMController::class, 'statusCreate'])->name('status-create');
 Route::get('/status-category-list', [CRMController::class, 'statusCategoryList'])->name('status-category-list');
 Route::post('/status-category-create', [CRMController::class, 'statusCategoryCreation'])->name('status-category-create');
 Route::post('/status-category-update', [CRMController::class, 'statusCategoryUpdation'])->name('status-category-update');

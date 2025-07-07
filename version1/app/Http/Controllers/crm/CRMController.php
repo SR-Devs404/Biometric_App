@@ -338,20 +338,20 @@ class CRMController extends Controller
 
             $app = env('APP_ENV');
 
-            if($app === "local"){
+            // if($app === "local"){
 
-             DB::connection('live_mysql')->table('menus')->insert([
-                'name' => $request->name,
-                'url' => $request->url,
-                'menuHeader' => $request->menuHeader,
-                'slug' => $request->slug,
-                'icon' => "menu-icon tf-icons mdi " . $request->icon,
-                'is_active' => 1,
-                'created_at' => now(),
-                'updated_at' => now(),
-            ]);
-}
-    
+            //  DB::connection('live_mysql')->table('menus')->insert([
+            //     'name' => $request->name,
+            //     'url' => $request->url,
+            //     'menuHeader' => $request->menuHeader,
+            //     'slug' => $request->slug,
+            //     'icon' => "menu-icon tf-icons mdi " . $request->icon,
+            //     'is_active' => 1,
+            //     'created_at' => now(),
+            //     'updated_at' => now(),
+            // ]);
+// }
+
             
             DB::commit();
     
@@ -400,29 +400,29 @@ class CRMController extends Controller
 
             $app = env('APP_ENV');
 
-                if($app === "local"){
+                // if($app === "local"){
 
-            DB::connection('live_mysql')->table('menus')
-                ->where('id', $request->main_menu)
-                ->update([
-                    'url' => null,
-                    'slug' => $firstPart,
-                    'updated_at' => now(),
-                ]);
+            // DB::connection('live_mysql')->table('menus')
+            //     ->where('id', $request->main_menu)
+            //     ->update([
+            //         'url' => null,
+            //         'slug' => $firstPart,
+            //         'updated_at' => now(),
+            //     ]);
 
             // Create the new menu in live DB
-            DB::connection('live_mysql')->table('menus')->insert([
-                'name' => $request->name,
-                'url' => $request->url,
-                'menuHeader' => $menuHeader->menuHeader,
-                'parent_id' => $request->main_menu,
-                'slug' => $request->slug,
-                'icon' => "menu-icon tf-icons mdi " . $request->icon,
-                'is_active' => 1,
-                'created_at' => now(),
-                'updated_at' => now(),
-            ]);
-        }
+            // DB::connection('live_mysql')->table('menus')->insert([
+            //     'name' => $request->name,
+            //     'url' => $request->url,
+            //     'menuHeader' => $menuHeader->menuHeader,
+            //     'parent_id' => $request->main_menu,
+            //     'slug' => $request->slug,
+            //     'icon' => "menu-icon tf-icons mdi " . $request->icon,
+            //     'is_active' => 1,
+            //     'created_at' => now(),
+            //     'updated_at' => now(),
+            // ]);
+        // }
             
             DB::commit();
     
@@ -513,16 +513,16 @@ class CRMController extends Controller
 
            $app = env('APP_ENV');
 
-           if($app === "local"){
-                DB::connection('live_mysql')->table('statuses')->insert([
-                    'name' => $request->name,
-                    'color' => $request->status_color,
-                    'description' => $request->description,
-                    'category' => $request->category,
-                    'created_at' => now(),
-                    'updated_at' => now(),
-                ]);
-           }
+        //    if($app === "local"){
+        //         DB::connection('live_mysql')->table('statuses')->insert([
+        //             'name' => $request->name,
+        //             'color' => $request->status_color,
+        //             'description' => $request->description,
+        //             'category' => $request->category,
+        //             'created_at' => now(),
+        //             'updated_at' => now(),
+        //         ]);
+        //    }
 
             
     
@@ -561,17 +561,17 @@ class CRMController extends Controller
 
                 $app = env('APP_ENV');
 
-                if($app === "local"){ 
-                        DB::connection('live_mysql')->table('statuses')
-                        ->where('id', $status->id) // Ensure you update the correct record
-                        ->update([
-                            'name' => $request->name,
-                            'color' => $request->status_color,
-                            'description' => $request->description ?: $status->description,
-                            'category' => $request->category,
-                            'updated_at' => now(),
-                        ]);
-                }    
+                // if($app === "local"){ 
+                //         DB::connection('live_mysql')->table('statuses')
+                //         ->where('id', $status->id) // Ensure you update the correct record
+                //         ->update([
+                //             'name' => $request->name,
+                //             'color' => $request->status_color,
+                //             'description' => $request->description ?: $status->description,
+                //             'category' => $request->category,
+                //             'updated_at' => now(),
+                //         ]);
+                // }    
                 
             
                 DB::commit();
