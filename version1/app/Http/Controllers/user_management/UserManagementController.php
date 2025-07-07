@@ -102,7 +102,7 @@ class UserManagementController extends Controller
 
         $subMenus = Menu::whereNotNull('parent_id')->get();
 
-        $roles = Role::where('type',2)->get();
+        $roles = Role::where('status',1)->get();
 
 
 
