@@ -33,7 +33,7 @@ class UserManagementController extends Controller
 
 
 
-        $query = User::with(['statusInfo','roleInfo:id,role','createdByInfo:id,name','updatedByInfo:id,name'])
+        $query = User::where('type',1)->with(['statusInfo','roleInfo:id,role','createdByInfo:id,name','updatedByInfo:id,name'])
         ->addSelect([
             // Comma-separated menu names
             'menuNames' => Menu::selectRaw('GROUP_CONCAT(menus.name ORDER BY menus.name ASC)')
@@ -136,7 +136,7 @@ class UserManagementController extends Controller
 
             $profileImagePath = $this->generateProfileImage($request->name);
 
-            $UserCount = User::where('type',2)->withTrashed()->count();
+            $UserCount = User::where('type',1)->withTrashed()->count();
 
             $userID = "E-". $UserCount + 1;
 

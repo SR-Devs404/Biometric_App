@@ -122,7 +122,7 @@ $navbarDetached = ($navbarDetached ?? '');
                             </div>
                             <div class="flex-grow-1">
                                 <h6 class="mb-0">{{ auth()->user()->name }}</h6> <!-- Display user's name -->
-                                <small class="text-muted">{{ auth()->user()->roleInfo->role }}</small> <!-- Display user's role -->
+                                <small class="text-muted">{{ auth()->user()->roleInfo->role ?? '' }}</small> <!-- Display user's role -->
                             </div>
                         </div>
                     </a>
