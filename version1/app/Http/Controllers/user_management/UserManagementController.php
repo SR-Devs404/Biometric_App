@@ -435,9 +435,7 @@ public function accountUpdate(Request $request){
         $roleData = Role::find($request->role);
 
         if ($userData) {
-            $userData->first_name = $request->firstName;
-            $userData->last_name =  $request->lastName;
-            $userData->name = trim($request->firstName . " " . $request->lastName);
+            $userData->name = $request->name;
             $userData->menu = $roleData->menu;
             $userData->sub_menu = $roleData->menu;
             $userData->option = $roleData->option;
