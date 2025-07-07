@@ -32,7 +32,6 @@ class LoginBasic extends Controller
 
     // Determine the tenant based on the request URL
     $host = $request->getHost();
-    $tenant = Tenant::where('url', $host)->first();
 
     // Prepare credentials for authentication
     $credentials = [
