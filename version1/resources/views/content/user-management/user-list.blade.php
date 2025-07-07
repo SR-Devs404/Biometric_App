@@ -149,7 +149,7 @@
   <div class="card-header d-flex justify-content-between align-items-center">
     <!-- Export button -->
     <div>
-          <a href="{{ route('export-stock-sr', [
+          <a href="{{ route('user-list', [
                     'user_role' => request('user_role'),
                     'status_id' => request('status_id'),
                     'filter_date_range' => request('filter_date_range'),
@@ -172,7 +172,7 @@
             </div>
 
       <button type="button" class="btn btn-primary ms-2" data-bs-toggle="modal" data-bs-target="#tenantRegistrationModal">
-             Add Employee
+             Add User
       </button>
     </div>
     </form>
@@ -314,18 +314,13 @@
           @csrf
           <!-- Form fields here -->
           <div class="row mb-4">
-                  <div class="col-md-6">
+                  <div class="col-md-12">
                     <div class="input-group input-group-merge">
                       <span class="input-group-text"><i class="mdi mdi-account"></i></span>
-                      <input type="text" class="form-control" id="first_name" name="first_name" placeholder="First Name" aria-label="First Name" required />
+                      <input type="text" class="form-control" id="name" name="name" placeholder="Name" aria-label="Name" required />
                     </div>
                   </div>
-                  <div class="col-md-6">
-                    <div class="input-group input-group-merge">
-                      <span class="input-group-text"><i class="mdi mdi-account"></i></span>
-                      <input type="text" class="form-control" id="last_name" name="last_name" placeholder="Last Name" aria-label="Last Name" required />
-                    </div>
-                  </div>
+                  
                 </div>
 
                 <!-- Mobile Number and Email -->
@@ -391,21 +386,15 @@
           @csrf
           <!-- Form fields here -->
           <input type="hidden" class="form-control" id="id" name="id" value="0"/>
-          <input type="hidden" class="form-control" id="name" name="name" value=""/>
 
           <div class="row mb-4">
-                  <div class="col-md-6">
+                  <div class="col-md-12">
                     <div class="input-group input-group-merge">
                       <span class="input-group-text"><i class="mdi mdi-account"></i></span>
-                      <input type="text" class="form-control" id="edit_first_name" name="first_name" placeholder="First Name" aria-label="First Name" required />
+                      <input type="text" class="form-control" id="edit_name" name="name" placeholder="Name" aria-label="Name" required />
                     </div>
                   </div>
-                  <div class="col-md-6">
-                    <div class="input-group input-group-merge">
-                      <span class="input-group-text"><i class="mdi mdi-account"></i></span>
-                      <input type="text" class="form-control" id="edit_last_name" name="last_name" placeholder="Last Name" aria-label="Last Name" required />
-                    </div>
-                  </div>
+                  
                 </div>
 
                 <!-- Mobile Number and Email -->

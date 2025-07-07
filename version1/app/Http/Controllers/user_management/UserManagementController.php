@@ -33,7 +33,7 @@ class UserManagementController extends Controller
 
 
 
-        $query = User::where('type',2)->with(['statusInfo','roleInfo:id,role','createdByInfo:id,name','updatedByInfo:id,name'])
+        $query = User::with(['statusInfo','roleInfo:id,role','createdByInfo:id,name','updatedByInfo:id,name'])
         ->addSelect([
             // Comma-separated menu names
             'menuNames' => Menu::selectRaw('GROUP_CONCAT(menus.name ORDER BY menus.name ASC)')
@@ -88,13 +88,13 @@ class UserManagementController extends Controller
 
         $userList = $query->paginate(10)->appends($request->query());
 
-        $totalCount = User::where('type',2)->count();
+        $totalCount = User::count();
 
-        $adminCount = User::where('type',2)->where('role_id',1)->count();
+        $adminCount = User::where('role_id',1)->count();
 
-        $managerCount = User::where('type',2)->where('role_id',2)->count();
+        $managerCount = User::where('role_id',2)->count();
 
-        $employeeCount = User::where('type',2)->where('role_id',3)->count();
+        $employeeCount = User::where('role_id',3)->count();
 
         $options = Options::all();
 
