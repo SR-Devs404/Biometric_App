@@ -19,9 +19,7 @@ use Illuminate\Validation\Rule;
 
 class CRMController extends Controller
 {
-     // Technology Module
-    
-          //Role Module
+     
     public function roleList(Request $request){
 
         $menuID = $request->id;

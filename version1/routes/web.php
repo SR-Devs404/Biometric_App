@@ -6,7 +6,6 @@ use App\Http\Controllers\authentications\LoginBasic;
 use App\Http\Controllers\authentications\RegisterBasic;
 use App\Http\Controllers\authentications\ForgotPasswordBasic;
 use App\Http\Controllers\crm\CRMController;
-use App\Http\Controllers\crm\LegerController;
 use App\Http\Controllers\crm\SettingController;
 use App\Http\Controllers\user_management\UserManagementController;
 use App\Exports\ExpenseExport;
@@ -69,14 +68,6 @@ Route::post('/delete', [UserManagementController::class, 'dataDeletion'])->name(
 Route::post('/dashboard-data', [Analytics::class, 'dashboardData'])->name('dashboard-data');
 Route::post('/service-data', [Analytics::class, 'service'])->name('service-data');
 Route::post('/card-data', [Analytics::class, 'cardData'])->name('card-data');
-
-//Leger
-Route::get('/expense-list', [LegerController::class, 'expenseList'])->name('expense-list');
-Route::post('/expense-creation', [LegerController::class, 'expenseCreation'])->name('expense-create');
-Route::post('/expense-updation', [LegerController::class, 'expenseUpdation'])->name('expense-update');
-Route::get('/expense-add/{menuID}', [LegerController::class, 'expenseAdd'])->name('expense-add');
-Route::post('/expense-bulk', [LegerController::class, 'expenseBulkadd'])->name('expense-create-bulk');
-Route::post('/expense-status-update', [LegerController::class, 'expenseStatusUpdation'])->name('expense-status-update');
 
 
 //Settings
