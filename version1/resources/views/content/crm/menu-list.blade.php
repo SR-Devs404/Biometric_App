@@ -218,74 +218,6 @@
     </table>
 </div>
 
-<div class="modal fade" id="menuOrderModal" tabindex="-1">
-  <div class="modal-dialog modal-dialog-centered modal-md">
-    <div class="modal-content rounded-3 shadow-sm border-0">
-      <div class="modal-header pb-2">
-        <h5 class="modal-title fs-6 fw-semibold">Menu Order</h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-      </div>
-
-      <div class="modal-body p-3">
-        <form id="order-form">
-          @csrf
-
-          @foreach($mainMenus as $header => $items)
-              <div class="menu-group-card">
-                  <h6>{{ $header }}</h6>
-                  <ul class="list-group sortable" data-header="{{ $header }}">
-                      @foreach($items as $mainMenu)
-                          <li class="list-group-item d-flex justify-content-between align-items-center" data-id="{{ $mainMenu->id }}">
-                              <span><strong class="menu-order-number"></strong>{{ $mainMenu->name }}</span>
-                              <i class="bi bi-grip-vertical text-muted"></i>
-                          </li>
-                      @endforeach
-                  </ul>
-              </div>
-          @endforeach
-
-        </form>
-      </div>
-
-      <div class="modal-footer py-2">
-        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-        <button type="submit" class="btn btn-primary" form="order-form">Update</button>
-      </div>
-    </div>
-  </div>
-</div>
-
-<div class="modal fade" id="statusModal" tabindex="-1" aria-labelledby="statusModalLabel" aria-hidden="true">
-  <div class="modal-dialog">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h5 class="modal-title" id="statusModalLabel">Staus Updations</h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-      </div>
-      <div class="modal-body">
-        <form id="status-form">
-          @csrf
-          <input type="hidden" class="form-label" name="menu_id" id="status-id" value="0"> 
-          <div class="mb-4">
-              <label for="menu-status" class="form-label">Status</label>
-              <select id="menu-status" name="status" class="form-select text-capitalize w-100">
-                <option value="" disabled selected>Select Status</option>
-                @foreach($statusList as $status)
-                  <option value="{{ $status->id }}">{{ $status->name }}</option>
-                @endforeach
-              </select>
-            </div>
-        </form>
-      </div>
-      <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-        <button type="submit" class="btn btn-primary" form="status-form">Update</button>
-      </div>
-    </div>
-  </div>
-</div>
-
-
 <!-- Pagination -->
 @php
     $currentPage = $menus->currentPage();
@@ -382,6 +314,74 @@
     </div>
   </div>
 </div>
+
+<div class="modal fade" id="menuOrderModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered modal-md">
+    <div class="modal-content rounded-3 shadow-sm border-0">
+      <div class="modal-header pb-2">
+        <h5 class="modal-title fs-6 fw-semibold">Menu Order</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+
+      <div class="modal-body p-3">
+        <form id="order-form">
+          @csrf
+
+          @foreach($mainMenus as $header => $items)
+              <div class="menu-group-card">
+                  <h6>{{ $header }}</h6>
+                  <ul class="list-group sortable" data-header="{{ $header }}">
+                      @foreach($items as $mainMenu)
+                          <li class="list-group-item d-flex justify-content-between align-items-center" data-id="{{ $mainMenu->id }}">
+                              <span><strong class="menu-order-number"></strong>{{ $mainMenu->name }}</span>
+                              <i class="bi bi-grip-vertical text-muted"></i>
+                          </li>
+                      @endforeach
+                  </ul>
+              </div>
+          @endforeach
+
+        </form>
+      </div>
+
+      <div class="modal-footer py-2">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+        <button type="submit" class="btn btn-primary" form="order-form">Update</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal fade" id="statusModal" tabindex="-1" aria-labelledby="statusModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="statusModalLabel">Staus Updations</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <form id="status-form">
+          @csrf
+          <input type="hidden" class="form-label" name="menu_id" id="status-id" value="0"> 
+          <div class="mb-4">
+              <label for="menu-status" class="form-label">Status</label>
+              <select id="menu-status" name="status" class="form-select text-capitalize w-100">
+                <option value="" disabled selected>Select Status</option>
+                @foreach($statusList as $status)
+                  <option value="{{ $status->id }}">{{ $status->name }}</option>
+                @endforeach
+              </select>
+            </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+        <button type="submit" class="btn btn-primary" form="status-form">Update</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 
 <!-- Alert container -->
 @include('content.alert.alert')
