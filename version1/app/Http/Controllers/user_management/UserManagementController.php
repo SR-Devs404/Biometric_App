@@ -88,13 +88,12 @@ class UserManagementController extends Controller
 
         $userList = $query->paginate(10)->appends($request->query());
 
-        $totalCount = User::count();
+        $totalCount = User::whereNot('type', 0)->count();
 
-        $adminCount = User::where('role_id',1)->count();
+        $activeCount = User::whereNot('type', 0)->where('status', 1)->count();
 
-        $managerCount = User::where('role_id',2)->count();
+        $inActiveCount = User::whereNot('type', 0)->where('status', 2)->count();
 
-        $employeeCount = User::where('role_id',3)->count();
 
         $options = Options::all();
 
@@ -111,7 +110,7 @@ class UserManagementController extends Controller
 
 
 
-        return view('content.user-management.user-list', compact('totalCount','adminCount','managerCount','employeeCount','userList','options','roles','menus','subMenus','statusList'));
+        return view('content.user-management.user-list', compact('totalCount','activeCount','inActiveCount','userList','options','roles','menus','subMenus','statusList'));
 
     }
 
@@ -223,6 +222,41 @@ class UserManagementController extends Controller
         
                 return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 400);
             }
+    }
+
+    public function userStatusUpdate(Request $request){
+
+try {
+            DB::beginTransaction();
+    
+            $id = $request->user_id;
+        
+            $user = User::find($id);
+            $userAuth = Auth::user();
+         
+        
+            if ($user) {
+             
+                $user->status = $request->status;
+                $user->updated_by = $userAuth->id;
+                $user->save();
+    
+                DB::commit();
+        
+                return response()->json(['success' => true, 'message' => 'Status Updated Successfully!'], 200);
+            } else {
+                return response()->json(['success' => false, 'message' => 'User Not Found'], 404);
+            }
+    
+         } catch (\Exception $e) {
+        //     // Rollback the transaction on error
+             if (DB::transactionLevel() > 0) {
+                 DB::rollBack();
+             }
+    
+             return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 400);
+         }     
+    
     }
 
     public function generateProfileImage($name)

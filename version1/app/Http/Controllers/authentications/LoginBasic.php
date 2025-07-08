@@ -26,45 +26,23 @@ class LoginBasic extends Controller
         'password' => 'required|string',
     ]);
 
-    // Prepare credentials for authentication
+    // Determine whether input is email or mobile number
+    $loginField = filter_var($request->input('email-username'), FILTER_VALIDATE_EMAIL) ? 'email' : 'mobile_no';
+
+    // Prepare credentials with status check
     $credentials = [
-        filter_var($request->input('email-username'), FILTER_VALIDATE_EMAIL) ? 'email' : 'mobile_no' => $request->input('email-username'),
+        $loginField => $request->input('email-username'),
         'password' => $request->input('password'),
+        'status' => 1, // Only allow users with status = 1
     ];
 
     if (Auth::attempt($credentials)) {
-
         $request->session()->regenerate();
         return response()->json(['success' => true, 'message' => 'Login Successful!'], 200);
     }
 
-    return response()->json(['success' => false, 'message' => 'Incorrect Username or Password'], 400);
+    return response()->json(['success' => false, 'message' => 'Incorrect Username, Password or Inactive Account'], 400);
 }
-
-
-
-private function setTenantConnection($tenant)
-    {
-        // Dynamically configure the tenant's database connection
-        config([
-            'database.connections.tenant' => [
-                'driver'    => 'mysql',
-                'host'      => $tenant->database_host,
-                'database'  => $tenant->database_name,
-                'username'  => $tenant->database_username,
-                'password'  => $tenant->database_password,
-                'charset'   => 'utf8mb4',
-                'collation' => 'utf8mb4_unicode_ci',
-                'prefix'    => '',
-                'strict'    => true,
-                'engine'    => null,
-            ],
-        ]);
-
-        // Reconnect to the tenant's database
-        DB::purge('tenant');
-        DB::reconnect('tenant');
-    }
 
 
     public function logout(Request $request)

@@ -36,7 +36,8 @@ Route::post('/status-category-update', [CRMController::class, 'statusCategoryUpd
 Route::get('/manage-employee', [UserManagementController::class, 'userList'])->name('user-list');
 Route::post('/employee-creation', [UserManagementController::class, 'userCreation'])->name('user-create');
 Route::post('/employee-updation', [UserManagementController::class, 'userUpdation'])->name('user-update');
-//HeaderManagement
+Route::post('/user-status-update', [UserManagementController::class, 'userStatusUpdate'])->name('user-status-update');
+
 
 
 //clientManagement

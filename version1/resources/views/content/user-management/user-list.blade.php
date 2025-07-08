@@ -1,3 +1,6 @@
+@php
+use Carbon\Carbon;
+@endphp
 @extends('layouts/contentNavbarLayout')
 @section('title', 'User')
 @section('content')
@@ -24,7 +27,7 @@
       <div class="card-body">
         <div class="d-flex justify-content-between">
           <div class="me-1">
-            <p class="text-heading mb-1">Total Employee</p>
+            <p class="text-heading mb-1">Total User</p>
             <div class="d-flex align-items-center">
               <h4 class="mb-1 me-2">{{$totalCount}}</h4>
             </div>
@@ -44,13 +47,13 @@
       <div class="card-body">
         <div class="d-flex justify-content-between">
           <div class="me-1">
-            <p class="text-heading mb-1">Admin</p>
+            <p class="text-heading mb-1">Active User</p>
             <div class="d-flex align-items-center">
-              <h4 class="mb-1 me-2">{{$adminCount}}</h4>
+              <h4 class="mb-1 me-2">{{$activeCount}}</h4>
             </div>
           </div>
           <div class="avatar">
-            <div class="avatar-initial bg-label-warning rounded">
+            <div class="avatar-initial bg-label-success rounded">
               <div class="mdi mdi-account-tie-outline mdi-36px scaleX-n1"></div>
             </div>
           </div>
@@ -64,14 +67,14 @@
       <div class="card-body">
         <div class="d-flex justify-content-between">
           <div class="me-1">
-            <p class="text-heading mb-1">Manager</p>
+            <p class="text-heading mb-1">In Active</p>
             <div class="d-flex align-items-center">
-              <h4 class="mb-1 me-2">{{$managerCount}}</h4>
+              <h4 class="mb-1 me-2">{{$inActiveCount}}</h4>
             </div>
           </div>
           <div class="avatar">
-            <div class="avatar-initial bg-label-success rounded">
-              <div class="mdi mdi-briefcase-outline mdi-36px"></div>
+            <div class="avatar-initial bg-label-danger rounded">
+              <div class="mdi mdi-account-tie-outline mdi-36px"></div>
             </div>
           </div>
         </div>
@@ -79,25 +82,6 @@
     </div>
   </div>
 
-  <div class="col-sm-6 col-xl-3 mb-4">
-    <div class="card">
-      <div class="card-body">
-        <div class="d-flex justify-content-between">
-          <div class="me-1">
-            <p class="text-heading mb-1">Employee</p>
-            <div class="d-flex align-items-center">
-              <h4 class="mb-1 me-2">{{$employeeCount}}</h4>
-            </div>
-          </div>
-          <div class="avatar">
-            <div class="avatar-initial bg-label-danger rounded">
-              <div class="mdi  mdi-account-outline mdi-36px"></div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
 </div>
 
 <!-- Divider -->
@@ -185,17 +169,16 @@
             <tr>
                 <th style="width: 4px"></th>                
                 <th style="width: 18px; text-align: center;">S.NO</th>
+                <th style="min-width: 150px; max-width: 100%; text-align: center;">Status</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Name</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Employee Id</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Email</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Role</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Menu</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Sub Menu</th>
-                <th style="min-width: 150px; max-width: 100%; text-align: center;">Options</th>
-                <th style="min-width: 150px; max-width: 100%; text-align: center;">Status</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Created By</th>
-                <th style="min-width: 150px; max-width: 100%; text-align: center;">Updated By</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Created At</th>
+                <th style="min-width: 150px; max-width: 100%; text-align: center;">Updated By</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Updated At</th>
             </tr>
         </thead>
@@ -231,7 +214,7 @@
 
                   
                   <!-- Delete icon -->
-                  <i class="hover-link mdi mdi-delete delete-icon" style="cursor:pointer;" title="Delete" data-id="{{ $user->id }}" data-type="user"></i>
+                  <!-- <i class="hover-link mdi mdi-delete delete-icon" style="cursor:pointer;" title="Delete" data-id="{{ $user->id }}" data-type="user"></i> -->
               </div>
  
                 <td style="text-align: center;">
@@ -258,12 +241,10 @@
                 <td style="min-width: 150px; max-width: 100%;">{{ $user->roleInfo->role }}</td>
                 <td style="min-width: 150px; max-width: 100%;">{{ $user->menuNames }}</td>
                 <td style="min-width: 150px; max-width: 100%;">{{ $user->subMenuNames }}</td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $user->optionNames }}</td>
-                
                 <td style="min-width: 150px; max-width: 100%;">{{ $user->createdByInfo->name }}</td>
+                <td style="min-width: 150px; max-width: 100%;">{{ Carbon::parse($user->created_at)->format($settings->dateFormate) }}</td>
                 <td style="min-width: 150px; max-width: 100%;">{{ $user->updatedByInfo->name ?? '' }}</td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $user->created_at }}</td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $user->updated_at }}</td>
+                <td style="min-width: 150px; max-width: 100%;">{{ $user->updated_at ? Carbon::parse($user->updated_at)->format($settings->dateFormate) : '' }}</td>
             </tr>
             @endforeach
         </tbody>
@@ -785,13 +766,81 @@ $(document).ready(function () {
     // Clear previous values
     document.getElementById('status-id').value = roleID;
 
-    $('#role-status').val(status).trigger('change');
+    $('#user-status').val(status).trigger('change');
 
     // Show the modal
     var modal = new bootstrap.Modal(document.getElementById('statusModal'), {});
     modal.show();
 }
 </script>
+<script>
+$(document).ready(function () {
+    $('#status-form').on('submit', function (e) {
+        e.preventDefault();
+
+        // Show SweetAlert confirmation
+        $('#statusModal').modal('hide');
+        Swal.fire({
+            title: 'Are you sure?',
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#3085d6',
+            cancelButtonColor: '#d33',
+            confirmButtonText: 'Yes, submit it!',
+            reverseButtons: true,
+        }).then((result) => {
+            if (result.isConfirmed) {
+                const formData = $(this).serialize();
+
+                $.ajax({
+                    url: "{{ route('user-status-update') }}",
+                    type: 'POST',
+                    data: formData,
+                    success: function (response) {
+                        if (response.success) {
+                            
+                            showAlert(response.message, 'alert-success', 'mdi mdi-check-circle-outline');
+                            setTimeout(() => {
+                                location.reload();
+                            }, 3000);
+                        } else {
+                            
+                            showAlert(response.message, 'alert-danger', 'mdi mdi-alert-outline');
+                            setTimeout(() => {
+                                // location.reload();
+                            }, 3000);
+                        }
+                    },
+                    error: function (xhr, status, error) {
+                        
+                        const message = xhr.responseJSON?.message || 'An unexpected error occurred.';
+                        showAlert(message, 'alert-danger', 'mdi mdi-alert-outline');
+                        setTimeout(() => {
+                            // location.reload();
+                        }, 3000);
+                    }
+                });
+            }
+        });
+    });
+
+    function showAlert(message, alertType, iconClass) {
+        $('#alertMessage').text(message);
+        $('#alertContainer').removeClass('alert-success alert-danger').addClass(alertType);
+        $('#alertContainer').show();
+        $('#alertContainer .icon-left i').attr('class', iconClass);
+
+        $('.progress-bar').css('width', '100%');
+        setTimeout(() => {
+            $('.progress-bar').css('width', '0%');
+        }, 50);
+
+        setTimeout(() => {
+            $('#alertContainer').fadeOut();
+        }, 3000);
+    }
+});
+</script>  
 
 @endsection
 
