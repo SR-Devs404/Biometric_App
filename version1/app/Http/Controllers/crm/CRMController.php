@@ -326,9 +326,28 @@ class CRMController extends Controller
 
         $mainMenu = Menu::whereNull('parent_id')->get();
 
-        return view('content.crm.subMenu-list', compact('menus','menuHeaders','mainMenu'));
+        $subMenus = Menu::whereNotNull('parent_id')
+                ->orderBy('parent_id')
+                ->orderBy('order')
+                ->get()
+                ->groupBy('parent_id');
+
+        return view('content.crm.subMenu-list', compact('menus','menuHeaders','mainMenu','subMenus'));
 
     }
+
+    public function subMenuOrderUpdate(Request $request)
+{
+    $subOrders  = $request->input('orders');  // { 'Master' => [3,1,2], 'Reports' => [5,6] }
+
+     foreach ($subOrders as $parentId => $menuIds) {
+        foreach ($menuIds as $index => $id) {
+            Menu::where('id', $id)->update(['order' => $index + 1]);
+        }
+    }
+
+    return response()->json(['success' => true, 'message' => 'SubMenu order updated successfully.']);
+}
 
     public function menuCreation(Request $request){
 
@@ -409,6 +428,9 @@ class CRMController extends Controller
             $menuHeader->slug = $firstPart;
             $menuHeader->save();
 
+            $maxOrder = Menu::where('parent_id', $request->main_menu)
+                ->max('order');
+
             $menu = Menu::create([
                 'name' => $request->name,
                 'url' => $request->url,
@@ -416,7 +438,8 @@ class CRMController extends Controller
                 'parent_id' => $request->main_menu,
                 'slug' => $request->slug,
                 'icon' => "menu-icon tf-icons mdi ".$request->icon,
-                'is_active' => 1
+                'is_active' => 1,
+                'order' => $maxOrder ? $maxOrder + 1 : 1
             ]);
 
             $app = env('APP_ENV');
