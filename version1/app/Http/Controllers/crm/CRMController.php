@@ -337,7 +337,7 @@ class CRMController extends Controller
             $statusList = $this->status($menuID, [1]);
 
 
-        return view('content.crm.menu-list', compact('menus','menuHeaders','mainMenus','statusList'));
+        return view('content.crm.menu-list', compact('menus','menuHeaders','mainMenus','statusList','totalCount','activeCount','inActiveCount'));
 
     }
 
