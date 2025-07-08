@@ -278,7 +278,7 @@ class CRMController extends Controller
         
         $menuID = $request->id;
 
-        $menuHeader = $request->input('menu_header', 0);  
+        $menuHeader = $request->input('menu_header');  
         $statusId = $request->input('status_id', 0);  
         $filterDateRange = $request->input('filter_date_range'); 
         $search = $request->input('search');    
@@ -360,7 +360,7 @@ class CRMController extends Controller
 
         $menuID = $request->id;
 
-        $menuHeader = $request->input('menu_header', 0);
+        $menuHeader = $request->input('menu_header');
         $mainMenu = $request->input('mainMenu',0);  
         $statusId = $request->input('status_id', 0);  
         $filterDateRange = $request->input('filter_date_range'); 
@@ -412,12 +412,11 @@ class CRMController extends Controller
 
 
 
-        if(!empty($mainMenu) ){
+        if(!empty($menuHeader) ){
         $mainMenu = Menu::whereNull('parent_id')->where('menuHeader', $menuHeader)->get();
         }
         else{
         $mainMenu = Menu::whereNull('parent_id')->get();
-
         }
 
         $totalCount = Menu::whereNotNull('parent_id')->count();
