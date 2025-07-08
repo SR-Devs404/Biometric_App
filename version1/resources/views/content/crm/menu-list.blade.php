@@ -117,9 +117,9 @@
 
             <div class="col-md-5 user_plan">
                 <select id="menu_header" name="menu_header" class="form-select text-capitalize" onchange="this.form.submit()">
-                    <option value="0">Select Menu Header</option>
+                    <option value="">Select Menu Header</option>
                     @foreach($menuHeaders as $menuHeader)
-                            <option value="{{ $menuHeader->id }}" {{ request('menu_header') == $menuHeader->id ? 'selected' : '' }}>
+                            <option value="{{ $menuHeader->menuHeader }}" {{ request('menu_header') == $menuHeader->menuHeader ? 'selected' : '' }}>
                                 {{ $menuHeader->menuHeader }}
                             </option>
                     @endforeach
@@ -154,7 +154,7 @@
     <div>
           <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#menuOrderModal">
         Change Order
-      </button>         <
+      </button>      
     </div>
 
 
@@ -390,6 +390,45 @@
 @section('page-script')
 <script src="https://code.jquery.com/ui/1.13.0/jquery-ui.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Sortable/1.15.0/Sortable.min.js"></script>
+<script>
+    function resetFilters() {
+        // Reset select fields
+        document.getElementById('menu_header').value = "";
+        document.getElementById('FilterTransaction').value = "0";
+
+        // Reset input fields (Date Range and Search)
+        document.getElementById('filterDateRange').value = "";
+        document.getElementById('searchInput').value = "";
+
+        // Submit the form after resetting
+        document.getElementById('filterForm').submit();
+    }
+</script>
+<script>
+    flatpickr("#filterDateRange", {
+    mode: "range", // Enable date range selection
+    dateFormat: "Y-m-d", // Format the selected dates
+    onClose: function(selectedDates, dateStr, instance) {
+        // Submit the form when the date range selection is complete
+        document.getElementById('filterForm').submit();
+    }
+});
+
+</script>
+<script>
+    let debounceTimer;
+
+    // Debounce function to delay search submission
+    function debounceSearch() {
+        clearTimeout(debounceTimer);
+        debounceTimer = setTimeout(function() {
+            document.getElementById('filterForm').submit(); 
+        }, 1000); 
+    }
+
+    // Attach the debounce function to the search input
+    document.getElementById('searchInput').addEventListener('input', debounceSearch);
+</script>
 <script>
 $(document).ready(function () {
     const sortableLists = document.querySelectorAll('.sortable');
