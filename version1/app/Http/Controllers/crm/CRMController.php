@@ -343,6 +343,9 @@ class CRMController extends Controller
             // Start the transaction
             DB::beginTransaction();
     
+            $maxOrder = Menu::whereNull('parent_id') // or use specific condition if needed
+                ->where('menuHeader', $request->menuHeader)
+                ->max('order');
             // Create new tenant entry in the tenants table
             $menu = Menu::create([
                 'name' => $request->name,
@@ -350,7 +353,8 @@ class CRMController extends Controller
                 'menuHeader' => $request->menuHeader,
                 'slug' => $request->slug,
                 'icon' => "menu-icon tf-icons mdi ".$request->icon,
-                'is_active' => 1
+                'is_active' => 1,
+                'order' => $maxOrder ? $maxOrder + 1 : 1
             ]);
 
             $app = env('APP_ENV');
