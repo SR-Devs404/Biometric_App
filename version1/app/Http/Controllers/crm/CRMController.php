@@ -408,15 +408,15 @@ class CRMController extends Controller
 
         $menus = $query->paginate(10)->appends($request->query());
 
-        $menuHeaders = Menu::select('menuHeader')->where('is_active', 1)->distinct()->get();
+        $menuHeaders = Menu::select('menuHeader')->where('status', 1)->where('is_active', 1)->distinct()->get();
 
 
 
         if(!empty($menuHeader) ){
-        $mainMenu = Menu::whereNull('parent_id')->where('menuHeader', $menuHeader)->get();
+        $mainMenu = Menu::whereNull('parent_id')->where('status', 1)->where('menuHeader', $menuHeader)->get();
         }
         else{
-        $mainMenu = Menu::whereNull('parent_id')->get();
+        $mainMenu = Menu::whereNull('parent_id')->where('status', 1)->get();
         }
 
         $totalCount = Menu::whereNotNull('parent_id')->count();
