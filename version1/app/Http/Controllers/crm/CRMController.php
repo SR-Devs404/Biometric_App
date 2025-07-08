@@ -320,11 +320,11 @@ class CRMController extends Controller
 
         $menus = $query->paginate(10)->appends($request->query());
 
-        $totalCount = User::count();
+        $totalCount = User::whereNull('parent_id')->count();
 
-        $activeCount = User::where('status', 1)->count();
+        $activeCount = User::whereNull('parent_id')->where('status', 1)->count();
 
-        $inActiveCount = User::where('status', 2)->count();
+        $inActiveCount = User::whereNull('parent_id')->where('status', 2)->count();
 
 
         $menuHeaders = Menu::select('menuHeader')->where('is_active', 1)->distinct()->get();
