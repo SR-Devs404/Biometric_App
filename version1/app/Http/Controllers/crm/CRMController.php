@@ -360,11 +360,71 @@ class CRMController extends Controller
 
         $menuID = $request->id;
 
-        $menus = Menu::whereNotNull('parent_id')->with('parent:id,name,parent_id')->with('statusInfo')->paginate(10);
+        $menuHeader = $request->input('menu_header', 0);
+        $mainMenu = $request->input('mainMenu',0);  
+        $statusId = $request->input('status_id', 0);  
+        $filterDateRange = $request->input('filter_date_range'); 
+        $search = $request->input('search');    
+
+
+        $query = Menu::whereNotNull('parent_id')->with('parent:id,name,parent_id')->with('statusInfo')->orderBy('id', 'desc');
+
+        if (!empty($menuHeader)) {
+            $query->where('menuHeader', $menuHeader); 
+        }
+
+
+        if ($mainMenu != 0) {
+            $query->where('parent_id', $mainMenu);
+        }
+
+    
+        if ($statusId != 0) {
+            $query->where('status', $statusId);
+        }
+
+        
+        if (!empty($filterDateRange)) {
+
+            $dates = explode(' to ', $filterDateRange);
+            if (count($dates) == 2) {
+                $startDate = $dates[0];
+                $endDate = $dates[1];
+    
+                $query->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
+
+            }
+        }
+
+        if (!empty($search)) {
+            $query->where(function ($query) use ($search) {
+                $query->where('name', 'LIKE', "%{$search}%")
+                      ->orWhere('menuHeader', 'LIKE', "%{$search}%")
+                      ->orWhereHas('statusInfo', function ($q) use ($search) {
+                          $q->where('name', 'LIKE', "%{$search}%");
+                      });
+            });
+        }
+
+        $menus = $query->paginate(10)->appends($request->query());
 
         $menuHeaders = Menu::select('menuHeader')->where('is_active', 1)->distinct()->get();
 
+
+
+        if(!empty($mainMenu) ){
+        $mainMenu = Menu::whereNull('parent_id')->where('menuHeader', $menuHeader)->get();
+        }
+        else{
         $mainMenu = Menu::whereNull('parent_id')->get();
+
+        }
+
+        $totalCount = Menu::whereNotNull('parent_id')->count();
+
+        $activeCount = Menu::whereNotNull('parent_id')->where('status', 1)->count();
+
+        $inActiveCount = Menu::whereNotNull('parent_id')->where('status', 2)->count();
 
         $subMenus = Menu::whereNotNull('parent_id')
                 ->orderBy('parent_id')
@@ -374,7 +434,7 @@ class CRMController extends Controller
 
         $statusList = $this->status($menuID, [1]);        
 
-        return view('content.crm.subMenu-list', compact('menus','menuHeaders','mainMenu','subMenus','statusList'));
+        return view('content.crm.subMenu-list', compact('menus','menuHeaders','mainMenu','subMenus','statusList','totalCount','activeCount','inActiveCount'));
 
     }
 
