@@ -291,10 +291,29 @@ class CRMController extends Controller
 
         $menuHeaders = Menu::select('menuHeader')->where('is_active', 1)->distinct()->get();
 
+        $mainMenus = Menu::whereNull('parent_id')
+            ->orderBy('order')
+            ->get()
+            ->groupBy('menuHeader');
 
-        return view('content.crm.menu-list', compact('menus','menuHeaders'));
+
+        return view('content.crm.menu-list', compact('menus','menuHeaders','mainMenus'));
 
     }
+
+    public function menuOrderUpdate(Request $request)
+{
+    $orders = $request->input('orders');  // { 'Master' => [3,1,2], 'Reports' => [5,6] }
+
+    foreach ($orders as $header => $menuIds) {
+        foreach ($menuIds as $index => $id) {
+            Menu::where('id', $id)->update(['order' => $index + 1]);
+        }
+    }
+
+    return response()->json(['success' => true, 'message' => 'Menu order updated successfully.']);
+}
+
 
     
     public function subMenuList(Request $request){

@@ -2,98 +2,39 @@
 @section('title', 'Menu')
 @section('content')
 
+<style>
+    .menu-group-card {
+    border-radius: 10px;
+    background: #f9f9f9;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    padding: 10px 15px;
+    margin-bottom: 15px;
+}
 
+.menu-group-card h6 {
+    font-weight: 600;
+    font-size: 14px;
+    margin-bottom: 8px;
+    color: #555;
+}
+
+.sortable li {
+    border-radius: 6px;
+    background-color: #fff;
+    padding: 8px 12px;
+    margin-bottom: 6px;
+    font-size: 13px;
+    border: 1px solid #ddd;
+}
+
+.sortable li:hover {
+    box-shadow: 0 1px 6px rgba(0,0,0,0.05);
+    transform: scale(1.01);
+}
+
+</style>
 <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
 
-<div class="row g-4 mb-6">
-  <div class="col-sm-6 col-xl-3 mb-4">
-    <div class="card">
-      <div class="card-body">
-        <div class="d-flex justify-content-between">
-          <div class="me-1">
-            <p class="text-heading mb-1">Session</p>
-            <div class="d-flex align-items-center">
-              <h4 class="mb-1 me-2">21,459</h4>
-              <p class="text-success mb-1">(+29%)</p>
-            </div>
-            <small class="mb-0">Total Users</small>
-          </div>
-          <div class="avatar">
-            <div class="avatar-initial bg-label-primary rounded">
-              <div class="ri-group-line ri-26px"></div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <div class="col-sm-6 col-xl-3 mb-4">
-    <div class="card">
-      <div class="card-body">
-        <div class="d-flex justify-content-between">
-          <div class="me-1">
-            <p class="text-heading mb-1">Paid Users</p>
-            <div class="d-flex align-items-center">
-              <h4 class="mb-1 me-2">4,567</h4>
-              <p class="text-success mb-1">(+18%)</p>
-            </div>
-            <small class="mb-0">Last week analytics</small>
-          </div>
-          <div class="avatar">
-            <div class="avatar-initial bg-label-danger rounded">
-              <div class="ri-user-add-line ri-26px scaleX-n1"></div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <div class="col-sm-6 col-xl-3 mb-4">
-    <div class="card">
-      <div class="card-body">
-        <div class="d-flex justify-content-between">
-          <div class="me-1">
-            <p class="text-heading mb-1">Active Users</p>
-            <div class="d-flex align-items-center">
-              <h4 class="mb-1 me-2">19,860</h4>
-              <p class="text-danger mb-1">(-14%)</p>
-            </div>
-            <small class="mb-0">Last week analytics</small>
-          </div>
-          <div class="avatar">
-            <div class="avatar-initial bg-label-success rounded">
-              <div class="ri-user-follow-line ri-26px"></div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <div class="col-sm-6 col-xl-3 mb-4">
-    <div class="card">
-      <div class="card-body">
-        <div class="d-flex justify-content-between">
-          <div class="me-1">
-            <p class="text-heading mb-1">Pending Users</p>
-            <div class="d-flex align-items-center">
-              <h4 class="mb-1 me-2">237</h4>
-              <p class="text-success mb-1">(+42%)</p>
-            </div>
-            <small class="mb-0">Last week analytics</small>
-          </div>
-          <div class="avatar">
-            <div class="avatar-initial bg-label-warning rounded">
-              <div class="ri-user-search-line ri-26px"></div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-</div>
 
 <!-- Divider -->
 <hr class="my-4">
@@ -145,6 +86,12 @@
     <!-- Search bar and Add New User -->
     <div class="d-flex align-items-center">
       <div class="me-3">
+      <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#menuOrderModal">
+        Change Order
+      </button>
+      </div>
+      
+      <div class="me-3">
         <input type="search" class="form-control" placeholder="Search User">
       </div>
       <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#tenantRegistrationModal">
@@ -165,8 +112,6 @@
                 <th style=" min-width: 150px; max-width: 100%; text-align: center;">Url</th>
                 <th style=" min-width: 150px; max-width: 100%; text-align: center;">Slug</th>
                 <th style=" min-width: 150px; max-width: 100%; text-align: center;">Menu Header</th>
-                <th style=" min-width: 150px; max-width: 100%; text-align: center;">Created At</th>
-                <th style=" min-width: 150px; max-width: 100%; text-align: center;">Updated At</th>
             </tr>
         </thead>
         <tbody>
@@ -183,15 +128,57 @@
                 <td style=" min-width: 150px; max-width: 100%;">{{ $menu->url }}</td>
                 <td style=" min-width: 150px; max-width: 100%;">{{ $menu->slug }}</td>
                 <td style=" min-width: 150px; max-width: 100%;">{{ $menu->menuHeader }}</td>
-                <td style=" min-width: 150px; max-width: 100%;">{{ $menu->created_at }}</td>
-                <td style=" min-width: 150px; max-width: 100%;">{{ $menu->updated_at }}</td>
             </tr>
             @endforeach
         </tbody>
     </table>
 </div>
 
+<div class="modal fade" id="menuOrderModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered modal-md">
+    <div class="modal-content rounded-3 shadow-sm border-0">
+      <div class="modal-header pb-2">
+        <h5 class="modal-title fs-6 fw-semibold">Menu Order</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+
+      <div class="modal-body p-3">
+        <form id="order-form">
+          @csrf
+
+          @foreach($mainMenus as $header => $items)
+              <div class="menu-group-card">
+                  <h6>{{ $header }}</h6>
+                  <ul class="list-group sortable" data-header="{{ $header }}">
+                      @foreach($items as $mainMenu)
+                          <li class="list-group-item d-flex justify-content-between align-items-center" data-id="{{ $mainMenu->id }}">
+                              <span><strong class="menu-order-number"></strong>{{ $mainMenu->name }}</span>
+                              <i class="bi bi-grip-vertical text-muted"></i>
+                          </li>
+                      @endforeach
+                  </ul>
+              </div>
+          @endforeach
+
+        </form>
+      </div>
+
+      <div class="modal-footer py-2">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+        <button type="submit" class="btn btn-primary" form="order-form">Update</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <!-- Pagination -->
+@php
+    $currentPage = $menus->currentPage();
+    $lastPage = $menus->lastPage();
+    $start = max(1, $currentPage - 4); // Ensure the first page starts correctly
+    $end = min($lastPage, $start + 9); // Limit to 10 pages
+@endphp
+
 <div class="card-footer d-flex justify-content-between align-items-center p-3 bg-light border-top">
     <div>
         Showing <strong>{{ $menus->firstItem() }}</strong> to <strong>{{ $menus->lastItem() }}</strong> of <strong>{{ $menus->total() }}</strong> entries
@@ -205,12 +192,12 @@
                 </a>
             </li>
 
-            <!-- Pagination Links -->
-            @foreach ($menus->getUrlRange(1, $menus->lastPage()) as $page => $url)
-                <li class="page-item {{ $page == $menus->currentPage() ? 'active' : '' }}">
-                    <a class="page-link" href="{{ $url }}">{{ $page }}</a>
+            <!-- Pagination Links (Limited to 10) -->
+            @for ($page = $start; $page <= $end; $page++)
+                <li class="page-item {{ $page == $currentPage ? 'active' : '' }}">
+                    <a class="page-link" href="{{ $menus->url($page) }}">{{ $page }}</a>
                 </li>
-            @endforeach
+            @endfor
 
             <!-- Next Page Link -->
             <li class="page-item {{ $menus->hasMorePages() ? '' : 'disabled' }}">
@@ -287,6 +274,107 @@
 @endsection
 @section('page-script')
 <script src="https://code.jquery.com/ui/1.13.0/jquery-ui.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Sortable/1.15.0/Sortable.min.js"></script>
+<script>
+$(document).ready(function () {
+    const sortableLists = document.querySelectorAll('.sortable');
+
+    sortableLists.forEach(list => {
+    const sortable = Sortable.create(list, {
+        animation: 150,
+        onEnd: function () {
+            updateOrderNumbers(list);
+        }
+    });
+
+    // Initial numbering
+    updateOrderNumbers(list);
+});
+    sortableLists.forEach(list => {
+    list.querySelectorAll('li').forEach((item, index) => {
+        item.querySelector('.menu-order-number').innerText = (index + 1) + '. ';
+    });
+});
+
+    $('#order-form').on('submit', function (e) {
+        e.preventDefault();
+
+        // Show SweetAlert confirmation
+        $('#menuOrderModal').modal('hide');
+        Swal.fire({
+            title: 'Are you sure?',
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#3085d6',
+            cancelButtonColor: '#d33',
+            confirmButtonText: 'Yes, update it!',
+            reverseButtons: true,
+        }).then((result) => {
+            if (result.isConfirmed) {
+                const groupedOrders = {};
+
+                sortableLists.forEach(list => {
+                    const header = list.getAttribute('data-header');
+                    const ids = [];
+                    list.querySelectorAll('li').forEach(item => {
+                        ids.push(item.getAttribute('data-id'));
+                    });
+                    groupedOrders[header] = ids;
+                });
+
+                $.ajax({
+                    url: "{{ route('menu-update-order') }}",
+                    type: 'POST',
+                    contentType: 'application/json',
+                    data: JSON.stringify({
+                        orders: groupedOrders,
+                        _token: '{{ csrf_token() }}'
+                    }),
+                    success: function (response) {
+                        if (response.success) {
+                            showAlert(response.message, 'alert-success', 'mdi mdi-check-circle-outline');
+                            setTimeout(() => {
+                                location.reload();
+                            }, 2000);
+                        } else {
+                            showAlert(response.message || 'Update failed.', 'alert-danger', 'mdi mdi-alert-outline');
+                        }
+                    },
+                    error: function (xhr, status, error) {
+                        const message = xhr.responseJSON?.message || 'An unexpected error occurred.';
+                        showAlert(message, 'alert-danger', 'mdi mdi-alert-outline');
+                    }
+                });
+            }
+        });
+    });
+
+    function updateOrderNumbers(list) {
+    list.querySelectorAll('li').forEach((item, index) => {
+        const numberSpan = item.querySelector('.menu-order-number');
+        if (numberSpan) {
+            numberSpan.innerText = (index + 1) + '. ';
+        }
+    });
+}
+
+    function showAlert(message, alertType, iconClass) {
+        $('#alertMessage').text(message);
+        $('#alertContainer').removeClass('alert-success alert-danger').addClass(alertType);
+        $('#alertContainer').show();
+        $('#alertContainer .icon-left i').attr('class', iconClass);
+
+        $('.progress-bar').css('width', '100%');
+        setTimeout(() => {
+            $('.progress-bar').css('width', '0%');
+        }, 50);
+
+        setTimeout(() => {
+            $('#alertContainer').fadeOut();
+        }, 3000);
+    }
+});
+</script>
 
 <script>
 $(document).ready(function () {

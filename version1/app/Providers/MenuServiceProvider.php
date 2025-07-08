@@ -42,6 +42,7 @@ class MenuServiceProvider extends ServiceProvider
             ->when(!$user || $user->id !== 1, function ($query) use ($excludeMenus) {
                 return $query->whereNotIn('id', $excludeMenus);
             })
+            ->orderBy('order')
             ->get()
             ->groupBy('menuHeader');
 

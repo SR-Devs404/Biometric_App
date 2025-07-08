@@ -32,6 +32,9 @@ Route::post('/status-creation', [CRMController::class, 'statusCreate'])->name('s
 Route::get('/status-category-list', [CRMController::class, 'statusCategoryList'])->name('status-category-list');
 Route::post('/status-category-create', [CRMController::class, 'statusCategoryCreation'])->name('status-category-create');
 Route::post('/status-category-update', [CRMController::class, 'statusCategoryUpdation'])->name('status-category-update');
+
+Route::post('menu-update-order', [CRMController::class, 'menuOrderUpdate'])->name('menu-update-order');
+
 //userManagement
 Route::get('/manage-employee', [UserManagementController::class, 'userList'])->name('user-list');
 Route::post('/employee-creation', [UserManagementController::class, 'userCreation'])->name('user-create');
