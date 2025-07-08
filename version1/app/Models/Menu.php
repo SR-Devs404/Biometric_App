@@ -8,7 +8,18 @@ use Illuminate\Database\Eloquent\Model;
 class Menu extends Model
 {
     use HasFactory;
-    protected $fillable = ['menuHeader', 'name', 'slug', 'url', 'icon', 'parent_id', 'order', 'target','super_admin'];
+    protected $fillable = [
+        'menuHeader', 
+        'name', 
+        'slug', 
+        'url', 
+        'icon', 
+        'parent_id', 
+        'order', 
+        'target',
+        'super_admin',
+        'status'
+    ];
 
     public function submenus()
     {
@@ -18,5 +29,9 @@ class Menu extends Model
     public function parent()
     {
         return $this->belongsTo(Menu::class, 'parent_id');
+    }
+
+    public function statusInfo(){
+        return $this->belongsTo(Status::class, 'status', 'id');
     }
 }

@@ -48,16 +48,7 @@ class CRMController extends Controller
 
         }
 
-        $menuCategory = StatusCategory::where('menu_id', $menuID)->first();
-
-        $nonMenuCategory = StatusCategory::whereIn('id', [9])->pluck('id')->toArray();
-
-        // Ensure menu category ID exists before merging
-        $statusCategoryIds = array_merge($menuCategory ? [$menuCategory->id] : [], $nonMenuCategory ? [$nonMenuCategory] : []);
-
-        // Query Status
-        $statusList = Status::whereIn('category', $statusCategoryIds)->get();
-
+        $statusList = $this->status($menuID, [1]);
 
         $types = CommonData::whereIn('id',[1,2])->get();        
 
@@ -287,7 +278,7 @@ class CRMController extends Controller
         
         $menuID = $request->id;
 
-        $menus = Menu::whereNull('parent_id')->with('submenus:id,parent_id,name')->paginate(10);
+        $menus = Menu::whereNull('parent_id')->with('submenus:id,parent_id,name')->with('statusInfo')->paginate(10);
 
         $menuHeaders = Menu::select('menuHeader')->where('is_active', 1)->distinct()->get();
 
@@ -296,8 +287,10 @@ class CRMController extends Controller
             ->get()
             ->groupBy('menuHeader');
 
+            $statusList = $this->status($menuID, [1]);
 
-        return view('content.crm.menu-list', compact('menus','menuHeaders','mainMenus'));
+
+        return view('content.crm.menu-list', compact('menus','menuHeaders','mainMenus','statusList'));
 
     }
 
@@ -320,7 +313,7 @@ class CRMController extends Controller
 
         $menuID = $request->id;
 
-        $menus = Menu::whereNotNull('parent_id')->with('parent:id,name,parent_id')->paginate(10);
+        $menus = Menu::whereNotNull('parent_id')->with('parent:id,name,parent_id')->with('statusInfo')->paginate(10);
 
         $menuHeaders = Menu::select('menuHeader')->where('is_active', 1)->distinct()->get();
 
@@ -332,7 +325,9 @@ class CRMController extends Controller
                 ->get()
                 ->groupBy('parent_id');
 
-        return view('content.crm.subMenu-list', compact('menus','menuHeaders','mainMenu','subMenus'));
+        $statusList = $this->status($menuID, [1]);        
+
+        return view('content.crm.subMenu-list', compact('menus','menuHeaders','mainMenu','subMenus','statusList'));
 
     }
 
@@ -483,6 +478,38 @@ class CRMController extends Controller
     
     }
 
+    public function menuStatusUpdate(Request $request){
+try {
+            DB::beginTransaction();
+    
+            $id = $request->menu_id;
+        
+            $menu = Menu::find($id);
+            $user = Auth::user();
+         
+        
+            if ($menu) {
+             
+                $menu->status = $request->status;
+                $menu->save();
+    
+                DB::commit();
+        
+                return response()->json(['success' => true, 'message' => 'Status Updated Successfully!'], 200);
+            } else {
+                return response()->json(['success' => false, 'message' => 'Menu Not Found'], 404);
+            }
+    
+         } catch (\Exception $e) {
+        //     // Rollback the transaction on error
+             if (DB::transactionLevel() > 0) {
+                 DB::rollBack();
+             }
+    
+             return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 400);
+         }     
+    
+    }
     
     public function statusList(Request $request){
 

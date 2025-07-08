@@ -35,6 +35,7 @@ Route::post('/status-category-update', [CRMController::class, 'statusCategoryUpd
 
 Route::post('menu-update-order', [CRMController::class, 'menuOrderUpdate'])->name('menu-update-order');
 Route::post('sub-menu-update-order', [CRMController::class, 'subMenuOrderUpdate'])->name('sub-menu-update-order');
+Route::post('/menu-status-update', [CRMController::class, 'menuStatusUpdate'])->name('menu-status-update');
 
 //userManagement
 Route::get('/manage-employee', [UserManagementController::class, 'userList'])->name('user-list');

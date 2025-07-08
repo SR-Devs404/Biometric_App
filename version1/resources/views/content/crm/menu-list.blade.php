@@ -25,11 +25,16 @@
     margin-bottom: 6px;
     font-size: 13px;
     border: 1px solid #ddd;
+    cursor: pointer;
 }
 
 .sortable li:hover {
     box-shadow: 0 1px 6px rgba(0,0,0,0.05);
     transform: scale(1.01);
+    cursor: pointer;
+}
+.status-badge {
+    cursor: pointer;
 }
 
 </style>
@@ -108,6 +113,7 @@
             <tr>
                 <th style="width: 4px"></th>                
                 <th style="width: 18px; text-align: center;">S.NO</th>
+                <th style=" min-width: 150px; max-width: 100%; text-align: center;">Status</th>
                 <th style=" min-width: 150px; max-width: 100%; text-align: center;">Menu</th>
                 <th style=" min-width: 150px; max-width: 100%; text-align: center;">Url</th>
                 <th style=" min-width: 150px; max-width: 100%; text-align: center;">Slug</th>
@@ -124,6 +130,14 @@
                     </div>
                 </td>              </td>
                 <td style="text-align: center;">{{ ($menus->currentPage() - 1) * $menus->perPage() + $index + 1 }}</td>
+                <td style="min-width: 150px; max-width: 100%;">
+                      <span 
+                          class="badge status-badge" 
+                          style="background-color: {{ $menu->statusInfo->color }};" 
+                          onclick="openStatusModal('{{ $menu->id }}','{{$menu->status}}')">
+                          {{ $menu->statusInfo->name }}
+                      </span>
+                  </td>
                 <td style=" min-width: 150px; max-width: 100%;">{{ $menu->name }}</td>
                 <td style=" min-width: 150px; max-width: 100%;">{{ $menu->url }}</td>
                 <td style=" min-width: 150px; max-width: 100%;">{{ $menu->slug }}</td>
@@ -170,6 +184,37 @@
     </div>
   </div>
 </div>
+
+<div class="modal fade" id="statusModal" tabindex="-1" aria-labelledby="statusModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="statusModalLabel">Staus Updations</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <form id="status-form">
+          @csrf
+          <input type="hidden" class="form-label" name="menu_id" id="status-id" value="0"> 
+          <div class="mb-4">
+              <label for="menu-status" class="form-label">Status</label>
+              <select id="menu-status" name="status" class="form-select text-capitalize w-100">
+                <option value="" disabled selected>Select Status</option>
+                @foreach($statusList as $status)
+                  <option value="{{ $status->id }}">{{ $status->name }}</option>
+                @endforeach
+              </select>
+            </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+        <button type="submit" class="btn btn-primary" form="status-form">Update</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 
 <!-- Pagination -->
 @php
@@ -447,6 +492,88 @@ document.addEventListener('DOMContentLoaded', function() {
     });
 });
 </script>
-  
+  <script>
+  function openStatusModal(roleID, status) {
+
+
+    // Clear previous values
+    document.getElementById('status-id').value = roleID;
+
+    $('#menu-status').val(status).trigger('change');
+
+    // Show the modal
+    var modal = new bootstrap.Modal(document.getElementById('statusModal'), {});
+    modal.show();
+}
+</script>
+<script>
+$(document).ready(function () {
+    $('#status-form').on('submit', function (e) {
+        e.preventDefault();
+
+        // Show SweetAlert confirmation
+        $('#statusModal').modal('hide');
+        Swal.fire({
+            title: 'Are you sure?',
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#3085d6',
+            cancelButtonColor: '#d33',
+            confirmButtonText: 'Yes, submit it!',
+            reverseButtons: true,
+        }).then((result) => {
+            if (result.isConfirmed) {
+                const formData = $(this).serialize();
+
+                $.ajax({
+                    url: "{{ route('menu-status-update') }}",
+                    type: 'POST',
+                    data: formData,
+                    success: function (response) {
+                        if (response.success) {
+                            
+                            showAlert(response.message, 'alert-success', 'mdi mdi-check-circle-outline');
+                            setTimeout(() => {
+                                location.reload();
+                            }, 3000);
+                        } else {
+                            
+                            showAlert(response.message, 'alert-danger', 'mdi mdi-alert-outline');
+                            setTimeout(() => {
+                                // location.reload();
+                            }, 3000);
+                        }
+                    },
+                    error: function (xhr, status, error) {
+                        
+                        const message = xhr.responseJSON?.message || 'An unexpected error occurred.';
+                        showAlert(message, 'alert-danger', 'mdi mdi-alert-outline');
+                        setTimeout(() => {
+                            // location.reload();
+                        }, 3000);
+                    }
+                });
+            }
+        });
+    });
+
+    function showAlert(message, alertType, iconClass) {
+        $('#alertMessage').text(message);
+        $('#alertContainer').removeClass('alert-success alert-danger').addClass(alertType);
+        $('#alertContainer').show();
+        $('#alertContainer .icon-left i').attr('class', iconClass);
+
+        $('.progress-bar').css('width', '100%');
+        setTimeout(() => {
+            $('.progress-bar').css('width', '0%');
+        }, 50);
+
+        setTimeout(() => {
+            $('#alertContainer').fadeOut();
+        }, 3000);
+    }
+});
+</script>  
+
 @endsection
 
