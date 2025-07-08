@@ -137,7 +137,7 @@ class UserManagementController extends Controller
 
             $UserCount = User::where('type',1)->withTrashed()->count();
 
-            $userID = "E-". $UserCount + 1;
+            $userID = "U-". $UserCount + 1;
 
             $client = User::create([
                 'name' => $request->name,
@@ -159,7 +159,7 @@ class UserManagementController extends Controller
                
             DB::commit();
     
-            return response()->json(['success' => true, 'message' => 'Employee created successfully!'], 200);
+            return response()->json(['success' => true, 'message' => 'User created successfully!'], 200);
     
         } catch (\Exception $e) {
             // Rollback the transaction on error uiuoirewruwoerwe
@@ -212,7 +212,7 @@ class UserManagementController extends Controller
             
             
                 DB::commit();
-                return response()->json(['success' => true, 'message' => 'Employee Data Update Successfully'], 200);
+                return response()->json(['success' => true, 'message' => 'User Update Successfully'], 200);
             
             } catch (\Exception $e) {
                 // Rollback the transaction on error uiuoirewruwoerwe

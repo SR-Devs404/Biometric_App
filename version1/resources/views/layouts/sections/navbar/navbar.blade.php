@@ -58,7 +58,7 @@ $navbarDetached = ($navbarDetached ?? '');
 
          </li>
         <li class="nav-item lh-1 me-3">
-    <div class="form-check form-switch d-flex align-items-center">
+    <div class="form-check form-switch d-flex align-items-center d-none">
 
         <input class="form-check-input" type="checkbox" id="liveToggle" {{ $settings->live == 1 ? 'checked' : '' }}>
         <label class="form-check-label me-1" for="liveToggle">Live</label>

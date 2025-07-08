@@ -171,7 +171,7 @@ use Carbon\Carbon;
                 <th style="width: 18px; text-align: center;">S.NO</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Status</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Name</th>
-                <th style="min-width: 150px; max-width: 100%; text-align: center;">Employee Id</th>
+                <th style="min-width: 150px; max-width: 100%; text-align: center;">User Id</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Email</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Role</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Menu</th>
