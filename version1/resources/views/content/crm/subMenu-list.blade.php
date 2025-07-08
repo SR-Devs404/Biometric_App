@@ -117,7 +117,7 @@
             <!-- Reset Filters Button -->
             <button type="button" class="btn btn-danger ms-2" onclick="resetFilters()">Reset Filters</button>
         </div>
-        <form method="GET" action="{{ route('job-list-sr') }}" id="filterForm">
+        <form method="GET" action="{{ route('menu-sublist') }}" id="filterForm">
             <div class="d-flex justify-content-between align-items-center row pt-4 pb-2 gap-4 gap-md-0 gx-5">
                 <!-- Client Filter -->
                 <input type="hidden" id="filter_menu_id" name="id" value="{{ $menuID }}">
