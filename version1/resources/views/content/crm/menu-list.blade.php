@@ -333,44 +333,55 @@
       </div>
       <div class="modal-body">
         <form id="menu-form">
-          @csrf
-          <input type="hidden" class="form-label" name="id" id="id" value="0"> 
-          <!-- Menu Header with Suggestion Box (datalist) -->
-          <div class="input-group input-group-merge mb-4">
-            <span id="input-group-text" class="input-group-text"><i class="mdi mdi-menu"></i></span>
-            <input type="text" list="menuHeaderSuggestions" id="edit_menuHeader" name="menuHeader" class="form-control" placeholder="Type or Select Header" required />
-            <datalist id="menuHeaderEditSuggestions">
-              @foreach($menuHeaders as $header)
-                <option value="{{ $header->menuHeader }}">{{ $header->menuHeader }}</option>
-              @endforeach
-            </datalist>
-          </div>
+                @csrf
+                <input type="hidden" class="form-label" name="id" id="id" value="0"> 
 
-          <!-- Menu Name Input with new icon -->
-          <div class="input-group input-group-merge mb-4">
-            <span id="input-group-text" class="input-group-text"><i class="mdi mdi-format-list-bulleted"></i></span>
-            <input type="text" id="edit_name" name="name" class="form-control" placeholder="Menu Name" aria-label="Menu Name" required />
-          </div>
+                <!-- Menu Header with Suggestion Box (datalist) -->
+                <div class="mb-4">
+                    <div class="form-floating form-floating-outline">
+                        <input type="text" list="menuHeaderEditSuggestions" id="edit_menuHeader" name="menuHeader" class="form-control" placeholder="Type or Select Header" required />
+                        <label for="edit_menuHeader"><i class="mdi mdi-menu"></i> Menu Header</label>
+                        <datalist id="menuHeaderEditSuggestions">
+                            @foreach($menuHeaders as $header)
+                                <option value="{{ $header->menuHeader }}">{{ $header->menuHeader }}</option>
+                            @endforeach
+                        </datalist>
+                    </div>
+                </div>
 
-          <!-- Url Input -->
-          <div class="input-group input-group-merge mb-4">
-            <span id="input-group-text" class="input-group-text"><i class="mdi mdi-link"></i></span>
-            <input type="text" id="edit_url" name="url" class="form-control" placeholder="Url" aria-label="Url" required />
-          </div>
+                <!-- Menu Name Input -->
+                <div class="mb-4">
+                    <div class="form-floating form-floating-outline">
+                        <input type="text" id="edit_name" name="name" class="form-control" placeholder="Menu Name" required />
+                        <label for="edit_name"><i class="mdi mdi-format-list-bulleted"></i> Menu Name</label>
+                    </div>
+                </div>
 
-          <!-- Slug Input -->
-          <div class="input-group input-group-merge mb-4">
-            <span id="input-group-text" class="input-group-text"><i class="mdi mdi-link-variant"></i></span>
-            <input type="text" id="edit_slug" name="slug" class="form-control" placeholder="Slug" aria-label="Slug" required />
-          </div>
+                <!-- Url Input -->
+                <div class="mb-4">
+                    <div class="form-floating form-floating-outline">
+                        <input type="text" id="edit_url" name="url" class="form-control" placeholder="Url" required />
+                        <label for="edit_url"><i class="mdi mdi-link"></i> URL</label>
+                    </div>
+                </div>
 
-          <!-- Icon Input -->
-          <div class="input-group input-group-merge mb-4">
-            <span id="input-group-text" class="input-group-text"><i class="mdi mdi-image-outline"></i></span>
-            <input type="text" id="edit_icon" name="icon" class="form-control" placeholder="Icon" aria-label="Icon" required />
-          </div>
+                <!-- Slug Input -->
+                <div class="mb-4">
+                    <div class="form-floating form-floating-outline">
+                        <input type="text" id="edit_slug" name="slug" class="form-control" placeholder="Slug" required />
+                        <label for="edit_slug"><i class="mdi mdi-link-variant"></i> Slug</label>
+                    </div>
+                </div>
 
-        </form>
+                <!-- Icon Input -->
+                <div class="mb-4">
+                    <div class="form-floating form-floating-outline">
+                        <input type="text" id="edit_icon" name="icon" class="form-control" placeholder="Icon" required />
+                        <label for="edit_icon"><i class="mdi mdi-image-outline"></i> Icon</label>
+                    </div>
+                </div>
+            </form>
+
       </div>
       <div class="modal-footer">
         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
@@ -616,7 +627,7 @@ $(document).ready(function () {
             document.getElementById('edit_url').value = url;
             document.getElementById('edit_icon').value = icon;
 
-            var modal = new bootstrap.Modal(document.getElementById('roleModal'), {});
+            var modal = new bootstrap.Modal(document.getElementById('menuModal'), {});
             modal.show();
         });
     });
@@ -776,7 +787,76 @@ $(document).ready(function () {
         }, 3000);
     }
 });
-</script>  
+</script> 
+
+<script>
+$(document).ready(function () {
+    $('#menu-form').on('submit', function (e) {
+        e.preventDefault();
+
+        // Show SweetAlert confirmation
+        $('#statusModal').modal('hide');
+        Swal.fire({
+            title: 'Are you sure?',
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#3085d6',
+            cancelButtonColor: '#d33',
+            confirmButtonText: 'Yes, submit it!',
+            reverseButtons: true,
+        }).then((result) => {
+            if (result.isConfirmed) {
+                const formData = $(this).serialize();
+
+                $.ajax({
+                    url: "{{ route('menu-update') }}",
+                    type: 'POST',
+                    data: formData,
+                    success: function (response) {
+                        if (response.success) {
+                            
+                            showAlert(response.message, 'alert-success', 'mdi mdi-check-circle-outline');
+                            setTimeout(() => {
+                                location.reload();
+                            }, 3000);
+                        } else {
+                            
+                            showAlert(response.message, 'alert-danger', 'mdi mdi-alert-outline');
+                            setTimeout(() => {
+                                // location.reload();
+                            }, 3000);
+                        }
+                    },
+                    error: function (xhr, status, error) {
+                        
+                        const message = xhr.responseJSON?.message || 'An unexpected error occurred.';
+                        showAlert(message, 'alert-danger', 'mdi mdi-alert-outline');
+                        setTimeout(() => {
+                            // location.reload();
+                        }, 3000);
+                    }
+                });
+            }
+        });
+    });
+
+    function showAlert(message, alertType, iconClass) {
+        $('#alertMessage').text(message);
+        $('#alertContainer').removeClass('alert-success alert-danger').addClass(alertType);
+        $('#alertContainer').show();
+        $('#alertContainer .icon-left i').attr('class', iconClass);
+
+        $('.progress-bar').css('width', '100%');
+        setTimeout(() => {
+            $('.progress-bar').css('width', '0%');
+        }, 50);
+
+        setTimeout(() => {
+            $('#alertContainer').fadeOut();
+        }, 3000);
+    }
+});
+</script>
 
 @endsection
 

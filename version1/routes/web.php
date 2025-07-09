@@ -33,6 +33,7 @@ Route::get('/status-category-list', [CRMController::class, 'statusCategoryList']
 Route::post('/status-category-create', [CRMController::class, 'statusCategoryCreation'])->name('status-category-create');
 Route::post('/status-category-update', [CRMController::class, 'statusCategoryUpdation'])->name('status-category-update');
 
+Route::post('menu-update', [CRMController::class, 'menuUpdate'])->name('menu-update');
 Route::post('menu-update-order', [CRMController::class, 'menuOrderUpdate'])->name('menu-update-order');
 Route::post('sub-menu-update-order', [CRMController::class, 'subMenuOrderUpdate'])->name('sub-menu-update-order');
 Route::post('/menu-status-update', [CRMController::class, 'menuStatusUpdate'])->name('menu-status-update');

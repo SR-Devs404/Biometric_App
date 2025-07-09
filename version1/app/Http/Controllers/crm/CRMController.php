@@ -341,6 +341,7 @@ class CRMController extends Controller
 
     }
 
+    
     public function menuOrderUpdate(Request $request)
 {
     $orders = $request->input('orders');  // { 'Master' => [3,1,2], 'Reports' => [5,6] }
@@ -509,6 +510,52 @@ class CRMController extends Controller
     
     }
 
+    public function menuUpdate(Request $request){
+        try {
+            DB::beginTransaction();
+    
+            $id = $request->id;
+        
+            $menu = Menu::find($id);
+         
+        if($menu->menuHeader != $request->menuHeader){
+
+            $maxOrder = Menu::whereNull('parent_id') // or use specific condition if needed
+                ->where('menuHeader', $request->menuHeader)
+                ->max('order');    
+        }
+        else{
+
+            $maxOrder = $menu->order;
+        }
+            
+            if ($menu) {
+             
+                $menu->menuHeader = $request->menuHeader;
+                $menu->name = $request->name;
+                $menu->slug = $request->slug;
+                $menu->url = $request->url;
+                $menu->icon = $request->icon;
+                $menu->order = $maxOrder;
+                $menu->save();
+    
+                DB::commit();
+        
+                return response()->json(['success' => true, 'message' => 'Menu Updated Successfully!'], 200);
+            } else {
+                return response()->json(['success' => false, 'message' => 'Menu Not Found'], 404);
+            }
+    
+         } catch (\Exception $e) {
+        //     // Rollback the transaction on error
+             if (DB::transactionLevel() > 0) {
+                 DB::rollBack();
+             }
+    
+             return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 400);
+         }
+    }
+
     public function subMenuCreation(Request $request){
 
         $request->validate([
@@ -585,7 +632,8 @@ class CRMController extends Controller
     }
 
     public function menuStatusUpdate(Request $request){
-try {
+
+    try {
             DB::beginTransaction();
     
             $id = $request->menu_id;
