@@ -556,6 +556,55 @@ class CRMController extends Controller
          }
     }
 
+    public function subMenuUpdate(Request $request){
+        try {
+            DB::beginTransaction();
+    
+            $id = $request->id;
+        
+            $menu = Menu::find($id);
+
+            $menuHeader = Menu::find($request->main_menu);
+         
+        if($menu->parent_id != $request->main_menu){
+
+            $maxOrder = Menu::where('parent_id', $request->main_menu)
+                ->max('order');
+    
+        }
+        else{
+
+            $maxOrder = $menu->order;
+        }
+            
+            if ($menu) {
+             
+                $menu->menuHeader = $menuHeader->menuHeader;
+                $menu->name = $request->name;
+                $menu->slug = $request->slug;
+                $menu->url = $request->url;
+                $menu->icon = $request->icon;
+                $menu->parent_id = $request->main_menu;
+                $menu->order = $maxOrder;
+                $menu->save();
+    
+                DB::commit();
+        
+                return response()->json(['success' => true, 'message' => 'Sub Menu Updated Successfully!'], 200);
+            } else {
+                return response()->json(['success' => false, 'message' => 'Menu Not Found'], 404);
+            }
+    
+         } catch (\Exception $e) {
+        //     // Rollback the transaction on error
+             if (DB::transactionLevel() > 0) {
+                 DB::rollBack();
+             }
+    
+             return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 400);
+         }
+    }
+
     public function subMenuCreation(Request $request){
 
         $request->validate([

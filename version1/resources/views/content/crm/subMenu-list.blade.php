@@ -41,6 +41,7 @@
 
 </style>
 <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
 
 <div class="row g-4 mb-6">
   <div class="col-sm-6 col-xl-3 mb-4">
@@ -200,15 +201,24 @@
                 <th style=" min-width: 150px; max-width: 100%; text-align: center;">Url</th>
                 <th style=" min-width: 150px; max-width: 100%; text-align: center;">Slug</th>
                 <th style=" min-width: 150px; max-width: 100%; text-align: center;">Menu Header</th>
+                <th style=" min-width: 150px; max-width: 100%; text-align: center;">Icon</th>
             </tr>
         </thead>
         <tbody>
             @foreach($menus as $index => $menu)
             <!-- Main row -->
-            <tr class="clickable-row" data-id="{{ $menu->id }}">
+            <tr class="clickable-row" 
+            data-id="{{ $menu->id }}"
+            data-menuHeader="{{ $menu->menuHeader }}"
+            data-name="{{ $menu->name }}"
+            data-slug="{{ $menu->slug }}"
+            data-url="{{ $menu->url }}"
+            data-icon="{{ $menu->icon }}"
+            data-parent_id="{{ $menu->parent_id }}"
+            >
                 <td>
                     <div class="circle-btn">
-                        <i class="mdi mdi-eye"></i> <!-- Or use mdi-plus for a plus icon -->
+                        <i class="hover-link mdi mdi-eye view-details" style="cursor:pointer;" title="View"></i>
                     </div>
                 </td>              </td>
                 <td style="text-align: center;">{{ ($menus->currentPage() - 1) * $menus->perPage() + $index + 1 }}</td>
@@ -225,6 +235,7 @@
                 <td style=" min-width: 150px; max-width: 100%;">{{ $menu->url }}</td>
                 <td style=" min-width: 150px; max-width: 100%;">{{ $menu->slug }}</td>
                 <td style=" min-width: 150px; max-width: 100%;">{{ $menu->menuHeader }}</td>
+                <td style=" min-width: 150px; max-width: 100%;">{{ $menu->icon }}</td>
             </tr>
             @endforeach
         </tbody>
@@ -325,6 +336,68 @@
   </div>
 </div>
 
+<div class="modal fade" id="menuModal" tabindex="-1" aria-labelledby="menuModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="menuModalLabel">Sub Menu Creation</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <form id="menu-form">
+    @csrf
+<input type="hidden" class="form-label" name="id" id="id" value="0">
+    <div class="mb-4">
+        <div class="form-floating form-floating-outline">
+            <select id="edit_main_menu" name="main_menu" class="form-select text-capitalize" required>
+                <option value="" disabled selected>Select a menu</option>
+                @foreach($mainMenu as $menu)
+                    <option value="{{ $menu->id }}">{{ $menu->name }}</option>
+                @endforeach
+            </select>
+            <label for="edit_main_menu"><i class="mdi mdi-menu"></i> Main Menu</label>
+        </div>
+    </div>
+
+    <div class="mb-4">
+        <div class="form-floating form-floating-outline">
+            <input type="text" id="edit_name" name="name" class="form-control" placeholder="Sub Menu Name" required />
+            <label for="edit_name"><i class="mdi mdi-format-list-bulleted"></i> Sub Menu Name</label>
+        </div>
+    </div>
+
+    <div class="mb-4">
+        <div class="form-floating form-floating-outline">
+            <input type="text" id="edit_url" name="url" class="form-control" placeholder="Url" required />
+            <label for="edit_url"><i class="mdi mdi-link"></i> Url</label>
+        </div>
+    </div>
+
+    <div class="mb-4">
+        <div class="form-floating form-floating-outline">
+            <input type="text" id="edit_slug" name="slug" class="form-control" placeholder="Slug" required />
+            <label for="edit_slug"><i class="mdi mdi-link-variant"></i> Slug</label>
+        </div>
+    </div>
+
+    <div class="mb-4">
+        <div class="form-floating form-floating-outline">
+            <input type="text" id="edit_icon" name="icon" class="form-control" placeholder="Icon" required />
+            <label for="edit_icon"><i class="mdi mdi-image-outline"></i> Icon</label>
+        </div>
+    </div>
+
+</form>
+
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+        <button type="submit" class="btn btn-primary" form="menu-form">Submit</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <div class="modal fade" id="menuOrderModal" tabindex="-1">
   <div class="modal-dialog modal-dialog-centered modal-md">
     <div class="modal-content rounded-3 shadow-sm border-0">
@@ -403,6 +476,7 @@
 @endsection
 @section('page-script')
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Sortable/1.15.0/Sortable.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
 <script>
     function resetFilters() {
         // Reset select fields
@@ -543,7 +617,35 @@ $(document).ready(function () {
     }
 });
 </script>
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+    document.querySelectorAll('.view-details').forEach(item => {
+        item.addEventListener('click', function () {
+            let row = this.closest('tr');
 
+          
+            let id = row.getAttribute('data-id');
+            let menuHeader = row.getAttribute('data-menuHeader');
+            let name = row.getAttribute('data-name');
+            let slug = row.getAttribute('data-slug');
+            let url = row.getAttribute('data-url');
+            let icon = row.getAttribute('data-icon');
+            let parentId = row.getAttribute('data-parent_id');
+
+            document.getElementById('id').value = id;
+            document.getElementById('edit_main_menu').value = parentId;
+            document.getElementById('edit_name').value = name;
+            document.getElementById('edit_slug').value = slug;
+            document.getElementById('edit_url').value = url;
+            document.getElementById('edit_icon').value = icon;
+
+            var modal = new bootstrap.Modal(document.getElementById('menuModal'), {});
+            modal.show();
+        });
+    });
+});
+
+</script>
 <script>
 $(document).ready(function () {
     $('#tenant-form').on('submit', function (e) {
@@ -697,6 +799,74 @@ $(document).ready(function () {
     }
 });
 </script>  
+<script>
+$(document).ready(function () {
+    $('#menu-form').on('submit', function (e) {
+        e.preventDefault();
+
+        // Show SweetAlert confirmation
+        $('#menuModal').modal('hide');
+        Swal.fire({
+            title: 'Are you sure?',
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#3085d6',
+            cancelButtonColor: '#d33',
+            confirmButtonText: 'Yes, submit it!',
+            reverseButtons: true,
+        }).then((result) => {
+            if (result.isConfirmed) {
+                const formData = $(this).serialize();
+
+                $.ajax({
+                    url: "{{ route('sub-menu-update') }}",
+                    type: 'POST',
+                    data: formData,
+                    success: function (response) {
+                        if (response.success) {
+                            
+                            showAlert(response.message, 'alert-success', 'mdi mdi-check-circle-outline');
+                            setTimeout(() => {
+                                location.reload();
+                            }, 3000);
+                        } else {
+                            
+                            showAlert(response.message, 'alert-danger', 'mdi mdi-alert-outline');
+                            setTimeout(() => {
+                                // location.reload();
+                            }, 3000);
+                        }
+                    },
+                    error: function (xhr, status, error) {
+                        
+                        const message = xhr.responseJSON?.message || 'An unexpected error occurred.';
+                        showAlert(message, 'alert-danger', 'mdi mdi-alert-outline');
+                        setTimeout(() => {
+                            // location.reload();
+                        }, 3000);
+                    }
+                });
+            }
+        });
+    });
+
+    function showAlert(message, alertType, iconClass) {
+        $('#alertMessage').text(message);
+        $('#alertContainer').removeClass('alert-success alert-danger').addClass(alertType);
+        $('#alertContainer').show();
+        $('#alertContainer .icon-left i').attr('class', iconClass);
+
+        $('.progress-bar').css('width', '100%');
+        setTimeout(() => {
+            $('.progress-bar').css('width', '0%');
+        }, 50);
+
+        setTimeout(() => {
+            $('#alertContainer').fadeOut();
+        }, 3000);
+    }
+});
+</script>
 
 @endsection
 

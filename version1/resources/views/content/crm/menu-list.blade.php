@@ -39,6 +39,7 @@
 
 </style>
 <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
 
 <div class="row g-4 mb-6">
   <div class="col-sm-6 col-xl-3 mb-4">
@@ -467,6 +468,7 @@
 @section('page-script')
 <script src="https://code.jquery.com/ui/1.13.0/jquery-ui.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Sortable/1.15.0/Sortable.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
 <script>
     function resetFilters() {
         // Reset select fields
@@ -795,7 +797,7 @@ $(document).ready(function () {
         e.preventDefault();
 
         // Show SweetAlert confirmation
-        $('#statusModal').modal('hide');
+        $('#menuModal').modal('hide');
         Swal.fire({
             title: 'Are you sure?',
             icon: 'warning',
