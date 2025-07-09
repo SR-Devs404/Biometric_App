@@ -18,14 +18,14 @@
       <div class="card-body">
         <div class="d-flex justify-content-between">
           <div class="me-1">
-            <p class="text-heading mb-1">User Roles</p>
+            <p class="text-heading mb-1">Total Roles</p>
             <div class="d-flex align-items-center">
-              <h4 class="mb-1 me-2"></h4>
+              <h4 class="mb-1 me-2">{{ $totalRoles }}</h4>
             </div>
           </div>
           <div class="avatar">
             <div class="avatar-initial bg-label-primary rounded">
-              <div class="mdi mdi-calculator mdi-36px"></div>
+              <div class="mdi mdi-account mdi-36px"></div>
             </div>
           </div>
         </div>
@@ -33,26 +33,7 @@
     </div>
   </div>
 
-  <div class="col-sm-6 col-xl-3 mb-4">
-    <div class="card">
-      <div class="card-body">
-        <div class="d-flex justify-content-between">
-          <div class="me-1">
-            <p class="text-heading mb-1">Client Roles</p>
-            <div class="d-flex align-items-center">
-              <h4 class="mb-1 me-2"></h4>
-            </div>
-          </div>
-          <div class="avatar">
-            <div class="avatar-initial bg-label-warning rounded">
-              <div class="mdi mdi-file-document-outline mdi-36px scaleX-n1"></div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-
+  
   <div class="col-sm-6 col-xl-3 mb-4">
     <div class="card">
       <div class="card-body">
@@ -60,7 +41,7 @@
           <div class="me-1">
             <p class="text-heading mb-1">Active Roles</p>
             <div class="d-flex align-items-center">
-              <h4 class="mb-1 me-2"></h4>
+              <h4 class="mb-1 me-2">{{ $activeRoles }}</h4>
             </div>
           </div>
           <div class="avatar">
@@ -80,7 +61,7 @@
           <div class="me-1">
             <p class="text-heading mb-1">Inactive Roles</p>
             <div class="d-flex align-items-center">
-              <h4 class="mb-1 me-2"></h4>
+              <h4 class="mb-1 me-2">{{ $inActiveRoles }}</h4>
             </div>
           </div>
           <div class="avatar">
@@ -97,55 +78,24 @@
 <!-- Divider -->
 <hr class="my-4">
 
-<div class="card" style="margin-top: -50px;">
-<div class="card-header border-bottom">
-  <h6 class="card-title mb-0">Filters</h6>
-  <div class="d-flex justify-content-between align-items-center row pt-4 pb-2 gap-4 gap-md-0 gx-5">
-    <div class="col-md-4 user_role">
-      <select id="UserRole" class="form-select text-capitalize">
-        <option value=""> Select Role </option>
-        <option value="Admin">Admin</option>
-        <option value="Author">Author</option>
-        <option value="Editor">Editor</option>
-        <option value="Maintainer">Maintainer</option>
-        <option value="Subscriber">Subscriber</option>
-      </select>
-    </div>
-    <div class="col-md-4 user_plan">
-      <select id="UserPlan" class="form-select text-capitalize">
-        <option value=""> Select Plan </option>
-        <option value="Basic">Basic</option>
-        <option value="Company">Company</option>
-        <option value="Enterprise">Enterprise</option>
-        <option value="Team">Team</option>
-      </select>
-    </div>
-    <div class="col-md-4 user_status">
-      <select id="FilterTransaction" class="form-select text-capitalize">
-        <option value=""> Select Status </option>
-        <option value="Pending" class="text-capitalize">Pending</option>
-        <option value="Active" class="text-capitalize">Active</option>
-        <option value="Inactive" class="text-capitalize">Inactive</option>
-      </select>
-    </div>
-  </div>
-</div>
-</div>
 <!-- Add margin to create space between the filters and the export/search/add section -->
 <div class="card" style="margin-top: -10px;">
   <div class="card-header d-flex justify-content-between align-items-center">
     <!-- Export button -->
     <div>
-      <button class="btn btn-secondary dropdown-toggle">
+      <!-- <button class="btn btn-secondary dropdown-toggle">
         <i class="mdi mdi-download"></i> Export
-      </button>
+      </button> -->
     </div>
 
     <!-- Search bar and Add New User -->
     <div class="d-flex align-items-center">
+      <form method="GET" action="{{ route('role-list') }}" id="filterForm">
       <div class="me-3">
-        <input type="search" class="form-control" placeholder="Search User">
+          <input type="search" name="search" value="{{ request('search') }}" class="form-control" placeholder="Search" id="searchInput">
       </div>
+      </form>
+      
       <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#tenantRegistrationModal">
         Create New Role
       </button>
@@ -481,6 +431,20 @@
 
 @endsection
 @section('page-script')
+<script>
+    let debounceTimer;
+
+    // Debounce function to delay search submission
+    function debounceSearch() {
+        clearTimeout(debounceTimer);
+        debounceTimer = setTimeout(function() {
+            document.getElementById('filterForm').submit(); 
+        }, 1000); 
+    }
+
+    // Attach the debounce function to the search input
+    document.getElementById('searchInput').addEventListener('input', debounceSearch);
+</script>
 
 <script>
 $(document).ready(function () {

@@ -26,7 +26,9 @@ class CRMController extends Controller
 
         $user = Auth::user();
 
-        $roleList = Role::with("statusInfo")->addSelect([
+        $search = $request->input('search');
+
+        $query = Role::with("statusInfo")->addSelect([
             // Comma-separated menu names
             'menuNames' => Menu::selectRaw('GROUP_CONCAT(menus.name ORDER BY menus.name ASC)')
                 ->whereRaw('JSON_CONTAINS(roles.menu, JSON_QUOTE(CAST(menus.id AS CHAR)))')
@@ -35,7 +37,19 @@ class CRMController extends Controller
             'subMenuNames' => Menu::selectRaw('GROUP_CONCAT(menus.name ORDER BY menus.name ASC)')
                 ->whereRaw('JSON_CONTAINS(roles.sub_menu, JSON_QUOTE(CAST(menus.id AS CHAR)))')
                 ->limit(1)
-        ])->paginate(10);
+        ]);
+
+        if (!empty($search)) {
+            $query->where(function ($query) use ($search) {
+                $query->where('role', 'LIKE', "%{$search}%")
+                      ->orWhereHas('statusInfo', function ($q) use ($search) {
+                          $q->where('name', 'LIKE', "%{$search}%");
+                      });
+            });
+        }
+
+        $roleList = $query->paginate(10)->appends($request->query());
+
 
         $options = Options::all();
 
@@ -48,11 +62,15 @@ class CRMController extends Controller
 
         }
 
+        $totalRoles = Role::count();
+        $activeRoles = Role::where('status',1)->count();
+        $inActiveRoles = Role::where('status',2)->count();
+
         $statusList = $this->status($menuID, [1]);
 
         $types = CommonData::whereIn('id',[1,2])->get();        
 
-        return view('content.crm.role-list', compact('roleList','options','menus','statusList','types'));
+        return view('content.crm.role-list', compact('roleList','options','menus','statusList','types','totalRoles','activeRoles','inActiveRoles'));
 
     }
 
