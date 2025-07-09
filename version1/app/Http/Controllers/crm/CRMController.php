@@ -475,7 +475,8 @@ class CRMController extends Controller
                 'slug' => $request->slug,
                 'icon' => "menu-icon tf-icons mdi ".$request->icon,
                 'is_active' => 1,
-                'order' => $maxOrder ? $maxOrder + 1 : 1
+                'order' => $maxOrder ? $maxOrder + 1 : 1,
+                'super_admin' => $request->super_admin ?? 0,
             ]);
 
             $app = env('APP_ENV');
@@ -537,6 +538,7 @@ class CRMController extends Controller
                 $menu->url = $request->url;
                 $menu->icon = $request->icon;
                 $menu->order = $maxOrder;
+                $menu->super_admin = $request->super_admin ?? 0;
                 $menu->save();
     
                 DB::commit();
@@ -586,6 +588,7 @@ class CRMController extends Controller
                 $menu->icon = $request->icon;
                 $menu->parent_id = $request->main_menu;
                 $menu->order = $maxOrder;
+                $menu->super_admin = $request->super_admin ?? 0;
                 $menu->save();
     
                 DB::commit();
@@ -636,7 +639,8 @@ class CRMController extends Controller
                 'slug' => $request->slug,
                 'icon' => "menu-icon tf-icons mdi ".$request->icon,
                 'is_active' => 1,
-                'order' => $maxOrder ? $maxOrder + 1 : 1
+                'order' => $maxOrder ? $maxOrder + 1 : 1,
+                'super_admin' => $request->super_admin ?? 0,
             ]);
 
             $app = env('APP_ENV');

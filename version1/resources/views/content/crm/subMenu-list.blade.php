@@ -215,6 +215,7 @@
             data-url="{{ $menu->url }}"
             data-icon="{{ $menu->icon }}"
             data-parent_id="{{ $menu->parent_id }}"
+            data-superAdmin="{{ $menu->super_admin }}"
             >
                 <td>
                     <div class="circle-btn">
@@ -326,6 +327,15 @@
             <input type="text" id="icon" name="icon" class="form-control" placeholder="Icon" aria-label="Icon" required />
           </div>
 
+          <div class="mb-4">
+            <div class="form-check">
+                <input class="form-check-input" type="checkbox" value="1" id="super_admin" name="super_admin">
+                <label class="form-check-label" for="super_admin">
+                    <i class="mdi mdi-account-key"></i> Super Admin
+                </label>
+            </div>
+          </div>
+
         </form>
       </div>
       <div class="modal-footer">
@@ -386,13 +396,21 @@
             <label for="edit_icon"><i class="mdi mdi-image-outline"></i> Icon</label>
         </div>
     </div>
+    <div class="mb-4">
+        <div class="form-check">
+            <input class="form-check-input" type="checkbox" value="1" id="edit_super_admin" name="super_admin">
+            <label class="form-check-label" for="super_admin">
+                <i class="mdi mdi-account-key"></i> Super Admin
+            </label>
+        </div>
+    </div>
 
 </form>
 
       </div>
       <div class="modal-footer">
         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-        <button type="submit" class="btn btn-primary" form="menu-form">Submit</button>
+        <button type="submit" class="btn btn-primary" form="menu-form">Update</button>
       </div>
     </div>
   </div>
@@ -631,6 +649,7 @@ $(document).ready(function () {
             let url = row.getAttribute('data-url');
             let icon = row.getAttribute('data-icon');
             let parentId = row.getAttribute('data-parent_id');
+            let superAdmin = row.getAttribute('data-superAdmin');
 
             document.getElementById('id').value = id;
             document.getElementById('edit_main_menu').value = parentId;
@@ -638,6 +657,8 @@ $(document).ready(function () {
             document.getElementById('edit_slug').value = slug;
             document.getElementById('edit_url').value = url;
             document.getElementById('edit_icon').value = icon;
+            document.getElementById('edit_super_admin').checked = superAdmin == 1;
+
 
             var modal = new bootstrap.Modal(document.getElementById('menuModal'), {});
             modal.show();
