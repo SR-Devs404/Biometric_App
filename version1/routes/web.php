@@ -47,6 +47,12 @@ Route::post('device-create', [CRMController::class, 'deviceCreate'])->name('devi
 Route::post('/device-update', [CRMController::class, 'deviceUpdate'])->name('device-update');
 Route::post('/device-status-update', [CRMController::class, 'deviceStatusUpdate'])->name('device-status-update');
 
+//group
+Route::get('/config-group', [CRMController::class, 'groupList'])->name('config-group');
+Route::post('group-create', [CRMController::class, 'groupCreate'])->name('group-create');
+Route::post('/group-update', [CRMController::class, 'groupUpdate'])->name('group-update');
+Route::post('/group-status-update', [CRMController::class, 'groupStatusUpdate'])->name('group-status-update');
+
 
 //userManagement
 Route::get('/manage-employee', [UserManagementController::class, 'userList'])->name('user-list');

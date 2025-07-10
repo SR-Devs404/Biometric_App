@@ -5,6 +5,7 @@ namespace App\Http\Controllers\crm;
 use App\Http\Controllers\Controller;
 use App\Models\CommonData;
 use App\Models\Device;
+use App\Models\Group;
 use Illuminate\Http\Request;
 use App\Models\Menu;
 use App\Models\Role;
@@ -1199,7 +1200,7 @@ try {
         
                 return response()->json(['success' => true, 'message' => 'Status Updated Successfully!'], 200);
             } else {
-                return response()->json(['success' => false, 'message' => 'User Not Found'], 404);
+                return response()->json(['success' => false, 'message' => 'Device Not Found'], 404);
             }
     
          } catch (\Exception $e) {
@@ -1212,5 +1213,142 @@ try {
          }     
     
     }
+
+    public function groupList(Request $request){
+
+        $menuID = $request->id;
+
+        $user = Auth::user();
+
+        $search = $request->input('search');
+
+        $query = Group::with(['statusInfo','createdByInfo:id,name','updatedByInfo:id,name'])->orderBy('id', 'desc');
+
+        if (!empty($search)) {
+            $query->where(function ($query) use ($search) {
+                $query->where('name', 'LIKE', "%{$search}%")
+                      ->orWhereHas('statusInfo', function ($q) use ($search) {
+                          $q->where('name', 'LIKE', "%{$search}%");
+                      });
+            });
+        }
+
+        $groupList = $query->paginate(10)->appends($request->query());
+
+
+        $totalCount = Group::count();
+        $activeCount = Group::where('status',1)->count();
+        $inActiveCount = Group::where('status',2)->count();
+
+        $statusList = $this->status($menuID, [1]);
+       
+
+        return view('content.crm.group', compact('groupList','statusList','totalCount','activeCount','inActiveCount'));
+
+    }
+
+    public function groupCreate(Request $request){
+        $request->validate([
+            'name' => 'required|string|unique:groups,name',
+        ]);
+    
+        try {
+            // Start the transaction
+            DB::beginTransaction();
+    
+            $user = Auth::user();
+
+            $group = Group::create([
+                'name' => $request->name,
+                'created_by' => $user->id,
+            ]);
+
+            
+            DB::commit();
+    
+            return response()->json(['success' => true, 'message' => 'Group created successfully!'], 200);
+    
+        } catch (\Exception $e) {
+            // Rollback the transaction on error uiuoirewruwoerwe
+            if (DB::transactionLevel() > 0) {
+                DB::rollBack();
+            }
+    
+            return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 400);
+        }
+    }
+
+    public function groupUpdate(Request $request){
+        $request->validate([
+                'name' => 'required|string|unique:groups,name,' . $request->id,
+                'id' => 'required|integer',
+            ]);
+
+            try {
+                
+                DB::beginTransaction();
+
+
+            $group = Group::find($request->id);
+            $user = Auth::user();
+
+            if($group){
+
+                $group->name = $request->name;
+                $group->updated_by = $user->id;
+                $group->save();
+            
+            }
+
+
+            DB::commit();
+
+            return response()->json(['success' => true, 'message' => 'Group Updated successfully!'], 200);
+
+            } catch (\Exception $e) {
+                // Rollback the transaction on error
+                if (DB::transactionLevel() > 0) {
+                    DB::rollBack();
+                }
+
+                return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 400);
+            }
+    }
+
+    public function groupStatusUpdate(Request $request){
+
+try {
+            DB::beginTransaction();
+    
+            $id = $request->group_id;
+        
+            $group = Group::find($id);
+            $user = Auth::user();
+         
+        
+            if ($group) {
+             
+                $group->status = $request->status;
+                $group->updated_by = $user->id;
+                $group->save();
+    
+                DB::commit();
+        
+                return response()->json(['success' => true, 'message' => 'Status Updated Successfully!'], 200);
+            } else {
+                return response()->json(['success' => false, 'message' => 'Group Not Found'], 404);
+            }
+    
+         } catch (\Exception $e) {
+        //     // Rollback the transaction on error
+             if (DB::transactionLevel() > 0) {
+                 DB::rollBack();
+             }
+    
+             return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 400);
+         }     
+    
+    }
+
     
 }
