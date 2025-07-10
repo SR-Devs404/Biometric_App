@@ -110,7 +110,7 @@ use Carbon\Carbon;
                 </div>
                 <div class="col-md-4 user_plan">
                 <select id="device_branch" name="device_branch" class="form-select text-capitalize" onchange="this.form.submit()">
-                    <option value="">Select Location</option>
+                    <option value="">Select Branch</option>
                     @foreach($branches as $branch)
                             <option value="{{ $branch->branch }}" {{ request('device_branch') == $branch->branch ? 'selected' : '' }}>
                                 {{ $branch->branch }}
