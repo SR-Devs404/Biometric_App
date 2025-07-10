@@ -4,6 +4,7 @@ namespace App\Http\Controllers\crm;
 
 use App\Http\Controllers\Controller;
 use App\Models\CommonData;
+use App\Models\Device;
 use Illuminate\Http\Request;
 use App\Models\Menu;
 use App\Models\Role;
@@ -345,7 +346,7 @@ class CRMController extends Controller
         $inActiveCount = Menu::whereNull('parent_id')->where('status', 2)->count();
 
 
-        $menuHeaders = Menu::select('menuHeader')->where('is_active', 1)->distinct()->get();
+        $menuHeaders = Menu::select('menuHeader')->where('status', 1)->distinct()->get();
 
         $mainMenus = Menu::whereNull('parent_id')
             ->orderBy('order')
@@ -427,7 +428,7 @@ class CRMController extends Controller
 
         $menus = $query->paginate(10)->appends($request->query());
 
-        $menuHeaders = Menu::select('menuHeader')->where('status', 1)->where('is_active', 1)->distinct()->get();
+        $menuHeaders = Menu::select('menuHeader')->where('status', 1)->distinct()->get();
 
 
 
@@ -1028,5 +1029,188 @@ public function statusCategoryUpdation(Request $request){
         return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 400);
     }
 }
+
+public function deviceList(Request $request){
+
+        $menuID = $request->id;
+
+        $location = $request->input('device_location');
+        $branch = $request->input('device_branch');  
+        $statusId = $request->input('status_id', 0);  
+        $filterDateRange = $request->input('filter_date_range'); 
+        $search = $request->input('search');    
+
+        $query = Device::with(['statusInfo','createdByInfo:id,name','updatedByInfo:id,name'])->orderBy('id', 'desc');
+
+        if (!empty($location)) {
+            $query->where('location', $location); 
+        }
+
+        if (!empty($branch)) {
+            $query->where('branch', $branch); 
+        }
+
+        if ($statusId != 0) {
+            $query->where('status', $statusId);
+        }
+
+        if (!empty($filterDateRange)) {
+
+            $dates = explode(' to ', $filterDateRange);
+            if (count($dates) == 2) {
+                $startDate = $dates[0];
+                $endDate = $dates[1];
+    
+                $query->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
+
+            }
+        }
+       
+
+        if (!empty($search)) {
+            $query->where(function ($query) use ($search) {
+                $query->where('location', 'LIKE', "%{$search}%")
+                      ->orWhere('branch', 'LIKE', "%{$search}%")
+                      ->orWhere('device_ip', 'LIKE', "%{$search}%")
+                      ->orWhereHas('status', function ($q) use ($search) {
+                          $q->where('name', 'LIKE', "%{$search}%");
+                      });
+            });
+        }
+
+        $deviceList = $query->paginate(10)->appends($request->query());
+
+        $totalCount = Device::count();
+
+        $activeCount = Device::where('status', 1)->count();
+
+        $inActiveCount = Device::where('status', 2)->count();
+
+
+        $statusList = $this->status($menuID, [1]);
+
+        $locations = Device::select('location')->where('status', 1)->distinct()->get();
+
+        if(!empty($location)){
+            $branches = Device::select('branch')->where('status',1)->where('location',$location)->distinct()->get();
+        }
+        else{
+            $branches = Device::select('branch')->where('status',1)->distinct()->get();
+        }
+
+          return view('content.crm.device', compact('totalCount','activeCount','inActiveCount','deviceList','statusList','locations','branches'));
+
+    }
+
+    public function deviceCreate(Request $request){
+        $request->validate([
+            'device_ip' => 'required|string|unique:devices,device_ip',
+            'location' => 'required|string',
+            'branch' => 'required|string',
+        ]);
+    
+        try {
+            // Start the transaction
+            DB::beginTransaction();
+    
+            $user = Auth::user();
+
+            $device = Device::create([
+                'device_ip' => $request->device_ip,
+                'location' => $request->location,
+                'branch' => $request->branch,
+                'created_by' => $user->id,
+            ]);
+
+            
+            DB::commit();
+    
+            return response()->json(['success' => true, 'message' => 'Device created successfully!'], 200);
+    
+        } catch (\Exception $e) {
+            // Rollback the transaction on error uiuoirewruwoerwe
+            if (DB::transactionLevel() > 0) {
+                DB::rollBack();
+            }
+    
+            return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 400);
+        }
+    }
+
+    public function deviceUpdate(Request $request){
+        $request->validate([
+                'device_ip' => 'required|string|unique:devices,device_ip,' . $request->id,
+                'id' => 'required|integer',
+                'location' => 'required|string',
+                'branch' => 'required|string',
+            ]);
+
+            try {
+                
+                DB::beginTransaction();
+
+
+            $device = Device::find($request->id);
+            $user = Auth::user();
+
+            if($device){
+
+                $device->device_ip = $request->device_ip;
+                $device->location = $request->location;
+                $device->branch = $request->branch;
+                $device->updated_by = $user->id;
+                $device->save();
+            
+            }
+
+
+            DB::commit();
+
+            return response()->json(['success' => true, 'message' => 'Device Updated successfully!'], 200);
+
+            } catch (\Exception $e) {
+                // Rollback the transaction on error
+                if (DB::transactionLevel() > 0) {
+                    DB::rollBack();
+                }
+
+                return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 400);
+            }
+    }
+
+    public function deviceStatusUpdate(Request $request){
+
+try {
+            DB::beginTransaction();
+    
+            $id = $request->device_id;
+        
+            $device = Device::find($id);
+            $user = Auth::user();
+         
+        
+            if ($device) {
+             
+                $device->status = $request->status;
+                $device->updated_by = $user->id;
+                $device->save();
+    
+                DB::commit();
+        
+                return response()->json(['success' => true, 'message' => 'Status Updated Successfully!'], 200);
+            } else {
+                return response()->json(['success' => false, 'message' => 'User Not Found'], 404);
+            }
+    
+         } catch (\Exception $e) {
+        //     // Rollback the transaction on error
+             if (DB::transactionLevel() > 0) {
+                 DB::rollBack();
+             }
+    
+             return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 400);
+         }     
+    
+    }
     
 }

@@ -14,7 +14,6 @@ use Maatwebsite\Excel\Facades\Excel;
 // Main Page Route
 Route::middleware(['auth'])->group(function () {    
 Route::get('/dashboard', [Analytics::class, 'index'])->name('dashboard-analytics');
-Route::get('/menu-list', [CRMController::class, 'menuList'])->name('menu-list');
 Route::post('/menu-creation', [CRMController::class, 'menuCreation'])->name('menu-create');
 Route::get('/option-list', [CRMController::class, 'optionList'])->name('option-list');
 Route::post('/option-creation', [CRMController::class, 'optionCreation'])->name('option-create');
@@ -24,7 +23,6 @@ Route::get('/role-list', [CRMController::class, 'roleList'])->name('role-list');
 Route::post('/role-creation', [CRMController::class, 'roleCreation'])->name('role-create');
 Route::post('/role-updation', [CRMController::class, 'roleUpdation'])->name('role-update');
 Route::post('/role-status-update', [CRMController::class, 'roleStatusUpdate'])->name('role-status-update');
-Route::get('/menu-sublist', [CRMController::class, 'subMenuList'])->name('menu-sublist');
 Route::post('/sub-menu-creation', [CRMController::class, 'subMenuCreation'])->name('sub-menu-create');
 Route::get('/status-list', [CRMController::class, 'statusList'])->name('status-list');
 Route::post('/status-update', [CRMController::class, 'statusUpdation'])->name('status-update');
@@ -33,11 +31,22 @@ Route::get('/status-category-list', [CRMController::class, 'statusCategoryList']
 Route::post('/status-category-create', [CRMController::class, 'statusCategoryCreation'])->name('status-category-create');
 Route::post('/status-category-update', [CRMController::class, 'statusCategoryUpdation'])->name('status-category-update');
 
+//Menu
+Route::get('/menu-list', [CRMController::class, 'menuList'])->name('menu-list');
+Route::get('/menu-sublist', [CRMController::class, 'subMenuList'])->name('menu-sublist');
 Route::post('menu-update', [CRMController::class, 'menuUpdate'])->name('menu-update');
 Route::post('sub-menu-update', [CRMController::class, 'subMenuUpdate'])->name('sub-menu-update');
 Route::post('menu-update-order', [CRMController::class, 'menuOrderUpdate'])->name('menu-update-order');
 Route::post('sub-menu-update-order', [CRMController::class, 'subMenuOrderUpdate'])->name('sub-menu-update-order');
 Route::post('/menu-status-update', [CRMController::class, 'menuStatusUpdate'])->name('menu-status-update');
+
+//BioMetric Config
+//Device
+Route::get('/config-device', [CRMController::class, 'deviceList'])->name('config-device');
+Route::post('device-create', [CRMController::class, 'deviceCreate'])->name('device-create');
+Route::post('/device-update', [CRMController::class, 'deviceUpdate'])->name('device-update');
+Route::post('/device-status-update', [CRMController::class, 'deviceStatusUpdate'])->name('device-status-update');
+
 
 //userManagement
 Route::get('/manage-employee', [UserManagementController::class, 'userList'])->name('user-list');
