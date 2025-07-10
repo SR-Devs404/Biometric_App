@@ -12,10 +12,12 @@ use App\Models\Role;
 use App\Models\Status;
 use App\Models\User;
 use App\Models\Options;
+use App\Models\Shift;
 use App\Models\StatusCategory;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
+use Carbon\Carbon;
 use Illuminate\Validation\Rule;
 
 
@@ -1349,6 +1351,156 @@ try {
          }     
     
     }
+
+    public function shiftList(Request $request){
+
+        $menuID = $request->id;
+
+        $user = Auth::user();
+
+        $search = $request->input('search');
+
+        $query = Shift::with(['statusInfo','createdByInfo:id,name','updatedByInfo:id,name'])->orderBy('id', 'desc');
+
+        if (!empty($search)) {
+            $query->where(function ($query) use ($search) {
+                $query->where('shift', 'LIKE', "%{$search}%")
+                      ->orWhereHas('statusInfo', function ($q) use ($search) {
+                          $q->where('name', 'LIKE', "%{$search}%");
+                      });
+            });
+        }
+
+        $shiftList = $query->paginate(10)->appends($request->query());
+
+
+        $totalCount = Shift::count();
+        $activeCount = Shift::where('status',1)->count();
+        $inActiveCount = Shift::where('status',2)->count();
+
+        $statusList = $this->status($menuID, [1]);
+       
+
+        return view('content.crm.shift', compact('shiftList','statusList','totalCount','activeCount','inActiveCount'));
+
+    }
+
+    public function shiftCreate(Request $request)
+{
+    dd($request);
+    $request->validate([
+        'shift' => 'required|string',
+        'work_hours' => 'required|date_format:H:i',
+        'break_hours' => 'required|date_format:H:i',
+        'work_from' => 'required|date_format:H:i',
+        'work_to' => 'required|date_format:H:i',
+    ]);
+
+    try {
+        DB::beginTransaction();
+
+        $user = Auth::user();
+
+        // Convert times to HH:MM:SS (database time format)
+        $work_hours = Carbon::createFromFormat('H:i', $request->work_hours)->format('H:i:s');
+        $break_hours = Carbon::createFromFormat('H:i', $request->break_hours)->format('H:i:s');
+        $work_from = Carbon::createFromFormat('H:i', $request->work_from)->format('H:i:s');
+        $work_to = Carbon::createFromFormat('H:i', $request->work_to)->format('H:i:s');
+
+        $shift = Shift::create([
+            'shift' => $request->shift,
+            'work_hours' => $work_hours,
+            'break_hours' => $break_hours,
+            'work_from' => $work_from,
+            'work_to' => $work_to,
+            'created_by' => $user->id,
+        ]);
+
+        DB::commit();
+
+        return response()->json(['success' => true, 'message' => 'Shift created successfully!'], 200);
+
+    } catch (\Exception $e) {
+        if (DB::transactionLevel() > 0) {
+            DB::rollBack();
+        }
+
+        return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 400);
+    }
+}
+
+    public function shiftUpdate(Request $request){
+        $request->validate([
+                'shift' => 'required|string',
+                'id' => 'required|integer',
+            ]);
+
+            try {
+                
+                DB::beginTransaction();
+
+
+            $shift = Shift::find($request->id);
+            $user = Auth::user();
+
+            if($shift){
+
+                $shift->shift = $request->shift;
+                $shift->updated_by = $user->id;
+                $shift->save();
+            
+            }
+
+
+            DB::commit();
+
+            return response()->json(['success' => true, 'message' => 'Shift Updated successfully!'], 200);
+
+            } catch (\Exception $e) {
+                // Rollback the transaction on error
+                if (DB::transactionLevel() > 0) {
+                    DB::rollBack();
+                }
+
+                return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 400);
+            }
+    }
+
+    public function shiftStatusUpdate(Request $request){
+
+try {
+            DB::beginTransaction();
+    
+            $id = $request->shift_id;
+        
+            $shift = Shift::find($id);
+            $user = Auth::user();
+         
+        
+            if ($shift) {
+             
+                $shift->status = $request->status;
+                $shift->updated_by = $user->id;
+                $shift->save();
+    
+                DB::commit();
+        
+                return response()->json(['success' => true, 'message' => 'Status Updated Successfully!'], 200);
+            } else {
+                return response()->json(['success' => false, 'message' => 'Shift Not Found'], 404);
+            }
+    
+         } catch (\Exception $e) {
+        //     // Rollback the transaction on error
+             if (DB::transactionLevel() > 0) {
+                 DB::rollBack();
+             }
+    
+             return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 400);
+         }     
+    
+    }
+
 
     
 }

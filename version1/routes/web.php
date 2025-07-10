@@ -53,6 +53,12 @@ Route::post('group-create', [CRMController::class, 'groupCreate'])->name('group-
 Route::post('/group-update', [CRMController::class, 'groupUpdate'])->name('group-update');
 Route::post('/group-status-update', [CRMController::class, 'groupStatusUpdate'])->name('group-status-update');
 
+//shift
+Route::get('/config-shift', [CRMController::class, 'shiftList'])->name('config-shift');
+Route::post('shift-create', [CRMController::class, 'shiftCreate'])->name('shift-create');
+Route::post('/shift-update', [CRMController::class, 'shiftUpdate'])->name('shift-update');
+Route::post('/shift-status-update', [CRMController::class, 'shiftStatusUpdate'])->name('shift-status-update');
+
 
 //userManagement
 Route::get('/manage-employee', [UserManagementController::class, 'userList'])->name('user-list');
