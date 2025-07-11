@@ -1387,7 +1387,6 @@ try {
 
     public function shiftCreate(Request $request)
 {
-    dd($request);
     $request->validate([
         'shift' => 'required|string',
         'work_hours' => 'required|date_format:H:i',
@@ -1402,10 +1401,10 @@ try {
         $user = Auth::user();
 
         // Convert times to HH:MM:SS (database time format)
-        $work_hours = Carbon::createFromFormat('H:i', $request->work_hours)->format('H:i:s');
-        $break_hours = Carbon::createFromFormat('H:i', $request->break_hours)->format('H:i:s');
-        $work_from = Carbon::createFromFormat('H:i', $request->work_from)->format('H:i:s');
-        $work_to = Carbon::createFromFormat('H:i', $request->work_to)->format('H:i:s');
+        $work_hours = $request->work_hours;
+        $break_hours = $request->break_hours;
+        $work_from = $request->work_from;
+        $work_to = $request->work_to;
 
         $shift = Shift::create([
             'shift' => $request->shift,
@@ -1433,6 +1432,10 @@ try {
         $request->validate([
                 'shift' => 'required|string',
                 'id' => 'required|integer',
+                'work_hours' => 'required|date_format:H:i',
+                'break_hours' => 'required|date_format:H:i',
+                'work_from' => 'required|date_format:H:i',
+                'work_to' => 'required|date_format:H:i',
             ]);
 
             try {
@@ -1443,9 +1446,19 @@ try {
             $shift = Shift::find($request->id);
             $user = Auth::user();
 
+            $work_hours = $request->work_hours;
+            $break_hours = $request->break_hours;
+            $work_from = $request->work_from;
+            $work_to = $request->work_to;
+
+
             if($shift){
 
                 $shift->shift = $request->shift;
+                $shift->work_hours = $work_hours;
+                $shift->break_hours = $break_hours;
+                $shift->work_from = $work_from;
+                $shift->work_to = $work_to;
                 $shift->updated_by = $user->id;
                 $shift->save();
             

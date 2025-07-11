@@ -2,7 +2,7 @@
 use Carbon\Carbon;
 @endphp
 @extends('layouts/contentNavbarLayout')
-@section('title', 'Group')
+@section('title', 'Shift')
 @section('content')
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
@@ -152,9 +152,12 @@ use Carbon\Carbon;
                   </td>
 
                 <td style=" min-width: 150px; max-width: 100%;">{{ $shift->shift }}</td>
-                <td style=" min-width: 150px; max-width: 100%;">{{ $shift->work_hours }}</td>
-                <td style=" min-width: 150px; max-width: 100%;">{{ $shift->break_hours }}</td>
-                <td style=" min-width: 150px; max-width: 100%;">{{ $shift->work_from - $shift->work_to }}</td>
+                <td style=" min-width: 150px; max-width: 100%;">{{ Carbon::createFromFormat('H:i:s', $shift->work_hours)->format('H:i') }} hours</td>
+                <td style=" min-width: 150px; max-width: 100%;">{{ Carbon::createFromFormat('H:i:s', $shift->break_hours)->format('H:i') }} hours</td></td>
+                <td style="min-width: 150px; max-width: 100%;">
+                    {{ Carbon::createFromFormat('H:i:s', $shift->work_from)->format('g:i A') }} - 
+                    {{ Carbon::createFromFormat('H:i:s', $shift->work_to)->format('g:i A') }}
+                </td>
                 <td style="min-width: 150px; max-width: 100%;">{{ $shift->createdByInfo->name }}</td>
                 <td style="min-width: 150px; max-width: 100%;">{{ Carbon::parse($shift->created_at)->format($settings->dateFormate) }}</td>
                 <td style="min-width: 150px; max-width: 100%;">{{ $shift->updatedByInfo->name ?? '' }}</td>
@@ -258,7 +261,7 @@ use Carbon\Carbon;
 
   <div class="row">
   <div class="col-md-6 mb-4">
-    <label for="work_hours" class="form-label">Work Hours</label>
+    <label for="work_hours" class="form-label">Work Hours/Per Day</label>
     <div class="input-group input-group-merge">
       <span class="input-group-text"><i class="mdi mdi-timer-outline"></i></span>
       <input type="text" class="form-control" id="work_hours" name="work_hours" placeholder="HH:MM" required>
@@ -266,7 +269,7 @@ use Carbon\Carbon;
   </div>
 
   <div class="col-md-6 mb-4">
-    <label for="break_hours" class="form-label">Break Hours</label>
+    <label for="break_hours" class="form-label">Break Hours/Per Day</label>
     <div class="input-group input-group-merge">
       <span class="input-group-text"><i class="mdi mdi-coffee-outline"></i></span>
       <input type="text" class="form-control" id="break_hours" name="break_hours" placeholder="HH:MM" required>
@@ -303,28 +306,66 @@ use Carbon\Carbon;
   </div>
 </div>
 
-<div class="modal fade" id="groupModal" tabindex="-1" aria-labelledby="groupModalLabel" aria-hidden="true">
+<div class="modal fade" id="shiftModal" tabindex="-1" aria-labelledby="shiftModalLabel" aria-hidden="true">
   <div class="modal-dialog">
     <div class="modal-content">
       <div class="modal-header">
-        <h5 class="modal-title" id="groupModalLabel">Group Updations</h5>
+        <h5 class="modal-title" id="shiftModalLabel">Shift Creations</h5>
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
       <div class="modal-body">
-        <form id="group-form">
-          @csrf
-          <input type="hidden" class="form-label" name="id" id="id" value="0"> 
-          <div class="mb-4">
-          <div class="form-floating form-floating-outline">
-                <input type="text" class="form-control" id="edit_name" name="name" value="" />
-                <label for="edit_name"><i class="mdi mdi-account"></i> Group</label>
-          </div>
-            </div>  
-        </form>
+        <form id="shift-form">
+  @csrf
+          <input type="hidden" class="form-label" id="id" name="id" value="0" />
+  <div class="input-group input-group-merge mb-4">
+    <span id="input-group-text" class="input-group-text">
+      <i class="mdi mdi-clock-outline"></i>
+    </span>
+    <input type="text" class="form-control" id="edit_shift" name="shift" placeholder="Shift Name" aria-label="Shift" required />
+  </div>
+
+  <div class="row">
+  <div class="col-md-6 mb-4">
+    <label for="work_hours" class="form-label">Work Hours/Per Day</label>
+    <div class="input-group input-group-merge">
+      <span class="input-group-text"><i class="mdi mdi-timer-outline"></i></span>
+      <input type="text" class="form-control" id="edit_work_hours" name="work_hours" placeholder="HH:MM" required>
+    </div>
+  </div>
+
+  <div class="col-md-6 mb-4">
+    <label for="break_hours" class="form-label">Break Hours/Per Day</label>
+    <div class="input-group input-group-merge">
+      <span class="input-group-text"><i class="mdi mdi-coffee-outline"></i></span>
+      <input type="text" class="form-control" id="edit_break_hours" name="break_hours" placeholder="HH:MM" required>
+    </div>
+  </div>
+</div>
+
+  <div class="row">
+    <div class="col-md-6 mb-4">
+      <label for="work_from" class="form-label">Work From</label>
+      <div class="input-group input-group-merge">
+        <span class="input-group-text"><i class="mdi mdi-clock-start"></i></span>
+        <input type="time" class="form-control" id="edit_work_from" name="work_from" required>
+      </div>
+    </div>
+
+    <div class="col-md-6 mb-4">
+      <label for="work_to" class="form-label">Work To</label>
+      <div class="input-group input-group-merge">
+        <span class="input-group-text"><i class="mdi mdi-clock-end"></i></span>
+        <input type="time" class="form-control" id="edit_work_to" name="work_to" required>
+      </div>
+    </div>
+  </div>
+
+</form>
+
       </div>
       <div class="modal-footer">
         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-        <button type="submit" class="btn btn-primary" form="group-form">Update</button>
+        <button type="submit" class="btn btn-primary" form="shift-form">Update</button>
       </div>
     </div>
   </div>
@@ -347,6 +388,22 @@ use Carbon\Carbon;
   });
 
   flatpickr("#break_hours", {
+      enableTime: true,
+      noCalendar: true,
+      dateFormat: "H:i",
+      time_24hr: true,
+      allowInput: true  // makes it editable
+  });
+
+  flatpickr("#edit_work_hours", {
+      enableTime: true,
+      noCalendar: true,
+      dateFormat: "H:i",
+      time_24hr: true,
+      allowInput: true  // makes it editable
+  });
+
+  flatpickr("#edit_break_hours", {
       enableTime: true,
       noCalendar: true,
       dateFormat: "H:i",
@@ -461,14 +518,22 @@ $(document).ready(function () {
         item.addEventListener('click', function () {
             let row = this.closest('tr');
 
-          
+            
             let id = row.getAttribute('data-id');
-            let name = row.getAttribute('data-name');
+            let shift = row.getAttribute('data-shift');
+            let workHours = row.getAttribute('data-workHours');
+            let breakHours = row.getAttribute('data-breakHours');
+            let workFrom = row.getAttribute('data-workFrom');
+            let workTo = row.getAttribute('data-workTo');
 
             document.getElementById('id').value = id;
-            document.getElementById('edit_name').value = name;
+            document.getElementById('edit_shift').value = shift;
+            document.getElementById('edit_work_hours').value = workHours;
+            document.getElementById('edit_break_hours').value = breakHours;
+            document.getElementById('edit_work_from').value = workFrom;
+            document.getElementById('edit_work_to').value = workTo;
             
-            var modal = new bootstrap.Modal(document.getElementById('groupModal'), {});
+            var modal = new bootstrap.Modal(document.getElementById('shiftModal'), {});
             modal.show();
         });
     });
@@ -484,7 +549,7 @@ $(document).ready(function () {
     // Clear previous values
     document.getElementById('status-id').value = roleID;
 
-    $('#group-status').val(status).trigger('change');
+    $('#shift-status').val(status).trigger('change');
 
     // Show the modal
     var modal = new bootstrap.Modal(document.getElementById('statusModal'), {});
@@ -495,15 +560,15 @@ $(document).ready(function () {
 <script>
 $(document).ready(function () {
     // Prevent form submission on Enter key press
-    $('#group-form').on('keydown', function (e) {
+    $('#shift-form').on('keydown', function (e) {
         if (e.key === "Enter") {
             e.preventDefault(); // Stop form submission
         }
     });
 
-    $('#group-form').on('submit', function (e) {
+    $('#shift-form').on('submit', function (e) {
         e.preventDefault();
-        $('#groupModal').modal('hide');
+        $('#shiftModal').modal('hide');
 
         Swal.fire({
             title: 'Are you sure?',
@@ -518,7 +583,7 @@ $(document).ready(function () {
                 const formData = $(this).serialize();
                 showLoader();
                 $.ajax({
-                    url: "{{ route('group-update') }}",
+                    url: "{{ route('shift-update') }}",
                     type: 'POST',
                     data: formData,
                     success: function (response) {
@@ -596,7 +661,7 @@ $(document).ready(function () {
                 const formData = $(this).serialize();
 
                 $.ajax({
-                    url: "{{ route('group-status-update') }}",
+                    url: "{{ route('shift-status-update') }}",
                     type: 'POST',
                     data: formData,
                     success: function (response) {
