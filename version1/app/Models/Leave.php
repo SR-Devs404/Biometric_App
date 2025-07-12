@@ -12,7 +12,6 @@ class Leave extends Model
 
     protected $fillable = [
         'device_id',
-        'leave_days',
         'group_id',
         'shift_id',
         'status',

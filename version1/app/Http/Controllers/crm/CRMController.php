@@ -1551,8 +1551,7 @@ try {
 
         if (!empty($search)) {
             $query->where(function ($query) use ($search) {
-                $query->where('leave_days', 'LIKE', "%{$search}%")
-                      ->orWhereHas('deviceInfo', function ($q) use ($search) {
+                $query->WhereHas('deviceInfo', function ($q) use ($search) {
                           $q->where('device_id', 'LIKE', "%{$search}%");
                       })
                       ->orWhereHas('groupInfo', function ($q) use ($search) {
