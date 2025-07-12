@@ -11,6 +11,7 @@ class Device extends Model
     use HasFactory, SoftDeletes;
 
     protected $fillable = [
+        'device_id',
         'device_ip',
         'location',
         'branch',

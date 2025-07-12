@@ -1118,7 +1118,12 @@ public function deviceList(Request $request){
     
             $user = Auth::user();
 
+            $deviceCount = Device::withTrashed()->count();
+
+            $deviceID = "D-". $deviceCount + 1;
+
             $device = Device::create([
+                'device_id' => $deviceID,
                 'device_ip' => $request->device_ip,
                 'location' => $request->location,
                 'branch' => $request->branch,
