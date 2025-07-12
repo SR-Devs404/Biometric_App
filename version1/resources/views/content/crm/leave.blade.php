@@ -154,8 +154,9 @@ use Carbon\Carbon;
     <div class="d-flex align-items-center">
             <!-- Single Date Field for Date Range -->
             <div class="ms-2">
-                <input type="text" id="filterDateRange" name="filter_date_range" value="{{ request('filter_date_range') }}" class="form-control" placeholder="Select Date Range">
-            </div>
+<input type="text" id="filterDateRange" name="filter_date_range" 
+       value="{{ request('filter_date_range') ?? Carbon::now()->startOfMonth()->format('Y-m-d') . ' to ' . \Carbon\Carbon::now()->endOfMonth()->format('Y-m-d') }}" 
+       class="form-control" placeholder="Select Date Range">            </div>
             <!-- Search Field -->
             <div class="ms-2">
                 <input type="search" name="search" value="{{ request('search') }}" class="form-control" placeholder="Search" id="searchInput">
@@ -423,15 +424,17 @@ use Carbon\Carbon;
     }
 </script>
 <script>
-    flatpickr("#filterDateRange", {
+flatpickr("#filterDateRange", {
     mode: "range", // Enable date range selection
     dateFormat: "Y-m-d", // Format the selected dates
+    defaultDate: [
+        "{{ Carbon::now()->startOfMonth()->format('Y-m-d') }}",
+        "{{ Carbon::now()->endOfMonth()->format('Y-m-d') }}"
+    ],
     onClose: function(selectedDates, dateStr, instance) {
-        // Submit the form when the date range selection is complete
         document.getElementById('filterForm').submit();
     }
 });
-
 </script>
 <script>
     let debounceTimer;
