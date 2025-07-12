@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\CommonData;
 use App\Models\Device;
 use App\Models\Group;
+use App\Models\Leave;
 use Illuminate\Http\Request;
 use App\Models\Menu;
 use App\Models\Role;
@@ -1528,13 +1529,19 @@ try {
 
         $search = $request->input('search');
 
-        $query = Shift::with(['statusInfo','createdByInfo:id,name','updatedByInfo:id,name'])->orderBy('id', 'desc');
+        $query = Leave::with(['createdByInfo:id,name','updatedByInfo:id,name','deviceInfo','groupInfo','shiftInfo'])->orderBy('id', 'desc');
 
         if (!empty($search)) {
             $query->where(function ($query) use ($search) {
-                $query->where('shift', 'LIKE', "%{$search}%")
-                      ->orWhereHas('statusInfo', function ($q) use ($search) {
-                          $q->where('name', 'LIKE', "%{$search}%");
+                $query->where('leave_days', 'LIKE', "%{$search}%")
+                      ->orWhereHas('deviceInfo', function ($q) use ($search) {
+                          $q->where('device_id', 'LIKE', "%{$search}%");
+                      })
+                      ->orWhereHas('groupInfo', function ($q) use ($search) {
+                          $q->where('name ', 'LIKE', "%{$search}%");
+                      })
+                      ->orWhereHas('shiftInfo', function ($q) use ($search) {
+                          $q->where('shift ', 'LIKE', "%{$search}%");
                       });
             });
         }
