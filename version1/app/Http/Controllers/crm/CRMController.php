@@ -1520,5 +1520,38 @@ try {
     }
 
 
+    public function leaveList(Request $request){
+
+        $menuID = $request->id;
+
+        $user = Auth::user();
+
+        $search = $request->input('search');
+
+        $query = Shift::with(['statusInfo','createdByInfo:id,name','updatedByInfo:id,name'])->orderBy('id', 'desc');
+
+        if (!empty($search)) {
+            $query->where(function ($query) use ($search) {
+                $query->where('shift', 'LIKE', "%{$search}%")
+                      ->orWhereHas('statusInfo', function ($q) use ($search) {
+                          $q->where('name', 'LIKE', "%{$search}%");
+                      });
+            });
+        }
+
+        $shiftList = $query->paginate(10)->appends($request->query());
+
+
+        $totalCount = Shift::count();
+        $activeCount = Shift::where('status',1)->count();
+        $inActiveCount = Shift::where('status',2)->count();
+
+        $statusList = $this->status($menuID, [1]);
+       
+
+        return view('content.crm.shift', compact('shiftList','statusList','totalCount','activeCount','inActiveCount'));
+
+    }
+
     
 }

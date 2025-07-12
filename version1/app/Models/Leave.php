@@ -28,4 +28,19 @@ public function updatedByInfo()
 {
         return $this->belongsTo(User::class, 'updated_by', 'id');
 }
+
+public function deviceInfo()
+{
+        return $this->belongsTo(Device::class, 'device_id', 'id');
+}
+
+public function groupInfo()
+{
+        return $this->belongsTo(Group::class, 'group_id', 'id');
+}
+
+public function shiftInfo()
+{
+        return $this->belongsTo(Shift::class, 'shift_id', 'id');
+}
 }
