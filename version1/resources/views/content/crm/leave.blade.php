@@ -176,14 +176,10 @@ use Carbon\Carbon;
                 <th style="width: 4px"></th>                
                 <th style="width: 18px; text-align: center;">S.NO</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Status</th>
-                <th style="min-width: 150px; max-width: 100%; text-align: center;">Device ID</th>
-                <th style="min-width: 150px; max-width: 100%; text-align: center;">Device IP</th>
-                <th style="min-width: 150px; max-width: 100%; text-align: center;">Branch</th>
-                <th style="min-width: 150px; max-width: 100%; text-align: center;">Location</th>
-                <th style="min-width: 150px; max-width: 100%; text-align: center;">Created By</th>
-                <th style="min-width: 150px; max-width: 100%; text-align: center;">Created At</th>
-                <th style="min-width: 150px; max-width: 100%; text-align: center;">Updated By</th>
-                <th style="min-width: 150px; max-width: 100%; text-align: center;">Updated At</th>
+                <th style="min-width: 150px; max-width: 100%; text-align: center;">Device</th>
+                <th style="min-width: 150px; max-width: 100%; text-align: center;">Group</th>
+                <th style="min-width: 150px; max-width: 100%; text-align: center;">Shift</th>
+                <th style="min-width: 150px; max-width: 100%; text-align: center;">Leaves</th>
             </tr>
         </thead>
         <tbody>
@@ -414,8 +410,8 @@ use Carbon\Carbon;
 <script>
     function resetFilters() {
         // Reset select fields
-        document.getElementById('device_location').value = "";
-        document.getElementById('device_branch').value = "";
+        document.getElementById('device_id').value = "0";
+        document.getElementById('group_id').value = "0";
         document.getElementById('FilterTransaction').value = "0";
 
         // Reset input fields (Date Range and Search)
