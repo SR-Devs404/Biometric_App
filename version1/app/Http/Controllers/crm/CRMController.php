@@ -1533,6 +1533,8 @@ try {
 
         $shiftId = $request->input('shift_id', 0);
 
+        $filterDateRange = $request->input('filter_date_range');
+
         $search = $request->input('search');
 
         $query = Leave::with(['createdByInfo:id,name','updatedByInfo:id,name','deviceInfo','groupInfo','shiftInfo'])->orderBy('id', 'desc');
@@ -1548,6 +1550,7 @@ try {
         if($shiftId != 0){
             $query->where('shift_id', $deviceId);
         }
+
 
         if (!empty($search)) {
             $query->where(function ($query) use ($search) {

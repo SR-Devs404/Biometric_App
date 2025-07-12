@@ -2,9 +2,10 @@
 use Carbon\Carbon;
 @endphp
 @extends('layouts/contentNavbarLayout')
-@section('title', 'Device')
+@section('title', 'Leaves')
 @section('content')
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+<link href="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/index.global.min.css" rel="stylesheet">
 
 <style>/* Custom width for modal */
 .modal-lg-custom {
@@ -18,6 +19,26 @@ use Carbon\Carbon;
 /* Ensure SweetAlert modal appears on top */
 .swal2-popup {
     z-index: 9999999 !important; /* High z-index to make it appear on top */
+}
+</style>
+<style>
+#leaveCalendar .fc-daygrid-event {
+  font-size: 18px;
+  color: #000;
+  background: transparent !important;
+  border: none !important;
+  cursor: pointer;
+}
+.modal-content {
+  border-radius: 1rem;
+}
+.btn-outline-success:hover {
+  background-color: #198754;
+  color: white;
+}
+.fc-day-today {
+  background-color: #fff !important;
+  border: none !important;
 }
 </style>
 
@@ -176,11 +197,11 @@ use Carbon\Carbon;
             <tr>
                 <th style="width: 4px"></th>                
                 <th style="width: 18px; text-align: center;">S.NO</th>
-                <th style="min-width: 150px; max-width: 100%; text-align: center;">Status</th>
-                <th style="min-width: 150px; max-width: 100%; text-align: center;">Device</th>
-                <th style="min-width: 150px; max-width: 100%; text-align: center;">Group</th>
-                <th style="min-width: 150px; max-width: 100%; text-align: center;">Shift</th>
-                <th style="min-width: 150px; max-width: 100%; text-align: center;">Leaves</th>
+                <th style="min-width: 100px; max-width: 100%; text-align: center;">Status</th>
+                <th style="min-width: 100px; max-width: 100%; text-align: center;">Device</th>
+                <th style="min-width: 100px; max-width: 100%; text-align: center;">Group</th>
+                <th style="min-width: 100px; max-width: 100%; text-align: center;">Shift</th>
+                <th style="min-width: 100px; max-width: 100%; text-align: center;">Leaves</th>
             </tr>
         </thead>
         <tbody>
@@ -197,8 +218,11 @@ use Carbon\Carbon;
           <td>
             <div class="circle-btn">
                   <!-- Icon to view details -->
-                  <i class="hover-link mdi mdi-eye view-details " style="cursor:pointer;" title="View"></i>
-
+                <i class="hover-link mdi mdi-calendar view-details" 
+                style="cursor:pointer;" 
+                title="Calendar" 
+                onclick="openCalendarModal()">
+                </i>
                   
                   <!-- Delete icon -->
                   <!-- <i class="hover-link mdi mdi-delete delete-icon" style="cursor:pointer;" title="Delete" data-id="{{ $device->id }}" data-type="user"></i> -->
@@ -207,7 +231,7 @@ use Carbon\Carbon;
                 <td style="text-align: center;">
                     {{ ($leaveList->currentPage() - 1) * $leaveList->perPage() + $index + 1 }} <!-- Pagination S.NO -->
                 </td>
-                <td style="min-width: 150px; max-width: 100%;">
+                <td style="min-width: 100px; max-width: 100%;">
                       <span 
                           class="badge status-badge" 
                           style="background-color: {{ $leave->statusInfo->color }};" 
@@ -215,12 +239,12 @@ use Carbon\Carbon;
                           {{ $leave->statusInfo->name }}
                       </span>
                   </td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $leave->deviceInfo->device_id }}</td>  
-                <td style="min-width: 150px; max-width: 100%;">
+                <td style="min-width: 100px; max-width: 100%;">{{ $leave->deviceInfo->device_id }}</td>  
+                <td style="min-width: 100px; max-width: 100%;">
                         {{ $leave->groupInfo->name }}
                 </td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $leave->shiftInfo->shift }}</td>
-                <td style="min-width: 150px; max-width: 100%;"></td>
+                <td style="min-width: 100px; max-width: 100%;">{{ $leave->shiftInfo->shift }}</td>
+                <td style="min-width: 100px; max-width: 100%;"></td>
             </tr>
             @endforeach
         </tbody>
@@ -301,102 +325,23 @@ use Carbon\Carbon;
 
 </div>
 <!-- Tenant Registration Modal -->
-<div class="modal fade" id="tenantRegistrationModal" tabindex="-1" aria-labelledby="tenantRegistrationModalLabel" aria-hidden="true">
-  <div class="modal-dialog">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h5 class="modal-title" id="tenantRegistrationModalLabel">Device Creations</h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+<div class="modal fade" id="calendarModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-centered" style="max-width: 800px;">
+    <div class="modal-content shadow-lg rounded-4 border-0" style="background-color: #f9f9fb;">
+      <div class="modal-header  text-white rounded-top-4">
+        <h5 class="modal-title">📅 Leave Calendar</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
       </div>
       <div class="modal-body">
-        <form id="tenant-form">
-          @csrf
-          <!-- Form fields here -->
-          <div class="row mb-4">
-                  <div class="col-md-12">
-                    <div class="input-group input-group-merge">
-                      <span class="input-group-text"><i class="mdi mdi-lan-connect"></i></span>
-                      <input type="text" class="form-control" id="device_ip" name="device_ip" placeholder="Device IP" aria-label="Device IP" required />
-                    </div>
-                  </div>
-                  
-                </div>
-
-                <div class="row mb-4">  
-                 <div class="col-md-12">
-                    <div class="input-group input-group-merge">
-                      <span class="input-group-text"><i class="mdi mdi-office-building"></i></span>
-                      <input type="text" class="form-control" id="branch" name="branch" placeholder="Branch" aria-label="Branch" />
-                    </div>
-                  </div>
-                </div>
-
-                <div class="row mb-4">  
-                 <div class="col-md-12">
-                    <div class="input-group input-group-merge">
-                      <span class="input-group-text"><i class="mdi mdi-map-marker"></i></span>
-                      <input type="text" class="form-control" id="location" name="location" placeholder="Location" aria-label="Location" />
-                    </div>
-                  </div>
-                </div>  
-        </form>
+        <div id="leaveCalendar"></div>
       </div>
-      <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-        <button type="submit" class="btn btn-primary" form="tenant-form">Submit</button>
+      <div class="modal-footer justify-content-between">
+        <input type="text" id="selectedDate" class="form-control w-50 rounded-pill border-dark" placeholder="Select a date to update leave" readonly>
+        <button type="button" class="btn btn-outline-success rounded-pill px-4" onclick="updateLeave()">Update Leave</button>
       </div>
     </div>
   </div>
 </div>
-
-
-<div class="modal fade" id="deviceModal" tabindex="-1" aria-labelledby="deviceModalLabel" aria-hidden="true">
-  <div class="modal-dialog">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h5 class="modal-title" id="deviceModalLabel">Device Details</h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-      </div>
-      <div class="modal-body">
-        <form id="device-form">
-                @csrf
-                <input type="hidden" class="form-label" name="id" id="id" value="0"> 
-
-                <div class="mb-4">
-                    <div class="form-floating form-floating-outline">
-                        <input type="text" id="edit_device_ip" name="device_ip" class="form-control" placeholder="Device IP" required />
-                        <label for="edit_device_ip"><i class="mdi mdi-lan-connect"></i> Device IP</label>
-                    </div>
-                </div>
-
-                <!-- Url Input -->
-                <div class="mb-4">
-                    <div class="form-floating form-floating-outline">
-                        <input type="text" id="edit_branch" name="branch" class="form-control" placeholder="Branch" required />
-                        <label for="edit_branch"><i class="mdi mdi-office-building"></i> Branch</label>
-                    </div>
-                </div>
-
-                <!-- Slug Input -->
-                <div class="mb-4">
-                    <div class="form-floating form-floating-outline">
-                        <input type="text" id="edit_location" name="location" class="form-control" placeholder="Location" required />
-                        <label for="edit_location"><i class="mdi mdi-map-marker"></i> Location</label>
-                    </div>
-                </div>
-
-            </form>
-
-      </div>
-      <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-        <button type="submit" class="btn btn-primary" form="device-form">Update</button>
-      </div>
-    </div>
-  </div>
-</div>
-
-
 <!-- Alert container -->
 @include('content.alert.alert')
 
@@ -404,6 +349,81 @@ use Carbon\Carbon;
 @section('page-script')
 <script src="https://code.jquery.com/ui/1.13.0/jquery-ui.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+<script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/index.global.min.js"></script>
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    const tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+    tooltipTriggerList.map(el => new bootstrap.Tooltip(el));
+  });
+</script>
+<script>
+let calendar;
+
+function openCalendarModal() {
+    const modal = new bootstrap.Modal(document.getElementById('calendarModal'));
+    modal.show();
+
+    // Wait until modal is fully shown
+    document.getElementById('calendarModal').addEventListener('shown.bs.modal', function () {
+        if (!calendar) {
+            // Create calendar for the first time
+            const calendarEl = document.getElementById('leaveCalendar');
+            calendar = new FullCalendar.Calendar(calendarEl, {
+            initialView: 'dayGridMonth',
+            height: 500,
+            fixedWeekCount: false, // Ensures no extra week rows
+            showNonCurrentDates: false, // Hides prev/next month's days
+            dayMaxEventRows: 3, // Limit events per day
+            headerToolbar: {
+                left: 'prev,next',
+                center: 'title',
+                right: ''
+            },
+            selectable: true,
+            select: function(info) {
+                document.getElementById('selectedDate').value = info.startStr;
+            },
+            events: [
+                {
+                title: '📝',
+                start: '2025-07-15',
+                extendedProps: {
+                    note: 'Medical Leave - Fever'
+                }
+                }
+            ],
+            eventDidMount: function(info) {
+                const note = info.event.extendedProps.note;
+                if (note) {
+                new bootstrap.Tooltip(info.el, {
+                    title: note,
+                    placement: 'top',
+                    trigger: 'hover',
+                    container: 'body'
+                });
+                }
+            }
+            });
+
+            calendar.render();
+        } else {
+            // Just refresh rendering
+            calendar.render();
+        }
+    }, { once: true }); // Attach only once
+}
+
+
+function updateLeave() {
+  const date = document.getElementById('selectedDate').value;
+  if (!date) {
+    alert('Please select a date first.');
+    return;
+  }
+  alert('Leave updated for ' + date); // Replace with AJAX call or logic
+}
+</script>
+
 <script>
     function resetFilters() {
         // Reset select fields
