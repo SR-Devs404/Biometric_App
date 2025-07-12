@@ -15,6 +15,7 @@ class Leave extends Model
         'leave_days',
         'group_id',
         'shift_id',
+        'status',
         'created_by',
         'updated_by',
     ];
