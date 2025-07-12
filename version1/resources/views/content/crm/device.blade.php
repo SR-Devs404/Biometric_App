@@ -176,6 +176,7 @@ use Carbon\Carbon;
                 <th style="width: 4px"></th>                
                 <th style="width: 18px; text-align: center;">S.NO</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Status</th>
+                <th style="min-width: 150px; max-width: 100%; text-align: center;">Device ID</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Device IP</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Branch</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Location</th>
@@ -217,6 +218,7 @@ use Carbon\Carbon;
                           {{ $device->statusInfo->name }}
                       </span>
                   </td>
+                <td style="min-width: 150px; max-width: 100%;">{{ $device->device_id }}</td>  
                 <td style="min-width: 150px; max-width: 100%;">
                         {{ $device->device_ip }}
                 </td>
