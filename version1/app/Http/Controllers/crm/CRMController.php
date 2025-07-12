@@ -1527,9 +1527,27 @@ try {
 
         $user = Auth::user();
 
+        $deviceId = $request->input('device_id', 0);
+        
+        $groupId = $request->input('group_id', 0);
+
+        $shiftId = $request->input('shift_id', 0);
+
         $search = $request->input('search');
 
         $query = Leave::with(['createdByInfo:id,name','updatedByInfo:id,name','deviceInfo','groupInfo','shiftInfo'])->orderBy('id', 'desc');
+
+        if($deviceId != 0){
+            $query->where('device_id', $deviceId);
+        }
+
+        if($groupId != 0){
+            $query->where('group_id', $deviceId);
+        }
+
+        if($shiftId != 0){
+            $query->where('shift_id', $deviceId);
+        }
 
         if (!empty($search)) {
             $query->where(function ($query) use ($search) {
@@ -1548,9 +1566,13 @@ try {
 
         $leaveList = $query->paginate(10)->appends($request->query());
 
+        $devices = Device::all();
+        $groups = Group::all();
+        $shifts = Shift::all();
+
         $statusList = $this->status($menuID, [1]);
 
-        return view('content.crm.shift', compact('shiftList','statusList','totalCount','activeCount','inActiveCount'));
+        return view('content.crm.shift', compact('shiftList','statusList','devices','groups','shifts'));
 
     }
 
