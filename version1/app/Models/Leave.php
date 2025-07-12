@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Leave extends Model
 {
-    use HasFactory, SoftDeletes;
+    use HasFactory;
 
     protected $fillable = [
         'device_id',
@@ -18,6 +18,11 @@ class Leave extends Model
         'created_by',
         'updated_by',
     ];
+
+public function statusInfo()
+{
+        return $this->belongsTo(Status::class, 'status', 'id');
+}
 
 public function createdByInfo()
 {

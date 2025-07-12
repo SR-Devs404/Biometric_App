@@ -60,6 +60,9 @@ Route::post('/shift-update', [CRMController::class, 'shiftUpdate'])->name('shift
 Route::post('/shift-status-update', [CRMController::class, 'shiftStatusUpdate'])->name('shift-status-update');
 
 
+//leaveManagement
+Route::get('/leave-management', [CRMController::class, 'leaveList'])->name('leave-management');
+
 //userManagement
 Route::get('/manage-employee', [UserManagementController::class, 'userList'])->name('user-list');
 Route::post('/employee-creation', [UserManagementController::class, 'userCreation'])->name('user-create');

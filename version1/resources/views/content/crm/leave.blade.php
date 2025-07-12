@@ -184,14 +184,14 @@ use Carbon\Carbon;
             </tr>
         </thead>
         <tbody>
-            @foreach($deviceList as $index => $device)
+            @foreach($leaveList as $index => $leave)
             <!-- Main row -->
           
             <tr class="clickable-row" 
-            data-id="{{ $device->id }}" 
-            data-deviceIP="{{ $device->device_ip }}" 
-            data-location="{{ $device->location}}" 
-            data-branch="{{ $device->branch}}"
+            data-id="{{ $leave->id }}" 
+            data-device="{{ $leave->deviceInfo->device_id }}" 
+            data-group="{{ $leave->groupInfo->name}}" 
+            data-shift="{{ $leave->shiftInfo->shift}}"
           >
             
           <td>
@@ -205,26 +205,22 @@ use Carbon\Carbon;
               </div>
  
                 <td style="text-align: center;">
-                    {{ ($deviceList->currentPage() - 1) * $deviceList->perPage() + $index + 1 }} <!-- Pagination S.NO -->
+                    {{ ($leaveList->currentPage() - 1) * $leaveList->perPage() + $index + 1 }} <!-- Pagination S.NO -->
                 </td>
                 <td style="min-width: 150px; max-width: 100%;">
                       <span 
                           class="badge status-badge" 
-                          style="background-color: {{ $device->statusInfo->color }};" 
-                          onclick="openStatusModal('{{ $device->id }}','{{$device->status}}')">
-                          {{ $device->statusInfo->name }}
+                          style="background-color: {{ $leave->statusInfo->color }};" 
+                          onclick="openStatusModal('{{ $leave->id }}','{{$leave->status}}')">
+                          {{ $leave->statusInfo->name }}
                       </span>
                   </td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $device->device_id }}</td>  
+                <td style="min-width: 150px; max-width: 100%;">{{ $leave->deviceInfo->device_id }}</td>  
                 <td style="min-width: 150px; max-width: 100%;">
-                        {{ $device->device_ip }}
+                        {{ $leave->groupInfo->name }}
                 </td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $device->branch }}</td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $device->location }}</td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $device->createdByInfo->name }}</td>
-                <td style="min-width: 150px; max-width: 100%;">{{ Carbon::parse($device->created_at)->format($settings->dateFormate) }}</td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $device->updatedByInfo->name ?? '' }}</td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $device->updated_at ? Carbon::parse($device->updated_at)->format($settings->dateFormate) : '' }}</td>
+                <td style="min-width: 150px; max-width: 100%;">{{ $leave->shiftInfo->shift }}</td>
+                <td style="min-width: 150px; max-width: 100%;"></td>
             </tr>
             @endforeach
         </tbody>
@@ -267,21 +263,21 @@ use Carbon\Carbon;
 
 <!-- Pagination -->
 @php
-    $currentPage = $deviceList->currentPage();
-    $lastPage = $deviceList->lastPage();
+    $currentPage = $leaveList->currentPage();
+    $lastPage = $leaveList->lastPage();
     $start = max(1, $currentPage - 4); // Ensure the first page starts correctly
     $end = min($lastPage, $start + 9); // Limit to 10 pages
 @endphp
 
 <div class="card-footer d-flex justify-content-between align-items-center p-3 bg-light border-top">
     <div>
-        Showing <strong>{{ $deviceList->firstItem() }}</strong> to <strong>{{ $deviceList->lastItem() }}</strong> of <strong>{{ $deviceList->total() }}</strong> entries
+        Showing <strong>{{ $leaveList->firstItem() }}</strong> to <strong>{{ $leaveList->lastItem() }}</strong> of <strong>{{ $leaveList->total() }}</strong> entries
     </div>
     <nav aria-label="Page navigation">
         <ul class="pagination mb-0">
             <!-- Previous Page Link -->
-            <li class="page-item {{ $deviceList->onFirstPage() ? 'disabled' : '' }}">
-                <a class="page-link" href="{{ $deviceList->previousPageUrl() }}" aria-label="Previous">
+            <li class="page-item {{ $leaveList->onFirstPage() ? 'disabled' : '' }}">
+                <a class="page-link" href="{{ $leaveList->previousPageUrl() }}" aria-label="Previous">
                     <span aria-hidden="true">&laquo;</span>
                 </a>
             </li>
@@ -289,13 +285,13 @@ use Carbon\Carbon;
             <!-- Pagination Links (Limited to 10) -->
             @for ($page = $start; $page <= $end; $page++)
                 <li class="page-item {{ $page == $currentPage ? 'active' : '' }}">
-                    <a class="page-link" href="{{ $deviceList->url($page) }}">{{ $page }}</a>
+                    <a class="page-link" href="{{ $leaveList->url($page) }}">{{ $page }}</a>
                 </li>
             @endfor
 
             <!-- Next Page Link -->
-            <li class="page-item {{ $deviceList->hasMorePages() ? '' : 'disabled' }}">
-                <a class="page-link" href="{{ $deviceList->nextPageUrl() }}" aria-label="Next">
+            <li class="page-item {{ $leaveList->hasMorePages() ? '' : 'disabled' }}">
+                <a class="page-link" href="{{ $leaveList->nextPageUrl() }}" aria-label="Next">
                     <span aria-hidden="true">&raquo;</span>
                 </a>
             </li>

@@ -1571,7 +1571,7 @@ try {
 
         $statusList = $this->status($menuID, [1]);
 
-        return view('content.crm.shift', compact('shiftList','statusList','devices','groups','shifts'));
+        return view('content.crm.leave', compact('leaveList','statusList','devices','groups','shifts'));
 
     }
 
