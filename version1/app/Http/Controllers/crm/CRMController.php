@@ -7,6 +7,7 @@ use App\Models\CommonData;
 use App\Models\Device;
 use App\Models\Group;
 use App\Models\Leave;
+use App\Models\LeaveDays;
 use Illuminate\Http\Request;
 use App\Models\Menu;
 use App\Models\Role;
@@ -1577,6 +1578,68 @@ try {
         return view('content.crm.leave', compact('leaveList','statusList','devices','groups','shifts'));
 
     }
+
+    public function leaveUpdate(Request $request){
+
+
+
+        $request->validate([
+        'leave_id' => 'required|integer',
+        'entries' => 'required|array',
+        'entries.*.day' => 'required|integer',
+        'entries.*.month' => 'required|integer',
+        'entries.*.year' => 'required|integer',
+        'entries.*.note' => 'required|string',
+    ]);
+
+    try {
+            DB::beginTransaction();
+
+
+    foreach ($request->entries as $entry) {
+        LeaveDays::updateOrCreate(
+            [
+                'leave_id' => $request->leave_id,
+                'day' => $entry['day'],
+                'month' => $entry['month'],
+                'year' => $entry['year']
+            ],
+            [
+                'note' => $entry['note']
+            ]
+        );
+    }
+
+    return response()->json(['success' => true, 'message' => 'Leave Updated Successfully!'], 200);
+
+
+    } catch (\Exception $e) {
+        //     // Rollback the transaction on error
+             if (DB::transactionLevel() > 0) {
+                 DB::rollBack();
+             }
+    
+             return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 400);
+         }
+
+    }
+
+    public function getLeaveEvents($id)
+{
+    $leaves = LeaveDays::where('leave_id', $id)->get(['day', 'month', 'year', 'note']);
+
+    $events = $leaves->map(function ($leave) {
+        return [
+            'title' => $leave->note ? 'Leave' : '', // Optional title
+            'start' => sprintf('%04d-%02d-%02d', $leave->year, $leave->month, $leave->day),
+            'color' => '#ff4d4d', // Red
+            'note' => $leave->note
+        ];
+    });
+
+    return response()->json($events);
+}
+
 
     
 }

@@ -62,6 +62,9 @@ Route::post('/shift-status-update', [CRMController::class, 'shiftStatusUpdate'])
 
 //leaveManagement
 Route::get('/leave-management', [CRMController::class, 'leaveList'])->name('leave-management');
+Route::post('/leave-update', [CRMController::class, 'leaveUpdate'])->name('leave-update');
+Route::get('/leave-events/{id}', [CRMController::class, 'getLeaveEvents'])->name('leave-events');
+
 
 //userManagement
 Route::get('/manage-employee', [UserManagementController::class, 'userList'])->name('user-list');
