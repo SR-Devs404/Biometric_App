@@ -329,7 +329,7 @@ use Carbon\Carbon;
   <div class="modal-dialog modal-md modal-dialog-centered">
     <div class="modal-content rounded-4">
       <div class="modal-header bg-dark text-white rounded-top-4">
-        <h5 class="modal-title">Leave Calendar</h5>
+        <h5 class="modal-title" style="color: #fff;">Leave Calendar</h5>
         <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" onclick="resetCalendarModal()"></button>
       </div>
       <div class="modal-body">
@@ -340,9 +340,14 @@ use Carbon\Carbon;
           <input type="text" id="leaveNote" class="form-control" placeholder="Enter note for selected date">
         </div>
       </div>
-      <div class="modal-footer">
-        <button class="btn btn-success w-100" onclick="submitLeave()">Update Leave</button>
-      </div>
+      <div class="modal-footer p-3">
+  <div class="d-flex gap-2 w-100">
+    <button class="btn btn-danger w-50" onclick="removeLeaves()">REMOVE LEAVE</button>
+    <button class="btn btn-success w-50" onclick="submitLeave()">UPDATE LEAVE</button>
+  </div>
+</div>
+
+
     </div>
   </div>
 </div>
@@ -361,8 +366,10 @@ document.addEventListener("DOMContentLoaded", function () {
 });
 </script>
 <script>
-let calendar;
-let selectedDate = null;
+let selectedDates = [];           // Dates to add as leave
+let deselectedLeaveDates = [];    // Dates to remove from leave
+let leaveDatesFromDB = [];        // Already saved leave dates
+let calendar = null;
 
 function openCalendarModal(leaveId) {
     document.getElementById('leave_id').value = leaveId;
@@ -373,6 +380,7 @@ function openCalendarModal(leaveId) {
     document.getElementById('calendarModal').addEventListener('shown.bs.modal', function () {
         if (!calendar) {
             const calendarEl = document.getElementById('leaveCalendar');
+
             calendar = new FullCalendar.Calendar(calendarEl, {
                 initialView: 'dayGridMonth',
                 height: 400,
@@ -385,34 +393,32 @@ function openCalendarModal(leaveId) {
                 },
                 events: async function (fetchInfo, successCallback, failureCallback) {
                     try {
+                        const leaveId = document.getElementById('leave_id').value;
                         const response = await fetch(`/leave-events/${leaveId}`);
                         const data = await response.json();
 
-                        // Add today's date event if not already a leave
-                        const today = new Date();
-                        const todayDateStr = today.toISOString().split("T")[0];
+                        leaveDatesFromDB = data.map(event => event.start);
 
-                        const hasTodayAsLeave = data.some(event => event.start === todayDateStr);
+                        const today = new Date().toISOString().split("T")[0];
+                        const hasToday = leaveDatesFromDB.includes(today);
 
-                        if (!hasTodayAsLeave) {
+                        if (!hasToday) {
                             data.push({
                                 title: "Today",
-                                start: todayDateStr,
-                                color: "#007bff", // Blue
+                                start: today,
+                                color: "#007bff",
                                 note: null
                             });
                         }
 
                         successCallback(data);
                     } catch (err) {
-                        console.error("Failed to fetch events:", err);
+                        console.error(err);
                         failureCallback(err);
                     }
                 },
-
                 eventDidMount: function (info) {
                     const note = info.event.extendedProps.note;
-
                     if (note) {
                         const icon = document.createElement("i");
                         icon.className = "mdi mdi-information-outline text-muted";
@@ -421,68 +427,62 @@ function openCalendarModal(leaveId) {
                         icon.style.right = "2px";
                         icon.style.fontSize = "1rem";
                         icon.setAttribute("title", note);
-
-                        new bootstrap.Tooltip(icon); // Bootstrap tooltip
-
+                        new bootstrap.Tooltip(icon);
                         info.el.style.position = "relative";
                         info.el.appendChild(icon);
                     }
                 },
-
                 dayCellDidMount: function (info) {
-                    const today = new Date();
-                    const currentView = calendar.getDate();
-                    const isCurrentMonth = (
-                        currentView.getMonth() === today.getMonth() &&
-                        currentView.getFullYear() === today.getFullYear()
-                    );
+                    const cellDateStr = info.date.toISOString().split("T")[0];
+                    const isLeaveDay = leaveDatesFromDB.includes(cellDateStr);
 
-                    if (
-                        info.date.getMonth() === currentView.getMonth() &&
-                        isCurrentMonth
-                    ) {
-                        const checkbox = document.createElement("input");
-                        checkbox.type = "checkbox";
-                        checkbox.style.position = "absolute";
-                        checkbox.style.top = "4px";
-                        checkbox.style.left = "4px";
+                    info.el.style.position = "relative";
 
-                        checkbox.onclick = function (e) {
+                    if (isLeaveDay) {
+                        const removeCheckbox = document.createElement("input");
+                        removeCheckbox.type = "checkbox";
+                        removeCheckbox.checked = true;
+                        removeCheckbox.title = "Uncheck to remove leave";
+                        removeCheckbox.style.position = "absolute";
+                        removeCheckbox.style.bottom = "4px";
+                        removeCheckbox.style.left = "4px";
+                        removeCheckbox.onclick = function (e) {
                             e.stopPropagation();
-
-                            const selectedIndex = selectedDates.findIndex(d =>
-                                d.getDate() === info.date.getDate() &&
-                                d.getMonth() === info.date.getMonth() &&
-                                d.getFullYear() === info.date.getFullYear()
-                            );
-
-                            if (this.checked) {
-                                if (selectedIndex === -1) selectedDates.push(info.date);
+                            if (!this.checked) {
+                                if (!deselectedLeaveDates.includes(cellDateStr)) {
+                                    deselectedLeaveDates.push(cellDateStr);
+                                }
                             } else {
-                                if (selectedIndex !== -1) selectedDates.splice(selectedIndex, 1);
+                                deselectedLeaveDates = deselectedLeaveDates.filter(d => d !== cellDateStr);
                             }
-
-                            document.getElementById('noteSection').style.display =
-                                selectedDates.length > 0 ? "block" : "none";
                         };
+                        info.el.appendChild(removeCheckbox);
 
-                        info.el.style.position = "relative";
-                        info.el.appendChild(checkbox);
+                    } else {
+                        const addCheckbox = document.createElement("input");
+                        addCheckbox.type = "checkbox";
+                        addCheckbox.title = "Select to add leave";
+                        addCheckbox.style.position = "absolute";
+                        addCheckbox.style.top = "4px";
+                        addCheckbox.style.left = "4px";
+                        addCheckbox.onclick = function (e) {
+                            e.stopPropagation();
+                            if (this.checked) {
+                                if (!selectedDates.includes(cellDateStr)) {
+                                    selectedDates.push(cellDateStr);
+                                }
+                            } else {
+                                selectedDates = selectedDates.filter(d => d !== cellDateStr);
+                            }
+                            document.getElementById('noteSection').style.display = selectedDates.length > 0 ? "block" : "none";
+                        };
+                        info.el.appendChild(addCheckbox);
                     }
                 },
-
                 datesSet: function () {
-                    const today = new Date();
-                    const currentView = calendar.getDate();
-                    const isCurrentMonth = (
-                        currentView.getMonth() === today.getMonth() &&
-                        currentView.getFullYear() === today.getFullYear()
-                    );
-
-                    if (!isCurrentMonth) {
-                        document.getElementById('noteSection').style.display = 'none';
-                        selectedDates = [];
-                    }
+                    document.getElementById('noteSection').style.display = 'none';
+                    selectedDates = [];
+                    deselectedLeaveDates = [];
                 }
             });
 
@@ -494,68 +494,81 @@ function openCalendarModal(leaveId) {
 }
 
 function submitLeave() {
-  if (selectedDates.length === 0) {
-    alert('Please select at least one date.');
-    return;
-  }
-
-  const note = document.getElementById('leaveNote').value.trim();
-  if (!note) {
-    alert('Please enter a note.');
-    return;
-  }
-
-  const leaveId = document.getElementById('leave_id').value;
-
-  const entries = selectedDates.map(date => ({
-    day: date.getDate(),
-    month: date.getMonth() + 1,
-    year: date.getFullYear(),
-    note: note
-  }));
-
-  fetch("{{ route('leave-update') }}", {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      'X-CSRF-TOKEN': '{{ csrf_token() }}'
-    },
-    body: JSON.stringify({
-      leave_id: leaveId,
-      entries: entries
-    })
-  })
-  .then(res => res.json())
-  .then(data => {
-    if (data.success) {
-        showAlert(data.message, 'alert-success', 'mdi mdi-check-circle-outline');
-        
-        // Optional: Clear selections after update
-        document.getElementById('leaveNote').value = "";
-        document.getElementById('noteSection').style.display = "none";
-        selectedDates = [];
-
-        setTimeout(() => {
-            location.reload(); // Refresh after showing the alert
-        }, 3000);
-    } else {
-        showAlert(data.message || 'Something went wrong', 'alert-danger', 'mdi mdi-alert-circle-outline');
+    if (selectedDates.length === 0) {
+        showAlert('Select at least one date.', 'alert-danger', 'mdi mdi-alert-circle-outline');
+        return;
     }
-})
-  .catch(err => {
-    console.error(err);
-    showAlert('Failed to update leave. Please try again.', 'alert-danger', 'mdi mdi-alert-circle-outline');
-});
+
+    const note = document.getElementById('leaveNote').value.trim();
+    if (!note) {
+        showAlert('Enter a note.', 'alert-danger', 'mdi mdi-alert-circle-outline');
+        return;
+    }
+
+    const leaveId = document.getElementById('leave_id').value;
+
+    const entries = selectedDates.map(dateStr => {
+        const [year, month, day] = dateStr.split('-');
+        return {
+            day: parseInt(day),
+            month: parseInt(month),
+            year: parseInt(year),
+            note: note
+        };
+    });
+
+    fetch("/leave-bulk-update", {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+        },
+        body: JSON.stringify({ leave_id: leaveId, entries: entries })
+    })
+    .then(res => res.json())
+    .then(data => {
+        if (data.success) {
+            showAlert(data.message, 'alert-success', 'mdi mdi-check-circle-outline');
+            setTimeout(() => location.reload(), 3000);
+        } else {
+            showAlert(data.message || 'Something went wrong', 'alert-danger', 'mdi mdi-alert-circle-outline');
+        }
+    })
+    .catch(err => {
+        console.error(err);
+        showAlert('Failed to update leave.', 'alert-danger', 'mdi mdi-alert-circle-outline');
+    });
 }
 
-function resetCalendarModal() {
-  document.getElementById('leaveNote').value = "";
-  document.getElementById('noteSection').style.display = "none";
-  selectedDate = null;
-  if (calendar) {
-    calendar.destroy();
-    calendar = null;
-  }
+function removeLeaves() {
+    if (deselectedLeaveDates.length === 0) {
+        showAlert('No leave date was unselected.', 'alert-warning', 'mdi mdi-alert-circle-outline');
+        return;
+    }
+
+    const leaveId = document.getElementById('leave_id').value;
+
+    fetch("/leave-delete", {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+        },
+        body: JSON.stringify({ leave_id: leaveId, dates: deselectedLeaveDates })
+    })
+    .then(res => res.json())
+    .then(data => {
+        if (data.success) {
+            showAlert(data.message, 'alert-success', 'mdi mdi-check-circle-outline');
+            setTimeout(() => location.reload(), 3000);
+        } else {
+            showAlert(data.message || 'Something went wrong', 'alert-danger', 'mdi mdi-alert-circle-outline');
+        }
+    })
+    .catch(err => {
+        console.error(err);
+        showAlert('Failed to remove leave.', 'alert-danger', 'mdi mdi-alert-circle-outline');
+    });
 }
 </script>
 

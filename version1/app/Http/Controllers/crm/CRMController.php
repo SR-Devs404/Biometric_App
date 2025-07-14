@@ -1640,6 +1640,36 @@ try {
     return response()->json($events);
 }
 
+public function leaveDelete(Request $request)
+{
+    $request->validate([
+        'leave_id' => 'required|integer',
+        'dates' => 'required|array'
+    ]);
+
+    foreach ($request->dates as $dateStr) {
+        try {
+            [$year, $month, $day] = explode('-', $dateStr);
+
+            LeaveDays::where('leave_id', $request->leave_id)
+                ->where('day', (int) $day)
+                ->where('month', (int) $month)
+                ->where('year', (int) $year)
+                ->delete();
+
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Error processing date: ' . $dateStr
+            ], 500);
+        }
+    }
+
+    return response()->json([
+        'success' => true,
+        'message' => 'Leave(s) removed successfully!'
+    ]);
+}
 
     
 }
