@@ -1579,11 +1579,9 @@ try {
 
     }
 
-    public function leaveUpdate(Request $request){
-
-
-
-        $request->validate([
+    public function leaveUpdate(Request $request)
+{
+    $request->validate([
         'leave_id' => 'required|integer',
         'entries' => 'required|array',
         'entries.*.day' => 'required|integer',
@@ -1593,52 +1591,88 @@ try {
     ]);
 
     try {
-            DB::beginTransaction();
+        DB::beginTransaction();
 
+        $leaveId = $request->leave_id;
+        $entries = collect($request->entries);
 
-    foreach ($request->entries as $entry) {
-        LeaveDays::updateOrCreate(
-            [
-                'leave_id' => $request->leave_id,
-                'day' => $entry['day'],
-                'month' => $entry['month'],
-                'year' => $entry['year']
-            ],
-            [
-                'note' => $entry['note']
-            ]
-        );
-    }
+        if ($entries->isEmpty()) {
+            return response()->json(['success' => false, 'message' => 'No entries provided.'], 400);
+        }
 
-    return response()->json(['success' => true, 'message' => 'Leave Updated Successfully!'], 200);
+        // Assume all dates are from the same month/year (single calendar view)
+        $month = $entries->first()['month'];
+        $year = $entries->first()['year'];
 
+        // Get all existing leave dates for the month/year
+        $existing = LeaveDays::where('leave_id', $leaveId)
+            ->where('month', $month)
+            ->where('year', $year)
+            ->get()
+            ->map(fn($ld) => sprintf('%04d-%02d-%02d', $ld->year, $ld->month, $ld->day))
+            ->toArray();
 
+        $incomingDates = $entries->map(fn($entry) => sprintf('%04d-%02d-%02d', $entry['year'], $entry['month'], $entry['day']))->toArray();
+
+        // Insert only the new dates
+        foreach ($entries as $entry) {
+            $formatted = sprintf('%04d-%02d-%02d', $entry['year'], $entry['month'], $entry['day']);
+
+            if (!in_array($formatted, $existing)) {
+                LeaveDays::create([
+                    'leave_id' => $leaveId,
+                    'day' => $entry['day'],
+                    'month' => $entry['month'],
+                    'year' => $entry['year'],
+                    'note' => $entry['note'],
+                ]);
+            }
+        }
+
+        // Delete dates that are in DB but not in request (within the same month/year)
+        $datesToDelete = array_diff($existing, $incomingDates);
+        foreach ($datesToDelete as $dateStr) {
+            [$y, $m, $d] = explode('-', $dateStr);
+
+            LeaveDays::where('leave_id', $leaveId)
+                ->where('day', (int)$d)
+                ->where('month', (int)$m)
+                ->where('year', (int)$y)
+                ->delete();
+        }
+
+        DB::commit();
+
+        return response()->json(['success' => true, 'message' => 'Leave Updated Successfully!'], 200);
     } catch (\Exception $e) {
-        //     // Rollback the transaction on error
-             if (DB::transactionLevel() > 0) {
-                 DB::rollBack();
-             }
-    
-             return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 400);
-         }
-
+        DB::rollBack();
+        return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 400);
     }
+}
 
-    public function getLeaveEvents($id)
+
+    public function getLeaveEvents(Request $request, $leaveId)
 {
-    $leaves = LeaveDays::where('leave_id', $id)->get(['day', 'month', 'year', 'note']);
+    $month = $request->query('month');
+    $year = $request->query('year');
+
+    $leaves = LeaveDays::where('leave_id', $leaveId)
+        ->where('month', $month)
+        ->where('year', $year)
+        ->get(['day', 'month', 'year', 'note']);
 
     $events = $leaves->map(function ($leave) {
         return [
-            'title' => $leave->note ? 'Leave' : '', // Optional title
+            'title' => '📝',
             'start' => sprintf('%04d-%02d-%02d', $leave->year, $leave->month, $leave->day),
-            'color' => '#ff4d4d', // Red
+            'color' => '#ffd1d1',
             'note' => $leave->note
         ];
     });
 
     return response()->json($events);
 }
+
 
 public function leaveDelete(Request $request)
 {

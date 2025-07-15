@@ -40,6 +40,11 @@ use Carbon\Carbon;
   background-color: #fff !important;
   border: none !important;
 }
+#leaveCalendar {
+  overflow-y: auto;
+  padding-bottom: 20px;
+}
+
 </style>
 
 <div class="row g-4 mb-6">
@@ -173,12 +178,6 @@ use Carbon\Carbon;
 
     <!-- Search bar and Add New User -->
     <div class="d-flex align-items-center">
-            <!-- Single Date Field for Date Range -->
-            <div class="ms-2">
-<input type="text" id="filterDateRange" name="filter_date_range" 
-       value="{{ request('filter_date_range') ?? Carbon::now()->startOfMonth()->format('Y-m-d') . ' to ' . \Carbon\Carbon::now()->endOfMonth()->format('Y-m-d') }}" 
-       class="form-control" placeholder="Select Date Range">            </div>
-            <!-- Search Field -->
             <div class="ms-2">
                 <input type="search" name="search" value="{{ request('search') }}" class="form-control" placeholder="Search" id="searchInput">
             </div>
@@ -342,8 +341,7 @@ use Carbon\Carbon;
       </div>
       <div class="modal-footer p-3">
   <div class="d-flex gap-2 w-100">
-    <button class="btn btn-danger w-50" onclick="removeLeaves()">REMOVE LEAVE</button>
-    <button class="btn btn-success w-50" onclick="submitLeave()">UPDATE LEAVE</button>
+    <button class="btn btn-primary w-100" onclick="submitLeave()">UPDATE LEAVE</button>
   </div>
 </div>
 
@@ -359,180 +357,178 @@ use Carbon\Carbon;
 <script src="https://code.jquery.com/ui/1.13.0/jquery-ui.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
 <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/index.global.min.js"></script>
+
 <script>
 document.addEventListener("DOMContentLoaded", function () {
-  const tooltips = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
-  tooltips.map(el => new bootstrap.Tooltip(el));
+    const tooltips = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+    tooltips.map(el => new bootstrap.Tooltip(el));
 });
-</script>
-<script>
-let selectedDates = [];           // Dates to add as leave
-let deselectedLeaveDates = [];    // Dates to remove from leave
-let leaveDatesFromDB = [];        // Already saved leave dates
-let calendar = null;
+
+let calendar, selectedDates = [];
+let leaveDatesFromServer = [];
+let currentMonthKey = "";
 
 function openCalendarModal(leaveId) {
     document.getElementById('leave_id').value = leaveId;
-
     const modal = new bootstrap.Modal(document.getElementById('calendarModal'));
     modal.show();
 
-    document.getElementById('calendarModal').addEventListener('shown.bs.modal', function () {
-        if (!calendar) {
-            const calendarEl = document.getElementById('leaveCalendar');
+    document.getElementById('calendarModal').addEventListener('shown.bs.modal', async function () {
+        const calendarEl = document.getElementById('leaveCalendar');
 
-            calendar = new FullCalendar.Calendar(calendarEl, {
-                initialView: 'dayGridMonth',
-                height: 400,
-                fixedWeekCount: false,
-                showNonCurrentDates: false,
-                headerToolbar: {
-                    left: 'prev,next',
-                    center: 'title',
-                    right: ''
-                },
-                events: async function (fetchInfo, successCallback, failureCallback) {
-                    try {
-                        const leaveId = document.getElementById('leave_id').value;
-                        const response = await fetch(`/leave-events/${leaveId}`);
-                        const data = await response.json();
+        // Reset
+        if (calendar) calendar.destroy();
+        selectedDates = [];
+        leaveDatesFromServer = [];
+        currentMonthKey = "";
 
-                        leaveDatesFromDB = data.map(event => event.start);
+        calendar = new FullCalendar.Calendar(calendarEl, {
+            initialView: 'dayGridMonth',
+            height: 'auto',
+            headerToolbar: { left: 'prev,next', center: 'title', right: '' },
+            showNonCurrentDates: false,
+            fixedWeekCount: false,
 
-                        const today = new Date().toISOString().split("T")[0];
-                        const hasToday = leaveDatesFromDB.includes(today);
+            events: async (fetchInfo, successCallback) => {
+                const year = fetchInfo.start.getFullYear();
+                const month = fetchInfo.start.getMonth() + 1;
+                currentMonthKey = `${year}-${String(month).padStart(2, '0')}`;
 
-                        if (!hasToday) {
-                            data.push({
-                                title: "Today",
-                                start: today,
-                                color: "#007bff",
-                                note: null
-                            });
-                        }
+                // Fetch leave dates
+                const res = await fetch(`/leave-events/${leaveId}?year=${year}&month=${month}`);
+                const data = await res.json();
+                leaveDatesFromServer = data.map(e => e.start);
+                selectedDates = [];
 
-                        successCallback(data);
-                    } catch (err) {
-                        console.error(err);
-                        failureCallback(err);
-                    }
-                },
-                eventDidMount: function (info) {
-                    const note = info.event.extendedProps.note;
-                    if (note) {
-                        const icon = document.createElement("i");
-                        icon.className = "mdi mdi-information-outline text-muted";
-                        icon.style.position = "absolute";
-                        icon.style.bottom = "2px";
-                        icon.style.right = "2px";
-                        icon.style.fontSize = "1rem";
-                        icon.setAttribute("title", note);
-                        new bootstrap.Tooltip(icon);
-                        info.el.style.position = "relative";
-                        info.el.appendChild(icon);
-                    }
-                },
-                dayCellDidMount: function (info) {
-                    const cellDateStr = info.date.toISOString().split("T")[0];
-                    const isLeaveDay = leaveDatesFromDB.includes(cellDateStr);
+                const events = data.map(e => ({
+                    title: '📝',
+                    start: e.start,
+                    color: '#ffd1d1',
+                    extendedProps: { note: e.note || '' }
+                }));
 
-                    info.el.style.position = "relative";
+                successCallback(events);
 
-                    if (isLeaveDay) {
-                        const removeCheckbox = document.createElement("input");
-                        removeCheckbox.type = "checkbox";
-                        removeCheckbox.checked = true;
-                        removeCheckbox.title = "Uncheck to remove leave";
-                        removeCheckbox.style.position = "absolute";
-                        removeCheckbox.style.bottom = "4px";
-                        removeCheckbox.style.left = "4px";
-                        removeCheckbox.onclick = function (e) {
-                            e.stopPropagation();
-                            if (!this.checked) {
-                                if (!deselectedLeaveDates.includes(cellDateStr)) {
-                                    deselectedLeaveDates.push(cellDateStr);
-                                }
-                            } else {
-                                deselectedLeaveDates = deselectedLeaveDates.filter(d => d !== cellDateStr);
-                            }
-                        };
-                        info.el.appendChild(removeCheckbox);
+                // ✅ Render checkboxes after data is ready and DOM is updated
+                setTimeout(() => renderCheckboxes(), 10);
+            },
 
-                    } else {
-                        const addCheckbox = document.createElement("input");
-                        addCheckbox.type = "checkbox";
-                        addCheckbox.title = "Select to add leave";
-                        addCheckbox.style.position = "absolute";
-                        addCheckbox.style.top = "4px";
-                        addCheckbox.style.left = "4px";
-                        addCheckbox.onclick = function (e) {
-                            e.stopPropagation();
-                            if (this.checked) {
-                                if (!selectedDates.includes(cellDateStr)) {
-                                    selectedDates.push(cellDateStr);
-                                }
-                            } else {
-                                selectedDates = selectedDates.filter(d => d !== cellDateStr);
-                            }
-                            document.getElementById('noteSection').style.display = selectedDates.length > 0 ? "block" : "none";
-                        };
-                        info.el.appendChild(addCheckbox);
-                    }
-                },
-                datesSet: function () {
-                    document.getElementById('noteSection').style.display = 'none';
-                    selectedDates = [];
-                    deselectedLeaveDates = [];
+            eventDidMount: info => {
+                if (info.event.extendedProps.note) {
+                    new bootstrap.Tooltip(info.el, {
+                        title: info.event.extendedProps.note,
+                        placement: 'top',
+                        trigger: 'hover'
+                    });
                 }
-            });
+            },
 
-            calendar.render();
-        } else {
-            calendar.refetchEvents();
-        }
+            datesSet(info) {
+                // Hide note section on month change
+                document.getElementById('noteSection').style.display = 'none';
+                selectedDates = [];
+
+                const viewMonthKey = `${info.start.getFullYear()}-${String(info.start.getMonth() + 1).padStart(2, '0')}`;
+
+                // If re-navigating to the same month, rerender checkboxes (fixes issue #2)
+                if (viewMonthKey === currentMonthKey) {
+                    setTimeout(() => renderCheckboxes(), 10);
+                }
+            }
+        });
+
+        calendar.render();
     }, { once: true });
 }
 
+function renderCheckboxes() {
+    const cells = document.querySelectorAll('.fc-daygrid-day:not(.fc-day-other)');
+    const today = new Date();
+    const currentYear = today.getFullYear();
+    const currentMonth = today.getMonth();
+
+    cells.forEach(cell => {
+        const dateStr = cell.getAttribute('data-date');
+        if (!dateStr) return;
+
+        const dateObj = new Date(dateStr);
+        const cellYear = dateObj.getFullYear();
+        const cellMonth = dateObj.getMonth();
+
+        // Skip past dates
+        if (cellYear < currentYear || (cellYear === currentYear && cellMonth < currentMonth)) return;
+
+        // Remove existing checkbox
+        const old = cell.querySelector('input[type="checkbox"]');
+        if (old) old.remove();
+
+        // Create checkbox
+        const checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        checkbox.checked = leaveDatesFromServer.includes(dateStr);
+        checkbox.dataset.date = dateStr;
+        checkbox.style.position = "absolute";
+        checkbox.style.top = "4px";
+        checkbox.style.left = "4px";
+
+        if (checkbox.checked && !selectedDates.includes(dateStr)) {
+            selectedDates.push(dateStr);
+        }
+
+        checkbox.addEventListener("click", function (e) {
+            e.stopPropagation();
+            const dateVal = this.dataset.date;
+
+            if (this.checked) {
+                if (!selectedDates.includes(dateVal)) selectedDates.push(dateVal);
+                document.getElementById('leaveNote').value = "";
+                document.getElementById('noteSection').style.display = selectedDates.length ? 'block' : 'none';
+            } else {
+                selectedDates = selectedDates.filter(d => d !== dateVal);
+                document.getElementById('leaveNote').value = "Delete";
+                document.getElementById('noteSection').style.display = 'none';
+            }
+
+        });
+
+        cell.style.position = "relative";
+        cell.appendChild(checkbox);
+    });
+}
+
+
 function submitLeave() {
-    if (selectedDates.length === 0) {
-        showAlert('Select at least one date.', 'alert-danger', 'mdi mdi-alert-circle-outline');
-        return;
-    }
-
-    const note = document.getElementById('leaveNote').value.trim();
-    if (!note) {
-        showAlert('Enter a note.', 'alert-danger', 'mdi mdi-alert-circle-outline');
-        return;
-    }
-
     const leaveId = document.getElementById('leave_id').value;
+    const note = document.getElementById('leaveNote').value.trim();
 
-    const entries = selectedDates.map(dateStr => {
-        const [year, month, day] = dateStr.split('-');
-        return {
-            day: parseInt(day),
-            month: parseInt(month),
-            year: parseInt(year),
-            note: note
-        };
+    if (!selectedDates.length) {
+        showAlert('No leave dates selected.', 'alert-warning', 'mdi mdi-alert-circle-outline');
+        return;
+    }
+
+    if (!note) {
+        showAlert('Enter a note for the selected dates.', 'alert-danger', 'mdi mdi-alert-circle-outline');
+        return;
+    }
+
+    const entries = selectedDates.map(d => {
+        const [y, m, day] = d.split('-');
+        return { year: +y, month: +m, day: +day, note };
     });
 
-    fetch("/leave-bulk-update", {
-        method: 'POST',
+    fetch("/leave-update", {
+        method: "POST",
         headers: {
-            'Content-Type': 'application/json',
-            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+            "Content-Type": "application/json",
+            "X-CSRF-TOKEN": document.querySelector('meta[name="csrf-token"]').getAttribute('content')
         },
-        body: JSON.stringify({ leave_id: leaveId, entries: entries })
+        body: JSON.stringify({ leave_id: leaveId, entries })
     })
     .then(res => res.json())
     .then(data => {
-        if (data.success) {
-            showAlert(data.message, 'alert-success', 'mdi mdi-check-circle-outline');
-            setTimeout(() => location.reload(), 3000);
-        } else {
-            showAlert(data.message || 'Something went wrong', 'alert-danger', 'mdi mdi-alert-circle-outline');
-        }
+        $('#calendarModal').modal('hide');
+        showAlert(data.message, data.success ? 'alert-success' : 'alert-danger', data.success ? 'mdi mdi-check-circle-outline' : 'mdi mdi-alert-circle-outline');
+        if (data.success) setTimeout(() => location.reload(), 2000);
     })
     .catch(err => {
         console.error(err);
@@ -540,35 +536,31 @@ function submitLeave() {
     });
 }
 
-function removeLeaves() {
-    if (deselectedLeaveDates.length === 0) {
-        showAlert('No leave date was unselected.', 'alert-warning', 'mdi mdi-alert-circle-outline');
-        return;
+function resetCalendarModal() {
+    document.getElementById('leaveNote').value = "";
+    document.getElementById('noteSection').style.display = "none";
+    selectedDates = [];
+    deselectedDates = [];
+    if (calendar) {
+        calendar.destroy();
+        calendar = null;
     }
+}
 
-    const leaveId = document.getElementById('leave_id').value;
+function showAlert(message, alertType, iconClass) {
+    $('#alertMessage').text(message);
+    $('#alertContainer').removeClass('alert-success alert-danger alert-warning').addClass(alertType);
+    $('#alertContainer').show();
+    $('#alertContainer .icon-left i').attr('class', iconClass);
 
-    fetch("/leave-delete", {
-        method: 'POST',
-        headers: {
-            'Content-Type': 'application/json',
-            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
-        },
-        body: JSON.stringify({ leave_id: leaveId, dates: deselectedLeaveDates })
-    })
-    .then(res => res.json())
-    .then(data => {
-        if (data.success) {
-            showAlert(data.message, 'alert-success', 'mdi mdi-check-circle-outline');
-            setTimeout(() => location.reload(), 3000);
-        } else {
-            showAlert(data.message || 'Something went wrong', 'alert-danger', 'mdi mdi-alert-circle-outline');
-        }
-    })
-    .catch(err => {
-        console.error(err);
-        showAlert('Failed to remove leave.', 'alert-danger', 'mdi mdi-alert-circle-outline');
-    });
+    $('.progress-bar').css('width', '100%');
+    setTimeout(() => {
+        $('.progress-bar').css('width', '0%');
+    }, 50);
+
+    setTimeout(() => {
+        $('#alertContainer').fadeOut();
+    }, 3000);
 }
 </script>
 
@@ -620,37 +612,6 @@ flatpickr("#filterDateRange", {
         clientList: "{{ route('user-list') }}"
     };
     csrfToken = "{{ csrf_token() }}";  // Corrected the variable name
-</script>
-
-<script>
-    document.addEventListener('DOMContentLoaded', function () {
-    document.querySelectorAll('.view-details').forEach(item => {
-        item.addEventListener('click', function () {
-            let row = this.closest('tr');
-
-            // Get data from row attributes
-            let deviceIP = row.getAttribute('data-deviceIP');
-            let location = row.getAttribute('data-location');
-            let branch = row.getAttribute('data-branch');
-        
-          
-            let id = row.getAttribute('data-id');
-
-            
-            document.getElementById('edit_device_ip').value = deviceIP;
-            document.getElementById('edit_location').value = location;
-            document.getElementById('edit_branch').value = branch;
-            document.getElementById('id').value = id;
-
-            // Show the modal
-            var modal = new bootstrap.Modal(document.getElementById('deviceModal'), {});
-            modal.show();
-        });
-    });
-
-
-});
-
 </script>
 
 <script>
