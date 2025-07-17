@@ -501,6 +501,10 @@ function submitLeave() {
     const leaveId = document.getElementById('leave_id').value;
     const note = document.getElementById('leaveNote').value.trim();
 
+    const calendarView = calendar.view;
+    const visibleMonth = calendarView.currentStart.getMonth() + 1; // 1-based
+    const visibleYear = calendarView.currentStart.getFullYear();
+
     if (!selectedDates.length) {
         showAlert('No leave dates selected.', 'alert-warning', 'mdi mdi-alert-circle-outline');
         return;
@@ -522,7 +526,12 @@ function submitLeave() {
             "Content-Type": "application/json",
             "X-CSRF-TOKEN": document.querySelector('meta[name="csrf-token"]').getAttribute('content')
         },
-        body: JSON.stringify({ leave_id: leaveId, entries })
+        body: JSON.stringify({
+            leave_id: leaveId,
+            entries,
+            visible_month: visibleMonth,
+            visible_year: visibleYear
+        })
     })
     .then(res => res.json())
     .then(data => {

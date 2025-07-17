@@ -110,9 +110,10 @@ Route::post('/card-data', [Analytics::class, 'cardData'])->name('card-data');
 Route::get('/app-settings', [SettingController::class, 'appSettings'])->name('app-settings');
 Route::post('/basicInfo-update', [SettingController::class, 'basicInfo'])->name('basicInfo-update');
 Route::post('/settings-profile-update', [SettingController::class, 'updateProfile'])->name('settings-profile-update');
-Route::post('/prefix-suffix-update', [SettingController::class, 'prefixSuffix'])->name('prefix-suffix-update');
 Route::post('/theme-update', [SettingController::class, 'themeUpdate'])->name('theme-update');
 Route::post('/live', [SettingController::class, 'live'])->name('live');
+Route::post('/apiInfo-update', [SettingController::class, 'apiInfo'])->name('apiInfo-update');
+
 
 });
 
