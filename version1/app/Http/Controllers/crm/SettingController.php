@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Hash;
 
 class SettingController extends Controller
 {
@@ -227,10 +228,11 @@ class SettingController extends Controller
             $settings = Settings::first();
 
             if($settings){
-                $settings->api_url = env('APP_URL');
-                $settings->api_token = substr(str_shuffle(
+                $apiToken = substr(str_shuffle(
                     '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ!@#$%^&*()_+=-'
                 ), 0, 20);
+                $settings->api_url = env('APP_URL');
+                $settings->api_token = Hash::make($apiToken);
                 $settings->updated_by = $user->id;
                 $settings->save();
             }
