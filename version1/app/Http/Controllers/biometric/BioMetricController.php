@@ -36,7 +36,7 @@ class BioMetricController extends Controller
         // Get saved hashed token from DB
         $settings = Settings::first();
         if (!$settings || !Hash::check($providedToken, $settings->api_token)) {
-            return response()->json(['status' => 'fail', 'message' => $$providedToken], 401);
+            return response()->json(['status' => 'fail', 'message' => 'Invalid API token'. $providedToken], 401);
         }
 
         return response()->json(['status' => 'success', 'message' => 'Token verified'], 200);
