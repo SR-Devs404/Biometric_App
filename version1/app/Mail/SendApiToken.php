@@ -13,10 +13,14 @@ class SendApiToken extends Mailable
     public $apiToken;
     public $company;
 
-    public function __construct($apiToken, $company)
+    public $apiUrl;
+
+    public function __construct($apiToken, $company, $apiUrl)
     {
         $this->apiToken = $apiToken;
         $this->company = $company;
+        $this->apiUrl = $apiUrl;
+
     }
 
     public function build()
@@ -25,7 +29,8 @@ class SendApiToken extends Mailable
                     ->view('content.authentications.emailTemplate')
                     ->with([
                         'apiToken' => $this->apiToken,
-                        'company' => $this->company
+                        'company' => $this->company,
+                        'apiUrl' => $this->apiUrl,
                     ]);
     }
 

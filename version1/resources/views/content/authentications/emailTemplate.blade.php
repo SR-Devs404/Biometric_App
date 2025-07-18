@@ -15,14 +15,18 @@
                             <p style="color: #555;">Dear <strong>{{ $company }}</strong>,</p>
                             <p style="color: #555; font-size: 15px;">
                                 Thank you for choosing us as your biometric solutions provider.  
-                                Below is your secure API token for device integration:
+                                Below is your secure API information for device integration:
                             </p>
-                            <div style="margin: 20px 0; padding: 15px; background-color: #f1f1f1; border-left: 4px solid #4CAF50; text-align: center; font-size: 18px; font-weight: bold;">
-                                {{ $apiToken }}
+
+                            <div style="margin: 20px 0; padding: 15px; background-color: #f1f1f1; border-left: 4px solid #4CAF50; text-align: left;">
+                                <p style="margin: 0; font-size: 16px;"><strong>API URL:</strong> {{ $apiUrl }}</p>
+                                <p style="margin: 0; font-size: 16px;"><strong>API Token:</strong> {{ $apiToken }}</p>
                             </div>
+
                             <p style="color: #555; font-size: 14px;">
-                                Please store this token securely. It will be required for authenticating with your biometric device setup.
+                                Please store this information securely. It will be required for authenticating with your biometric device.
                             </p>
+
                             <p style="margin-top: 40px; color: #888; font-size: 13px;">
                                 — The {{ config('app.name') }} Team
                             </p>

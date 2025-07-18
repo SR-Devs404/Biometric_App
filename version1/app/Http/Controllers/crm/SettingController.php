@@ -240,7 +240,9 @@ class SettingController extends Controller
 
                  $companyName = $settings->company;
 
-                Mail::to($settings->email)->send(new SendApiToken($apiToken, $companyName));
+                 $apiUrl = env('APP_URL');
+
+                Mail::to($settings->email)->send(new SendApiToken($apiToken, $companyName, $apiUrl));
 
             }
             
