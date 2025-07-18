@@ -136,7 +136,6 @@ Route::post('/verify-otp', [ForgotPasswordBasic::class, 'verifyOTP'])->name('ver
 Route::get('/new-password/{userID}', [ForgotPasswordBasic::class, 'newPassword'])->name('new-password');
 Route::post('/change-password', [ForgotPasswordBasic::class, 'changePassword'])->name('change-password');
 
-Route::post('/verify-token', [BioMetricController::class, 'verifyToken']);
 
 });
 
