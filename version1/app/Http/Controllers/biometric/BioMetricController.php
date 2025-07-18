@@ -39,8 +39,8 @@ class BioMetricController extends Controller
             return response()->json(['status' => 'fail', 'message' => 'Invalid API token'], 401);
         }
 
-        //return response()->json(['status' => 'success', 'message' => 'Token verified'], 200);
-        return response('Token verified', 200);
+        return response()->json(['status' => 'success', 'message' => 'Token verified'], 200);
+        //return response('Token verified', 200);
 
     } catch (\Exception $e) {
         return response()->json(['status' => 'error', 'message' => 'Decryption error', 'error' => $e->getMessage()], 500);
