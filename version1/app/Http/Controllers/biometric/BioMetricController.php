@@ -17,10 +17,33 @@ use Illuminate\Support\Facades\Crypt;
 
 class BioMetricController extends Controller
 {
-    public function verifyToken(Request $request){
+    public function verifyToken(Request $request)
+{
+    // Decrypt JSON payload
+    try {
+        $iv = base64_decode($request->input('iv'));
+        $ciphertext = base64_decode($request->input('data'));
+        $key = hash('sha256', 'inadotsgnolebtiderc', true);
 
+        $decrypted = openssl_decrypt($ciphertext, 'AES-256-CBC', $key, OPENSSL_RAW_DATA, $iv);
+        $payload = json_decode($decrypted, true);
 
+        if (!$payload || !isset($payload['api_token'])) {
+            return response()->json(['status' => 'fail', 'message' => 'Invalid token data'], 400);
+        }
 
+        $providedToken = $payload['api_token'];
+
+        // Get saved hashed token from DB
+        $settings = Settings::first();
+        if (!$settings || !Hash::check($providedToken, $settings->api_token)) {
+            return response()->json(['status' => 'fail', 'message' => 'Invalid API token'], 401);
+        }
+
+        return response()->json(['status' => 'success', 'message' => 'Token verified']);
+    } catch (\Exception $e) {
+        return response()->json(['status' => 'error', 'message' => 'Decryption error', 'error' => $e->getMessage()], 500);
     }
+}
 
 }
