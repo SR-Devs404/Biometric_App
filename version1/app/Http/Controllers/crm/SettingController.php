@@ -233,14 +233,14 @@ class SettingController extends Controller
                 $apiToken = substr(str_shuffle(
                     '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ!@#$%^&*()_+=-'
                 ), 0, 20);
-                $settings->api_url = env('APP_URL');
+                $settings->api_url = env('API_URL');
                 $settings->api_token = Hash::make($apiToken);
                 $settings->updated_by = $user->id;
                 $settings->save();
 
                  $companyName = $settings->company;
 
-                 $apiUrl = env('APP_URL');
+                 $apiUrl = env('API_URL');
 
                 Mail::to($settings->email)->send(new SendApiToken($apiToken, $companyName, $apiUrl));
 
