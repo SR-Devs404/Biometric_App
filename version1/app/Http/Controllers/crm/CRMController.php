@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\crm;
 
 use App\Http\Controllers\Controller;
-use App\Models\CommonData;
 use App\Models\Device;
 use App\Models\Group;
 use App\Models\Leave;

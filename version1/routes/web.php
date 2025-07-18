@@ -9,6 +9,7 @@ use App\Http\Controllers\crm\CRMController;
 use App\Http\Controllers\crm\SettingController;
 use App\Http\Controllers\user_management\UserManagementController;
 use App\Exports\ExpenseExport;
+use App\Http\Controllers\biometric\BioMetricController;
 use Maatwebsite\Excel\Facades\Excel;
 
 // Main Page Route
@@ -133,6 +134,16 @@ Route::get('/tab-close', [ForgotPasswordBasic::class, 'tabClose'])->name('tab-cl
 Route::post('/verify-otp', [ForgotPasswordBasic::class, 'verifyOTP'])->name('verify-otp');
 Route::get('/new-password/{userID}', [ForgotPasswordBasic::class, 'newPassword'])->name('new-password');
 Route::post('/change-password', [ForgotPasswordBasic::class, 'changePassword'])->name('change-password');
+
+//api
+Route::get('/csrf-token', function () {
+    return response()->json([
+        'csrf_token' => csrf_token()
+    ]);
+});
+
+Route::post('/verify-token', [BioMetricController::class, 'verifyToken']);
+
 
 });
 
