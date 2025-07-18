@@ -13,6 +13,7 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
+use App\Mail\SendApiToken;
 
 class SettingController extends Controller
 {
@@ -237,10 +238,10 @@ class SettingController extends Controller
                 $settings->updated_by = $user->id;
                 $settings->save();
 
-                 Mail::raw("Your API Token is: $apiToken", function ($message) use ($settings) {
-                    $message->to($settings->email)
-                            ->subject('Your API Token');
-                });
+                 $companyName = $settings->company;
+
+                Mail::to($settings->email)->send(new SendApiToken($apiToken, $companyName));
+
             }
             
     
