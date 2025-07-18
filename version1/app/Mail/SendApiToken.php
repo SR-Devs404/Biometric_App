@@ -22,7 +22,7 @@ class SendApiToken extends Mailable
     public function build()
     {
         return $this->subject('Your Biometric API Token')
-                    ->view('emails.api_token')
+                    ->view('content.authentications.emailTemplate')
                     ->with([
                         'apiToken' => $this->apiToken,
                         'company' => $this->company
