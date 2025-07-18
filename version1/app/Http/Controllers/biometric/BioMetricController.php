@@ -34,8 +34,13 @@ class BioMetricController extends Controller
         $providedToken = $payload['api_token'];
 
         // Get saved hashed token from DB
-        $settings = Settings::first();
-        if (!$settings || !Hash::check($providedToken, $settings->api_token)) {
+        $settings = Settings::find(1);
+
+        if(!$settings){
+            return response()->json(['status' => 'fail', 'message' => 'Data Not Found'], 403);
+        }
+
+        if (!Hash::check($providedToken, $settings->api_token)) {
             return response()->json(['status' => 'fail', 'message' => 'Invalid API token'. $providedToken], 401);
         }
 
