@@ -115,6 +115,8 @@ Route::post('/theme-update', [SettingController::class, 'themeUpdate'])->name('t
 Route::post('/live', [SettingController::class, 'live'])->name('live');
 Route::post('/apiInfo-update', [SettingController::class, 'apiInfo'])->name('apiInfo-update');
 
+//api
+Route::post('/verify-token', [BioMetricController::class, 'verifyToken']);
 
 });
 
@@ -136,14 +138,10 @@ Route::get('/new-password/{userID}', [ForgotPasswordBasic::class, 'newPassword']
 Route::post('/change-password', [ForgotPasswordBasic::class, 'changePassword'])->name('change-password');
 
 //api
+// In web.php
 Route::get('/csrf-token', function () {
-    return response()->json([
-        'csrf_token' => csrf_token()
-    ]);
+    return response()->json(['csrf_token' => csrf_token()]);
 });
-
-Route::post('/verify-token', [BioMetricController::class, 'verifyToken']);
-
 
 });
 
