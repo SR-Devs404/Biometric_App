@@ -31,7 +31,7 @@ class BioMetricController extends Controller
             return response()->json(['status' => 'fail', 'message' => 'Invalid token data'], 400);
         }
 
-        $providedToken = $payload['api_token'];
+        $providedToken = trim($payload['api_token']);
 
         // Get saved hashed token from DB
         $settings = Settings::find(1);
@@ -41,7 +41,7 @@ class BioMetricController extends Controller
         }
 
         if (!Hash::check($providedToken, $settings->api_token)) {
-            return response()->json(['status' => 'fail', 'message' => 'Invalid API token'. $providedToken], 401);
+            return response()->json(['status' => 'fail', 'message' => 'Invalid API token - '. $providedToken], 401);
         }
 
         return response()->json(['status' => 'success', 'message' => 'Token verified'], 200);
