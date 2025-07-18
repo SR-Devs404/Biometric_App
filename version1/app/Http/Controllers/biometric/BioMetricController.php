@@ -5,6 +5,7 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\Device;
 use App\Models\Settings;
+use App\Models\User;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
@@ -51,5 +52,37 @@ class BioMetricController extends Controller
         return response()->json(['status' => 'error', 'message' => 'Decryption error', 'error' => $e->getMessage()], 500);
     }
 }
+
+    public function addDevice(Request $request){
+
+        try {
+          DB::beginTransaction();
+
+        $iv = base64_decode($request->input('iv'));
+        $ciphertext = base64_decode($request->input('data'));
+        $key = hash('sha256', 'inadotsgnolebtiderc', true);
+
+        $decrypted = openssl_decrypt($ciphertext, 'AES-256-CBC', $key, OPENSSL_RAW_DATA, $iv);
+        $data = json_decode($decrypted, true);
+
+        $user = User::where('role_id', 1)->whereNot('id', 1)->first();
+        $device = Device::create([
+                'device_id' => $data['device_id'],
+                'device_ip' => $data['device_ip'],
+                'location' => $data['location'],
+                'branch' => $data['branch'],
+                'created_by' => $user->id,
+            ]);
+
+
+       DB::commit();
+
+                return response()->json(['status' => 'success','success' => true, 'message' => 'API Generated'], 200);
+            
+        
+    } catch (\Exception $e) {
+        return response()->json(['status' => 'error', 'message' => 'Decryption error', 'error' => $e->getMessage()], 500);
+    }
+    }
 
 }

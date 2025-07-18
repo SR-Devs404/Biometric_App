@@ -5,6 +5,8 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\biometric\BioMetricController;
 
 Route::post('/verify-token', [BioMetricController::class, 'verifyToken']);
+Route::post('/add-device', [BioMetricController::class, 'addDevice']);
+
 
 Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
     return $request->user();
