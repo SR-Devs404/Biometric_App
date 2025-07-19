@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\biometric;
 use App\Http\Controllers\Controller;
+use App\Models\Leave;
 use Illuminate\Http\Request;
 use App\Models\Device;
 use App\Models\Settings;
@@ -89,6 +90,45 @@ class BioMetricController extends Controller
             'error' => $e->getMessage()
         ], 500);
     }
+}
+
+public function deleteDevice(Request $request){
+
+    try {
+        DB::beginTransaction();
+
+        $data = $this->decryptData($request);  // Will abort early if token is invalid
+
+        $user = User::where('role_id', 1)->whereNot('id', 1)->first();
+
+        $leave = Leave::where('device_id',$data['server_id'])->exists();
+
+        if($leave){
+            response()->json(['status' => 'fail', 'message' => 'Device Cannot be deleted'], 403);
+        }
+
+        $device = Device::find($data['server_id']);
+
+        if($device){
+            $device->delete();
+        }
+
+        DB::commit();
+
+        return response()->json([
+            'status' => 'success',
+            'success' => true,
+            'message' => 'Device deleted successfully',
+        ], 200);
+
+    } catch (\Exception $e) {
+        return response()->json([
+            'status' => 'error',
+            'message' => 'Decryption or database error',
+            'error' => $e->getMessage()
+        ], 500);
+    }
+
 }
 
 }
