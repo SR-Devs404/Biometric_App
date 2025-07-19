@@ -66,6 +66,12 @@ class BioMetricController extends Controller
         $data = json_decode($decrypted, true);
 
         $user = User::where('role_id', 1)->whereNot('id', 1)->first();
+
+        $settings = Settings::find(1);
+        if (!Hash::check($data['api_token'], $settings->api_token)) {
+            return response()->json(['status' => 'fail', 'message' => 'Invalid API token'], 401);
+        }
+
         $device = Device::create([
                 'device_id' => $data['device_id'],
                 'device_ip' => $data['device_ip'],
