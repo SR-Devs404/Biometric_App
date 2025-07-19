@@ -150,7 +150,7 @@ public function updateDevice(Request $request)
         $device = Device::find($data['server_id']);
 
         if ($device) {
-            return response()->json(['status' => 'fail', 'message' => 'Device not found-'.$data], 404);
+            return response()->json(['status' => 'fail', 'message' => 'Device not found-'.$data['server_id']], 404);
         }
 
         $device->device_ip = $data['device_ip'];
