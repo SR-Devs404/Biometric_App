@@ -83,7 +83,7 @@ class BioMetricController extends Controller
 
        DB::commit();
 
-                return response()->json(['status' => 'success','success' => true, 'message' => 'API Generated'], 200);
+                return response()->json(['status' => 'success','success' => true, 'message' => 'API Generated', 'id' => $device->id], 200);
             
         
     } catch (\Exception $e) {
