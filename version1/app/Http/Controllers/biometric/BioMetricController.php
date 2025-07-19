@@ -17,34 +17,37 @@ use Illuminate\Support\Facades\Crypt;
 
 class BioMetricController extends Controller
 {
+
+    public function decryptData($request)
+{
+    $iv = base64_decode($request->input('iv'));
+    $ciphertext = base64_decode($request->input('data'));
+    $key = hash('sha256', 'inadotsgnolebtiderc', true);
+
+    $decrypted = openssl_decrypt($ciphertext, 'AES-256-CBC', $key, OPENSSL_RAW_DATA, $iv);
+    $payload = json_decode($decrypted, true);
+
+    if (!$payload || !isset($payload['api_token'])) {
+        abort(response()->json(['status' => 'fail', 'message' => 'Missing or invalid token in payload'], 400));
+    }
+
+    $settings = $this->settings;
+
+    if (!Hash::check($payload['api_token'], $settings->api_token)) {
+        abort(response()->json(['status' => 'fail', 'message' => 'Invalid API token'], 401));
+    }
+
+    return $payload;
+}
+
     public function verifyToken(Request $request)
 {
     // Decrypt JSON payload
     try {
-        $iv = base64_decode($request->input('iv'));
-        $ciphertext = base64_decode($request->input('data'));
-        $key = hash('sha256', 'inadotsgnolebtiderc', true);
+        
+        $data = $this->decryptData($request);
 
-        $decrypted = openssl_decrypt($ciphertext, 'AES-256-CBC', $key, OPENSSL_RAW_DATA, $iv);
-        $payload = json_decode($decrypted, true);
-
-        if (!$payload || !isset($payload['api_token'])) {
-            return response()->json(['status' => 'fail', 'message' => 'Invalid token data'], 400);
-        }
-
-        $providedToken = trim($payload['api_token']);
-
-        // Get saved hashed token from DB
-        $settings = Settings::find(1);
-
-        if(!$settings){
-            return response()->json(['status' => 'fail', 'message' => 'Data Not Found'], 403);
-        }
-
-        if (!Hash::check($providedToken, $settings->api_token)) {
-            return response()->json(['status' => 'fail', 'message' => 'Invalid API token - '. $providedToken], 401);
-        }
-
+        
         return response()->json(['status' => 'success', 'message' => 'Token verified'], 200);
         //return response('Token verified', 200);
 
@@ -53,42 +56,39 @@ class BioMetricController extends Controller
     }
 }
 
-    public function addDevice(Request $request){
+    public function addDevice(Request $request)
+{
+    try {
+        DB::beginTransaction();
 
-        try {
-          DB::beginTransaction();
-
-        $iv = base64_decode($request->input('iv'));
-        $ciphertext = base64_decode($request->input('data'));
-        $key = hash('sha256', 'inadotsgnolebtiderc', true);
-
-        $decrypted = openssl_decrypt($ciphertext, 'AES-256-CBC', $key, OPENSSL_RAW_DATA, $iv);
-        $data = json_decode($decrypted, true);
+        $data = $this->decryptData($request);  // Will abort early if token is invalid
 
         $user = User::where('role_id', 1)->whereNot('id', 1)->first();
 
-        $settings = Settings::find(1);
-        if (!Hash::check($data['api_token'], $settings->api_token)) {
-            return response()->json(['status' => 'fail', 'message' => 'Invalid API token'], 401);
-        }
-
         $device = Device::create([
-                'device_id' => $data['device_id'],
-                'device_ip' => $data['device_ip'],
-                'location' => $data['location'],
-                'branch' => $data['branch'],
-                'created_by' => $user->id,
-            ]);
+            'device_id' => $data['device_id'],
+            'device_ip' => $data['device_ip'],
+            'location' => $data['location'],
+            'branch' => $data['branch'],
+            'created_by' => $user->id,
+        ]);
 
+        DB::commit();
 
-       DB::commit();
+        return response()->json([
+            'status' => 'success',
+            'success' => true,
+            'message' => 'Device added successfully',
+            'id' => $device->id
+        ], 200);
 
-                return response()->json(['status' => 'success','success' => true, 'message' => 'API Generated', 'id' => $device->id], 200);
-            
-        
     } catch (\Exception $e) {
-        return response()->json(['status' => 'error', 'message' => 'Decryption error', 'error' => $e->getMessage()], 500);
+        return response()->json([
+            'status' => 'error',
+            'message' => 'Decryption or database error',
+            'error' => $e->getMessage()
+        ], 500);
     }
-    }
+}
 
 }
