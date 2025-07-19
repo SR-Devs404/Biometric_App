@@ -114,6 +114,9 @@ public function deleteDevice(Request $request)
             return response()->json(['status' => 'fail', 'message' => 'Device not found'], 404);
         }
 
+        $device->deleted_by = $user->id;
+        $device->save();
+        
         $device->delete();
 
         DB::commit();
@@ -134,5 +137,46 @@ public function deleteDevice(Request $request)
         ], 500);
     }
 }
+
+public function updateDevice(Request $request)
+{
+    try {
+        DB::beginTransaction();
+
+        $data = $this->decryptData($request); // Will abort if invalid token
+
+        $user = User::where('role_id', 1)->whereNot('id', 1)->first();
+
+        $device = Device::find($data['server_id']);
+
+        if ($device) {
+            return response()->json(['status' => 'fail', 'message' => 'Device not found'], 404);
+        }
+
+        $device->device_ip = $data['device_ip'];
+        $device->branch = $data['branch'];
+        $device->location = $data['location'];
+        $device->updated_by = $user->id;
+        $device->save();
+
+        DB::commit();
+
+        return response()->json([
+            'status' => 'success',
+            'success' => true,
+            'message' => 'Device deleted successfully',
+        ], 200);
+
+    } catch (\Exception $e) {
+        DB::rollBack(); // Always roll back on error
+
+        return response()->json([
+            'status' => 'error',
+            'message' => 'Decryption or database error',
+            'error' => $e->getMessage()
+        ], 500);
+    }
+}
+
 
 }
