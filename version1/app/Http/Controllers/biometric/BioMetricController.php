@@ -149,7 +149,7 @@ public function updateDevice(Request $request)
 
         $device = Device::find($data['server_id']);
 
-        if ($device) {
+        if (!$device) {
             return response()->json(['status' => 'fail', 'message' => 'Device not found-'.$data['server_id']], 404);
         }
 
