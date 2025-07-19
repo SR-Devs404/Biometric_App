@@ -92,26 +92,29 @@ class BioMetricController extends Controller
     }
 }
 
-public function deleteDevice(Request $request){
-
+public function deleteDevice(Request $request)
+{
     try {
         DB::beginTransaction();
 
-        $data = $this->decryptData($request);  // Will abort early if token is invalid
+        $data = $this->decryptData($request); // Will abort if invalid token
 
         $user = User::where('role_id', 1)->whereNot('id', 1)->first();
 
-        $leave = Leave::where('device_id',$data['server_id'])->exists();
+        // Check if this device is linked to leave data
+        $leaveExists = Leave::where('device_id', $data['server_id'])->exists();
 
-        if($leave){
-            response()->json(['status' => 'fail', 'message' => 'Device Cannot be deleted'], 403);
+        if ($leaveExists) {
+            return response()->json(['status' => 'fail', 'message' => 'Device cannot be deleted'], 403);
         }
 
         $device = Device::find($data['server_id']);
 
-        if($device){
-            $device->delete();
+        if (!$device) {
+            return response()->json(['status' => 'fail', 'message' => 'Device not found'], 404);
         }
+
+        $device->delete();
 
         DB::commit();
 
@@ -122,13 +125,14 @@ public function deleteDevice(Request $request){
         ], 200);
 
     } catch (\Exception $e) {
+        DB::rollBack(); // Always roll back on error
+
         return response()->json([
             'status' => 'error',
             'message' => 'Decryption or database error',
             'error' => $e->getMessage()
         ], 500);
     }
-
 }
 
 }
