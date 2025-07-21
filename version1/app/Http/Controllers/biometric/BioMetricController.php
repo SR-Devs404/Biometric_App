@@ -274,6 +274,7 @@ foreach ($groupedPunches as $punches) {
             'employee_id' => $employee->id,
             'status' => $punch['status'],
             'punch' => $punch['punch'],
+            'device_id' => $punch['server_id'],
             'c1' => $c1,
             'c2' => $c2,
         ]);
