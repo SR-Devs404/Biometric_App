@@ -24,29 +24,60 @@ class BioMetricController extends Controller
 
     public function decryptData($request)
 {
-    $token = $request->header('Authorization'); // Get header like: Bearer xyz
+    // Step 1: Extract token from header
+    $token = $request->header('Authorization');
     $token = str_replace('Bearer ', '', $token);
 
-    $iv = base64_decode($request->input('iv'));
-    $ciphertext = base64_decode($request->input('data'));
-    $secretKey = env('AES_SECRET');
-    $key = hash('sha256',$secretKey , true);
+    // Step 2: If 'iv' and 'data' exist, perform decryption
+    if ($request->has(['iv', 'data'])) {
+        $iv = base64_decode($request->input('iv'));
+        $ciphertext = base64_decode($request->input('data'));
+        $secretKey = env('AES_SECRET');
+        $key = hash('sha256', $secretKey, true);
 
-    $decrypted = openssl_decrypt($ciphertext, 'AES-256-CBC', $key, OPENSSL_RAW_DATA, $iv);
-    $payload = json_decode($decrypted, true);
+        $decrypted = openssl_decrypt($ciphertext, 'AES-256-CBC', $key, OPENSSL_RAW_DATA, $iv);
+        $payload = json_decode($decrypted, true);
 
-    if (!$payload || !isset($token)) {
-        abort(response()->json(['status' => 'fail', 'message' => 'Missing or invalid token in payload'], 400));
+        // Step 3: Validate decrypted payload and token
+        if (!$payload || !$token) {
+            abort(response()->json([
+                'status' => 'fail',
+                'message' => 'Missing or invalid token in payload'
+            ], 400));
+        }
+
+        $settings = $this->settings;
+
+        if (!Hash::check($token, $settings->api_token)) {
+            abort(response()->json([
+                'status' => 'fail',
+                'message' => 'Invalid API token'
+            ], 401));
+        }
+
+        return $payload; // Return decrypted data
+    }
+
+    // Step 4: If no 'iv' and 'data', still validate the token directly
+    if (!$token) {
+        abort(response()->json([
+            'status' => 'fail',
+            'message' => 'Missing Authorization token'
+        ], 400));
     }
 
     $settings = $this->settings;
 
     if (!Hash::check($token, $settings->api_token)) {
-        abort(response()->json(['status' => 'fail', 'message' => 'Invalid API token'], 401));
+        abort(response()->json([
+            'status' => 'fail',
+            'message' => 'Invalid API token'
+        ], 401));
     }
 
-    return $payload;
+    return null; // No encrypted payload, but token is valid
 }
+
 
     public function verifyToken(Request $request)
 {
@@ -303,5 +334,41 @@ foreach ($groupedPunches as $punches) {
     }
 }
 
+public function getDevice(Request $request)
+{
+    $this->decryptData($request); // Assuming token validation here
+
+    $devices = Device::all();
+    $latestPunch = Punch::latest()->first();
+    $latestUser = Employee::latest()->first();
+    $latestDevice = Device::latest()->first();
+
+    $device_data = [];
+    $device_count = ['count' => 0];
+
+    foreach ($devices as $device) {
+        $device_data["device_{$device->id}"] = [
+            "ip"        => $device->device_ip,
+            "branch"    => $device->branch,
+            "location"  => $device->location,
+            "status"    => "Offline",
+            "device_id" => $device->device_id,
+            "send"      => 1,
+            "id"        => $device->id,
+            "auid"      => $latestPunch?->auid ?? null,
+            "uuid"      => $latestUser?->uuid ?? null
+        ];
+    }
+
+    // Extract count from latestDevice->device_id (e.g., "D-1" → 1)
+    if ($latestDevice && preg_match('/D-(\d+)/', $latestDevice->device_id, $matches)) {
+        $device_count['count'] = (int) $matches[1];
+    }
+
+    return response()->json([
+        'device_data'   => $device_data,
+        'device_count'  => $device_count
+    ]);
+}
 
 }
