@@ -339,9 +339,9 @@ public function getDevice(Request $request)
     $this->decryptData($request); // Assuming token validation here
 
     $devices = Device::all();
-    $latestPunch = Punch::latest()->first();
-    $latestUser = Employee::latest()->first();
-    $latestDevice = Device::latest()->first();
+    $latestPunch = Punch::orderBy('id', 'desc')->first();
+    $latestUser = Employee::orderBy('id', 'desc')->first();
+    $latestDevice = Device::orderBy('id', 'desc')->first();
 
     $device_data = [];
     $device_count = ['count' => 0];
