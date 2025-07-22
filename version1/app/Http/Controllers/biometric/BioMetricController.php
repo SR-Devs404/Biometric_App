@@ -355,8 +355,8 @@ public function getDevice(Request $request)
             "device_id" => $device->device_id,
             "send"      => 1,
             "id"        => $device->id,
-            "auid"      => $latestPunch?->auid ?? null,
-            "uuid"      => $latestUser?->uuid ?? null
+            "auid"      => $latestPunch?->auid ?? 0,
+            "uuid"      => $latestUser?->uuid ?? 0
         ];
     }
 
