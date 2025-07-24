@@ -104,6 +104,26 @@ class BioMetricController extends Controller
 
         $user = User::where('role_id', 1)->whereNot('id', 1)->first();
 
+        $existDeviceId = Device::where("device_id",$data['device_id'])->first();
+
+        $existIP = Device::where("device_ip", $data['device_ip'])->first();
+
+        if(!empty($existIP)){
+             return response()->json([
+            'status' => 'error',
+            'message' => 'Decvice is already exist',
+            'error' => 'Device is already exist please empty the list and click sync to get data from the server'
+        ], 500);
+        }
+
+        if(!empty($existDeviceId)){
+             return response()->json([
+            'status' => 'error',
+            'message' => 'Decvice is already exist',
+            'error' => 'Device is already exist please empty the list and click sync to get data from the server'
+        ], 500);
+        }
+
         $device = Device::create([
             'device_id' => $data['device_id'],
             'device_ip' => $data['device_ip'],
@@ -142,7 +162,13 @@ public function deleteDevice(Request $request)
         // Check if this device is linked to leave data
         $leaveExists = Leave::where('device_id', $data['server_id'])->exists();
 
+        $punchExists = Punch::where('device_id',$data['server_id'])->exists();
+
         if ($leaveExists) {
+            return response()->json(['status' => 'fail', 'message' => 'Device cannot be deleted'], 403);
+        }
+
+        if ($punchExists) {
             return response()->json(['status' => 'fail', 'message' => 'Device cannot be deleted'], 403);
         }
 
