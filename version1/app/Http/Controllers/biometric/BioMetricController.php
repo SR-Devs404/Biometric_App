@@ -256,17 +256,24 @@ public function userData(Request $request)
         $lastUuid = null;
 
         foreach ($data['user_data'] as $user) {
-            Employee::create([
-                'uuid' => $user['uid'],
-                'user_id' => $user['user_id'],
-                'device_name' => $user['name'],
-                'privilege' => $user['privilege'],
-                'password' => $user['password'],
-                'device_id' => $user['server_id'],
-            ]);
-           
+            // Check if employee already exists
+            $existEmployee = Employee::where('uuid', $user['uid'])->first();
+
+            if (!$existEmployee) {
+                Employee::create([
+                    'uuid'        => $user['uid'],
+                    'user_id'     => $user['user_id'],
+                    'device_name' => $user['name'],
+                    'privilege'   => $user['privilege'],
+                    'password'    => $user['password'],
+                    'device_id'   => $user['server_id'],
+                ]);
+            }
+
+            // Capture the last UID (outside of the "if" block)
             $lastUuid = $user['uid'];
         }
+
 
         DB::commit();
 
@@ -287,8 +294,8 @@ public function userData(Request $request)
     }
 }
 
-public function punchData(Request $request){
-
+public function punchData(Request $request)
+{
     try {
         DB::beginTransaction();
 
@@ -300,62 +307,80 @@ public function punchData(Request $request){
 
         $groupedPunches = [];
 
-foreach ($data['punch_data'] as $user) {
-    $date = Carbon::parse($user['timestamp'])->toDateString(); // Extract YYYY-MM-DD
-    $key = $user['user_id'] . '_' . $date;
+        // Group punches by user and date
+        foreach ($data['punch_data'] as $user) {
+            $date = Carbon::parse($user['timestamp'])->toDateString();
+            $key = $user['user_id'] . '_' . $date;
+            $groupedPunches[$key][] = $user;
+        }
 
-    $groupedPunches[$key][] = $user;
-}
+        $lastAuid = null;
 
-$lastAuid = null;
+        foreach ($groupedPunches as $punches) {
+            // Sort punches by time (oldest first)
+            usort($punches, function ($a, $b) {
+                return strtotime($a['timestamp']) - strtotime($b['timestamp']);
+            });
 
-foreach ($groupedPunches as $punches) {
-    // Sort by timestamp (earliest first)
-    usort($punches, function ($a, $b) {
-        return strtotime($a['timestamp']) - strtotime($b['timestamp']);
-    });
+            foreach ($punches as $punch) {
+                $employee = Employee::where('user_id', $punch['user_id'])->first();
+                if (!$employee) continue;
 
-    foreach ($punches as $index => $punch) {
-        $employee = Employee::where('user_id', $punch['user_id'])->first();
+                // Skip if already exists
+                $existPunch = Punch::where('auid', $punch['uid'])->first();
+                if ($existPunch) continue;
 
-        if (!$employee) continue;
+                // Get last punch for user
+                $lastPunch = Punch::where('user_id', $punch['user_id'])
+                                  ->orderByDesc('punch_date')
+                                  ->first();
 
-        $isFirst = $index === 0;
-        $c1 = $isFirst ? 1 : 0;
-        $c2 = $isFirst ? 'In' : 'Out';
+                if ($lastPunch) {
+                    if ($lastPunch->c2 === 'In') {
+                        $c2 = 'Out';
+                        $c1 = 0;
+                    } else {
+                        $c2 = 'In';
+                        $c1 = 1;
+                    }
+                } else {
+                    // First punch ever
+                    $c2 = 'In';
+                    $c1 = 1;
+                }
 
-        Punch::create([
-            'auid' => $punch['uid'],
-            'user_id' => $punch['user_id'],
-            'punch_date' => $punch['timestamp'],
-            'employee_id' => $employee->id,
-            'status' => $punch['status'],
-            'punch' => $punch['punch'],
-            'device_id' => $punch['server_id'],
-            'c1' => $c1,
-            'c2' => $c2,
-        ]);
+                // Insert punch
+                Punch::create([
+                    'auid'        => $punch['uid'],
+                    'user_id'     => $punch['user_id'],
+                    'punch_date'  => $punch['timestamp'],
+                    'employee_id' => $employee->id,
+                    'status'      => $punch['status'],
+                    'punch'       => $punch['punch'],
+                    'device_id'   => $punch['server_id'],
+                    'c1'          => $c1,
+                    'c2'          => $c2,
+                ]);
 
-        $lastAuid = $punch['uid'];
-    }
-}
-
+                $lastAuid = $punch['uid'];
+            }
+        }
 
         DB::commit();
 
         return response()->json([
-            'status' => 'success',
+            'status'  => 'success',
             'message' => 'Log inserted successfully',
-            'auid' => $lastAuid
+            'auid'    => $lastAuid
         ], 200);
 
     } catch (\Exception $e) {
         DB::rollBack();
 
         return response()->json([
-            'status' => 'error',
+            'status'  => 'error',
             'message' => 'Decryption or database error',
-            'error' => $e->getMessage()
+            'error'   => $e->getMessage()
         ], 500);
     }
 }
