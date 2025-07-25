@@ -429,10 +429,8 @@ private function createAttendanceForShift($shiftId, $date)
             'user_id'     => $user->id,
             'status'      => 0, // Absent
             'att_date'    => $date,
-            'day'         => Carbon::parse($date)->format('l'),
+            'day'         => 0,
             'shift_id'    => $shiftId,
-            'created_at'  => now(),
-            'updated_at'  => now(),
         ]);
     }
 }
