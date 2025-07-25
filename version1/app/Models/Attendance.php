@@ -23,5 +23,6 @@ class Attendance extends Model
         'note',
         'over_time',
         'absent_time',
+        'shift_id'
     ];
 }

@@ -8,6 +8,7 @@ use App\Models\Device;
 use App\Models\Employee;
 use App\Models\Punch;
 use App\Models\Settings;
+use App\Models\Shift;
 use App\Models\User;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\DB;
@@ -335,6 +336,7 @@ public function punchData(Request $request)
                                   ->orderByDesc('punch_date')
                                   ->first();
 
+
                 if ($lastPunch) {
                     if ($lastPunch->c2 === 'In') {
                         $c2 = 'Out';
@@ -349,12 +351,18 @@ public function punchData(Request $request)
                     $c1 = 1;
                 }
 
+                $users = Employee::where('shift_id', $employee->shift)->get();
+
+                $shift = Shift::find($employee->shift);
+
+
                 // Insert punch
                 Punch::create([
                     'auid'        => $punch['uid'],
                     'user_id'     => $punch['user_id'],
                     'punch_date'  => $punch['timestamp'],
                     'employee_id' => $employee->id,
+                    'shift_id'    => $employee->shift_id,
                     'status'      => $punch['status'],
                     'punch'       => $punch['punch'],
                     'device_id'   => $punch['server_id'],

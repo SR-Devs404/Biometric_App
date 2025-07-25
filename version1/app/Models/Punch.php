@@ -19,5 +19,6 @@ class Punch extends Model
         'punch',
         'c1',
         'c2',
+        'shift_id'
     ];
 }

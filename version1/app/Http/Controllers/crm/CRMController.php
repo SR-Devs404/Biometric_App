@@ -72,10 +72,9 @@ class CRMController extends Controller
         $inActiveRoles = Role::where('status',2)->count();
 
         $statusList = $this->status($menuID, [1]);
+       
 
-        $types = CommonData::whereIn('id',[1,2])->get();        
-
-        return view('content.crm.role-list', compact('roleList','options','menus','statusList','types','totalRoles','activeRoles','inActiveRoles'));
+        return view('content.crm.role-list', compact('roleList','options','menus','statusList','totalRoles','activeRoles','inActiveRoles'));
 
     }
 
