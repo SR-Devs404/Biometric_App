@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\biometric;
 use App\Http\Controllers\Controller;
+use App\Models\Attendance;
 use App\Models\Leave;
 use Illuminate\Http\Request;
 use App\Models\Device;
@@ -327,34 +328,43 @@ public function punchData(Request $request)
                 $employee = Employee::where('user_id', $punch['user_id'])->first();
                 if (!$employee) continue;
 
+                $shift = Shift::find($employee->shift_id);
+                if (!$shift) continue;
+
                 // Skip if already exists
                 $existPunch = Punch::where('auid', $punch['uid'])->first();
                 if ($existPunch) continue;
 
-                // Get last punch for user
+                // Get last punch to toggle c2
                 $lastPunch = Punch::where('user_id', $punch['user_id'])
                                   ->orderByDesc('punch_date')
                                   ->first();
 
-
                 if ($lastPunch) {
-                    if ($lastPunch->c2 === 'In') {
-                        $c2 = 'Out';
-                        $c1 = 0;
-                    } else {
-                        $c2 = 'In';
-                        $c1 = 1;
-                    }
+                    $c2 = $lastPunch->c2 === 'In' ? 'Out' : 'In';
+                    $c1 = $c2 === 'In' ? 1 : 0;
                 } else {
-                    // First punch ever
                     $c2 = 'In';
                     $c1 = 1;
                 }
 
-                $users = Employee::where('shift_id', $employee->shift)->get();
+                // Handle attendance
+                $timestamp = Carbon::parse($punch['timestamp']);
+                $punchDate = $this->resolvePunchDate($timestamp, $shift);
 
-                $shift = Shift::find($employee->shift);
+                // Create attendance if needed
+                $attendance = Attendance::where('user_id', $employee->id)
+                    ->where('shift_id', $employee->shift_id)
+                    ->where('att_date', $punchDate)
+                    ->first();
 
+                if (!$attendance) {
+                    $this->createAttendanceForShift($employee->shift_id, $punchDate);
+                    $attendance = Attendance::where('user_id', $employee->id)
+                        ->where('shift_id', $employee->shift_id)
+                        ->where('att_date', $punchDate)
+                        ->first();
+                }
 
                 // Insert punch
                 Punch::create([
@@ -369,6 +379,9 @@ public function punchData(Request $request)
                     'c1'          => $c1,
                     'c2'          => $c2,
                 ]);
+
+                // Update attendance
+                $this->updateAttendanceData($employee, $punchDate, $shift);
 
                 $lastAuid = $punch['uid'];
             }
@@ -392,6 +405,115 @@ public function punchData(Request $request)
         ], 500);
     }
 }
+
+private function resolvePunchDate($timestamp, $shift)
+{
+    $shiftStart = Carbon::parse($shift->work_from);
+    $shiftEnd = Carbon::parse($shift->work_to);
+
+    // Overnight shift: spans across two days
+    if ($shiftStart->gt($shiftEnd)) {
+        if ($timestamp->format('H:i:s') < $shiftEnd->format('H:i:s')) {
+            return $timestamp->copy()->subDay()->toDateString();
+        }
+    }
+
+    return $timestamp->toDateString();
+}
+
+private function createAttendanceForShift($shiftId, $date)
+{
+    $usersInShift = Employee::where('shift_id', $shiftId)->get();
+    foreach ($usersInShift as $user) {
+        Attendance::create([
+            'user_id'     => $user->id,
+            'status'      => 0, // Absent
+            'att_date'    => $date,
+            'day'         => Carbon::parse($date)->format('l'),
+            'shift_id'    => $shiftId,
+            'created_at'  => now(),
+            'updated_at'  => now(),
+        ]);
+    }
+}
+
+
+private function updateAttendanceData($employee, $date, $shift)
+{
+    $attendance = Attendance::where('user_id', $employee->id)
+        ->where('att_date', $date)
+        ->first();
+
+    if (!$attendance) return;
+
+    $punches = Punch::where('user_id', $employee->user_id)
+        ->whereDate('punch_date', $date)
+        ->orderBy('punch_date')
+        ->get();
+
+    $inPunch = $punches->where('c1', 1)->first();
+$outPunch = $punches->where('c1', 0)->last();
+
+$inTime = $inPunch?->punch_date;
+$outTime = $outPunch?->punch_date;
+
+$workTime = null;
+$breakTime = null;
+
+if ($inTime && $outTime && $inTime !== $outTime) {
+    $workDuration = Carbon::parse($inTime)->diffInSeconds(Carbon::parse($outTime));
+    $workTime = gmdate('H:i:s', $workDuration);
+
+    // Calculate break only if there are multiple punches
+    if ($punches->count() >= 4) {
+        $totalBreak = 0;
+        $sortedPunches = $punches->sortBy('punch_date')->values();
+
+        for ($i = 0; $i < $sortedPunches->count() - 1; $i++) {
+            $current = $sortedPunches[$i];
+            $next = $sortedPunches[$i + 1];
+
+            // Break occurs between OUT (c1 = 0) and IN (c1 = 1)
+            if ($current->c1 == 0 && $next->c1 == 1) {
+                $outTimeObj = Carbon::parse($current->punch_date);
+                $inTimeObj = Carbon::parse($next->punch_date);
+                $totalBreak += $outTimeObj->diffInSeconds($inTimeObj);
+            }
+        }
+
+        if ($totalBreak > 0) {
+            $breakTime = gmdate('H:i:s', $totalBreak);
+        }
+    }
+}
+
+    // Determine if day is 0.5 or 1
+    $shiftStart = Carbon::parse($shift->work_from);
+    $shiftEnd = Carbon::parse($shift->work_to);
+
+    $totalShift = $shiftStart->diffInSeconds($shiftEnd > $shiftStart ? $shiftEnd : $shiftEnd->addDay());
+    $halfShiftTime = $shiftStart->copy()->addSeconds($totalShift / 2);
+    $firstPunchTime = Carbon::parse($inTime);
+
+    $dayFraction = $firstPunchTime->gte($halfShiftTime) ? 1 : 0.5;
+
+    $status = $attendance->status;
+    if ($status < 4) {
+        // leave or lower status stays unchanged
+    } else {
+        $status = $dayFraction == 1 ? 5 : 4;
+    }
+
+    $attendance->update([
+        'in_time'     => $inTime,
+        'out_time'    => $outTime,
+        'work_time'   => $workTime,
+        'break_time'  => $breakTime,
+        'day'         => $dayFraction,
+        'status'      => $status,
+    ]);
+}
+
 
 public function getDevice(Request $request)
 {
