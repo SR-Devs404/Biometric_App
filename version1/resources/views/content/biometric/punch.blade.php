@@ -167,7 +167,6 @@ use Carbon\Carbon;
     <!-- Export button -->
 
     <!-- Search bar and Add New User -->
-    <div class="d-flex align-items-center">
         <div class="row gx-2 gy-2 align-items-center">
 
         <!-- Employee Select -->
@@ -205,7 +204,7 @@ use Carbon\Carbon;
         </div>
 
     </div>
-    </div>
+
     </form>
   </div>
 
