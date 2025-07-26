@@ -66,36 +66,31 @@ class BioMetricWebController extends Controller
 
         if (!empty($search)) {
             $query->where(function ($query) use ($search) {
-                $query->where('location', 'LIKE', "%{$search}%")
-                      ->orWhere('branch', 'LIKE', "%{$search}%")
-                      ->orWhere('device_ip', 'LIKE', "%{$search}%")
-                      ->orWhereHas('status', function ($q) use ($search) {
+                $query->where('c2', 'LIKE', "%{$search}%")
+                      ->orWhereHas('userInfo', function ($q) use ($search) {
                           $q->where('name', 'LIKE', "%{$search}%");
+                      })
+                      ->orWhereHas('shiftInfo', function ($q) use ($search) {
+                          $q->where('shift', 'LIKE', "%{$search}%");
+                      })
+                      ->orWhereHas('deviceInfo', function ($q) use ($search) {
+                          $q->where('device_ip', 'LIKE', "%{$search}%")
+                          ->orWhere('device_ip', 'LIKE', "%{$search}%")
+                          ->orWhere('branch', 'LIKE', "%{$search}%")
+                          ->orWhere('location', 'LIKE', "%{$search}%");
                       });
             });
         }
 
-        $deviceList = $query->paginate(10)->appends($request->query());
+        $punchList = $query->paginate(10)->appends($request->query());
 
         $totalCount = Device::count();
 
-        $activeCount = Device::where('status', 1)->count();
-
-        $inActiveCount = Device::where('status', 2)->count();
-
-
-        $statusList = $this->status($menuID, [1]);
 
         $locations = Device::select('location')->where('status', 1)->distinct()->get();
 
-        if(!empty($location)){
-            $branches = Device::select('branch')->where('status',1)->where('location',$location)->distinct()->get();
-        }
-        else{
-            $branches = Device::select('branch')->where('status',1)->distinct()->get();
-        }
 
-          return view('content.crm.device', compact('totalCount','activeCount','inActiveCount','deviceList','statusList','locations','branches'));
+          return view('content.biometric.punch', compact('punchList'));
 
     }
 
