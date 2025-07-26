@@ -73,7 +73,7 @@ use Carbon\Carbon;
             </div>
           </div>
           <div class="avatar">
-            <div class="avatar-initial bg-label-danger rounded">
+            <div class="avatar-initial bg-label-warning rounded">
               <div class="mdi mdi-login mdi-36px"></div>
             </div>
           </div>
