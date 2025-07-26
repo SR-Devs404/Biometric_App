@@ -170,7 +170,7 @@ use Carbon\Carbon;
         <div class="row gx-2 gy-2 align-items-center">
 
         <!-- Employee Select -->
-        <div class="col-auto">
+        <div class="col-md-3">
             <select id="user_id" name="user_id" class="form-select text-capitalize" onchange="this.form.submit()">
                 <option value="">Select Employee</option>
                 @foreach($users as $user)
@@ -182,7 +182,7 @@ use Carbon\Carbon;
         </div>
 
         <!-- Group Select -->
-        <div class="col-auto">
+        <div class="col-md-3">
             <select id="group_id" name="group_id" class="form-select text-capitalize" onchange="this.form.submit()">
                 <option value="">Select Group</option>
                 @foreach($groups as $group)
@@ -194,12 +194,12 @@ use Carbon\Carbon;
         </div>
 
         <!-- Date Range -->
-        <div class="col-auto">
+        <div class="col-md-3">
             <input type="text" id="filterDateRange" name="filter_date_range" value="{{ request('filter_date_range') }}" class="form-control" placeholder="Select Date Range">
         </div>
 
         <!-- Search -->
-        <div class="col-auto">
+        <div class="col-md-3">
             <input type="search" name="search" value="{{ request('search') }}" class="form-control" placeholder="Search" id="searchInput">
         </div>
 
