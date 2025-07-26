@@ -2,7 +2,7 @@
 use Carbon\Carbon;
 @endphp
 @extends('layouts/contentNavbarLayout')
-@section('title', 'Device')
+@section('title', 'Punch')
 @section('content')
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
 
@@ -116,7 +116,7 @@ use Carbon\Carbon;
                         <button type="button" class="btn btn-danger ms-2" onclick="resetFilters()">Reset Filters</button>
 
         </div>
-        <form method="GET" action="{{ route('config-device') }}" id="filterForm">
+        <form method="GET" action="{{ route('punch') }}" id="filterForm">
             <div class="d-flex justify-content-between align-items-center row pt-4 pb-2 gap-4 gap-md-0 gx-5">
 
                 <div class="col-md-4 user_plan">
