@@ -160,20 +160,18 @@ use Carbon\Carbon;
 <div class="card" style="margin-top: -10px;">
   <div class="card-header d-flex justify-content-between align-items-center">
     <!-- Export button -->
-    <div>
-          <select id="user_id" name="user_id" class="form-select text-capitalize" onchange="this.form.submit()">
+
+    <!-- Search bar and Add New User -->
+    <div class="d-flex align-items-center">
+        <div class="ms-2">
+                <select id="user_id" name="user_id" class="form-select text-capitalize" onchange="this.form.submit()">
                     <option value="">Select Employee</option>
                     @foreach($users as $user)
                             <option value="{{ $user->id }}" {{ request('user_id') == $user->id ? 'selected' : '' }}>
                                 {{ $shift->name }}
                             </option>
                     @endforeach
-                </select>
-         </div>
-
-
-    <!-- Search bar and Add New User -->
-    <div class="d-flex align-items-center">
+                </select>            </div>
             <!-- Single Date Field for Date Range -->
             <div class="ms-2">
                 <input type="text" id="filterDateRange" name="filter_date_range" value="{{ request('filter_date_range') }}" class="form-control" placeholder="Select Date Range">
