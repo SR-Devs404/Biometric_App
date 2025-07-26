@@ -66,7 +66,7 @@ class BioMetricWebController extends Controller
         $todayPunchQuery->where('user_id', $user);
     }
 
-    if ($statusId != 0) {
+    if ($statusId != 2) {
         $query->where('c1', $statusId);
         $todayPunchQuery->where('c1', $statusId);
     }
