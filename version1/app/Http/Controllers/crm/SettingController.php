@@ -11,6 +11,9 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Mail;
+use App\Mail\SendApiToken;
 
 class SettingController extends Controller
 {
@@ -128,73 +131,6 @@ class SettingController extends Controller
     }
 }
 
-public function prefixSuffix(Request $request){
-    $request->validate([
-        'est_prefix' => 'required|string',
-        'est_suffix' => 'required|string',
-        'pre_inv_prefix' => 'required|string',
-        'pre_inv_suffix' => 'required|string',
-        'inv_prefix' => 'required|string',
-        'inv_suffix' => 'required|string',
-        'purchase_prefix' => 'required|string',
-        'order_prefix' => 'required|string',
-        'job_prefix' => 'required|string',
-        'gst_percentage' => 'required|integer',
-        'id' => 'required|integer',
-    ]);
-
-    DB::beginTransaction();
-
-    $user = Auth::user();
-    $id = $request->id;
-
-    try {
-        // Prepare the data to be saved or updated
-        $data = [
-            'estimation_prefix' => $request->est_prefix,
-            'estimation_sufix' => $request->est_suffix,
-            'invoice_prefix' => $request->inv_prefix,
-            'invoice_sufix' => $request->inv_suffix,
-            'preinvoice_prefix' => $request->pre_inv_prefix,
-            'purchase_prefix' => $request->purchase_prefix,
-            'order_prefix' => $request->order_prefix,
-            'job_prefix' => $request->job_prefix,
-            'gst_percentage' => $request->gst_percentage,
-            'invoice_count' => $request->invoice_count,
-            'job_count' => $request->job_count,
-            'purchase_return_count' => $request->purchase_return_count,
-            'purchase_return_suffix' => $request->purchase_return_suffix,
-            'purchase_return_prefix' => $request->purchase_return_prefix,
-            'purchase_order_count' => $request->purchase_order_count,
-            'purchase_order_suffix' => $request->purchase_order_suffix,
-            'purchase_order_prefix' => $request->purchase_order_prefix,
-            'sales_open_prefix' => $request->sales_open_prefix,
-            'sales_open_suffix' => $request->sales_open_suffix,
-            'sales_open_count' => $request->sales_open_count,
-
-
-        ];
-
-        // Add `updated_by` or `created_by` depending on the ID
-        if ($id != 0) {
-            $data['updated_by'] = $user->id;
-        } else {
-            $data['created_by'] = $user->id;
-        }
-
-        // Update if exists, otherwise create new
-        Settings::updateOrCreate(['id' => $id], $data);
-
-        DB::commit();
-
-        return response()->json(['success' => true, 'message' => 'Prefix & Suffix updated successfully'], 200);
-
-    } catch (\Exception $e) {
-        DB::rollBack();
-
-        return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 400);
-    }
-}
 
     public function themeUpdate(Request $request){
 
@@ -274,6 +210,48 @@ public function prefixSuffix(Request $request){
                 return response()->json(['success' => true, 'message' => 'Changed to Offline'], 200);
             }
     
+        } catch (\Exception $e) {
+            DB::rollBack();
+    
+            return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 400);
+        }
+
+    }
+    public function apiInfo(Request $request){
+    
+        DB::beginTransaction();
+    
+        $user = Auth::user();
+        $id = $request->id;
+    
+        try {
+            // Prepare the data to be saved or updated
+
+            $settings = Settings::first();
+
+            if($settings){
+                $apiToken = substr(str_shuffle(
+                    '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ!@#$%^&*()_+=-'
+                ), 0, 20);
+                $settings->api_url = env('API_URL');
+                $settings->api_token = Hash::make($apiToken);
+                $settings->updated_by = $user->id;
+                $settings->save();
+
+                 $companyName = $settings->company;
+
+                 $apiUrl = env('API_URL');
+
+                Mail::to($settings->email)->send(new SendApiToken($apiToken, $companyName, $apiUrl));
+
+            }
+            
+    
+            DB::commit();
+
+    
+                return response()->json(['success' => true, 'message' => 'API Generated'], 200);
+            
         } catch (\Exception $e) {
             DB::rollBack();
     

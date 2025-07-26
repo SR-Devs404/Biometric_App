@@ -3,17 +3,22 @@
 namespace App\Http\Controllers\crm;
 
 use App\Http\Controllers\Controller;
-use App\Models\CommonData;
+use App\Models\Device;
+use App\Models\Group;
+use App\Models\Leave;
+use App\Models\LeaveDays;
 use Illuminate\Http\Request;
 use App\Models\Menu;
 use App\Models\Role;
 use App\Models\Status;
 use App\Models\User;
 use App\Models\Options;
+use App\Models\Shift;
 use App\Models\StatusCategory;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
+use Carbon\Carbon;
 use Illuminate\Validation\Rule;
 
 
@@ -67,10 +72,9 @@ class CRMController extends Controller
         $inActiveRoles = Role::where('status',2)->count();
 
         $statusList = $this->status($menuID, [1]);
+       
 
-        $types = CommonData::whereIn('id',[1,2])->get();        
-
-        return view('content.crm.role-list', compact('roleList','options','menus','statusList','types','totalRoles','activeRoles','inActiveRoles'));
+        return view('content.crm.role-list', compact('roleList','options','menus','statusList','totalRoles','activeRoles','inActiveRoles'));
 
     }
 
@@ -345,7 +349,7 @@ class CRMController extends Controller
         $inActiveCount = Menu::whereNull('parent_id')->where('status', 2)->count();
 
 
-        $menuHeaders = Menu::select('menuHeader')->where('is_active', 1)->distinct()->get();
+        $menuHeaders = Menu::select('menuHeader')->where('status', 1)->distinct()->get();
 
         $mainMenus = Menu::whereNull('parent_id')
             ->orderBy('order')
@@ -427,7 +431,7 @@ class CRMController extends Controller
 
         $menus = $query->paginate(10)->appends($request->query());
 
-        $menuHeaders = Menu::select('menuHeader')->where('status', 1)->where('is_active', 1)->distinct()->get();
+        $menuHeaders = Menu::select('menuHeader')->where('status', 1)->distinct()->get();
 
 
 
@@ -1028,5 +1032,676 @@ public function statusCategoryUpdation(Request $request){
         return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 400);
     }
 }
+
+public function deviceList(Request $request){
+
+        $menuID = $request->id;
+
+        $location = $request->input('device_location');
+        $branch = $request->input('device_branch');  
+        $statusId = $request->input('status_id', 0);  
+        $filterDateRange = $request->input('filter_date_range'); 
+        $search = $request->input('search');    
+
+        $query = Device::with(['statusInfo','createdByInfo:id,name','updatedByInfo:id,name'])->orderBy('id', 'desc');
+
+        if (!empty($location)) {
+            $query->where('location', $location); 
+        }
+
+        if (!empty($branch)) {
+            $query->where('branch', $branch); 
+        }
+
+        if ($statusId != 0) {
+            $query->where('status', $statusId);
+        }
+
+        if (!empty($filterDateRange)) {
+
+            $dates = explode(' to ', $filterDateRange);
+            if (count($dates) == 2) {
+                $startDate = $dates[0];
+                $endDate = $dates[1];
+    
+                $query->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
+
+            }
+        }
+       
+
+        if (!empty($search)) {
+            $query->where(function ($query) use ($search) {
+                $query->where('location', 'LIKE', "%{$search}%")
+                      ->orWhere('branch', 'LIKE', "%{$search}%")
+                      ->orWhere('device_ip', 'LIKE', "%{$search}%")
+                      ->orWhereHas('status', function ($q) use ($search) {
+                          $q->where('name', 'LIKE', "%{$search}%");
+                      });
+            });
+        }
+
+        $deviceList = $query->paginate(10)->appends($request->query());
+
+        $totalCount = Device::count();
+
+        $activeCount = Device::where('status', 1)->count();
+
+        $inActiveCount = Device::where('status', 2)->count();
+
+
+        $statusList = $this->status($menuID, [1]);
+
+        $locations = Device::select('location')->where('status', 1)->distinct()->get();
+
+        if(!empty($location)){
+            $branches = Device::select('branch')->where('status',1)->where('location',$location)->distinct()->get();
+        }
+        else{
+            $branches = Device::select('branch')->where('status',1)->distinct()->get();
+        }
+
+          return view('content.crm.device', compact('totalCount','activeCount','inActiveCount','deviceList','statusList','locations','branches'));
+
+    }
+
+    public function deviceCreate(Request $request){
+        $request->validate([
+            'device_ip' => 'required|string|unique:devices,device_ip',
+            'location' => 'required|string',
+            'branch' => 'required|string',
+        ]);
+    
+        try {
+            // Start the transaction
+            DB::beginTransaction();
+    
+            $user = Auth::user();
+
+            $deviceCount = Device::withTrashed()->count();
+
+            $deviceID = "D-". $deviceCount + 1;
+
+            $device = Device::create([
+                'device_id' => $deviceID,
+                'device_ip' => $request->device_ip,
+                'location' => $request->location,
+                'branch' => $request->branch,
+                'created_by' => $user->id,
+            ]);
+
+            
+            DB::commit();
+    
+            return response()->json(['success' => true, 'message' => 'Device created successfully!'], 200);
+    
+        } catch (\Exception $e) {
+            // Rollback the transaction on error uiuoirewruwoerwe
+            if (DB::transactionLevel() > 0) {
+                DB::rollBack();
+            }
+    
+            return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 400);
+        }
+    }
+
+    public function deviceUpdate(Request $request){
+        $request->validate([
+                'device_ip' => 'required|string|unique:devices,device_ip,' . $request->id,
+                'id' => 'required|integer',
+                'location' => 'required|string',
+                'branch' => 'required|string',
+            ]);
+
+            try {
+                
+                DB::beginTransaction();
+
+
+            $device = Device::find($request->id);
+            $user = Auth::user();
+
+            if($device){
+
+                $device->device_ip = $request->device_ip;
+                $device->location = $request->location;
+                $device->branch = $request->branch;
+                $device->updated_by = $user->id;
+                $device->save();
+            
+            }
+
+
+            DB::commit();
+
+            return response()->json(['success' => true, 'message' => 'Device Updated successfully!'], 200);
+
+            } catch (\Exception $e) {
+                // Rollback the transaction on error
+                if (DB::transactionLevel() > 0) {
+                    DB::rollBack();
+                }
+
+                return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 400);
+            }
+    }
+
+    public function deviceStatusUpdate(Request $request){
+
+try {
+            DB::beginTransaction();
+    
+            $id = $request->device_id;
+        
+            $device = Device::find($id);
+            $user = Auth::user();
+         
+        
+            if ($device) {
+             
+                $device->status = $request->status;
+                $device->updated_by = $user->id;
+                $device->save();
+    
+                DB::commit();
+        
+                return response()->json(['success' => true, 'message' => 'Status Updated Successfully!'], 200);
+            } else {
+                return response()->json(['success' => false, 'message' => 'Device Not Found'], 404);
+            }
+    
+         } catch (\Exception $e) {
+        //     // Rollback the transaction on error
+             if (DB::transactionLevel() > 0) {
+                 DB::rollBack();
+             }
+    
+             return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 400);
+         }     
+    
+    }
+
+    public function groupList(Request $request){
+
+        $menuID = $request->id;
+
+        $user = Auth::user();
+
+        $search = $request->input('search');
+
+        $query = Group::with(['statusInfo','createdByInfo:id,name','updatedByInfo:id,name'])->orderBy('id', 'desc');
+
+        if (!empty($search)) {
+            $query->where(function ($query) use ($search) {
+                $query->where('name', 'LIKE', "%{$search}%")
+                      ->orWhereHas('statusInfo', function ($q) use ($search) {
+                          $q->where('name', 'LIKE', "%{$search}%");
+                      });
+            });
+        }
+
+        $groupList = $query->paginate(10)->appends($request->query());
+
+
+        $totalCount = Group::count();
+        $activeCount = Group::where('status',1)->count();
+        $inActiveCount = Group::where('status',2)->count();
+
+        $statusList = $this->status($menuID, [1]);
+       
+
+        return view('content.crm.group', compact('groupList','statusList','totalCount','activeCount','inActiveCount'));
+
+    }
+
+    public function groupCreate(Request $request){
+        $request->validate([
+            'name' => 'required|string|unique:groups,name',
+        ]);
+    
+        try {
+            // Start the transaction
+            DB::beginTransaction();
+    
+            $user = Auth::user();
+
+            $group = Group::create([
+                'name' => $request->name,
+                'created_by' => $user->id,
+            ]);
+
+            
+            DB::commit();
+    
+            return response()->json(['success' => true, 'message' => 'Group created successfully!'], 200);
+    
+        } catch (\Exception $e) {
+            // Rollback the transaction on error uiuoirewruwoerwe
+            if (DB::transactionLevel() > 0) {
+                DB::rollBack();
+            }
+    
+            return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 400);
+        }
+    }
+
+    public function groupUpdate(Request $request){
+        $request->validate([
+                'name' => 'required|string|unique:groups,name,' . $request->id,
+                'id' => 'required|integer',
+            ]);
+
+            try {
+                
+                DB::beginTransaction();
+
+
+            $group = Group::find($request->id);
+            $user = Auth::user();
+
+            if($group){
+
+                $group->name = $request->name;
+                $group->updated_by = $user->id;
+                $group->save();
+            
+            }
+
+
+            DB::commit();
+
+            return response()->json(['success' => true, 'message' => 'Group Updated successfully!'], 200);
+
+            } catch (\Exception $e) {
+                // Rollback the transaction on error
+                if (DB::transactionLevel() > 0) {
+                    DB::rollBack();
+                }
+
+                return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 400);
+            }
+    }
+
+    public function groupStatusUpdate(Request $request){
+
+try {
+            DB::beginTransaction();
+    
+            $id = $request->group_id;
+        
+            $group = Group::find($id);
+            $user = Auth::user();
+         
+        
+            if ($group) {
+             
+                $group->status = $request->status;
+                $group->updated_by = $user->id;
+                $group->save();
+    
+                DB::commit();
+        
+                return response()->json(['success' => true, 'message' => 'Status Updated Successfully!'], 200);
+            } else {
+                return response()->json(['success' => false, 'message' => 'Group Not Found'], 404);
+            }
+    
+         } catch (\Exception $e) {
+        //     // Rollback the transaction on error
+             if (DB::transactionLevel() > 0) {
+                 DB::rollBack();
+             }
+    
+             return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 400);
+         }     
+    
+    }
+
+    public function shiftList(Request $request){
+
+        $menuID = $request->id;
+
+        $user = Auth::user();
+
+        $search = $request->input('search');
+
+        $query = Shift::with(['statusInfo','createdByInfo:id,name','updatedByInfo:id,name'])->orderBy('id', 'desc');
+
+        if (!empty($search)) {
+            $query->where(function ($query) use ($search) {
+                $query->where('shift', 'LIKE', "%{$search}%")
+                      ->orWhereHas('statusInfo', function ($q) use ($search) {
+                          $q->where('name', 'LIKE', "%{$search}%");
+                      });
+            });
+        }
+
+        $shiftList = $query->paginate(10)->appends($request->query());
+
+
+        $totalCount = Shift::count();
+        $activeCount = Shift::where('status',1)->count();
+        $inActiveCount = Shift::where('status',2)->count();
+
+        $statusList = $this->status($menuID, [1]);
+       
+
+        return view('content.crm.shift', compact('shiftList','statusList','totalCount','activeCount','inActiveCount'));
+
+    }
+
+    public function shiftCreate(Request $request)
+{
+    $request->validate([
+        'shift' => 'required|string',
+        'work_hours' => 'required|date_format:H:i',
+        'break_hours' => 'required|date_format:H:i',
+        'work_from' => 'required|date_format:H:i',
+        'work_to' => 'required|date_format:H:i',
+    ]);
+
+    try {
+        DB::beginTransaction();
+
+        $user = Auth::user();
+
+        // Convert times to HH:MM:SS (database time format)
+        $work_hours = $request->work_hours;
+        $break_hours = $request->break_hours;
+        $work_from = $request->work_from;
+        $work_to = $request->work_to;
+
+        $shift = Shift::create([
+            'shift' => $request->shift,
+            'work_hours' => $work_hours,
+            'break_hours' => $break_hours,
+            'work_from' => $work_from,
+            'work_to' => $work_to,
+            'created_by' => $user->id,
+        ]);
+
+        DB::commit();
+
+        return response()->json(['success' => true, 'message' => 'Shift created successfully!'], 200);
+
+    } catch (\Exception $e) {
+        if (DB::transactionLevel() > 0) {
+            DB::rollBack();
+        }
+
+        return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 400);
+    }
+}
+
+    public function shiftUpdate(Request $request){
+        $request->validate([
+                'shift' => 'required|string',
+                'id' => 'required|integer',
+                'work_hours' => 'required|date_format:H:i',
+                'break_hours' => 'required|date_format:H:i',
+                'work_from' => 'required|date_format:H:i',
+                'work_to' => 'required|date_format:H:i',
+            ]);
+
+            try {
+                
+                DB::beginTransaction();
+
+
+            $shift = Shift::find($request->id);
+            $user = Auth::user();
+
+            $work_hours = $request->work_hours;
+            $break_hours = $request->break_hours;
+            $work_from = $request->work_from;
+            $work_to = $request->work_to;
+
+
+            if($shift){
+
+                $shift->shift = $request->shift;
+                $shift->work_hours = $work_hours;
+                $shift->break_hours = $break_hours;
+                $shift->work_from = $work_from;
+                $shift->work_to = $work_to;
+                $shift->updated_by = $user->id;
+                $shift->save();
+            
+            }
+
+
+            DB::commit();
+
+            return response()->json(['success' => true, 'message' => 'Shift Updated successfully!'], 200);
+
+            } catch (\Exception $e) {
+                // Rollback the transaction on error
+                if (DB::transactionLevel() > 0) {
+                    DB::rollBack();
+                }
+
+                return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 400);
+            }
+    }
+
+    public function shiftStatusUpdate(Request $request){
+
+try {
+            DB::beginTransaction();
+    
+            $id = $request->shift_id;
+        
+            $shift = Shift::find($id);
+            $user = Auth::user();
+         
+        
+            if ($shift) {
+             
+                $shift->status = $request->status;
+                $shift->updated_by = $user->id;
+                $shift->save();
+    
+                DB::commit();
+        
+                return response()->json(['success' => true, 'message' => 'Status Updated Successfully!'], 200);
+            } else {
+                return response()->json(['success' => false, 'message' => 'Shift Not Found'], 404);
+            }
+    
+         } catch (\Exception $e) {
+        //     // Rollback the transaction on error
+             if (DB::transactionLevel() > 0) {
+                 DB::rollBack();
+             }
+    
+             return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 400);
+         }     
+    
+    }
+
+
+    public function leaveList(Request $request){
+
+        $menuID = $request->id;
+
+        $user = Auth::user();
+
+        $deviceId = $request->input('device_id', 0);
+        
+        $groupId = $request->input('group_id', 0);
+
+        $shiftId = $request->input('shift_id', 0);
+
+        $filterDateRange = $request->input('filter_date_range');
+
+        $search = $request->input('search');
+
+        $query = Leave::with(['createdByInfo:id,name','updatedByInfo:id,name','deviceInfo','groupInfo','shiftInfo'])->orderBy('id', 'desc');
+
+        if($deviceId != 0){
+            $query->where('device_id', $deviceId);
+        }
+
+        if($groupId != 0){
+            $query->where('group_id', $deviceId);
+        }
+
+        if($shiftId != 0){
+            $query->where('shift_id', $deviceId);
+        }
+
+
+        if (!empty($search)) {
+            $query->where(function ($query) use ($search) {
+                $query->WhereHas('deviceInfo', function ($q) use ($search) {
+                          $q->where('device_id', 'LIKE', "%{$search}%");
+                      })
+                      ->orWhereHas('groupInfo', function ($q) use ($search) {
+                          $q->where('name ', 'LIKE', "%{$search}%");
+                      })
+                      ->orWhereHas('shiftInfo', function ($q) use ($search) {
+                          $q->where('shift ', 'LIKE', "%{$search}%");
+                      });
+            });
+        }
+
+        $leaveList = $query->paginate(10)->appends($request->query());
+
+        $devices = Device::all();
+        $groups = Group::all();
+        $shifts = Shift::all();
+
+        $statusList = $this->status($menuID, [1]);
+
+        return view('content.crm.leave', compact('leaveList','statusList','devices','groups','shifts'));
+
+    }
+
+    public function leaveUpdate(Request $request)
+{
+    $request->validate([
+        'leave_id' => 'required|integer',
+        'entries' => 'required|array',
+        'entries.*.day' => 'required|integer',
+        'entries.*.month' => 'required|integer',
+        'entries.*.year' => 'required|integer',
+        'entries.*.note' => 'required|string',
+    ]);
+
+    try {
+        DB::beginTransaction();
+
+        $leaveId = $request->leave_id;
+        $entries = collect($request->entries);
+
+        if ($entries->isEmpty()) {
+            return response()->json(['success' => false, 'message' => 'No entries provided.'], 400);
+        }
+
+        // Assume all dates are from the same month/year (single calendar view)
+        $month = $entries->first()['month'];
+        $year = $entries->first()['year'];
+
+        // Get all existing leave dates for the month/year
+        $existing = LeaveDays::where('leave_id', $leaveId)
+            ->where('month', $month)
+            ->where('year', $year)
+            ->get()
+            ->map(fn($ld) => sprintf('%04d-%02d-%02d', $ld->year, $ld->month, $ld->day))
+            ->toArray();
+
+        $incomingDates = $entries->map(fn($entry) => sprintf('%04d-%02d-%02d', $entry['year'], $entry['month'], $entry['day']))->toArray();
+
+        // Insert only the new dates
+        foreach ($entries as $entry) {
+            $formatted = sprintf('%04d-%02d-%02d', $entry['year'], $entry['month'], $entry['day']);
+
+            if (!in_array($formatted, $existing)) {
+                LeaveDays::create([
+                    'leave_id' => $leaveId,
+                    'day' => $entry['day'],
+                    'month' => $entry['month'],
+                    'year' => $entry['year'],
+                    'note' => $entry['note'],
+                ]);
+            }
+        }
+
+        // Delete dates that are in DB but not in request (within the same month/year)
+        $datesToDelete = array_diff($existing, $incomingDates);
+        foreach ($datesToDelete as $dateStr) {
+            [$y, $m, $d] = explode('-', $dateStr);
+
+            LeaveDays::where('leave_id', $leaveId)
+                ->where('day', (int)$d)
+                ->where('month', (int)$m)
+                ->where('year', (int)$y)
+                ->delete();
+        }
+
+        DB::commit();
+
+        return response()->json(['success' => true, 'message' => 'Leave Updated Successfully!'], 200);
+    } catch (\Exception $e) {
+        DB::rollBack();
+        return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 400);
+    }
+}
+
+
+    public function getLeaveEvents(Request $request, $leaveId)
+{
+    $month = $request->query('month');
+    $year = $request->query('year');
+
+    $leaves = LeaveDays::where('leave_id', $leaveId)
+        ->where('month', $month)
+        ->where('year', $year)
+        ->get(['day', 'month', 'year', 'note']);
+
+    $events = $leaves->map(function ($leave) {
+        return [
+            'title' => '📝',
+            'start' => sprintf('%04d-%02d-%02d', $leave->year, $leave->month, $leave->day),
+            'color' => '#ffd1d1',
+            'note' => $leave->note
+        ];
+    });
+
+    return response()->json($events);
+}
+
+
+public function leaveDelete(Request $request)
+{
+    $request->validate([
+        'leave_id' => 'required|integer',
+        'dates' => 'required|array'
+    ]);
+
+    foreach ($request->dates as $dateStr) {
+        try {
+            [$year, $month, $day] = explode('-', $dateStr);
+
+            LeaveDays::where('leave_id', $request->leave_id)
+                ->where('day', (int) $day)
+                ->where('month', (int) $month)
+                ->where('year', (int) $year)
+                ->delete();
+
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Error processing date: ' . $dateStr
+            ], 500);
+        }
+    }
+
+    return response()->json([
+        'success' => true,
+        'message' => 'Leave(s) removed successfully!'
+    ]);
+}
+
     
 }

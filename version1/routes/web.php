@@ -9,12 +9,12 @@ use App\Http\Controllers\crm\CRMController;
 use App\Http\Controllers\crm\SettingController;
 use App\Http\Controllers\user_management\UserManagementController;
 use App\Exports\ExpenseExport;
+use App\Http\Controllers\biometric\BioMetricWebController;
 use Maatwebsite\Excel\Facades\Excel;
 
 // Main Page Route
 Route::middleware(['auth'])->group(function () {    
 Route::get('/dashboard', [Analytics::class, 'index'])->name('dashboard-analytics');
-Route::get('/menu-list', [CRMController::class, 'menuList'])->name('menu-list');
 Route::post('/menu-creation', [CRMController::class, 'menuCreation'])->name('menu-create');
 Route::get('/option-list', [CRMController::class, 'optionList'])->name('option-list');
 Route::post('/option-creation', [CRMController::class, 'optionCreation'])->name('option-create');
@@ -24,7 +24,6 @@ Route::get('/role-list', [CRMController::class, 'roleList'])->name('role-list');
 Route::post('/role-creation', [CRMController::class, 'roleCreation'])->name('role-create');
 Route::post('/role-updation', [CRMController::class, 'roleUpdation'])->name('role-update');
 Route::post('/role-status-update', [CRMController::class, 'roleStatusUpdate'])->name('role-status-update');
-Route::get('/menu-sublist', [CRMController::class, 'subMenuList'])->name('menu-sublist');
 Route::post('/sub-menu-creation', [CRMController::class, 'subMenuCreation'])->name('sub-menu-create');
 Route::get('/status-list', [CRMController::class, 'statusList'])->name('status-list');
 Route::post('/status-update', [CRMController::class, 'statusUpdation'])->name('status-update');
@@ -33,11 +32,44 @@ Route::get('/status-category-list', [CRMController::class, 'statusCategoryList']
 Route::post('/status-category-create', [CRMController::class, 'statusCategoryCreation'])->name('status-category-create');
 Route::post('/status-category-update', [CRMController::class, 'statusCategoryUpdation'])->name('status-category-update');
 
+//Menu
+Route::get('/menu-list', [CRMController::class, 'menuList'])->name('menu-list');
+Route::get('/menu-sublist', [CRMController::class, 'subMenuList'])->name('menu-sublist');
 Route::post('menu-update', [CRMController::class, 'menuUpdate'])->name('menu-update');
 Route::post('sub-menu-update', [CRMController::class, 'subMenuUpdate'])->name('sub-menu-update');
 Route::post('menu-update-order', [CRMController::class, 'menuOrderUpdate'])->name('menu-update-order');
 Route::post('sub-menu-update-order', [CRMController::class, 'subMenuOrderUpdate'])->name('sub-menu-update-order');
 Route::post('/menu-status-update', [CRMController::class, 'menuStatusUpdate'])->name('menu-status-update');
+
+//BioMetric Config
+//Device
+Route::get('/config-device', [CRMController::class, 'deviceList'])->name('config-device');
+Route::post('device-create', [CRMController::class, 'deviceCreate'])->name('device-create');
+Route::post('/device-update', [CRMController::class, 'deviceUpdate'])->name('device-update');
+Route::post('/device-status-update', [CRMController::class, 'deviceStatusUpdate'])->name('device-status-update');
+
+//group
+Route::get('/config-group', [CRMController::class, 'groupList'])->name('config-group');
+Route::post('group-create', [CRMController::class, 'groupCreate'])->name('group-create');
+Route::post('/group-update', [CRMController::class, 'groupUpdate'])->name('group-update');
+Route::post('/group-status-update', [CRMController::class, 'groupStatusUpdate'])->name('group-status-update');
+
+//shift
+Route::get('/config-shift', [CRMController::class, 'shiftList'])->name('config-shift');
+Route::post('shift-create', [CRMController::class, 'shiftCreate'])->name('shift-create');
+Route::post('/shift-update', [CRMController::class, 'shiftUpdate'])->name('shift-update');
+Route::post('/shift-status-update', [CRMController::class, 'shiftStatusUpdate'])->name('shift-status-update');
+
+
+//leaveManagement
+Route::get('/leave-management', [CRMController::class, 'leaveList'])->name('leave-management');
+Route::post('/leave-update', [CRMController::class, 'leaveUpdate'])->name('leave-update');
+Route::get('/leave-events/{id}', [CRMController::class, 'getLeaveEvents'])->name('leave-events');
+Route::post('/leave-delete', [CRMController::class, 'leaveDelete'])->name('leave-delete');
+
+
+//punch
+Route::get('/punch', [BioMetricWebController::class, 'punchList'])->name('punch');
 
 //userManagement
 Route::get('/manage-employee', [UserManagementController::class, 'userList'])->name('user-list');
@@ -82,9 +114,11 @@ Route::post('/card-data', [Analytics::class, 'cardData'])->name('card-data');
 Route::get('/app-settings', [SettingController::class, 'appSettings'])->name('app-settings');
 Route::post('/basicInfo-update', [SettingController::class, 'basicInfo'])->name('basicInfo-update');
 Route::post('/settings-profile-update', [SettingController::class, 'updateProfile'])->name('settings-profile-update');
-Route::post('/prefix-suffix-update', [SettingController::class, 'prefixSuffix'])->name('prefix-suffix-update');
 Route::post('/theme-update', [SettingController::class, 'themeUpdate'])->name('theme-update');
 Route::post('/live', [SettingController::class, 'live'])->name('live');
+Route::post('/apiInfo-update', [SettingController::class, 'apiInfo'])->name('apiInfo-update');
+
+//api
 
 });
 
@@ -104,6 +138,7 @@ Route::get('/tab-close', [ForgotPasswordBasic::class, 'tabClose'])->name('tab-cl
 Route::post('/verify-otp', [ForgotPasswordBasic::class, 'verifyOTP'])->name('verify-otp');
 Route::get('/new-password/{userID}', [ForgotPasswordBasic::class, 'newPassword'])->name('new-password');
 Route::post('/change-password', [ForgotPasswordBasic::class, 'changePassword'])->name('change-password');
+
 
 });
 

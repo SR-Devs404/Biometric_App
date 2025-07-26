@@ -79,6 +79,48 @@
       </div>
     </div>
   </div>
+  @if (auth()->user()->id == 1)
+  <div class="col-xl-10  justify-content-center align-items-center" >
+    <div class="card mb-4">
+      <div class="card-header d-flex align-items-center justify-content-between">
+        <h5 class="mb-0">API Info</h5> <small class="text-muted float-end">BioMetric Settings</small>
+      </div>
+      <div class="card-body" style="width: 100%;">
+        <form id="api-info">
+        @csrf
+        <input class="form-control" type="hidden" id="api_id" name="id" value="{{ $settings->id ?? 0 }}" autofocus />
+
+          <div class="row mb-4">
+            <label class="col-sm-2 form-label" for="api_url">API Url</label>
+            <div class="col-sm-6">
+              <div class="input-group input-group-merge">
+                <span id="basic-icon-default-website" class="input-group-text"><i class="mdi mdi-earth"></i></span>
+                <input type="text" id="api_url" name="api_url" class="form-control api_url-mask" value="{{ $settings->api_url ?? '' }}" placeholder="https://example.com" aria-label="https://example.com" aria-describedby="basic-icon-default-website" />
+              </div>
+            </div>
+          </div>
+         
+          <div class="row mb-4">
+            <label class="col-sm-2 form-label" for="api_token">API Token</label>
+            <div class="col-sm-6">
+              <div class="input-group input-group-merge">
+                <span id="basic-icon-default-fullname2" class="input-group-text"><i class="mdi mdi-key"></i></span>
+                <input type="text" class="form-control" id="api_token" name="api_token" value="{{ $settings->api_token ?? '' }}" placeholder="*****" aria-label="*****" aria-describedby="basic-icon-default-fullname2" />
+              </div>
+            </div>
+          </div>
+
+          <div class="row justify-content-end">
+            <div class="col-sm-10">
+              <button type="submit" class="btn btn-primary" form="api-info">Generate</button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+  @endif
+  
   <!-----XXXXXXXXXX------->
   <div class="col-xl-10  justify-content-center align-items-center" >
   <div class="card mb-4">
@@ -115,208 +157,7 @@
       <!-- /Account -->
     </div>
     </div> <!-----XXXXXXXXXX------->
-   <div class="col-xl-10  justify-content-center align-items-center" >
-    <div class="card mb-4">
-      <div class="card-header d-flex align-items-center justify-content-between">
-        <h5 class="mb-0">Basic with Icons</h5> <small class="text-muted float-end">Prefix & Suffix</small>
-      </div>
-      <div class="card-body" style="width: 100%;">
-        <form id="prefix-suffix">
-          @csrf
-        <input type="hidden" name="id" id="settings_id-2" value="{{ $settings->id ?? 0 }}">
-          <div class="row mb-4">
-            <label class="col-sm-2 col-form-label" for="basic-icon-default-fullname">Estimation Prefix</label>
-            
-            <div class="col-sm-4">
-              <div class="input-group input-group-merge">
-                <span id="basic-icon-default-fullname2" class="input-group-text"><i class="mdi mdi-account-outline"></i></span>
-                <input type="text" class="form-control" id="basic-icon-default-fullname" name="est_prefix" value="{{ $settings->estimation_prefix ?? '' }}" placeholder="AKC/EST/" aria-label="" aria-describedby="basic-icon-default-fullname2" />
-              </div>
-            </div>
-            <label class="col-sm-2 col-form-label" for="basic-icon-default-fullname">Estimation Suffix</label>
-            <div class="col-sm-4">
-              <div class="input-group input-group-merge">
-                <span id="basic-icon-default-fullname2" class="input-group-text"><i class="mdi mdi-account-outline"></i></span>
-                <input type="text" class="form-control" id="basic-icon-default-fullname" name="est_suffix" value="{{ $settings->estimation_sufix ?? '' }}" placeholder="/24-25"  />
-              </div>
-            </div>
-          </div>
-          <div class="row mb-4">
-            <label class="col-sm-2 col-form-label" for="basic-icon-default-fullname">PreInvoice Prefix</label>
-            
-            <div class="col-sm-4">
-              <div class="input-group input-group-merge">
-                <span id="basic-icon-default-fullname2" class="input-group-text"><i class="mdi mdi-account-outline"></i></span>
-                <input type="text" class="form-control" id="basic-icon-default-fullname" name="pre_inv_prefix" value="{{ $settings->preinvoice_prefix ?? '' }}" placeholder="AKC/PI/" aria-label="" aria-describedby="basic-icon-default-fullname2" />
-              </div>
-            </div>
-            <label class="col-sm-2 col-form-label" for="basic-icon-default-fullname">PreInvoice Suffix</label>
-            <div class="col-sm-4">
-              <div class="input-group input-group-merge">
-                <span id="basic-icon-default-fullname2" class="input-group-text"><i class="mdi mdi-account-outline"></i></span>
-                <input type="text" class="form-control" id="basic-icon-default-fullname" name="pre_inv_suffix" value="{{ $settings->preinvoice_sufix ?? '' }}" placeholder="/24-25"  />
-              </div>
-            </div>
-          </div>
-          <div class="row mb-4">
-            <label class="col-sm-2 col-form-label" for="basic-icon-default-fullname">Invoice Prefix</label>
-            
-            <div class="col-sm-4">
-              <div class="input-group input-group-merge">
-                <span id="basic-icon-default-fullname2" class="input-group-text"><i class="mdi mdi-account-outline"></i></span>
-                <input type="text" class="form-control" id="basic-icon-default-fullname" name="inv_prefix" value="{{ $settings->invoice_prefix ?? '' }}" placeholder="AKC/Inv/"  />
-              </div>
-            </div>
-            <label class="col-sm-2 col-form-label" for="basic-icon-default-fullname">Invoice Suffix</label>
-            <div class="col-sm-4">
-              <div class="input-group input-group-merge">
-                <span id="basic-icon-default-fullname2" class="input-group-text"><i class="mdi mdi-account-outline"></i></span>
-                <input type="text" class="form-control" id="basic-icon-default-fullname" name="inv_suffix" value="{{ $settings->invoice_sufix ?? '' }}" placeholder="/24-25"  />
-              </div>
-            </div>
-          </div>
-          <div class="row mb-4">
-            <label class="col-sm-2 col-form-label" for="basic-icon-default-fullname">Purchase Return Prefix</label>
-            
-            <div class="col-sm-4">
-              <div class="input-group input-group-merge">
-                <span id="basic-icon-default-fullname2" class="input-group-text"><i class="mdi mdi-account-outline"></i></span>
-                <input type="text" class="form-control" id="basic-icon-default-fullname" name="purchase_return_prefix" value="{{ $settings->purchase_return_prefix ?? '' }}" placeholder="SR"  />
-              </div>
-            </div>
-            <label class="col-sm-2 col-form-label" for="basic-icon-default-fullname">Purchase Return Suffix</label>
-            <div class="col-sm-4">
-              <div class="input-group input-group-merge">
-                <span id="basic-icon-default-fullname2" class="input-group-text"><i class="mdi mdi-account-outline"></i></span>
-                <input type="text" class="form-control" id="basic-icon-default-fullname" name="purchase_return_suffix" value="{{ $settings->purchase_return_suffix ?? '' }}" placeholder="/24-25"  />
-              </div>
-            </div>
-          </div>
-          <div class="row mb-4">
-            <label class="col-sm-2 col-form-label" for="basic-icon-default-fullname">Purchase Order Prefix</label>
-            
-            <div class="col-sm-4">
-              <div class="input-group input-group-merge">
-                <span id="basic-icon-default-fullname2" class="input-group-text"><i class="mdi mdi-account-outline"></i></span>
-                <input type="text" class="form-control" id="basic-icon-default-fullname" name="purchase_order_prefix" value="{{ $settings->purchase_order_prefix ?? '' }}" placeholder="SR"  />
-              </div>
-            </div>
-            <label class="col-sm-2 col-form-label" for="basic-icon-default-fullname">Purchase Order Suffix</label>
-            <div class="col-sm-4">
-              <div class="input-group input-group-merge">
-                <span id="basic-icon-default-fullname2" class="input-group-text"><i class="mdi mdi-account-outline"></i></span>
-                <input type="text" class="form-control" id="basic-icon-default-fullname" name="purchase_order_suffix" value="{{ $settings->purchase_order_suffix ?? '' }}" placeholder="/24-25"  />
-              </div>
-            </div>
-          </div>
-          <div class="row mb-4">
-            <label class="col-sm-2 col-form-label" for="basic-icon-default-fullname">Open Invoice Prefix</label>
-            
-            <div class="col-sm-4">
-              <div class="input-group input-group-merge">
-                <span id="basic-icon-default-fullname2" class="input-group-text"><i class="mdi mdi-account-outline"></i></span>
-                <input type="text" class="form-control" id="basic-icon-default-fullname" name="sales_open_prefix" value="{{ $settings->sales_open_prefix ?? '' }}" placeholder="SR"  />
-              </div>
-            </div>
-            <label class="col-sm-2 col-form-label" for="basic-icon-default-fullname">Open Invoice Suffix</label>
-            <div class="col-sm-4">
-              <div class="input-group input-group-merge">
-                <span id="basic-icon-default-fullname2" class="input-group-text"><i class="mdi mdi-account-outline"></i></span>
-                <input type="text" class="form-control" id="basic-icon-default-fullname" name="sales_open_suffix" value="{{ $settings->sales_open_suffix ?? '' }}" placeholder="/24-25"  />
-              </div>
-            </div>
-          </div>
-          <div class="row mb-4">
-            <label class="col-sm-2 col-form-label" for="basic-icon-default-fullname">Job Prefix</label>
-            
-            <div class="col-sm-4">
-              <div class="input-group input-group-merge">
-                <span id="basic-icon-default-fullname2" class="input-group-text"><i class="mdi mdi-account-outline"></i></span>
-                <input type="text" class="form-control" id="basic-icon-default-fullname" name="job_prefix" value="{{ $settings->job_prefix ?? '' }}" placeholder="JB"  />
-              </div>
-            </div>
-            <label class="col-sm-2 col-form-label" for="basic-icon-default-fullname">Purchase Prefix</label>
-            <div class="col-sm-4">
-              <div class="input-group input-group-merge">
-                <span id="basic-icon-default-fullname2" class="input-group-text"><i class="mdi mdi-account-outline"></i></span>
-                <input type="text" class="form-control" id="basic-icon-default-fullname" name="purchase_prefix" value="{{ $settings->purchase_prefix ?? '' }}" placeholder="PR"  />
-              </div>
-            </div>
-          </div>
-          <div class="row mb-4">
-            <label class="col-sm-2 col-form-label" for="basic-icon-default-fullname">Order Prefix</label>
-            
-            <div class="col-sm-4">
-              <div class="input-group input-group-merge">
-                <span id="basic-icon-default-fullname2" class="input-group-text"><i class="mdi mdi-account-outline"></i></span>
-                <input type="text" class="form-control" id="basic-icon-default-fullname" name="order_prefix" value="{{ $settings->order_prefix ?? '' }}" placeholder="OR"  />
-              </div>
-            </div>
-            <label class="col-sm-2 col-form-label" for="basic-icon-default-fullname">Profit %</label>
-            <div class="col-sm-4">
-              <div class="input-group input-group-merge">
-                <span id="basic-icon-default-fullname2" class="input-group-text"><i class="mdi mdi-percent"></i></span>
-                <input type="text" class="form-control" id="basic-icon-default-fullname" name="gst_percentage" value="{{ $settings->gst_percentage ?? '' }}" placeholder="5"  />
-              </div>
-            </div>
-          </div>
-          <div class="row mb-4">
-              <!-- Invoice Count -->
-              <label class="col-sm-2 col-form-label" for="invoice_count">Invoice Count</label>
-              <div class="col-sm-4">
-                  <div class="input-group input-group-merge">
-                      <span class="input-group-text"><i class="mdi mdi-file-document-outline"></i></span>
-                      <input type="text" class="form-control" id="invoice_count" name="invoice_count" value="{{ $settings->invoice_count ?? '' }}" placeholder="0" />
-                  </div>
-              </div>
-
-              <!-- Job Count -->
-              <label class="col-sm-2 col-form-label" for="job_count">Job Count</label>
-              <div class="col-sm-4">
-                  <div class="input-group input-group-merge">
-                      <span class="input-group-text"><i class="mdi mdi-briefcase-outline"></i></span>
-                      <input type="text" class="form-control" id="job_count" name="job_count" value="{{ $settings->job_count ?? '' }}" placeholder="0" />
-                  </div>
-              </div>
-          </div>
-          <div class="row mb-4">
-              <!-- Invoice Count -->
-              <label class="col-sm-2 col-form-label" for="purchase_return_count">Purchase Return Count</label>
-              <div class="col-sm-4">
-                  <div class="input-group input-group-merge">
-                      <span class="input-group-text"><i class="mdi mdi-file-document-outline"></i></span>
-                      <input type="text" class="form-control" id="purchase_return_count" name="purchase_return_count" value="{{ $settings->purchase_return_count ?? '' }}" placeholder="0" />
-                  </div>
-              </div>
-
-              <label class="col-sm-2 col-form-label" for="purchase_order_count">Purchase Order Count</label>
-              <div class="col-sm-4">
-                  <div class="input-group input-group-merge">
-                      <span class="input-group-text"><i class="mdi mdi-file-document-outline"></i></span>
-                      <input type="text" class="form-control" id="purchase_order_count" name="purchase_order_count" value="{{ $settings->purchase_order_count ?? '' }}" placeholder="0" />
-                  </div>
-              </div>
-              
-          </div>
-          <div class="row mb-4">
-              <!-- Invoice Count -->
-              <label class="col-sm-2 col-form-label" for="sales_open_count">Open Invoice Count</label>
-              <div class="col-sm-4">
-                  <div class="input-group input-group-merge">
-                      <span class="input-group-text"><i class="mdi mdi-file-document-outline"></i></span>
-                      <input type="text" class="form-control" id="sales_open_count" name="sales_open_count" value="{{ $settings->sales_open_count ?? '' }}" placeholder="0" />
-                  </div>
-              </div>
-          </div>
-          <div class="row justify-content-end">
-            <div class="col-sm-10">
-              <button type="submit" class="btn btn-primary" form="prefix-suffix">Send</button>
-            </div>
-          </div>
-        </form>
-      </div>
-    </div>
-  </div>
+   
   <!------ xxxx -->
 
   <div class="col-xl-10  justify-content-center align-items-center" >
@@ -616,7 +457,7 @@ $(document).ready(function () {
 </script>
 <script>
 $(document).ready(function () {
-    $('#prefix-suffix').on('submit', function (e) {
+    $('#api-info').on('submit', function (e) {
         e.preventDefault();
 
         Swal.fire({
@@ -631,11 +472,11 @@ $(document).ready(function () {
                 
                 // Serialize the form data and append the temp and templateName
                 const formData = $(this).serialize();
-
                 showLoader();
+
                 // Make the AJAX request
                 $.ajax({
-                    url: "{{ route('prefix-suffix-update') }}",  // Make sure this route is correct
+                    url: "{{ route('apiInfo-update') }}",  // Make sure this route is correct
                     type: 'POST',
                     data: formData,
                     success: function (response) {
@@ -646,7 +487,7 @@ $(document).ready(function () {
                                 window.location.href = "{{ route('app-settings') }}"; // Redirect after 3 seconds
                             }, 3000);
                         } else {
-                          hideLoader();
+                          hideLoader()
                             showAlert(response.message, 'alert-danger', 'mdi mdi-alert-outline');
                             setTimeout(() => {
                                 location.reload(); // Redirect after 3 seconds
@@ -673,6 +514,7 @@ $(document).ready(function () {
     function hideLoader() {
         $('#loadingOverlay').fadeOut();
     }
+
     // Show alert function
     function showAlert(message, alertType, iconClass) {
         $('#alertMessage').text(message);
