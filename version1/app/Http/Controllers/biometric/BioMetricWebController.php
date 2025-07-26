@@ -58,7 +58,7 @@ class BioMetricWebController extends Controller
                 $startDate = $dates[0];
                 $endDate = $dates[1];
     
-                $query->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
+                $query->whereBetween(DB::raw('DATE(punch_date)'), [$startDate, $endDate]);
 
             }
         }
