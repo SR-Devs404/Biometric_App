@@ -168,33 +168,42 @@ use Carbon\Carbon;
 
     <!-- Search bar and Add New User -->
     <div class="d-flex align-items-center">
-        <div class="ms-2">
-                <select id="user_id" name="user_id" class="form-select text-capitalize" onchange="this.form.submit()">
-                    <option value="">Select Employee</option>
-                    @foreach($users as $user)
-                            <option value="{{ $user->id }}" {{ request('user_id') == $user->id ? 'selected' : '' }}>
-                                {{ $shift->name }}
-                            </option>
-                    @endforeach
-                </select>            </div>
-            <!-- Single Date Field for Date Range -->
-            <div class="ms-2">
-                <input type="text" id="filterDateRange" name="filter_date_range" value="{{ request('filter_date_range') }}" class="form-control" placeholder="Select Date Range">
-            </div>
-            <!-- Search Field -->
-            <div class="ms-2">
-                <input type="search" name="search" value="{{ request('search') }}" class="form-control" placeholder="Search" id="searchInput">
-            </div>
+        <div class="row gx-2 gy-2 align-items-center">
 
-      <div class="ms-2">
-        <select id="group_id" name="group_id" class="form-select text-capitalize" onchange="this.form.submit()">
-                    <option value="">Select Group</option>
-                    @foreach($groups as $group)
-                            <option value="{{ $group->id }}" {{ request('group_id') == $group->id ? 'selected' : '' }}>
-                                {{ $group->name }}
-                            </option>
-                    @endforeach
-        </select>            
+        <!-- Employee Select -->
+        <div class="col-auto">
+            <select id="user_id" name="user_id" class="form-select text-capitalize" onchange="this.form.submit()">
+                <option value="">Select Employee</option>
+                @foreach($users as $user)
+                    <option value="{{ $user->id }}" {{ request('user_id') == $user->id ? 'selected' : '' }}>
+                        {{ $user->name }}
+                    </option>
+                @endforeach
+            </select>
+        </div>
+
+        <!-- Group Select -->
+        <div class="col-auto">
+            <select id="group_id" name="group_id" class="form-select text-capitalize" onchange="this.form.submit()">
+                <option value="">Select Group</option>
+                @foreach($groups as $group)
+                    <option value="{{ $group->id }}" {{ request('group_id') == $group->id ? 'selected' : '' }}>
+                        {{ $group->name }}
+                    </option>
+                @endforeach
+            </select>
+        </div>
+
+        <!-- Date Range -->
+        <div class="col-auto">
+            <input type="text" id="filterDateRange" name="filter_date_range" value="{{ request('filter_date_range') }}" class="form-control" placeholder="Select Date Range">
+        </div>
+
+        <!-- Search -->
+        <div class="col-auto">
+            <input type="search" name="search" value="{{ request('search') }}" class="form-control" placeholder="Search" id="searchInput">
+        </div>
+
     </div>
     </div>
     </form>
