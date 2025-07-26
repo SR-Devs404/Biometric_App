@@ -151,4 +151,8 @@ class BioMetricWebController extends Controller
     ));
 }
 
+public function employeeList(Request $request){
+
+}
+
 }

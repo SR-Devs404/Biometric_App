@@ -68,8 +68,9 @@ Route::get('/leave-events/{id}', [CRMController::class, 'getLeaveEvents'])->name
 Route::post('/leave-delete', [CRMController::class, 'leaveDelete'])->name('leave-delete');
 
 
-//punch
+//biometric-web
 Route::get('/punch', [BioMetricWebController::class, 'punchList'])->name('punch');
+Route::get('/employee', [BioMetricWebController::class, 'employeeList'])->name('employee');
 
 //userManagement
 Route::get('/manage-employee', [UserManagementController::class, 'userList'])->name('user-list');
