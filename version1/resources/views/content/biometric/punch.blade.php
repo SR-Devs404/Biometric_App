@@ -167,7 +167,7 @@ use Carbon\Carbon;
     <!-- Export button -->
 
     <!-- Search bar and Add New User -->
-        <div class="d-flex justify-content-between align-items-center row pt-4 pb-2 gap-2 gap-md-0 gx-5">
+        <div class="d-flex justify-content-between align-items-center row pt-2 pb-2 gap-2 gap-md-0 gx-2">
 
         <!-- Employee Select -->
         <div class="col-md-3">
