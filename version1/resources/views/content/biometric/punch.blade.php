@@ -27,14 +27,14 @@ use Carbon\Carbon;
       <div class="card-body">
         <div class="d-flex justify-content-between">
           <div class="me-1">
-            <p class="text-heading mb-1">Total Device</p>
+            <p class="text-heading mb-1">Total Punch</p>
             <div class="d-flex align-items-center">
-              <h4 class="mb-1 me-2">{{$totalCount}}</h4>
+              <h4 class="mb-1 me-2">{{$totalPunch}}</h4>
             </div>
           </div>
           <div class="avatar">
             <div class="avatar-initial bg-label-primary rounded">
-              <div class="mdi  mdi-devices  mdi-36px"></div>
+              <div class="mdi  mdi-fingerprint  mdi-36px"></div>
             </div>
           </div>
         </div>
@@ -47,14 +47,14 @@ use Carbon\Carbon;
       <div class="card-body">
         <div class="d-flex justify-content-between">
           <div class="me-1">
-            <p class="text-heading mb-1">Active Device</p>
+            <p class="text-heading mb-1">Today Punch</p>
             <div class="d-flex align-items-center">
-              <h4 class="mb-1 me-2">{{$activeCount}}</h4>
+              <h4 class="mb-1 me-2">{{$todayPunch}}</h4>
             </div>
           </div>
           <div class="avatar">
             <div class="avatar-initial bg-label-success rounded">
-              <div class="mdi mdi-wifi mdi-36px scaleX-n1"></div>
+              <div class="mdi mdi-calendar-clock mdi-36px scaleX-n1"></div>
             </div>
           </div>
         </div>
@@ -67,20 +67,41 @@ use Carbon\Carbon;
       <div class="card-body">
         <div class="d-flex justify-content-between">
           <div class="me-1">
-            <p class="text-heading mb-1">In Active Device</p>
+            <p class="text-heading mb-1">In User</p>
             <div class="d-flex align-items-center">
-              <h4 class="mb-1 me-2">{{$inActiveCount}}</h4>
+              <h4 class="mb-1 me-2">{{$inCount}}</h4>
             </div>
           </div>
           <div class="avatar">
             <div class="avatar-initial bg-label-danger rounded">
-              <div class="mdi mdi-wifi-off mdi-36px"></div>
+              <div class="mdi mdi-login mdi-36px"></div>
             </div>
           </div>
         </div>
       </div>
     </div>
   </div>
+
+  <div class="col-sm-6 col-xl-3 mb-4">
+    <div class="card">
+      <div class="card-body">
+        <div class="d-flex justify-content-between">
+          <div class="me-1">
+            <p class="text-heading mb-1">Out User</p>
+            <div class="d-flex align-items-center">
+              <h4 class="mb-1 me-2">{{$outCount}}</h4>
+            </div>
+          </div>
+          <div class="avatar">
+            <div class="avatar-initial bg-label-danger rounded">
+              <div class="mdi mdi-logout mdi-36px"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
 
 </div>
 
@@ -99,21 +120,21 @@ use Carbon\Carbon;
             <div class="d-flex justify-content-between align-items-center row pt-4 pb-2 gap-4 gap-md-0 gx-5">
 
                 <div class="col-md-4 user_plan">
-                <select id="device_location" name="device_location" class="form-select text-capitalize" onchange="this.form.submit()">
-                    <option value="">Select Location</option>
-                    @foreach($locations as $location)
-                            <option value="{{ $location->location }}" {{ request('device_location') == $location->location ? 'selected' : '' }}>
-                                {{ $location->location }}
+                <select id="device_id" name="device_id" class="form-select text-capitalize" onchange="this.form.submit()">
+                    <option value="">Select Device</option>
+                    @foreach($devices as $device)
+                            <option value="{{ $device->id }}" {{ request('device_id') == $device->id ? 'selected' : '' }}>
+                                {{ $device->device_id }}
                             </option>
                     @endforeach
                 </select>
                 </div>
                 <div class="col-md-4 user_plan">
-                <select id="device_branch" name="device_branch" class="form-select text-capitalize" onchange="this.form.submit()">
-                    <option value="">Select Branch</option>
-                    @foreach($branches as $branch)
-                            <option value="{{ $branch->branch }}" {{ request('device_branch') == $branch->branch ? 'selected' : '' }}>
-                                {{ $branch->branch }}
+                <select id="shift_id" name="shift_id" class="form-select text-capitalize" onchange="this.form.submit()">
+                    <option value="">Select Shift</option>
+                    @foreach($shifts as $shift)
+                            <option value="{{ $shift->id }}" {{ request('shift_id') == $shift->id ? 'selected' : '' }}>
+                                {{ $shift->shift }}
                             </option>
                     @endforeach
                 </select>
@@ -121,12 +142,13 @@ use Carbon\Carbon;
                 <!-- Client Filter -->
                 <div class="col-md-4 user_status">
                 <select id="FilterTransaction" name="status_id" class="form-select text-capitalize" onchange="this.form.submit()">
-                        <option value="0">Select Status</option>
-                        @foreach($statusList as $status)
-                            <option value="{{ $status->id }}" {{ request('status_id') == $status->id ? 'selected' : '' }}>
-                                {{ $status->name }}
+                        <option value="2">Select Status</option>
+                            <option value="1" {{ request('status_id') == 1 ? 'selected' : '' }}>
+                                In
                             </option>
-                        @endforeach
+                            <option value="0" {{ request('status_id') == 0 ? 'selected' : '' }}>
+                                Out
+                            </option>
                     </select>
                 </div>
                 
@@ -139,14 +161,14 @@ use Carbon\Carbon;
   <div class="card-header d-flex justify-content-between align-items-center">
     <!-- Export button -->
     <div>
-          <a href="{{ route('config-device', [
-                    'user_role' => request('user_role'),
-                    'status_id' => request('status_id'),
-                    'filter_date_range' => request('filter_date_range'),
-                    'search' => request('search')
-                ]) }}" class="btn btn-secondary">
-                    <i class="mdi mdi-file-excel-outline"></i> Export
-            </a>
+          <select id="user_id" name="user_id" class="form-select text-capitalize" onchange="this.form.submit()">
+                    <option value="">Select Employee</option>
+                    @foreach($users as $user)
+                            <option value="{{ $user->id }}" {{ request('user_id') == $user->id ? 'selected' : '' }}>
+                                {{ $shift->name }}
+                            </option>
+                    @endforeach
+                </select>
          </div>
 
 
@@ -161,9 +183,16 @@ use Carbon\Carbon;
                 <input type="search" name="search" value="{{ request('search') }}" class="form-control" placeholder="Search" id="searchInput">
             </div>
 
-      <button type="button" class="btn btn-primary ms-2" data-bs-toggle="modal" data-bs-target="#tenantRegistrationModal">
-             Add Device
-      </button>
+      <div class="ms-2">
+        <select id="group_id" name="group_id" class="form-select text-capitalize" onchange="this.form.submit()">
+                    <option value="">Select Group</option>
+                    @foreach($groups as $group)
+                            <option value="{{ $group->id }}" {{ request('group_id') == $group->id ? 'selected' : '' }}>
+                                {{ $group->name }}
+                            </option>
+                    @endforeach
+        </select>            
+    </div>
     </div>
     </form>
   </div>
@@ -172,63 +201,53 @@ use Carbon\Carbon;
   <div class="card-datatable table-responsive" style="max-height: 500px; overflow-y: hidden; overflow-x: auto;">
     <table class="table table-hover">
         <thead>
-            <tr>
-                <th style="width: 4px"></th>                
+            <tr>              
                 <th style="width: 18px; text-align: center;">S.NO</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Status</th>
-                <th style="min-width: 150px; max-width: 100%; text-align: center;">Device ID</th>
-                <th style="min-width: 150px; max-width: 100%; text-align: center;">Device IP</th>
-                <th style="min-width: 150px; max-width: 100%; text-align: center;">Branch</th>
-                <th style="min-width: 150px; max-width: 100%; text-align: center;">Location</th>
-                <th style="min-width: 150px; max-width: 100%; text-align: center;">Created By</th>
-                <th style="min-width: 150px; max-width: 100%; text-align: center;">Created At</th>
-                <th style="min-width: 150px; max-width: 100%; text-align: center;">Updated By</th>
-                <th style="min-width: 150px; max-width: 100%; text-align: center;">Updated At</th>
+                <th style="min-width: 150px; max-width: 100%; text-align: center;">Punch Date</th>
+                <th style="min-width: 150px; max-width: 100%; text-align: center;">Employee</th>
+                <th style="min-width: 150px; max-width: 100%; text-align: center;">Device</th>
+                <th style="min-width: 150px; max-width: 100%; text-align: center;">Shift</th>
+                <th style="min-width: 150px; max-width: 100%; text-align: center;">Group</th>
             </tr>
         </thead>
         <tbody>
-            @foreach($deviceList as $index => $device)
+            @foreach($punchList as $index => $punch)
             <!-- Main row -->
           
-            <tr class="clickable-row" 
-            data-id="{{ $device->id }}" 
-            data-deviceIP="{{ $device->device_ip }}" 
-            data-location="{{ $device->location}}" 
-            data-branch="{{ $device->branch}}"
-          >
-            
-          <td>
-            <div class="circle-btn">
-                  <!-- Icon to view details -->
-                  <i class="hover-link mdi mdi-eye view-details " style="cursor:pointer;" title="View"></i>
+            <tr class="clickable-row">
+                        <td style="text-align: center;">
+                            {{ ($punchList->currentPage() - 1) * $punchList->perPage() + $index + 1 }}
+                        </td>
 
-                  
-                  <!-- Delete icon -->
-                  <!-- <i class="hover-link mdi mdi-delete delete-icon" style="cursor:pointer;" title="Delete" data-id="{{ $device->id }}" data-type="user"></i> -->
-              </div>
- 
-                <td style="text-align: center;">
-                    {{ ($deviceList->currentPage() - 1) * $deviceList->perPage() + $index + 1 }} <!-- Pagination S.NO -->
-                </td>
-                <td style="min-width: 150px; max-width: 100%;">
-                      <span 
-                          class="badge status-badge" 
-                          style="background-color: {{ $device->statusInfo->color }};" 
-                          onclick="openStatusModal('{{ $device->id }}','{{$device->status}}')">
-                          {{ $device->statusInfo->name }}
-                      </span>
-                  </td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $device->device_id }}</td>  
-                <td style="min-width: 150px; max-width: 100%;">
-                        {{ $device->device_ip }}
-                </td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $device->branch }}</td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $device->location }}</td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $device->createdByInfo->name }}</td>
-                <td style="min-width: 150px; max-width: 100%;">{{ Carbon::parse($device->created_at)->format($settings->dateFormate) }}</td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $device->updatedByInfo->name ?? '' }}</td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $device->updated_at ? Carbon::parse($device->updated_at)->format($settings->dateFormate) : '' }}</td>
-            </tr>
+                        <td style="min-width: 150px; max-width: 100%;">
+                            <span class="badge status-badge"
+                                style="background-color: {{ $punch->c1 == 1 ? '#28a745' : '#dc3545' }};">
+                                {{ $punch->c2 }}
+                            </span>
+                        </td>
+
+                        <td style="min-width: 150px; max-width: 100%;">
+                            {{ Carbon::parse($punch->punch_date)->format('d-m-Y h:i A') }}
+                        </td>
+
+                        <td style="min-width: 150px; max-width: 100%;">
+                            {{ $punch->userInfo->name ?? '' }}
+                        </td>
+
+                        <td style="min-width: 150px; max-width: 100%;">
+                            {{ $punch->deviceInfo->device_id ?? '' }}
+                        </td>
+
+                        <td style="min-width: 150px; max-width: 100%;">
+                            {{ $punch->shiftInfo->shift ?? '' }}
+                        </td>
+
+                        <td style="min-width: 150px; max-width: 100%;">
+                            {{ $punch->groupInfo->name ?? '' }}
+                        </td>
+                    </tr>
+
             @endforeach
         </tbody>
     </table>
@@ -237,54 +256,25 @@ use Carbon\Carbon;
 
 </div>
 
-<div class="modal fade" id="statusModal" tabindex="-1" aria-labelledby="statusModalLabel" aria-hidden="true">
-  <div class="modal-dialog">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h5 class="modal-title" id="statusModalLabel">Staus Updations</h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-      </div>
-      <div class="modal-body">
-        <form id="status-form">
-          @csrf
-          <input type="hidden" class="form-label" name="device_id" id="status-id" value="0"> 
-          <div class="mb-4">
-              <label for="device-status" class="form-label">Status</label>
-              <select id="device-status" name="status" class="form-select text-capitalize w-100">
-                <option value="" disabled selected>Select Status</option>
-                @foreach($statusList as $status)
-                  <option value="{{ $status->id }}">{{ $status->name }}</option>
-                @endforeach
-              </select>
-            </div>
-        </form>
-      </div>
-      <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-        <button type="submit" class="btn btn-primary" form="status-form">Update</button>
-      </div>
-    </div>
-  </div>
-</div>
 
 
 <!-- Pagination -->
 @php
-    $currentPage = $deviceList->currentPage();
-    $lastPage = $deviceList->lastPage();
+    $currentPage = $punchList->currentPage();
+    $lastPage = $punchList->lastPage();
     $start = max(1, $currentPage - 4); // Ensure the first page starts correctly
     $end = min($lastPage, $start + 9); // Limit to 10 pages
 @endphp
 
 <div class="card-footer d-flex justify-content-between align-items-center p-3 bg-light border-top">
     <div>
-        Showing <strong>{{ $deviceList->firstItem() }}</strong> to <strong>{{ $deviceList->lastItem() }}</strong> of <strong>{{ $deviceList->total() }}</strong> entries
+        Showing <strong>{{ $punchList->firstItem() }}</strong> to <strong>{{ $punchList->lastItem() }}</strong> of <strong>{{ $punchList->total() }}</strong> entries
     </div>
     <nav aria-label="Page navigation">
         <ul class="pagination mb-0">
             <!-- Previous Page Link -->
-            <li class="page-item {{ $deviceList->onFirstPage() ? 'disabled' : '' }}">
-                <a class="page-link" href="{{ $deviceList->previousPageUrl() }}" aria-label="Previous">
+            <li class="page-item {{ $punchList->onFirstPage() ? 'disabled' : '' }}">
+                <a class="page-link" href="{{ $punchList->previousPageUrl() }}" aria-label="Previous">
                     <span aria-hidden="true">&laquo;</span>
                 </a>
             </li>
@@ -292,13 +282,13 @@ use Carbon\Carbon;
             <!-- Pagination Links (Limited to 10) -->
             @for ($page = $start; $page <= $end; $page++)
                 <li class="page-item {{ $page == $currentPage ? 'active' : '' }}">
-                    <a class="page-link" href="{{ $deviceList->url($page) }}">{{ $page }}</a>
+                    <a class="page-link" href="{{ $punchList->url($page) }}">{{ $page }}</a>
                 </li>
             @endfor
 
             <!-- Next Page Link -->
-            <li class="page-item {{ $deviceList->hasMorePages() ? '' : 'disabled' }}">
-                <a class="page-link" href="{{ $deviceList->nextPageUrl() }}" aria-label="Next">
+            <li class="page-item {{ $punchList->hasMorePages() ? '' : 'disabled' }}">
+                <a class="page-link" href="{{ $punchList->nextPageUrl() }}" aria-label="Next">
                     <span aria-hidden="true">&raquo;</span>
                 </a>
             </li>
@@ -307,102 +297,6 @@ use Carbon\Carbon;
 </div>
 
 </div>
-<!-- Tenant Registration Modal -->
-<div class="modal fade" id="tenantRegistrationModal" tabindex="-1" aria-labelledby="tenantRegistrationModalLabel" aria-hidden="true">
-  <div class="modal-dialog">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h5 class="modal-title" id="tenantRegistrationModalLabel">Device Creations</h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-      </div>
-      <div class="modal-body">
-        <form id="tenant-form">
-          @csrf
-          <!-- Form fields here -->
-          <div class="row mb-4">
-                  <div class="col-md-12">
-                    <div class="input-group input-group-merge">
-                      <span class="input-group-text"><i class="mdi mdi-lan-connect"></i></span>
-                      <input type="text" class="form-control" id="device_ip" name="device_ip" placeholder="Device IP" aria-label="Device IP" required />
-                    </div>
-                  </div>
-                  
-                </div>
-
-                <div class="row mb-4">  
-                 <div class="col-md-12">
-                    <div class="input-group input-group-merge">
-                      <span class="input-group-text"><i class="mdi mdi-office-building"></i></span>
-                      <input type="text" class="form-control" id="branch" name="branch" placeholder="Branch" aria-label="Branch" />
-                    </div>
-                  </div>
-                </div>
-
-                <div class="row mb-4">  
-                 <div class="col-md-12">
-                    <div class="input-group input-group-merge">
-                      <span class="input-group-text"><i class="mdi mdi-map-marker"></i></span>
-                      <input type="text" class="form-control" id="location" name="location" placeholder="Location" aria-label="Location" />
-                    </div>
-                  </div>
-                </div>  
-        </form>
-      </div>
-      <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-        <button type="submit" class="btn btn-primary" form="tenant-form">Submit</button>
-      </div>
-    </div>
-  </div>
-</div>
-
-
-<div class="modal fade" id="deviceModal" tabindex="-1" aria-labelledby="deviceModalLabel" aria-hidden="true">
-  <div class="modal-dialog">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h5 class="modal-title" id="deviceModalLabel">Device Details</h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-      </div>
-      <div class="modal-body">
-        <form id="device-form">
-                @csrf
-                <input type="hidden" class="form-label" name="id" id="id" value="0"> 
-
-                <div class="mb-4">
-                    <div class="form-floating form-floating-outline">
-                        <input type="text" id="edit_device_ip" name="device_ip" class="form-control" placeholder="Device IP" required />
-                        <label for="edit_device_ip"><i class="mdi mdi-lan-connect"></i> Device IP</label>
-                    </div>
-                </div>
-
-                <!-- Url Input -->
-                <div class="mb-4">
-                    <div class="form-floating form-floating-outline">
-                        <input type="text" id="edit_branch" name="branch" class="form-control" placeholder="Branch" required />
-                        <label for="edit_branch"><i class="mdi mdi-office-building"></i> Branch</label>
-                    </div>
-                </div>
-
-                <!-- Slug Input -->
-                <div class="mb-4">
-                    <div class="form-floating form-floating-outline">
-                        <input type="text" id="edit_location" name="location" class="form-control" placeholder="Location" required />
-                        <label for="edit_location"><i class="mdi mdi-map-marker"></i> Location</label>
-                    </div>
-                </div>
-
-            </form>
-
-      </div>
-      <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-        <button type="submit" class="btn btn-primary" form="device-form">Update</button>
-      </div>
-    </div>
-  </div>
-</div>
-
 
 <!-- Alert container -->
 @include('content.alert.alert')

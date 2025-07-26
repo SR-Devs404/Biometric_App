@@ -134,17 +134,7 @@ class BioMetricWebController extends Controller
         }
     }
 
-    return view('content.biometric.punch', compact(
-        'punchList',
-        'totalPunch',
-        'todayPunch',
-        'devices',
-        'users',
-        'shifts',
-        'groups',
-        'inCount',
-        'outCount'
-    ));
+    return view('content.biometric.punch', compact('punchList','totalPunch','todayPunch','devices','users','shifts','groups','inCount','outCount'));
 }
 
 }
