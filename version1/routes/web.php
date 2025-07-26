@@ -9,7 +9,7 @@ use App\Http\Controllers\crm\CRMController;
 use App\Http\Controllers\crm\SettingController;
 use App\Http\Controllers\user_management\UserManagementController;
 use App\Exports\ExpenseExport;
-use App\Http\Controllers\biometric\BioMetricController;
+use App\Http\Controllers\biometric\BioMetricWebController;
 use Maatwebsite\Excel\Facades\Excel;
 
 // Main Page Route
@@ -67,6 +67,9 @@ Route::post('/leave-update', [CRMController::class, 'leaveUpdate'])->name('leave
 Route::get('/leave-events/{id}', [CRMController::class, 'getLeaveEvents'])->name('leave-events');
 Route::post('/leave-delete', [CRMController::class, 'leaveDelete'])->name('leave-delete');
 
+
+//punch
+Route::get('/punch', [BioMetricWebController::class, 'punchList'])->name('punch');
 
 //userManagement
 Route::get('/manage-employee', [UserManagementController::class, 'userList'])->name('user-list');

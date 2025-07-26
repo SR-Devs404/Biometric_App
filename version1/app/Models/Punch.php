@@ -21,4 +21,19 @@ class Punch extends Model
         'c2',
         'shift_id'
     ];
+
+    public function deviceInfo()
+{
+        return $this->belongsTo(Device::class, 'device_id', 'id');
+}
+
+public function shiftInfo()
+{
+        return $this->belongsTo(Shift::class, 'shift_id', 'id');
+}
+
+public function userInfo()
+{
+        return $this->belongsTo(Employee::class, 'user_id', 'id');
+}
 }
