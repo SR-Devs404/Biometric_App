@@ -41,6 +41,8 @@ class BioMetricWebController extends Controller
 
     $query = Punch::with(['deviceInfo', 'userInfo:id,name', 'shiftInfo'])->orderBy('id', 'desc');
 
+    $startDate=$endDate= null;
+
     if ($device != 0) {
         $query->where('device_id', $device);
         $userQuery->where('device_id', $device);
