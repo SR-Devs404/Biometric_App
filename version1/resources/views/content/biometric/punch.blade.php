@@ -168,7 +168,7 @@ use Carbon\Carbon;
 
     <!-- Search bar and Add New User -->
     <div class="d-flex align-items-center">
-        <div class="ms-2">
+        
                 <select id="user_id" name="user_id" class="form-select text-capitalize" onchange="this.form.submit()">
                     <option value="">Select Employee</option>
                     @foreach($users as $user)
@@ -176,7 +176,7 @@ use Carbon\Carbon;
                                 {{ $shift->name }}
                             </option>
                     @endforeach
-                </select>            </div>
+                </select>    
             <!-- Single Date Field for Date Range -->
             <div class="ms-2">
                 <input type="text" id="filterDateRange" name="filter_date_range" value="{{ request('filter_date_range') }}" class="form-control" placeholder="Select Date Range">
@@ -186,7 +186,7 @@ use Carbon\Carbon;
                 <input type="search" name="search" value="{{ request('search') }}" class="form-control" placeholder="Search" id="searchInput">
             </div>
 
-      <div class="ms-2">
+      
         <select id="group_id" name="group_id" class="form-select text-capitalize" onchange="this.form.submit()">
                     <option value="">Select Group</option>
                     @foreach($groups as $group)
@@ -195,7 +195,7 @@ use Carbon\Carbon;
                             </option>
                     @endforeach
         </select>            
-    </div>
+
     </div>
     </form>
   </div>
