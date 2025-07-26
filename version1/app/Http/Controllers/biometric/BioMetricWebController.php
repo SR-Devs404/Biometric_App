@@ -39,7 +39,7 @@ class BioMetricWebController extends Controller
     $groupQuery = Group::query();
     $todayPunchQuery = Punch::query();
 
-    $query = Punch::with(['deviceInfo', 'userInfo:id,name', 'shiftInfo:id,name'])->orderBy('id', 'desc');
+    $query = Punch::with(['deviceInfo', 'userInfo:id,name', 'shiftInfo'])->orderBy('id', 'desc');
 
     if ($device != 0) {
         $query->where('device_id', $device);
