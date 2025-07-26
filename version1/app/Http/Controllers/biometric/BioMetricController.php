@@ -259,7 +259,7 @@ public function userData(Request $request)
 
         foreach ($data['user_data'] as $user) {
             // Check if employee already exists
-            $existEmployee = Employee::where('uuid', $user['uid'])->first();
+            $existEmployee = Employee::where('device_id',$user['server_id'])->where('uuid', $user['uid'])->first();
 
             if (!$existEmployee) {
                 Employee::create([
@@ -332,7 +332,7 @@ public function punchData(Request $request)
                 if (!$shift) continue;
 
                 // Skip if already exists
-                $existPunch = Punch::where('auid', $punch['uid'])->first();
+                $existPunch = Punch::where('device_id',$punch['server_id'])->where('auid', $punch['uid'])->first();
                 if ($existPunch) continue;
 
                 // Get last punch to toggle c2
