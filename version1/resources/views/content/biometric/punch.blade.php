@@ -163,11 +163,11 @@ use Carbon\Carbon;
 
 <!-- Add margin to create space between the filters and the export/search/add section -->
 <div class="card" style="margin-top: -10px;">
-  <div class="card-header d-flex justify-content-between align-items-center">
+  <div class="card-header border-bottom">
     <!-- Export button -->
 
     <!-- Search bar and Add New User -->
-        <div class="d-flex justify-content-between align-items-center row pt-4 pb-2 gap-4 gap-md-0 gx-5">
+        <div class="d-flex justify-content-between align-items-center row pt-4 pb-2 gap-2 gap-md-0 gx-5">
 
         <!-- Employee Select -->
         <div class="col-md-3">
