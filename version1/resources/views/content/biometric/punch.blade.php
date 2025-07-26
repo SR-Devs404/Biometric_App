@@ -142,13 +142,15 @@ use Carbon\Carbon;
                 <!-- Client Filter -->
                 <div class="col-md-4 user_status">
                 <select id="FilterTransaction" name="status_id" class="form-select text-capitalize" onchange="this.form.submit()">
-                    <option value="2" {{ request()->has('status_id') ? '' : 'selected' }}>Select Status</option>
+                    <option value="2" {{ !request()->has('status_id') ? 'selected' : '' }}>
+                        Select Status
+                    </option>
 
-                    <option value="1" {{ request()->has('status_id') && request('status_id') == 1 ? 'selected' : '' }}>
+                    <option value="1" {{ request('status_id') == '1' ? 'selected' : '' }}>
                         In
                     </option>
 
-                    <option value="0" {{ (!request()->has('status_id') || request('status_id') == 0) ? 'selected' : '' }}>
+                    <option value="0" {{ request('status_id') == '0' ? 'selected' : '' }}>
                         Out
                     </option>
                 </select>
