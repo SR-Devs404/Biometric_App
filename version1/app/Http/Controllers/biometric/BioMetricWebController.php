@@ -29,7 +29,7 @@ class BioMetricWebController extends Controller
     $shift = $request->input('shift_id', 0);
     $group = $request->input('group_id', 0);
     $user = $request->input('user_id', 0);
-    $statusId = $request->input('status_id', 0);
+    $statusId = $request->input('status_id', 2);
     $filterDateRange = $request->input('filter_date_range');
     $search = $request->input('search');
 
