@@ -33,6 +33,10 @@ class BioMetricWebController extends Controller
     $filterDateRange = $request->input('filter_date_range');
     $search = $request->input('search');
 
+    // ✅ Ensure default values for start and end date to prevent "undefined variable"
+    $startDate = Carbon::today()->toDateString();
+    $endDate = Carbon::today()->toDateString();
+
     $deviceQuery = Device::query();
     $userQuery = Employee::query();
     $shiftQuery = Shift::query();
@@ -40,8 +44,6 @@ class BioMetricWebController extends Controller
     $todayPunchQuery = Punch::query();
 
     $query = Punch::with(['deviceInfo', 'userInfo:id,name', 'shiftInfo'])->orderBy('id', 'desc');
-
-    $startDate=$endDate= null;
 
     if ($device != 0) {
         $query->where('device_id', $device);
@@ -83,7 +85,7 @@ class BioMetricWebController extends Controller
             $todayPunchQuery->whereBetween(DB::raw('DATE(punch_date)'), [$startDate, $endDate]);
         }
     } else {
-        $todayPunchQuery->whereDate('punch_date', Carbon::today());
+        $todayPunchQuery->whereDate('punch_date', $startDate);
     }
 
     if (!empty($search)) {
@@ -113,7 +115,7 @@ class BioMetricWebController extends Controller
     $shifts = $shiftQuery->where('status', 1)->get();
     $groups = $groupQuery->where('status', 1)->get();
 
-    // ✅ NEW LOGIC: Get inCount and outCount based on last punch of each user
+    // ✅ Count IN/OUT users based on their last punch
     $inCount = 0;
     $outCount = 0;
 
@@ -121,8 +123,8 @@ class BioMetricWebController extends Controller
         $lastPunch = Punch::where('user_id', $emp->id)
             ->when(!empty($filterDateRange), function ($q) use ($startDate, $endDate) {
                 $q->whereBetween(DB::raw('DATE(punch_date)'), [$startDate, $endDate]);
-            }, function ($q) {
-                $q->whereDate('punch_date', Carbon::today());
+            }, function ($q) use ($startDate) {
+                $q->whereDate('punch_date', $startDate);
             })
             ->orderBy('punch_date', 'desc')
             ->first();
@@ -136,7 +138,17 @@ class BioMetricWebController extends Controller
         }
     }
 
-    return view('content.biometric.punch', compact('punchList','totalPunch','todayPunch','devices','users','shifts','groups','inCount','outCount'));
+    return view('content.biometric.punch', compact(
+        'punchList',
+        'totalPunch',
+        'todayPunch',
+        'devices',
+        'users',
+        'shifts',
+        'groups',
+        'inCount',
+        'outCount'
+    ));
 }
 
 }
