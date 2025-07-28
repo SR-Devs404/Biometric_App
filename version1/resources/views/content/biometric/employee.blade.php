@@ -557,6 +557,7 @@ use Carbon\Carbon;
             let name = row.getAttribute('data-name');
             let mobileNo = row.getAttribute('data-mobileNo');
             let email = row.getAttribute('data-email');
+            let address = row.getAttribute('data-address');
             let department = row.getAttribute('data-department');
             let roleID = row.getAttribute('data-roleID');
             let deviceID = row.getAttribute('data-deviceID');
