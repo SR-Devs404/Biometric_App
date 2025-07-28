@@ -190,7 +190,7 @@ use Carbon\Carbon;
                 <option value="">Select Role</option>
                 @foreach($roles as $role)
                     <option value="{{ $role->id }}" {{ request('role_id') == $role->id ? 'selected' : '' }}>
-                        {{ $role->name }}
+                        {{ $role->role }}
                     </option>
                 @endforeach
             </select>
@@ -395,7 +395,7 @@ use Carbon\Carbon;
                   <div class="col-md-12">
                     <div class="input-group input-group-merge">
                       <span class="input-group-text"><i class="mdi mdi-account"></i></span>
-                      <input type="text" class="form-control" id="edit_name" name="name" placeholder="Name" aria-label="Name" required />
+                      <input type="text" class="form-control" id="name" name="name" placeholder="Name" aria-label="Name" required />
                     </div>
                   </div>
                   
@@ -406,7 +406,7 @@ use Carbon\Carbon;
                   <div class="col-md-12">
                     <div class="input-group input-group-merge">
                       <span class="input-group-text"><i class="mdi mdi-phone"></i></span>
-                      <input type="text" class="form-control" id="edit_mobile_no" name="mobile" 
+                      <input type="text" class="form-control" id="mobile_no" name="mobile" 
                         placeholder="Mobile Number" aria-label="Mobile Number" required 
                         pattern="\d{10}" maxlength="10" minlength="10" title="Enter exactly 10 digits"
                         oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 10);" />
@@ -420,7 +420,7 @@ use Carbon\Carbon;
                   <div class="col-md-12">
                     <div class="input-group input-group-merge">
                       <span class="input-group-text"><i class="mdi mdi-email"></i></span>
-                      <input type="email" class="form-control" id="edit_email" name="email" placeholder="example@gmail.com" aria-label="example@gmail.com" />
+                      <input type="email" class="form-control" id="email" name="email" placeholder="example@gmail.com" aria-label="example@gmail.com" />
                     </div>
                   </div>
                 </div>
