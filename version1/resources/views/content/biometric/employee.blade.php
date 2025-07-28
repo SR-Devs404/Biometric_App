@@ -263,7 +263,7 @@ use Carbon\Carbon;
                   <!-- Icon to view details -->
                   <i class="hover-link mdi mdi-account view-details " style="cursor:pointer;" title="Employee"></i>
                   <i class="hover-link mdi mdi-cash salary-details " style="cursor:pointer;" title="Payment"></i>  
-                  <i class="hover-link mdi mdi-account bank-details " style="cursor:pointer;" title="Bank"></i>  
+                  <i class="hover-link mdi mdi-bank bank-details " style="cursor:pointer;" title="Bank"></i>  
               </div>
  
                 <td style="text-align: center;">
