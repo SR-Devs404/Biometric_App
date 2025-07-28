@@ -518,6 +518,7 @@ use Carbon\Carbon;
             let row = this.closest('tr');
 
             // Get data from row attributes
+            let userID = row.getAttribute('data-userID');
             let name = row.getAttribute('data-name');
             let first_name = row.getAttribute('data-first_name');
             let last_name = row.getAttribute('data-last_name');
@@ -530,7 +531,7 @@ use Carbon\Carbon;
             
             let mobile = row.getAttribute('data-mobileNo');
             // Populate modal fields
-            document.getElementById('userModalLabel').innerText = `Employee: ${jobID}`;
+            document.getElementById('userModalLabel').innerText = `Employee: ${userID}`;
             document.getElementById('edit_name').value = name;
             document.getElementById('edit_mobile_no').value = mobile;
             document.getElementById('edit_address').value = address;
