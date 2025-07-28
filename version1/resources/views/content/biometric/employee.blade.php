@@ -436,7 +436,7 @@ use Carbon\Carbon;
                 <div class="row mb-4">
                   <div class="col-md-12">
                     <div>
-                      <select id="edit_role" name="role" class="form-select text-capitalize" required>
+                      <select id="role" name="role" class="form-select text-capitalize" required>
                         <option value="" disabled selected>Select Role</option>
                         @foreach($roles as $role)
                           <option value="{{ $role->id }}">{{ $role->role }}</option>
@@ -449,7 +449,7 @@ use Carbon\Carbon;
                 <div class="row mb-4">
                 <!-- Bank Address -->
                 <div class="col-md-12">
-                  <label for="edit_address" class="form-label">Address</label>
+                  <label for="address" class="form-label">Address</label>
                   <textarea id="edit_address" name="address" class="form-control" rows="3" placeholder="Enter Address"></textarea>
                 </div>
               </div>
