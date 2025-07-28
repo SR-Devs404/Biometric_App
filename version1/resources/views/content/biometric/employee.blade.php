@@ -1,0 +1,897 @@
+@php
+use Carbon\Carbon;
+@endphp
+@extends('layouts/contentNavbarLayout')
+@section('title', 'User')
+@section('content')
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+
+<style>/* Custom width for modal */
+.modal-lg-custom {
+  max-width: 1150px; /* Adjust this value as needed */
+}
+.status-badge {
+    cursor: pointer;
+}
+</style>
+<style>
+/* Ensure SweetAlert modal appears on top */
+.swal2-popup {
+    z-index: 9999999 !important; /* High z-index to make it appear on top */
+}
+</style>
+
+<div class="row g-4 mb-6">
+  <div class="col-sm-6 col-xl-3 mb-4">
+    <div class="card">
+      <div class="card-body">
+        <div class="d-flex justify-content-between">
+          <div class="me-1">
+            <p class="text-heading mb-1">Total User</p>
+            <div class="d-flex align-items-center">
+              <h4 class="mb-1 me-2">{{$totalCount}}</h4>
+            </div>
+          </div>
+          <div class="avatar">
+            <div class="avatar-initial bg-label-primary rounded">
+              <div class="mdi mdi-account-group-outline  mdi-36px"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-sm-6 col-xl-3 mb-4">
+    <div class="card">
+      <div class="card-body">
+        <div class="d-flex justify-content-between">
+          <div class="me-1">
+            <p class="text-heading mb-1">Active User</p>
+            <div class="d-flex align-items-center">
+              <h4 class="mb-1 me-2">{{$activeCount}}</h4>
+            </div>
+          </div>
+          <div class="avatar">
+            <div class="avatar-initial bg-label-success rounded">
+              <div class="mdi mdi-account-tie-outline mdi-36px scaleX-n1"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-sm-6 col-xl-3 mb-4">
+    <div class="card">
+      <div class="card-body">
+        <div class="d-flex justify-content-between">
+          <div class="me-1">
+            <p class="text-heading mb-1">In Active</p>
+            <div class="d-flex align-items-center">
+              <h4 class="mb-1 me-2">{{$inActiveCount}}</h4>
+            </div>
+          </div>
+          <div class="avatar">
+            <div class="avatar-initial bg-label-danger rounded">
+              <div class="mdi mdi-account-tie-outline mdi-36px"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-sm-6 col-xl-3 mb-4">
+    <div class="card">
+      <div class="card-body">
+        <div class="d-flex justify-content-between">
+          <div class="me-1">
+            <p class="text-heading mb-1">Login</p>
+            <div class="d-flex align-items-center">
+              <h4 class="mb-1 me-2">{{$loginCount}}</h4>
+            </div>
+          </div>
+          <div class="avatar">
+            <div class="avatar-initial bg-label-danger rounded">
+              <div class="mdi mdi-account-tie-outline mdi-36px"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+</div>
+
+<!-- Divider -->
+<hr class="my-4">
+
+<div class="card" style="margin-top: -50px;">
+    <div class="card-header border-bottom">
+        <div class="d-flex justify-content-between align-items-center">
+            <!-- Filters Heading -->
+            <h6 class="card-title mb-0">Filters</h6>
+                        <button type="button" class="btn btn-danger ms-2" onclick="resetFilters()">Reset Filters</button>
+
+        </div>
+        <form method="GET" action="{{ route('employee') }}" id="filterForm">
+            <div class="d-flex justify-content-between align-items-center row pt-4 pb-2 gap-4 gap-md-0 gx-5">
+
+                <div class="col-md-4 user_plan">
+                <select id="device_id" name="device_id" class="form-select text-capitalize" onchange="this.form.submit()">
+                    <option value="">Select Device</option>
+                    @foreach($devices as $device)
+                            <option value="{{ $device->id }}" {{ request('device_id') == $device->id ? 'selected' : '' }}>
+                                {{ $device->device_id }}
+                            </option>
+                    @endforeach
+                </select>
+                </div>
+                <div class="col-md-4 user_plan">
+                <select id="shift_id" name="shift_id" class="form-select text-capitalize" onchange="this.form.submit()">
+                    <option value="">Select Shift</option>
+                    @foreach($shifts as $shift)
+                            <option value="{{ $shift->id }}" {{ request('shift_id') == $shift->id ? 'selected' : '' }}>
+                                {{ $shift->shift }}
+                            </option>
+                    @endforeach
+                </select>
+                </div>
+                <div class="col-md-4 user_plan">
+                <select id="group_id" name="group_id" class="form-select text-capitalize" onchange="this.form.submit()">
+                    <option value="">Select Group</option>
+                    @foreach($groups as $group)
+                        <option value="{{ $group->id }}" {{ request('group_id') == $group->id ? 'selected' : '' }}>
+                            {{ $group->name }}
+                        </option>
+                    @endforeach
+                </select>
+                </div>
+                <!-- Client Filter -->
+                <div class="col-md-4 user_status">
+                <select id="FilterTransaction" name="status_id" class="form-select text-capitalize" onchange="this.form.submit()">
+                        <option value="0">Select Status</option>
+                        @foreach($statusList as $status)
+                            <option value="{{ $status->id }}" {{ request('status_id') == $status->id ? 'selected' : '' }}>
+                                {{ $status->name }}
+                            </option>
+                        @endforeach
+                    </select>
+                </div>
+            </div>
+    </div>
+</div>
+
+<!-- Add margin to create space between the filters and the export/search/add section -->
+<div class="card" style="margin-top: -10px;">
+  <div class="card-header border-bottom">
+    <!-- Export button -->
+
+    <!-- Search bar and Add New User -->
+        <div class="d-flex justify-content-between align-items-center row pt-2 pb-2 gap-2 gap-md-0 gx-2">
+
+        <!-- Employee Select -->
+        <div class="col-md-3">
+           <a href="{{ route('user-list', [
+                    'user_role' => request('user_role'),
+                    'status_id' => request('status_id'),
+                    'filter_date_range' => request('filter_date_range'),
+                    'search' => request('search')
+                ]) }}" class="btn btn-secondary">
+                    <i class="mdi mdi-file-excel-outline"></i> Export
+            </a>
+        </div>
+
+        <!-- Group Select -->
+        <div class="col-md-3">
+            <select id="group_id" name="group_id" class="form-select text-capitalize" onchange="this.form.submit()">
+                <option value="">Select Group</option>
+                @foreach($groups as $group)
+                    <option value="{{ $group->id }}" {{ request('group_id') == $group->id ? 'selected' : '' }}>
+                        {{ $group->name }}
+                    </option>
+                @endforeach
+            </select>
+        </div>
+
+        <!-- Date Range -->
+        <div class="col-md-3">
+            <input type="text" id="filterDateRange" name="filter_date_range" value="{{ request('filter_date_range') }}" class="form-control" placeholder="Select Date Range">
+        </div>
+
+        <!-- Search -->
+        <div class="col-md-3">
+            <input type="search" name="search" value="{{ request('search') }}" class="form-control" placeholder="Search" id="searchInput">
+        </div>
+
+    </div>
+
+    </form>
+  </div>
+
+  <!-- Scrollable table -->
+  <div class="card-datatable table-responsive" style="max-height: 500px; overflow-y: hidden; overflow-x: auto;">
+    <table class="table table-hover">
+        <thead>
+            <tr>
+                <th style="width: 4px"></th>                
+                <th style="width: 18px; text-align: center;">S.NO</th>
+                <th style="min-width: 150px; max-width: 100%; text-align: center;">Status</th>
+                <th style="min-width: 150px; max-width: 100%; text-align: center;">User ID</th>
+                <th style="min-width: 150px; max-width: 100%; text-align: center;">Name</th>
+                <th style="min-width: 150px; max-width: 100%; text-align: center;">Employee Code</th>
+                <th style="min-width: 150px; max-width: 100%; text-align: center;">Email</th>
+                <th style="min-width: 150px; max-width: 100%; text-align: center;">Mobile No</th>
+                <th style="min-width: 150px; max-width: 100%; text-align: center;">Base Salary</th>
+                <th style="min-width: 150px; max-width: 100%; text-align: center;">Role</th>
+                <th style="min-width: 150px; max-width: 100%; text-align: center;">Department</th>
+                <th style="min-width: 150px; max-width: 100%; text-align: center;">Device ID</th>
+                <th style="min-width: 150px; max-width: 100%; text-align: center;">Shift</th>
+                <th style="min-width: 150px; max-width: 100%; text-align: center;">Group</th>
+                <th style="min-width: 150px; max-width: 100%; text-align: center;">Created At</th>
+                <th style="min-width: 150px; max-width: 100%; text-align: center;">Updated At</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach($userList as $index => $user)
+            <!-- Main row -->
+          
+            <tr class="clickable-row" 
+            data-id="{{ $user->id }}" 
+            data-userID="{{ $user->user_id}}"
+            data-name="{{ $user->name }}" 
+            data-mobileNo = "{{ $user->mobile_no }}" 
+            data-email="{{ $user->email}}"
+            data-address="{{ $user->address}}" 
+            data-department="{{ $user->department }}"
+            data-created="{{ $user->created_at }}" 
+            data-updated="{{ $user->updated_at }}" 
+            data-roleID = "{{ $user->role_id }}"
+            data-deviceID="{{ $user->device_id }}"
+            data-shiftID="{{ $user->shift_id }}"
+            data-groupID="{{ $user->group_id }}"
+            data-role="{{ $user->roleInfo->role }}"
+            data-device="{{ $user->deviceInfo->device_id }}"
+            data-shift="{{ $user->shiftInfo->shift }}"
+            data-group="{{ $user->groupInfo->name }}"
+          >
+            
+          <td>
+            <div class="circle-btn">
+                  <!-- Icon to view details -->
+                  <i class="hover-link mdi mdi-account view-details " style="cursor:pointer;" title="Employee"></i>
+                  <i class="hover-link mdi mdi-cash salary-details " style="cursor:pointer;" title="Payment"></i>  
+                  <i class="hover-link mdi mdi-account bank-details " style="cursor:pointer;" title="Bank"></i>  
+              </div>
+ 
+                <td style="text-align: center;">
+                    {{ ($userList->currentPage() - 1) * $userList->perPage() + $index + 1 }} <!-- Pagination S.NO -->
+                </td>
+                <td style="min-width: 150px; max-width: 100%;">
+                      <span 
+                          class="badge status-badge" 
+                          style="background-color: {{ $user->statusInfo->color }};" 
+                          onclick="openStatusModal('{{ $user->id }}','{{$user->status}}')">
+                          {{ $user->statusInfo->name }}
+                      </span>
+                  </td>
+                <td style="min-width: 150px; max-width: 100%;">{{ $user->user_id }}</td>  
+                <td style="min-width: 150px; max-width: 100%;">
+                    <a href="#"   
+                      class="hover-link">
+                        {{ $user->name }}
+                    </a>
+                </td>
+                
+                <td style="min-width: 150px; max-width: 100%;">{{ $user->employee_code }}</td>
+                <td style="min-width: 150px; max-width: 100%;">{{ $user->email }}</td>
+                <td style="min-width: 150px; max-width: 100%;">{{ $user->mobile_no }}</td>
+                <td style="min-width: 150px; max-width: 100%;">{{ $user->base_salary }}</td>
+                <td style="min-width: 150px; max-width: 100%;">{{ $user->roleInfo->role ?? '' }}</td>
+                <td style="min-width: 150px; max-width: 100%;">{{ $user->department}}</td>
+                <td style="min-width: 150px; max-width: 100%;">{{ $user->deviceInfo->device_id ?? '' }}</td>
+                <td style="min-width: 150px; max-width: 100%;">{{ $user->shiftInfo->shift ?? ''}}</td>
+                <td style="min-width: 150px; max-width: 100%;">{{ $user->groupInfo->name ?? ''}}</td>
+                <td style="min-width: 150px; max-width: 100%;">{{ Carbon::parse($user->created_at)->format($settings->dateFormate) }}</td>
+                <td style="min-width: 150px; max-width: 100%;">{{ $user->updated_at ? Carbon::parse($user->updated_at)->format($settings->dateFormate) : '' }}</td>
+            </tr>
+            @endforeach
+        </tbody>
+    </table>
+</div>
+
+
+</div>
+
+<div class="modal fade" id="statusModal" tabindex="-1" aria-labelledby="statusModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="statusModalLabel">Staus Updations</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <form id="status-form">
+          @csrf
+          <input type="hidden" class="form-label" name="user_id" id="status-id" value="0"> 
+          <div class="mb-4">
+              <label for="user-status" class="form-label">Status</label>
+              <select id="user-status" name="status" class="form-select text-capitalize w-100">
+                <option value="" disabled selected>Select Status</option>
+                @foreach($statusList as $status)
+                  <option value="{{ $status->id }}">{{ $status->name }}</option>
+                @endforeach
+              </select>
+            </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+        <button type="submit" class="btn btn-primary" form="status-form">Update</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- Pagination -->
+@php
+    $currentPage = $userList->currentPage();
+    $lastPage = $userList->lastPage();
+    $start = max(1, $currentPage - 4); // Ensure the first page starts correctly
+    $end = min($lastPage, $start + 9); // Limit to 10 pages
+@endphp
+
+<div class="card-footer d-flex justify-content-between align-items-center p-3 bg-light border-top">
+    <div>
+        Showing <strong>{{ $userList->firstItem() }}</strong> to <strong>{{ $userList->lastItem() }}</strong> of <strong>{{ $userList->total() }}</strong> entries
+    </div>
+    <nav aria-label="Page navigation">
+        <ul class="pagination mb-0">
+            <!-- Previous Page Link -->
+            <li class="page-item {{ $userList->onFirstPage() ? 'disabled' : '' }}">
+                <a class="page-link" href="{{ $userList->previousPageUrl() }}" aria-label="Previous">
+                    <span aria-hidden="true">&laquo;</span>
+                </a>
+            </li>
+
+            <!-- Pagination Links (Limited to 10) -->
+            @for ($page = $start; $page <= $end; $page++)
+                <li class="page-item {{ $page == $currentPage ? 'active' : '' }}">
+                    <a class="page-link" href="{{ $userList->url($page) }}">{{ $page }}</a>
+                </li>
+            @endfor
+
+            <!-- Next Page Link -->
+            <li class="page-item {{ $userList->hasMorePages() ? '' : 'disabled' }}">
+                <a class="page-link" href="{{ $userList->nextPageUrl() }}" aria-label="Next">
+                    <span aria-hidden="true">&raquo;</span>
+                </a>
+            </li>
+        </ul>
+    </nav>
+</div>
+
+</div>
+<!-- Tenant Registration Modal -->
+<div class="modal fade" id="tenantRegistrationModal" tabindex="-1" aria-labelledby="tenantRegistrationModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="tenantRegistrationModalLabel">User Creations</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <form id="tenant-form">
+          @csrf
+          <!-- Form fields here -->
+          <div class="row mb-4">
+                  <div class="col-md-12">
+                    <div class="input-group input-group-merge">
+                      <span class="input-group-text"><i class="mdi mdi-account"></i></span>
+                      <input type="text" class="form-control" id="name" name="name" placeholder="Name" aria-label="Name" required />
+                    </div>
+                  </div>
+                  
+                </div>
+
+                <!-- Mobile Number and Email -->
+                <div class="row mb-4">
+                  <div class="col-md-12">
+                    <div class="input-group input-group-merge">
+                      <span class="input-group-text"><i class="mdi mdi-phone"></i></span>
+                      <input type="text" class="form-control" id="mobile_no" name="mobile" 
+                        placeholder="Mobile Number" aria-label="Mobile Number" required 
+                        pattern="\d{10}" maxlength="10" minlength="10" title="Enter exactly 10 digits"
+                        oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 10);" />
+                                          </div>
+                  </div>
+                  
+                </div>
+
+                <div class="row mb-4">
+                  
+                  <div class="col-md-12">
+                    <div class="input-group input-group-merge">
+                      <span class="input-group-text"><i class="mdi mdi-email"></i></span>
+                      <input type="email" class="form-control" id="email" name="email" placeholder="example@gmail.com" aria-label="example@gmail.com" />
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Role -->
+                <div class="row mb-4">
+                  <div class="col-md-12">
+                    <div>
+                      <select id="role" name="role" class="form-select text-capitalize" required>
+                        <option value="" disabled selected>Select Role</option>
+                        @foreach($roles as $role)
+                          <option value="{{ $role->id }}">{{ $role->role }}</option>
+                        @endforeach
+                      </select>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="row mb-4">
+                <!-- Bank Address -->
+                <div class="col-md-12">
+                  <label for="address" class="form-label">Address</label>
+                  <textarea id="address" name="address" class="form-control" rows="3" placeholder="Enter Address"></textarea>
+                </div>
+              </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+        <button type="submit" class="btn btn-primary" form="tenant-form">Submit</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<div class="modal fade" id="userModal" tabindex="-1" aria-labelledby="userModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="userModalLabel">User Creations</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <form id="user-form">
+          @csrf
+          <!-- Form fields here -->
+          <input type="hidden" class="form-control" id="id" name="id" value="0"/>
+
+          <div class="row mb-4">
+                  <div class="col-md-12">
+                    <div class="input-group input-group-merge">
+                      <span class="input-group-text"><i class="mdi mdi-account"></i></span>
+                      <input type="text" class="form-control" id="edit_name" name="name" placeholder="Name" aria-label="Name" required />
+                    </div>
+                  </div>
+                  
+                </div>
+
+                <!-- Mobile Number and Email -->
+                <div class="row mb-4">
+                  <div class="col-md-12">
+                    <div class="input-group input-group-merge">
+                      <span class="input-group-text"><i class="mdi mdi-phone"></i></span>
+                      <input type="text" class="form-control" id="edit_mobile_no" name="mobile" 
+                        placeholder="Mobile Number" aria-label="Mobile Number" required 
+                        pattern="\d{10}" maxlength="10" minlength="10" title="Enter exactly 10 digits"
+                        oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 10);" />
+                                          </div>
+                  </div>
+                  
+                </div>
+
+                <div class="row mb-4">
+                  
+                  <div class="col-md-12">
+                    <div class="input-group input-group-merge">
+                      <span class="input-group-text"><i class="mdi mdi-email"></i></span>
+                      <input type="email" class="form-control" id="edit_email" name="email" placeholder="example@gmail.com" aria-label="example@gmail.com" />
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Role -->
+                <div class="row mb-4">
+                  <div class="col-md-12">
+                    <div>
+                      <select id="edit_role" name="role" class="form-select text-capitalize" required>
+                        <option value="" disabled selected>Select Role</option>
+                        @foreach($roles as $role)
+                          <option value="{{ $role->id }}">{{ $role->role }}</option>
+                        @endforeach
+                      </select>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="row mb-4">
+                <!-- Bank Address -->
+                <div class="col-md-12">
+                  <label for="edit_address" class="form-label">Address</label>
+                  <textarea id="edit_address" name="address" class="form-control" rows="3" placeholder="Enter Address"></textarea>
+                </div>
+              </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+        <button type="submit" class="btn btn-primary" form="user-form">Update</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- Alert container -->
+@include('content.alert.alert')
+
+@endsection
+@section('page-script')
+<script src="https://code.jquery.com/ui/1.13.0/jquery-ui.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+<script>
+    function resetFilters() {
+        // Reset select fields
+        document.getElementById('user_role').value = "0";
+        document.getElementById('FilterTransaction').value = "0";
+
+        // Reset input fields (Date Range and Search)
+        document.getElementById('filterDateRange').value = "";
+        document.getElementById('searchInput').value = "";
+
+        // Submit the form after resetting
+        document.getElementById('filterForm').submit();
+    }
+</script>
+<script>
+    flatpickr("#filterDateRange", {
+    mode: "range", // Enable date range selection
+    dateFormat: "Y-m-d", // Format the selected dates
+    onClose: function(selectedDates, dateStr, instance) {
+        // Submit the form when the date range selection is complete
+        document.getElementById('filterForm').submit();
+    }
+});
+
+</script>
+<script>
+    let debounceTimer;
+
+    // Debounce function to delay search submission
+    function debounceSearch() {
+        clearTimeout(debounceTimer);
+        debounceTimer = setTimeout(function() {
+            document.getElementById('filterForm').submit(); 
+        }, 1000); 
+    }
+
+    // Attach the debounce function to the search input
+    document.getElementById('searchInput').addEventListener('input', debounceSearch);
+</script>
+<script>
+    window.routes = {
+        dataDelete: "{{ route('data-delete') }}",
+        clientList: "{{ route('user-list') }}"
+    };
+    csrfToken = "{{ csrf_token() }}";  // Corrected the variable name
+</script>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+    document.querySelectorAll('.view-details').forEach(item => {
+        item.addEventListener('click', function () {
+            let row = this.closest('tr');
+
+            // Get data from row attributes
+            let name = row.getAttribute('data-name');
+            let first_name = row.getAttribute('data-first_name');
+            let last_name = row.getAttribute('data-last_name');
+            let email = row.getAttribute('data-email');
+            let address = row.getAttribute('data-address');
+          
+            let id = row.getAttribute('data-id');
+
+            let roleID = row.getAttribute('data-roleID');
+            
+            let mobile = row.getAttribute('data-mobileNo');
+            // Populate modal fields
+            
+            document.getElementById('edit_name').value = name;
+            document.getElementById('edit_mobile_no').value = mobile;
+            document.getElementById('edit_address').value = address;
+            document.getElementById('id').value = id;
+            document.getElementById('edit_email').value = email;
+            document.getElementById('edit_role').value = roleID;
+
+            // Show the modal
+            var modal = new bootstrap.Modal(document.getElementById('userModal'), {});
+            modal.show();
+        });
+    });
+
+
+});
+
+</script>
+
+<script>
+$(document).ready(function () {
+    // Prevent form submission on Enter key press
+    $('#tenant-form').on('keydown', function (e) {
+        if (e.key === "Enter") {
+            e.preventDefault(); // Stop form submission
+        }
+    });
+
+    $('#tenant-form').on('submit', function (e) {
+        e.preventDefault();
+        $('#tenantRegistrationModal').modal('hide');
+
+        Swal.fire({
+            title: 'Are you sure?',
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#3085d6',
+            cancelButtonColor: '#d33',
+            confirmButtonText: 'Yes, submit it!',
+            reverseButtons: true,
+        }).then((result) => {
+            if (result.isConfirmed) {
+                const formData = $(this).serialize();
+                showLoader();
+                $.ajax({
+                    url: "{{ route('user-create') }}",
+                    type: 'POST',
+                    data: formData,
+                    success: function (response) {
+                        if (response.success) {
+                          hideLoader();
+                            showAlert(response.message, 'alert-success', 'mdi mdi-check-circle-outline');
+                            setTimeout(() => {
+                                location.reload();
+                            }, 3000);
+                        } else {
+                          hideLoader();
+                            showAlert(response.message, 'alert-danger', 'mdi mdi-alert-outline');
+                            setTimeout(() => {
+                                // location.reload();
+                            }, 3000);
+                        }
+                    },
+                    error: function (xhr, status, error) {
+                      hideLoader();
+                        const message = xhr.responseJSON?.message || 'An unexpected error occurred.';
+                        showAlert(message, 'alert-danger', 'mdi mdi-alert-outline');
+                        setTimeout(() => {
+                            // location.reload();
+                        }, 3000);
+                    }
+                });
+            }
+        });
+    });
+
+    function showLoader() {
+        $('#loadingOverlay').fadeIn();
+    }
+
+    function hideLoader() {
+        $('#loadingOverlay').fadeOut();
+    }
+
+    function showAlert(message, alertType, iconClass) {
+        $('#alertMessage').text(message);
+        $('#alertContainer').removeClass('alert-success alert-danger').addClass(alertType);
+        $('#alertContainer').show();
+        $('#alertContainer .icon-left i').attr('class', iconClass);
+
+        $('.progress-bar').css('width', '100%');
+        setTimeout(() => {
+            $('.progress-bar').css('width', '0%');
+        }, 50);
+
+        setTimeout(() => {
+            $('#alertContainer').fadeOut();
+        }, 3000);
+    }
+});
+</script>
+  
+<script>
+$(document).ready(function () {
+    // Prevent form submission on Enter key press
+    $('#user-form').on('keydown', function (e) {
+        if (e.key === "Enter") {
+            e.preventDefault(); // Stop form submission
+        }
+    });
+
+    $('#user-form').on('submit', function (e) {
+        e.preventDefault();
+        $('#userModal').modal('hide');
+
+        Swal.fire({
+            title: 'Are you sure?',
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#3085d6',
+            cancelButtonColor: '#d33',
+            confirmButtonText: 'Yes, submit it!',
+            reverseButtons: true,
+        }).then((result) => {
+            if (result.isConfirmed) {
+                const formData = $(this).serialize();
+                showLoader();
+                $.ajax({
+                    url: "{{ route('user-update') }}",
+                    type: 'POST',
+                    data: formData,
+                    success: function (response) {
+                        if (response.success) {
+                          hideLoader();
+                            showAlert(response.message, 'alert-success', 'mdi mdi-check-circle-outline');
+                            setTimeout(() => {
+                                location.reload();
+                            }, 3000);
+                        } else {
+                          hideLoader();
+                            showAlert(response.message, 'alert-danger', 'mdi mdi-alert-outline');
+                            setTimeout(() => {
+                                // location.reload();
+                            }, 3000);
+                        }
+                    },
+                    error: function (xhr, status, error) {
+                      hideLoader();
+                        const message = xhr.responseJSON?.message || 'An unexpected error occurred.';
+                        showAlert(message, 'alert-danger', 'mdi mdi-alert-outline');
+                        setTimeout(() => {
+                            // location.reload();
+                        }, 3000);
+                    }
+                });
+            }
+        });
+    });
+
+    function showLoader() {
+        $('#loadingOverlay').fadeIn();
+    }
+
+    function hideLoader() {
+        $('#loadingOverlay').fadeOut();
+    }
+
+    function showAlert(message, alertType, iconClass) {
+        $('#alertMessage').text(message);
+        $('#alertContainer').removeClass('alert-success alert-danger').addClass(alertType);
+        $('#alertContainer').show();
+        $('#alertContainer .icon-left i').attr('class', iconClass);
+
+        $('.progress-bar').css('width', '100%');
+        setTimeout(() => {
+            $('.progress-bar').css('width', '0%');
+        }, 50);
+
+        setTimeout(() => {
+            $('#alertContainer').fadeOut();
+        }, 3000);
+    }
+});
+</script>
+  
+
+<script>
+    let clickTimer = null;
+
+    function handleClick(event, url) {
+        event.preventDefault(); // Prevent the default link action
+
+        if (clickTimer) {
+            clearTimeout(clickTimer); // Clear the single click timer
+            clickTimer = null; // Reset the timer
+            window.location = url; // Navigate to the URL on double click
+        } else {
+            // Set a timer for the single click action
+            clickTimer = setTimeout(function() {
+                clickTimer = null; // Reset the timer
+                // Optionally, you can handle single click behavior here if needed
+            }, 300); // Time duration to distinguish between single and double click
+        }
+    }
+</script>
+<script>
+  function openStatusModal(roleID, status) {
+
+
+    // Clear previous values
+    document.getElementById('status-id').value = roleID;
+
+    $('#user-status').val(status).trigger('change');
+
+    // Show the modal
+    var modal = new bootstrap.Modal(document.getElementById('statusModal'), {});
+    modal.show();
+}
+</script>
+<script>
+$(document).ready(function () {
+    $('#status-form').on('submit', function (e) {
+        e.preventDefault();
+
+        // Show SweetAlert confirmation
+        $('#statusModal').modal('hide');
+        Swal.fire({
+            title: 'Are you sure?',
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#3085d6',
+            cancelButtonColor: '#d33',
+            confirmButtonText: 'Yes, submit it!',
+            reverseButtons: true,
+        }).then((result) => {
+            if (result.isConfirmed) {
+                const formData = $(this).serialize();
+
+                $.ajax({
+                    url: "{{ route('user-status-update') }}",
+                    type: 'POST',
+                    data: formData,
+                    success: function (response) {
+                        if (response.success) {
+                            
+                            showAlert(response.message, 'alert-success', 'mdi mdi-check-circle-outline');
+                            setTimeout(() => {
+                                location.reload();
+                            }, 3000);
+                        } else {
+                            
+                            showAlert(response.message, 'alert-danger', 'mdi mdi-alert-outline');
+                            setTimeout(() => {
+                                // location.reload();
+                            }, 3000);
+                        }
+                    },
+                    error: function (xhr, status, error) {
+                        
+                        const message = xhr.responseJSON?.message || 'An unexpected error occurred.';
+                        showAlert(message, 'alert-danger', 'mdi mdi-alert-outline');
+                        setTimeout(() => {
+                            // location.reload();
+                        }, 3000);
+                    }
+                });
+            }
+        });
+    });
+
+    function showAlert(message, alertType, iconClass) {
+        $('#alertMessage').text(message);
+        $('#alertContainer').removeClass('alert-success alert-danger').addClass(alertType);
+        $('#alertContainer').show();
+        $('#alertContainer .icon-left i').attr('class', iconClass);
+
+        $('.progress-bar').css('width', '100%');
+        setTimeout(() => {
+            $('.progress-bar').css('width', '0%');
+        }, 50);
+
+        setTimeout(() => {
+            $('#alertContainer').fadeOut();
+        }, 3000);
+    }
+});
+</script>  
+
+@endsection
+

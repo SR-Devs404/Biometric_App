@@ -24,6 +24,7 @@ class Employee extends Model
         'pan_no',
         'address',
         'mobile_no',
+        'email',
         'pf',
         'esi',
         'pt',
@@ -33,5 +34,37 @@ class Employee extends Model
         'role_id',
         'lwp',
         'ml',
+        'login'
     ];
+
+    public function statusInfo()
+{
+    return $this->belongsTo(Status::class, 'status', 'id');
+}
+
+public function roleInfo()
+{
+    return $this->belongsTo(Role::class, 'role_id', 'id');
+}
+
+public function deviceInfo()
+{
+        return $this->belongsTo(Device::class, 'device_id', 'id');
+}
+
+public function groupInfo()
+{
+        return $this->belongsTo(Group::class, 'group_id', 'id');
+}
+
+public function shiftInfo()
+{
+        return $this->belongsTo(Shift::class, 'shift_id', 'id');
+}
+
+
+public function bankInfo()
+{
+        return $this->hasMany(BankDetails::class, 'user_id', 'id');
+}
 }
