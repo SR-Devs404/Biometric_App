@@ -186,11 +186,11 @@ use Carbon\Carbon;
 
         <!-- Group Select -->
         <div class="col-md-3">
-            <select id="group_id" name="group_id" class="form-select text-capitalize" onchange="this.form.submit()">
-                <option value="">Select Group</option>
-                @foreach($groups as $group)
-                    <option value="{{ $group->id }}" {{ request('group_id') == $group->id ? 'selected' : '' }}>
-                        {{ $group->name }}
+            <select id="role_id" name="role_id" class="form-select text-capitalize" onchange="this.form.submit()">
+                <option value="">Select Role</option>
+                @foreach($roles as $role)
+                    <option value="{{ $role->id }}" {{ request('role_id') == $role->id ? 'selected' : '' }}>
+                        {{ $role->name }}
                     </option>
                 @endforeach
             </select>
@@ -467,7 +467,10 @@ use Carbon\Carbon;
 <script>
     function resetFilters() {
         // Reset select fields
-        document.getElementById('user_role').value = "0";
+        document.getElementById('device_id').value = "0";
+        document.getElementById('shift_id').value = "0";
+        document.getElementById('group_id').value = "0";
+        document.getElementById('role_id').value = "0";
         document.getElementById('FilterTransaction').value = "0";
 
         // Reset input fields (Date Range and Search)
