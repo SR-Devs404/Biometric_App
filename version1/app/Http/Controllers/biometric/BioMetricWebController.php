@@ -174,7 +174,7 @@ $menuID = $request->id;
     $inActiveCountQuery = Employee::query();
     $loginQuery = Employee::query();
 
-    $query = Employee::with(['statusInfo','deviceInfo','shiftInfo','roleInfo','gtoupInfo','bankInfo'])->orderBy('id', 'desc');
+    $query = Employee::with(['statusInfo','deviceInfo','shiftInfo','roleInfo','groupInfo','bankInfo'])->orderBy('id', 'desc');
 
     if ($device != 0) {
         $query->where('device_id', $device);
