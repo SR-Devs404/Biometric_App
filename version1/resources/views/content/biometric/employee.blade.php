@@ -252,10 +252,10 @@ use Carbon\Carbon;
             data-deviceID="{{ $user->device_id }}"
             data-shiftID="{{ $user->shift_id }}"
             data-groupID="{{ $user->group_id }}"
-            data-role="{{ $user->roleInfo->role }}"
-            data-device="{{ $user->deviceInfo->device_id }}"
-            data-shift="{{ $user->shiftInfo->shift }}"
-            data-group="{{ $user->groupInfo->name }}"
+            data-role="{{ $user->roleInfo->role ?? '' }}"
+            data-device="{{ $user->deviceInfo->device_id ?? '' }}"
+            data-shift="{{ $user->shiftInfo->shift ?? '' }}"
+            data-group="{{ $user->groupInfo->name ?? '' }}"
           >
             
           <td>
