@@ -287,4 +287,36 @@ $menuID = $request->id;
     ));
 }
 
+public function employeeStatusUpdate(Request $request){
+try {
+            DB::beginTransaction();
+    
+            $id = $request->user_id;
+        
+            $user = Employee::find($id);
+         
+        
+            if ($user) {
+             
+                $user->status = $request->status;
+                $user->save();
+    
+                DB::commit();
+        
+                return response()->json(['success' => true, 'message' => 'Status Updated Successfully!'], 200);
+            } else {
+                return response()->json(['success' => false, 'message' => 'Employee Not Found'], 404);
+            }
+    
+         } catch (\Exception $e) {
+        //     // Rollback the transaction on error
+             if (DB::transactionLevel() > 0) {
+                 DB::rollBack();
+             }
+    
+             return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 400);
+         }     
+
+}
+
 }
