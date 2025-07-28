@@ -403,7 +403,14 @@ use Carbon\Carbon;
 
                 <!-- Mobile Number and Email -->
                 <div class="row mb-4">
-                  <div class="col-md-12">
+                 <div class="col-md-6">
+                        <div class="input-group input-group-merge">
+                        <span class="input-group-text"><i class="mdi mdi-account"></i></span>
+                        <input type="text" class="form-control" id="emp_code" name="emp_code" placeholder="Employee Code" aria-label="Employee Code" required />
+                        </div>
+                  </div>
+                  
+                  <div class="col-md-6">
                     <div class="input-group input-group-merge">
                       <span class="input-group-text"><i class="mdi mdi-phone"></i></span>
                       <input type="text" class="form-control" id="mobile_no" name="mobile" 
@@ -412,7 +419,7 @@ use Carbon\Carbon;
                         oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 10);" />
                                           </div>
                   </div>
-                  
+
                 </div>
 
                 <div class="row mb-4">
