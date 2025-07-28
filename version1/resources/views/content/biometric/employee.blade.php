@@ -437,7 +437,7 @@ use Carbon\Carbon;
                   <div class="col-md-12">
                     <div>
                       <select id="role" name="role" class="form-select text-capitalize" required>
-                        <option value="" disabled selected>Select Role</option>
+                        <option value="0">Select Role</option>
                         @foreach($roles as $role)
                           <option value="{{ $role->id }}">{{ $role->role }}</option>
                         @endforeach
@@ -450,7 +450,7 @@ use Carbon\Carbon;
                   <div class="col-md-6">
                     <div>
                       <select id="group" name="group" class="form-select text-capitalize" required>
-                        <option value="" disabled selected>Select Group</option>
+                        <option value="0" >Select Group</option>
                         @foreach($groups as $group)
                           <option value="{{ $group->id }}">{{ $group->name }}</option>
                         @endforeach
@@ -460,7 +460,7 @@ use Carbon\Carbon;
                   <div class="col-md-6">
                     <div>
                       <select id="shift" name="shift" class="form-select text-capitalize" required>
-                        <option value="" disabled selected>Select Shift</option>
+                        <option value="0">Select Shift</option>
                         @foreach($shifts as $shift)
                           <option value="{{ $shift->id }}">{{ $shift->shift }}</option>
                         @endforeach
@@ -551,24 +551,6 @@ use Carbon\Carbon;
         item.addEventListener('click', function () {
             let row = this.closest('tr');
 
-            data-id="{{ $user->id }}" 
-            data-userID="{{ $user->user_id}}"
-            data-name="{{ $user->name }}" 
-            data-mobileNo = "{{ $user->mobile_no }}" 
-            data-email="{{ $user->email}}"
-            data-address="{{ $user->address}}" 
-            data-department="{{ $user->department }}"
-            data-created="{{ $user->created_at }}" 
-            data-updated="{{ $user->updated_at }}" 
-            data-roleID = "{{ $user->role_id }}"
-            data-deviceID="{{ $user->device_id }}"
-            data-shiftID="{{ $user->shift_id }}"
-            data-groupID="{{ $user->group_id }}"
-            data-role="{{ $user->roleInfo->role ?? '' }}"
-            data-device="{{ $user->deviceInfo->device_id ?? '' }}"
-            data-shift="{{ $user->shiftInfo->shift ?? '' }}"
-            data-group="{{ $user->groupInfo->name ?? '' }}"
-
             // Get data from row attributes
             let id = row.getAttribute('data-id');
             let userID = row.getAttribute('data-userID');
@@ -587,10 +569,10 @@ use Carbon\Carbon;
           
             // Populate modal fields
             document.getElementById('userModalLabel').innerText = `Employee: ${userID}`;
-            document.getElementById('name').value = name;
-            document.getElementById('mobile_no').value = mobile;
-            document.getElementById('address').value = address;
             document.getElementById('id').value = id;
+            document.getElementById('name').value = name;
+            document.getElementById('mobile_no').value = mobileNo;
+            document.getElementById('address').value = address;
             document.getElementById('email').value = email;
             document.getElementById('role').value = roleID;
 
