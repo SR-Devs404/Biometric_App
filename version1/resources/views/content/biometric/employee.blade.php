@@ -376,88 +376,13 @@ use Carbon\Carbon;
 
 </div>
 <!-- Tenant Registration Modal -->
-<div class="modal fade" id="tenantRegistrationModal" tabindex="-1" aria-labelledby="tenantRegistrationModalLabel" aria-hidden="true">
-  <div class="modal-dialog">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h5 class="modal-title" id="tenantRegistrationModalLabel">User Creations</h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-      </div>
-      <div class="modal-body">
-        <form id="tenant-form">
-          @csrf
-          <!-- Form fields here -->
-          <div class="row mb-4">
-                  <div class="col-md-12">
-                    <div class="input-group input-group-merge">
-                      <span class="input-group-text"><i class="mdi mdi-account"></i></span>
-                      <input type="text" class="form-control" id="name" name="name" placeholder="Name" aria-label="Name" required />
-                    </div>
-                  </div>
-                  
-                </div>
-
-                <!-- Mobile Number and Email -->
-                <div class="row mb-4">
-                  <div class="col-md-12">
-                    <div class="input-group input-group-merge">
-                      <span class="input-group-text"><i class="mdi mdi-phone"></i></span>
-                      <input type="text" class="form-control" id="mobile_no" name="mobile" 
-                        placeholder="Mobile Number" aria-label="Mobile Number" required 
-                        pattern="\d{10}" maxlength="10" minlength="10" title="Enter exactly 10 digits"
-                        oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 10);" />
-                                          </div>
-                  </div>
-                  
-                </div>
-
-                <div class="row mb-4">
-                  
-                  <div class="col-md-12">
-                    <div class="input-group input-group-merge">
-                      <span class="input-group-text"><i class="mdi mdi-email"></i></span>
-                      <input type="email" class="form-control" id="email" name="email" placeholder="example@gmail.com" aria-label="example@gmail.com" />
-                    </div>
-                  </div>
-                </div>
-
-                <!-- Role -->
-                <div class="row mb-4">
-                  <div class="col-md-12">
-                    <div>
-                      <select id="role" name="role" class="form-select text-capitalize" required>
-                        <option value="" disabled selected>Select Role</option>
-                        @foreach($roles as $role)
-                          <option value="{{ $role->id }}">{{ $role->role }}</option>
-                        @endforeach
-                      </select>
-                    </div>
-                  </div>
-                </div>
-
-                <div class="row mb-4">
-                <!-- Bank Address -->
-                <div class="col-md-12">
-                  <label for="address" class="form-label">Address</label>
-                  <textarea id="address" name="address" class="form-control" rows="3" placeholder="Enter Address"></textarea>
-                </div>
-              </div>
-        </form>
-      </div>
-      <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-        <button type="submit" class="btn btn-primary" form="tenant-form">Submit</button>
-      </div>
-    </div>
-  </div>
-</div>
 
 
 <div class="modal fade" id="userModal" tabindex="-1" aria-labelledby="userModalLabel" aria-hidden="true">
   <div class="modal-dialog">
     <div class="modal-content">
       <div class="modal-header">
-        <h5 class="modal-title" id="userModalLabel">User Creations</h5>
+        <h5 class="modal-title" id="userModalLabel"></h5>
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
       <div class="modal-body">
@@ -605,7 +530,7 @@ use Carbon\Carbon;
             
             let mobile = row.getAttribute('data-mobileNo');
             // Populate modal fields
-            
+            document.getElementById('userModalLabel').innerText = `Employee: ${jobID}`;
             document.getElementById('edit_name').value = name;
             document.getElementById('edit_mobile_no').value = mobile;
             document.getElementById('edit_address').value = address;
