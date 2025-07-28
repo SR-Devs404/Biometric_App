@@ -474,7 +474,7 @@ use Carbon\Carbon;
                 <!-- Bank Address -->
                 <div class="col-md-12">
                   <label for="address" class="form-label">Address</label>
-                  <textarea id="edit_address" name="address" class="form-control" rows="3" placeholder="Enter Address"></textarea>
+                  <textarea id="address" name="address" class="form-control" rows="3" placeholder="Enter Address"></textarea>
                 </div>
               </div>
         </form>
