@@ -447,6 +447,30 @@ use Carbon\Carbon;
                 </div>
 
                 <div class="row mb-4">
+                  <div class="col-md-6">
+                    <div>
+                      <select id="group" name="group" class="form-select text-capitalize" required>
+                        <option value="" disabled selected>Select Group</option>
+                        @foreach($groups as $group)
+                          <option value="{{ $group->id }}">{{ $group->name }}</option>
+                        @endforeach
+                      </select>
+                    </div>
+                  </div>
+                  <div class="col-md-6">
+                    <div>
+                      <select id="shift" name="shift" class="form-select text-capitalize" required>
+                        <option value="" disabled selected>Select Shift</option>
+                        @foreach($shifts as $shift)
+                          <option value="{{ $shift->id }}">{{ $shift->shift }}</option>
+                        @endforeach
+                      </select>
+                    </div>
+                  </div>
+                </div>
+
+
+                <div class="row mb-4">
                 <!-- Bank Address -->
                 <div class="col-md-12">
                   <label for="address" class="form-label">Address</label>
@@ -527,27 +551,48 @@ use Carbon\Carbon;
         item.addEventListener('click', function () {
             let row = this.closest('tr');
 
+            data-id="{{ $user->id }}" 
+            data-userID="{{ $user->user_id}}"
+            data-name="{{ $user->name }}" 
+            data-mobileNo = "{{ $user->mobile_no }}" 
+            data-email="{{ $user->email}}"
+            data-address="{{ $user->address}}" 
+            data-department="{{ $user->department }}"
+            data-created="{{ $user->created_at }}" 
+            data-updated="{{ $user->updated_at }}" 
+            data-roleID = "{{ $user->role_id }}"
+            data-deviceID="{{ $user->device_id }}"
+            data-shiftID="{{ $user->shift_id }}"
+            data-groupID="{{ $user->group_id }}"
+            data-role="{{ $user->roleInfo->role ?? '' }}"
+            data-device="{{ $user->deviceInfo->device_id ?? '' }}"
+            data-shift="{{ $user->shiftInfo->shift ?? '' }}"
+            data-group="{{ $user->groupInfo->name ?? '' }}"
+
             // Get data from row attributes
+            let id = row.getAttribute('data-id');
             let userID = row.getAttribute('data-userID');
             let name = row.getAttribute('data-name');
-            let first_name = row.getAttribute('data-first_name');
-            let last_name = row.getAttribute('data-last_name');
+            let mobileNo = row.getAttribute('data-mobileNo');
             let email = row.getAttribute('data-email');
-            let address = row.getAttribute('data-address');
-          
-            let id = row.getAttribute('data-id');
-
+            let department = row.getAttribute('data-department');
             let roleID = row.getAttribute('data-roleID');
-            
-            let mobile = row.getAttribute('data-mobileNo');
+            let deviceID = row.getAttribute('data-deviceID');
+            let shiftID = row.getAttribute('data-shiftID');
+            let groupID = row.getAttribute('data-groupID');
+            let role = row.getAttribute('data-role');
+            let device = row.getAttribute('data-device');
+            let shift = row.getAttribute('data-shift');
+            let group = row.getAttribute('data-group');
+          
             // Populate modal fields
             document.getElementById('userModalLabel').innerText = `Employee: ${userID}`;
-            document.getElementById('edit_name').value = name;
-            document.getElementById('edit_mobile_no').value = mobile;
-            document.getElementById('edit_address').value = address;
+            document.getElementById('name').value = name;
+            document.getElementById('mobile_no').value = mobile;
+            document.getElementById('address').value = address;
             document.getElementById('id').value = id;
-            document.getElementById('edit_email').value = email;
-            document.getElementById('edit_role').value = roleID;
+            document.getElementById('email').value = email;
+            document.getElementById('role').value = roleID;
 
             // Show the modal
             var modal = new bootstrap.Modal(document.getElementById('userModal'), {});
