@@ -117,7 +117,7 @@ use Carbon\Carbon;
 
         </div>
         <form method="GET" action="{{ route('employee') }}" id="filterForm">
-            <div class="d-flex justify-content-between align-items-center row pt-4 pb-2 gap-4 gap-md-0 gx-5">
+            <div class="d-flex justify-content-between align-items-center row pt-2 pb-1 gap-2 gap-md-0 gx-2">
 
                 <div class="col-md-3 user_plan">
                 <select id="device_id" name="device_id" class="form-select text-capitalize" onchange="this.form.submit()">
