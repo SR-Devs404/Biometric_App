@@ -363,7 +363,7 @@ public function employeeDetailsUpdate(Request $request)
                 ->where('id', '!=', $id)
                 ->exists();
 
-            if ($existEmail) {
+            if ($existEmpCode) {
                 return response()->json(['success' => false, 'message' => 'Employee Code already exists.'], 409);
             }
         }
