@@ -358,6 +358,16 @@ public function employeeDetailsUpdate(Request $request)
             }
         }
 
+        if (!empty($request->emp_code)) {
+            $existEmpCode = Employee::where('employee_code', $request->emp_code)
+                ->where('id', '!=', $id)
+                ->exists();
+
+            if ($existEmail) {
+                return response()->json(['success' => false, 'message' => 'Employee Code already exists.'], 409);
+            }
+        }
+
         // Update fields
         $employee->name = $request->name;
         $employee->mobile_no = $request->mobile;

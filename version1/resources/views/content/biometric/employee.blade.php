@@ -246,6 +246,8 @@ use Carbon\Carbon;
             data-email="{{ $user->email}}"
             data-address="{{ $user->address}}" 
             data-department="{{ $user->department }}"
+            data-empCode="{{ $user->employee_code }}"
+            data-pan="{{ $user->pan_no }}"
             data-created="{{ $user->created_at }}" 
             data-updated="{{ $user->updated_at }}" 
             data-roleID = "{{ $user->role_id }}"
@@ -450,7 +452,7 @@ use Carbon\Carbon;
       <div class="col-md-12">
         <div class="form-floating form-floating-outline">
           <select id="role" name="role" class="form-select text-capitalize" required>
-            <option value="">Select Role</option>
+            <option value="" disabled selected>Select Role</option>
             @foreach($roles as $role)
               <option value="{{ $role->id }}">{{ $role->role }}</option>
             @endforeach
@@ -465,7 +467,7 @@ use Carbon\Carbon;
       <div class="col-md-6 mb-2">
         <div class="form-floating form-floating-outline">
           <select id="group" name="group" class="form-select text-capitalize" required>
-            <option value="">Select Group</option>
+            <option value="" disabled selected>Select Group</option>
             @foreach($groups as $group)
               <option value="{{ $group->id }}">{{ $group->name }}</option>
             @endforeach
@@ -476,7 +478,7 @@ use Carbon\Carbon;
       <div class="col-md-6">
         <div class="form-floating form-floating-outline">
           <select id="shift" name="shift" class="form-select text-capitalize" required>
-            <option value="">Select Shift</option>
+            <option value="" disabled selected>Select Shift</option>
             @foreach($shifts as $shift)
               <option value="{{ $shift->id }}">{{ $shift->shift }}</option>
             @endforeach
@@ -579,6 +581,8 @@ use Carbon\Carbon;
             let email = row.getAttribute('data-email');
             let address = row.getAttribute('data-address');
             let department = row.getAttribute('data-department');
+            let empCode = row.getAttribute('data-empCode');
+            let pan = row.getAttribute('data-pan');
             let roleID = row.getAttribute('data-roleID');
             let deviceID = row.getAttribute('data-deviceID');
             let shiftID = row.getAttribute('data-shiftID');
@@ -595,7 +599,20 @@ use Carbon\Carbon;
             document.getElementById('mobile_no').value = mobileNo;
             document.getElementById('address').value = address;
             document.getElementById('email').value = email;
-            document.getElementById('role').value = roleID;
+            document.getElementById('department').value = department;
+            document.getElementById('emp_code').value = empCode;
+            document.getElementById('pan').value = pan;
+            if (roleID != 0) {
+              document.getElementById('role').value = roleID;
+            }
+            if (shiftID != 0) {
+              document.getElementById('shift').value = shiftID;
+            }
+            if (groupID != 0) {
+              document.getElementById('group').value = groupID;
+            }
+            
+            
 
             // Show the modal
             var modal = new bootstrap.Modal(document.getElementById('userModal'), {});
