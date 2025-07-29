@@ -389,16 +389,19 @@ public function employeeDetailsUpdate(Request $request)
         $employee->department = $request->department ?? 0;
         $employee->save();
 
-        $leave = Leave::where('device_id', $employee->device_id)->where('shift_id', $employee->shift_id)->where('group_id', $employee->group_id)->exists();
+        $leaveExists = Leave::where('device_id', $employee->device_id)
+            ->where('shift_id', $employee->shift_id)
+            ->where('group_id', $employee->group_id)
+            ->exists();
 
-        if(!$leave){
-
+        if (!$leaveExists) {
             Leave::create([
                 'device_id' => $employee->device_id,
                 'shift_id' => $employee->shift_id,
-                'group_id' => $employee->group_id, 
+                'group_id' => $employee->group_id,
             ]);
         }
+
 
         DB::commit();
 
