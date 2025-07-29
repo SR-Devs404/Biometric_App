@@ -251,6 +251,9 @@ $menuID = $request->id;
                 ->orWhereHas('groupInfo', function ($q) use ($search) {
                     $q->where('name', 'LIKE', "%{$search}%");
                 })
+                ->orWhereHas('departmentInfo', function ($q) use ($search) {
+                    $q->where('name', 'LIKE', "%{$search}%");
+                })
                 ->orWhereHas('deviceInfo', function ($q) use ($search) {
                     $q->where('device_ip', 'LIKE', "%{$search}%")
                         ->orWhere('device_id', 'LIKE', "%{$search}%")
