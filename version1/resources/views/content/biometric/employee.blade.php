@@ -386,99 +386,119 @@ use Carbon\Carbon;
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
       <div class="modal-body">
-        <form id="user-form">
-          @csrf
-          <!-- Form fields here -->
-          <input type="hidden" class="form-control" id="id" name="id" value="0"/>
+  <form id="user-form">
+    @csrf
+    <input type="hidden" class="form-control" id="id" name="id" value="0" />
 
-          <div class="row mb-4">
-                  <div class="col-md-12">
-                    <div class="input-group input-group-merge">
-                      <span class="input-group-text"><i class="mdi mdi-account"></i></span>
-                      <input type="text" class="form-control" id="name" name="name" placeholder="Name" aria-label="Name" required />
-                    </div>
-                  </div>
-                  
-                </div>
-
-                <!-- Mobile Number and Email -->
-                <div class="row mb-4">
-                 <div class="col-md-6">
-                        <div class="input-group input-group-merge">
-                        <span class="input-group-text"><i class="mdi mdi-account"></i></span>
-                        <input type="text" class="form-control" id="emp_code" name="emp_code" placeholder="Employee Code" aria-label="Employee Code" required />
-                        </div>
-                  </div>
-                  
-                  <div class="col-md-6">
-                    <div class="input-group input-group-merge">
-                      <span class="input-group-text"><i class="mdi mdi-phone"></i></span>
-                      <input type="text" class="form-control" id="mobile_no" name="mobile" 
-                        placeholder="Mobile Number" aria-label="Mobile Number" required 
-                        pattern="\d{10}" maxlength="10" minlength="10" title="Enter exactly 10 digits"
-                        oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 10);" />
-                                          </div>
-                  </div>
-
-                </div>
-
-                <div class="row mb-4">
-                  
-                  <div class="col-md-12">
-                    <div class="input-group input-group-merge">
-                      <span class="input-group-text"><i class="mdi mdi-email"></i></span>
-                      <input type="email" class="form-control" id="email" name="email" placeholder="example@gmail.com" aria-label="example@gmail.com" />
-                    </div>
-                  </div>
-                </div>
-
-                <!-- Role -->
-                <div class="row mb-4">
-                  <div class="col-md-12">
-                    <div>
-                      <select id="role" name="role" class="form-select text-capitalize" required>
-                        <option value="0">Select Role</option>
-                        @foreach($roles as $role)
-                          <option value="{{ $role->id }}">{{ $role->role }}</option>
-                        @endforeach
-                      </select>
-                    </div>
-                  </div>
-                </div>
-
-                <div class="row mb-4">
-                  <div class="col-md-6">
-                    <div>
-                      <select id="group" name="group" class="form-select text-capitalize" required>
-                        <option value="0" >Select Group</option>
-                        @foreach($groups as $group)
-                          <option value="{{ $group->id }}">{{ $group->name }}</option>
-                        @endforeach
-                      </select>
-                    </div>
-                  </div>
-                  <div class="col-md-6">
-                    <div>
-                      <select id="shift" name="shift" class="form-select text-capitalize" required>
-                        <option value="0">Select Shift</option>
-                        @foreach($shifts as $shift)
-                          <option value="{{ $shift->id }}">{{ $shift->shift }}</option>
-                        @endforeach
-                      </select>
-                    </div>
-                  </div>
-                </div>
-
-
-                <div class="row mb-4">
-                <!-- Bank Address -->
-                <div class="col-md-12">
-                  <label for="address" class="form-label">Address</label>
-                  <textarea id="address" name="address" class="form-control" rows="3" placeholder="Enter Address"></textarea>
-                </div>
-              </div>
-        </form>
+    <!-- Name -->
+    <div class="row mb-4">
+      <div class="col-md-12">
+        <div class="form-floating form-floating-outline">
+          <input type="text" class="form-control" id="name" name="name" required />
+          <label for="name"><i class="mdi mdi-account"></i> Name</label>
+        </div>
       </div>
+    </div>
+
+    <!-- Employee Code & Mobile -->
+    <div class="row mb-4">
+      <div class="col-md-6">
+        <div class="form-floating form-floating-outline">
+          <input type="text" class="form-control" id="emp_code" name="emp_code" required />
+          <label for="emp_code"><i class="mdi mdi-card-account-details"></i> Employee Code</label>
+        </div>
+      </div>
+      <div class="col-md-6">
+        <div class="form-floating form-floating-outline">
+          <input type="text" class="form-control" id="mobile_no" name="mobile" required 
+                 pattern="\d{10}" maxlength="10" minlength="10" 
+                 title="Enter exactly 10 digits"
+                 oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 10);" />
+          <label for="mobile_no"><i class="mdi mdi-phone"></i> Mobile Number</label>
+        </div>
+      </div>
+    </div>
+
+    <!-- Email -->
+    <div class="row mb-4">
+      <div class="col-md-12">
+        <div class="form-floating form-floating-outline">
+          <input type="email" class="form-control" id="email" name="email" />
+          <label for="email"><i class="mdi mdi-email"></i> Email</label>
+        </div>
+      </div>
+    </div>
+
+    <!-- PAN & Department -->
+    <div class="row mb-4">
+      <div class="col-md-6">
+        <div class="form-floating form-floating-outline">
+          <input type="text" class="form-control" id="pan" name="pan" />
+          <label for="pan"><i class="mdi mdi-identifier"></i> PAN</label>
+        </div>
+      </div>
+      <div class="col-md-6">
+        <div class="form-floating form-floating-outline">
+          <input type="text" class="form-control" id="department" name="department" />
+          <label for="department"><i class="mdi mdi-office-building"></i> Department</label>
+        </div>
+      </div>
+    </div>
+
+    <!-- Role -->
+    <div class="row mb-4">
+      <div class="col-md-12">
+        <div class="form-floating form-floating-outline">
+          <select id="role" name="role" class="form-select text-capitalize" required>
+            <option value="0">Select Role</option>
+            @foreach($roles as $role)
+              <option value="{{ $role->id }}">{{ $role->role }}</option>
+            @endforeach
+          </select>
+          <label for="role"><i class="mdi mdi-account-badge"></i> Role</label>
+        </div>
+      </div>
+    </div>
+
+    <!-- Group & Shift -->
+    <div class="row mb-4">
+      <div class="col-md-6">
+        <div class="form-floating form-floating-outline">
+          <select id="group" name="group" class="form-select text-capitalize" required>
+            <option value="0">Select Group</option>
+            @foreach($groups as $group)
+              <option value="{{ $group->id }}">{{ $group->name }}</option>
+            @endforeach
+          </select>
+          <label for="group"><i class="mdi mdi-account-group"></i> Group</label>
+        </div>
+      </div>
+      <div class="col-md-6">
+        <div class="form-floating form-floating-outline">
+          <select id="shift" name="shift" class="form-select text-capitalize" required>
+            <option value="0">Select Shift</option>
+            @foreach($shifts as $shift)
+              <option value="{{ $shift->id }}">{{ $shift->shift }}</option>
+            @endforeach
+          </select>
+          <label for="shift"><i class="mdi mdi-clock-outline"></i> Shift</label>
+        </div>
+      </div>
+    </div>
+
+    <!-- Address -->
+    <div class="row mb-4">
+      <div class="col-md-12">
+        <div class="form-floating form-floating-outline">
+          <textarea id="address" name="address" class="form-control" style="height: 100px"></textarea>
+          <label for="address"><i class="mdi mdi-map-marker"></i> Address</label>
+        </div>
+      </div>
+    </div>
+
+  </form>
+</div>
+
       <div class="modal-footer">
         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
         <button type="submit" class="btn btn-primary" form="user-form">Update</button>
