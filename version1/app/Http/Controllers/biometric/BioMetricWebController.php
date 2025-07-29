@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Punch;
 use App\Models\Attendance;
 use App\Models\BankDetails;
+use App\Models\Department;
 use App\Models\Leave;
 use App\Models\Device;
 use App\Models\Employee;
@@ -169,13 +170,14 @@ $menuID = $request->id;
     $shiftQuery = Shift::query();
     $groupQuery = Group::query();
     $roleQuery = Role::query();
+    $departmentQuery = Department::query();
 
     $totalCountQuery = Employee::query();
     $activeCountQuery = Employee::query();
     $inActiveCountQuery = Employee::query();
     $loginQuery = Employee::query();
 
-    $query = Employee::with(['statusInfo','deviceInfo','shiftInfo','roleInfo','groupInfo','bankInfo'])->orderBy('id', 'desc');
+    $query = Employee::with(['statusInfo','deviceInfo','shiftInfo','roleInfo','groupInfo','bankInfo','departmentInfo'])->orderBy('id', 'desc');
 
     if ($device != 0) {
         $query->where('device_id', $device);
@@ -265,6 +267,7 @@ $menuID = $request->id;
     $shifts = $shiftQuery->where('status', 1)->get();
     $groups = $groupQuery->where('status', 1)->get();
     $roles = $roleQuery->where('status', 1)->get();
+    $departments = $departmentQuery->where('status', 1)->get();
 
     $statusList = $this->status($menuID,[1]);
 
@@ -285,6 +288,7 @@ $menuID = $request->id;
         'shifts',
         'groups',
         'roles',
+        'departments'
     ));
 }
 
@@ -379,7 +383,7 @@ public function employeeDetailsUpdate(Request $request)
         $employee->role_id = $request->role;
         $employee->shift_id = $request->shift;
         $employee->group_id = $request->group;
-        $employee->department = $request->department ?? '';
+        $employee->department = $request->department ?? 0;
         $employee->save();
 
         DB::commit();

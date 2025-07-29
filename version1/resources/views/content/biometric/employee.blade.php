@@ -309,7 +309,7 @@ use Carbon\Carbon;
                 <td style="min-width: 150px; max-width: 100%;">{{ $user->mobile_no }}</td>
                 <td style="min-width: 150px; max-width: 100%;">{{ $user->base_salary }}</td>
                 <td style="min-width: 150px; max-width: 100%;">{{ $user->roleInfo->role ?? '' }}</td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $user->department}}</td>
+                <td style="min-width: 150px; max-width: 100%;">{{ $user->departmentInfo->name ?? ''}}</td>
                 <td style="min-width: 150px; max-width: 100%;">{{ $user->deviceInfo->device_id ?? '' }}</td>
                 <td style="min-width: 150px; max-width: 100%;">{{ $user->shiftInfo->shift ?? ''}}</td>
                 <td style="min-width: 150px; max-width: 100%;">{{ $user->groupInfo->name ?? ''}}</td>
@@ -449,24 +449,18 @@ use Carbon\Carbon;
     </div>
 
     <!-- PAN & Department -->
-    <div class="row mb-2">
-      <div class="col-md-6 mb-2">
+    <div class="row mb-4">
+      <div class="col-md-12">
         <div class="form-floating form-floating-outline">
           <input type="text" class="form-control" id="pan" name="pan" placeholder="ABC123" />
           <label for="pan"><i class="mdi mdi-identifier"></i> PAN</label>
         </div>
       </div>
-      <div class="col-md-6">
-        <div class="form-floating form-floating-outline">
-          <input type="text" class="form-control" id="department" name="department" placeholder="Department" />
-          <label for="department"><i class="mdi mdi-office-building"></i> Department</label>
-        </div>
-      </div>
     </div>
 
     <!-- Role -->
-    <div class="row mb-4">
-      <div class="col-md-12">
+    <div class="row mb-2">
+      <div class="col-md-6 mb-2">
         <div class="form-floating form-floating-outline">
           <select id="role" name="role" class="form-select text-capitalize" required>
             <option value="" disabled selected>Select Role</option>
@@ -475,6 +469,17 @@ use Carbon\Carbon;
             @endforeach
           </select>
           <label for="role"><i class="mdi mdi-account-badge"></i> Role</label>
+        </div>
+      </div>
+      <div class="col-md-6">
+        <div class="form-floating form-floating-outline">
+          <select id="department" name="department" class="form-select text-capitalize" required>
+            <option value="" disabled selected>Select Department</option>
+            @foreach($departments as $department)
+              <option value="{{ $department->id }}">{{ $department->name }}</option>
+            @endforeach
+          </select>
+          <label for="department"><i class="mdi mdi-office-building"></i> Department</label>
         </div>
       </div>
     </div>
@@ -777,9 +782,11 @@ use Carbon\Carbon;
             document.getElementById('mobile_no').value = mobileNo;
             document.getElementById('address').value = address;
             document.getElementById('email').value = email;
-            document.getElementById('department').value = department;
             document.getElementById('emp_code').value = empCode;
             document.getElementById('pan').value = pan;
+            if (department != 0) {
+            document.getElementById('department').value = department;
+            }
             if (roleID != 0) {
               document.getElementById('role').value = roleID;
             }

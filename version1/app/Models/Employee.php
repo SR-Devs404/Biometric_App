@@ -67,4 +67,9 @@ public function bankInfo()
 {
         return $this->hasMany(BankDetails::class, 'user_id', 'id');
 }
+
+public function departmentInfo()
+{
+        return $this->belongsTo(Shift::class, 'department', 'id');
+}
 }
