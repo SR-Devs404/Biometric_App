@@ -389,6 +389,17 @@ public function employeeDetailsUpdate(Request $request)
         $employee->department = $request->department ?? 0;
         $employee->save();
 
+        $leave = Leave::where('device_id', $employee->device_id)->where('shift_id', $employee->shift_id)->where('group_id', $employee->group_id)->exists();
+
+        if(!$leave){
+
+            Leave::create([
+                'device_id' => $employee->device_id,
+                'shift_id' => $employee->shift_id,
+                'group_id' => $employee->group_id, 
+            ]);
+        }
+
         DB::commit();
 
         return response()->json(['success' => true, 'message' => 'Employee updated successfully!'], 200);
