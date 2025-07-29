@@ -61,7 +61,7 @@ Route::post('/shift-update', [CRMController::class, 'shiftUpdate'])->name('shift
 Route::post('/shift-status-update', [CRMController::class, 'shiftStatusUpdate'])->name('shift-status-update');
 
 //department
-Route::get('/department-list', [CRMController::class, 'departmentList'])->name('department-list');
+Route::get('/config-department', [CRMController::class, 'departmentList'])->name('config-department');
 Route::post('/department-creation', [CRMController::class, 'departmentCreation'])->name('department-create');
 Route::post('/department-updation', [CRMController::class, 'departmentUpdation'])->name('department-update');
 Route::post('/department-status-update', [CRMController::class, 'departmentStatusUpdate'])->name('department-status-update');
