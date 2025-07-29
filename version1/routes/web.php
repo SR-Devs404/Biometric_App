@@ -72,6 +72,10 @@ Route::post('/leave-delete', [CRMController::class, 'leaveDelete'])->name('leave
 Route::get('/punch', [BioMetricWebController::class, 'punchList'])->name('punch');
 Route::get('/employee', [BioMetricWebController::class, 'employeeList'])->name('employee');
 Route::post('/employee-status-update', [BioMetricWebController::class, 'employeeStatusUpdate'])->name('employee-status-update');
+Route::post('/employee-details-update', [BioMetricWebController::class, 'employeeDetailsUpdate'])->name('employee-details-update');
+Route::post('/employee-pay-update', [BioMetricWebController::class, 'employeePayUpdate'])->name('employee-pay-update');
+Route::post('/employee-bank-update', [BioMetricWebController::class, 'employeeBankUpdate'])->name('employee-bank-update');
+
 
 //userManagement
 Route::get('/manage-employee', [UserManagementController::class, 'userList'])->name('user-list');

@@ -319,4 +319,16 @@ try {
 
 }
 
+public function employeeDetailsUpdate(Request $request){
+
+}
+
+public function employeePayUpdate(Request $request){
+
+}
+
+public function employeeBankUpdate(Request $request){
+    
+}
+
 }
