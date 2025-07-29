@@ -90,7 +90,7 @@ use Carbon\Carbon;
             <!-- Reset Filters Button -->
             <button type="button" class="btn btn-danger ms-2" onclick="resetFilters()">Reset Filters</button>
         </div>
-        <form method="GET" action="{{ route('department-list') }}" id="filterForm">
+        <form method="GET" action="{{ route('config-department') }}" id="filterForm">
             
     </div>
 </div>
@@ -326,7 +326,7 @@ use Carbon\Carbon;
   var menuID = "{{ $menuID }}";
     window.routes = {
         dataDelete: "{{ route('data-delete') }}",
-        clientList: "{{ route('department-list') }}?id=" + menuID
+        clientList: "{{ route('config-department') }}?id=" + menuID
     };
     csrfToken = "{{ csrf_token() }}";  // Corrected the variable name
 </script>
