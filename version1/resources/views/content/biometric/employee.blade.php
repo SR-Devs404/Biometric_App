@@ -450,7 +450,7 @@ use Carbon\Carbon;
       <div class="col-md-12">
         <div class="form-floating form-floating-outline">
           <select id="role" name="role" class="form-select text-capitalize" required>
-            <option value="0">Select Role</option>
+            <option value="">Select Role</option>
             @foreach($roles as $role)
               <option value="{{ $role->id }}">{{ $role->role }}</option>
             @endforeach
@@ -465,7 +465,7 @@ use Carbon\Carbon;
       <div class="col-md-6 mb-2">
         <div class="form-floating form-floating-outline">
           <select id="group" name="group" class="form-select text-capitalize" required>
-            <option value="0">Select Group</option>
+            <option value="">Select Group</option>
             @foreach($groups as $group)
               <option value="{{ $group->id }}">{{ $group->name }}</option>
             @endforeach
@@ -476,7 +476,7 @@ use Carbon\Carbon;
       <div class="col-md-6">
         <div class="form-floating form-floating-outline">
           <select id="shift" name="shift" class="form-select text-capitalize" required>
-            <option value="0">Select Shift</option>
+            <option value="">Select Shift</option>
             @foreach($shifts as $shift)
               <option value="{{ $shift->id }}">{{ $shift->shift }}</option>
             @endforeach
@@ -564,25 +564,7 @@ use Carbon\Carbon;
     };
     csrfToken = "{{ csrf_token() }}";  // Corrected the variable name
 </script>
-<script> 
-  document.getElementById('user-form').addEventListener('submit', function(e) {
-  const role = document.getElementById('role').value;
-  const group = document.getElementById('group').value;
-  const shift = document.getElementById('shift').value;
 
-  let messages = [];
-
-  if (role === '0') messages.push('Please select a valid Role');
-  if (group === '0') messages.push('Please select a valid Group');
-  if (shift === '0') messages.push('Please select a valid Shift');
-
-  if (messages.length > 0) {
-    e.preventDefault(); // prevent form submission
-    alert(messages.join('\n'));
-  }
-});
-
-</script>
 <script>
     document.addEventListener('DOMContentLoaded', function () {
     document.querySelectorAll('.view-details').forEach(item => {
