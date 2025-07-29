@@ -401,10 +401,10 @@ use Carbon\Carbon;
     </div>
 
     <!-- Employee Code & Mobile -->
-    <div class="row mb-4">
-      <div class="col-md-6">
+    <div class="row mb-2">
+      <div class="col-md-6 mb-2">
         <div class="form-floating form-floating-outline">
-          <input type="text" class="form-control" id="emp_code" name="emp_code" required />
+          <input type="text" class="form-control" id="emp_code" name="emp_code"/>
           <label for="emp_code"><i class="mdi mdi-card-account-details"></i> Employee Code</label>
         </div>
       </div>
@@ -430,8 +430,8 @@ use Carbon\Carbon;
     </div>
 
     <!-- PAN & Department -->
-    <div class="row mb-4">
-      <div class="col-md-6">
+    <div class="row mb-2">
+      <div class="col-md-6 mb-2">
         <div class="form-floating form-floating-outline">
           <input type="text" class="form-control" id="pan" name="pan" />
           <label for="pan"><i class="mdi mdi-identifier"></i> PAN</label>
@@ -461,8 +461,8 @@ use Carbon\Carbon;
     </div>
 
     <!-- Group & Shift -->
-    <div class="row mb-4">
-      <div class="col-md-6">
+    <div class="row mb-2">
+      <div class="col-md-6 mb-2">
         <div class="form-floating form-floating-outline">
           <select id="group" name="group" class="form-select text-capitalize" required>
             <option value="0">Select Group</option>
@@ -717,7 +717,7 @@ $(document).ready(function () {
                 const formData = $(this).serialize();
                 showLoader();
                 $.ajax({
-                    url: "{{ route('user-update') }}",
+                    url: "{{ route('employee-details-update') }}",
                     type: 'POST',
                     data: formData,
                     success: function (response) {
