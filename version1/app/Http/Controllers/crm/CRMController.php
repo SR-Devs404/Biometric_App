@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\crm;
 
 use App\Http\Controllers\Controller;
+use App\Models\Department;
 use App\Models\Device;
 use App\Models\Group;
 use App\Models\Leave;
@@ -1702,6 +1703,167 @@ public function leaveDelete(Request $request)
         'message' => 'Leave(s) removed successfully!'
     ]);
 }
+
+public function departmentList(Request $request){
+    $menuID = $request->id;
+
+    $filterDateRange = $request->input('filter_date_range'); 
+    $search = $request->input('search'); 
+    
+    $totalCountQuery = Department::query();
+    $activeCountQuery = Department::query();
+    $inActiveCountQuery = Department::query();
+
+    $query = Department::with('statusInfo')->with('createdByInfo:id,name')->with('updatedByInfo:id,name')->orderBy('id', 'desc');
+
+   
+    if (!empty($filterDateRange)) {
+
+        $dates = explode(' to ', $filterDateRange);
+        if (count($dates) == 2) {
+            $startDate = $dates[0];
+            $endDate = $dates[1];
+
+            $query->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
+        }
+    }
+   
+
+    if (!empty($search)) {
+        $query->where(function ($query) use ($search) {
+            $query->where('name', 'LIKE', "%{$search}%")
+                  
+                ->orWhereHas('createdByInfo', function ($q) use ($search) {
+                    $q->where('name', 'LIKE', "%{$search}%");
+        
+                })
+                ->orWhereHas('updatedByInfo', function ($q) use ($search) {
+                    $q->where('name', 'LIKE', "%{$search}%");
+        
+                })
+                ->orWhereHas('statusInfo', function ($q) use ($search) {
+                    $q->where('name', 'LIKE', "%{$search}%");  
+                });
+                      
+        });
+    }
+
+    $List = $query->paginate(100)->appends($request->query());
+
+    $totalCount = $totalCountQuery->count();
+    $activeCount = $activeCountQuery->where('status', 1)->count();
+    $inActiveCount = $inActiveCountQuery->where('status',2)->count();
+
+    $statusList = $this->status($menuID,[1]);
+    
+    return view('content.crm.department', compact('List','statusList','menuID','totalCount','activeCount','inActiveCount'));
+
+    
+}
+
+public function departmentCreation(Request $request){
+   
+    $request->validate([
+        'name' => 'required|string|unique:departments,name',        
+    ]);
+  
+    try {
+        // Start the transaction
+        DB::beginTransaction();
+
+        // Create new Gst entry in the Gst table
+        $departemnt = Department::create([
+            'name' => $request->name,            
+            'description' => $request->description,
+            'status' =>1,
+        ]);
+
+        
+        DB::commit();
+
+        return response()->json(['success' => true, 'message' => 'Department created successfully!'], 200);
+
+    } catch (\Exception $e) {
+        // Rollback the transaction on error
+        if (DB::transactionLevel() > 0) {
+            DB::rollBack();
+        }
+
+        return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 400);
+    }
+}
+
+public function departmentUpdation(Request $request){
+    
+    $request->validate([
+            'name' => 'required|string|unique:departments,name,' . $request->id,
+        ]);
+
+    try {
+        DB::beginTransaction();
+
+        $id = $request->id;
+       
+        $departemnt= Department::find($id);
+
+        if ($departemnt) {
+            $departemnt->name = $request->name;                  
+            $departemnt->description = $request->description;
+            $departemnt->save();
+
+            DB::commit();
+    
+           
+            
+        
+            return response()->json(['success' => true, 'message' => 'Department updated successfully!'], 200);
+        } else {
+            return response()->json(['success' => false, 'message' => 'Not found!'], 404);
+        }
+
+    } catch (\Exception $e) {
+        // Rollback the transaction on error
+        if (DB::transactionLevel() > 0) {
+            DB::rollBack();
+        }
+
+        return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 400);
+    }     
+
+}
+ public function departmentStatusUpdate(Request $request){
+
+        try {
+            DB::beginTransaction();
+    
+            $id = $request->data1_id;
+        
+            $departemnt = Department::find($id);
+         
+        
+            if ($departemnt) {
+             
+                $departemnt->status = $request->status;
+                $departemnt->save();
+    
+                DB::commit();
+        
+                return response()->json(['success' => true, 'message' => 'Status Updated Successfully!'], 200);
+            } else {
+                return response()->json(['success' => false, 'message' => ' Not Found'], 404);
+            }
+    
+         } catch (\Exception $e) {
+        //     // Rollback the transaction on error
+             if (DB::transactionLevel() > 0) {
+                 DB::rollBack();
+             }
+    
+             return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 400);
+         }     
+    
+
+    }
 
     
 }
