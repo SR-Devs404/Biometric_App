@@ -781,7 +781,7 @@ $(document).ready(function () {
 
     $('#salary-form').on('submit', function (e) {
         e.preventDefault();
-        $('#tenantRegistrationModal').modal('hide');
+        $('#salaryModal').modal('hide');
 
         Swal.fire({
             title: 'Are you sure?',
