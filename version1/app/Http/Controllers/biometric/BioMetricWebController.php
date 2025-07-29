@@ -394,7 +394,48 @@ public function employeeDetailsUpdate(Request $request)
 }
 
 public function employeePayUpdate(Request $request){
+$request->validate([
+        'id' => 'required|integer',
+        'base_salary' => 'required|numeric',
+        'pf' => 'required|numeric',
+        'esi' => 'required|numeric',
+        'pt' => 'required|numeric',
+        'tds' => 'required|numeric',
+        'lwp' => 'required|numeric',
+        'ml' => 'required|numeric',
+    ]);
 
+    try {
+        DB::beginTransaction();
+
+        $id = $request->id;
+        $employee = Employee::find($id);
+
+        if (!$employee) {
+            return response()->json(['success' => false, 'message' => 'Employee not found.'], 404);
+        }
+
+        
+        // Update fields
+        $employee->base_salary = $request->base_salary ?? 0;
+        $employee->pf = $request->pf ?? 0;
+        $employee->esi = $request->esi ?? 0;
+        $employee->pt = $request->pt ?? 0;
+        $employee->tds = $request->tds ?? 0;
+        $employee->lwp = $request->lwp ?? 0;
+        $employee->ml = $request->ml ?? 0;
+        $employee->save();
+
+        DB::commit();
+
+        return response()->json(['success' => true, 'message' => 'Salary Info updated successfully!'], 200);
+
+    } catch (\Exception $e) {
+        if (DB::transactionLevel() > 0) {
+            DB::rollBack();
+        }
+        return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 500);
+    }
 }
 
 public function employeeBankUpdate(Request $request){

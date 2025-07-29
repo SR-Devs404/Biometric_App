@@ -533,7 +533,7 @@ use Carbon\Carbon;
     <div class="row mb-4">
       <div class="col-md-12">
         <div class="form-floating form-floating-outline">
-          <input type="number" step="0.01" class="form-control" id="base_salary" name="base_salary" required />
+          <input type="text" class="form-control" id="base_salary" name="base_salary" required pattern="^\d+$" inputmode="numeric" oninput="validateInteger(this)" />
           <label for="base_salary"><i class="mdi mdi-currency-inr"></i> Base Salary</label>
         </div>
       </div>
@@ -543,13 +543,13 @@ use Carbon\Carbon;
     <div class="row mb-2">
       <div class="col-md-6 mb-2">
         <div class="form-floating form-floating-outline">
-          <input type="number" step="0.01" class="form-control" id="pf" name="pf" required/>
+          <input type="text" class="form-control" id="pf" name="pf" required pattern="^\d+(\.\d{1,2})?$" inputmode="decimal" oninput="validateDecimal(this)" />
           <label for="pf"><i class="mdi mdi-bank-outline"></i> Provident Fund (PF%)</label>
         </div>
       </div>
       <div class="col-md-6">
         <div class="form-floating form-floating-outline">
-          <input type="number" step="0.01" class="form-control" id="esi" name="esi" required/>
+          <input type="text" class="form-control" id="esi" name="esi" required pattern="^\d+(\.\d{1,2})?$" inputmode="decimal" oninput="validateDecimal(this)" />
           <label for="esi"><i class="mdi mdi-hospital-box-outline"></i> Employees State Insurance (ESI%)</label>
         </div>
       </div>
@@ -559,13 +559,13 @@ use Carbon\Carbon;
     <div class="row mb-2">
       <div class="col-md-6 mb-2">
         <div class="form-floating form-floating-outline">
-          <input type="number" step="0.01" class="form-control" id="pt" name="pt" />
+          <input type="text" class="form-control" id="pt" name="pt" pattern="^\d+(\.\d{1,2})?$" inputmode="decimal" oninput="validateDecimal(this)" />
           <label for="pt"><i class="mdi mdi-file-certificate-outline"></i> Professional Tax (PT%)</label>
         </div>
       </div>
       <div class="col-md-6">
         <div class="form-floating form-floating-outline">
-          <input type="number" step="0.01" class="form-control" id="tds" name="tds" />
+          <input type="text" class="form-control" id="tds" name="tds" pattern="^\d+(\.\d{1,2})?$" inputmode="decimal" oninput="validateDecimal(this)" />
           <label for="tds"><i class="mdi mdi-finance"></i> Tax Deducted at Source (TDS%)</label>
         </div>
       </div>
@@ -575,13 +575,13 @@ use Carbon\Carbon;
     <div class="row mb-2">
       <div class="col-md-6 mb-2">
         <div class="form-floating form-floating-outline">
-          <input type="number" step="1" class="form-control" id="ml" name="ml" />
+          <input type="text" class="form-control" id="ml" name="ml" pattern="^\d+$" inputmode="numeric" oninput="validateInteger(this)" />
           <label for="ml"><i class="mdi mdi-calendar-heart"></i> Medical Leave (Per Year)</label>
         </div>
       </div>
       <div class="col-md-6">
         <div class="form-floating form-floating-outline">
-          <input type="number" step="1" class="form-control" id="lwp" name="lwp" />
+          <input type="text" step="1" class="form-control" id="lwp" name="lwp" pattern="^\d+$" inputmode="numeric" oninput="validateInteger(this)" />
           <label for="lwp"><i class="mdi mdi-calendar-check-outline"></i> Leave with Pay (Per Year)</label>
         </div>
       </div>
@@ -656,57 +656,25 @@ use Carbon\Carbon;
     };
     csrfToken = "{{ csrf_token() }}";  // Corrected the variable name
 </script>
-
 <script>
-    document.addEventListener('DOMContentLoaded', function () {
-    document.querySelectorAll('.view-details').forEach(item => {
-        item.addEventListener('click', function () {
-            let row = this.closest('tr');
+  function validateDecimal(el) {
+    const regex = /^\d+(\.\d{0,2})?$/;
+    if (!regex.test(el.value)) {
+      el.value = el.value.slice(0, -1);
+    }
+  }
 
-            // Get data from row attributes
-            data-baseSalary="{{ $user->base_salary }}"
-            data-pf="{{ $user->pf }}"
-            data-esi="{{ $user->esi }}"
-            data-pt="{{ $user->pt }}"
-            data-tds="{{ $user->tds }}"
-            data-lwp="{{ $user->lwp }}"
-            data-ml="{{ $user->ml }}"
-            let id = row.getAttribute('data-id');
-            let userID = row.getAttribute('data-userID');
-            let baseSalary = row.getAttribute('data-baseSalary');
-            let pf = row.getAttribute('data-pf');
-            let esi = row.getAttribute('data-esi');
-            let pt = row.getAttribute('data-pt');
-            let tds = row.getAttribute('data-tds');
-            let lwp = row.getAttribute('data-lwp');
-            let ml = row.getAttribute('data-ml');
-          
-            // Populate modal fields
-            document.getElementById('salaryModalLabel').innerText = `Employee: ${userID}`;
-            document.getElementById('id').value = id;
-            document.getElementById('base_salary').value = baseSalary;
-            document.getElementById('pf').value = pf;
-            document.getElementById('esi').value = esi;
-            document.getElementById('pt').value = pt;
-            document.getElementById('tds').value = tds;
-            document.getElementById('lwp').value = lwp;
-            document.getElementById('ml').value = ml;
-            
-          
-            // Show the modal
-            var modal = new bootstrap.Modal(document.getElementById('userModal'), {});
-            modal.show();
-        });
-    });
-
-
-});
-
+  function validateInteger(el) {
+    const regex = /^\d+$/;
+    if (!regex.test(el.value)) {
+      el.value = el.value.replace(/\D/g, '');
+    }
+  }
 </script>
 
 <script>
     document.addEventListener('DOMContentLoaded', function () {
-    document.querySelectorAll('.salary-details').forEach(item => {
+    document.querySelectorAll('.view-details').forEach(item => {
         item.addEventListener('click', function () {
             let row = this.closest('tr');
 
@@ -727,7 +695,7 @@ use Carbon\Carbon;
             let role = row.getAttribute('data-role');
             let device = row.getAttribute('data-device');
             let shift = row.getAttribute('data-shift');
-            let group = row.getAttribute('data-group');
+
           
             // Populate modal fields
             document.getElementById('userModalLabel').innerText = `Employee: ${userID}`;
@@ -752,6 +720,45 @@ use Carbon\Carbon;
             
 
             // Show the modal
+            var modal = new bootstrap.Modal(document.getElementById('userModal'), {});
+            modal.show();
+        });
+    });
+
+
+});
+
+</script>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+    document.querySelectorAll('.salary-details').forEach(item => {
+        item.addEventListener('click', function () {
+            let row = this.closest('tr');
+
+            // Get data from row attributes
+            let id = row.getAttribute('data-id');
+            let userID = row.getAttribute('data-userID');
+            let baseSalary = row.getAttribute('data-baseSalary');
+            let pf = row.getAttribute('data-pf');
+            let esi = row.getAttribute('data-esi');
+            let pt = row.getAttribute('data-pt');
+            let tds = row.getAttribute('data-tds');
+            let lwp = row.getAttribute('data-lwp');
+            let ml = row.getAttribute('data-ml');
+          
+            // Populate modal fields
+            document.getElementById('salaryModalLabel').innerText = `Employee: ${userID}`;
+            document.getElementById('salary_id').value = id;
+            document.getElementById('base_salary').value = baseSalary;
+            document.getElementById('pf').value = pf;
+            document.getElementById('esi').value = esi;
+            document.getElementById('pt').value = pt;
+            document.getElementById('tds').value = tds;
+            document.getElementById('lwp').value = lwp;
+            document.getElementById('ml').value = ml;
+            
+            // Show the modal
             var modal = new bootstrap.Modal(document.getElementById('salaryModal'), {});
             modal.show();
         });
@@ -766,13 +773,13 @@ use Carbon\Carbon;
 <script>
 $(document).ready(function () {
     // Prevent form submission on Enter key press
-    $('#tenant-form').on('keydown', function (e) {
+    $('#salary-form').on('keydown', function (e) {
         if (e.key === "Enter") {
             e.preventDefault(); // Stop form submission
         }
     });
 
-    $('#tenant-form').on('submit', function (e) {
+    $('#salary-form').on('submit', function (e) {
         e.preventDefault();
         $('#tenantRegistrationModal').modal('hide');
 
@@ -789,7 +796,7 @@ $(document).ready(function () {
                 const formData = $(this).serialize();
                 showLoader();
                 $.ajax({
-                    url: "{{ route('user-create') }}",
+                    url: "{{ route('employee-pay-update') }}",
                     type: 'POST',
                     data: formData,
                     success: function (response) {
