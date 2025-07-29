@@ -5,6 +5,7 @@ namespace App\Http\Controllers\biometric;
 use App\Http\Controllers\Controller;
 use App\Models\Punch;
 use App\Models\Attendance;
+use App\Models\BankDetails;
 use App\Models\Leave;
 use App\Models\Device;
 use App\Models\Employee;
@@ -440,6 +441,67 @@ $request->validate([
 
 public function employeeBankUpdate(Request $request){
 
+        $request->validate([
+            'name' => 'required|string',
+            'ac_no' => 'required|string',
+            'ifsc' => 'required|string',
+            'branch' => 'nullable|string',
+            'address' => 'nullable|string',
+            'id' => 'required|integer',
+            'bank_id' => 'required|integer'
+        ]);
+
+        try {
+            DB::beginTransaction();
+    
+            $id = $request->id;
+    
+            $bankID = $request->bank_id;
+
+    
+            
+            if($bankID == 0){
+                if (!empty($request->name) && !empty($request->ac_no) && !empty($request->ifsc)) {
+            
+                    // Create bank details if all fields are filled
+                    $bankDetails = BankDetails::create([
+                        'user_id' => $id, // Assuming you link bank details to the client
+                        'name' => $request->name,
+                        'ac_no' => $request->ac_no,
+                        'ifsc' => $request->ifsc,
+                        'address' => $request->address,
+                        'branch' => $request->branch,
+
+                    ]);
+                }
+            }
+            else{
+
+                $bankDetails = BankDetails::find($bankID);
+                if($bankDetails){
+
+                       $bankDetails->user_id = $id; // Assuming you link bank details to the client
+                       $bankDetails->name = $request->name;
+                       $bankDetails->ac_no = $request->ac_no;
+                       $bankDetails->ifsc = $request->ifsc;
+                       $bankDetails->address = $request->address;
+                       $bankDetails->branch = $request->branch;
+                       $bankDetails->save();
+
+                }
+            }
+            
+                DB::commit();
+                return response()->json(['success' => true, 'message' => 'Bank Info Update Successfully'], 200);
+            
+            } catch (\Exception $e) {
+                // Rollback the transaction on error uiuoirewruwoerwe
+                if (DB::transactionLevel() > 0) {
+                    DB::rollBack();
+                }
+        
+                return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 400);
+            }
 }
 
 }

@@ -266,6 +266,15 @@ use Carbon\Carbon;
             data-tds="{{ $user->tds }}"
             data-lwp="{{ $user->lwp }}"
             data-ml="{{ $user->ml }}"
+
+            @foreach ( $user->bankInfo as $bank )
+            data-bank-name = "{{ $bank->name }}"
+            data-ac-no = "{{ $bank->ac_no }}"
+            data-ifsc-code = "{{ $bank->ifsc }}"
+            data-branch = "{{ $bank->branch }}"
+            data-address-bank = "{{ $bank->address }}"
+            data-bank-id = "{{ $bank->id }}"
+            @endforeach
           >
             
           <td>
@@ -404,7 +413,7 @@ use Carbon\Carbon;
     <div class="row mb-4">
       <div class="col-md-12">
         <div class="form-floating form-floating-outline">
-          <input type="text" class="form-control" id="name" name="name" required />
+          <input type="text" class="form-control" id="name" name="name" placeholder="Name" required />
           <label for="name"><i class="mdi mdi-account"></i> Name</label>
         </div>
       </div>
@@ -414,13 +423,13 @@ use Carbon\Carbon;
     <div class="row mb-2">
       <div class="col-md-6 mb-2">
         <div class="form-floating form-floating-outline">
-          <input type="text" class="form-control" id="emp_code" name="emp_code"/>
+          <input type="text" class="form-control" id="emp_code" name="emp_code" placeholder="E01"/>
           <label for="emp_code"><i class="mdi mdi-card-account-details"></i> Employee Code</label>
         </div>
       </div>
       <div class="col-md-6">
         <div class="form-floating form-floating-outline">
-          <input type="text" class="form-control" id="mobile_no" name="mobile" required 
+          <input type="text" class="form-control" id="mobile_no" name="mobile" placeholder="123456" required 
                  pattern="\d{10}" maxlength="10" minlength="10" 
                  title="Enter exactly 10 digits"
                  oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 10);" />
@@ -433,7 +442,7 @@ use Carbon\Carbon;
     <div class="row mb-4">
       <div class="col-md-12">
         <div class="form-floating form-floating-outline">
-          <input type="email" class="form-control" id="email" name="email" />
+          <input type="email" class="form-control" id="email" name="email" placeholder="example@gmail.com" />
           <label for="email"><i class="mdi mdi-email"></i> Email</label>
         </div>
       </div>
@@ -443,13 +452,13 @@ use Carbon\Carbon;
     <div class="row mb-2">
       <div class="col-md-6 mb-2">
         <div class="form-floating form-floating-outline">
-          <input type="text" class="form-control" id="pan" name="pan" />
+          <input type="text" class="form-control" id="pan" name="pan" placeholder="ABC123" />
           <label for="pan"><i class="mdi mdi-identifier"></i> PAN</label>
         </div>
       </div>
       <div class="col-md-6">
         <div class="form-floating form-floating-outline">
-          <input type="text" class="form-control" id="department" name="department" />
+          <input type="text" class="form-control" id="department" name="department" placeholder="Department" />
           <label for="department"><i class="mdi mdi-office-building"></i> Department</label>
         </div>
       </div>
@@ -500,7 +509,7 @@ use Carbon\Carbon;
     <div class="row mb-4">
       <div class="col-md-12">
         <div class="form-floating form-floating-outline">
-          <textarea id="address" name="address" class="form-control" style="height: 100px"></textarea>
+          <textarea id="address" name="address" class="form-control" style="height: 100px" placeholder="Address"></textarea>
           <label for="address"><i class="mdi mdi-map-marker"></i> Address</label>
         </div>
       </div>
@@ -598,6 +607,70 @@ use Carbon\Carbon;
   </div>
 </div>
 
+<div class="modal fade" id="bankModal" tabindex="-1" aria-labelledby="bankModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="bankModalLabel"></h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <form id="bank-form">
+          @csrf
+          <input type="hidden" class="form-control" id="bank_user_id" name="id" value="0" />
+          <input type="hidden" class="form-control" id="bank_id" name="bank_id" value="0" />        
+
+          <!-- Bank Name & Branch -->
+          <div class="row mb-2">
+            <div class="col-md-6 mb-2">
+              <div class="form-floating form-floating-outline">
+                <input type="text" class="form-control" id="bank_name" name="name" placeholder="Bank Name" required />
+                <label for="bank_name"><i class="mdi mdi-bank-outline"></i> Bank Name</label>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="form-floating form-floating-outline">
+                <input type="text" class="form-control" id="branch" name="branch" placeholder="Branch"/>
+                <label for="branch"><i class="mdi mdi-office-building-marker-outline"></i> Branch</label>
+              </div>
+            </div>
+          </div>
+
+          <!-- Account Number & IFC -->
+          <div class="row mb-2">
+            <div class="col-md-6 mb-2">
+              <div class="form-floating form-floating-outline">
+                <input type="text" class="form-control" id="ac_no" name="ac_no" placeholder="12345" required />
+                <label for="ac_no"><i class="mdi mdi-credit-card-outline"></i> Account No</label>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="form-floating form-floating-outline">
+                <input type="text" class="form-control" id="ifsc" name="ifsc" placeholder="ABC123"/>
+                <label for="ifsc"><i class="mdi mdi-barcode"></i> IFSC Code</label>
+              </div>
+            </div>
+          </div>
+
+          <!-- Address -->
+          <div class="row mb-4">
+            <div class="col-md-12">
+              <div class="form-floating form-floating-outline">
+                <textarea id="bank_address" name="address" class="form-control" style="height: 100px" placeholder="Address"></textarea>
+                <label for="bank_address"><i class="mdi mdi-map-marker-outline"></i> Address</label>
+              </div>
+            </div>
+          </div>
+        </form>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+        <button type="submit" class="btn btn-primary" form="bank-form">Update</button>
+      </div>
+    </div>
+  </div>
+</div>
 
 
 <!-- Alert container -->
@@ -769,6 +842,44 @@ use Carbon\Carbon;
 
 </script>
 
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+    document.querySelectorAll('.bank-details').forEach(item => {
+        item.addEventListener('click', function () {
+            let row = this.closest('tr');
+
+            // Get data from row attributes
+            let id = row.getAttribute('data-id');
+            let userID = row.getAttribute('data-userID');
+            let bank_name = row.getAttribute('data-bank-name');
+            let ac_no = row.getAttribute('data-ac-no');
+            let ifsc = row.getAttribute('data-ifsc-code');
+            let branch = row.getAttribute('data-branch');
+            let bank_address = row.getAttribute('data-address-bank');
+            let bank_id = row.getAttribute('data-bank-id') || 0;
+
+            // Populate modal fields
+            document.getElementById('bankModalLabel').innerText = `Employee: ${userID}`;
+            document.getElementById('bank_user_id').value = id;
+            document.getElementById('bank_id').value = bank_id;
+            document.getElementById('bank_name').value = bank_name;
+            document.getElementById('branch').value = branch;
+            document.getElementById('ac_no').value = ac_no;
+            document.getElementById('ifsc').value = ifsc;
+            document.getElementById('bank_address').value = bank_address;
+
+            // Show the modal
+            var modal = new bootstrap.Modal(document.getElementById('bankModal'), {});
+            modal.show();
+        });
+    });
+
+
+});
+
+</script>
+
+
 
 <script>
 $(document).ready(function () {
@@ -852,6 +963,90 @@ $(document).ready(function () {
     }
 });
 </script>
+
+<script>
+$(document).ready(function () {
+    // Prevent form submission on Enter key press
+    $('#bank-form').on('keydown', function (e) {
+        if (e.key === "Enter") {
+            e.preventDefault(); // Stop form submission
+        }
+    });
+
+    $('#bank-form').on('submit', function (e) {
+        e.preventDefault();
+        $('#bankModal').modal('hide');
+
+        Swal.fire({
+            title: 'Are you sure?',
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#3085d6',
+            cancelButtonColor: '#d33',
+            confirmButtonText: 'Yes, submit it!',
+            reverseButtons: true,
+        }).then((result) => {
+            if (result.isConfirmed) {
+                const formData = $(this).serialize();
+                showLoader();
+                $.ajax({
+                    url: "{{ route('employee-bank-update') }}",
+                    type: 'POST',
+                    data: formData,
+                    success: function (response) {
+                        if (response.success) {
+                          hideLoader();
+                            showAlert(response.message, 'alert-success', 'mdi mdi-check-circle-outline');
+                            setTimeout(() => {
+                                location.reload();
+                            }, 3000);
+                        } else {
+                          hideLoader();
+                            showAlert(response.message, 'alert-danger', 'mdi mdi-alert-outline');
+                            setTimeout(() => {
+                                // location.reload();
+                            }, 3000);
+                        }
+                    },
+                    error: function (xhr, status, error) {
+                      hideLoader();
+                        const message = xhr.responseJSON?.message || 'An unexpected error occurred.';
+                        showAlert(message, 'alert-danger', 'mdi mdi-alert-outline');
+                        setTimeout(() => {
+                            // location.reload();
+                        }, 3000);
+                    }
+                });
+            }
+        });
+    });
+
+    function showLoader() {
+        $('#loadingOverlay').fadeIn();
+    }
+
+    function hideLoader() {
+        $('#loadingOverlay').fadeOut();
+    }
+
+    function showAlert(message, alertType, iconClass) {
+        $('#alertMessage').text(message);
+        $('#alertContainer').removeClass('alert-success alert-danger').addClass(alertType);
+        $('#alertContainer').show();
+        $('#alertContainer .icon-left i').attr('class', iconClass);
+
+        $('.progress-bar').css('width', '100%');
+        setTimeout(() => {
+            $('.progress-bar').css('width', '0%');
+        }, 50);
+
+        setTimeout(() => {
+            $('#alertContainer').fadeOut();
+        }, 3000);
+    }
+});
+</script>
+
   
 <script>
 $(document).ready(function () {
