@@ -258,6 +258,14 @@ use Carbon\Carbon;
             data-device="{{ $user->deviceInfo->device_id ?? '' }}"
             data-shift="{{ $user->shiftInfo->shift ?? '' }}"
             data-group="{{ $user->groupInfo->name ?? '' }}"
+
+            data-baseSalary="{{ $user->base_salary }}"
+            data-pf="{{ $user->pf }}"
+            data-esi="{{ $user->esi }}"
+            data-pt="{{ $user->pt }}"
+            data-tds="{{ $user->tds }}"
+            data-lwp="{{ $user->lwp }}"
+            data-ml="{{ $user->ml }}"
           >
             
           <td>
@@ -509,6 +517,88 @@ use Carbon\Carbon;
   </div>
 </div>
 
+<div class="modal fade" id="salaryModal" tabindex="-1" aria-labelledby="salaryModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="salaryModalLabel"></h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+  <form id="salary-form">
+    @csrf
+    <input type="hidden" class="form-control" id="salary_id" name="id" value="0" />
+
+        <!-- Base Salary -->
+    <div class="row mb-4">
+      <div class="col-md-12">
+        <div class="form-floating form-floating-outline">
+          <input type="number" step="0.01" class="form-control" id="base_salary" name="base_salary" required />
+          <label for="base_salary"><i class="mdi mdi-currency-inr"></i> Base Salary</label>
+        </div>
+      </div>
+    </div>
+
+    <!-- PF and ESI -->
+    <div class="row mb-2">
+      <div class="col-md-6 mb-2">
+        <div class="form-floating form-floating-outline">
+          <input type="number" step="0.01" class="form-control" id="pf" name="pf" required/>
+          <label for="pf"><i class="mdi mdi-bank-outline"></i> Provident Fund (PF%)</label>
+        </div>
+      </div>
+      <div class="col-md-6">
+        <div class="form-floating form-floating-outline">
+          <input type="number" step="0.01" class="form-control" id="esi" name="esi" required/>
+          <label for="esi"><i class="mdi mdi-hospital-box-outline"></i> Employees State Insurance (ESI%)</label>
+        </div>
+      </div>
+    </div>
+
+    <!-- PT and TDS -->
+    <div class="row mb-2">
+      <div class="col-md-6 mb-2">
+        <div class="form-floating form-floating-outline">
+          <input type="number" step="0.01" class="form-control" id="pt" name="pt" />
+          <label for="pt"><i class="mdi mdi-file-certificate-outline"></i> Professional Tax (PT%)</label>
+        </div>
+      </div>
+      <div class="col-md-6">
+        <div class="form-floating form-floating-outline">
+          <input type="number" step="0.01" class="form-control" id="tds" name="tds" />
+          <label for="tds"><i class="mdi mdi-finance"></i> Tax Deducted at Source (TDS%)</label>
+        </div>
+      </div>
+    </div>
+
+    <!-- Leave Section -->
+    <div class="row mb-2">
+      <div class="col-md-6 mb-2">
+        <div class="form-floating form-floating-outline">
+          <input type="number" step="1" class="form-control" id="ml" name="ml" />
+          <label for="ml"><i class="mdi mdi-calendar-heart"></i> Medical Leave (Per Year)</label>
+        </div>
+      </div>
+      <div class="col-md-6">
+        <div class="form-floating form-floating-outline">
+          <input type="number" step="1" class="form-control" id="lwp" name="lwp" />
+          <label for="lwp"><i class="mdi mdi-calendar-check-outline"></i> Leave with Pay (Per Year)</label>
+        </div>
+      </div>
+    </div>
+
+  </form>
+</div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+        <button type="submit" class="btn btn-primary" form="salary-form">Update</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+
 
 <!-- Alert container -->
 @include('content.alert.alert')
@@ -574,6 +664,53 @@ use Carbon\Carbon;
             let row = this.closest('tr');
 
             // Get data from row attributes
+            data-baseSalary="{{ $user->base_salary }}"
+            data-pf="{{ $user->pf }}"
+            data-esi="{{ $user->esi }}"
+            data-pt="{{ $user->pt }}"
+            data-tds="{{ $user->tds }}"
+            data-lwp="{{ $user->lwp }}"
+            data-ml="{{ $user->ml }}"
+            let id = row.getAttribute('data-id');
+            let userID = row.getAttribute('data-userID');
+            let baseSalary = row.getAttribute('data-baseSalary');
+            let pf = row.getAttribute('data-pf');
+            let esi = row.getAttribute('data-esi');
+            let pt = row.getAttribute('data-pt');
+            let tds = row.getAttribute('data-tds');
+            let lwp = row.getAttribute('data-lwp');
+            let ml = row.getAttribute('data-ml');
+          
+            // Populate modal fields
+            document.getElementById('salaryModalLabel').innerText = `Employee: ${userID}`;
+            document.getElementById('id').value = id;
+            document.getElementById('base_salary').value = baseSalary;
+            document.getElementById('pf').value = pf;
+            document.getElementById('esi').value = esi;
+            document.getElementById('pt').value = pt;
+            document.getElementById('tds').value = tds;
+            document.getElementById('lwp').value = lwp;
+            document.getElementById('ml').value = ml;
+            
+          
+            // Show the modal
+            var modal = new bootstrap.Modal(document.getElementById('userModal'), {});
+            modal.show();
+        });
+    });
+
+
+});
+
+</script>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+    document.querySelectorAll('.salary-details').forEach(item => {
+        item.addEventListener('click', function () {
+            let row = this.closest('tr');
+
+            // Get data from row attributes
             let id = row.getAttribute('data-id');
             let userID = row.getAttribute('data-userID');
             let name = row.getAttribute('data-name');
@@ -615,7 +752,7 @@ use Carbon\Carbon;
             
 
             // Show the modal
-            var modal = new bootstrap.Modal(document.getElementById('userModal'), {});
+            var modal = new bootstrap.Modal(document.getElementById('salaryModal'), {});
             modal.show();
         });
     });
@@ -624,6 +761,7 @@ use Carbon\Carbon;
 });
 
 </script>
+
 
 <script>
 $(document).ready(function () {
