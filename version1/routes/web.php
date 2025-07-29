@@ -11,6 +11,7 @@ use App\Http\Controllers\user_management\UserManagementController;
 use App\Exports\ExpenseExport;
 use App\Http\Controllers\biometric\BioMetricWebController;
 use Maatwebsite\Excel\Facades\Excel;
+use App\Exports\DepartmentExport;
 
 // Main Page Route
 Route::middleware(['auth'])->group(function () {    
@@ -111,6 +112,12 @@ Route::get('/export-expense', function () {
     $filters = request()->only(['header','employee','status_id','filter_date_range','search']); // Get the filters from the request
     return Excel::download(new ExpenseExport($filters), 'SR_Expense_Report_' . date('d-M-Y') . '.xlsx');
 })->name('export-expense');
+
+Route::get('/export-department-list', function () {
+    $filters = request()->only(['filter_date_range','search']); 
+    return Excel::download(new DepartmentExport($filters), 'department_List.xlsx');
+})->name('export-department-list');
+
 
 //deletion
 Route::post('/delete', [UserManagementController::class, 'dataDeletion'])->name('data-delete');
