@@ -564,7 +564,25 @@ use Carbon\Carbon;
     };
     csrfToken = "{{ csrf_token() }}";  // Corrected the variable name
 </script>
+<script> 
+  document.getElementById('user-form').addEventListener('submit', function(e) {
+  const role = document.getElementById('role').value;
+  const group = document.getElementById('group').value;
+  const shift = document.getElementById('shift').value;
 
+  let messages = [];
+
+  if (role === '0') messages.push('Please select a valid Role');
+  if (group === '0') messages.push('Please select a valid Group');
+  if (shift === '0') messages.push('Please select a valid Shift');
+
+  if (messages.length > 0) {
+    e.preventDefault(); // prevent form submission
+    alert(messages.join('\n'));
+  }
+});
+
+</script>
 <script>
     document.addEventListener('DOMContentLoaded', function () {
     document.querySelectorAll('.view-details').forEach(item => {

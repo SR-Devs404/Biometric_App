@@ -319,9 +319,68 @@ try {
 
 }
 
-public function employeeDetailsUpdate(Request $request){
+public function employeeDetailsUpdate(Request $request)
+{
+    $request->validate([
+        'id' => 'required|integer',
+        'name' => 'required|string',
+        'mobile' => 'required|string',
+        'shift' => 'required|integer',
+        'role' => 'required|integer',
+        'group' => 'required|integer'
+    ]);
 
-    dd($request);
+    try {
+        DB::beginTransaction();
+
+        $id = $request->id;
+        $employee = Employee::find($id);
+
+        if (!$employee) {
+            return response()->json(['success' => false, 'message' => 'Employee not found.'], 404);
+        }
+
+        $existMobile = Employee::where('mobile_no', $request->mobile)
+            ->where('id', '!=', $id)
+            ->exists();
+
+        if ($existMobile) {
+            return response()->json(['success' => false, 'message' => 'Mobile No already exists.'], 409);
+        }
+
+        if (!empty($request->email)) {
+            $existEmail = Employee::where('email', $request->email)
+                ->where('id', '!=', $id)
+                ->exists();
+
+            if ($existEmail) {
+                return response()->json(['success' => false, 'message' => 'Email already exists.'], 409);
+            }
+        }
+
+        // Update fields
+        $employee->name = $request->name;
+        $employee->mobile_no = $request->mobile;
+        $employee->email = $request->email ?? '';
+        $employee->employee_code = $request->emp_code ?? '';
+        $employee->pan_no = $request->pan ?? '';
+        $employee->address = $request->address ?? '';
+        $employee->role_id = $request->role;
+        $employee->shift_id = $request->shift;
+        $employee->group_id = $request->group;
+        $employee->department = $request->department ?? '';
+        $employee->save();
+
+        DB::commit();
+
+        return response()->json(['success' => true, 'message' => 'Employee updated successfully!'], 200);
+
+    } catch (\Exception $e) {
+        if (DB::transactionLevel() > 0) {
+            DB::rollBack();
+        }
+        return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 500);
+    }
 }
 
 public function employeePayUpdate(Request $request){
