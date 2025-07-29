@@ -16,6 +16,7 @@ use Carbon\Carbon;
 </style>
 
 <div class="row g-4 mb-6">
+  <!-- Total Department -->
   <div class="col-sm-6 col-xl-3 mb-4">
     <div class="card">
       <div class="card-body">
@@ -28,7 +29,7 @@ use Carbon\Carbon;
           </div>
           <div class="avatar">
             <div class="avatar-initial bg-label-primary rounded">
-              <div class="mdi mdi-account-group mdi-36px"></div>
+              <i class="mdi mdi-office-building-outline mdi-36px"></i>
             </div>
           </div>
         </div>
@@ -36,7 +37,7 @@ use Carbon\Carbon;
     </div>
   </div>
 
-  
+  <!-- Active Department -->
   <div class="col-sm-6 col-xl-3 mb-4">
     <div class="card">
       <div class="card-body">
@@ -49,7 +50,7 @@ use Carbon\Carbon;
           </div>
           <div class="avatar">
             <div class="avatar-initial bg-label-success rounded">
-              <div class="mdi mdi-account-check mdi-36px"></div>
+              <i class="mdi mdi-office-building-outline mdi-36px"></i>
             </div>
           </div>
         </div>
@@ -57,7 +58,8 @@ use Carbon\Carbon;
     </div>
   </div>
 
-  <div class="col-sm-6 col-xl-3 mb-4">
+  <!-- Inactive Department -->
+  <div class="col-sm-6 col-xl-4 mb-4">
     <div class="card">
       <div class="card-body">
         <div class="d-flex justify-content-between">
@@ -69,7 +71,7 @@ use Carbon\Carbon;
           </div>
           <div class="avatar">
             <div class="avatar-initial bg-label-danger rounded">
-              <div class="mdi mdi-account-remove mdi-36px"></div>
+              <i class="mdi mdi-office-building-outline mdi-36px"></i>
             </div>
           </div>
         </div>
@@ -133,10 +135,8 @@ use Carbon\Carbon;
                 <th style="width: 18px; text-align: center;">S.NO</th>
                 <th style=" min-width: 150px; max-width: 100%; text-align: center;">Status</th>
                 <th style=" min-width: 150px; max-width: 100%; text-align: center;">Name</th>
-                  <th style=" min-width: 150px; max-width: 100%; text-align: center;">Description</th>
-                <th style=" min-width: 150px; max-width: 100%; text-align: center;">Created By</th>
+                <th style=" min-width: 150px; max-width: 100%; text-align: center;">Description</th>
                 <th style=" min-width: 150px; max-width: 100%; text-align: center;">Created At</th>
-                <th style=" min-width: 150px; max-width: 100%; text-align: center;">Updated By</th>
                 <th style=" min-width: 150px; max-width: 100%; text-align: center;">Updated At</th>
             </tr>
         </thead>
@@ -166,9 +166,7 @@ use Carbon\Carbon;
 
                 <td style=" min-width: 150px; max-width: 100%;">{{ $group->name }}</td>
                 <td style=" min-width: 150px; max-width: 100%;">{{ $group->description }}</td>  
-                <td style="min-width: 150px; max-width: 100%;">{{ $group->createdByInfo->name }}</td>
                 <td style="min-width: 150px; max-width: 100%;">{{ Carbon::parse($group->created_at)->format($settings->dateFormate) }}</td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $group->updatedByInfo->name ?? '' }}</td>
                 <td style="min-width: 150px; max-width: 100%;">{{ $group->updated_at ? Carbon::parse($group->updated_at)->format($settings->dateFormate) : '' }}</td>
             </tr>
             @endforeach
@@ -257,20 +255,24 @@ use Carbon\Carbon;
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
       <div class="modal-body">
-        <form id="tenant-form"> 
-          @csrf
-        
-          <div class="input-group input-group-merge mb-4">
-            <span id="input-group-text" class="input-group-text"><i class="mdi mdi-account-outline"></i></span>
-            <input type="text" class="form-control" id="name" name="name" placeholder="Name" aria-label="Group" required />
-          </div>
-            <div class="input-group input-group-merge mb-4">
-            <span id="input-group-text" class="input-group-text">
-              <i class="mdi mdi-account-outline"></i>
-            </span>
-            <textarea class="form-control" id="description" name="description" placeholder="Description" aria-label="Description" rows="4"></textarea>
-          </div>     </form>
-      </div>
+  <form id="tenant-form">
+    @csrf
+
+    <!-- Name Field -->
+    <div class="form-floating form-floating-outline mb-4">
+      <input type="text" class="form-control" id="name" name="name" placeholder="Deparment" required />
+      <label for="name"><i class="mdi mdi-office-building"></i> Name</label>
+    </div>
+
+    <!-- Description Field -->
+    <div class="form-floating form-floating-outline">
+      <textarea class="form-control" id="description" name="description" placeholder="Description" style="height: 100px"></textarea>
+      <label for="description"><i class="mdi mdi-text-box-outline"></i> Description</label>
+    </div>
+
+  </form>
+</div>
+
       <div class="modal-footer">
         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
         <button type="submit" class="btn btn-primary" form="tenant-form">Submit</button>
@@ -287,25 +289,31 @@ use Carbon\Carbon;
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
       <div class="modal-body">
-        <form id="group-form">
-          @csrf
-          <input type="hidden" class="form-label" name="id" id="id" value="0"> 
-          <div class="mb-4">
-          <div class="form-floating form-floating-outline">
-                <input type="text" class="form-control" id="edit_name" name="name" value="" />
-                <label for="edit_name"><i class="mdi mdi-account"></i> Name</label>
-          </div>
-            </div>  
-            <div class="mb-4">
-  <div class="form-floating form-floating-outline">
-    <textarea class="form-control" id="edit_description" name="description" style="height: 120px;"></textarea>
-    <label for="edit_description">
-      <i class="mdi mdi-package-variant"></i> Description
-    </label>
-  </div>
-</div> 
-        </form>
+  <form id="group-form">
+    @csrf
+
+    <!-- Hidden ID Field -->
+    <input type="hidden" name="id" id="id" value="0" />
+
+    <!-- Group Name Field -->
+    <div class="mb-4">
+      <div class="form-floating form-floating-outline">
+        <input type="text" class="form-control" id="edit_name" name="name" placeholder="Department" />
+        <label for="edit_name"><i class="mdi mdi-office-building-outline"></i> Name</label>
       </div>
+    </div>
+
+    <!-- Description Field -->
+    <div class="mb-4">
+      <div class="form-floating form-floating-outline">
+        <textarea class="form-control" id="edit_description" name="description" placeholder="Description" style="height: 120px;"></textarea>
+        <label for="edit_description"><i class="mdi mdi-text-box-outline"></i> Description</label>
+      </div>
+    </div>
+
+  </form>
+</div>
+
       <div class="modal-footer">
         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
         <button type="submit" class="btn btn-primary" form="group-form">Update</button>

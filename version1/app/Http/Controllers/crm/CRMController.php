@@ -1714,7 +1714,7 @@ public function departmentList(Request $request){
     $activeCountQuery = Department::query();
     $inActiveCountQuery = Department::query();
 
-    $query = Department::with('statusInfo')->with('createdByInfo:id,name')->with('updatedByInfo:id,name')->orderBy('id', 'desc');
+    $query = Department::with('statusInfo')->orderBy('id', 'desc');
 
    
     if (!empty($filterDateRange)) {
@@ -1732,15 +1732,6 @@ public function departmentList(Request $request){
     if (!empty($search)) {
         $query->where(function ($query) use ($search) {
             $query->where('name', 'LIKE', "%{$search}%")
-                  
-                ->orWhereHas('createdByInfo', function ($q) use ($search) {
-                    $q->where('name', 'LIKE', "%{$search}%");
-        
-                })
-                ->orWhereHas('updatedByInfo', function ($q) use ($search) {
-                    $q->where('name', 'LIKE', "%{$search}%");
-        
-                })
                 ->orWhereHas('statusInfo', function ($q) use ($search) {
                     $q->where('name', 'LIKE', "%{$search}%");  
                 });
