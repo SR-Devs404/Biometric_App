@@ -23,7 +23,11 @@ class Attendance extends Model
         'note',
         'over_time',
         'absent_time',
-        'shift_id'
+        'shift_id',
+        'device_id',
+        'group_id',
+        'role_id',
+        'department_id',
     ];
 
     public function statusInfo()

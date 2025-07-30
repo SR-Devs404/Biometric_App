@@ -241,7 +241,6 @@ $menuID = $request->id;
                   ->orWhere('employee_code', 'LIKE', "%{$search}%")
                   ->orWhere('mobile_no', 'LIKE', "%{$search}%")
                   ->orWhere('email', 'LIKE', "%{$search}%")
-                  ->orWhere('department', 'LIKE', "%{$search}%")
                 ->orWhereHas('statusInfo', function ($q) use ($search) {
                     $q->where('name', 'LIKE', "%{$search}%");
                 })
@@ -253,6 +252,9 @@ $menuID = $request->id;
                 })
                 ->orWhereHas('departmentInfo', function ($q) use ($search) {
                     $q->where('name', 'LIKE', "%{$search}%");
+                })
+                ->orWhereHas('roleInfo', function ($q) use ($search) {
+                    $q->where('role', 'LIKE', "%{$search}%");
                 })
                 ->orWhereHas('deviceInfo', function ($q) use ($search) {
                     $q->where('device_ip', 'LIKE', "%{$search}%")
@@ -593,13 +595,18 @@ $menuID = $request->id;
 
     if (!empty($search)) {
         $query->where(function ($query) use ($search) {
-            $query->where('name', 'LIKE', "%{$search}%")
-                  ->orWhere('employee_code', 'LIKE', "%{$search}%")
+            $query->where('note', 'LIKE', "%{$search}%")                  
+                ->orWhereHas('userInfo', function ($q) use ($search) {
+                    $q->where('name', 'LIKE', "%{$search}%")
+                      ->orWhere('employee_code', 'LIKE', "%{$search}%")
                   ->orWhere('mobile_no', 'LIKE', "%{$search}%")
-                  ->orWhere('email', 'LIKE', "%{$search}%")
-                  ->orWhere('department', 'LIKE', "%{$search}%")
+                  ->orWhere('email', 'LIKE', "%{$search}%");
+                })  
                 ->orWhereHas('statusInfo', function ($q) use ($search) {
                     $q->where('name', 'LIKE', "%{$search}%");
+                })
+                ->orWhereHas('roleInfo', function ($q) use ($search) {
+                    $q->where('role', 'LIKE', "%{$search}%");
                 })
                 ->orWhereHas('shiftInfo', function ($q) use ($search) {
                     $q->where('shift', 'LIKE', "%{$search}%");
