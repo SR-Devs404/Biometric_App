@@ -608,11 +608,6 @@ $(document).ready(function () {
         item.addEventListener('click', function () {
             let row = this.closest('tr');
 
-            data-grace_before_start="{{ $shift->grace_before_start }}"
-            data-grace_after_start="{{ $shift->grace_after_start }}"
-            data-grace_before_end="{{ $shift->grace_before_end }}"
-            data-grace_after_end="{{ $shift->grace_after_end }}"
-            
             let id = row.getAttribute('data-id');
             let shift = row.getAttribute('data-shift');
             let workHours = row.getAttribute('data-workHours');
