@@ -15,6 +15,7 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
 use Carbon\Carbon;
+use Carbon\CarbonInterval;
 use Illuminate\Validation\Rule;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Crypt;
@@ -444,60 +445,84 @@ private function updateAttendanceData($employee, $date, $shift)
 
     if (!$attendance) return;
 
+    $device = Device::find($employee->device_id);
+
     $punches = Punch::where('user_id', $employee->user_id)
         ->whereDate('punch_date', $date)
         ->orderBy('punch_date')
         ->get();
 
     $inPunch = $punches->where('c1', 1)->first();
-$outPunch = $punches->where('c1', 0)->last();
+    $outPunch = $punches->where('c1', 0)->last();
 
-$inTime = $inPunch?->punch_date;
-$outTime = $outPunch?->punch_date;
+    $inTime = $inPunch?->punch_date ? Carbon::parse($inPunch->punch_date) : null;
+    $outTime = $outPunch?->punch_date ? Carbon::parse($outPunch->punch_date) : null;
 
-$workTime = null;
-$breakTime = null;
+    $workTime = null;
+    $breakTime = null;
+    $overTime = null;
 
-if ($inTime && $outTime && $inTime !== $outTime) {
-    $workDuration = Carbon::parse($inTime)->diffInSeconds(Carbon::parse($outTime));
-    $workTime = gmdate('H:i:s', $workDuration);
+    if ($inTime && $outTime && !$inTime->equalTo($outTime)) {
+        // Total work duration
+        $totalWorkSeconds = $inTime->diffInSeconds($outTime);
 
-    // Calculate break only if there are multiple punches
-    if ($punches->count() >= 4) {
-        $totalBreak = 0;
-        $sortedPunches = $punches->sortBy('punch_date')->values();
+        // Break calculation
+        $totalBreakSeconds = 0;
 
-        for ($i = 0; $i < $sortedPunches->count() - 1; $i++) {
-            $current = $sortedPunches[$i];
-            $next = $sortedPunches[$i + 1];
+        if ($device->break == 0) {
+            $sorted = $punches->sortBy('punch_date')->values();
+            for ($i = 0; $i < $sorted->count() - 1; $i++) {
+                $curr = $sorted[$i];
+                $next = $sorted[$i + 1];
+                if ($curr->c1 == 0 && $next->c1 == 1) {
+                    $totalBreakSeconds += Carbon::parse($curr->punch_date)->diffInSeconds(Carbon::parse($next->punch_date));
+                }
+            }
+        } else {
+            $shiftStart = Carbon::parse($shift->work_from);
+            $shiftEnd = Carbon::parse($shift->work_to);
+            $isWithinShift = $inTime->between($shiftStart, $shiftEnd) && $outTime->between($shiftStart, $shiftEnd);
 
-            // Break occurs between OUT (c1 = 0) and IN (c1 = 1)
-            if ($current->c1 == 0 && $next->c1 == 1) {
-                $outTimeObj = Carbon::parse($current->punch_date);
-                $inTimeObj = Carbon::parse($next->punch_date);
-                $totalBreak += $outTimeObj->diffInSeconds($inTimeObj);
+            if ($isWithinShift && $shift->break_hours) {
+                $totalBreakSeconds = CarbonInterval::createFromFormat('H:i', $shift->break_hours)->totalSeconds;
             }
         }
 
-        if ($totalBreak > 0) {
-            $breakTime = gmdate('H:i:s', $totalBreak);
+        $netWorkSeconds = max(0, $totalWorkSeconds - $totalBreakSeconds);
+        $workTime = gmdate('H:i:s', $netWorkSeconds);
+        $breakTime = gmdate('H:i:s', $totalBreakSeconds);
+
+        // Overtime check
+        $expectedWorkSeconds = CarbonInterval::createFromFormat('H:i', $shift->total_work_hours)->totalSeconds ?? 0;
+        $graceBefore = intval($shift->grace_before_start ?? 0);
+        $graceAfter = intval($shift->grace_after_end ?? 0);
+
+        $shiftStart = Carbon::parse($shift->work_from);
+        $shiftEnd = Carbon::parse($shift->work_to);
+
+        $graceStart = $shiftStart->copy()->subMinutes($graceBefore);
+        $graceEnd = $shiftEnd->copy()->addMinutes($graceAfter);
+
+        if ($netWorkSeconds > $expectedWorkSeconds &&
+            ($inTime->lt($graceStart) || $outTime->gt($graceEnd))) {
+            $overtimeSeconds = $netWorkSeconds - $expectedWorkSeconds;
+            $overTime = gmdate('H:i:s', $overtimeSeconds);
         }
     }
-}
 
-    // Determine if day is 0.5 or 1
-    $shiftStart = Carbon::parse($shift->work_from);
-    $shiftEnd = Carbon::parse($shift->work_to);
-
-    $totalShift = $shiftStart->diffInSeconds($shiftEnd > $shiftStart ? $shiftEnd : $shiftEnd->addDay());
-    $halfShiftTime = $shiftStart->copy()->addSeconds($totalShift / 2);
-    $firstPunchTime = Carbon::parse($inTime);
-
-    $dayFraction = $firstPunchTime->gte($halfShiftTime) ? 1 : 0.5;
+    // Day calculation
+    $dayFraction = 0.5;
+    if ($inTime && $shift?->work_from && $shift?->work_to) {
+        $shiftStart = Carbon::parse($shift->work_from);
+        $shiftEnd = Carbon::parse($shift->work_to);
+        $totalShift = $shiftStart->diffInSeconds($shiftEnd > $shiftStart ? $shiftEnd : $shiftEnd->addDay());
+        $halfShiftTime = $shiftStart->copy()->addSeconds($totalShift / 2);
+        $dayFraction = $inTime->gte($halfShiftTime) ? 1 : 0.5;
+    }
 
     $status = $attendance->status;
     if ($status < 4) {
-        // leave or lower status stays unchanged
+        // keep leave or special status
     } else {
         $status = $dayFraction == 1 ? 5 : 4;
     }
@@ -507,6 +532,7 @@ if ($inTime && $outTime && $inTime !== $outTime) {
         'out_time'    => $outTime,
         'work_time'   => $workTime,
         'break_time'  => $breakTime,
+        'over_time'   => $overTime,
         'day'         => $dayFraction,
         'status'      => $status,
     ]);
