@@ -1128,6 +1128,7 @@ public function deviceList(Request $request){
                 'device_ip' => $request->device_ip,
                 'location' => $request->location,
                 'branch' => $request->branch,
+                'break' => $request->break_type,
                 'created_by' => $user->id,
             ]);
 
@@ -1167,6 +1168,7 @@ public function deviceList(Request $request){
                 $device->device_ip = $request->device_ip;
                 $device->location = $request->location;
                 $device->branch = $request->branch;
+                $device->break = $request->break_type;
                 $device->updated_by = $user->id;
                 $device->save();
             

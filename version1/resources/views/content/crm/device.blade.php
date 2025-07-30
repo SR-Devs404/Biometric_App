@@ -195,6 +195,7 @@ use Carbon\Carbon;
             data-deviceIP="{{ $device->device_ip }}" 
             data-location="{{ $device->location}}" 
             data-branch="{{ $device->branch}}"
+            data-break="{{ $device->break }}"
           >
             
           <td>
@@ -346,6 +347,22 @@ use Carbon\Carbon;
                     </div>
                   </div>
                 </div>  
+                <div class="row mb-4">
+                  <div class="col-md-12">
+                    <label for="break_type" class="form-label">Break Type</label>
+                    <div class="input-group input-group-merge">
+                      <span class="input-group-text"><i class="mdi mdi-timer-sand"></i></span>
+                      <select class="form-select" id="break_type" name="break_type" required>
+                        <option value="0" selected>Break Outside</option>
+                        <option value="1">Break Inside</option>
+                      </select>
+                    </div>
+                    <small class="text-danger d-block mt-1">
+                      Note: Select <strong>Break Outside</strong> if employees punch out when taking a break. 
+                      Choose <strong>Break Inside</strong> if employees stay inside and do not punch out during breaks.
+                    </small>
+                  </div>
+                </div>
         </form>
       </div>
       <div class="modal-footer">
@@ -390,6 +407,20 @@ use Carbon\Carbon;
                         <input type="text" id="edit_location" name="location" class="form-control" placeholder="Location" required />
                         <label for="edit_location"><i class="mdi mdi-map-marker"></i> Location</label>
                     </div>
+                </div>
+
+                <div class="mb-4">
+                  <div class="form-floating form-floating-outline">
+                    <select class="form-select" id="edit_break_type" name="break_type" required>
+                      <option value="0">Break Outside</option>
+                      <option value="1" selected>Break Inside</option>
+                    </select>
+                    <label for="edit_break_type"><i class="mdi mdi-timer-sand"></i> Break Type</label>
+                  </div>
+                  <small class="text-danger d-block mt-1">
+                    Note: Select <strong>Break Outside</strong> if employees punch out when taking a break. 
+                    Choose <strong>Break Inside</strong> if employees stay inside and do not punch out during breaks.
+                  </small>
                 </div>
 
             </form>
@@ -469,6 +500,7 @@ use Carbon\Carbon;
             let deviceIP = row.getAttribute('data-deviceIP');
             let location = row.getAttribute('data-location');
             let branch = row.getAttribute('data-branch');
+            let break_type = row.getAttribute('data-break');
         
           
             let id = row.getAttribute('data-id');
@@ -477,6 +509,7 @@ use Carbon\Carbon;
             document.getElementById('edit_device_ip').value = deviceIP;
             document.getElementById('edit_location').value = location;
             document.getElementById('edit_branch').value = branch;
+            document.getElementById('edit_break_type').value = break_type;
             document.getElementById('id').value = id;
 
             // Show the modal

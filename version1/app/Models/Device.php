@@ -15,6 +15,7 @@ class Device extends Model
         'device_ip',
         'location',
         'branch',
+        'break',
         'status',
         'created_by',
         'updated_by',
