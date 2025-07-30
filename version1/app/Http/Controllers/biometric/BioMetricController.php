@@ -432,6 +432,10 @@ private function createAttendanceForShift($shiftId, $date)
             'att_date'    => $date,
             'day'         => 0,
             'shift_id'    => $shiftId,
+            'device_id'   => $user->device_id,
+            'group_id'    => $user->group_id,
+            'department_id' => $user->department,
+            'role_id'     => $user->role_id
         ]);
     }
 }

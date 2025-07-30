@@ -25,4 +25,41 @@ class Attendance extends Model
         'absent_time',
         'shift_id'
     ];
+
+    public function statusInfo()
+{
+    return $this->belongsTo(Status::class, 'status', 'id');
+}
+
+public function roleInfo()
+{
+    return $this->belongsTo(Role::class, 'role_id', 'id');
+}
+
+public function deviceInfo()
+{
+        return $this->belongsTo(Device::class, 'device_id', 'id');
+}
+
+public function groupInfo()
+{
+        return $this->belongsTo(Group::class, 'group_id', 'id');
+}
+
+public function shiftInfo()
+{
+        return $this->belongsTo(Shift::class, 'shift_id', 'id');
+}
+
+
+public function departmentInfo()
+{
+        return $this->belongsTo(Shift::class, 'department', 'id');
+}
+
+public function userInfo()
+{
+        return $this->belongsTo(Employee::class, 'user_id', 'id');
+}
+
 }

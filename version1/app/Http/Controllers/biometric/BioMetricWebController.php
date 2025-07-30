@@ -525,4 +525,130 @@ public function employeeBankUpdate(Request $request){
             }
 }
 
+public function attendanceList(Request $request){
+$menuID = $request->id;
+
+    $device = $request->input('device_id', 0);
+    $shift = $request->input('shift_id', 0);
+    $group = $request->input('group_id', 0);
+    $role = $request->input('role_id', 0);
+    $department = $request->input('department_id', 0);
+    $statusId = $request->input('status_id', 0);
+    $filterDateRange = $request->input('filter_date_range');
+    $search = $request->input('search');
+
+
+    $deviceQuery = Device::query();
+    $shiftQuery = Shift::query();
+    $groupQuery = Group::query();
+    $roleQuery = Role::query();
+    $departmentQuery = Department::query();
+
+    $totalCountQuery = Attendance::query();
+    $activeCountQuery = Attendance::query();
+    $inActiveCountQuery = Attendance::query();
+    $loginQuery = Attendance::query();
+
+    $query = Attendance::with(['statusInfo','deviceInfo','shiftInfo','roleInfo','groupInfo','departmentInfo'])->orderBy('id', 'desc');
+
+    if ($device != 0) {
+        $query->where('device_id', $device);
+
+        
+    }
+
+    if ($shift != 0) {
+        $query->where('shift_id', $shift);
+
+        
+        
+    }
+
+    if($role != 0){
+        $query->where('role_id', $role);
+
+        
+    }
+
+    if ($group != 0) {
+        $query->where('group_id', $group);
+
+        
+    }
+
+    
+    if ($statusId != 0) {
+        $query->where('status', $statusId);
+    }
+
+    if (!empty($filterDateRange)) {
+        $dates = explode(' to ', $filterDateRange);
+        if (count($dates) == 2) {
+            $startDate = $dates[0];
+            $endDate = $dates[1];
+
+            $query->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
+        }
+    } 
+
+    if (!empty($search)) {
+        $query->where(function ($query) use ($search) {
+            $query->where('name', 'LIKE', "%{$search}%")
+                  ->orWhere('employee_code', 'LIKE', "%{$search}%")
+                  ->orWhere('mobile_no', 'LIKE', "%{$search}%")
+                  ->orWhere('email', 'LIKE', "%{$search}%")
+                  ->orWhere('department', 'LIKE', "%{$search}%")
+                ->orWhereHas('statusInfo', function ($q) use ($search) {
+                    $q->where('name', 'LIKE', "%{$search}%");
+                })
+                ->orWhereHas('shiftInfo', function ($q) use ($search) {
+                    $q->where('shift', 'LIKE', "%{$search}%");
+                })
+                ->orWhereHas('groupInfo', function ($q) use ($search) {
+                    $q->where('name', 'LIKE', "%{$search}%");
+                })
+                ->orWhereHas('departmentInfo', function ($q) use ($search) {
+                    $q->where('name', 'LIKE', "%{$search}%");
+                })
+                ->orWhereHas('deviceInfo', function ($q) use ($search) {
+                    $q->where('device_ip', 'LIKE', "%{$search}%")
+                        ->orWhere('device_id', 'LIKE', "%{$search}%")
+                        ->orWhere('branch', 'LIKE', "%{$search}%")
+                        ->orWhere('location', 'LIKE', "%{$search}%");
+                });
+        });
+    }
+
+    $userList = $query->paginate(10)->appends($request->query());
+
+
+    $devices = $deviceQuery->where('status', 1)->get();
+    $shifts = $shiftQuery->where('status', 1)->get();
+    $groups = $groupQuery->where('status', 1)->get();
+    $roles = $roleQuery->where('status', 1)->get();
+    $departments = $departmentQuery->where('status', 1)->get();
+
+    $statusList = $this->status($menuID,[0]);
+
+    $totalCount = $totalCountQuery->count();
+    $activeCount = $activeCountQuery->where('status', 1)->count();
+    $inActiveCount = $inActiveCountQuery->where('status', 2)->count();
+    $loginCount = $loginQuery->where('login', 1)->count();
+
+
+    return view('content.biometric.employee', compact(
+        'userList',
+        'totalCount',
+        'activeCount',
+        'inActiveCount',
+        'loginCount',
+        'statusList',
+        'devices',
+        'shifts',
+        'groups',
+        'roles',
+        'departments'
+    ));
+}
+
 }
