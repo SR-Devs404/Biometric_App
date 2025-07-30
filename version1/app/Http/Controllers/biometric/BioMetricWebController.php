@@ -740,18 +740,23 @@ $menuID = $request->id;
     $leaveDay = $leaveDayQuery->count(); 
     $workDay = $daysInMonth - $leaveDay;
 
-    return view('content.biometric.employee', compact(
+    return view('content.biometric.attendance', compact(
         'userList',
-        'totalCount',
-        'activeCount',
-        'inActiveCount',
-        'loginCount',
+        'totalEmp',
+        'present',
+        'absent',
+        'mlCount',
+        'lwp',
+        'speacil',
+        'leaveDay',
+        'workDay',
         'statusList',
         'devices',
         'shifts',
         'groups',
         'roles',
-        'departments'
+        'departments',
+        'users',
     ));
 }
 
