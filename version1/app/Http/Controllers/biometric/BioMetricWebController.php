@@ -11,6 +11,7 @@ use App\Models\Leave;
 use App\Models\Device;
 use App\Models\Employee;
 use App\Models\Group;
+use App\Models\LeaveDays;
 use App\Models\Role;
 use App\Models\Settings;
 use App\Models\Shift;
@@ -63,6 +64,7 @@ class BioMetricWebController extends Controller
     if ($group != 0) {
         $userIDs = Employee::where('group_id', $group)->pluck('id')->toArray();
         $query->whereIn('user_id', $userIDs);
+
         $userQuery->whereIn('id', $userIDs);
         $todayPunchQuery->whereIn('user_id', $userIDs);
     }
@@ -536,6 +538,7 @@ $menuID = $request->id;
     $role = $request->input('role_id', 0);
     $department = $request->input('department_id', 0);
     $statusId = $request->input('status_id', 0);
+    $page = $request->input('page', 10);
     $filterDateRange = $request->input('filter_date_range');
     $search = $request->input('search');
 
@@ -546,36 +549,74 @@ $menuID = $request->id;
     $roleQuery = Role::query();
     $departmentQuery = Department::query();
 
-    $totalCountQuery = Attendance::query();
-    $activeCountQuery = Attendance::query();
-    $inActiveCountQuery = Attendance::query();
-    $loginQuery = Attendance::query();
+    $totalEmpQuery = Employee::query();
+    $presentQuery = Attendance::query();
+    $absentQuery = Attendance::query();
+    $mlCountQuery = Attendance::query();
+    $lwpQuery = Attendance::query();
+    $speacilQuery = Attendance::query();
+    $daysInMonth = 0;
+    $leaveDayQuery = LeaveDays::query(); 
 
-    $query = Attendance::with(['statusInfo','deviceInfo','shiftInfo','roleInfo','groupInfo','departmentInfo'])->orderBy('id', 'desc');
+    $query = Attendance::with(['statusInfo','deviceInfo','shiftInfo','roleInfo','groupInfo','departmentInfo','userInfo'])->orderBy('id', 'desc');
 
     if ($device != 0) {
         $query->where('device_id', $device);
-
         
+        $totalEmpQuery->where('device_id', $device);
+        $presentQuery->where('device_id', $device);
+        $absentQuery->where('device_id', $device);
+        $mlCountQuery->where('device_id', $device);
+        $lwpQuery->where('device_id', $device);
+        $speacilQuery->where('device_id', $device);
     }
 
     if ($shift != 0) {
-        $query->where('shift_id', $shift);
+        $query->where('shift_id', $shift);   
 
-        
-        
+        $totalEmpQuery->where('shift_id', $shift);
+        $presentQuery->where('shift_id', $shift);
+        $absentQuery->where('shift_id', $shift);
+        $mlCountQuery->where('shift_id', $shift);
+        $lwpQuery->where('shift_id', $shift);
+        $speacilQuery->where('shift_id', $shift);
+
     }
 
     if($role != 0){
-        $query->where('role_id', $role);
-
+        $query->where('role_id', $role); 
         
+        $totalEmpQuery->where('role_id', $role);
+        $presentQuery->where('role_id', $role);
+        $absentQuery->where('role_id', $role);
+        $mlCountQuery->where('role_id', $role);
+        $lwpQuery->where('role_id', $role);
+        $speacilQuery->where('role_id', $role);
+
     }
 
     if ($group != 0) {
         $query->where('group_id', $group);
-
         
+        $totalEmpQuery->where('group_id', $group);
+        $presentQuery->where('group_id', $group);
+        $absentQuery->where('group_id', $group);
+        $mlCountQuery->where('group_id', $group);
+        $lwpQuery->where('group_id', $group);
+        $speacilQuery->where('group_id', $group);
+
+    }
+
+    if ($department != 0) {
+        $query->where('departement_id', $department);
+        
+        $totalEmpQuery->where('department', $department);
+        $presentQuery->where('department_id', $department);
+        $absentQuery->where('department_id', $department);
+        $mlCountQuery->where('department_id', $department);
+        $lwpQuery->where('department_id', $department);
+        $speacilQuery->where('department_id', $department);
+
     }
 
     
@@ -584,13 +625,65 @@ $menuID = $request->id;
     }
 
     if (!empty($filterDateRange)) {
-        $dates = explode(' to ', $filterDateRange);
-        if (count($dates) == 2) {
-            $startDate = $dates[0];
-            $endDate = $dates[1];
+    $months = [];
+    $years = [];
+    $dates = explode(' to ', $filterDateRange);
 
-            $query->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
+    if (count($dates) == 2) {
+        $startDate = $dates[0];
+        $endDate = $dates[1];
+
+        $startDate1 = Carbon::parse($startDate)->startOfMonth();
+        $endDate1 = Carbon::parse($endDate)->startOfMonth();
+
+        $startDate2 = Carbon::parse($startDate);
+        $endDate2 = Carbon::parse($endDate);
+
+        while ($startDate1 <= $endDate1) {
+            $month = (int) $startDate1->format('n'); // 1–12
+            $year = (int) $startDate1->format('Y');
+
+            if (!in_array($month, $months)) {
+                $months[] = $month;
+            }
+
+            if (!in_array($year, $years)) {
+                $years[] = $year;
+            }
+
+            $startDate1->addMonth();
         }
+
+        $query->whereBetween("att_date", [$startDate, $endDate]);
+
+        $presentQuery->whereBetween("att_date", [$startDate, $endDate]);
+            $absentQuery->whereBetween("att_date", [$startDate, $endDate]);
+            $mlCountQuery->whereBetween("att_date", [$startDate, $endDate]);
+            $lwpQuery->whereBetween("att_date", [$startDate, $endDate]);
+            $speacilQuery->whereBetween("att_date", [$startDate, $endDate]);
+
+
+        $daysInMonth = $startDate2->diffInDays($endDate2) + 1;
+
+        $leaveCount = $leaveDayQuery
+            ->whereIn('month', $months)
+            ->whereIn('year', $years);
+    }
+}
+
+    else{
+            $today = now()->toDateString();
+
+            $presentQuery->whereDate('att_date', $today);
+            $absentQuery->whereDate('att_date', $today);
+            $mlCountQuery->whereDate('att_date', $today);
+            $lwpQuery->whereDate('att_date', $today);
+            $speacilQuery->whereDate('att_date', $today);
+
+            $daysInMonth = Carbon::now()->daysInMonth;
+            $currentMonth = Carbon::now()->month;
+            $currentYear = Carbon::now()->year;
+            $leaveDayQuery->where('month', $currentMonth)->where('year',$currentYear);
     } 
 
     if (!empty($search)) {
@@ -626,7 +719,7 @@ $menuID = $request->id;
         });
     }
 
-    $userList = $query->paginate(10)->appends($request->query());
+    $attendanceList = $query->paginate($page)->appends($request->query());
 
 
     $devices = $deviceQuery->where('status', 1)->get();
@@ -634,14 +727,18 @@ $menuID = $request->id;
     $groups = $groupQuery->where('status', 1)->get();
     $roles = $roleQuery->where('status', 1)->get();
     $departments = $departmentQuery->where('status', 1)->get();
+    $users = $totalEmpQuery->where('status', 1)->get();
 
     $statusList = $this->status($menuID,[0]);
 
-    $totalCount = $totalCountQuery->count();
-    $activeCount = $activeCountQuery->where('status', 1)->count();
-    $inActiveCount = $inActiveCountQuery->where('status', 2)->count();
-    $loginCount = $loginQuery->where('login', 1)->count();
-
+    $totalEmp = $totalEmpQuery->where('status', 1)->count();
+    $present = $presentQuery->whereIn('status',[4,5])->count();
+    $absent = $absentQuery->where('status', 3)->count();
+    $mlCount = $mlCountQuery->where('status', 6)->count();
+    $lwp = $lwpQuery->where('status', 7)->count();
+    $speacil = $speacilQuery->where('status', 8)->count();
+    $leaveDay = $leaveDayQuery->count(); 
+    $workDay = $daysInMonth - $leaveDay;
 
     return view('content.biometric.employee', compact(
         'userList',
