@@ -1401,6 +1401,10 @@ try {
         'break_hours' => 'required|date_format:H:i',
         'work_from' => 'required|date_format:H:i',
         'work_to' => 'required|date_format:H:i',
+        'grace_before_start' => 'required|numeric',
+        'grace_after_start' => 'required|numeric',
+        'grace_before_end' => 'required|numeric',
+        'grace_after_end' => 'required|numeric',
     ]);
 
     try {
@@ -1414,12 +1418,32 @@ try {
         $work_from = $request->work_from;
         $work_to = $request->work_to;
 
+        list($work_h, $work_m) = explode(':', $work_hours);
+        list($break_h, $break_m) = explode(':', $break_hours);
+
+        $work_minutes = ($work_h * 60) + $work_m;
+        $break_minutes = ($break_h * 60) + $break_m;
+
+        // Subtract break time
+        $total_minutes = $work_minutes - $break_minutes;
+
+        // Convert back to HH:MM format (optional)
+        $total_hours = floor($total_minutes / 60);
+        $total_remaining_minutes = $total_minutes % 60;
+        $total_work_hours = sprintf('%02d:%02d', $total_hours, $total_remaining_minutes);
+
+
         $shift = Shift::create([
             'shift' => $request->shift,
             'work_hours' => $work_hours,
             'break_hours' => $break_hours,
             'work_from' => $work_from,
             'work_to' => $work_to,
+            'total_work_hours' => $total_work_hours,
+            'grace_before_start' => $request->grace_before_start,
+            'grace_after_start' => $request->grace_after_start,
+            'grace_before_end' => $request->grace_before_end,
+            'grace_after_end' => $request->grace_after_end,
             'created_by' => $user->id,
         ]);
 
@@ -1444,6 +1468,10 @@ try {
                 'break_hours' => 'required|date_format:H:i',
                 'work_from' => 'required|date_format:H:i',
                 'work_to' => 'required|date_format:H:i',
+                'grace_before_start' => 'required|numeric',
+                'grace_after_start' => 'required|numeric',
+                'grace_before_end' => 'required|numeric',
+                'grace_after_end' => 'required|numeric',
             ]);
 
             try {
@@ -1459,6 +1487,21 @@ try {
             $work_from = $request->work_from;
             $work_to = $request->work_to;
 
+            list($work_h, $work_m) = explode(':', $work_hours);
+            list($break_h, $break_m) = explode(':', $break_hours);
+
+            $work_minutes = ($work_h * 60) + $work_m;
+            $break_minutes = ($break_h * 60) + $break_m;
+
+            // Subtract break time
+            $total_minutes = $work_minutes - $break_minutes;
+
+            // Convert back to HH:MM format (optional)
+            $total_hours = floor($total_minutes / 60);
+            $total_remaining_minutes = $total_minutes % 60;
+            $total_work_hours = sprintf('%02d:%02d', $total_hours, $total_remaining_minutes);
+
+
 
             if($shift){
 
@@ -1467,6 +1510,11 @@ try {
                 $shift->break_hours = $break_hours;
                 $shift->work_from = $work_from;
                 $shift->work_to = $work_to;
+                $shift->total_work_hours = $total_work_hours;
+                $shift->grace_before_start = $request->grace_before_start;
+                $shift->grace_after_start = $request->grace_after_start;
+                $shift->grace_before_end = $request->grace_before_end;
+                $shift->grace_after_end = $request->grace_after_end;
                 $shift->updated_by = $user->id;
                 $shift->save();
             

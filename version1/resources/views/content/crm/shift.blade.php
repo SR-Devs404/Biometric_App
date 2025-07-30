@@ -295,6 +295,49 @@ use Carbon\Carbon;
     </div>
   </div>
 
+  <div class="row">
+  <!-- Grace Before Start -->
+  <div class="col-md-3 mb-4">
+    <label for="grace_before_start" class="form-label">Before Start</label>
+    <div class="input-group input-group-merge">
+      <span class="input-group-text"><i class="mdi mdi-clock-outline"></i></span>
+      <input type="number" min="0" class="form-control" id="grace_before_start" name="grace_before_start" placeholder="Minutes" required>
+    </div>
+  </div>
+
+  <!-- Grace After Start -->
+  <div class="col-md-3 mb-4">
+    <label for="grace_after_start" class="form-label">After Start</label>
+    <div class="input-group input-group-merge">
+      <span class="input-group-text"><i class="mdi mdi-clock-outline"></i></span>
+      <input type="number" min="0" class="form-control" id="grace_after_start" name="grace_after_start" placeholder="Minutes" required>
+    </div>
+  </div>
+
+  <!-- Grace Before End -->
+  <div class="col-md-3 mb-4">
+    <label for="grace_before_end" class="form-label">Before End</label>
+    <div class="input-group input-group-merge">
+      <span class="input-group-text"><i class="mdi mdi-clock-outline"></i></span>
+      <input type="number" min="0" class="form-control" id="grace_before_end" name="grace_before_end" placeholder="Minutes" required>
+    </div>
+  </div>
+
+  <!-- Grace After End -->
+  <div class="col-md-3 mb-4">
+    <label for="grace_after_end" class="form-label">After End</label>
+    <div class="input-group input-group-merge">
+      <span class="input-group-text"><i class="mdi mdi-clock-outline"></i></span>
+      <input type="number" min="0" class="form-control" id="grace_after_end" name="grace_after_end" placeholder="Minutes" required>
+    </div>
+  </div>
+</div>
+
+<small class="text-danger d-block mb-3">
+  Note: Set grace time (in minutes) for punches occurring before/after shift start and end times.
+</small>
+
+
 </form>
 
       </div>
