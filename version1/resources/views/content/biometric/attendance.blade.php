@@ -28,20 +28,22 @@ $navbarHideToggle = false;
 <div class="layout-demo-info mb-4">
     <button class="btn btn-primary" type="button" onclick="history.back()">Go Back</button>
 </div>
-  <div class="row g-4 mb-6">
+<div class="row g-4 mb-6">
+
+  <!-- Total Employee -->
   <div class="col-sm-6 col-xl-3 mb-4">
     <div class="card">
       <div class="card-body">
         <div class="d-flex justify-content-between">
           <div class="me-1">
-            <p class="text-heading mb-1">Total User</p>
+            <p class="text-heading mb-1">Total Employee</p>
             <div class="d-flex align-items-center">
-              <h4 class="mb-1 me-2">{{$totalCount}}</h4>
+              <h4 class="mb-1 me-2">{{$totalEmp}}</h4>
             </div>
           </div>
           <div class="avatar">
             <div class="avatar-initial bg-label-primary rounded">
-              <div class="mdi mdi-account-group-outline  mdi-36px"></div>
+              <i class="mdi mdi-account-group-outline mdi-36px"></i>
             </div>
           </div>
         </div>
@@ -49,19 +51,20 @@ $navbarHideToggle = false;
     </div>
   </div>
 
+  <!-- Present -->
   <div class="col-sm-6 col-xl-3 mb-4">
     <div class="card">
       <div class="card-body">
         <div class="d-flex justify-content-between">
           <div class="me-1">
-            <p class="text-heading mb-1">Active User</p>
+            <p class="text-heading mb-1">Present</p>
             <div class="d-flex align-items-center">
-              <h4 class="mb-1 me-2">{{$activeCount}}</h4>
+              <h4 class="mb-1 me-2">{{$present}}</h4>
             </div>
           </div>
           <div class="avatar">
             <div class="avatar-initial bg-label-success rounded">
-              <div class="mdi mdi-account-tie-outline mdi-36px scaleX-n1"></div>
+              <i class="mdi mdi-account-check-outline mdi-36px"></i>
             </div>
           </div>
         </div>
@@ -69,19 +72,20 @@ $navbarHideToggle = false;
     </div>
   </div>
 
+  <!-- Absent -->
   <div class="col-sm-6 col-xl-3 mb-4">
     <div class="card">
       <div class="card-body">
         <div class="d-flex justify-content-between">
           <div class="me-1">
-            <p class="text-heading mb-1">In Active</p>
+            <p class="text-heading mb-1">Absent</p>
             <div class="d-flex align-items-center">
-              <h4 class="mb-1 me-2">{{$inActiveCount}}</h4>
+              <h4 class="mb-1 me-2">{{$absent}}</h4>
             </div>
           </div>
           <div class="avatar">
             <div class="avatar-initial bg-label-danger rounded">
-              <div class="mdi mdi-account-tie-outline mdi-36px"></div>
+              <i class="mdi mdi-account-remove-outline mdi-36px"></i>
             </div>
           </div>
         </div>
@@ -89,19 +93,20 @@ $navbarHideToggle = false;
     </div>
   </div>
 
+  <!-- Medical Leave -->
   <div class="col-sm-6 col-xl-3 mb-4">
     <div class="card">
       <div class="card-body">
         <div class="d-flex justify-content-between">
           <div class="me-1">
-            <p class="text-heading mb-1">Login</p>
+            <p class="text-heading mb-1">Medical Leave</p>
             <div class="d-flex align-items-center">
-              <h4 class="mb-1 me-2">{{$loginCount}}</h4>
+              <h4 class="mb-1 me-2">{{$mlCount}}</h4>
             </div>
           </div>
           <div class="avatar">
-            <div class="avatar-initial bg-label-danger rounded">
-              <div class="mdi mdi-account-tie-outline mdi-36px"></div>
+            <div class="avatar-initial bg-label-info rounded">
+              <i class="mdi mdi-hospital-box-outline mdi-36px"></i>
             </div>
           </div>
         </div>
@@ -109,8 +114,92 @@ $navbarHideToggle = false;
     </div>
   </div>
 
+  <!-- Casual Leave -->
+  <div class="col-sm-6 col-xl-3 mb-4">
+    <div class="card">
+      <div class="card-body">
+        <div class="d-flex justify-content-between">
+          <div class="me-1">
+            <p class="text-heading mb-1">Casual Leave</p>
+            <div class="d-flex align-items-center">
+              <h4 class="mb-1 me-2">{{$lwp}}</h4>
+            </div>
+          </div>
+          <div class="avatar">
+            <div class="avatar-initial bg-label-warning rounded">
+              <i class="mdi mdi-beach mdi-36px"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Special Circumstances -->
+  <div class="col-sm-6 col-xl-3 mb-4">
+    <div class="card">
+      <div class="card-body">
+        <div class="d-flex justify-content-between">
+          <div class="me-1">
+            <p class="text-heading mb-1">Special Circumstances</p>
+            <div class="d-flex align-items-center">
+              <h4 class="mb-1 me-2">{{$speacil}}</h4>
+            </div>
+          </div>
+          <div class="avatar">
+            <div class="avatar-initial bg-label-secondary rounded">
+              <i class="mdi mdi-alert-circle-outline mdi-36px"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Working Days -->
+  <div class="col-sm-6 col-xl-3 mb-4">
+    <div class="card">
+      <div class="card-body">
+        <div class="d-flex justify-content-between">
+          <div class="me-1">
+            <p class="text-heading mb-1">Working Days</p>
+            <div class="d-flex align-items-center">
+              <h4 class="mb-1 me-2">{{$workDay}}</h4>
+            </div>
+          </div>
+          <div class="avatar">
+            <div class="avatar-initial bg-label-success rounded">
+              <i class="mdi mdi-calendar-check-outline mdi-36px"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Leave Days -->
+  <div class="col-sm-6 col-xl-3 mb-4">
+    <div class="card">
+      <div class="card-body">
+        <div class="d-flex justify-content-between">
+          <div class="me-1">
+            <p class="text-heading mb-1">Leave Days</p>
+            <div class="d-flex align-items-center">
+              <h4 class="mb-1 me-2">{{$leaveDay}}</h4>
+            </div>
+          </div>
+          <div class="avatar">
+            <div class="avatar-initial bg-label-danger rounded">
+              <i class="mdi mdi-calendar-remove-outline mdi-36px"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
 
 </div>
+
 
 <!-- Divider -->
 <hr class="my-4">
@@ -226,62 +315,42 @@ $navbarHideToggle = false;
                 <th style="width: 4px"></th>                
                 <th style="width: 18px; text-align: center;">S.NO</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Status</th>
-                <th style="min-width: 150px; max-width: 100%; text-align: center;">User ID</th>
+                <th style="min-width: 150px; max-width: 100%; text-align: center;">Date</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Name</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Employee Code</th>
-                <th style="min-width: 150px; max-width: 100%; text-align: center;">Email</th>
-                <th style="min-width: 150px; max-width: 100%; text-align: center;">Mobile No</th>
-                <th style="min-width: 150px; max-width: 100%; text-align: center;">Base Salary</th>
-                <th style="min-width: 150px; max-width: 100%; text-align: center;">Role</th>
-                <th style="min-width: 150px; max-width: 100%; text-align: center;">Department</th>
-                <th style="min-width: 150px; max-width: 100%; text-align: center;">Device ID</th>
+                <th style="min-width: 150px; max-width: 100%; text-align: center;">Punch In</th>
+                <th style="min-width: 150px; max-width: 100%; text-align: center;">Punch Out</th>
+                <th style="min-width: 150px; max-width: 100%; text-align: center;">Work Hours</th>
+                <th style="min-width: 150px; max-width: 100%; text-align: center;">Break Hours</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Shift</th>
+                <th style="min-width: 150px; max-width: 100%; text-align: center;">Branch</th>
+                <th style="min-width: 150px; max-width: 100%; text-align: center;">Department</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Group</th>
-                <th style="min-width: 150px; max-width: 100%; text-align: center;">Created At</th>
+                <th style="min-width: 150px; max-width: 100%; text-align: center;">Role</th>
+                <th style="min-width: 150px; max-width: 100%; text-align: center;">Updated By</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Updated At</th>
             </tr>
         </thead>
         <tbody>
-            @foreach($userList as $index => $user)
+            @foreach($attendanceList as $index => $attendance)
             <!-- Main row -->
           
             <tr class="clickable-row" 
-            data-id="{{ $user->id }}" 
-            data-userID="{{ $user->user_id}}"
-            data-name="{{ $user->name }}" 
-            data-mobileNo = "{{ $user->mobile_no }}" 
-            data-email="{{ $user->email}}"
-            data-address="{{ $user->address}}" 
-            data-department="{{ $user->department }}"
-            data-empCode="{{ $user->employee_code }}"
-            data-pan="{{ $user->pan_no }}"
-            data-created="{{ $user->created_at }}" 
-            data-updated="{{ $user->updated_at }}" 
-            data-roleID = "{{ $user->role_id }}"
-            data-deviceID="{{ $user->device_id }}"
-            data-shiftID="{{ $user->shift_id }}"
-            data-groupID="{{ $user->group_id }}"
-            data-role="{{ $user->roleInfo->role ?? '' }}"
-            data-device="{{ $user->deviceInfo->device_id ?? '' }}"
-            data-shift="{{ $user->shiftInfo->shift ?? '' }}"
-            data-group="{{ $user->groupInfo->name ?? '' }}"
+            data-id="{{ $attendance->id }}" 
+            data-userID="{{ $attendance->user_id}}"
+            data-name="{{ $attendance->userInfo->name ?? '' }}" 
+            data-department="{{ $attendance->department_id }}"
+            data-empCode="{{ $attendance->userInfo->employee_code }}"
+            data-roleID = "{{ $attendance->role_id }}"
+            data-deviceID="{{ $attendance->device_id }}"
+            data-shiftID="{{ $attendance->shift_id }}"
+            data-groupID="{{ $attendance->group_id }}"
+            data-role="{{ $attendance->roleInfo->role ?? '' }}"
+            data-device="{{ $attendance->deviceInfo->device_id ?? '' }}"
+            data-shift="{{ $attendance->shiftInfo->shift ?? '' }}"
+            data-group="{{ $attendance->groupInfo->name ?? '' }}"
 
-            data-baseSalary="{{ $user->base_salary }}"
-            data-pf="{{ $user->pf }}"
-            data-esi="{{ $user->esi }}"
-            data-pt="{{ $user->pt }}"
-            data-tds="{{ $user->tds }}"
-            data-lwp="{{ $user->lwp }}"
-            data-ml="{{ $user->ml }}"
-
-            @foreach ( $user->bankInfo as $bank )
-            data-bank-name = "{{ $bank->name }}"
-            data-ac-no = "{{ $bank->ac_no }}"
-            data-ifsc-code = "{{ $bank->ifsc }}"
-            data-branch = "{{ $bank->branch }}"
-            data-address-bank = "{{ $bank->address }}"
-            data-bank-id = "{{ $bank->id }}"
-            @endforeach
+    
           >
             
           <td>
@@ -293,35 +362,36 @@ $navbarHideToggle = false;
               </div>
  
                 <td style="text-align: center;">
-                    {{ ($userList->currentPage() - 1) * $userList->perPage() + $index + 1 }} <!-- Pagination S.NO -->
+                    {{ ($attendanceList->currentPage() - 1) * $attendanceList->perPage() + $index + 1 }} <!-- Pagination S.NO -->
                 </td>
                 <td style="min-width: 150px; max-width: 100%;">
                       <span 
                           class="badge status-badge" 
-                          style="background-color: {{ $user->statusInfo->color }};" 
-                          onclick="openStatusModal('{{ $user->id }}','{{$user->status}}')">
-                          {{ $user->statusInfo->name }}
+                          style="background-color: {{ $attendance->statusInfo->color }};" 
+                          onclick="openStatusModal('{{ $attendance->id }}','{{$attendance->status}}')">
+                          {{ $attendance->statusInfo->name }}
                       </span>
                   </td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $user->user_id }}</td>  
+                <td style="min-width: 150px; max-width: 100%;">{{ Carbon::parse($attendance->att_date)->format($settings->dateFormate) }}</td>
                 <td style="min-width: 150px; max-width: 100%;">
                     <a href="#"   
                       class="hover-link">
-                        {{ $user->name }}
+                        {{ $attendance->userInfo->name }}
                     </a>
                 </td>
                 
-                <td style="min-width: 150px; max-width: 100%;">{{ $user->employee_code }}</td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $user->email }}</td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $user->mobile_no }}</td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $user->base_salary }}</td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $user->roleInfo->role ?? '' }}</td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $user->departmentInfo->name ?? ''}}</td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $user->deviceInfo->device_id ?? '' }}</td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $user->shiftInfo->shift ?? ''}}</td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $user->groupInfo->name ?? ''}}</td>
-                <td style="min-width: 150px; max-width: 100%;">{{ Carbon::parse($user->created_at)->format($settings->dateFormate) }}</td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $user->updated_at ? Carbon::parse($user->updated_at)->format($settings->dateFormate) : '' }}</td>
+                <td style="min-width: 150px; max-width: 100%;">{{ $attendance->userInfo->employee_code }}</td>
+                <td style="min-width: 150px; max-width: 100%;">{{ Carbon::parse($attendance->in_time)->format($settings->dateFormate) }}</td>
+                <td style="min-width: 150px; max-width: 100%;">{{ Carbon::parse($attendance->out_time)->format($settings->dateFormate) }}</td>
+                <td style="min-width: 150px; max-width: 100%;">{{ $attendance->work_time }}</td>
+                <td style="min-width: 150px; max-width: 100%;">{{ $attendance->break_time }}</td>
+                <td style="min-width: 150px; max-width: 100%;">{{ $attendance->shiftInfo->shift ?? ''}}</td>
+                <td style="min-width: 150px; max-width: 100%;">{{ $attendance->deviceInfo->branch ?? '' }}</td>
+                <td style="min-width: 150px; max-width: 100%;">{{ $attendance->departmentInfo->name ?? ''}}</td>
+                <td style="min-width: 150px; max-width: 100%;">{{ $attendance->groupInfo->name ?? ''}}</td>
+                <td style="min-width: 150px; max-width: 100%;">{{ $attendance->roleInfo->role ?? '' }}</td>
+                <td style="min-width: 150px; max-width: 100%;">{{ $attendance->updatedByInfo->name ?? ''}}</td>
+                <td style="min-width: 150px; max-width: 100%;">{{ $attendance->updated_at ? Carbon::parse($attendance->updated_at)->format($settings->dateFormate) : '' }}</td>
             </tr>
             @endforeach
         </tbody>
@@ -364,21 +434,21 @@ $navbarHideToggle = false;
 
 <!-- Pagination -->
 @php
-    $currentPage = $userList->currentPage();
-    $lastPage = $userList->lastPage();
+    $currentPage = $attendanceList->currentPage();
+    $lastPage = $attendanceList->lastPage();
     $start = max(1, $currentPage - 4); // Ensure the first page starts correctly
     $end = min($lastPage, $start + 9); // Limit to 10 pages
 @endphp
 
 <div class="card-footer d-flex justify-content-between align-items-center p-3 bg-light border-top">
     <div>
-        Showing <strong>{{ $userList->firstItem() }}</strong> to <strong>{{ $userList->lastItem() }}</strong> of <strong>{{ $userList->total() }}</strong> entries
+        Showing <strong>{{ $attendanceList->firstItem() }}</strong> to <strong>{{ $attendanceList->lastItem() }}</strong> of <strong>{{ $attendanceList->total() }}</strong> entries
     </div>
     <nav aria-label="Page navigation">
         <ul class="pagination mb-0">
             <!-- Previous Page Link -->
-            <li class="page-item {{ $userList->onFirstPage() ? 'disabled' : '' }}">
-                <a class="page-link" href="{{ $userList->previousPageUrl() }}" aria-label="Previous">
+            <li class="page-item {{ $attendanceList->onFirstPage() ? 'disabled' : '' }}">
+                <a class="page-link" href="{{ $attendanceList->previousPageUrl() }}" aria-label="Previous">
                     <span aria-hidden="true">&laquo;</span>
                 </a>
             </li>
@@ -386,13 +456,13 @@ $navbarHideToggle = false;
             <!-- Pagination Links (Limited to 10) -->
             @for ($page = $start; $page <= $end; $page++)
                 <li class="page-item {{ $page == $currentPage ? 'active' : '' }}">
-                    <a class="page-link" href="{{ $userList->url($page) }}">{{ $page }}</a>
+                    <a class="page-link" href="{{ $attendanceList->url($page) }}">{{ $page }}</a>
                 </li>
             @endfor
 
             <!-- Next Page Link -->
-            <li class="page-item {{ $userList->hasMorePages() ? '' : 'disabled' }}">
-                <a class="page-link" href="{{ $userList->nextPageUrl() }}" aria-label="Next">
+            <li class="page-item {{ $attendanceList->hasMorePages() ? '' : 'disabled' }}">
+                <a class="page-link" href="{{ $attendanceList->nextPageUrl() }}" aria-label="Next">
                     <span aria-hidden="true">&raquo;</span>
                 </a>
             </li>

@@ -28,6 +28,7 @@ class Attendance extends Model
         'group_id',
         'role_id',
         'department_id',
+        'updated_by',
     ];
 
     public function statusInfo()
@@ -64,6 +65,11 @@ public function departmentInfo()
 public function userInfo()
 {
         return $this->belongsTo(Employee::class, 'user_id', 'id');
+}
+
+public function updatedByInfo()
+{
+        return $this->belongsTo(User::class, 'updated_by', 'id');
 }
 
 }

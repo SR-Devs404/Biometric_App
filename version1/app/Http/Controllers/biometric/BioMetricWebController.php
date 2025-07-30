@@ -558,7 +558,7 @@ $menuID = $request->id;
     $daysInMonth = 0;
     $leaveDayQuery = LeaveDays::query(); 
 
-    $query = Attendance::with(['statusInfo','deviceInfo','shiftInfo','roleInfo','groupInfo','departmentInfo','userInfo'])->orderBy('id', 'desc');
+    $query = Attendance::with(['statusInfo','deviceInfo','shiftInfo','roleInfo','groupInfo','departmentInfo','userInfo','updatedByInfo:id,name'])->orderBy('id', 'desc');
 
     if ($device != 0) {
         $query->where('device_id', $device);
@@ -741,7 +741,7 @@ $menuID = $request->id;
     $workDay = $daysInMonth - $leaveDay;
 
     return view('content.biometric.attendance', compact(
-        'userList',
+        'attendanceList',
         'totalEmp',
         'present',
         'absent',
