@@ -134,6 +134,10 @@ use Carbon\Carbon;
             data-workHours="{{ $shift->work_hours }}"
             data-breakHours="{{ $shift->break_hours }}"
             data-workFrom="{{ $shift->work_from }}"
+            data-grace_before_start="{{ $shift->grace_before_start }}"
+            data-grace_after_start="{{ $shift->grace_after_start }}"
+            data-grace_before_end="{{ $shift->grace_before_end }}"
+            data-grace_after_end="{{ $shift->grace_after_end }}"
             data-workTo="{{ $shift->work_to }}"
             >
                 <td>
@@ -403,6 +407,49 @@ use Carbon\Carbon;
     </div>
   </div>
 
+  <div class="row">
+  <!-- Grace Before Start -->
+  <div class="col-md-3 mb-4">
+    <label for="edit_grace_before_start" class="form-label">Before Start</label>
+    <div class="input-group input-group-merge">
+      <span class="input-group-text"><i class="mdi mdi-clock-outline"></i></span>
+      <input type="number" min="0" class="form-control" id="edit_grace_before_start" name="grace_before_start" placeholder="Minutes" required>
+    </div>
+  </div>
+
+  <!-- Grace After Start -->
+  <div class="col-md-3 mb-4">
+    <label for="edit_grace_after_start" class="form-label">After Start</label>
+    <div class="input-group input-group-merge">
+      <span class="input-group-text"><i class="mdi mdi-clock-outline"></i></span>
+      <input type="number" min="0" class="form-control" id="edit_grace_after_start" name="grace_after_start" placeholder="Minutes" required>
+    </div>
+  </div>
+
+  <!-- Grace Before End -->
+  <div class="col-md-3 mb-4">
+    <label for="edit_grace_before_end" class="form-label">Before End</label>
+    <div class="input-group input-group-merge">
+      <span class="input-group-text"><i class="mdi mdi-clock-outline"></i></span>
+      <input type="number" min="0" class="form-control" id="edit_grace_before_end" name="grace_before_end" placeholder="Minutes" required>
+    </div>
+  </div>
+
+  <!-- Grace After End -->
+  <div class="col-md-3 mb-4">
+    <label for="edit_grace_after_end" class="form-label">After End</label>
+    <div class="input-group input-group-merge">
+      <span class="input-group-text"><i class="mdi mdi-clock-outline"></i></span>
+      <input type="number" min="0" class="form-control" id="edit_grace_after_end" name="grace_after_end" placeholder="Minutes" required>
+    </div>
+  </div>
+</div>
+
+<small class="text-danger d-block mb-3">
+  Note: Define grace time (in minutes) for allowed early/late punches relative to shift start and end.
+</small>
+
+
 </form>
 
       </div>
@@ -561,6 +608,10 @@ $(document).ready(function () {
         item.addEventListener('click', function () {
             let row = this.closest('tr');
 
+            data-grace_before_start="{{ $shift->grace_before_start }}"
+            data-grace_after_start="{{ $shift->grace_after_start }}"
+            data-grace_before_end="{{ $shift->grace_before_end }}"
+            data-grace_after_end="{{ $shift->grace_after_end }}"
             
             let id = row.getAttribute('data-id');
             let shift = row.getAttribute('data-shift');
@@ -568,6 +619,10 @@ $(document).ready(function () {
             let breakHours = row.getAttribute('data-breakHours');
             let workFrom = row.getAttribute('data-workFrom');
             let workTo = row.getAttribute('data-workTo');
+            let grace_before_start = row.getAttribute('data-grace_before_start');
+            let grace_after_start = row.getAttribute('data-grace_after_start');
+            let grace_before_end = row.getAttribute('data-grace_before_end');
+            let grace_after_end = row.getAttribute('data-grace_after_end');
 
             document.getElementById('id').value = id;
             document.getElementById('edit_shift').value = shift;
@@ -575,6 +630,10 @@ $(document).ready(function () {
             document.getElementById('edit_break_hours').value = breakHours;
             document.getElementById('edit_work_from').value = workFrom;
             document.getElementById('edit_work_to').value = workTo;
+            document.getElementById('edit_grace_before_start').value = grace_before_start;
+            document.getElementById('edit_grace_after_start').value = grace_after_start;
+            document.getElementById('edit_grace_before_end').value = grace_before_end;
+            document.getElementById('edit_grace_after_end').value = grace_after_end;
             
             var modal = new bootstrap.Modal(document.getElementById('shiftModal'), {});
             modal.show();
