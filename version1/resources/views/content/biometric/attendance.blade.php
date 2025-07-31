@@ -452,7 +452,9 @@ $navbarHideToggle = false;
                           {{ $attendance->statusInfo->name ?? '' }}
                       </span>
                   </td>
-                <td style="min-width: 150px; max-width: 100%;">{{ Carbon::parse($attendance->att_date)->format($settings->dateFormate) }}</td>
+                  <td style="min-width: 150px; max-width: 100%;">
+                      {{ Carbon::parse($attendance->att_date)->format('d-m-Y') }}
+                  </td>
                 <td style="min-width: 150px; max-width: 100%;">
                     <a href="#"   
                       class="hover-link">
@@ -461,8 +463,12 @@ $navbarHideToggle = false;
                 </td>
                 
                 <td style="min-width: 150px; max-width: 100%;">{{ $attendance->userInfo->employee_code }}</td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $attendance->in_time ? Carbon::parse($attendance->in_time)->format($settings->dateFormate) : '' }}</td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $attendance->out_time ? Carbon::parse($attendance->out_time)->format($settings->dateFormate) : '' }}</td>
+                <td style="min-width: 150px; max-width: 100%;">
+                    {{ $attendance->in_time ? Carbon::parse($attendance->in_time)->format('h:i A') : '' }}
+                </td>
+                <td style="min-width: 150px; max-width: 100%;">
+                    {{ $attendance->out_time ? Carbon::parse($attendance->out_time)->format('h:i A') : '' }}
+                </td>
                 <td style="min-width: 150px; max-width: 100%;">{{ $attendance->work_time }}</td>
                 <td style="min-width: 150px; max-width: 100%;">{{ $attendance->break_time }}</td>
                 <td style="min-width: 150px; max-width: 100%;">{{ $attendance->shiftInfo->shift ?? ''}}</td>
