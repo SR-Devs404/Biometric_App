@@ -533,7 +533,7 @@ private function updateAttendanceData($employee, $date, $shift)
     $attendance->update([
         'in_time'     => $inTime,
         'out_time'    => $outTime,
-        'work_time'   => $workTime,
+        'work_time'   => $workTime ?? $attendance->work_time,
         'break_time'  => $breakTime,
         'over_time'   => $overTime,
         'day'         => $dayFraction,
