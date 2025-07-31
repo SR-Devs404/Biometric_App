@@ -428,7 +428,7 @@ private function createAttendanceForShift($shiftId, $date)
     foreach ($usersInShift as $user) {
         Attendance::create([
             'user_id'     => $user->id,
-            'status'      => 1, // Absent
+            'status'      => 3, // Absent
             'att_date'    => $date,
             'day'         => 0,
             'shift_id'    => $shiftId,
