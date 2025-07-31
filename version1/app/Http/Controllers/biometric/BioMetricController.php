@@ -401,7 +401,7 @@ public function punchData(Request $request)
 
         return response()->json([
             'status'  => 'error',
-            'message' => 'Decryption or database error',
+            'message' => $e->getMessage(),
             'error'   => $e->getMessage()
         ], 500);
     }
