@@ -461,7 +461,7 @@ $navbarHideToggle = false;
                 </td>
                 
                 <td style="min-width: 150px; max-width: 100%;">{{ $attendance->userInfo->employee_code }}</td>
-                <td style="min-width: 150px; max-width: 100%;">{{ Carbon::parse($attendance->in_time)->format($settings->dateFormate) }}</td>
+                <td style="min-width: 150px; max-width: 100%;">{{ $attendance->in_time ? Carbon::parse($attendance->in_time)->format($settings->dateFormate) : '' }}</td>
                 <td style="min-width: 150px; max-width: 100%;">{{ $attendance->out_time ? Carbon::parse($attendance->out_time)->format($settings->dateFormate) : '' }}</td>
                 <td style="min-width: 150px; max-width: 100%;">{{ $attendance->work_time }}</td>
                 <td style="min-width: 150px; max-width: 100%;">{{ $attendance->break_time }}</td>
