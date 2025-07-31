@@ -497,7 +497,7 @@ private function updateAttendanceData($employee, $date, $shift)
         $breakTime = gmdate('H:i:s', $totalBreakSeconds);
 
         // Overtime check
-        $expectedWorkSeconds = CarbonInterval::createFromFormat('H:i', $shift->total_work_hours)->totalSeconds ?? 0;
+        $expectedWorkSeconds = CarbonInterval::createFromFormat('H:i:s', $shift->total_work_hours)->totalSeconds ?? 0;
         $graceBefore = intval($shift->grace_before_start ?? 0);
         $graceAfter = intval($shift->grace_after_end ?? 0);
 
