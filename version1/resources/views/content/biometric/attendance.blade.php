@@ -449,7 +449,7 @@ $navbarHideToggle = false;
                           class="badge status-badge" 
                           style="background-color: {{ $attendance->statusInfo->color ?? '' }};" 
                           onclick="openStatusModal('{{ $attendance->id }}','{{$attendance->status}}')">
-                          {{ $attendance->statusInfo->name }}
+                          {{ $attendance->statusInfo->name ?? '' }}
                       </span>
                   </td>
                 <td style="min-width: 150px; max-width: 100%;">{{ Carbon::parse($attendance->att_date)->format($settings->dateFormate) }}</td>
