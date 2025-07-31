@@ -428,7 +428,7 @@ private function createAttendanceForShift($shiftId, $date)
     foreach ($usersInShift as $user) {
         Attendance::create([
             'user_id'     => $user->id,
-            'status'      => 0, // Absent
+            'status'      => 1, // Absent
             'att_date'    => $date,
             'day'         => 0,
             'shift_id'    => $shiftId,
@@ -525,11 +525,10 @@ private function updateAttendanceData($employee, $date, $shift)
     }
 
     $status = $attendance->status;
-    if ($status < 4) {
-        // keep leave or special status
-    } else {
+
+    
         $status = $dayFraction == 1 ? 5 : 4;
-    }
+    
 
     $attendance->update([
         'in_time'     => $inTime,
