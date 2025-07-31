@@ -447,7 +447,7 @@ $navbarHideToggle = false;
                 <td style="min-width: 150px; max-width: 100%;">
                       <span 
                           class="badge status-badge" 
-                          style="background-color: {{ $attendance->statusInfo->color }};" 
+                          style="background-color: {{ $attendance->statusInfo->color ?? '' }};" 
                           onclick="openStatusModal('{{ $attendance->id }}','{{$attendance->status}}')">
                           {{ $attendance->statusInfo->name }}
                       </span>
