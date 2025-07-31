@@ -482,6 +482,8 @@ private function updateAttendanceData($employee, $date, $shift)
                     $totalBreakSeconds += Carbon::parse($curr->punch_date)->diffInSeconds(Carbon::parse($next->punch_date));
                 }
             }
+        $netWorkSeconds = max(0, $totalWorkSeconds);
+
         } else {
             $shiftStart = Carbon::parse($shift->work_from);
             $shiftEnd = Carbon::parse($shift->work_to);
@@ -490,9 +492,10 @@ private function updateAttendanceData($employee, $date, $shift)
             if ($isWithinShift && $shift->break_hours) {
                 $totalBreakSeconds = CarbonInterval::createFromFormat('H:i:s', $shift->break_hours)->totalSeconds;
             }
+        $netWorkSeconds = max(0, $totalWorkSeconds - $totalBreakSeconds);
+
         }
 
-        $netWorkSeconds = max(0, $totalWorkSeconds - $totalBreakSeconds);
         $workTime = gmdate('H:i:s', $netWorkSeconds);
         $breakTime = gmdate('H:i:s', $totalBreakSeconds);
 
