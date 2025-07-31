@@ -488,7 +488,7 @@ private function updateAttendanceData($employee, $date, $shift)
             $isWithinShift = $inTime->between($shiftStart, $shiftEnd) && $outTime->between($shiftStart, $shiftEnd);
 
             if ($isWithinShift && $shift->break_hours) {
-                $totalBreakSeconds = CarbonInterval::createFromFormat('H:i', $shift->break_hours)->totalSeconds;
+                $totalBreakSeconds = CarbonInterval::createFromFormat('H:i:s', $shift->break_hours)->totalSeconds;
             }
         }
 
