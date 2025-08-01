@@ -368,7 +368,7 @@ public function punchData(Request $request)
                 }
 
                 // Insert punch
-                Punch::create([
+                $punch = Punch::create([
                     'auid'        => $punch['uid'],
                     'user_id'     => $punch['user_id'],
                     'punch_date'  => $punch['timestamp'],
@@ -382,6 +382,7 @@ public function punchData(Request $request)
                 ]);
 
                 // Update attendance
+                $punchDate = $this->updatePunchDate($employee, $punchDate, $shift, $punch);
                 $this->updateAttendanceData($employee, $punchDate, $shift);
 
                 $lastAuid = $punch['uid'];
@@ -420,6 +421,36 @@ private function resolvePunchDate($timestamp, $shift)
     }
 
     return $timestamp->toDateString();
+}
+
+public function updatePunchDate($employee, $punchDate, $shift, $punch)
+{
+    if ($punch->c1 == 0) { // OUT punch only
+        $shiftStart = Carbon::parse($shift->work_from);
+        $shiftEnd = Carbon::parse($shift->work_to);
+
+        // Check if shift starts in AM and ends in PM (day shift)
+        if ($shiftStart->isBefore($shiftEnd) && $shiftStart->format('A') === 'AM' && $shiftEnd->format('A') === 'PM') {
+
+            $lastInPunch = Punch::where('user_id', $employee->id)
+                ->where('c1', 1)
+                ->where('shift_id', $shift->id)
+                ->latest('id')
+                ->first();
+
+            if ($lastInPunch) {
+                $lastInPunchDate = Carbon::parse($lastInPunch->punch_date);
+
+                if ($lastInPunchDate->isYesterday()) {
+                    // Set punchDate to match the date of lastInPunch, keeping original time
+                    $originalTime = Carbon::parse($punchDate)->format('H:i:s');
+                    $punchDate = $lastInPunchDate->format('Y-m-d') . ' ' . $originalTime;
+                }
+            }
+        }
+    }
+
+    return $punchDate;
 }
 
 private function createAttendanceForShift($shiftId, $date)
