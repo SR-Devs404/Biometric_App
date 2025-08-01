@@ -59,7 +59,7 @@ public function shiftInfo()
 
 public function departmentInfo()
 {
-        return $this->belongsTo(Shift::class, 'department', 'id');
+        return $this->belongsTo(Department::class, 'department_id', 'id');
 }
 
 public function userInfo()
