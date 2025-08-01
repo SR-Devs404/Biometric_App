@@ -338,16 +338,58 @@ public function punchData(Request $request)
 
                 // Get last punch to toggle c2
                 $lastPunch = Punch::where('user_id', $punch['user_id'])
-                                  ->orderByDesc('punch_date')
-                                  ->first();
+                            ->orderByDesc('punch_date')
+                            ->first();
 
-                if ($lastPunch) {
-                    $c2 = $lastPunch->c2 === 'In' ? 'Out' : 'In';
-                    $c1 = $c2 === 'In' ? 1 : 0;
+                $shiftStart = Carbon::parse($shift->work_from);
+                $shiftEnd = Carbon::parse($shift->work_to);
+                $punchTime = Carbon::parse($punch['timestamp']);
+
+                $isDayShift = $shiftStart->isBefore($shiftEnd) && $shiftStart->format('A') === 'AM' && $shiftEnd->format('A') === 'PM';
+                $isNightShift = $shiftStart->isBefore($shiftEnd) && $shiftStart->format('A') === 'PM' && $shiftEnd->format('A') === 'AM';
+
+                if ($isDayShift && $punchTime->isToday() && $punchTime->greaterThan(Carbon::today()->addHours(6))) {
+                    // AM to PM shift (after 6 AM)
+                    $alreadyPunchedTodayAfter6AM = Punch::where('user_id', $punch['user_id'])
+                        ->where('punch_date', '>=', Carbon::today()->addHours(6))
+                        ->exists();
+
+                    if (!$alreadyPunchedTodayAfter6AM) {
+                        $c2 = 'In';
+                        $c1 = 1;
+                    } else {
+                        $c2 = $lastPunch && $lastPunch->c2 === 'In' ? 'Out' : 'In';
+                        $c1 = $c2 === 'In' ? 1 : 0;
+                    }
+
+                } elseif (
+                    $isNightShift &&
+                    $punchTime->greaterThanOrEqualTo(Carbon::today()->addHours(18)) // After 6 PM
+                ) {
+                    // PM to AM shift (after 6 PM today)
+                    $alreadyPunchedAfter6PM = Punch::where('user_id', $punch['user_id'])
+                        ->where('punch_date', '>=', Carbon::today()->addHours(18))
+                        ->exists();
+
+                    if (!$alreadyPunchedAfter6PM) {
+                        $c2 = 'In';
+                        $c1 = 1;
+                    } else {
+                        $c2 = $lastPunch && $lastPunch->c2 === 'In' ? 'Out' : 'In';
+                        $c1 = $c2 === 'In' ? 1 : 0;
+                    }
+
                 } else {
-                    $c2 = 'In';
-                    $c1 = 1;
+                    // Default toggle logic for other times/shifts
+                    if ($lastPunch) {
+                        $c2 = $lastPunch->c2 === 'In' ? 'Out' : 'In';
+                        $c1 = $c2 === 'In' ? 1 : 0;
+                    } else {
+                        $c2 = 'In';
+                        $c1 = 1;
+                    }
                 }
+
 
                 // Handle attendance
                 $timestamp = Carbon::parse($punch['timestamp']);
