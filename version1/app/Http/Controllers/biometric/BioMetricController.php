@@ -467,70 +467,24 @@ private function resolvePunchDate($timestamp, $shift)
 
 public function updatePunchDate($employee, $punchDate, $shift, $punch)
 {
-    if ($punch->c1 == 0) { // OUT punch only
     $shiftStart = Carbon::parse($shift->work_from);
     $shiftEnd = Carbon::parse($shift->work_to);
+    $punchTime = Carbon::parse($punchDate);
+    $originalTime = $punchTime->format('H:i:s');
 
-    $lastInPunch = Punch::where('user_id', $employee->id)
-        ->where('c1', 1)
-        ->latest('id')
-        ->first();
-
-    if ($lastInPunch && $lastInPunch->shift_id == $employee->shift_id) {
-        $lastInPunchDate = Carbon::parse($lastInPunch->punch_date);
-        $originalTime = Carbon::parse($punchDate)->format('H:i:s');
-
-        // Case 1: AM to PM shift
-        if ($shiftStart->isBefore($shiftEnd) && $shiftStart->format('A') === 'AM' && $shiftEnd->format('A') === 'PM') {
-            if ($lastInPunchDate->isYesterday()) {
-                $punchDate = $lastInPunchDate->format('Y-m-d') . ' ' . $originalTime;
-            } elseif ($lastInPunchDate->isToday() && $lastInPunchDate->lt(Carbon::today()->addHours(6))) {
-                $punchDate = Carbon::yesterday()->format('Y-m-d') . ' ' . $originalTime;
-            }
-        }
-
-        // Case 2: PM to AM shift (night shift)
-        elseif ($shiftStart->isAfter($shiftEnd) && $shiftStart->format('A') === 'PM' && $shiftEnd->format('A') === 'AM') {
-            if ($lastInPunchDate->isYesterday()) {
-                $punchDate = $lastInPunchDate->format('Y-m-d') . ' ' . $originalTime;
-            } elseif ($lastInPunchDate->isToday() && $lastInPunchDate->lt(Carbon::today()->addHours(18))) { // before 6 PM today
-                $punchDate = Carbon::yesterday()->format('Y-m-d') . ' ' . $originalTime;
-            }
+    // AM to PM shift
+    if ($shiftStart->isBefore($shiftEnd)) {
+        if ($punchTime->lt(Carbon::today()->addHours(6))) { // before 6 AM
+            $punchDate = Carbon::yesterday()->format('Y-m-d') . ' ' . $originalTime;
         }
     }
-}
-    elseif ($punch->c1 == 1) { // IN punch
-    $shiftStart = Carbon::parse($shift->work_from);
-    $shiftEnd = Carbon::parse($shift->work_to);
 
-    $lastOutPunch = Punch::where('user_id', $employee->id)
-        ->where('c1', 0)
-        ->latest('id')
-        ->first();
-
-    if ($lastOutPunch && $lastOutPunch->shift_id == $employee->shift_id) {
-        $lastOutPunchDate = Carbon::parse($lastOutPunch->punch_date);
-        $originalTime = Carbon::parse($punchDate)->format('H:i:s');
-
-        // Case 1: AM to PM shift (day shift)
-        if ($shiftStart->isBefore($shiftEnd) && $shiftStart->format('A') === 'AM' && $shiftEnd->format('A') === 'PM') {
-            if ($lastOutPunchDate->isYesterday()) {
-                $punchDate = $lastOutPunchDate->format('Y-m-d') . ' ' . $originalTime;
-            } elseif ($lastOutPunchDate->isToday() && $lastOutPunchDate->lt(Carbon::today()->addHours(6))) {
-                $punchDate = Carbon::yesterday()->format('Y-m-d') . ' ' . $originalTime;
-            }
-        }
-
-        // Case 2: PM to AM shift (night shift)
-        elseif ($shiftStart->isAfter($shiftEnd) && $shiftStart->format('A') === 'PM' && $shiftEnd->format('A') === 'AM') {
-            if ($lastOutPunchDate->isYesterday()) {
-                $punchDate = $lastOutPunchDate->format('Y-m-d') . ' ' . $originalTime;
-            } elseif ($lastOutPunchDate->isToday() && $lastOutPunchDate->lt(Carbon::today()->addHours(18))) { // before 6 PM
-                $punchDate = Carbon::yesterday()->format('Y-m-d') . ' ' . $originalTime;
-            }
+    // PM to AM shift
+    elseif ($shiftStart->isAfter($shiftEnd)) {
+        if ($punchTime->lt(Carbon::today()->addHours(18))) { // before 6 PM
+            $punchDate = Carbon::yesterday()->format('Y-m-d') . ' ' . $originalTime;
         }
     }
-}
 
     return $punchDate;
 }
