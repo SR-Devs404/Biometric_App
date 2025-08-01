@@ -434,18 +434,52 @@ public function updatePunchDate($employee, $punchDate, $shift, $punch)
 
             $lastInPunch = Punch::where('user_id', $employee->id)
                 ->where('c1', 1)
-                ->where('shift_id', $shift->id)
                 ->latest('id')
                 ->first();
 
-            if ($lastInPunch) {
+            if ($lastInPunch && $lastInPunch->shift_id == $employee->shift_id) {
                 $lastInPunchDate = Carbon::parse($lastInPunch->punch_date);
 
                 if ($lastInPunchDate->isYesterday()) {
-                    // Set punchDate to match the date of lastInPunch, keeping original time
+                    // Case 1: IN punch was yesterday
                     $originalTime = Carbon::parse($punchDate)->format('H:i:s');
                     $punchDate = $lastInPunchDate->format('Y-m-d') . ' ' . $originalTime;
+                } elseif ($lastInPunchDate->isToday() && $lastInPunchDate->lt(Carbon::today()->addHours(6))
+                ) {
+                    // Case 2: IN punch is today but before 6:00 AM → treat as yesterday
+                    $originalTime = Carbon::parse($punchDate)->format('H:i:s');
+                    $punchDate = Carbon::yesterday()->format('Y-m-d') . ' ' . $originalTime;
                 }
+
+            }
+        }
+    }
+    elseif ($punch->c1 == 1) { // OUT punch only
+        $shiftStart = Carbon::parse($shift->work_from);
+        $shiftEnd = Carbon::parse($shift->work_to);
+
+        // Check if shift starts in AM and ends in PM (day shift)
+        if ($shiftStart->isBefore($shiftEnd) && $shiftStart->format('A') === 'AM' && $shiftEnd->format('A') === 'PM') {
+
+            $lastInPunch = Punch::where('user_id', $employee->id)
+                ->where('c1', 0)
+                ->latest('id')
+                ->first();
+
+            if ($lastInPunch && $lastInPunch->shift_id == $employee->shift_id) {
+                $lastInPunchDate = Carbon::parse($lastInPunch->punch_date);
+
+                if ($lastInPunchDate->isYesterday()) {
+                    // Case 1: IN punch was yesterday
+                    $originalTime = Carbon::parse($punchDate)->format('H:i:s');
+                    $punchDate = $lastInPunchDate->format('Y-m-d') . ' ' . $originalTime;
+                } elseif ($lastInPunchDate->isToday() && $lastInPunchDate->lt(Carbon::today()->addHours(6))
+                ) {
+                    // Case 2: IN punch is today but before 6:00 AM → treat as yesterday
+                    $originalTime = Carbon::parse($punchDate)->format('H:i:s');
+                    $punchDate = Carbon::yesterday()->format('Y-m-d') . ' ' . $originalTime;
+                }
+
             }
         }
     }
