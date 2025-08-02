@@ -786,7 +786,7 @@ $menuID = $request->id;
     $waitngApprovalCountQuery = LeaveRequest::query();
     $declinedQuery = LeaveRequest::query();
 
-    $query = LeaveRequest::with(['statusInfo','userInfo', 'leaveTypeInfo'])->orderBy('id', 'desc');
+    $query = LeaveRequest::with(['statusInfo','userInfo', 'leaveTypeInfo', 'createdByInfo:id,name','updatedByInfo:id,name'])->orderBy('id', 'desc');
 
     if ($user != 0) {
         $query->where('user_id', $user);
