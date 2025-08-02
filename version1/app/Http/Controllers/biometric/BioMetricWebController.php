@@ -542,6 +542,7 @@ $menuID = $request->id;
     $filterDateRange = $request->input('filter_date_range');
     $search = $request->input('search');
 
+    $this->checkMissedPunch();
 
     $deviceQuery = Device::query();
     $shiftQuery = Shift::query();
@@ -758,6 +759,18 @@ $menuID = $request->id;
         'departments',
         'users',
     ));
+}
+
+public function checkMissedPunch(){
+
+}
+
+public function attendanceStatusUpdate(Request $request){
+
+}
+
+public function leaveRequestList(Request $request){
+
 }
 
 }
