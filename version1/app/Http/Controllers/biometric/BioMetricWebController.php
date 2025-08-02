@@ -12,9 +12,11 @@ use App\Models\Device;
 use App\Models\Employee;
 use App\Models\Group;
 use App\Models\LeaveDays;
+use App\Models\LeaveRequest;
 use App\Models\Role;
 use App\Models\Settings;
 use App\Models\Shift;
+use App\Models\Status;
 use App\Models\User;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\DB;
@@ -772,66 +774,38 @@ public function attendanceStatusUpdate(Request $request){
 public function leaveRequestList(Request $request){
 $menuID = $request->id;
 
-    $device = $request->input('device_id', 0);
-    $shift = $request->input('shift_id', 0);
-    $group = $request->input('group_id', 0);
-    $role = $request->input('role_id', 0);
+    $user = $request->input('user_id', 0);
+    $leaveType = $request->input('leave_type_f', 0);
     $statusId = $request->input('status_id', 0);
     $filterDateRange = $request->input('filter_date_range');
     $search = $request->input('search');
 
 
-    $deviceQuery = Device::query();
-    $shiftQuery = Shift::query();
-    $groupQuery = Group::query();
-    $roleQuery = Role::query();
-    $departmentQuery = Department::query();
+    $totalCountQuery = LeaveRequest::query();
+    $approvedCountQuery = LeaveRequest::query();
+    $waitngApprovalCountQuery = LeaveRequest::query();
+    $declinedQuery = LeaveRequest::query();
 
-    $totalCountQuery = Employee::query();
-    $activeCountQuery = Employee::query();
-    $inActiveCountQuery = Employee::query();
-    $loginQuery = Employee::query();
+    $query = LeaveRequest::with(['statusInfo','userInfo', 'leaveTypeInfo'])->orderBy('id', 'desc');
 
-    $query = Employee::with(['statusInfo','deviceInfo','shiftInfo','roleInfo','groupInfo','bankInfo','departmentInfo'])->orderBy('id', 'desc');
+    if ($user != 0) {
+        $query->where('user_id', $user);
 
-    if ($device != 0) {
-        $query->where('device_id', $device);
+        $totalCountQuery->where('user_id', $user);
+        $approvedCountQuery->where('user_id', $user);
+        $waitngApprovalCountQuery->where('user_id', $user);
+        $declinedQuery->where('user_id', $user);
 
-        $totalCountQuery->where('device_id', $device);
-        $activeCountQuery->where('device_id', $device);
-        $inActiveCountQuery->where('device_id', $device);
-        $loginQuery->where('device_id', $device);
 
     }
 
-    if ($shift != 0) {
-        $query->where('shift_id', $shift);
+    if ($leaveType != 0) {
+        $query->where('leave_ype', $leaveType);
 
-        $totalCountQuery->where('shift_id', $shift);
-        $activeCountQuery->where('shift_id', $shift);
-        $inActiveCountQuery->where('shift_id', $shift);
-        $loginQuery->where('shift_id', $shift);
-
-        
-    }
-
-    if($role != 0){
-        $query->where('role_id', $role);
-
-        $totalCountQuery->where('role_id', $role);
-        $activeCountQuery->where('role_id', $role);
-        $inActiveCountQuery->where('role_id', $role);
-        $loginQuery->where('role_id', $role);
-
-    }
-
-    if ($group != 0) {
-        $query->where('group_id', $group);
-
-        $totalCountQuery->where('group_id', $group);
-        $activeCountQuery->where('group_id', $group);
-        $inActiveCountQuery->where('group_id', $group);
-        $loginQuery->where('group_id', $group);
+        $totalCountQuery->where('leave_ype', $leaveType);
+        $approvedCountQuery->where('leave_ype', $leaveType);
+        $waitngApprovalCountQuery->where('leave_ype', $leaveType);
+        $declinedQuery->where('leave_ype', $leaveType);
 
     }
 
@@ -847,68 +821,54 @@ $menuID = $request->id;
             $endDate = $dates[1];
 
             $query->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
+
+            $totalCountQuery->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
+            $approvedCountQuery->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
+            $waitngApprovalCountQuery->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
+            $declinedQuery->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
+
         }
     } 
 
     if (!empty($search)) {
         $query->where(function ($query) use ($search) {
-            $query->where('name', 'LIKE', "%{$search}%")
-                  ->orWhere('employee_code', 'LIKE', "%{$search}%")
-                  ->orWhere('mobile_no', 'LIKE', "%{$search}%")
-                  ->orWhere('email', 'LIKE', "%{$search}%")
+            $query->where('note', 'LIKE', "%{$search}%")
                 ->orWhereHas('statusInfo', function ($q) use ($search) {
                     $q->where('name', 'LIKE', "%{$search}%");
                 })
-                ->orWhereHas('shiftInfo', function ($q) use ($search) {
-                    $q->where('shift', 'LIKE', "%{$search}%");
-                })
-                ->orWhereHas('groupInfo', function ($q) use ($search) {
+                ->orWhereHas('leaveTypeInfo', function ($q) use ($search) {
                     $q->where('name', 'LIKE', "%{$search}%");
                 })
-                ->orWhereHas('departmentInfo', function ($q) use ($search) {
+                ->orWhereHas('userInfo', function ($q) use ($search) {
                     $q->where('name', 'LIKE', "%{$search}%");
-                })
-                ->orWhereHas('roleInfo', function ($q) use ($search) {
-                    $q->where('role', 'LIKE', "%{$search}%");
-                })
-                ->orWhereHas('deviceInfo', function ($q) use ($search) {
-                    $q->where('device_ip', 'LIKE', "%{$search}%")
-                        ->orWhere('device_id', 'LIKE', "%{$search}%")
-                        ->orWhere('branch', 'LIKE', "%{$search}%")
-                        ->orWhere('location', 'LIKE', "%{$search}%");
                 });
+                
         });
     }
 
-    $userList = $query->paginate(10)->appends($request->query());
+    $leaveRquestlist = $query->paginate(10)->appends($request->query());
 
-
-    $devices = $deviceQuery->where('status', 1)->get();
-    $shifts = $shiftQuery->where('status', 1)->get();
-    $groups = $groupQuery->where('status', 1)->get();
-    $roles = $roleQuery->where('status', 1)->get();
-    $departments = $departmentQuery->where('status', 1)->get();
-
-    $statusList = $this->status($menuID,[1]);
 
     $totalCount = $totalCountQuery->count();
-    $activeCount = $activeCountQuery->where('status', 1)->count();
-    $inActiveCount = $inActiveCountQuery->where('status', 2)->count();
-    $loginCount = $loginQuery->where('login', 1)->count();
+    $approvedCount = $approvedCountQuery->count();
+    $waitngApprovalCount = $waitngApprovalCountQuery->count();
+    $declined = $declinedQuery->count();
+
+    $statusList = $this->status($menuID,[0]);
+    $leaveTypes = Status::whereIn('id',[6,7])->get();
+    $users = Employee::all();
 
 
-    return view('content.biometric.employee', compact(
-        'userList',
+    return view('content.biometric.leaveRequest', compact(
+        'leaveRquestlist',
         'totalCount',
-        'activeCount',
-        'inActiveCount',
-        'loginCount',
+        'approvedCount',
+        'waitngApprovalCount',
+        'declined',
         'statusList',
-        'devices',
-        'shifts',
+        'leaveTypes',
+        'users',
         'groups',
-        'roles',
-        'departments'
     ));
 }
 
