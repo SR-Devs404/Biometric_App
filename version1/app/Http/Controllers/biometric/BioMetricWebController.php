@@ -770,7 +770,146 @@ public function attendanceStatusUpdate(Request $request){
 }
 
 public function leaveRequestList(Request $request){
+$menuID = $request->id;
 
+    $device = $request->input('device_id', 0);
+    $shift = $request->input('shift_id', 0);
+    $group = $request->input('group_id', 0);
+    $role = $request->input('role_id', 0);
+    $statusId = $request->input('status_id', 0);
+    $filterDateRange = $request->input('filter_date_range');
+    $search = $request->input('search');
+
+
+    $deviceQuery = Device::query();
+    $shiftQuery = Shift::query();
+    $groupQuery = Group::query();
+    $roleQuery = Role::query();
+    $departmentQuery = Department::query();
+
+    $totalCountQuery = Employee::query();
+    $activeCountQuery = Employee::query();
+    $inActiveCountQuery = Employee::query();
+    $loginQuery = Employee::query();
+
+    $query = Employee::with(['statusInfo','deviceInfo','shiftInfo','roleInfo','groupInfo','bankInfo','departmentInfo'])->orderBy('id', 'desc');
+
+    if ($device != 0) {
+        $query->where('device_id', $device);
+
+        $totalCountQuery->where('device_id', $device);
+        $activeCountQuery->where('device_id', $device);
+        $inActiveCountQuery->where('device_id', $device);
+        $loginQuery->where('device_id', $device);
+
+    }
+
+    if ($shift != 0) {
+        $query->where('shift_id', $shift);
+
+        $totalCountQuery->where('shift_id', $shift);
+        $activeCountQuery->where('shift_id', $shift);
+        $inActiveCountQuery->where('shift_id', $shift);
+        $loginQuery->where('shift_id', $shift);
+
+        
+    }
+
+    if($role != 0){
+        $query->where('role_id', $role);
+
+        $totalCountQuery->where('role_id', $role);
+        $activeCountQuery->where('role_id', $role);
+        $inActiveCountQuery->where('role_id', $role);
+        $loginQuery->where('role_id', $role);
+
+    }
+
+    if ($group != 0) {
+        $query->where('group_id', $group);
+
+        $totalCountQuery->where('group_id', $group);
+        $activeCountQuery->where('group_id', $group);
+        $inActiveCountQuery->where('group_id', $group);
+        $loginQuery->where('group_id', $group);
+
+    }
+
+    
+    if ($statusId != 0) {
+        $query->where('status', $statusId);
+    }
+
+    if (!empty($filterDateRange)) {
+        $dates = explode(' to ', $filterDateRange);
+        if (count($dates) == 2) {
+            $startDate = $dates[0];
+            $endDate = $dates[1];
+
+            $query->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
+        }
+    } 
+
+    if (!empty($search)) {
+        $query->where(function ($query) use ($search) {
+            $query->where('name', 'LIKE', "%{$search}%")
+                  ->orWhere('employee_code', 'LIKE', "%{$search}%")
+                  ->orWhere('mobile_no', 'LIKE', "%{$search}%")
+                  ->orWhere('email', 'LIKE', "%{$search}%")
+                ->orWhereHas('statusInfo', function ($q) use ($search) {
+                    $q->where('name', 'LIKE', "%{$search}%");
+                })
+                ->orWhereHas('shiftInfo', function ($q) use ($search) {
+                    $q->where('shift', 'LIKE', "%{$search}%");
+                })
+                ->orWhereHas('groupInfo', function ($q) use ($search) {
+                    $q->where('name', 'LIKE', "%{$search}%");
+                })
+                ->orWhereHas('departmentInfo', function ($q) use ($search) {
+                    $q->where('name', 'LIKE', "%{$search}%");
+                })
+                ->orWhereHas('roleInfo', function ($q) use ($search) {
+                    $q->where('role', 'LIKE', "%{$search}%");
+                })
+                ->orWhereHas('deviceInfo', function ($q) use ($search) {
+                    $q->where('device_ip', 'LIKE', "%{$search}%")
+                        ->orWhere('device_id', 'LIKE', "%{$search}%")
+                        ->orWhere('branch', 'LIKE', "%{$search}%")
+                        ->orWhere('location', 'LIKE', "%{$search}%");
+                });
+        });
+    }
+
+    $userList = $query->paginate(10)->appends($request->query());
+
+
+    $devices = $deviceQuery->where('status', 1)->get();
+    $shifts = $shiftQuery->where('status', 1)->get();
+    $groups = $groupQuery->where('status', 1)->get();
+    $roles = $roleQuery->where('status', 1)->get();
+    $departments = $departmentQuery->where('status', 1)->get();
+
+    $statusList = $this->status($menuID,[1]);
+
+    $totalCount = $totalCountQuery->count();
+    $activeCount = $activeCountQuery->where('status', 1)->count();
+    $inActiveCount = $inActiveCountQuery->where('status', 2)->count();
+    $loginCount = $loginQuery->where('login', 1)->count();
+
+
+    return view('content.biometric.employee', compact(
+        'userList',
+        'totalCount',
+        'activeCount',
+        'inActiveCount',
+        'loginCount',
+        'statusList',
+        'devices',
+        'shifts',
+        'groups',
+        'roles',
+        'departments'
+    ));
 }
 
 }
