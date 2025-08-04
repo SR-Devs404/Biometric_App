@@ -429,7 +429,7 @@ use Carbon\Carbon;
       <div class="modal-body">
         <form id="request-form">
           @csrf
-
+              <input type="hidden" class="form-control" id="id" name="id" value="0" required />
           <!-- Available Leaves -->
           <div class="row mb-4">
             <div class="col-md-6">
@@ -682,24 +682,25 @@ use Carbon\Carbon;
         item.addEventListener('click', function () {
             let row = this.closest('tr');
 
-            // Get data from row attributes
-            let deviceIP = row.getAttribute('data-deviceIP');
-            let location = row.getAttribute('data-location');
-            let branch = row.getAttribute('data-branch');
-            let break_type = row.getAttribute('data-break');
+            let leaveType = row.getAttribute('data-leaveType');
+            let reason = row.getAttribute('data-reason');
+            let leaveFrom = row.getAttribute('data-leaveFrom');
+            let leaveTo = row.getAttribute('data-leaveTo');
+            let note = row.getAttribute('data-leaveTo');
         
           
             let id = row.getAttribute('data-id');
 
             
-            document.getElementById('edit_device_ip').value = deviceIP;
-            document.getElementById('edit_location').value = location;
-            document.getElementById('edit_branch').value = branch;
-            document.getElementById('edit_break_type').value = break_type;
+            document.getElementById('edit_leave_from').value = leaveFrom;
+            document.getElementById('edit_leave_to').value = leaveTo;
+            document.getElementById('edit_reason').value = reason;
+            document.getElementById('edit_note').value = note;
+            document.getElementById('edit_leave_type').value = leaveType;
             document.getElementById('id').value = id;
 
             // Show the modal
-            var modal = new bootstrap.Modal(document.getElementById('deviceModal'), {});
+            var modal = new bootstrap.Modal(document.getElementById('leaveRequestModal'), {});
             modal.show();
         });
     });
