@@ -2,7 +2,7 @@
 use Carbon\Carbon;
 @endphp
 @extends('layouts/contentNavbarLayout')
-@section('title', 'Device')
+@section('title', 'Leave Request')
 @section('content')
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
 
@@ -27,7 +27,7 @@ use Carbon\Carbon;
       <div class="card-body">
         <div class="d-flex justify-content-between">
           <div class="me-1">
-            <p class="text-heading mb-1">Total Leaves</p>
+            <p class="text-heading mb-1">Total Request</p>
             <div class="d-flex align-items-center">
               <h4 class="mb-1 me-2">{{$totalCount}}</h4>
             </div>
@@ -117,16 +117,7 @@ use Carbon\Carbon;
         <form method="GET" action="{{ route('config-device') }}" id="filterForm">
             <div class="d-flex justify-content-between align-items-center row pt-4 pb-2 gap-4 gap-md-0 gx-5">
 
-                <!-- <div class="col-md-4 user_plan">
-                <select id="user_id" name="user_id" class="form-select text-capitalize" onchange="this.form.submit()">
-                    <option value="">Select Employee</option>
-                    @foreach($users as $user)
-                            <option value="{{ $user->id }}" {{ request('user_id') == $user->id ? 'selected' : '' }}>
-                                {{ $user->name }}
-                            </option>
-                    @endforeach
-                </select>
-                </div> -->
+                
                 <div class="col-md-6 user_plan">
                 <select id="leave_type_f" name="leave_type_f" class="form-select text-capitalize" onchange="this.form.submit()">
                     <option value="">Select Leave Type</option>
@@ -195,11 +186,10 @@ use Carbon\Carbon;
                 <th style="width: 4px"></th>                
                 <th style="width: 18px; text-align: center;">S.NO</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Status</th>
-                <th style="min-width: 150px; max-width: 100%; text-align: center;">Employee</th>
+                <th style="min-width: 150px; max-width: 100%; text-align: center;">Reason</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Leave From - To</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Leave Type</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Total Days</th>
-                <th style="min-width: 150px; max-width: 100%; text-align: center;">Reason</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Note</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Created By</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Created At</th>
@@ -244,13 +234,12 @@ use Carbon\Carbon;
                           {{ $leaveRquest->statusInfo->name }}
                       </span>
                   </td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $leaveRquest->userInfo->name ?? '' }}</td>  
+                <td style="min-width: 150px; max-width: 100%;">{{ $leaveRquest->reason }}</td>  
                 <td style="min-width: 150px; max-width: 100%;">
                         {{ Carbon::parse($leaveRquest->leave_from)->format($settings->dateFormate) }} - {{ Carbon::parse($leaveRquest->leave_to)->format($settings->dateFormate) }}
                 </td>
                 <td style="min-width: 150px; max-width: 100%;">{{ $leaveRquest->leaveTypeInfo->name }}</td>
                 <td style="min-width: 150px; max-width: 100%;">{{ $leaveRquest->total_days }}</td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $leaveRquest->reason }}</td>
                 <td style="min-width: 150px; max-width: 100%;">{{ $leaveRquest->note }}</td>
                 <td style="min-width: 150px; max-width: 100%;">{{ $leaveRquest->createdByInfo->name }}</td>
                 <td style="min-width: 150px; max-width: 100%;">{{ Carbon::parse($leaveRquest->created_at)->format($settings->dateFormate) }}</td>
@@ -340,58 +329,87 @@ use Carbon\Carbon;
   <div class="modal-dialog">
     <div class="modal-content">
       <div class="modal-header">
-        <h5 class="modal-title" id="tenantRegistrationModalLabel">Device Creations</h5>
+        <h5 class="modal-title" id="tenantRegistrationModalLabel">Leave Request</h5>
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
       <div class="modal-body">
         <form id="tenant-form">
           @csrf
-          <!-- Form fields here -->
+
+          <!-- Available Leaves -->
           <div class="row mb-4">
-                  <div class="col-md-12">
-                    <div class="input-group input-group-merge">
-                      <span class="input-group-text"><i class="mdi mdi-lan-connect"></i></span>
-                      <input type="text" class="form-control" id="device_ip" name="device_ip" placeholder="Device IP" aria-label="Device IP" required />
-                    </div>
-                  </div>
-                  
-                </div>
+            <div class="col-md-6">
+              <div class="form-floating form-floating-outline">
+                <input type="text" class="form-control" id="ml" name="ml" value="{{ $medicalLeave }}" readonly />
+                <label for="ml"><i class="mdi mdi-hospital-box-outline"></i> Available Medical Leave</label>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="form-floating form-floating-outline">
+                <input type="text" class="form-control" id="cl" name="cl" value="{{ $casualLeave }}" readonly />
+                <label for="cl"><i class="mdi mdi-beach"></i> Available Casual Leave</label>
+              </div>
+            </div>
+          </div>
 
-                <div class="row mb-4">  
-                 <div class="col-md-12">
-                    <div class="input-group input-group-merge">
-                      <span class="input-group-text"><i class="mdi mdi-office-building"></i></span>
-                      <input type="text" class="form-control" id="branch" name="branch" placeholder="Branch" aria-label="Branch" />
-                    </div>
-                  </div>
-                </div>
+          <!-- Leave From & To -->
+          <div class="row mb-4">
+            <div class="col-md-6">
+              <div class="form-floating form-floating-outline">
+                <input type="date" class="form-control" id="leave_from" name="leave_from" required />
+                <label for="leave_from"><i class="mdi mdi-calendar-start-outline"></i> Leave From</label>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="form-floating form-floating-outline">
+                <input type="date" class="form-control" id="leave_to" name="leave_to" required />
+                <label for="leave_to"><i class="mdi mdi-calendar-end-outline"></i> Leave To</label>
+              </div>
+            </div>
+          </div>
 
-                <div class="row mb-4">  
-                 <div class="col-md-12">
-                    <div class="input-group input-group-merge">
-                      <span class="input-group-text"><i class="mdi mdi-map-marker"></i></span>
-                      <input type="text" class="form-control" id="location" name="location" placeholder="Location" aria-label="Location" />
-                    </div>
-                  </div>
-                </div>  
-                <div class="row mb-4">
-                  <div class="col-md-12">
-                    <label for="break_type" class="form-label">Break Type</label>
-                    <div class="input-group input-group-merge">
-                      <span class="input-group-text"><i class="mdi mdi-timer-sand"></i></span>
-                      <select class="form-select" id="break_type" name="break_type" required>
-                        <option value="0" selected>Break Outside</option>
-                        <option value="1">Break Inside</option>
-                      </select>
-                    </div>
-                    <small class="text-danger d-block mt-1">
-                      Note: Select <strong>Break Outside</strong> if employees punch out when taking a break. 
-                      Choose <strong>Break Inside</strong> if employees stay inside and do not punch out during breaks.
-                    </small>
-                  </div>
-                </div>
+          <!-- Reason -->
+          <div class="row mb-4">
+            <div class="col-md-12">
+              <div class="form-floating form-floating-outline">
+                <input type="text" class="form-control" id="reason" name="reason" placeholder="Reason" />
+                <label for="reason"><i class="mdi mdi-comment-question-outline"></i> Reason</label>
+              </div>
+            </div>
+          </div>
+
+          <!-- Leave Type -->
+          <div class="row mb-4">
+            <div class="col-md-12">
+              <div class="form-floating form-floating-outline">
+                <select id="leave_type" name="leave_type" class="form-select text-capitalize">
+                  <option value="">Select Leave Type</option>
+                  @foreach($leaveTypes as $leaveType)
+                    <option value="{{ $leaveType->id }}">{{ $leaveType->name }}</option>
+                  @endforeach
+                </select>
+                <label for="leave_type"><i class="mdi mdi-timer-sand"></i> Leave Type</label>
+              </div>
+            </div>
+          </div>
+
+          <!-- Location / Note -->
+          <div class="row mb-4">
+            <div class="col-md-12">
+              <div class="form-floating form-floating-outline">
+                <textarea class="form-control" id="note" name="note" style="height: 100px;"></textarea>
+                <label for="note"><i class="mdi mdi-pen"></i> Note</label>
+              </div>
+            </div>
+          </div>
+
         </form>
+            <div id="leave-warning" class="alert alert-warning d-none mt-2" role="alert">
+            <!-- Warning will be inserted here -->
+          </div>
+
       </div>
+
       <div class="modal-footer">
         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
         <button type="submit" class="btn btn-primary" form="tenant-form">Submit</button>
@@ -449,7 +467,6 @@ use Carbon\Carbon;
                     Choose <strong>Break Inside</strong> if employees stay inside and do not punch out during breaks.
                   </small>
                 </div>
-
             </form>
 
       </div>
@@ -515,6 +532,59 @@ use Carbon\Carbon;
         clientList: "{{ route('user-list') }}"
     };
     csrfToken = "{{ csrf_token() }}";  // Corrected the variable name
+</script>
+<script>
+  $(document).ready(function () {
+    function calculateDays(from, to) {
+      const start = new Date(from);
+      const end = new Date(to);
+      const diffTime = end - start;
+      const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24)) + 1;
+      return diffDays > 0 ? diffDays : 0;
+    }
+
+    function showWarning(msg) {
+      $('#leave-warning').removeClass('d-none').html(msg);
+    }
+
+    function hideWarning() {
+      $('#leave-warning').addClass('d-none').html('');
+    }
+
+    function validateLeaveDays() {
+      const leaveType = $('#leave_type').val();
+      const leaveFrom = $('#leave_from').val();
+      const leaveTo = $('#leave_to').val();
+
+      if (!leaveFrom || !leaveTo || !leaveType) {
+        hideWarning();
+        return;
+      }
+
+      const totalDays = calculateDays(leaveFrom, leaveTo);
+
+      if (leaveType == 6) {
+        const ml = parseInt($('#ml').val());
+        if (totalDays > ml) {
+          showWarning(`You have selected ${totalDays} day(s), which exceeds your available Medical Leave (${ml} day(s)). Please select a shorter date range or contact your supervisor to increase your Medical Leave.`);
+        } else {
+          hideWarning();
+        }
+      } else if (leaveType == 7) {
+        const cl = parseInt($('#cl').val());
+        if (totalDays > cl) {
+          showWarning(`You have selected ${totalDays} day(s), which exceeds your available Casual Leave (${cl} day(s)). Please select a shorter date range or contact your supervisor to increase your Casual Leave.`);
+        } else {
+          hideWarning();
+        }
+      } else {
+        hideWarning();
+      }
+    }
+
+    // Run validation when leave type or dates change
+    $('#leave_type, #leave_from, #leave_to').on('change', validateLeaveDays);
+  });
 </script>
 
 <script>

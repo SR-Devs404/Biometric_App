@@ -772,9 +772,15 @@ public function attendanceStatusUpdate(Request $request){
 }
 
 public function leaveRequestList(Request $request){
-$menuID = $request->id;
 
-    $user = $request->input('user_id', 0);
+   return $this->leaveRequestListEmployee($request);
+
+}
+
+public function leaveRequestListEmployee($request){
+$menuID = $request->id;
+$user = Auth::user();
+
     $leaveType = $request->input('leave_type_f', 0);
     $statusId = $request->input('status_id', 0);
     $filterDateRange = $request->input('filter_date_range');
@@ -786,18 +792,7 @@ $menuID = $request->id;
     $waitngApprovalCountQuery = LeaveRequest::query();
     $declinedQuery = LeaveRequest::query();
 
-    $query = LeaveRequest::with(['statusInfo','userInfo', 'leaveTypeInfo', 'createdByInfo:id,name','updatedByInfo:id,name'])->orderBy('id', 'desc');
-
-    if ($user != 0) {
-        $query->where('user_id', $user);
-
-        $totalCountQuery->where('user_id', $user);
-        $approvedCountQuery->where('user_id', $user);
-        $waitngApprovalCountQuery->where('user_id', $user);
-        $declinedQuery->where('user_id', $user);
-
-
-    }
+    $query = LeaveRequest::with(['statusInfo','userInfo', 'leaveTypeInfo', 'createdByInfo:id,name','updatedByInfo:id,name'])->where('user_id', $user->emp_id)->orderBy('id', 'desc');
 
     if ($leaveType != 0) {
         $query->where('leave_ype', $leaveType);
@@ -857,10 +852,18 @@ $menuID = $request->id;
 
     $statusList = $this->status($menuID,[0]);
     $leaveTypes = Status::whereIn('id',[6,7])->get();
-    $users = Employee::all();
+
+   
+        $employee = Employee::find($user->emp_id);
+        $takenMLeaves = LeaveRequest::where('leave_type',6)->sum('total_days');
+        $takenCLeaves = LeaveRequest::where('leave_type', 7)->sum('total_days');
+
+        $medicalLeave = $employee->ml - $takenMLeaves;
+        $casualLeave = $employee->lwp - $takenCLeaves;
+     
 
 
-    return view('content.biometric.leaveRequest', compact(
+    return view('content.biometric.leaveRequestEmployee', compact(
         'leaveRquestList',
         'totalCount',
         'approvedCount',
@@ -868,7 +871,8 @@ $menuID = $request->id;
         'declined',
         'statusList',
         'leaveTypes',
-        'users',
+        'medicalLeave',
+        'casualLeave',
     ));
 }
 
