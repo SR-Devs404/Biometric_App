@@ -419,60 +419,94 @@ use Carbon\Carbon;
 </div>
 
 
-<div class="modal fade" id="deviceModal" tabindex="-1" aria-labelledby="deviceModalLabel" aria-hidden="true">
+<div class="modal fade" id="leaveRequestModal" tabindex="-1" aria-labelledby="leaveRequestModalLabel" aria-hidden="true">
   <div class="modal-dialog">
     <div class="modal-content">
       <div class="modal-header">
-        <h5 class="modal-title" id="deviceModalLabel">Device Details</h5>
+        <h5 class="modal-title" id="leaveRequestModalLabel">Leave Request</h5>
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
       <div class="modal-body">
-        <form id="device-form">
-                @csrf
-                <input type="hidden" class="form-label" name="id" id="id" value="0"> 
+        <form id="request-form">
+          @csrf
 
-                <div class="mb-4">
-                    <div class="form-floating form-floating-outline">
-                        <input type="text" id="edit_device_ip" name="device_ip" class="form-control" placeholder="Device IP" required />
-                        <label for="edit_device_ip"><i class="mdi mdi-lan-connect"></i> Device IP</label>
-                    </div>
-                </div>
+          <!-- Available Leaves -->
+          <div class="row mb-4">
+            <div class="col-md-6">
+              <div class="form-floating form-floating-outline">
+                <input type="text" class="form-control" id="edit_ml" name="ml" value="{{ $medicalLeave }}" readonly />
+                <label for="ml"><i class="mdi mdi-hospital-box-outline"></i> Available Medical Leave</label>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="form-floating form-floating-outline">
+                <input type="text" class="form-control" id="edit_cl" name="cl" value="{{ $casualLeave }}" readonly />
+                <label for="cl"><i class="mdi mdi-beach"></i> Available Casual Leave</label>
+              </div>
+            </div>
+          </div>
 
-                <!-- Url Input -->
-                <div class="mb-4">
-                    <div class="form-floating form-floating-outline">
-                        <input type="text" id="edit_branch" name="branch" class="form-control" placeholder="Branch" required />
-                        <label for="edit_branch"><i class="mdi mdi-office-building"></i> Branch</label>
-                    </div>
-                </div>
+          <!-- Leave From & To -->
+          <div class="row mb-4">
+            <div class="col-md-6">
+              <div class="form-floating form-floating-outline">
+                <input type="date" class="form-control" id="edit_leave_from" name="leave_from" required />
+                <label for="leave_from"><i class="mdi mdi-calendar-start-outline"></i> Leave From</label>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="form-floating form-floating-outline">
+                <input type="date" class="form-control" id="edit_leave_to" name="leave_to" required />
+                <label for="leave_to"><i class="mdi mdi-calendar-end-outline"></i> Leave To</label>
+              </div>
+            </div>
+          </div>
 
-                <!-- Slug Input -->
-                <div class="mb-4">
-                    <div class="form-floating form-floating-outline">
-                        <input type="text" id="edit_location" name="location" class="form-control" placeholder="Location" required />
-                        <label for="edit_location"><i class="mdi mdi-map-marker"></i> Location</label>
-                    </div>
-                </div>
+          <!-- Reason -->
+          <div class="row mb-4">
+            <div class="col-md-12">
+              <div class="form-floating form-floating-outline">
+                <input type="text" class="form-control" id="edit_reason" name="reason" placeholder="Reason" />
+                <label for="reason"><i class="mdi mdi-comment-question-outline"></i> Reason</label>
+              </div>
+            </div>
+          </div>
 
-                <div class="mb-4">
-                  <div class="form-floating form-floating-outline">
-                    <select class="form-select" id="edit_break_type" name="break_type" required>
-                      <option value="0">Break Outside</option>
-                      <option value="1" selected>Break Inside</option>
-                    </select>
-                    <label for="edit_break_type"><i class="mdi mdi-timer-sand"></i> Break Type</label>
-                  </div>
-                  <small class="text-danger d-block mt-1">
-                    Note: Select <strong>Break Outside</strong> if employees punch out when taking a break. 
-                    Choose <strong>Break Inside</strong> if employees stay inside and do not punch out during breaks.
-                  </small>
-                </div>
-            </form>
+          <!-- Leave Type -->
+          <div class="row mb-4">
+            <div class="col-md-12">
+              <div class="form-floating form-floating-outline">
+                <select id="edit_leave_type" name="leave_type" class="form-select text-capitalize">
+                  <option value="">Select Leave Type</option>
+                  @foreach($leaveTypes as $leaveType)
+                    <option value="{{ $leaveType->id }}">{{ $leaveType->name }}</option>
+                  @endforeach
+                </select>
+                <label for="leave_type"><i class="mdi mdi-timer-sand"></i> Leave Type</label>
+              </div>
+            </div>
+          </div>
+
+          <!-- Location / Note -->
+          <div class="row mb-4">
+            <div class="col-md-12">
+              <div class="form-floating form-floating-outline">
+                <textarea class="form-control" id="edit_note" name="note" style="height: 100px;"></textarea>
+                <label for="note"><i class="mdi mdi-pen"></i> Note</label>
+              </div>
+            </div>
+          </div>
+
+        </form>
+            <div id="edit_leave-warning" class="alert alert-warning d-none mt-2" role="alert">
+            <!-- Warning will be inserted here -->
+          </div>
 
       </div>
+
       <div class="modal-footer">
         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-        <button type="submit" class="btn btn-primary" form="device-form">Update</button>
+        <button type="submit" class="btn btn-primary" form="request-form">Submit</button>
       </div>
     </div>
   </div>
@@ -544,6 +578,60 @@ use Carbon\Carbon;
     }
 
     function showWarning(msg) {
+      $('#edit_leave-warning').removeClass('d-none').html(msg);
+    }
+
+    function hideWarning() {
+      $('#edit_leave-warning').addClass('d-none').html('');
+    }
+
+    function validateLeaveDays() {
+      const leaveType = $('#edit_leave_type').val();
+      const leaveFrom = $('#edit_leave_from').val();
+      const leaveTo = $('#edit_leave_to').val();
+
+      if (!leaveFrom || !leaveTo || !leaveType) {
+        hideWarning();
+        return;
+      }
+
+      const totalDays = calculateDays(leaveFrom, leaveTo);
+
+      if (leaveType == 6) {
+        const ml = parseInt($('#edit_ml').val());
+        if (totalDays > ml) {
+          showWarning(`You have selected ${totalDays} day(s), which exceeds your available Medical Leave (${ml} day(s)). Please select a shorter date range or contact your supervisor to increase your Medical Leave.`);
+        } else {
+          hideWarning();
+        }
+      } else if (leaveType == 7) {
+        const cl = parseInt($('#edit_cl').val());
+        if (totalDays > cl) {
+          showWarning(`You have selected ${totalDays} day(s), which exceeds your available Casual Leave (${cl} day(s)). Please select a shorter date range or contact your supervisor to increase your Casual Leave.`);
+        } else {
+          hideWarning();
+        }
+      } else {
+        hideWarning();
+      }
+    }
+
+    // Run validation when leave type or dates change
+    $('#edit_leave_type, #edit_leave_from, #edit_leave_to').on('change', validateLeaveDays);
+  });
+</script>
+
+<script>
+  $(document).ready(function () {
+    function calculateDays(from, to) {
+      const start = new Date(from);
+      const end = new Date(to);
+      const diffTime = end - start;
+      const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24)) + 1;
+      return diffDays > 0 ? diffDays : 0;
+    }
+
+    function showWarning(msg) {
       $('#leave-warning').removeClass('d-none').html(msg);
     }
 
@@ -586,6 +674,7 @@ use Carbon\Carbon;
     $('#leave_type, #leave_from, #leave_to').on('change', validateLeaveDays);
   });
 </script>
+
 
 <script>
     document.addEventListener('DOMContentLoaded', function () {
