@@ -686,7 +686,7 @@ use Carbon\Carbon;
             let reason = row.getAttribute('data-reason');
             let leaveFrom = row.getAttribute('data-leaveFrom');
             let leaveTo = row.getAttribute('data-leaveTo');
-            let note = row.getAttribute('data-leaveTo');
+            let note = row.getAttribute('data-note');
         
           
             let id = row.getAttribute('data-id');
