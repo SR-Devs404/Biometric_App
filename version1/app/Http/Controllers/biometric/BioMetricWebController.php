@@ -847,7 +847,7 @@ $menuID = $request->id;
         });
     }
 
-    $leaveRquestlist = $query->paginate(10)->appends($request->query());
+    $leaveRquestList = $query->paginate(10)->appends($request->query());
 
 
     $totalCount = $totalCountQuery->count();
@@ -861,7 +861,7 @@ $menuID = $request->id;
 
 
     return view('content.biometric.leaveRequest', compact(
-        'leaveRquestlist',
+        'leaveRquestList',
         'totalCount',
         'approvedCount',
         'waitngApprovalCount',

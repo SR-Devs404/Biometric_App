@@ -209,7 +209,7 @@ use Carbon\Carbon;
             </tr>
         </thead>
         <tbody>
-            @foreach($leaveRquestlist as $index => $leaveRquest)
+            @foreach($leaveRquestList as $index => $leaveRquest)
             <!-- Main row -->
           
             <tr class="clickable-row" 
