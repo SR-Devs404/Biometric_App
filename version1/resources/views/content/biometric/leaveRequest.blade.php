@@ -115,7 +115,41 @@ use Carbon\Carbon;
 
         </div>
         <form method="GET" action="{{ route('config-device') }}" id="filterForm">
-           
+            <div class="d-flex justify-content-between align-items-center row pt-4 pb-2 gap-4 gap-md-0 gx-5">
+
+                <div class="col-md-4 user_plan">
+                <!-- <select id="user_id" name="user_id" class="form-select text-capitalize" onchange="this.form.submit()">
+                    <option value="">Select Employee</option>
+                    @foreach($users as $user)
+                            <option value="{{ $user->id }}" {{ request('user_id') == $user->id ? 'selected' : '' }}>
+                                {{ $user->name }}
+                            </option>
+                    @endforeach
+                </select> -->
+                </div>
+                <div class="col-md-4 user_plan">
+                <select id="leave_type_f" name="leave_type_f" class="form-select text-capitalize" onchange="this.form.submit()">
+                    <option value="">Select Leave Type</option>
+                    @foreach($leaveTypes as $leaveType)
+                            <option value="{{ $leaveType->id }}" {{ request('leave_type_f') == $leaveType->id ? 'selected' : '' }}>
+                                {{ $leaveType->name }}
+                            </option>
+                    @endforeach
+                </select>
+                </div>
+                <!-- Client Filter -->
+                <div class="col-md-4 user_status">
+                <select id="FilterTransaction" name="status_id" class="form-select text-capitalize" onchange="this.form.submit()">
+                        <option value="0">Select Status</option>
+                        @foreach($statusList as $status)
+                            <option value="{{ $status->id }}" {{ request('status_id') == $status->id ? 'selected' : '' }}>
+                                {{ $status->name }}
+                            </option>
+                        @endforeach
+                    </select>
+                </div>
+                
+            </div>
     </div>
 </div>
 
@@ -137,17 +171,6 @@ use Carbon\Carbon;
 
     <!-- Search bar and Add New User -->
     <div class="d-flex align-items-center">
-      <div class="ms-2">
-                <select id="FilterTransaction" name="status_id" class="form-select text-capitalize" onchange="this.form.submit()">
-                        <option value="0">Select Status</option>
-                        @foreach($statusList as $status)
-                            <option value="{{ $status->id }}" {{ request('status_id') == $status->id ? 'selected' : '' }}>
-                                {{ $status->name }}
-                            </option>
-                        @endforeach
-                    </select>
-                </div>
-                
             <!-- Single Date Field for Date Range -->
             <div class="ms-2">
                 <input type="text" id="filterDateRange" name="filter_date_range" value="{{ request('filter_date_range') }}" class="form-control" placeholder="Select Date Range">
@@ -158,7 +181,7 @@ use Carbon\Carbon;
             </div>
 
       <button type="button" class="btn btn-primary ms-2" data-bs-toggle="modal" data-bs-target="#tenantRegistrationModal">
-             Add Device
+             Leave Request
       </button>
     </div>
     </form>
