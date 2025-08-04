@@ -397,7 +397,7 @@ use Carbon\Carbon;
           <div class="row mb-4">
             <div class="col-md-12">
               <div class="form-floating form-floating-outline">
-                <textarea class="form-control" id="note" name="note" style="height: 100px;"></textarea>
+                <textarea class="form-control" id="note" name="note" style="height: 100px;" placeholder="Note" required></textarea>
                 <label for="note"><i class="mdi mdi-pen"></i> Note</label>
               </div>
             </div>
@@ -491,7 +491,7 @@ use Carbon\Carbon;
           <div class="row mb-4">
             <div class="col-md-12">
               <div class="form-floating form-floating-outline">
-                <textarea class="form-control" id="edit_note" name="note" style="height: 100px;"></textarea>
+                <textarea class="form-control" id="edit_note" name="note" style="height: 100px;" placeholder="Note" required></textarea>
                 <label for="note"><i class="mdi mdi-pen"></i> Note</label>
               </div>
             </div>

@@ -878,7 +878,55 @@ $user = Auth::user();
 
 public function leaveRequestEmployeeCreate(Request $request){
 
-    dd($request);
+    $request->validate([
+        'leave_from' => 'required|date', 
+        'leave_to' => 'required|date',
+        'reason' => 'required|string',
+        'leave_type' => 'required|ineteger',
+        'note' => 'required|string',       
+    ]);
+  
+    try {
+        // Start the transaction
+        DB::beginTransaction();
+
+        $user = Auth::user();
+
+        $leaveFrom = $request->leave_from; // format: Y-m-d
+        $leaveTo = $request->leave_to;
+
+        $fromDate = Carbon::parse($leaveFrom);
+        $toDate = Carbon::parse($leaveTo);
+
+        $totalDays = $fromDate->diffInDays($toDate) + 1; // +1 to include both dates
+
+        // Create new Gst entry in the Gst table
+        $leaveRequest = LeaveRequest::create([
+            'leave_from' => $request->leave_from,            
+            'leave_to' => $request->leave_to,
+            'reason' => $request->reason,
+            'leave_type' => $request->leave_type,
+            'note' => $request->note,
+            'total_days' => $totalDays,
+            'user_id' => $request->$user->emp_id,
+            'created_by' => $request->description,
+            'status' => 10,
+        ]);
+
+        
+        DB::commit();
+
+        return response()->json(['success' => true, 'message' => 'Request created successfully!'], 200);
+
+    } catch (\Exception $e) {
+        // Rollback the transaction on error
+        if (DB::transactionLevel() > 0) {
+            DB::rollBack();
+        }
+
+        return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 400);
+    }
+    
 }
 
 }
