@@ -220,7 +220,7 @@ use Carbon\Carbon;
 
                   
                   <!-- Delete icon -->
-                  <!-- <i class="hover-link mdi mdi-delete delete-icon" style="cursor:pointer;" title="Delete" data-id="{{ $device->id }}" data-type="user"></i> -->
+                  <!-- <i class="hover-link mdi mdi-delete delete-icon" style="cursor:pointer;" title="Delete" data-id="{{ $leaveRquest->id }}" data-type="user"></i> -->
               </div>
  
                 <td style="text-align: center;">
