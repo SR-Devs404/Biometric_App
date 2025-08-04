@@ -137,7 +137,7 @@ use Carbon\Carbon;
 
     <!-- Search bar and Add New User -->
     <div class="d-flex align-items-center">
-      <div class="col-md-4 user_status">
+      <div class="ms-2">
                 <select id="FilterTransaction" name="status_id" class="form-select text-capitalize" onchange="this.form.submit()">
                         <option value="0">Select Status</option>
                         @foreach($statusList as $status)
