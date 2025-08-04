@@ -34,7 +34,7 @@ use Carbon\Carbon;
           </div>
           <div class="avatar">
             <div class="avatar-initial bg-label-primary rounded">
-              <div class="mdi  mdi-devices  mdi-36px"></div>
+              <div class="mdi mdi-calendar-multiselect mdi-36px"></div>
             </div>
           </div>
         </div>
@@ -54,7 +54,7 @@ use Carbon\Carbon;
           </div>
           <div class="avatar">
             <div class="avatar-initial bg-label-success rounded">
-              <div class="mdi mdi-wifi mdi-36px scaleX-n1"></div>
+              <div class="mdi mdi-check-circle-outline mdi-36px"></div>
             </div>
           </div>
         </div>
@@ -73,8 +73,8 @@ use Carbon\Carbon;
             </div>
           </div>
           <div class="avatar">
-            <div class="avatar-initial bg-label-danger rounded">
-              <div class="mdi mdi-wifi-off mdi-36px"></div>
+            <div class="avatar-initial bg-label-warning rounded">
+              <div class="mdi mdi-clock-outline mdi-36px"></div>
             </div>
           </div>
         </div>
@@ -94,15 +94,13 @@ use Carbon\Carbon;
           </div>
           <div class="avatar">
             <div class="avatar-initial bg-label-danger rounded">
-              <div class="mdi mdi-wifi-off mdi-36px"></div>
+              <div class="mdi mdi-close-circle-outline mdi-36px"></div>
             </div>
           </div>
         </div>
       </div>
     </div>
   </div>
-
-
 </div>
 
 <!-- Divider -->
