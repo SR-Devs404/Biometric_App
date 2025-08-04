@@ -833,6 +833,7 @@ $menuID = $request->id;
     if (!empty($search)) {
         $query->where(function ($query) use ($search) {
             $query->where('note', 'LIKE', "%{$search}%")
+                  ->orWhere('reason', 'LIKE', "%{$search}%")
                 ->orWhereHas('statusInfo', function ($q) use ($search) {
                     $q->where('name', 'LIKE', "%{$search}%");
                 })
@@ -850,9 +851,9 @@ $menuID = $request->id;
 
 
     $totalCount = $totalCountQuery->count();
-    $approvedCount = $approvedCountQuery->count();
-    $waitngApprovalCount = $waitngApprovalCountQuery->count();
-    $declined = $declinedQuery->count();
+    $approvedCount = $approvedCountQuery->where('status',9)->count();
+    $waitngApprovalCount = $waitngApprovalCountQuery->where('status',10)->count();
+    $declined = $declinedQuery->where('status',11)->count();
 
     $statusList = $this->status($menuID,[0]);
     $leaveTypes = Status::whereIn('id',[6,7])->get();
@@ -868,7 +869,6 @@ $menuID = $request->id;
         'statusList',
         'leaveTypes',
         'users',
-        'groups',
     ));
 }
 

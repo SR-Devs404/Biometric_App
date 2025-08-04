@@ -27,7 +27,7 @@ use Carbon\Carbon;
       <div class="card-body">
         <div class="d-flex justify-content-between">
           <div class="me-1">
-            <p class="text-heading mb-1">Total Device</p>
+            <p class="text-heading mb-1">Total Leaves</p>
             <div class="d-flex align-items-center">
               <h4 class="mb-1 me-2">{{$totalCount}}</h4>
             </div>
@@ -47,9 +47,9 @@ use Carbon\Carbon;
       <div class="card-body">
         <div class="d-flex justify-content-between">
           <div class="me-1">
-            <p class="text-heading mb-1">Active Device</p>
+            <p class="text-heading mb-1">Approved</p>
             <div class="d-flex align-items-center">
-              <h4 class="mb-1 me-2">{{$activeCount}}</h4>
+              <h4 class="mb-1 me-2">{{$approvedCount}}</h4>
             </div>
           </div>
           <div class="avatar">
@@ -67,9 +67,9 @@ use Carbon\Carbon;
       <div class="card-body">
         <div class="d-flex justify-content-between">
           <div class="me-1">
-            <p class="text-heading mb-1">In Active Device</p>
+            <p class="text-heading mb-1">Waiting Approval</p>
             <div class="d-flex align-items-center">
-              <h4 class="mb-1 me-2">{{$inActiveCount}}</h4>
+              <h4 class="mb-1 me-2">{{$waitngApprovalCount}}</h4>
             </div>
           </div>
           <div class="avatar">
@@ -81,6 +81,27 @@ use Carbon\Carbon;
       </div>
     </div>
   </div>
+
+  <div class="col-sm-6 col-xl-3 mb-4">
+    <div class="card">
+      <div class="card-body">
+        <div class="d-flex justify-content-between">
+          <div class="me-1">
+            <p class="text-heading mb-1">Declined</p>
+            <div class="d-flex align-items-center">
+              <h4 class="mb-1 me-2">{{$declined}}</h4>
+            </div>
+          </div>
+          <div class="avatar">
+            <div class="avatar-initial bg-label-danger rounded">
+              <div class="mdi mdi-wifi-off mdi-36px"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
 
 </div>
 
@@ -99,21 +120,21 @@ use Carbon\Carbon;
             <div class="d-flex justify-content-between align-items-center row pt-4 pb-2 gap-4 gap-md-0 gx-5">
 
                 <div class="col-md-4 user_plan">
-                <select id="device_location" name="device_location" class="form-select text-capitalize" onchange="this.form.submit()">
-                    <option value="">Select Location</option>
-                    @foreach($locations as $location)
-                            <option value="{{ $location->location }}" {{ request('device_location') == $location->location ? 'selected' : '' }}>
-                                {{ $location->location }}
+                <select id="user_id" name="user_id" class="form-select text-capitalize" onchange="this.form.submit()">
+                    <option value="">Select Employee</option>
+                    @foreach($users as $user)
+                            <option value="{{ $user->id }}" {{ request('user_id') == $user->id ? 'selected' : '' }}>
+                                {{ $user->name }}
                             </option>
                     @endforeach
                 </select>
                 </div>
                 <div class="col-md-4 user_plan">
-                <select id="device_branch" name="device_branch" class="form-select text-capitalize" onchange="this.form.submit()">
-                    <option value="">Select Branch</option>
-                    @foreach($branches as $branch)
-                            <option value="{{ $branch->branch }}" {{ request('device_branch') == $branch->branch ? 'selected' : '' }}>
-                                {{ $branch->branch }}
+                <select id="leave_type_f" name="leave_type_f" class="form-select text-capitalize" onchange="this.form.submit()">
+                    <option value="">Select Leave Type</option>
+                    @foreach($leaveTypes as $leaveType)
+                            <option value="{{ $leaveType->id }}" {{ request('leave_type_f') == $leaveType->id ? 'selected' : '' }}>
+                                {{ $leaveType->name }}
                             </option>
                     @endforeach
                 </select>
@@ -176,10 +197,11 @@ use Carbon\Carbon;
                 <th style="width: 4px"></th>                
                 <th style="width: 18px; text-align: center;">S.NO</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Status</th>
-                <th style="min-width: 150px; max-width: 100%; text-align: center;">Device ID</th>
-                <th style="min-width: 150px; max-width: 100%; text-align: center;">Device IP</th>
-                <th style="min-width: 150px; max-width: 100%; text-align: center;">Branch</th>
-                <th style="min-width: 150px; max-width: 100%; text-align: center;">Location</th>
+                <th style="min-width: 150px; max-width: 100%; text-align: center;">Employee</th>
+                <th style="min-width: 150px; max-width: 100%; text-align: center;">Leave From</th>
+                <th style="min-width: 150px; max-width: 100%; text-align: center;">Leave To</th>
+                <th style="min-width: 150px; max-width: 100%; text-align: center;">Leave Type</th>
+                <th style="min-width: 150px; max-width: 100%; text-align: center;">Total Day</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Created By</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Created At</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Updated By</th>
@@ -187,15 +209,15 @@ use Carbon\Carbon;
             </tr>
         </thead>
         <tbody>
-            @foreach($deviceList as $index => $device)
+            @foreach($leaveRquestlist as $index => $leaveRquest)
             <!-- Main row -->
           
             <tr class="clickable-row" 
-            data-id="{{ $device->id }}" 
-            data-deviceIP="{{ $device->device_ip }}" 
-            data-location="{{ $device->location}}" 
-            data-branch="{{ $device->branch}}"
-            data-break="{{ $device->break }}"
+            data-id="{{ $leaveRquest->id }}" 
+            data-leaveRquestIP="{{ $leaveRquest->leaveRquest_ip }}" 
+            data-location="{{ $leaveRquest->location}}" 
+            data-branch="{{ $leaveRquest->branch}}"
+            data-break="{{ $leaveRquest->break }}"
           >
             
           <td>
@@ -209,26 +231,26 @@ use Carbon\Carbon;
               </div>
  
                 <td style="text-align: center;">
-                    {{ ($deviceList->currentPage() - 1) * $deviceList->perPage() + $index + 1 }} <!-- Pagination S.NO -->
+                    {{ ($leaveRquestList->currentPage() - 1) * $leaveRquestList->perPage() + $index + 1 }} <!-- Pagination S.NO -->
                 </td>
                 <td style="min-width: 150px; max-width: 100%;">
                       <span 
                           class="badge status-badge" 
-                          style="background-color: {{ $device->statusInfo->color }};" 
-                          onclick="openStatusModal('{{ $device->id }}','{{$device->status}}')">
-                          {{ $device->statusInfo->name }}
+                          style="background-color: {{ $leaveRquest->statusInfo->color }};" 
+                          onclick="openStatusModal('{{ $leaveRquest->id }}','{{$leaveRquest->status}}')">
+                          {{ $leaveRquest->statusInfo->name }}
                       </span>
                   </td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $device->device_id }}</td>  
+                <td style="min-width: 150px; max-width: 100%;">{{ $leaveRquest->leaveRquest_id }}</td>  
                 <td style="min-width: 150px; max-width: 100%;">
-                        {{ $device->device_ip }}
+                        {{ $leaveRquest->leaveRquest_ip }}
                 </td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $device->branch }}</td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $device->location }}</td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $device->createdByInfo->name }}</td>
-                <td style="min-width: 150px; max-width: 100%;">{{ Carbon::parse($device->created_at)->format($settings->dateFormate) }}</td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $device->updatedByInfo->name ?? '' }}</td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $device->updated_at ? Carbon::parse($device->updated_at)->format($settings->dateFormate) : '' }}</td>
+                <td style="min-width: 150px; max-width: 100%;">{{ $leaveRquest->branch }}</td>
+                <td style="min-width: 150px; max-width: 100%;">{{ $leaveRquest->location }}</td>
+                <td style="min-width: 150px; max-width: 100%;">{{ $leaveRquest->createdByInfo->name }}</td>
+                <td style="min-width: 150px; max-width: 100%;">{{ Carbon::parse($leaveRquest->created_at)->format($settings->dateFormate) }}</td>
+                <td style="min-width: 150px; max-width: 100%;">{{ $leaveRquest->updatedByInfo->name ?? '' }}</td>
+                <td style="min-width: 150px; max-width: 100%;">{{ $leaveRquest->updated_at ? Carbon::parse($leaveRquest->updated_at)->format($settings->dateFormate) : '' }}</td>
             </tr>
             @endforeach
         </tbody>
@@ -271,21 +293,21 @@ use Carbon\Carbon;
 
 <!-- Pagination -->
 @php
-    $currentPage = $deviceList->currentPage();
-    $lastPage = $deviceList->lastPage();
+    $currentPage = $leaveRquestList->currentPage();
+    $lastPage = $leaveRquestList->lastPage();
     $start = max(1, $currentPage - 4); // Ensure the first page starts correctly
     $end = min($lastPage, $start + 9); // Limit to 10 pages
 @endphp
 
 <div class="card-footer d-flex justify-content-between align-items-center p-3 bg-light border-top">
     <div>
-        Showing <strong>{{ $deviceList->firstItem() }}</strong> to <strong>{{ $deviceList->lastItem() }}</strong> of <strong>{{ $deviceList->total() }}</strong> entries
+        Showing <strong>{{ $leaveRquestList->firstItem() }}</strong> to <strong>{{ $leaveRquestList->lastItem() }}</strong> of <strong>{{ $leaveRquestList->total() }}</strong> entries
     </div>
     <nav aria-label="Page navigation">
         <ul class="pagination mb-0">
             <!-- Previous Page Link -->
-            <li class="page-item {{ $deviceList->onFirstPage() ? 'disabled' : '' }}">
-                <a class="page-link" href="{{ $deviceList->previousPageUrl() }}" aria-label="Previous">
+            <li class="page-item {{ $leaveRquestList->onFirstPage() ? 'disabled' : '' }}">
+                <a class="page-link" href="{{ $leaveRquestList->previousPageUrl() }}" aria-label="Previous">
                     <span aria-hidden="true">&laquo;</span>
                 </a>
             </li>
@@ -293,13 +315,13 @@ use Carbon\Carbon;
             <!-- Pagination Links (Limited to 10) -->
             @for ($page = $start; $page <= $end; $page++)
                 <li class="page-item {{ $page == $currentPage ? 'active' : '' }}">
-                    <a class="page-link" href="{{ $deviceList->url($page) }}">{{ $page }}</a>
+                    <a class="page-link" href="{{ $leaveRquestList->url($page) }}">{{ $page }}</a>
                 </li>
             @endfor
 
             <!-- Next Page Link -->
-            <li class="page-item {{ $deviceList->hasMorePages() ? '' : 'disabled' }}">
-                <a class="page-link" href="{{ $deviceList->nextPageUrl() }}" aria-label="Next">
+            <li class="page-item {{ $leaveRquestList->hasMorePages() ? '' : 'disabled' }}">
+                <a class="page-link" href="{{ $leaveRquestList->nextPageUrl() }}" aria-label="Next">
                     <span aria-hidden="true">&raquo;</span>
                 </a>
             </li>
