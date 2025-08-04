@@ -125,8 +125,8 @@ use Carbon\Carbon;
                                 {{ $user->name }}
                             </option>
                     @endforeach
-                </select> -->
-                </div>
+                </select>
+                </div> -->
                 <div class="col-md-6 user_plan">
                 <select id="leave_type_f" name="leave_type_f" class="form-select text-capitalize" onchange="this.form.submit()">
                     <option value="">Select Leave Type</option>
