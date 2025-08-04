@@ -882,7 +882,7 @@ public function leaveRequestEmployeeCreate(Request $request){
         'leave_from' => 'required|date', 
         'leave_to' => 'required|date',
         'reason' => 'required|string',
-        'leave_type' => 'required|ineteger',
+        'leave_type' => 'required|integer',
         'note' => 'required|string',       
     ]);
   
