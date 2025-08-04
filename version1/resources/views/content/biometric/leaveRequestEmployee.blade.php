@@ -736,22 +736,8 @@ function validateLeaveDays() {
     const ml = parseInt($('#ml').val()) || 0;
     if (totalDays > ml) {
       isLeaveValid = false;
-      showAlert(`Selected ${totalDays} day(s), exceeds Medical Leave (${ml}). Please adjust or contact HR.`, 'alert-danger', 'mdi mdi-alert-circle-outline');
-    } else {
-      isLeaveValid = true;
-    }
-  } else if (leaveType == 7) {
-    const cl = parseInt($('#cl').val()) || 0;
-    if (totalDays > cl) {
-      isLeaveValid = false;
-      showAlert(`Selected ${totalDays} day(s), exceeds Casual Leave (${cl}). Please adjust or contact HR.`, 'alert-danger', 'mdi mdi-alert-circle-outline');
-    } else {
-      isLeaveValid = true;
-    }
-  } else {
-    isLeaveValid = true;
-  }
-  function showAlert(message, alertType, iconClass) {
+      showAlert1(`Selected ${totalDays} day(s), exceeds Medical Leave (${ml}). Please adjust or contact HR.`, 'alert-danger', 'mdi mdi-alert-circle-outline');
+      function showAlert1(message, alertType, iconClass) {
         $('#alertMessage').text(message);
         $('#alertContainer').removeClass('alert-success alert-danger').addClass(alertType);
         $('#alertContainer').show();
@@ -766,6 +752,36 @@ function validateLeaveDays() {
             $('#alertContainer').fadeOut();
         }, 3000);
     }
+    } else {
+      isLeaveValid = true;
+    }
+  } else if (leaveType == 7) {
+    const cl = parseInt($('#cl').val()) || 0;
+    if (totalDays > cl) {
+      isLeaveValid = false;
+      showAlert2(`Selected ${totalDays} day(s), exceeds Casual Leave (${cl}). Please adjust or contact HR.`, 'alert-danger', 'mdi mdi-alert-circle-outline');
+      function showAlert2(message, alertType, iconClass) {
+        $('#alertMessage').text(message);
+        $('#alertContainer').removeClass('alert-success alert-danger').addClass(alertType);
+        $('#alertContainer').show();
+        $('#alertContainer .icon-left i').attr('class', iconClass);
+
+        $('.progress-bar').css('width', '100%');
+        setTimeout(() => {
+            $('.progress-bar').css('width', '0%');
+        }, 50);
+
+        setTimeout(() => {
+            $('#alertContainer').fadeOut();
+        }, 3000);
+    }
+    } else {
+      isLeaveValid = true;
+    }
+  } else {
+    isLeaveValid = true;
+  }
+  
 }
 
 $(document).ready(function () {
