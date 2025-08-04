@@ -198,10 +198,11 @@ use Carbon\Carbon;
                 <th style="width: 18px; text-align: center;">S.NO</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Status</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Employee</th>
-                <th style="min-width: 150px; max-width: 100%; text-align: center;">Leave From</th>
-                <th style="min-width: 150px; max-width: 100%; text-align: center;">Leave To</th>
+                <th style="min-width: 150px; max-width: 100%; text-align: center;">Leave From - To</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Leave Type</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Total Day</th>
+                <th style="min-width: 150px; max-width: 100%; text-align: center;">Reason</th>
+                <th style="min-width: 150px; max-width: 100%; text-align: center;">Note</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Created By</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Created At</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Updated By</th>
@@ -214,10 +215,14 @@ use Carbon\Carbon;
           
             <tr class="clickable-row" 
             data-id="{{ $leaveRquest->id }}" 
-            data-leaveRquestIP="{{ $leaveRquest->leaveRquest_ip }}" 
-            data-location="{{ $leaveRquest->location}}" 
-            data-branch="{{ $leaveRquest->branch}}"
-            data-break="{{ $leaveRquest->break }}"
+            data-leaveType="{{ $leaveRquest->leave_type }}" 
+            data-reason="{{ $leaveRquest->reason}}" 
+            data-leaveFrom="{{ $leaveRquest->leave_from}}"
+            data-leaveTo="{{ $leaveRquest->leave_to }}"
+            data-totalDays="{{ $leaveRquest->total_days }}"
+            data-note="{{ $leaveRquest->note }}"
+            data-user_id="{{ $leaveRquest->user_id }}"
+            data-userName="{{ $leaveRquest->userInfo->name ?? '' }}"
           >
             
           <td>
@@ -241,12 +246,14 @@ use Carbon\Carbon;
                           {{ $leaveRquest->statusInfo->name }}
                       </span>
                   </td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $leaveRquest->leaveRquest_id }}</td>  
+                <td style="min-width: 150px; max-width: 100%;">{{ $leaveRquest->userInfo->name ?? '' }}</td>  
                 <td style="min-width: 150px; max-width: 100%;">
-                        {{ $leaveRquest->leaveRquest_ip }}
+                        {{ Carbon::parse($leaveRquest->leave_from)->format($settings->dateFormate) }} - {{ Carbon::parse($leaveRquest->leave_to)->format($settings->dateFormate) }}
                 </td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $leaveRquest->branch }}</td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $leaveRquest->location }}</td>
+                <td style="min-width: 150px; max-width: 100%;">{{ $leaveRquest->leaveTypeInfo->name }}</td>
+                <td style="min-width: 150px; max-width: 100%;">{{ $leaveRquest->total_days }}</td>
+                <td style="min-width: 150px; max-width: 100%;">{{ $leaveRquest->reason }}</td>
+                <td style="min-width: 150px; max-width: 100%;">{{ $leaveRquest->note }}</td>
                 <td style="min-width: 150px; max-width: 100%;">{{ $leaveRquest->createdByInfo->name }}</td>
                 <td style="min-width: 150px; max-width: 100%;">{{ Carbon::parse($leaveRquest->created_at)->format($settings->dateFormate) }}</td>
                 <td style="min-width: 150px; max-width: 100%;">{{ $leaveRquest->updatedByInfo->name ?? '' }}</td>
