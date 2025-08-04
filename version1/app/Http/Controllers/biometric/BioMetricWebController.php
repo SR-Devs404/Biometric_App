@@ -909,7 +909,7 @@ public function leaveRequestEmployeeCreate(Request $request){
             'note' => $request->note,
             'total_days' => $totalDays,
             'user_id' => $user->emp_id,
-            'created_by' => $request->description,
+            'created_by' => $user->id,
             'status' => 10,
         ]);
 
