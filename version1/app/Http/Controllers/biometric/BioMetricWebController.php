@@ -908,7 +908,7 @@ public function leaveRequestEmployeeCreate(Request $request){
             'leave_type' => $request->leave_type,
             'note' => $request->note,
             'total_days' => $totalDays,
-            'user_id' => $request->$user->emp_id,
+            'user_id' => $user->emp_id,
             'created_by' => $request->description,
             'status' => 10,
         ]);
