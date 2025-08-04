@@ -236,7 +236,7 @@ use Carbon\Carbon;
                   </td>
                 <td style="min-width: 150px; max-width: 100%;">{{ $leaveRquest->reason }}</td>  
                 <td style="min-width: 150px; max-width: 100%;">
-                        {{ Carbon::parse($leaveRquest->leave_from)->format($settings->dateFormate) }} - {{ Carbon::parse($leaveRquest->leave_to)->format($settings->dateFormate) }}
+                        {{ Carbon::parse($leaveRquest->leave_from)->format("d-m-Y") }} - {{ Carbon::parse($leaveRquest->leave_to)->format("d-m-Y") }}
                 </td>
                 <td style="min-width: 150px; max-width: 100%;">{{ $leaveRquest->leaveTypeInfo->name }}</td>
                 <td style="min-width: 150px; max-width: 100%;">{{ $leaveRquest->total_days }}</td>
