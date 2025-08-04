@@ -876,4 +876,9 @@ $user = Auth::user();
     ));
 }
 
+public function leaveRequestEmployeeCreate(Request $request){
+
+    dd($request);
+}
+
 }

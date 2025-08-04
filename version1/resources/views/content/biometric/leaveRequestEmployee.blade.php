@@ -710,6 +710,49 @@ use Carbon\Carbon;
 </script>
 
 <script>
+  let isLeaveValid = true;
+
+function calculateDays(from, to) {
+  const start = new Date(from);
+  const end = new Date(to);
+  const diffTime = end - start;
+  const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24)) + 1;
+  return diffDays > 0 ? diffDays : 0;
+}
+
+function validateLeaveDays() {
+  const leaveType = $('#leave_type').val();
+  const leaveFrom = $('#leave_from').val();
+  const leaveTo = $('#leave_to').val();
+
+  if (!leaveFrom || !leaveTo || !leaveType) {
+    isLeaveValid = true;
+    return;
+  }
+
+  const totalDays = calculateDays(leaveFrom, leaveTo);
+
+  if (leaveType == 6) {
+    const ml = parseInt($('#ml').val()) || 0;
+    if (totalDays > ml) {
+      isLeaveValid = false;
+      showAlert(`Selected ${totalDays} day(s), exceeds Medical Leave (${ml}). Please adjust or contact HR.`, 'alert-danger', 'mdi mdi-alert-circle-outline');
+    } else {
+      isLeaveValid = true;
+    }
+  } else if (leaveType == 7) {
+    const cl = parseInt($('#cl').val()) || 0;
+    if (totalDays > cl) {
+      isLeaveValid = false;
+      showAlert(`Selected ${totalDays} day(s), exceeds Casual Leave (${cl}). Please adjust or contact HR.`, 'alert-danger', 'mdi mdi-alert-circle-outline');
+    } else {
+      isLeaveValid = true;
+    }
+  } else {
+    isLeaveValid = true;
+  }
+}
+
 $(document).ready(function () {
     // Prevent form submission on Enter key press
     $('#tenant-form').on('keydown', function (e) {
@@ -720,6 +763,10 @@ $(document).ready(function () {
 
     $('#tenant-form').on('submit', function (e) {
         e.preventDefault();
+         validateLeaveDays(); // Run validation
+  if (!isLeaveValid) {
+    return; // Stop if invalid
+  }
         $('#tenantRegistrationModal').modal('hide');
 
         Swal.fire({
@@ -735,7 +782,7 @@ $(document).ready(function () {
                 const formData = $(this).serialize();
                 showLoader();
                 $.ajax({
-                    url: "{{ route('device-create') }}",
+                    url: "{{ route('request-leave-create-employe') }}",
                     type: 'POST',
                     data: formData,
                     success: function (response) {
