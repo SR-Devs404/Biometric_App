@@ -229,8 +229,7 @@ use Carbon\Carbon;
                 <td style="min-width: 150px; max-width: 100%;">
                       <span 
                           class="badge status-badge" 
-                          style="background-color: {{ $leaveRquest->statusInfo->color }};" 
-                          onclick="openStatusModal('{{ $leaveRquest->id }}','{{$leaveRquest->status}}')">
+                          style="background-color: {{ $leaveRquest->statusInfo->color }};">
                           {{ $leaveRquest->statusInfo->name }}
                       </span>
                   </td>
