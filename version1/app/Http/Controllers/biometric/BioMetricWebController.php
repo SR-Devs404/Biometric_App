@@ -964,6 +964,7 @@ public function leaveRequestEmployeeUpdate(Request $request){
             $leaveRequest->note = $request->note;
             $leaveRequest->total_days = $totalDays;
             $leaveRequest->updated_by = $user->id;
+            $leaveRequest->save();
         }
 
         
