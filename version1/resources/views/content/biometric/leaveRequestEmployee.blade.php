@@ -872,7 +872,7 @@ $(document).ready(function () {
 
 <script>
   
-  let isLeaveValid = true;
+  let isLeaveValid1 = true;
 
 function calculateDays(from, to) {
   const start = new Date(from);
@@ -915,12 +915,12 @@ function validateLeaveDays() {
         }, 3000);
     }
     } else {
-      isLeaveValid = true;
+      isLeaveValid1 = true;
     }
   } else if (leaveType == 7) {
     const cl = parseInt($('#edit_cl').val()) || 0;
     if (totalDays > cl) {
-      isLeaveValid = false;
+      isLeaveValid1 = false;
       showAlert2(`Selected ${totalDays} day(s), exceeds Casual Leave (${cl}). Please adjust or contact HR.`, 'alert-danger', 'mdi mdi-alert-circle-outline');
       function showAlert2(message, alertType, iconClass) {
         $('#alertMessage').text(message);
@@ -938,10 +938,10 @@ function validateLeaveDays() {
         }, 3000);
     }
     } else {
-      isLeaveValid = true;
+      isLeaveValid1 = true;
     }
   } else {
-    isLeaveValid = true;
+    isLeaveValid1 = true;
   }
   
 }
@@ -954,13 +954,13 @@ $(document).ready(function () {
         }
     });
 
-    $('#tenant-form').on('submit', function (e) {
+    $('#request-form').on('submit', function (e) {
         e.preventDefault();
          validateLeaveDays(); // Run validation
-  if (!isLeaveValid) {
+  if (!isLeaveValid1) {
     return; // Stop if invalid
   }
-        $('#tenantRegistrationModal').modal('hide');
+        $('#leaveRequestModal').modal('hide');
 
         Swal.fire({
             title: 'Are you sure?',
@@ -975,7 +975,7 @@ $(document).ready(function () {
                 const formData = $(this).serialize();
                 showLoader();
                 $.ajax({
-                    url: "{{ route('request-leave-create-employee') }}",
+                    url: "{{ route('request-leave-update-employee') }}",
                     type: 'POST',
                     data: formData,
                     success: function (response) {

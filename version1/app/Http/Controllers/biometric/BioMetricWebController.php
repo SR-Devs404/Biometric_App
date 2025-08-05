@@ -929,4 +929,58 @@ public function leaveRequestEmployeeCreate(Request $request){
     
 }
 
+public function leaveRequestEmployeeUpdate(Request $request){
+
+    $request->validate([
+        'leave_from' => 'required|date', 
+        'leave_to' => 'required|date',
+        'reason' => 'required|string',
+        'leave_type' => 'required|integer',
+        'note' => 'required|string', 
+        'id' => 'required|integer',      
+    ]);
+  
+    try {
+        // Start the transaction
+        DB::beginTransaction();
+
+        $user = Auth::user();
+
+        $leaveFrom = $request->leave_from; // format: Y-m-d
+        $leaveTo = $request->leave_to;
+
+        $fromDate = Carbon::parse($leaveFrom);
+        $toDate = Carbon::parse($leaveTo);
+
+        $totalDays = $fromDate->diffInDays($toDate) + 1; // +1 to include both dates
+
+        $leaveRequest = LeaveRequest::find($request->id);
+
+        if($leaveRequest){
+            $leaveRequest->leave_from = $request->leave_from;
+            $leaveRequest->leave_to = $request->leave_to;
+            $leaveRequest->reason = $request->reason;
+            $leaveRequest->leave_type = $request->leave_type;
+            $leaveRequest->note = $request->note;
+            $leaveRequest->total_days = $totalDays;
+            $leaveRequest->updated_by = $user->id;
+        }
+
+        
+        DB::commit();
+
+        return response()->json(['success' => true, 'message' => 'Request updated successfully!'], 200);
+
+    } catch (\Exception $e) {
+        // Rollback the transaction on error
+        if (DB::transactionLevel() > 0) {
+            DB::rollBack();
+        }
+
+        return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 400);
+    }
+    
+}
+
+
 }
