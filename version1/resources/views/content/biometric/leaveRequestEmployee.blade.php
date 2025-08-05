@@ -211,6 +211,7 @@ use Carbon\Carbon;
             data-note="{{ $leaveRquest->note }}"
             data-user_id="{{ $leaveRquest->user_id }}"
             data-userName="{{ $leaveRquest->userInfo->name ?? '' }}"
+            data-status="{{ $leaveRquest->status }}"
           >
             
           <td>
@@ -505,7 +506,7 @@ use Carbon\Carbon;
 
       <div class="modal-footer">
         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-        <button type="submit" class="btn btn-primary" form="request-form">Submit</button>
+        <button type="submit" class="btn btn-primary" form="request-form">Update</button>
       </div>
     </div>
   </div>
@@ -686,11 +687,9 @@ use Carbon\Carbon;
             let leaveFrom = row.getAttribute('data-leaveFrom');
             let leaveTo = row.getAttribute('data-leaveTo');
             let note = row.getAttribute('data-note');
-        
-          
+            let status = parseInt(row.getAttribute('data-status'));
             let id = row.getAttribute('data-id');
 
-            
             document.getElementById('edit_leave_from').value = leaveFrom;
             document.getElementById('edit_leave_to').value = leaveTo;
             document.getElementById('edit_reason').value = reason;
@@ -698,13 +697,19 @@ use Carbon\Carbon;
             document.getElementById('edit_leave_type').value = leaveType;
             document.getElementById('id').value = id;
 
+            // Disable or enable Update button based on status
+            const updateBtn = document.querySelector('#leaveRequestModal .modal-footer button[type="submit"]');
+            if (status === 9 || status === 11) {
+                updateBtn.disabled = true;
+            } else {
+                updateBtn.disabled = false;
+            }
+
             // Show the modal
             var modal = new bootstrap.Modal(document.getElementById('leaveRequestModal'), {});
             modal.show();
         });
     });
-
-
 });
 
 </script>
