@@ -773,9 +773,138 @@ public function attendanceStatusUpdate(Request $request){
 
 public function leaveRequestList(Request $request){
 
-   return $this->leaveRequestListEmployee($request);
+   $user = Auth::user();
+   
+   if($user->role_id == 4){
+    return $this->leaveRequestListEmployee($request);
+   }
+   else{
+   return $this->leaveRequestListAdmin($request);
+   }
 
 }
+
+public function leaveRequestListAdmin($request){
+$menuID = $request->id;
+$user = Auth::user();
+
+    $userID = $request->input('user_id',0);
+    $leaveType = $request->input('leave_type_f', 0);
+    $statusId = $request->input('status_id', 0);
+    $filterDateRange = $request->input('filter_date_range');
+    $search = $request->input('search');
+
+
+    $totalCountQuery = LeaveRequest::query();
+    $approvedCountQuery = LeaveRequest::query();
+    $waitngApprovalCountQuery = LeaveRequest::query();
+    $declinedQuery = LeaveRequest::query();
+
+    $query = LeaveRequest::with(['statusInfo','userInfo', 'leaveTypeInfo', 'createdByInfo:id,name','updatedByInfo:id,name'])->orderBy('id', 'desc');
+
+    if ($leaveType != 0) {
+        $query->where('leave_ype', $leaveType);
+
+        $totalCountQuery->where('leave_ype', $leaveType);
+        $approvedCountQuery->where('leave_ype', $leaveType);
+        $waitngApprovalCountQuery->where('leave_ype', $leaveType);
+        $declinedQuery->where('leave_ype', $leaveType);
+
+    }
+
+    if($userID != 0){
+        $query->where('user_id', $userID);
+
+        $totalCountQuery->where('user_id', $userID);
+        $approvedCountQuery->where('user_id', $userID);
+        $waitngApprovalCountQuery->where('user_id', $userID);
+        $declinedQuery->where('user_id', $userID);
+
+    }
+
+    
+    if ($statusId != 0) {
+        $query->where('status', $statusId);
+    }
+
+    if (!empty($filterDateRange)) {
+        $dates = explode(' to ', $filterDateRange);
+        if (count($dates) == 2) {
+            $startDate = $dates[0];
+            $endDate = $dates[1];
+
+            $query->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
+
+            $totalCountQuery->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
+            $approvedCountQuery->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
+            $waitngApprovalCountQuery->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
+            $declinedQuery->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
+
+        }
+    } 
+
+    if (!empty($search)) {
+        $query->where(function ($query) use ($search) {
+            $query->where('note', 'LIKE', "%{$search}%")
+                  ->orWhere('reason', 'LIKE', "%{$search}%")
+                ->orWhereHas('statusInfo', function ($q) use ($search) {
+                    $q->where('name', 'LIKE', "%{$search}%");
+                })
+                ->orWhereHas('leaveTypeInfo', function ($q) use ($search) {
+                    $q->where('name', 'LIKE', "%{$search}%");
+                })
+                ->orWhereHas('userInfo', function ($q) use ($search) {
+                    $q->where('name', 'LIKE', "%{$search}%");
+                    $q->where('employee_code', 'LIKE', "%{$search}%");
+                });
+                
+        });
+    }
+
+    $leaveRquestList = $query->paginate(10)->appends($request->query());
+
+
+    $totalCount = $totalCountQuery->count();
+    $approvedCount = $approvedCountQuery->where('status',9)->count();
+    $waitngApprovalCount = $waitngApprovalCountQuery->where('status',10)->count();
+    $declined = $declinedQuery->where('status',11)->count();
+
+    $users = Employee::all();
+    $statusList = $this->status($menuID,[0]);
+    $leaveTypes = Status::whereIn('id',[6,7])->get();
+    $roles = Role::all();
+    $devices = Device::all();
+    $departments = Department::all();
+    $groups = Group::all();
+
+   
+        $employee = Employee::find($user->emp_id);
+        $takenMLeaves = LeaveRequest::where('leave_type',6)->whereNot('status',11)->sum('total_days');
+        $takenCLeaves = LeaveRequest::where('leave_type', 7)->whereNot('status',11)->sum('total_days');
+
+        $medicalLeave = $employee->ml - $takenMLeaves;
+        $casualLeave = $employee->lwp - $takenCLeaves;
+     
+
+
+    return view('content.biometric.leaveRequest', compact(
+        'leaveRquestList',
+        'totalCount',
+        'approvedCount',
+        'waitngApprovalCount',
+        'declined',
+        'statusList',
+        'leaveTypes',
+        'users',
+        'roles',
+        'devices',
+        'departments',
+        'groups',
+        'medicalLeave',
+        'casualLeave',
+    ));
+}
+
 
 public function leaveRequestListEmployee($request){
 $menuID = $request->id;
@@ -855,8 +984,8 @@ $user = Auth::user();
 
    
         $employee = Employee::find($user->emp_id);
-        $takenMLeaves = LeaveRequest::where('leave_type',6)->sum('total_days');
-        $takenCLeaves = LeaveRequest::where('leave_type', 7)->sum('total_days');
+        $takenMLeaves = LeaveRequest::where('leave_type',6)->whereNot('status',11)->sum('total_days');
+        $takenCLeaves = LeaveRequest::where('leave_type', 7)->whereNot('status',11)->sum('total_days');
 
         $medicalLeave = $employee->ml - $takenMLeaves;
         $casualLeave = $employee->lwp - $takenCLeaves;
