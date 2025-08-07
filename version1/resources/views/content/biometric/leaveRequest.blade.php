@@ -286,6 +286,7 @@ use Carbon\Carbon;
                 <th style="width: 4px"></th>                
                 <th style="width: 18px; text-align: center;">S.NO</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Status</th>
+                <th style="min-width: 150px; max-width: 100%; text-align: center;">Employee</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Reason</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Leave From - To</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Leave Type</th>
@@ -330,10 +331,12 @@ use Carbon\Carbon;
                 <td style="min-width: 150px; max-width: 100%;">
                       <span 
                           class="badge status-badge" 
-                          style="background-color: {{ $leaveRquest->statusInfo->color }};">
+                          style="background-color: {{ $leaveRquest->statusInfo->color }};" 
+                          onclick="openStatusModal('{{ $leaveRquest->id }}','{{$leaveRquest->status}}')">
                           {{ $leaveRquest->statusInfo->name }}
                       </span>
                   </td>
+                <td style="min-width: 150px; max-width: 100%;">{{ $leaveRquest->userInfo->name }}</td>
                 <td style="min-width: 150px; max-width: 100%;">{{ $leaveRquest->reason }}</td>  
                 <td style="min-width: 150px; max-width: 100%;">
                         {{ Carbon::parse($leaveRquest->leave_from)->format("d/m/Y") }} - {{ Carbon::parse($leaveRquest->leave_to)->format("d/m/Y") }}
@@ -1275,7 +1278,7 @@ $(document).ready(function () {
                 const formData = $(this).serialize();
 
                 $.ajax({
-                    url: "{{ route('device-status-update') }}",
+                    url: "{{ route('request-leave-status-update') }}",
                     type: 'POST',
                     data: formData,
                     success: function (response) {

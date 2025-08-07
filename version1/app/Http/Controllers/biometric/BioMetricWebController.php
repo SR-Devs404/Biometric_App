@@ -1114,5 +1114,37 @@ public function leaveRequestEmployeeUpdate(Request $request){
     
 }
 
+public function leaveRequestStatusUpdate(Request $request){
+try {
+            DB::beginTransaction();
+    
+            $id = $request->user_id;
+        
+            $leaveRequest = LeaveRequest::find($id);
+         
+        
+            if ($leaveRequest) {
+             
+                $leaveRequest->status = $request->status;
+                $leaveRequest->save();
+    
+                DB::commit();
+        
+                return response()->json(['success' => true, 'message' => 'Status Updated Successfully!'], 200);
+            } else {
+                return response()->json(['success' => false, 'message' => 'Request Not Found'], 404);
+            }
+    
+         } catch (\Exception $e) {
+        //     // Rollback the transaction on error
+             if (DB::transactionLevel() > 0) {
+                 DB::rollBack();
+             }
+    
+             return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 400);
+         }     
+
+
+}
 
 }
