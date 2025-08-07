@@ -792,6 +792,8 @@ use Carbon\Carbon;
             let note = row.getAttribute('data-note');
             let status = parseInt(row.getAttribute('data-status'));
             let id = row.getAttribute('data-id');
+            let userID = row.getAttribute('data-user_id');
+            let authId = @json(auth()->user()->id);
 
             document.getElementById('edit_leave_from').value = leaveFrom;
             document.getElementById('edit_leave_to').value = leaveTo;
@@ -807,6 +809,14 @@ use Carbon\Carbon;
             } else {
                 updateBtn.disabled = false;
             }
+
+            if(userID != authId){
+              updateBtn.disabled = true;
+            }
+            else {
+                updateBtn.disabled = false;
+            }
+
 
             // Show the modal
             var modal = new bootstrap.Modal(document.getElementById('leaveRequestModal'), {});
