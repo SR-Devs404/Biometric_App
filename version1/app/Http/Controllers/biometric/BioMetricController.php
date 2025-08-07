@@ -7,6 +7,7 @@ use App\Models\Leave;
 use Illuminate\Http\Request;
 use App\Models\Device;
 use App\Models\Employee;
+use App\Models\LeaveRequest;
 use App\Models\Punch;
 use App\Models\Settings;
 use App\Models\Shift;
@@ -493,9 +494,27 @@ private function createAttendanceForShift($shiftId, $date)
 {
     $usersInShift = Employee::where('shift_id', $shiftId)->get();
     foreach ($usersInShift as $user) {
+
+        $leaveRequests = LeaveRequest::where('user_id',$user->id)->where('status',9)->orderBy('id', 'desc')->get();
+
+        $status = 3;
+        $today = Carbon::today();
+
+        foreach ($leaveRequests as $leaveRequest) {
+            if (
+                $today->between(
+                    Carbon::parse($leaveRequest->leave_from),
+                    Carbon::parse($leaveRequest->leave_to)
+                )
+            ) {
+                $status = $leaveRequest->leave_type;
+                break; // exit the loop after finding the match
+            }
+        }
+
         Attendance::create([
             'user_id'     => $user->id,
-            'status'      => 3, // Absent
+            'status'      => $status, // Absent
             'att_date'    => $date,
             'day'         => 0,
             'shift_id'    => $shiftId,
