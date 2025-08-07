@@ -791,6 +791,11 @@ $user = Auth::user();
     $userID = $request->input('user_id',0);
     $leaveType = $request->input('leave_type_f', 0);
     $statusId = $request->input('status_id', 0);
+    $deviceId = $request->input('device_id', 0);
+    $groupId = $request->input('group_id', 0);
+    $roleId = $request->input('role_id', 0);
+    $departmentId = $request->input('department_id', 0);
+    $shiftId = $request->input('shift_id', 0);
     $filterDateRange = $request->input('filter_date_range');
     $search = $request->input('search');
 
@@ -811,6 +816,67 @@ $user = Auth::user();
         $declinedQuery->where('leave_ype', $leaveType);
 
     }
+
+    if($deviceId != 0){
+
+        $employeeDEV = Employee::where('device_id', $deviceId)->pluck('id')->toArray();
+
+        $query->whereIn('user_id', $employeeDEV);
+
+        $totalCountQuery->whereIn('user_id', $employeeDEV);
+        $approvedCountQuery->whereIn('user_id', $employeeDEV);
+        $waitngApprovalCountQuery->whereIn('user_id', $employeeDEV);
+        $declinedQuery->whereIn('user_id', $employeeDEV);
+    }
+
+    if($groupId != 0){
+
+        $employeeGRP = Employee::where('group_id', $groupId)->pluck('id')->toArray();
+
+        $query->whereIn('user_id', $employeeGRP);
+
+        $totalCountQuery->whereIn('user_id', $employeeGRP);
+        $approvedCountQuery->whereIn('user_id', $employeeGRP);
+        $waitngApprovalCountQuery->whereIn('user_id', $employeeGRP);
+        $declinedQuery->whereIn('user_id', $employeeGRP);
+    }
+
+    if($roleId != 0){
+
+        $employeeROL = Employee::where('role_id', $roleId)->pluck('id')->toArray();
+
+        $query->whereIn('user_id', $employeeROL);
+
+        $totalCountQuery->whereIn('user_id', $employeeROL);
+        $approvedCountQuery->whereIn('user_id', $employeeROL);
+        $waitngApprovalCountQuery->whereIn('user_id', $employeeROL);
+        $declinedQuery->whereIn('user_id', $employeeROL);
+    }
+
+    if($departmentId != 0){
+
+        $employeeDEP = Employee::where('department', $departmentId)->pluck('id')->toArray();
+
+        $query->whereIn('user_id', $employeeDEP);
+
+        $totalCountQuery->whereIn('user_id', $employeeDEP);
+        $approvedCountQuery->whereIn('user_id', $employeeDEP);
+        $waitngApprovalCountQuery->whereIn('user_id', $employeeDEP);
+        $declinedQuery->whereIn('user_id', $employeeDEP);
+    }
+
+    if($shiftId != 0){
+
+        $employeeSHF = Employee::where('shift_id', $shiftId)->pluck('id')->toArray();
+
+        $query->whereIn('user_id', $employeeSHF);
+
+        $totalCountQuery->whereIn('user_id', $employeeSHF);
+        $approvedCountQuery->whereIn('user_id', $employeeSHF);
+        $waitngApprovalCountQuery->whereIn('user_id', $employeeSHF);
+        $declinedQuery->whereIn('user_id', $employeeSHF);
+    }
+
 
     if($userID != 0){
         $query->where('user_id', $userID);

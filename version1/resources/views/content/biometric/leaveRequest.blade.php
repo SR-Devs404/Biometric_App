@@ -143,7 +143,7 @@ use Carbon\Carbon;
                             </option>
                     @endforeach
                 </select>
-            <label for="shift_id"><i class="mdi mdi-clock-outline"></i> Leave Types</label>
+            <label for="leave_type_f"><i class="mdi mdi-clock-outline"></i> Leave Types</label>
         </div>
     </div>
 
