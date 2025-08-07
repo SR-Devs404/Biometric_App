@@ -793,7 +793,7 @@ use Carbon\Carbon;
             let status = parseInt(row.getAttribute('data-status'));
             let id = row.getAttribute('data-id');
             let userID = row.getAttribute('data-user_id');
-            let authId = @json(auth()->user()->id);
+            let authID = @json(auth()->user()->emp_id);
 
             document.getElementById('edit_leave_from').value = leaveFrom;
             document.getElementById('edit_leave_to').value = leaveTo;
