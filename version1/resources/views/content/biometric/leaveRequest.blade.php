@@ -802,6 +802,7 @@ use Carbon\Carbon;
             document.getElementById('edit_leave_type').value = leaveType;
             document.getElementById('id').value = id;
 
+            const leaveRow = document.getElementById("leaveRow");
             // Disable or enable Update button based on status
             const updateBtn = document.querySelector('#leaveRequestModal .modal-footer button[type="submit"]');
             if (status === 9 || status === 11) {
