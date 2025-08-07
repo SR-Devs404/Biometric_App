@@ -493,6 +493,7 @@ public function updatePunchDate($employee, $punchDate, $shift, $punch)
 private function createAttendanceForShift($shiftId, $date)
 {
     $usersInShift = Employee::where('shift_id', $shiftId)->get();
+    $shift = Shift::find($shiftId);
     foreach ($usersInShift as $user) {
 
         $leaveRequests = LeaveRequest::where('user_id',$user->id)->where('status',9)->orderBy('id', 'desc')->get();
@@ -521,7 +522,8 @@ private function createAttendanceForShift($shiftId, $date)
             'device_id'   => $user->device_id,
             'group_id'    => $user->group_id,
             'department_id' => $user->department,
-            'role_id'     => $user->role_id
+            'role_id'     => $user->role_id,
+            'work_time' => $status == 3 ? null : $shift->total_work_hours,
         ]);
     }
 }
