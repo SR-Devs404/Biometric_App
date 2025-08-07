@@ -1118,7 +1118,7 @@ public function leaveRequestStatusUpdate(Request $request){
 try {
             DB::beginTransaction();
     
-            $id = $request->user_id;
+            $id = $request->id;
         
             $leaveRequest = LeaveRequest::find($id);
          

@@ -367,7 +367,7 @@ use Carbon\Carbon;
       <div class="modal-body">
         <form id="status-form">
           @csrf
-          <input type="hidden" class="form-label" name="device_id" id="status-id" value="0"> 
+          <input type="hidden" class="form-label" name="id" id="status-id" value="0"> 
           <div class="mb-4">
               <label for="device-status" class="form-label">Status</label>
               <select id="device-status" name="status" class="form-select text-capitalize w-100">
