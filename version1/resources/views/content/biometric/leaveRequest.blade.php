@@ -121,7 +121,7 @@ use Carbon\Carbon;
     <div class="col-md-3 user_plan">
         <div class="form-floating form-floating-outline">
             <select id="device_id" name="device_id" class="form-select text-capitalize" onchange="this.form.submit()">
-                <option value="">Select Branch</option>
+                <option value="0">Select Branch</option>
                 @foreach($devices as $device)
                     <option value="{{ $device->id }}" {{ request('device_id') == $device->id ? 'selected' : '' }}>
                         {{ $device->branch }}
@@ -136,7 +136,7 @@ use Carbon\Carbon;
     <div class="col-md-3 user_plan">
         <div class="form-floating form-floating-outline">
             <select id="leave_type_f" name="leave_type_f" class="form-select text-capitalize" onchange="this.form.submit()">
-                    <option value="">Select Leave Type</option>
+                    <option value="0">Select Leave Type</option>
                     @foreach($leaveTypes as $leaveType)
                             <option value="{{ $leaveType->id }}" {{ request('leave_type_f') == $leaveType->id ? 'selected' : '' }}>
                                 {{ $leaveType->name }}
@@ -151,7 +151,7 @@ use Carbon\Carbon;
     <div class="col-md-3 user_plan">
         <div class="form-floating form-floating-outline">
             <select id="group_id" name="group_id" class="form-select text-capitalize" onchange="this.form.submit()">
-                <option value="">Select Group</option>
+                <option value="0">Select Group</option>
                 @foreach($groups as $group)
                     <option value="{{ $group->id }}" {{ request('group_id') == $group->id ? 'selected' : '' }}>
                         {{ $group->name }}
@@ -185,7 +185,7 @@ use Carbon\Carbon;
 <div class="col-md-3 user_plan">
     <div class="form-floating form-floating-outline">
         <select id="role_id" name="role_id" class="form-select text-capitalize" onchange="this.form.submit()">
-            <option value="">Select Role</option>
+            <option value="0">Select Role</option>
             @foreach($roles as $role)
                 <option value="{{ $role->id }}" {{ request('role_id') == $role->id ? 'selected' : '' }}>
                     {{ $role->role }}
@@ -214,7 +214,7 @@ use Carbon\Carbon;
 <div class="col-md-3 user_plan">
         <div class="form-floating form-floating-outline">
             <select id="shift_id" name="shift_id" class="form-select text-capitalize" onchange="this.form.submit()">
-                <option value="">Select Shift</option>
+                <option value="0">Select Shift</option>
                 @foreach($shifts as $shift)
                     <option value="{{ $shift->id }}" {{ request('shift_id') == $shift->id ? 'selected' : '' }}>
                         {{ $shift->shift }}
