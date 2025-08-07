@@ -534,7 +534,7 @@ use Carbon\Carbon;
           @csrf
               <input type="hidden" class="form-control" id="id" name="id" value="0" required />
           <!-- Available Leaves -->
-          <div class="row mb-4">
+          <div class="row mb-4" id="leaveRow">
             <div class="col-md-6">
               <div class="form-floating form-floating-outline">
                 <input type="text" class="form-control" id="edit_ml" name="ml" value="{{ $medicalLeave }}" readonly />
@@ -810,11 +810,12 @@ use Carbon\Carbon;
                 updateBtn.disabled = false;
             }
 
-            if(userID != authId){
+            if (userID !== authID) {
+              leaveRow.style.display = "none"; // hide the entire row
               updateBtn.disabled = true;
-            }
-            else {
-                updateBtn.disabled = false;
+            } else {
+              leaveRow.style.display = "flex"; // or "" to reset
+              updateBtn.disabled = false;
             }
 
 
