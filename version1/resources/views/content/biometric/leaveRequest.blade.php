@@ -114,12 +114,28 @@ use Carbon\Carbon;
                         <button type="button" class="btn btn-danger ms-2" onclick="resetFilters()">Reset Filters</button>
 
         </div>
-        <form method="GET" action="{{ route('config-device') }}" id="filterForm">
-            <div class="d-flex justify-content-between align-items-center row pt-4 pb-2 gap-4 gap-md-0 gx-5">
+        <form method="GET" action="{{ route('request-leave') }}" id="filterForm">
+            <div class="d-flex justify-content-between align-items-center row pt-2 pb-1 gap-2 gap-md-0 gx-2">
 
-                
-                <div class="col-md-6 user_plan">
-                <select id="leave_type_f" name="leave_type_f" class="form-select text-capitalize" onchange="this.form.submit()">
+    <!-- Branch -->
+    <div class="col-md-3 user_plan">
+        <div class="form-floating form-floating-outline">
+            <select id="device_id" name="device_id" class="form-select text-capitalize" onchange="this.form.submit()">
+                <option value="">Select Branch</option>
+                @foreach($devices as $device)
+                    <option value="{{ $device->id }}" {{ request('device_id') == $device->id ? 'selected' : '' }}>
+                        {{ $device->branch }}
+                    </option>
+                @endforeach
+            </select>
+            <label for="device_id"><i class="mdi mdi-office-building"></i> Branch</label>
+        </div>
+    </div>
+
+    <!-- Shift -->
+    <div class="col-md-3 user_plan">
+        <div class="form-floating form-floating-outline">
+            <select id="leave_type_f" name="leave_type_f" class="form-select text-capitalize" onchange="this.form.submit()">
                     <option value="">Select Leave Type</option>
                     @foreach($leaveTypes as $leaveType)
                             <option value="{{ $leaveType->id }}" {{ request('leave_type_f') == $leaveType->id ? 'selected' : '' }}>
@@ -127,19 +143,103 @@ use Carbon\Carbon;
                             </option>
                     @endforeach
                 </select>
-                </div>
-                <!-- Client Filter -->
-                <div class="col-md-6 user_status">
-                <select id="FilterTransaction" name="status_id" class="form-select text-capitalize" onchange="this.form.submit()">
-                        <option value="0">Select Status</option>
-                        @foreach($statusList as $status)
-                            <option value="{{ $status->id }}" {{ request('status_id') == $status->id ? 'selected' : '' }}>
-                                {{ $status->name }}
-                            </option>
-                        @endforeach
-                    </select>
-                </div>
-                
+            <label for="shift_id"><i class="mdi mdi-clock-outline"></i> Leave Types</label>
+        </div>
+    </div>
+
+    <!-- Group -->
+    <div class="col-md-3 user_plan">
+        <div class="form-floating form-floating-outline">
+            <select id="group_id" name="group_id" class="form-select text-capitalize" onchange="this.form.submit()">
+                <option value="">Select Group</option>
+                @foreach($groups as $group)
+                    <option value="{{ $group->id }}" {{ request('group_id') == $group->id ? 'selected' : '' }}>
+                        {{ $group->name }}
+                    </option>
+                @endforeach
+            </select>
+            <label for="group_id"><i class="mdi mdi-account-group-outline"></i> Group</label>
+        </div>
+    </div>
+
+    <!-- Status -->
+    <div class="col-md-3 user_status">
+        <div class="form-floating form-floating-outline">
+            <select id="FilterTransaction" name="status_id" class="form-select text-capitalize" onchange="this.form.submit()">
+                <option value="0">Select Status</option>
+                @foreach($statusList as $status)
+                    <option value="{{ $status->id }}" {{ request('status_id') == $status->id ? 'selected' : '' }}>
+                        {{ $status->name }}
+                    </option>
+                @endforeach
+            </select>
+            <label for="FilterTransaction"><i class="mdi mdi-checkbox-marked-circle-outline"></i> Status</label>
+        </div>
+    </div>
+
+</div>
+
+             <div class="d-flex justify-content-between align-items-center row pt-2 pb-1 gap-2 gap-md-0 gx-2">
+
+                <!-- Role -->
+<div class="col-md-3 user_plan">
+    <div class="form-floating form-floating-outline">
+        <select id="role_id" name="role_id" class="form-select text-capitalize" onchange="this.form.submit()">
+            <option value="">Select Role</option>
+            @foreach($roles as $role)
+                <option value="{{ $role->id }}" {{ request('role_id') == $role->id ? 'selected' : '' }}>
+                    {{ $role->role }}
+                </option>
+            @endforeach
+        </select>
+        <label for="role_id"><i class="mdi mdi-account-tie-outline"></i> Role</label>
+    </div>
+</div>
+
+<!-- Department -->
+<div class="col-md-3 user_status">
+    <div class="form-floating form-floating-outline">
+        <select id="department_id" name="department_id" class="form-select text-capitalize" onchange="this.form.submit()">
+            <option value="0">Select Department</option>
+            @foreach($departments as $department)
+                <option value="{{ $department->id }}" {{ request('department_id') == $department->id ? 'selected' : '' }}>
+                    {{ $department->name }}
+                </option>
+            @endforeach
+        </select>
+        <label for="department_id"><i class="mdi mdi-office-building-outline"></i> Department</label>
+    </div>
+</div>
+
+<div class="col-md-3 user_plan">
+        <div class="form-floating form-floating-outline">
+            <select id="shift_id" name="shift_id" class="form-select text-capitalize" onchange="this.form.submit()">
+                <option value="">Select Shift</option>
+                @foreach($shifts as $shift)
+                    <option value="{{ $shift->id }}" {{ request('shift_id') == $shift->id ? 'selected' : '' }}>
+                        {{ $shift->shift }}
+                    </option>
+                @endforeach
+            </select>
+            <label for="shift_id"><i class="mdi mdi-clock-outline"></i> Shift</label>
+        </div>
+    </div>
+
+<!-- Employee -->
+<div class="col-md-3 user_status">
+    <div class="form-floating form-floating-outline">
+        <select id="user_id" name="user_id" class="form-select text-capitalize" onchange="this.form.submit()">
+            <option value="0">Select Employee</option>
+            @foreach($users as $user)
+                <option value="{{ $user->id }}" {{ request('user_id') == $user->id ? 'selected' : '' }}>
+                    {{ $user->name }} - {{ $user->employee_code }}
+                </option>
+            @endforeach
+        </select>
+        <label for="user_id"><i class="mdi mdi-account-outline"></i> Employee</label>
+    </div>
+</div>
+
             </div>
     </div>
 </div>

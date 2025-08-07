@@ -875,6 +875,7 @@ $user = Auth::user();
     $roles = Role::all();
     $devices = Device::all();
     $departments = Department::all();
+    $shifts = Shift::all();
     $groups = Group::all();
 
    
@@ -902,6 +903,7 @@ $user = Auth::user();
         'groups',
         'medicalLeave',
         'casualLeave',
+        'shifts',
     ));
 }
 
