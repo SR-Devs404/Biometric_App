@@ -626,9 +626,15 @@ use Carbon\Carbon;
 <script>
     function resetFilters() {
         // Reset select fields
-        document.getElementById('device_location').value = "";
-        document.getElementById('device_branch').value = "";
+        document.getElementById('device_id').value = "0";
+        document.getElementById('shift_id').value = "0";
+        document.getElementById('group_id').value = "0";
+        document.getElementById('role_id').value = "0";
+        document.getElementById('department_id').value = "0";
+        document.getElementById('user_id').value = "0";
+        document.getElementById('leave_type_f').value = "0";
         document.getElementById('FilterTransaction').value = "0";
+
 
         // Reset input fields (Date Range and Search)
         document.getElementById('filterDateRange').value = "";
