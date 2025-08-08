@@ -189,6 +189,7 @@ use Carbon\Carbon;
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">OT Date</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">OT From - To</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">OT Type</th>
+                <th style="min-width: 150px; max-width: 100%; text-align: center;">Total Hours</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Created By</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Created At</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Updated By</th>
@@ -232,13 +233,24 @@ use Carbon\Carbon;
                           {{ $otRquest->statusInfo->name }}
                       </span>
                   </td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $otRquest->reason }}</td>  
+                <td style="min-width: 150px; max-width: 100%;">{{ Carbon::parse($otRquest->ot_date)->format("d-m-Y") }}</td>  
                 <td style="min-width: 150px; max-width: 100%;">
-                        {{ Carbon::parse($otRquest->leave_from)->format("d/m/Y") }} - {{ Carbon::parse($otRquest->leave_to)->format("d/m/Y") }}
+                    @if ($otRequest->ot_type == 13)
+                        {{ Carbon::parse($otRequest->over_time_from)->format("h:i A") }} - {{ Carbon::parse($otRequest->over_time_to)->format("h:i A") }}
+                    @else
+                        -
+                    @endif
                 </td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $otRquest->leaveTypeInfo->name }}</td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $otRquest->total_days }}</td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $otRquest->note }}</td>
+
+                <td style="min-width: 150px; max-width: 100%;">{{ $otRquest->otTypeInfo->name }}</td>
+                <td style="min-width: 150px; max-width: 100%;">
+                  @if ($otRequest->ot_type == 13)
+                        {{ $otRquest->total_hours }}
+                  @else
+                        -
+                  @endif
+
+                </td>
                 <td style="min-width: 150px; max-width: 100%;">{{ $otRquest->createdByInfo->name }}</td>
                 <td style="min-width: 150px; max-width: 100%;">{{ Carbon::parse($otRquest->created_at)->format($settings->dateFormate) }}</td>
                 <td style="min-width: 150px; max-width: 100%;">{{ $otRquest->updatedByInfo->name ?? '' }}</td>
