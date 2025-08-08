@@ -172,7 +172,7 @@ use Carbon\Carbon;
             </div>
 
       <button type="button" class="btn btn-primary ms-2" data-bs-toggle="modal" data-bs-target="#tenantRegistrationModal">
-             Leave Request
+             OT Request
       </button>
     </div>
     </form>
@@ -339,7 +339,7 @@ use Carbon\Carbon;
   <div class="modal-dialog">
     <div class="modal-content">
       <div class="modal-header">
-        <h5 class="modal-title" id="tenantRegistrationModalLabel">Leave Request</h5>
+        <h5 class="modal-title" id="tenantRegistrationModalLabel">OT Request</h5>
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
       <div class="modal-body">
@@ -350,74 +350,64 @@ use Carbon\Carbon;
           <div class="row mb-4">
             <div class="col-md-6">
               <div class="form-floating form-floating-outline">
-                <input type="text" class="form-control" id="ml" name="ml" value="{{ $overTime }}" readonly />
-                <label for="ml"><i class="mdi mdi-hospital-box-outline"></i> Available Medical Leave</label>
+                <input type="text" class="form-control" id="ota" name="ota" value="{{ $overTime }}" readonly />
+                <label for="ota"><i class="mdi mdi-timer-outline"></i> Available OT Hours</label>
               </div>
             </div>
             <div class="col-md-6">
               <div class="form-floating form-floating-outline">
-                <input type="text" class="form-control" id="cl" name="cl" value="{{ $extraDay }}" readonly />
-                <label for="cl"><i class="mdi mdi-beach"></i> Available Casual Leave</label>
+                <input type="text" class="form-control" id="eda" name="eda" value="{{ $extraDay }}" readonly />
+                <label for="eda"><i class="mdi mdi-calendar-multiple-check"></i> Available Extra Days</label>
               </div>
             </div>
           </div>
 
-          <!-- Leave From & To -->
-          <div class="row mb-4">
-            <div class="col-md-6">
-              <div class="form-floating form-floating-outline">
-                <input type="date" class="form-control" id="leave_from" name="leave_from" required />
-                <label for="leave_from"><i class="mdi mdi-calendar-start-outline"></i> Leave From</label>
-              </div>
-            </div>
-            <div class="col-md-6">
-              <div class="form-floating form-floating-outline">
-                <input type="date" class="form-control" id="leave_to" name="leave_to" required />
-                <label for="leave_to"><i class="mdi mdi-calendar-end-outline"></i> Leave To</label>
-              </div>
-            </div>
-          </div>
-
-          <!-- Reason -->
+          <!-- OT Type -->
           <div class="row mb-4">
             <div class="col-md-12">
               <div class="form-floating form-floating-outline">
-                <input type="text" class="form-control" id="reason" name="reason" placeholder="Reason" />
-                <label for="reason"><i class="mdi mdi-comment-question-outline"></i> Reason</label>
-              </div>
-            </div>
-          </div>
-
-          <!-- Leave Type -->
-          <div class="row mb-4">
-            <div class="col-md-12">
-              <div class="form-floating form-floating-outline">
-                <select id="leave_type" name="leave_type" class="form-select text-capitalize">
+                <select id="leave_type" name="leave_type" class="form-select text-capitalize" required>
                   <option value="">Select Leave Type</option>
                   @foreach($otTypes as $otType)
                     <option value="{{ $otType->id }}">{{ $otType->name }}</option>
                   @endforeach
                 </select>
-                <label for="leave_type"><i class="mdi mdi-timer-sand"></i> Leave Type</label>
+                <label for="leave_type"><i class="mdi mdi-briefcase-clock-outline"></i> OT Type</label>
               </div>
             </div>
           </div>
 
-          <!-- Location / Note -->
+          <!-- OT Date -->
           <div class="row mb-4">
             <div class="col-md-12">
               <div class="form-floating form-floating-outline">
-                <textarea class="form-control" id="note" name="note" style="height: 100px;" placeholder="Note" required></textarea>
-                <label for="note"><i class="mdi mdi-pen"></i> Note</label>
+                <input type="date" class="form-control" id="ot_date" name="ot_date" placeholder="OT Date" required/>
+                <label for="ot_date"><i class="mdi mdi-calendar-range-outline"></i> OT Date</label>
               </div>
             </div>
           </div>
 
-        </form>
-            <div id="leave-warning" class="alert alert-warning d-none mt-2" role="alert">
-            <!-- Warning will be inserted here -->
+          <!-- OT From & To (converted to time) -->
+          <div class="row mb-4" id="ot-time-row">
+            <div class="col-md-6">
+              <div class="form-floating form-floating-outline">
+                <input type="time" class="form-control" id="over_time_from" name="over_time_from" required />
+                <label for="over_time_from"><i class="mdi mdi-clock-start"></i> OT From</label>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="form-floating form-floating-outline">
+                <input type="time" class="form-control" id="over_time_to" name="over_time_to" required />
+                <label for="over_time_to"><i class="mdi mdi-clock-end"></i> OT To</label>
+              </div>
+            </div>
           </div>
+        </form>
 
+        <!-- Warning Area -->
+        <div id="leave-warning" class="alert alert-warning d-none mt-2" role="alert">
+          <!-- Warning will be inserted here -->
+        </div>
       </div>
 
       <div class="modal-footer">
@@ -577,6 +567,22 @@ use Carbon\Carbon;
     };
     csrfToken = "{{ csrf_token() }}";  // Corrected the variable name
 </script>
+<script>
+  $(document).ready(function () {
+    $('#leave_type').on('change', function () {
+      var selectedType = $(this).val();
+
+      if (selectedType == 12) {
+        $('#ot-time-row').hide();
+        $('#over_time_from, #over_time_to').prop('required', false);
+      } else {
+        $('#ot-time-row').show();
+        $('#over_time_from, #over_time_to').prop('required', true);
+      }
+    });
+  });
+</script>
+
 <script>
   $(document).ready(function () {
     function calculateDays(from, to) {
