@@ -220,7 +220,7 @@ use Carbon\Carbon;
 
                   
                   <!-- Delete icon -->
-                  <!-- <i class="hover-link mdi mdi-delete delete-icon" style="cursor:pointer;" title="Delete" data-id="{{ $leaveRquest->id }}" data-type="user"></i> -->
+                  <!-- <i class="hover-link mdi mdi-delete delete-icon" style="cursor:pointer;" title="Delete" data-id="{{ $otRquest->id }}" data-type="user"></i> -->
               </div>
  
                 <td style="text-align: center;">
@@ -235,8 +235,8 @@ use Carbon\Carbon;
                   </td>
                 <td style="min-width: 150px; max-width: 100%;">{{ Carbon::parse($otRquest->ot_date)->format("d-m-Y") }}</td>  
                 <td style="min-width: 150px; max-width: 100%;">
-                    @if ($otRequest->ot_type == 13)
-                        {{ Carbon::parse($otRequest->over_time_from)->format("h:i A") }} - {{ Carbon::parse($otRequest->over_time_to)->format("h:i A") }}
+                    @if ($otRquest->ot_type == 13)
+                        {{ Carbon::parse($otRquest->over_time_from)->format("h:i A") }} - {{ Carbon::parse($otRquest->over_time_to)->format("h:i A") }}
                     @else
                         -
                     @endif
@@ -244,7 +244,7 @@ use Carbon\Carbon;
 
                 <td style="min-width: 150px; max-width: 100%;">{{ $otRquest->otTypeInfo->name }}</td>
                 <td style="min-width: 150px; max-width: 100%;">
-                  @if ($otRequest->ot_type == 13)
+                  @if ($otRquest->ot_type == 13)
                         {{ $otRquest->total_hours }}
                   @else
                         -
@@ -429,6 +429,8 @@ use Carbon\Carbon;
       <div class="modal-body">
         <form id="ot-form">
           @csrf
+
+          <input type="hidden" class="form-control" id="id" name="id" value="0" required/>
 
           <!-- Available Leaves -->
           <div class="row mb-4">
@@ -727,6 +729,17 @@ const $footer = $('#ot-modal-footer');
                 $footer.removeClass('d-none');
             }
 
+            if (ot_type == 12) {
+              $('#edit_ot-time-row').hide();
+              $('#edit_over_time_from, #edit_over_time_to').prop('required', false);
+
+            }
+            else{
+              $('#edit_ot-time-row').show();
+              $('#edit_over_time_from, #edit_over_time_to').prop('required', true);
+
+            }
+             
             // Show the modal
             var modal = new bootstrap.Modal(document.getElementById('otModal'), {});
             modal.show();

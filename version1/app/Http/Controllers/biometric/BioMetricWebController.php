@@ -1335,7 +1335,7 @@ $user = Auth::user();
 
    
         $employee = Employee::find($user->emp_id);
-        $takenMinutes = OvertimeRequest::where('ot_type',12)
+        $takenMinutes = OvertimeRequest::where('ot_type',13)
                         ->whereNot('status',14)
                         ->get()
                         ->sum(function ($item) {
@@ -1343,7 +1343,7 @@ $user = Auth::user();
                             return ((int)$time[0] * 60) + (int)$time[1];
                         });
 
-        $takenED = OvertimeRequest::where('ot_type', 13)->whereNot('status',14)->sum('ed');
+        $takenED = OvertimeRequest::where('ot_type', 12)->whereNot('status',14)->sum('ed');
 
         $decimal = $employee->ot;
         $hours = floor($decimal); // 2
@@ -1405,12 +1405,12 @@ public function otRequestCreate(Request $request){
         
 
         // Create new Gst entry in the Gst table
-        $leaveRequest = LeaveRequest::create([
+        $otRequest = OvertimeRequest::create([
             'over_time_from' => $request->over_time_from,            
             'over_time_to' => $request->over_time_to,
             'ot_date' => $request->ot_date,
             'ot_type' => $request->ot_type,
-            'ed' => $request->ed,
+            'ed' => $ed,
             'total_hours' => $totalHours,
             'user_id' => $user->emp_id,
             'created_by' => $user->id,
