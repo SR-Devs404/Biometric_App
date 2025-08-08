@@ -186,9 +186,9 @@ use Carbon\Carbon;
                 <th style="width: 4px"></th>                
                 <th style="width: 18px; text-align: center;">S.NO</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Status</th>
+                <th style="min-width: 150px; max-width: 100%; text-align: center;">OT Date</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">OT From - To</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">OT Type</th>
-                <th style="min-width: 150px; max-width: 100%; text-align: center;">OT Date</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Created By</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Created At</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Updated By</th>
@@ -201,12 +201,12 @@ use Carbon\Carbon;
           
             <tr class="clickable-row" 
             data-id="{{ $otRquest->id }}" 
-            data-leaveType="{{ $otRquest->leave_type }}" 
-            data-reason="{{ $otRquest->reason}}" 
-            data-leaveFrom="{{ $otRquest->leave_from}}"
-            data-leaveTo="{{ $otRquest->leave_to }}"
-            data-totalDays="{{ $otRquest->total_days }}"
-            data-note="{{ $otRquest->note }}"
+            data-ot_type="{{ $otRquest->ot_type }}" 
+            data-ot_date="{{ $otRquest->ot_date}}" 
+            data-otFrom="{{ $otRquest->over_time_from}}"
+            data-otTo="{{ $otRquest->over_time_to }}"
+            data-totalHours="{{ $otRquest->total_hours }}"
+            data-ed="{{ $otRquest->ed }}"
             data-user_id="{{ $otRquest->user_id }}"
             data-userName="{{ $otRquest->userInfo->name ?? '' }}"
             data-status="{{ $otRquest->status }}"
