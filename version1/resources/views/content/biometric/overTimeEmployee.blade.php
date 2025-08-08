@@ -452,7 +452,7 @@ use Carbon\Carbon;
           <div class="row mb-4">
             <div class="col-md-12">
               <div class="form-floating form-floating-outline">
-                <select id="edit_ot_type" name="leave_type" class="form-select text-capitalize" required>
+                <select id="edit_ot_type" name="ot_type" class="form-select text-capitalize" required>
                   <option value="">Select OT Type</option>
                   @foreach($otTypes as $otType)
                     <option value="{{ $otType->id }}">{{ $otType->name }}</option>
