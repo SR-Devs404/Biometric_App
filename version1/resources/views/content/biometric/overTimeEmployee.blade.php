@@ -764,7 +764,7 @@ $(document).ready(function () {
                 const formData = $(this).serialize();
                 showLoader();
                 $.ajax({
-                    url: "{{ route('request-leave-create-employee') }}",
+                    url: "{{ route('request-ot-create') }}",
                     type: 'POST',
                     data: formData,
                     success: function (response) {
