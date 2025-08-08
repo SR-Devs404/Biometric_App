@@ -715,6 +715,8 @@ use Carbon\Carbon;
             let status = parseInt(row.getAttribute('data-status'));
             let id = row.getAttribute('data-id');
       
+            otFrom = otFrom.slice(0, 5);
+            otTo = otTo.slice(0, 5);
             document.getElementById('edit_ot_type').value = ot_type;
             document.getElementById('edit_over_time_from').value = otFrom;
             document.getElementById('edit_over_time_to').value = otTo;
