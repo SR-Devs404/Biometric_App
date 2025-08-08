@@ -1433,6 +1433,75 @@ public function otRequestCreate(Request $request){
     
 }
 
+public function otRequestUpdate(Request $request){
+
+    $request->validate([
+        'ot_date' => 'required|date',
+        'ot_type' => 'required|integer',     
+    ]);
+  
+    try {
+        // Start the transaction
+        DB::beginTransaction();
+
+        $user = Auth::user();
+
+        $totalHours = null;
+        $ed = 1;
+
+        $otRequest = OvertimeRequest::find($request->id);
+
+        if($otRequest){
+            if ($request->ot_type == 13) {
+            $otFrom = $request->over_time_from; // Format: H:i (e.g., "22:00")
+            $otTo = $request->over_time_to;
+
+            $from = Carbon::createFromFormat('H:i', $otFrom);
+            $to = Carbon::createFromFormat('H:i', $otTo);
+
+            // Handle overnight OT (e.g., 22:00 to 02:00)
+            if ($to <= $from) {
+                $to->addDay();
+            }
+
+            $diffInSeconds = $from->diffInSeconds($to);
+            $totalHours = CarbonInterval::seconds($diffInSeconds)->cascade()->format('%H:%I:%S');
+
+            $ed = 0;
+        }
+        
+
+        // Create new Gst entry in the Gst table
+        
+            $otRequest->over_time_from = $request->over_time_from;            
+            $otRequest->over_time_to = $request->over_time_to;
+            $otRequest->ot_date = $request->ot_date;
+            $otRequest->ot_type = $request->ot_type;
+            $otRequest->ed = $ed;
+            $otRequest->total_hours = $totalHours;
+            $otRequest->user_id = $user->emp_id;
+            $otRequest->updated_by = $user->id;
+            $otRequest->save();
+
+        DB::commit();
+
+        return response()->json(['success' => true, 'message' => 'Request updated successfully!'], 200);
+
+        }
+
+        
+    } catch (\Exception $e) {
+        // Rollback the transaction on error
+        if (DB::transactionLevel() > 0) {
+            DB::rollBack();
+        }
+
+        return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 400);
+    }
+    
+}
+
+
 
 
 }

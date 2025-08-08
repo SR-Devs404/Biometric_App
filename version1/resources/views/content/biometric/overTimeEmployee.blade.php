@@ -846,10 +846,7 @@ $(document).ready(function () {
 
     $('#ot-form').on('submit', function (e) {
         e.preventDefault();
-         validateLeaveDays(); // Run validation
-  if (!isLeaveValid1) {
-    return; // Stop if invalid
-  }
+      
         $('#otModal').modal('hide');
 
         Swal.fire({
@@ -865,7 +862,7 @@ $(document).ready(function () {
                 const formData = $(this).serialize();
                 showLoader();
                 $.ajax({
-                    url: "{{ route('request-leave-update-employee') }}",
+                    url: "{{ route('request-ot-update') }}",
                     type: 'POST',
                     data: formData,
                     success: function (response) {
