@@ -2,7 +2,7 @@
 use Carbon\Carbon;
 @endphp
 @extends('layouts/contentNavbarLayout')
-@section('title', 'Leave Request')
+@section('title', 'Over Time')
 @section('content')
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
 
@@ -119,11 +119,11 @@ use Carbon\Carbon;
 
                 
                 <div class="col-md-6 user_plan">
-                <select id="leave_type_f" name="leave_type_f" class="form-select text-capitalize" onchange="this.form.submit()">
-                    <option value="0">Select Leave Type</option>
-                    @foreach($leaveTypes as $leaveType)
-                            <option value="{{ $leaveType->id }}" {{ request('leave_type_f') == $leaveType->id ? 'selected' : '' }}>
-                                {{ $leaveType->name }}
+                <select id="ot_type_f" name="ot_type_f" class="form-select text-capitalize" onchange="this.form.submit()">
+                    <option value="0">Select OT Type</option>
+                    @foreach($otTypes as $otType)
+                            <option value="{{ $otType->id }}" {{ request('ot_type_f') == $otType->id ? 'selected' : '' }}>
+                                {{ $otType->name }}
                             </option>
                     @endforeach
                 </select>
@@ -186,11 +186,9 @@ use Carbon\Carbon;
                 <th style="width: 4px"></th>                
                 <th style="width: 18px; text-align: center;">S.NO</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Status</th>
-                <th style="min-width: 150px; max-width: 100%; text-align: center;">Reason</th>
-                <th style="min-width: 150px; max-width: 100%; text-align: center;">Leave From - To</th>
-                <th style="min-width: 150px; max-width: 100%; text-align: center;">Leave Type</th>
-                <th style="min-width: 150px; max-width: 100%; text-align: center;">Total Days</th>
-                <th style="min-width: 150px; max-width: 100%; text-align: center;">Note</th>
+                <th style="min-width: 150px; max-width: 100%; text-align: center;">OT From - To</th>
+                <th style="min-width: 150px; max-width: 100%; text-align: center;">OT Type</th>
+                <th style="min-width: 150px; max-width: 100%; text-align: center;">OT Date</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Created By</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Created At</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Updated By</th>
@@ -198,20 +196,20 @@ use Carbon\Carbon;
             </tr>
         </thead>
         <tbody>
-            @foreach($leaveRquestList as $index => $leaveRquest)
+            @foreach($otRquestList as $index => $otRquest)
             <!-- Main row -->
           
             <tr class="clickable-row" 
-            data-id="{{ $leaveRquest->id }}" 
-            data-leaveType="{{ $leaveRquest->leave_type }}" 
-            data-reason="{{ $leaveRquest->reason}}" 
-            data-leaveFrom="{{ $leaveRquest->leave_from}}"
-            data-leaveTo="{{ $leaveRquest->leave_to }}"
-            data-totalDays="{{ $leaveRquest->total_days }}"
-            data-note="{{ $leaveRquest->note }}"
-            data-user_id="{{ $leaveRquest->user_id }}"
-            data-userName="{{ $leaveRquest->userInfo->name ?? '' }}"
-            data-status="{{ $leaveRquest->status }}"
+            data-id="{{ $otRquest->id }}" 
+            data-leaveType="{{ $otRquest->leave_type }}" 
+            data-reason="{{ $otRquest->reason}}" 
+            data-leaveFrom="{{ $otRquest->leave_from}}"
+            data-leaveTo="{{ $otRquest->leave_to }}"
+            data-totalDays="{{ $otRquest->total_days }}"
+            data-note="{{ $otRquest->note }}"
+            data-user_id="{{ $otRquest->user_id }}"
+            data-userName="{{ $otRquest->userInfo->name ?? '' }}"
+            data-status="{{ $otRquest->status }}"
           >
             
           <td>
@@ -225,26 +223,26 @@ use Carbon\Carbon;
               </div>
  
                 <td style="text-align: center;">
-                    {{ ($leaveRquestList->currentPage() - 1) * $leaveRquestList->perPage() + $index + 1 }} <!-- Pagination S.NO -->
+                    {{ ($otRquestList->currentPage() - 1) * $otRquestList->perPage() + $index + 1 }} <!-- Pagination S.NO -->
                 </td>
                 <td style="min-width: 150px; max-width: 100%;">
                       <span 
                           class="badge status-badge" 
-                          style="background-color: {{ $leaveRquest->statusInfo->color }};">
-                          {{ $leaveRquest->statusInfo->name }}
+                          style="background-color: {{ $otRquest->statusInfo->color }};">
+                          {{ $otRquest->statusInfo->name }}
                       </span>
                   </td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $leaveRquest->reason }}</td>  
+                <td style="min-width: 150px; max-width: 100%;">{{ $otRquest->reason }}</td>  
                 <td style="min-width: 150px; max-width: 100%;">
-                        {{ Carbon::parse($leaveRquest->leave_from)->format("d/m/Y") }} - {{ Carbon::parse($leaveRquest->leave_to)->format("d/m/Y") }}
+                        {{ Carbon::parse($otRquest->leave_from)->format("d/m/Y") }} - {{ Carbon::parse($otRquest->leave_to)->format("d/m/Y") }}
                 </td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $leaveRquest->leaveTypeInfo->name }}</td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $leaveRquest->total_days }}</td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $leaveRquest->note }}</td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $leaveRquest->createdByInfo->name }}</td>
-                <td style="min-width: 150px; max-width: 100%;">{{ Carbon::parse($leaveRquest->created_at)->format($settings->dateFormate) }}</td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $leaveRquest->updatedByInfo->name ?? '' }}</td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $leaveRquest->updated_at ? Carbon::parse($leaveRquest->updated_at)->format($settings->dateFormate) : '' }}</td>
+                <td style="min-width: 150px; max-width: 100%;">{{ $otRquest->leaveTypeInfo->name }}</td>
+                <td style="min-width: 150px; max-width: 100%;">{{ $otRquest->total_days }}</td>
+                <td style="min-width: 150px; max-width: 100%;">{{ $otRquest->note }}</td>
+                <td style="min-width: 150px; max-width: 100%;">{{ $otRquest->createdByInfo->name }}</td>
+                <td style="min-width: 150px; max-width: 100%;">{{ Carbon::parse($otRquest->created_at)->format($settings->dateFormate) }}</td>
+                <td style="min-width: 150px; max-width: 100%;">{{ $otRquest->updatedByInfo->name ?? '' }}</td>
+                <td style="min-width: 150px; max-width: 100%;">{{ $otRquest->updated_at ? Carbon::parse($otRquest->updated_at)->format($settings->dateFormate) : '' }}</td>
             </tr>
             @endforeach
         </tbody>
@@ -287,21 +285,21 @@ use Carbon\Carbon;
 
 <!-- Pagination -->
 @php
-    $currentPage = $leaveRquestList->currentPage();
-    $lastPage = $leaveRquestList->lastPage();
+    $currentPage = $otRquestList->currentPage();
+    $lastPage = $otRquestList->lastPage();
     $start = max(1, $currentPage - 4); // Ensure the first page starts correctly
     $end = min($lastPage, $start + 9); // Limit to 10 pages
 @endphp
 
 <div class="card-footer d-flex justify-content-between align-items-center p-3 bg-light border-top">
     <div>
-        Showing <strong>{{ $leaveRquestList->firstItem() }}</strong> to <strong>{{ $leaveRquestList->lastItem() }}</strong> of <strong>{{ $leaveRquestList->total() }}</strong> entries
+        Showing <strong>{{ $otRquestList->firstItem() }}</strong> to <strong>{{ $otRquestList->lastItem() }}</strong> of <strong>{{ $otRquestList->total() }}</strong> entries
     </div>
     <nav aria-label="Page navigation">
         <ul class="pagination mb-0">
             <!-- Previous Page Link -->
-            <li class="page-item {{ $leaveRquestList->onFirstPage() ? 'disabled' : '' }}">
-                <a class="page-link" href="{{ $leaveRquestList->previousPageUrl() }}" aria-label="Previous">
+            <li class="page-item {{ $otRquestList->onFirstPage() ? 'disabled' : '' }}">
+                <a class="page-link" href="{{ $otRquestList->previousPageUrl() }}" aria-label="Previous">
                     <span aria-hidden="true">&laquo;</span>
                 </a>
             </li>
@@ -309,13 +307,13 @@ use Carbon\Carbon;
             <!-- Pagination Links (Limited to 10) -->
             @for ($page = $start; $page <= $end; $page++)
                 <li class="page-item {{ $page == $currentPage ? 'active' : '' }}">
-                    <a class="page-link" href="{{ $leaveRquestList->url($page) }}">{{ $page }}</a>
+                    <a class="page-link" href="{{ $otRquestList->url($page) }}">{{ $page }}</a>
                 </li>
             @endfor
 
             <!-- Next Page Link -->
-            <li class="page-item {{ $leaveRquestList->hasMorePages() ? '' : 'disabled' }}">
-                <a class="page-link" href="{{ $leaveRquestList->nextPageUrl() }}" aria-label="Next">
+            <li class="page-item {{ $otRquestList->hasMorePages() ? '' : 'disabled' }}">
+                <a class="page-link" href="{{ $otRquestList->nextPageUrl() }}" aria-label="Next">
                     <span aria-hidden="true">&raquo;</span>
                 </a>
             </li>
@@ -340,13 +338,13 @@ use Carbon\Carbon;
           <div class="row mb-4">
             <div class="col-md-6">
               <div class="form-floating form-floating-outline">
-                <input type="text" class="form-control" id="ml" name="ml" value="{{ $medicalLeave }}" readonly />
+                <input type="text" class="form-control" id="ml" name="ml" value="{{ $overTime }}" readonly />
                 <label for="ml"><i class="mdi mdi-hospital-box-outline"></i> Available Medical Leave</label>
               </div>
             </div>
             <div class="col-md-6">
               <div class="form-floating form-floating-outline">
-                <input type="text" class="form-control" id="cl" name="cl" value="{{ $casualLeave }}" readonly />
+                <input type="text" class="form-control" id="cl" name="cl" value="{{ $extraDay }}" readonly />
                 <label for="cl"><i class="mdi mdi-beach"></i> Available Casual Leave</label>
               </div>
             </div>
@@ -384,8 +382,8 @@ use Carbon\Carbon;
               <div class="form-floating form-floating-outline">
                 <select id="leave_type" name="leave_type" class="form-select text-capitalize">
                   <option value="">Select Leave Type</option>
-                  @foreach($leaveTypes as $leaveType)
-                    <option value="{{ $leaveType->id }}">{{ $leaveType->name }}</option>
+                  @foreach($otTypes as $otType)
+                    <option value="{{ $otType->id }}">{{ $otType->name }}</option>
                   @endforeach
                 </select>
                 <label for="leave_type"><i class="mdi mdi-timer-sand"></i> Leave Type</label>
@@ -434,13 +432,13 @@ use Carbon\Carbon;
           <div class="row mb-4">
             <div class="col-md-6">
               <div class="form-floating form-floating-outline">
-                <input type="text" class="form-control" id="edit_ml" name="ml" value="{{ $medicalLeave }}" readonly />
+                <input type="text" class="form-control" id="edit_ml" name="ml" value="{{ $overTime }}" readonly />
                 <label for="ml"><i class="mdi mdi-hospital-box-outline"></i> Available Medical Leave</label>
               </div>
             </div>
             <div class="col-md-6">
               <div class="form-floating form-floating-outline">
-                <input type="text" class="form-control" id="edit_cl" name="cl" value="{{ $casualLeave }}" readonly />
+                <input type="text" class="form-control" id="edit_cl" name="cl" value="{{ $extraDay }}" readonly />
                 <label for="cl"><i class="mdi mdi-beach"></i> Available Casual Leave</label>
               </div>
             </div>
@@ -478,8 +476,8 @@ use Carbon\Carbon;
               <div class="form-floating form-floating-outline">
                 <select id="edit_leave_type" name="leave_type" class="form-select text-capitalize">
                   <option value="">Select Leave Type</option>
-                  @foreach($leaveTypes as $leaveType)
-                    <option value="{{ $leaveType->id }}">{{ $leaveType->name }}</option>
+                  @foreach($otTypes as $otType)
+                    <option value="{{ $otType->id }}">{{ $otType->name }}</option>
                   @endforeach
                 </select>
                 <label for="leave_type"><i class="mdi mdi-timer-sand"></i> Leave Type</label>

@@ -1254,7 +1254,7 @@ try {
 
 public function otRequestList(Request $request){
 
-    $this->otListEmployee($request);
+   return $this->otListEmployee($request);
 }
 
 public function otListEmployee($request){
@@ -1330,28 +1330,41 @@ $user = Auth::user();
     $declined = $declinedQuery->where('status',16)->count();
 
     $statusList = $this->status($menuID,[0]);
-    $leaveTypes = Status::whereIn('id',[12,13])->get();
+    $otTypes = Status::whereIn('id',[12,13])->get();
 
    
         $employee = Employee::find($user->emp_id);
-        $takenOT = OvertimeRequest::where('ot_type',12)->whereNot('status',14)->sum('total_hours');
+        $takenMinutes = OvertimeRequest::where('ot_type',12)
+                        ->whereNot('status',14)
+                        ->get()
+                        ->sum(function ($item) {
+                            $time = explode(':', $item->total_hours); // ["01","45","00"]
+                            return ((int)$time[0] * 60) + (int)$time[1];
+                        });
+
         $takenED = OvertimeRequest::where('ot_type', 13)->whereNot('status',14)->sum('ed');
 
-        $overTime = $employee->ot - $takenOT;
+        $decimal = $employee->ot;
+        $hours = floor($decimal); // 2
+        $minutes = ($decimal - $hours) * 100; // 30
+        $totalMinutesAllowed = ($hours * 60) + $minutes; // 150
+
+        $remainingMinutes = $totalMinutesAllowed - $takenMinutes;
+        $overTime = floor($remainingMinutes / 60) + (($remainingMinutes % 60) / 100);
         $extraDay = $employee->ed - $takenED;
      
 
 
-    return view('content.biometric.leaveRequestEmployee', compact(
-        'leaveRquestList',
+    return view('content.biometric.overTimeEmployee', compact(
+        'otRquestList',
         'totalCount',
         'approvedCount',
         'waitngApprovalCount',
         'declined',
         'statusList',
-        'leaveTypes',
-        'medicalLeave',
-        'casualLeave',
+        'otTypes',
+        'overTime',
+        'extraDay',
     ));
 }
 
