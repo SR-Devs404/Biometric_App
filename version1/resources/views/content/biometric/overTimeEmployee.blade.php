@@ -410,7 +410,7 @@ use Carbon\Carbon;
         </div>
       </div>
 
-      <div class="modal-footer">
+      <div class="modal-footer" id="ot-modal-footer">
         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
         <button type="submit" class="btn btn-primary" form="tenant-form">Submit</button>
       </div>
@@ -598,12 +598,15 @@ use Carbon\Carbon;
       const ota = parseFloat($('#ota').val()) || 0;
       const eda = parseInt($('#eda').val()) || 0;
       const $warning = $('#ot-warning');
+      const $footer = $('#ot-modal-footer');
 
       $warning.addClass('d-none').text(''); // reset warning
+      $footer.removeClass('d-none');
 
       // If OT Type is 12 and no Extra Days left
       if (otType == 12 && eda <= 0) {
         $warning.removeClass('d-none').text('No available Extra Days.');
+        $footer.addClass('d-none');
         return;
       }
 
@@ -616,6 +619,7 @@ use Carbon\Carbon;
       // If OT To is before OT From
       if (to <= from) {
         $warning.removeClass('d-none').text('OT To must be later than OT From.');
+        $footer.addClass('d-none');
         return;
       }
 
@@ -626,6 +630,7 @@ use Carbon\Carbon;
       // Check if exceeds available OT hours
       if (diffHrs > ota) {
         $warning.removeClass('d-none').text(`Over Time requested (${diffHrs.toFixed(2)} hours) exceeds available OT hours (${ota} hours).`);
+        $footer.addClass('d-none');
       }
     }
   });
