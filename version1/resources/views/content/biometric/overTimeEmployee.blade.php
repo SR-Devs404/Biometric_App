@@ -366,13 +366,13 @@ use Carbon\Carbon;
           <div class="row mb-4">
             <div class="col-md-12">
               <div class="form-floating form-floating-outline">
-                <select id="leave_type" name="leave_type" class="form-select text-capitalize" required>
-                  <option value="">Select Leave Type</option>
+                <select id="ot_type" name="ot_type" class="form-select text-capitalize" required>
+                  <option value="">Select OT Type</option>
                   @foreach($otTypes as $otType)
                     <option value="{{ $otType->id }}">{{ $otType->name }}</option>
                   @endforeach
                 </select>
-                <label for="leave_type"><i class="mdi mdi-briefcase-clock-outline"></i> OT Type</label>
+                <label for="ot_type"><i class="mdi mdi-briefcase-clock-outline"></i> OT Type</label>
               </div>
             </div>
           </div>
@@ -419,94 +419,84 @@ use Carbon\Carbon;
 </div>
 
 
-<div class="modal fade" id="leaveRequestModal" tabindex="-1" aria-labelledby="leaveRequestModalLabel" aria-hidden="true">
+<div class="modal fade" id="otModal" tabindex="-1" aria-labelledby="otLabel" aria-hidden="true">
   <div class="modal-dialog">
     <div class="modal-content">
       <div class="modal-header">
-        <h5 class="modal-title" id="leaveRequestModalLabel">Leave Request</h5>
+        <h5 class="modal-title" id="tenantRegistrationModalLabel">OT Request Details</h5>
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
       <div class="modal-body">
-        <form id="request-form">
+        <form id="ot-form">
           @csrf
-              <input type="hidden" class="form-control" id="id" name="id" value="0" required />
+
           <!-- Available Leaves -->
           <div class="row mb-4">
             <div class="col-md-6">
               <div class="form-floating form-floating-outline">
-                <input type="text" class="form-control" id="edit_ml" name="ml" value="{{ $overTime }}" readonly />
-                <label for="ml"><i class="mdi mdi-hospital-box-outline"></i> Available Medical Leave</label>
+                <input type="text" class="form-control" id="edit_ota" name="ota" value="{{ $overTime }}" readonly />
+                <label for="edit_ota"><i class="mdi mdi-timer-outline"></i> Available OT Hours</label>
               </div>
             </div>
             <div class="col-md-6">
               <div class="form-floating form-floating-outline">
-                <input type="text" class="form-control" id="edit_cl" name="cl" value="{{ $extraDay }}" readonly />
-                <label for="cl"><i class="mdi mdi-beach"></i> Available Casual Leave</label>
+                <input type="text" class="form-control" id="edit_eda" name="eda" value="{{ $extraDay }}" readonly />
+                <label for="edit_eda"><i class="mdi mdi-calendar-multiple-check"></i> Available Extra Days</label>
               </div>
             </div>
           </div>
 
-          <!-- Leave From & To -->
-          <div class="row mb-4">
-            <div class="col-md-6">
-              <div class="form-floating form-floating-outline">
-                <input type="date" class="form-control" id="edit_leave_from" name="leave_from" required />
-                <label for="leave_from"><i class="mdi mdi-calendar-start-outline"></i> Leave From</label>
-              </div>
-            </div>
-            <div class="col-md-6">
-              <div class="form-floating form-floating-outline">
-                <input type="date" class="form-control" id="edit_leave_to" name="leave_to" required />
-                <label for="leave_to"><i class="mdi mdi-calendar-end-outline"></i> Leave To</label>
-              </div>
-            </div>
-          </div>
-
-          <!-- Reason -->
+          <!-- OT Type -->
           <div class="row mb-4">
             <div class="col-md-12">
               <div class="form-floating form-floating-outline">
-                <input type="text" class="form-control" id="edit_reason" name="reason" placeholder="Reason" />
-                <label for="reason"><i class="mdi mdi-comment-question-outline"></i> Reason</label>
-              </div>
-            </div>
-          </div>
-
-          <!-- Leave Type -->
-          <div class="row mb-4">
-            <div class="col-md-12">
-              <div class="form-floating form-floating-outline">
-                <select id="edit_leave_type" name="leave_type" class="form-select text-capitalize">
-                  <option value="">Select Leave Type</option>
+                <select id="edit_ot_type" name="leave_type" class="form-select text-capitalize" required>
+                  <option value="">Select OT Type</option>
                   @foreach($otTypes as $otType)
                     <option value="{{ $otType->id }}">{{ $otType->name }}</option>
                   @endforeach
                 </select>
-                <label for="leave_type"><i class="mdi mdi-timer-sand"></i> Leave Type</label>
+                <label for="edit_ot_type"><i class="mdi mdi-briefcase-clock-outline"></i> OT Type</label>
               </div>
             </div>
           </div>
 
-          <!-- Location / Note -->
+          <!-- OT Date -->
           <div class="row mb-4">
             <div class="col-md-12">
               <div class="form-floating form-floating-outline">
-                <textarea class="form-control" id="edit_note" name="note" style="height: 100px;" placeholder="Note" required></textarea>
-                <label for="note"><i class="mdi mdi-pen"></i> Note</label>
+                <input type="date" class="form-control" id="edit_ot_date" name="ot_date" placeholder="OT Date" required/>
+                <label for="edit_ot_date"><i class="mdi mdi-calendar-range-outline"></i> OT Date</label>
               </div>
             </div>
           </div>
 
-        </form>
-            <div id="edit_leave-warning" class="alert alert-warning d-none mt-2" role="alert">
-            <!-- Warning will be inserted here -->
+          <!-- OT From & To (converted to time) -->
+          <div class="row mb-4" id="edit_ot-time-row">
+            <div class="col-md-6">
+              <div class="form-floating form-floating-outline">
+                <input type="time" class="form-control" id="edit_over_time_from" name="over_time_from" required />
+                <label for="edit_over_time_from"><i class="mdi mdi-clock-start"></i> OT From</label>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="form-floating form-floating-outline">
+                <input type="time" class="form-control" id="edit_over_time_to" name="over_time_to" required />
+                <label for="edit_over_time_to"><i class="mdi mdi-clock-end"></i> OT To</label>
+              </div>
+            </div>
           </div>
+        </form>
 
+        <!-- Warning Area -->
+        <div id="edit_ot-warning" class="alert alert-warning d-none mt-2" role="alert">
+          <!-- Warning will be inserted here -->
+        </div>
       </div>
 
-      <div class="modal-footer">
+      <div class="modal-footer" id="edit_ot-modal-footer">
         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-        <button type="submit" class="btn btn-primary" form="request-form">Update</button>
+        <button type="submit" class="btn btn-primary" form="ot-form">Update</button>
       </div>
     </div>
   </div>
@@ -569,7 +559,7 @@ use Carbon\Carbon;
 </script>
 <script>
   $(document).ready(function () {
-    $('#leave_type').on('change', function () {
+    $('#ot_type').on('change', function () {
       var selectedType = $(this).val();
 
       if (selectedType == 12) {
@@ -585,14 +575,31 @@ use Carbon\Carbon;
 
 <script>
   $(document).ready(function () {
+    $('#edit_ot_type').on('change', function () {
+      var selectedType = $(this).val();
+
+      if (selectedType == 12) {
+        $('#edit_ot-time-row').hide();
+        $('#edit_over_time_from, #edit_over_time_to').prop('required', false);
+      } else {
+        $('#edit_ot-time-row').show();
+        $('#edit_over_time_from, #edit_over_time_to').prop('required', true);
+      }
+    });
+  });
+</script>
+
+
+<script>
+  $(document).ready(function () {
 
     // Validate when OT time or OT type is changed
-    $('#over_time_from, #over_time_to, #leave_type').on('change', function () {
+    $('#over_time_from, #over_time_to, #ot_type').on('change', function () {
       checkOTValidation();
     });
 
     function checkOTValidation() {
-      const otType = $('#leave_type').val();
+      const otType = $('#ot_type').val();
       const otFrom = $('#over_time_from').val();
       const otTo = $('#over_time_to').val();
       const ota = parseFloat($('#ota').val()) || 0;
@@ -636,6 +643,60 @@ use Carbon\Carbon;
   });
 </script>
 
+<script>
+  $(document).ready(function () {
+
+    // Validate when OT time or OT type is changed
+    $('#edit_over_time_from, #edit_over_time_to, #edit_ot_type').on('change', function () {
+      checkOTValidation();
+    });
+
+    function checkOTValidation() {
+      const otType = $('#ledit_ot_type').val();
+      const otFrom = $('#edit_over_time_from').val();
+      const otTo = $('#edit_over_time_to').val();
+      const ota = parseFloat($('#edit_ota').val()) || 0;
+      const eda = parseInt($('#edit_eda').val()) || 0;
+      const $warning = $('#edit_ot-warning');
+      const $footer = $('#edit_ot-modal-footer');
+
+      $warning.addClass('d-none').text(''); // reset warning
+      $footer.removeClass('d-none');
+
+      // If OT Type is 12 and no Extra Days left
+      if (otType == 12 && eda <= 0) {
+        $warning.removeClass('d-none').text('No available Extra Days.');
+        $footer.addClass('d-none');
+        return;
+      }
+
+      // Skip if OT From or To not selected
+      if (!otFrom || !otTo || otType != 13) return;
+
+      const from = new Date(`1970-01-01T${otFrom}:00`);
+      const to = new Date(`1970-01-01T${otTo}:00`);
+
+      // If OT To is before OT From
+      if (to <= from) {
+        $warning.removeClass('d-none').text('OT To must be later than OT From.');
+        $footer.addClass('d-none');
+        return;
+      }
+
+      // Calculate duration in hours
+      const diffMs = to - from;
+      const diffHrs = diffMs / (1000 * 60 * 60); // in decimal hours
+
+      // Check if exceeds available OT hours
+      if (diffHrs > ota) {
+        $warning.removeClass('d-none').text(`Over Time requested (${diffHrs.toFixed(2)} hours) exceeds available OT hours (${ota} hours).`);
+        $footer.addClass('d-none');
+      }
+    }
+  });
+</script>
+
+
 
 
 <script>
@@ -644,11 +705,11 @@ use Carbon\Carbon;
         item.addEventListener('click', function () {
             let row = this.closest('tr');
 
-            let leaveType = row.getAttribute('data-leaveType');
-            let reason = row.getAttribute('data-reason');
-            let leaveFrom = row.getAttribute('data-leaveFrom');
-            let leaveTo = row.getAttribute('data-leaveTo');
-            let note = row.getAttribute('data-note');
+            let ot_type = row.getAttribute('data-ot_type');
+            let ot_date = row.getAttribute('data-ot_date');
+            let otFrom = row.getAttribute('data-otFrom');
+            let otTo = row.getAttribute('data-otTo');
+            let ed = row.getAttribute('data-ed');
             let status = parseInt(row.getAttribute('data-status'));
             let id = row.getAttribute('data-id');
 
@@ -660,15 +721,15 @@ use Carbon\Carbon;
             document.getElementById('id').value = id;
 
             // Disable or enable Update button based on status
-            const updateBtn = document.querySelector('#leaveRequestModal .modal-footer button[type="submit"]');
-            if (status === 9 || status === 11) {
-                updateBtn.disabled = true;
+const $footer = $('#ot-modal-footer');            
+            if (status === 14 || status === 16) {
+                $footer.addClass('d-none');
             } else {
-                updateBtn.disabled = false;
+                $footer.removeClass('d-none');
             }
 
             // Show the modal
-            var modal = new bootstrap.Modal(document.getElementById('leaveRequestModal'), {});
+            var modal = new bootstrap.Modal(document.getElementById('otModal'), {});
             modal.show();
         });
     });
@@ -677,79 +738,6 @@ use Carbon\Carbon;
 </script>
 
 <script>
-  let isLeaveValid = true;
-
-function calculateDays(from, to) {
-  const start = new Date(from);
-  const end = new Date(to);
-  const diffTime = end - start;
-  const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24)) + 1;
-  return diffDays > 0 ? diffDays : 0;
-}
-
-function validateLeaveDays() {
-  const leaveType = $('#leave_type').val();
-  const leaveFrom = $('#leave_from').val();
-  const leaveTo = $('#leave_to').val();
-
-  if (!leaveFrom || !leaveTo || !leaveType) {
-    isLeaveValid = true;
-    return;
-  }
-
-  const totalDays = calculateDays(leaveFrom, leaveTo);
-
-  if (leaveType == 6) {
-    const ml = parseInt($('#ml').val()) || 0;
-    if (totalDays > ml) {
-      isLeaveValid = false;
-      showAlert1(`Selected ${totalDays} day(s), exceeds Medical Leave (${ml}). Please adjust or contact HR.`, 'alert-danger', 'mdi mdi-alert-circle-outline');
-      function showAlert1(message, alertType, iconClass) {
-        $('#alertMessage').text(message);
-        $('#alertContainer').removeClass('alert-success alert-danger').addClass(alertType);
-        $('#alertContainer').show();
-        $('#alertContainer .icon-left i').attr('class', iconClass);
-
-        $('.progress-bar').css('width', '100%');
-        setTimeout(() => {
-            $('.progress-bar').css('width', '0%');
-        }, 50);
-
-        setTimeout(() => {
-            $('#alertContainer').fadeOut();
-        }, 3000);
-    }
-    } else {
-      isLeaveValid = true;
-    }
-  } else if (leaveType == 7) {
-    const cl = parseInt($('#cl').val()) || 0;
-    if (totalDays > cl) {
-      isLeaveValid = false;
-      showAlert2(`Selected ${totalDays} day(s), exceeds Casual Leave (${cl}). Please adjust or contact HR.`, 'alert-danger', 'mdi mdi-alert-circle-outline');
-      function showAlert2(message, alertType, iconClass) {
-        $('#alertMessage').text(message);
-        $('#alertContainer').removeClass('alert-success alert-danger').addClass(alertType);
-        $('#alertContainer').show();
-        $('#alertContainer .icon-left i').attr('class', iconClass);
-
-        $('.progress-bar').css('width', '100%');
-        setTimeout(() => {
-            $('.progress-bar').css('width', '0%');
-        }, 50);
-
-        setTimeout(() => {
-            $('#alertContainer').fadeOut();
-        }, 3000);
-    }
-    } else {
-      isLeaveValid = true;
-    }
-  } else {
-    isLeaveValid = true;
-  }
-  
-}
 
 $(document).ready(function () {
     // Prevent form submission on Enter key press
@@ -761,10 +749,7 @@ $(document).ready(function () {
 
     $('#tenant-form').on('submit', function (e) {
         e.preventDefault();
-         validateLeaveDays(); // Run validation
-  if (!isLeaveValid) {
-    return; // Stop if invalid
-  }
+    
         $('#tenantRegistrationModal').modal('hide');
 
         Swal.fire({
@@ -839,95 +824,21 @@ $(document).ready(function () {
 
 <script>
   
-  let isLeaveValid1 = true;
-
-function calculateDays(from, to) {
-  const start = new Date(from);
-  const end = new Date(to);
-  const diffTime = end - start;
-  const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24)) + 1;
-  return diffDays > 0 ? diffDays : 0;
-}
-
-function validateLeaveDays() {
-  const leaveType = $('#edit_leave_type').val();
-  const leaveFrom = $('#edit_leave_from').val();
-  const leaveTo = $('#edit_leave_to').val();
-
-  if (!leaveFrom || !leaveTo || !leaveType) {
-    isLeaveValid = true;
-    return;
-  }
-
-  const totalDays = calculateDays(leaveFrom, leaveTo);
-
-  if (leaveType == 6) {
-    const ml = parseInt($('#edit_ml').val()) || 0;
-    if (totalDays > ml) {
-      isLeaveValid = false;
-      showAlert1(`Selected ${totalDays} day(s), exceeds Medical Leave (${ml}). Please adjust or contact HR.`, 'alert-danger', 'mdi mdi-alert-circle-outline');
-      function showAlert1(message, alertType, iconClass) {
-        $('#alertMessage').text(message);
-        $('#alertContainer').removeClass('alert-success alert-danger').addClass(alertType);
-        $('#alertContainer').show();
-        $('#alertContainer .icon-left i').attr('class', iconClass);
-
-        $('.progress-bar').css('width', '100%');
-        setTimeout(() => {
-            $('.progress-bar').css('width', '0%');
-        }, 50);
-
-        setTimeout(() => {
-            $('#alertContainer').fadeOut();
-        }, 3000);
-    }
-    } else {
-      isLeaveValid1 = true;
-    }
-  } else if (leaveType == 7) {
-    const cl = parseInt($('#edit_cl').val()) || 0;
-    if (totalDays > cl) {
-      isLeaveValid1 = false;
-      showAlert2(`Selected ${totalDays} day(s), exceeds Casual Leave (${cl}). Please adjust or contact HR.`, 'alert-danger', 'mdi mdi-alert-circle-outline');
-      function showAlert2(message, alertType, iconClass) {
-        $('#alertMessage').text(message);
-        $('#alertContainer').removeClass('alert-success alert-danger').addClass(alertType);
-        $('#alertContainer').show();
-        $('#alertContainer .icon-left i').attr('class', iconClass);
-
-        $('.progress-bar').css('width', '100%');
-        setTimeout(() => {
-            $('.progress-bar').css('width', '0%');
-        }, 50);
-
-        setTimeout(() => {
-            $('#alertContainer').fadeOut();
-        }, 3000);
-    }
-    } else {
-      isLeaveValid1 = true;
-    }
-  } else {
-    isLeaveValid1 = true;
-  }
-  
-}
-
 $(document).ready(function () {
     // Prevent form submission on Enter key press
-    $('#request-form').on('keydown', function (e) {
+    $('#ot-form').on('keydown', function (e) {
         if (e.key === "Enter") {
             e.preventDefault(); // Stop form submission
         }
     });
 
-    $('#request-form').on('submit', function (e) {
+    $('#ot-form').on('submit', function (e) {
         e.preventDefault();
          validateLeaveDays(); // Run validation
   if (!isLeaveValid1) {
     return; // Stop if invalid
   }
-        $('#leaveRequestModal').modal('hide');
+        $('#otModal').modal('hide');
 
         Swal.fire({
             title: 'Are you sure?',
@@ -1000,110 +911,7 @@ $(document).ready(function () {
 </script>
 
   
-<script>
-$(document).ready(function () {
-    // Prevent form submission on Enter key press
-    $('#device-form').on('keydown', function (e) {
-        if (e.key === "Enter") {
-            e.preventDefault(); // Stop form submission
-        }
-    });
-
-    $('#device-form').on('submit', function (e) {
-        e.preventDefault();
-        $('#deviceModal').modal('hide');
-
-        Swal.fire({
-            title: 'Are you sure?',
-            icon: 'warning',
-            showCancelButton: true,
-            confirmButtonColor: '#3085d6',
-            cancelButtonColor: '#d33',
-            confirmButtonText: 'Yes, submit it!',
-            reverseButtons: true,
-        }).then((result) => {
-            if (result.isConfirmed) {
-                const formData = $(this).serialize();
-                showLoader();
-                $.ajax({
-                    url: "{{ route('device-update') }}",
-                    type: 'POST',
-                    data: formData,
-                    success: function (response) {
-                        if (response.success) {
-                          hideLoader();
-                            showAlert(response.message, 'alert-success', 'mdi mdi-check-circle-outline');
-                            setTimeout(() => {
-                                location.reload();
-                            }, 3000);
-                        } else {
-                          hideLoader();
-                            showAlert(response.message, 'alert-danger', 'mdi mdi-alert-outline');
-                            setTimeout(() => {
-                                // location.reload();
-                            }, 3000);
-                        }
-                    },
-                    error: function (xhr, status, error) {
-                      hideLoader();
-                        const message = xhr.responseJSON?.message || 'An unexpected error occurred.';
-                        showAlert(message, 'alert-danger', 'mdi mdi-alert-outline');
-                        setTimeout(() => {
-                            // location.reload();
-                        }, 3000);
-                    }
-                });
-            }
-        });
-    });
-
-    function showLoader() {
-        $('#loadingOverlay').fadeIn();
-    }
-
-    function hideLoader() {
-        $('#loadingOverlay').fadeOut();
-    }
-
-    function showAlert(message, alertType, iconClass) {
-        $('#alertMessage').text(message);
-        $('#alertContainer').removeClass('alert-success alert-danger').addClass(alertType);
-        $('#alertContainer').show();
-        $('#alertContainer .icon-left i').attr('class', iconClass);
-
-        $('.progress-bar').css('width', '100%');
-        setTimeout(() => {
-            $('.progress-bar').css('width', '0%');
-        }, 50);
-
-        setTimeout(() => {
-            $('#alertContainer').fadeOut();
-        }, 3000);
-    }
-});
-</script>
-  
-
-<script>
-    let clickTimer = null;
-
-    function handleClick(event, url) {
-        event.preventDefault(); // Prevent the default link action
-
-        if (clickTimer) {
-            clearTimeout(clickTimer); // Clear the single click timer
-            clickTimer = null; // Reset the timer
-            window.location = url; // Navigate to the URL on double click
-        } else {
-            // Set a timer for the single click action
-            clickTimer = setTimeout(function() {
-                clickTimer = null; // Reset the timer
-                // Optionally, you can handle single click behavior here if needed
-            }, 300); // Time duration to distinguish between single and double click
-        }
-    }
-</script>
-<script>
+  <script>
   function openStatusModal(roleID, status) {
 
 
