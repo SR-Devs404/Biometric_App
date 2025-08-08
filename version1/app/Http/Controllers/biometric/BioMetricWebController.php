@@ -531,6 +531,44 @@ public function employeeBankUpdate(Request $request){
             }
 }
 
+public function employeeOtUpdate(Request $request){
+$request->validate([
+        'id' => 'required|integer',
+        'ot' => 'required|numeric',
+        'ot_rate' => 'required|numeric',
+        'ed' => 'required|numeric',
+        'ed_rate' => 'required|numeric',
+    ]);
+
+    try {
+        DB::beginTransaction();
+
+        $id = $request->id;
+        $employee = Employee::find($id);
+
+        if (!$employee) {
+            return response()->json(['success' => false, 'message' => 'Employee not found.'], 404);
+        }
+
+        
+        // Update fields
+        $employee->ot = $request->ot ?? 0;
+        $employee->ot_rate = $request->ot_rate ?? 0;
+        $employee->ed = $request->ed ?? 0;
+        $employee->ed_rate = $request->ed_rate ?? 0;
+        $employee->save();
+
+        DB::commit();
+
+        return response()->json(['success' => true, 'message' => 'Over Time updated successfully!'], 200);
+
+    } catch (\Exception $e) {
+        if (DB::transactionLevel() > 0) {
+            DB::rollBack();
+        }
+        return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 500);
+    }
+}
 public function attendanceList(Request $request){
 $menuID = $request->id;
 
