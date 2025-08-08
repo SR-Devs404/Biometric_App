@@ -1082,7 +1082,7 @@ $(document).ready(function () {
                 const formData = $(this).serialize();
                 showLoader();
                 $.ajax({
-                    url: "{{ route('employee-pay-update') }}",
+                    url: "{{ route('employee-ot-update') }}",
                     type: 'POST',
                     data: formData,
                     success: function (response) {
