@@ -267,6 +267,11 @@ use Carbon\Carbon;
             data-lwp="{{ $user->lwp }}"
             data-ml="{{ $user->ml }}"
 
+            data-ot="{{ $user->ot }}"
+            data-ot_rate="{{ $user->ot_rate }}"
+            data-ed="{{ $user->ed }}"
+            data-ed_rate="{{ $user->ed_rate }}"
+
             @foreach ( $user->bankInfo as $bank )
             data-bank-name = "{{ $bank->name }}"
             data-ac-no = "{{ $bank->ac_no }}"
@@ -694,14 +699,14 @@ use Carbon\Carbon;
     <div class="row mb-2">
       <div class="col-md-6 mb-2">
         <div class="form-floating form-floating-outline">
-          <input type="number" step="0.01" class="form-control" id="ot_month_allowed" name="ot_month_allowed" placeholder="2.30" required />
-          <label for="ot_month_allowed"><i class="mdi mdi-timetable"></i> Over Time / Month Allowed</label>
+          <input type="number" step="0.01" class="form-control" id="ot" name="ot" placeholder="2.30" required />
+          <label for="ot"><i class="mdi mdi-timetable"></i> Over Time / Month Allowed</label>
         </div>
       </div>
       <div class="col-md-6">
         <div class="form-floating form-floating-outline">
-          <input type="number" step="0.01" class="form-control" id="ot_rate_per_hour" name="ot_rate_per_hour" placeholder="100" required />
-          <label for="ot_rate_per_hour"><i class="mdi mdi-cash-clock"></i> Rate Per Hour (OT)</label>
+          <input type="number" step="0.01" class="form-control" id="ot_rate" name="ot_rate" placeholder="100" required />
+          <label for="ot_rate"><i class="mdi mdi-cash-clock"></i> Rate Per Hour (OT)</label>
         </div>
       </div>
     </div>
@@ -710,14 +715,14 @@ use Carbon\Carbon;
     <div class="row mb-2">
       <div class="col-md-6 mb-2">
         <div class="form-floating form-floating-outline">
-          <input type="number" step="0.01" class="form-control" id="extra_day_month_allowed" name="extra_day_month_allowed" placeholder="10" required />
-          <label for="extra_day_month_allowed"><i class="mdi mdi-calendar-plus-outline"></i> Extra Day / Month Allowed</label>
+          <input type="number" step="1" class="form-control" id="ed" name="ed" placeholder="10" required />
+          <label for="ed"><i class="mdi mdi-calendar-plus-outline"></i> Extra Day / Month Allowed</label>
         </div>
       </div>
       <div class="col-md-6">
         <div class="form-floating form-floating-outline">
-          <input type="number" step="0.01" class="form-control" id="extra_day_rate_per_hour" name="extra_day_rate_per_hour" placeholder="200" required />
-          <label for="extra_day_rate_per_hour"><i class="mdi mdi-currency-inr"></i> Rate Per Hour (Extra Day)</label>
+          <input type="number" step="0.01" class="form-control" id="ed_rate" name="ed_rate" placeholder="200" required />
+          <label for="ed_rate"><i class="mdi mdi-currency-inr"></i> Rate Per Hour (Extra Day)</label>
         </div>
       </div>
     </div>
@@ -946,21 +951,16 @@ use Carbon\Carbon;
 
             // Get data from row attributes
             let id = row.getAttribute('data-id');
-            let userID = row.getAttribute('data-userID');
-            let bank_name = row.getAttribute('data-bank-name');
-            let ac_no = row.getAttribute('data-ac-no');
-            let ifsc = row.getAttribute('data-ifsc-code');
-            let branch = row.getAttribute('data-branch');
-            let bank_address = row.getAttribute('data-address-bank');
-            let bank_id = row.getAttribute('data-bank-id') || 0;
+            let ot = row.getAttribute('data-ot');
+            let ot_rate = row.getAttribute('data-ot_rate');
+            let ed = row.getAttribute('data-ed');
+            let ed_rate = row.getAttribute('data-ed_rate');
 
-            document.getElementById('bank_user_id').value = id;
-            document.getElementById('bank_id').value = bank_id;
-            document.getElementById('bank_name').value = bank_name;
-            document.getElementById('branch').value = branch;
-            document.getElementById('ac_no').value = ac_no;
-            document.getElementById('ifsc').value = ifsc;
-            document.getElementById('bank_address').value = bank_address;
+            document.getElementById('ot_id').value = id;
+            document.getElementById('ot').value = ot;
+            document.getElementById('ot_rate').value = ot_rate;
+            document.getElementById('ed').value = ed;
+            document.getElementById('ed_rate').value = ed_rate;
 
             // Show the modal
             var modal = new bootstrap.Modal(document.getElementById('otModal'), {});
