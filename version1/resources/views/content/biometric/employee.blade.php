@@ -121,7 +121,7 @@ use Carbon\Carbon;
 
                 <div class="col-md-3 user_plan">
                 <select id="device_id" name="device_id" class="form-select text-capitalize" onchange="this.form.submit()">
-                    <option value="">Select Device</option>
+                    <option value="0">Select Device</option>
                     @foreach($devices as $device)
                             <option value="{{ $device->id }}" {{ request('device_id') == $device->id ? 'selected' : '' }}>
                                 {{ $device->device_id }}
@@ -131,7 +131,7 @@ use Carbon\Carbon;
                 </div>
                 <div class="col-md-3 user_plan">
                 <select id="shift_id" name="shift_id" class="form-select text-capitalize" onchange="this.form.submit()">
-                    <option value="">Select Shift</option>
+                    <option value="0">Select Shift</option>
                     @foreach($shifts as $shift)
                             <option value="{{ $shift->id }}" {{ request('shift_id') == $shift->id ? 'selected' : '' }}>
                                 {{ $shift->shift }}
@@ -141,7 +141,7 @@ use Carbon\Carbon;
                 </div>
                 <div class="col-md-3 user_plan">
                 <select id="group_id" name="group_id" class="form-select text-capitalize" onchange="this.form.submit()">
-                    <option value="">Select Group</option>
+                    <option value="0">Select Group</option>
                     @foreach($groups as $group)
                         <option value="{{ $group->id }}" {{ request('group_id') == $group->id ? 'selected' : '' }}>
                             {{ $group->name }}
@@ -282,7 +282,8 @@ use Carbon\Carbon;
                   <!-- Icon to view details -->
                   <i class="hover-link mdi mdi-account view-details " style="cursor:pointer;" title="Employee"></i>
                   <i class="hover-link mdi mdi-cash salary-details " style="cursor:pointer;" title="Payment"></i>  
-                  <i class="hover-link mdi mdi-bank bank-details " style="cursor:pointer;" title="Bank"></i>  
+                  <i class="hover-link mdi mdi-bank bank-details " style="cursor:pointer;" title="Bank"></i> 
+                  <i class="hover-link mdi mdi-clock-plus-outline ot-details " style="cursor:pointer;" title="Over Time"></i> 
               </div>
  
                 <td style="text-align: center;">
@@ -535,7 +536,7 @@ use Carbon\Carbon;
   <div class="modal-dialog">
     <div class="modal-content">
       <div class="modal-header">
-        <h5 class="modal-title" id="salaryModalLabel"></h5>
+        <h5 class="modal-title" id="salaryModalLabel">Salary Details</h5>
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
       <div class="modal-body">
@@ -616,7 +617,7 @@ use Carbon\Carbon;
   <div class="modal-dialog">
     <div class="modal-content">
       <div class="modal-header">
-        <h5 class="modal-title" id="bankModalLabel"></h5>
+        <h5 class="modal-title" id="bankModalLabel">Bank Details</h5>
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
       <div class="modal-body">
@@ -672,6 +673,59 @@ use Carbon\Carbon;
       <div class="modal-footer">
         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
         <button type="submit" class="btn btn-primary" form="bank-form">Update</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal fade" id="otModal" tabindex="-1" aria-labelledby="otModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="otModalLabel">Over Time</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+  <form id="ot-form">
+    @csrf
+    <input type="hidden" class="form-control" id="ot_id" name="id" value="0" />
+
+    <!-- OT Row -->
+    <div class="row mb-2">
+      <div class="col-md-6 mb-2">
+        <div class="form-floating form-floating-outline">
+          <input type="number" step="0.01" class="form-control" id="ot_month_allowed" name="ot_month_allowed" placeholder="2.30" required />
+          <label for="ot_month_allowed"><i class="mdi mdi-timetable"></i> Over Time / Month Allowed</label>
+        </div>
+      </div>
+      <div class="col-md-6">
+        <div class="form-floating form-floating-outline">
+          <input type="number" step="0.01" class="form-control" id="ot_rate_per_hour" name="ot_rate_per_hour" placeholder="100" required />
+          <label for="ot_rate_per_hour"><i class="mdi mdi-cash-clock"></i> Rate Per Hour (OT)</label>
+        </div>
+      </div>
+    </div>
+
+    <!-- Extra Day Row -->
+    <div class="row mb-2">
+      <div class="col-md-6 mb-2">
+        <div class="form-floating form-floating-outline">
+          <input type="number" step="0.01" class="form-control" id="extra_day_month_allowed" name="extra_day_month_allowed" placeholder="10" required />
+          <label for="extra_day_month_allowed"><i class="mdi mdi-calendar-plus-outline"></i> Extra Day / Month Allowed</label>
+        </div>
+      </div>
+      <div class="col-md-6">
+        <div class="form-floating form-floating-outline">
+          <input type="number" step="0.01" class="form-control" id="extra_day_rate_per_hour" name="extra_day_rate_per_hour" placeholder="200" required />
+          <label for="extra_day_rate_per_hour"><i class="mdi mdi-currency-inr"></i> Rate Per Hour (Extra Day)</label>
+        </div>
+      </div>
+    </div>
+  </form>
+</div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+        <button type="submit" class="btn btn-primary" form="ot-form">Update</button>
       </div>
     </div>
   </div>
@@ -776,7 +830,7 @@ use Carbon\Carbon;
 
           
             // Populate modal fields
-            document.getElementById('userModalLabel').innerText = `Employee: ${userID}`;
+            document.getElementById('userModalLabel').innerText = `Employee-Details: ${userID}`;
             document.getElementById('id').value = id;
             document.getElementById('name').value = name;
             document.getElementById('mobile_no').value = mobileNo;
@@ -828,7 +882,6 @@ use Carbon\Carbon;
             let ml = row.getAttribute('data-ml');
           
             // Populate modal fields
-            document.getElementById('salaryModalLabel').innerText = `Employee: ${userID}`;
             document.getElementById('salary_id').value = id;
             document.getElementById('base_salary').value = baseSalary;
             document.getElementById('pf').value = pf;
@@ -866,7 +919,6 @@ use Carbon\Carbon;
             let bank_id = row.getAttribute('data-bank-id') || 0;
 
             // Populate modal fields
-            document.getElementById('bankModalLabel').innerText = `Employee: ${userID}`;
             document.getElementById('bank_user_id').value = id;
             document.getElementById('bank_id').value = bank_id;
             document.getElementById('bank_name').value = bank_name;
@@ -886,7 +938,40 @@ use Carbon\Carbon;
 
 </script>
 
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+    document.querySelectorAll('.ot-details').forEach(item => {
+        item.addEventListener('click', function () {
+            let row = this.closest('tr');
 
+            // Get data from row attributes
+            let id = row.getAttribute('data-id');
+            let userID = row.getAttribute('data-userID');
+            let bank_name = row.getAttribute('data-bank-name');
+            let ac_no = row.getAttribute('data-ac-no');
+            let ifsc = row.getAttribute('data-ifsc-code');
+            let branch = row.getAttribute('data-branch');
+            let bank_address = row.getAttribute('data-address-bank');
+            let bank_id = row.getAttribute('data-bank-id') || 0;
+
+            document.getElementById('bank_user_id').value = id;
+            document.getElementById('bank_id').value = bank_id;
+            document.getElementById('bank_name').value = bank_name;
+            document.getElementById('branch').value = branch;
+            document.getElementById('ac_no').value = ac_no;
+            document.getElementById('ifsc').value = ifsc;
+            document.getElementById('bank_address').value = bank_address;
+
+            // Show the modal
+            var modal = new bootstrap.Modal(document.getElementById('otModal'), {});
+            modal.show();
+        });
+    });
+
+
+});
+
+</script>
 
 <script>
 $(document).ready(function () {

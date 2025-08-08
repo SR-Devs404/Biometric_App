@@ -34,7 +34,11 @@ class Employee extends Model
         'role_id',
         'lwp',
         'ml',
-        'login'
+        'login',
+        'ot',
+        'ot_rate',
+        'ed',
+        'ed_rate',
     ];
 
     public function statusInfo()
