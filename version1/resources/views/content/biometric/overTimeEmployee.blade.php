@@ -712,12 +712,11 @@ use Carbon\Carbon;
             let ed = row.getAttribute('data-ed');
             let status = parseInt(row.getAttribute('data-status'));
             let id = row.getAttribute('data-id');
-
-            document.getElementById('edit_leave_from').value = leaveFrom;
-            document.getElementById('edit_leave_to').value = leaveTo;
-            document.getElementById('edit_reason').value = reason;
-            document.getElementById('edit_note').value = note;
-            document.getElementById('edit_leave_type').value = leaveType;
+      
+            document.getElementById('edit_ot_type').value = ot_type;
+            document.getElementById('edit_over_time_from').value = otFrom;
+            document.getElementById('edit_over_time_to').value = otTo;
+            document.getElementById('edit_ot_date').value = ot_date;
             document.getElementById('id').value = id;
 
             // Disable or enable Update button based on status

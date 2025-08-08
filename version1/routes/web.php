@@ -91,6 +91,8 @@ Route::post('/request-leave-update-employee', [BioMetricWebController::class, 'l
 Route::post('/request-leave-status-update', [BioMetricWebController::class, 'leaveRequestStatusUpdate'])->name('request-leave-status-update');
 
 Route::get('/request-overtime', [BioMetricWebController::class, 'otRequestList'])->name('request-overtime');
+Route::post('/request-ot-create', [BioMetricWebController::class, 'otRequestCreate'])->name('request-ot-create');
+
 //userManagement
 Route::get('/manage-employee', [UserManagementController::class, 'userList'])->name('user-list');
 Route::post('/employee-creation', [UserManagementController::class, 'userCreation'])->name('user-create');

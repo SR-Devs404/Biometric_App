@@ -23,6 +23,7 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
 use Carbon\Carbon;
+use Carbon\CarbonInterval;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Http\Request;
 
@@ -1367,6 +1368,71 @@ $user = Auth::user();
         'extraDay',
     ));
 }
+
+public function otRequestCreate(Request $request){
+
+    $request->validate([
+        'ot_date' => 'required|date',
+        'ot_type' => 'required|integer',     
+    ]);
+  
+    try {
+        // Start the transaction
+        DB::beginTransaction();
+
+        $user = Auth::user();
+
+        $totalHours = null;
+        $ed = 1;
+
+        if ($request->ot_type == 13) {
+            $otFrom = $request->over_time_from; // Format: H:i (e.g., "22:00")
+            $otTo = $request->over_time_to;
+
+            $from = Carbon::createFromFormat('H:i', $otFrom);
+            $to = Carbon::createFromFormat('H:i', $otTo);
+
+            // Handle overnight OT (e.g., 22:00 to 02:00)
+            if ($to <= $from) {
+                $to->addDay();
+            }
+
+            $diffInSeconds = $from->diffInSeconds($to);
+            $totalHours = CarbonInterval::seconds($diffInSeconds)->cascade()->format('%H:%I:%S');
+
+            $ed = 0;
+        }
+        
+
+        // Create new Gst entry in the Gst table
+        $leaveRequest = LeaveRequest::create([
+            'over_time_from' => $request->over_time_from,            
+            'over_time_to' => $request->over_time_to,
+            'ot_date' => $request->ot_date,
+            'ot_type' => $request->ot_type,
+            'ed' => $request->ed,
+            'total_hours' => $totalHours,
+            'user_id' => $user->emp_id,
+            'created_by' => $user->id,
+            'status' => 15,
+        ]);
+
+        
+        DB::commit();
+
+        return response()->json(['success' => true, 'message' => 'Request created successfully!'], 200);
+
+    } catch (\Exception $e) {
+        // Rollback the transaction on error
+        if (DB::transactionLevel() > 0) {
+            DB::rollBack();
+        }
+
+        return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 400);
+    }
+    
+}
+
 
 
 }
