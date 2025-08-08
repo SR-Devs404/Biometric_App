@@ -13,6 +13,7 @@ use App\Models\Employee;
 use App\Models\Group;
 use App\Models\LeaveDays;
 use App\Models\LeaveRequest;
+use App\Models\OvertimeRequest;
 use App\Models\Role;
 use App\Models\Settings;
 use App\Models\Shift;
@@ -846,12 +847,12 @@ $user = Auth::user();
     $query = LeaveRequest::with(['statusInfo','userInfo', 'leaveTypeInfo', 'createdByInfo:id,name','updatedByInfo:id,name'])->orderBy('id', 'desc');
 
     if ($leaveType != 0) {
-        $query->where('leave_ype', $leaveType);
+        $query->where('leave_type', $leaveType);
 
-        $totalCountQuery->where('leave_ype', $leaveType);
-        $approvedCountQuery->where('leave_ype', $leaveType);
-        $waitngApprovalCountQuery->where('leave_ype', $leaveType);
-        $declinedQuery->where('leave_ype', $leaveType);
+        $totalCountQuery->where('leave_type', $leaveType);
+        $approvedCountQuery->where('leave_type', $leaveType);
+        $waitngApprovalCountQuery->where('leave_type', $leaveType);
+        $declinedQuery->where('leave_type', $leaveType);
 
     }
 
@@ -1030,12 +1031,12 @@ $user = Auth::user();
     $query = LeaveRequest::with(['statusInfo','userInfo', 'leaveTypeInfo', 'createdByInfo:id,name','updatedByInfo:id,name'])->where('user_id', $user->emp_id)->orderBy('id', 'desc');
 
     if ($leaveType != 0) {
-        $query->where('leave_ype', $leaveType);
+        $query->where('leave_type', $leaveType);
 
-        $totalCountQuery->where('leave_ype', $leaveType);
-        $approvedCountQuery->where('leave_ype', $leaveType);
-        $waitngApprovalCountQuery->where('leave_ype', $leaveType);
-        $declinedQuery->where('leave_ype', $leaveType);
+        $totalCountQuery->where('leave_type', $leaveType);
+        $approvedCountQuery->where('leave_type', $leaveType);
+        $waitngApprovalCountQuery->where('leave_type', $leaveType);
+        $declinedQuery->where('leave_type', $leaveType);
 
     }
 
@@ -1253,6 +1254,106 @@ try {
 
 public function otRequestList(Request $request){
 
+    $this->otListEmployee($request);
 }
+
+public function otListEmployee($request){
+$menuID = $request->id;
+$user = Auth::user();
+
+    $otType = $request->input('ot_type_f', 0);
+    $statusId = $request->input('status_id', 0);
+    $filterDateRange = $request->input('filter_date_range');
+    $search = $request->input('search');
+
+
+    $totalCountQuery = OvertimeRequest::query();
+    $approvedCountQuery = OvertimeRequest::query();
+    $waitngApprovalCountQuery = OvertimeRequest::query();
+    $declinedQuery = OvertimeRequest::query();
+
+    $query = OvertimeRequest::with(['statusInfo','userInfo', 'otTypeInfo', 'createdByInfo:id,name','updatedByInfo:id,name'])->where('user_id', $user->emp_id)->orderBy('id', 'desc');
+
+    if ($otType != 0) {
+        $query->where('ot_type', $otType);
+
+        $totalCountQuery->where('ot_type', $otType);
+        $approvedCountQuery->where('ot_type', $otType);
+        $waitngApprovalCountQuery->where('ot_type', $otType);
+        $declinedQuery->where('ot_type', $otType);
+
+    }
+
+    
+    if ($statusId != 0) {
+        $query->where('status', $statusId);
+    }
+
+    if (!empty($filterDateRange)) {
+        $dates = explode(' to ', $filterDateRange);
+        if (count($dates) == 2) {
+            $startDate = $dates[0];
+            $endDate = $dates[1];
+
+            $query->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
+
+            $totalCountQuery->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
+            $approvedCountQuery->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
+            $waitngApprovalCountQuery->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
+            $declinedQuery->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
+
+        }
+    } 
+
+    if (!empty($search)) {
+        $query->where(function ($query) use ($search) {
+            $query->where('total_hours', 'LIKE', "%{$search}%")
+                ->orWhereHas('statusInfo', function ($q) use ($search) {
+                    $q->where('name', 'LIKE', "%{$search}%");
+                })
+                ->orWhereHas('otTypeInfo', function ($q) use ($search) {
+                    $q->where('name', 'LIKE', "%{$search}%");
+                })
+                ->orWhereHas('userInfo', function ($q) use ($search) {
+                    $q->where('name', 'LIKE', "%{$search}%");
+                });
+                
+        });
+    }
+
+    $otRquestList = $query->paginate(10)->appends($request->query());
+
+
+    $totalCount = $totalCountQuery->count();
+    $approvedCount = $approvedCountQuery->where('status',14)->count();
+    $waitngApprovalCount = $waitngApprovalCountQuery->where('status',15)->count();
+    $declined = $declinedQuery->where('status',16)->count();
+
+    $statusList = $this->status($menuID,[0]);
+    $leaveTypes = Status::whereIn('id',[12,13])->get();
+
+   
+        $employee = Employee::find($user->emp_id);
+        $takenOT = OvertimeRequest::where('ot_type',12)->whereNot('status',14)->sum('total_hours');
+        $takenED = OvertimeRequest::where('ot_type', 13)->whereNot('status',14)->sum('ed');
+
+        $overTime = $employee->ot - $takenOT;
+        $extraDay = $employee->ed - $takenED;
+     
+
+
+    return view('content.biometric.leaveRequestEmployee', compact(
+        'leaveRquestList',
+        'totalCount',
+        'approvedCount',
+        'waitngApprovalCount',
+        'declined',
+        'statusList',
+        'leaveTypes',
+        'medicalLeave',
+        'casualLeave',
+    ));
+}
+
 
 }
