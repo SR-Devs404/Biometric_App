@@ -405,7 +405,7 @@ use Carbon\Carbon;
         </form>
 
         <!-- Warning Area -->
-        <div id="leave-warning" class="alert alert-warning d-none mt-2" role="alert">
+        <div id="ot-warning" class="alert alert-warning d-none mt-2" role="alert">
           <!-- Warning will be inserted here -->
         </div>
       </div>
@@ -585,111 +585,52 @@ use Carbon\Carbon;
 
 <script>
   $(document).ready(function () {
-    function calculateDays(from, to) {
-      const start = new Date(from);
-      const end = new Date(to);
-      const diffTime = end - start;
-      const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24)) + 1;
-      return diffDays > 0 ? diffDays : 0;
-    }
 
-    function showWarning(msg) {
-      $('#edit_leave-warning').removeClass('d-none').html(msg);
-    }
+    // Validate when OT time or OT type is changed
+    $('#over_time_from, #over_time_to, #leave_type').on('change', function () {
+      checkOTValidation();
+    });
 
-    function hideWarning() {
-      $('#edit_leave-warning').addClass('d-none').html('');
-    }
+    function checkOTValidation() {
+      const otType = $('#leave_type').val();
+      const otFrom = $('#over_time_from').val();
+      const otTo = $('#over_time_to').val();
+      const ota = parseFloat($('#ota').val()) || 0;
+      const eda = parseInt($('#eda').val()) || 0;
+      const $warning = $('#ot-warning');
 
-    function validateLeaveDays() {
-      const leaveType = $('#edit_leave_type').val();
-      const leaveFrom = $('#edit_leave_from').val();
-      const leaveTo = $('#edit_leave_to').val();
+      $warning.addClass('d-none').text(''); // reset warning
 
-      if (!leaveFrom || !leaveTo || !leaveType) {
-        hideWarning();
+      // If OT Type is 12 and no Extra Days left
+      if (otType == 12 && eda <= 0) {
+        $warning.removeClass('d-none').text('No available Extra Days.');
         return;
       }
 
-      const totalDays = calculateDays(leaveFrom, leaveTo);
+      // Skip if OT From or To not selected
+      if (!otFrom || !otTo || otType != 13) return;
 
-      if (leaveType == 6) {
-        const ml = parseInt($('#edit_ml').val());
-        if (totalDays > ml) {
-          showWarning(`You have selected ${totalDays} day(s), which exceeds your available Medical Leave (${ml} day(s)). Please select a shorter date range or contact your supervisor to increase your Medical Leave.`);
-        } else {
-          hideWarning();
-        }
-      } else if (leaveType == 7) {
-        const cl = parseInt($('#edit_cl').val());
-        if (totalDays > cl) {
-          showWarning(`You have selected ${totalDays} day(s), which exceeds your available Casual Leave (${cl} day(s)). Please select a shorter date range or contact your supervisor to increase your Casual Leave.`);
-        } else {
-          hideWarning();
-        }
-      } else {
-        hideWarning();
-      }
-    }
+      const from = new Date(`1970-01-01T${otFrom}:00`);
+      const to = new Date(`1970-01-01T${otTo}:00`);
 
-    // Run validation when leave type or dates change
-    $('#edit_leave_type, #edit_leave_from, #edit_leave_to').on('change', validateLeaveDays);
-  });
-</script>
-
-<script>
-  $(document).ready(function () {
-    function calculateDays(from, to) {
-      const start = new Date(from);
-      const end = new Date(to);
-      const diffTime = end - start;
-      const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24)) + 1;
-      return diffDays > 0 ? diffDays : 0;
-    }
-
-    function showWarning(msg) {
-      $('#leave-warning').removeClass('d-none').html(msg);
-    }
-
-    function hideWarning() {
-      $('#leave-warning').addClass('d-none').html('');
-    }
-
-    function validateLeaveDays() {
-      const leaveType = $('#leave_type').val();
-      const leaveFrom = $('#leave_from').val();
-      const leaveTo = $('#leave_to').val();
-
-      if (!leaveFrom || !leaveTo || !leaveType) {
-        hideWarning();
+      // If OT To is before OT From
+      if (to <= from) {
+        $warning.removeClass('d-none').text('OT To must be later than OT From.');
         return;
       }
 
-      const totalDays = calculateDays(leaveFrom, leaveTo);
+      // Calculate duration in hours
+      const diffMs = to - from;
+      const diffHrs = diffMs / (1000 * 60 * 60); // in decimal hours
 
-      if (leaveType == 6) {
-        const ml = parseInt($('#ml').val());
-        if (totalDays > ml) {
-          showWarning(`You have selected ${totalDays} day(s), which exceeds your available Medical Leave (${ml} day(s)). Please select a shorter date range or contact your supervisor to increase your Medical Leave.`);
-        } else {
-          hideWarning();
-        }
-      } else if (leaveType == 7) {
-        const cl = parseInt($('#cl').val());
-        if (totalDays > cl) {
-          showWarning(`You have selected ${totalDays} day(s), which exceeds your available Casual Leave (${cl} day(s)). Please select a shorter date range or contact your supervisor to increase your Casual Leave.`);
-        } else {
-          hideWarning();
-        }
-      } else {
-        hideWarning();
+      // Check if exceeds available OT hours
+      if (diffHrs > ota) {
+        $warning.removeClass('d-none').text(`Over Time requested (${diffHrs.toFixed(2)} hours) exceeds available OT hours (${ota} hours).`);
       }
     }
-
-    // Run validation when leave type or dates change
-    $('#leave_type, #leave_from, #leave_to').on('change', validateLeaveDays);
   });
 </script>
+
 
 
 <script>
