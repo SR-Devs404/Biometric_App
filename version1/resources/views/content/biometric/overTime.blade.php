@@ -840,7 +840,7 @@ const $footer = $('#ot-modal-footer');
                 $footer.removeClass('d-none');
             }
 
-            if (userID !== authID) {
+            if (userID != authID) {
                 $('#edit-ot-taken-row').hide();
                 $footer.addClass('d-none');
             } else {
