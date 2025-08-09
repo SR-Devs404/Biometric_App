@@ -533,7 +533,7 @@ use Carbon\Carbon;
           <input type="hidden" class="form-control" id="id" name="id" value="0" required/>
 
           <!-- Available Leaves -->
-          <div class="row mb-4">
+          <div class="row mb-4" id="edit-ot-taken-row">
             <div class="col-md-6">
               <div class="form-floating form-floating-outline">
                 <input type="text" class="form-control" id="edit_ota" name="ota" value="{{ $overTime }}" readonly />
@@ -840,9 +840,11 @@ const $footer = $('#ot-modal-footer');
                 $footer.removeClass('d-none');
             }
 
-            if (userID != authID) {
+            if (userID !== authID) {
+                $('#edit-ot-taken-row').hide();
                 $footer.addClass('d-none');
             } else {
+                $('#edit-ot-taken-row').hide();
                 $footer.removeClass('d-none');
             }
 
