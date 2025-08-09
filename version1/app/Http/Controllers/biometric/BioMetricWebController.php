@@ -1440,7 +1440,7 @@ public function otRequestUpdate(Request $request){
         'ot_type' => 'required|integer',     
     ]);
   
-    // try {
+    try {
         // Start the transaction
         DB::beginTransaction();
 
@@ -1490,14 +1490,14 @@ public function otRequestUpdate(Request $request){
         }
 
         
-    // } catch (\Exception $e) {
-    //     // Rollback the transaction on error
-    //     if (DB::transactionLevel() > 0) {
-    //         DB::rollBack();
-    //     }
+    } catch (\Exception $e) {
+        // Rollback the transaction on error
+        if (DB::transactionLevel() > 0) {
+            DB::rollBack();
+        }
 
-    //     return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 400);
-    // }
+        return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 400);
+    }
     
 }
 
