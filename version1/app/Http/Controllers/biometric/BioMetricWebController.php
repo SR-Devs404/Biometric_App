@@ -1286,7 +1286,7 @@ $user = Auth::user();
     $waitngApprovalCountQuery = OvertimeRequest::query();
     $declinedQuery = OvertimeRequest::query();
 
-    $query = OvertimeRequest::with(['statusInfo','userInfo', 'otTypeInfo', 'createdByInfo:id,name','updatedByInfo:id,name'])->where('user_id', $user->emp_id)->orderBy('id', 'desc');
+    $query = OvertimeRequest::with(['statusInfo','userInfo', 'otTypeInfo', 'createdByInfo:id,name','updatedByInfo:id,name'])->orderBy('id', 'desc');
 
     if ($otType != 0) {
         $query->where('ot_type', $otType);
