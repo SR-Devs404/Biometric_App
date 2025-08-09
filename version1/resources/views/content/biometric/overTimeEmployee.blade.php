@@ -724,7 +724,7 @@ use Carbon\Carbon;
             document.getElementById('id').value = id;
 
             // Disable or enable Update button based on status
-const $footer = $('#ot-modal-footer');            
+const $footer = $('#edit_ot-modal-footer');            
             if (status === 14 || status === 16) {
                 $footer.addClass('d-none');
             } else {
