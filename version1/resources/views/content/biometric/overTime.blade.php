@@ -287,6 +287,7 @@ use Carbon\Carbon;
                 <th style="width: 18px; text-align: center;">S.NO</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Status</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">OT Date</th>
+                <th style="min-width: 150px; max-width: 100%; text-align: center;">Employee</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">OT From - To</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">OT Type</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Total Hours</th>
@@ -333,6 +334,7 @@ use Carbon\Carbon;
                           {{ $otRquest->statusInfo->name }}
                       </span>
                   </td>
+                  <td style="min-width: 150px; max-width: 100%;">{{ $otRquest->userInfo->name }}</td>
                 <td style="min-width: 150px; max-width: 100%;">{{ Carbon::parse($otRquest->ot_date)->format("d-m-Y") }}</td>  
                 <td style="min-width: 150px; max-width: 100%;">
                     @if ($otRquest->ot_type == 13)
