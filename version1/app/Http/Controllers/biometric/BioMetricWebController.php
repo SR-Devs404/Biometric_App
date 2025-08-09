@@ -1255,8 +1255,218 @@ try {
 
 public function otRequestList(Request $request){
 
-   return $this->otListEmployee($request);
+    $user = Auth::user();
+   
+   if($user->role_id == 4){
+    return $this->otListEmployee($request);
+   }
+   else{
+   return $this->otListAdmin($request);
+   }
+
 }
+
+public function otListAdmin($request){
+$menuID = $request->id;
+$user = Auth::user();
+
+    $userID = $request->input('user_id',0);
+    $otType = $request->input('ot_type_f', 0);
+    $statusId = $request->input('status_id', 0);
+    $deviceId = $request->input('device_id', 0);
+    $groupId = $request->input('group_id', 0);
+    $roleId = $request->input('role_id', 0);
+    $departmentId = $request->input('department_id', 0);
+    $shiftId = $request->input('shift_id', 0);
+    $filterDateRange = $request->input('filter_date_range');
+    $search = $request->input('search');
+
+    $totalCountQuery = OvertimeRequest::query();
+    $approvedCountQuery = OvertimeRequest::query();
+    $waitngApprovalCountQuery = OvertimeRequest::query();
+    $declinedQuery = OvertimeRequest::query();
+
+    $query = OvertimeRequest::with(['statusInfo','userInfo', 'otTypeInfo', 'createdByInfo:id,name','updatedByInfo:id,name'])->where('user_id', $user->emp_id)->orderBy('id', 'desc');
+
+    if ($otType != 0) {
+        $query->where('ot_type', $otType);
+
+        $totalCountQuery->where('ot_type', $otType);
+        $approvedCountQuery->where('ot_type', $otType);
+        $waitngApprovalCountQuery->where('ot_type', $otType);
+        $declinedQuery->where('ot_type', $otType);
+
+    }
+
+
+    if($deviceId != 0){
+
+        $employeeDEV = Employee::where('device_id', $deviceId)->pluck('id')->toArray();
+
+        $query->whereIn('user_id', $employeeDEV);
+
+        $totalCountQuery->whereIn('user_id', $employeeDEV);
+        $approvedCountQuery->whereIn('user_id', $employeeDEV);
+        $waitngApprovalCountQuery->whereIn('user_id', $employeeDEV);
+        $declinedQuery->whereIn('user_id', $employeeDEV);
+    }
+
+    if($groupId != 0){
+
+        $employeeGRP = Employee::where('group_id', $groupId)->pluck('id')->toArray();
+
+        $query->whereIn('user_id', $employeeGRP);
+
+        $totalCountQuery->whereIn('user_id', $employeeGRP);
+        $approvedCountQuery->whereIn('user_id', $employeeGRP);
+        $waitngApprovalCountQuery->whereIn('user_id', $employeeGRP);
+        $declinedQuery->whereIn('user_id', $employeeGRP);
+    }
+
+    if($roleId != 0){
+
+        $employeeROL = Employee::where('role_id', $roleId)->pluck('id')->toArray();
+
+        $query->whereIn('user_id', $employeeROL);
+
+        $totalCountQuery->whereIn('user_id', $employeeROL);
+        $approvedCountQuery->whereIn('user_id', $employeeROL);
+        $waitngApprovalCountQuery->whereIn('user_id', $employeeROL);
+        $declinedQuery->whereIn('user_id', $employeeROL);
+    }
+
+    if($departmentId != 0){
+
+        $employeeDEP = Employee::where('department', $departmentId)->pluck('id')->toArray();
+
+        $query->whereIn('user_id', $employeeDEP);
+
+        $totalCountQuery->whereIn('user_id', $employeeDEP);
+        $approvedCountQuery->whereIn('user_id', $employeeDEP);
+        $waitngApprovalCountQuery->whereIn('user_id', $employeeDEP);
+        $declinedQuery->whereIn('user_id', $employeeDEP);
+    }
+
+    if($shiftId != 0){
+
+        $employeeSHF = Employee::where('shift_id', $shiftId)->pluck('id')->toArray();
+
+        $query->whereIn('user_id', $employeeSHF);
+
+        $totalCountQuery->whereIn('user_id', $employeeSHF);
+        $approvedCountQuery->whereIn('user_id', $employeeSHF);
+        $waitngApprovalCountQuery->whereIn('user_id', $employeeSHF);
+        $declinedQuery->whereIn('user_id', $employeeSHF);
+    }
+
+
+    if($userID != 0){
+        $query->where('user_id', $userID);
+
+        $totalCountQuery->where('user_id', $userID);
+        $approvedCountQuery->where('user_id', $userID);
+        $waitngApprovalCountQuery->where('user_id', $userID);
+        $declinedQuery->where('user_id', $userID);
+
+    }
+
+    
+    if ($statusId != 0) {
+        $query->where('status', $statusId);
+    }
+
+    if (!empty($filterDateRange)) {
+        $dates = explode(' to ', $filterDateRange);
+        if (count($dates) == 2) {
+            $startDate = $dates[0];
+            $endDate = $dates[1];
+
+            $query->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
+
+            $totalCountQuery->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
+            $approvedCountQuery->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
+            $waitngApprovalCountQuery->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
+            $declinedQuery->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
+
+        }
+    } 
+
+    if (!empty($search)) {
+        $query->where(function ($query) use ($search) {
+           $query->where('total_hours', 'LIKE', "%{$search}%")
+                ->orWhereHas('statusInfo', function ($q) use ($search) {
+                    $q->where('name', 'LIKE', "%{$search}%");
+                })
+                ->orWhereHas('otTypeInfo', function ($q) use ($search) {
+                    $q->where('name', 'LIKE', "%{$search}%");
+                })
+                ->orWhereHas('userInfo', function ($q) use ($search) {
+                    $q->where('name', 'LIKE', "%{$search}%");
+                    $q->where('employee_code', 'LIKE', "%{$search}%");
+                });
+                
+        });
+    }
+
+    $otRquestList = $query->paginate(10)->appends($request->query());
+
+
+    $totalCount = $totalCountQuery->count();
+    $approvedCount = $approvedCountQuery->where('status',14)->count();
+    $waitngApprovalCount = $waitngApprovalCountQuery->where('status',15)->count();
+    $declined = $declinedQuery->where('status',16)->count();
+
+    $statusList = $this->status($menuID,[0]);
+    $otTypes = Status::whereIn('id',[12,13])->get();      
+    $users = Employee::all();
+    $roles = Role::all();
+    $devices = Device::all();
+    $departments = Department::all();
+    $shifts = Shift::all();
+    $groups = Group::all();
+
+    $employee = Employee::find($user->emp_id);
+        $takenMinutes = OvertimeRequest::where('ot_type',13)
+                        ->whereNot('status',14)
+                        ->get()
+                        ->sum(function ($item) {
+                            $time = explode(':', $item->total_hours); // ["01","45","00"]
+                            return ((int)$time[0] * 60) + (int)$time[1];
+                        });
+
+        $takenED = OvertimeRequest::where('ot_type', 12)->whereNot('status',14)->sum('ed');
+
+        $decimal = $employee->ot;
+        $hours = floor($decimal); // 2
+        $minutes = ($decimal - $hours) * 100; // 30
+        $totalMinutesAllowed = ($hours * 60) + $minutes; // 150
+
+        $remainingMinutes = $totalMinutesAllowed - $takenMinutes;
+        $overTime = floor($remainingMinutes / 60) + (($remainingMinutes % 60) / 100);
+        $extraDay = $employee->ed - $takenED;
+    
+
+
+
+    return view('content.biometric.overTime', compact(
+        'otRquestList',
+        'totalCount',
+        'approvedCount',
+        'waitngApprovalCount',
+        'declined',
+        'statusList',
+        'otTypes',
+        'users',
+        'roles',
+        'devices',
+        'departments',
+        'groups',
+        'overTime',
+        'extraDay',
+        'shifts',
+    ));
+}
+
 
 public function otListEmployee($request){
 $menuID = $request->id;
