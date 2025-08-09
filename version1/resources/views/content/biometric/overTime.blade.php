@@ -821,6 +821,8 @@ use Carbon\Carbon;
             let ed = row.getAttribute('data-ed');
             let status = parseInt(row.getAttribute('data-status'));
             let id = row.getAttribute('data-id');
+            let authID = @json(auth()->user()->emp_id);
+            let userID = row.getAttribute('data-user_id');
       
             otFrom = otFrom.slice(0, 5);
             otTo = otTo.slice(0, 5);
@@ -833,6 +835,12 @@ use Carbon\Carbon;
             // Disable or enable Update button based on status
 const $footer = $('#ot-modal-footer');            
             if (status === 14 || status === 16) {
+                $footer.addClass('d-none');
+            } else {
+                $footer.removeClass('d-none');
+            }
+
+            if (userID != authID) {
                 $footer.addClass('d-none');
             } else {
                 $footer.removeClass('d-none');
