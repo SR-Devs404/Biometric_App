@@ -844,7 +844,7 @@ const $footer = $('#ot-modal-footer');
                 $('#edit-ot-taken-row').hide();
                 $footer.addClass('d-none');
             } else {
-                $('#edit-ot-taken-row').hide();
+                $('#edit-ot-taken-row').show();
                 $footer.removeClass('d-none');
             }
 
