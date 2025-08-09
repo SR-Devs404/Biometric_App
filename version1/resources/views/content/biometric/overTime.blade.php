@@ -2,7 +2,7 @@
 use Carbon\Carbon;
 @endphp
 @extends('layouts/contentNavbarLayout')
-@section('title', 'Leave Request')
+@section('title', 'Over Time')
 @section('content')
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
 

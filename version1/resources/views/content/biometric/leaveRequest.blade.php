@@ -817,7 +817,7 @@ use Carbon\Carbon;
                 updateBtn.disabled = false;
             }
 
-            if (userID !== authID) {
+            if (userID != authID) {
               leaveRow.style.display = "none"; // hide the entire row
               updateBtn.disabled = true;
             } else {
