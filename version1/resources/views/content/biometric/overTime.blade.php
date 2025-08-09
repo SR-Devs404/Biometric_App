@@ -330,12 +330,14 @@ use Carbon\Carbon;
                 <td style="min-width: 150px; max-width: 100%;">
                       <span 
                           class="badge status-badge" 
-                          style="background-color: {{ $otRquest->statusInfo->color }};">
+                          style="background-color: {{ $otRquest->statusInfo->color }};"
+                          onclick="openStatusModal('{{ $otRquest->id }}','{{$otRquest->status}}')">
                           {{ $otRquest->statusInfo->name }}
                       </span>
                   </td>
-                  <td style="min-width: 150px; max-width: 100%;">{{ $otRquest->userInfo->name }}</td>
                 <td style="min-width: 150px; max-width: 100%;">{{ Carbon::parse($otRquest->ot_date)->format("d-m-Y") }}</td>  
+                <td style="min-width: 150px; max-width: 100%;">{{ $otRquest->userInfo->name }}</td>
+
                 <td style="min-width: 150px; max-width: 100%;">
                     @if ($otRquest->ot_type == 13)
                         {{ Carbon::parse($otRquest->over_time_from)->format("h:i A") }} - {{ Carbon::parse($otRquest->over_time_to)->format("h:i A") }}
