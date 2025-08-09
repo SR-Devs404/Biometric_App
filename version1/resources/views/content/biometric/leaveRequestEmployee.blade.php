@@ -523,8 +523,7 @@ use Carbon\Carbon;
 <script>
     function resetFilters() {
         // Reset select fields
-        document.getElementById('device_location').value = "";
-        document.getElementById('device_branch').value = "";
+        document.getElementById('leave_type_f').value = "0";
         document.getElementById('FilterTransaction').value = "0";
 
         // Reset input fields (Date Range and Search)
