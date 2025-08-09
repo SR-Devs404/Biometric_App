@@ -1077,7 +1077,7 @@ $(document).ready(function () {
                 const formData = $(this).serialize();
 
                 $.ajax({
-                    url: "{{ route('device-status-update') }}",
+                    url: "{{ route('request-ot-status-update') }}",
                     type: 'POST',
                     data: formData,
                     success: function (response) {
