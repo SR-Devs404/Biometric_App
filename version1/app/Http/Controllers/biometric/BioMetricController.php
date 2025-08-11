@@ -8,6 +8,7 @@ use Illuminate\Http\Request;
 use App\Models\Device;
 use App\Models\Employee;
 use App\Models\LeaveRequest;
+use App\Models\OvertimeRequest;
 use App\Models\Punch;
 use App\Models\Settings;
 use App\Models\Shift;
@@ -498,7 +499,10 @@ private function createAttendanceForShift($shiftId, $date)
 
         $leaveRequests = LeaveRequest::where('user_id',$user->id)->where('status',9)->orderBy('id', 'desc')->get();
 
+        $otRequests = OvertimeRequest::where('user_id',$user->id)->where('status',14)->where('ot_type', 12)->orderBy('id', 'desc')->get();
+
         $status = 3;
+        $extraDay = 0;
         $today = Carbon::today();
 
         foreach ($leaveRequests as $leaveRequest) {
@@ -513,6 +517,22 @@ private function createAttendanceForShift($shiftId, $date)
             }
         }
 
+        foreach ($otRequests as $otRequest) {
+            if ($today->isSameDay(Carbon::parse($otRequest->ot_date))) {
+                $status = $otRequest->ot_type;
+                $extraDay = 1;
+                break; // exit the loop after finding the match
+            }
+        }
+
+        $workTime = null;
+        if($status == 3 || $status == 12){
+            $workTime = null;
+        }
+        else{
+            $workTime = $shift->total_work_hours;
+        }
+
         Attendance::create([
             'user_id'     => $user->id,
             'status'      => $status, // Absent
@@ -523,7 +543,8 @@ private function createAttendanceForShift($shiftId, $date)
             'group_id'    => $user->group_id,
             'department_id' => $user->department,
             'role_id'     => $user->role_id,
-            'work_time' => $status == 3 ? null : $shift->total_work_hours,
+            'extra_day'   => $extraDay,
+            'work_time' => $workTime,
         ]);
     }
 }
@@ -555,36 +576,56 @@ private function updateAttendanceData($employee, $date, $shift)
     $overTime = null;
 
     if ($inTime && $outTime && !$inTime->equalTo($outTime)) {
-        // Total work duration
-        $totalWorkSeconds = $inTime->diffInSeconds($outTime);
-
-        // Break calculation
+        $totalWorkSeconds = 0;
         $totalBreakSeconds = 0;
 
+        $sorted = $punches->sortBy('punch_date')->values();
+
         if ($device->break == 0) {
-            $sorted = $punches->sortBy('punch_date')->values();
+            // Calculate work time and break time by punch pairs
             for ($i = 0; $i < $sorted->count() - 1; $i++) {
                 $curr = $sorted[$i];
                 $next = $sorted[$i + 1];
-                if ($curr->c1 == 0 && $next->c1 == 1) {
-                    $totalBreakSeconds += Carbon::parse($curr->punch_date)->diffInSeconds(Carbon::parse($next->punch_date));
+
+                if ($curr->c1 == 1 && $next->c1 == 0) { // IN → OUT
+                    $totalWorkSeconds += Carbon::parse($curr->punch_date)
+                        ->diffInSeconds(Carbon::parse($next->punch_date));
+                }
+                if ($curr->c1 == 0 && $next->c1 == 1) { // OUT → IN = break
+                    $totalBreakSeconds += Carbon::parse($curr->punch_date)
+                        ->diffInSeconds(Carbon::parse($next->punch_date));
                 }
             }
         } else {
-            $shiftStart = Carbon::parse($shift->work_from);
-            $shiftEnd = Carbon::parse($shift->work_to);
-            $isWithinShift = $inTime->between($shiftStart, $shiftEnd) && $outTime->between($shiftStart, $shiftEnd);
+            // For break != 0
+            for ($i = 0; $i < $sorted->count() - 1; $i++) {
+                $curr = $sorted[$i];
+                $next = $sorted[$i + 1];
 
-            if ($isWithinShift && $shift->break_hours) {
-                $totalBreakSeconds = CarbonInterval::createFromFormat('H:i:s', $shift->break_hours)->totalSeconds;
+                if ($curr->c1 == 1 && $next->c1 == 0) { // IN → OUT
+                    $totalWorkSeconds += Carbon::parse($curr->punch_date)
+                        ->diffInSeconds(Carbon::parse($next->punch_date));
+                }
+                if ($curr->c1 == 0 && $next->c1 == 1) { // OUT → IN = break
+                    $totalBreakSeconds += Carbon::parse($curr->punch_date)
+                        ->diffInSeconds(Carbon::parse($next->punch_date));
+                }
+            }
+
+            // Apply shift break_hours logic
+            $shiftBreakSeconds = CarbonInterval::createFromFormat('H:i:s', $shift->break_hours)->totalSeconds ?? 0;
+            if ($totalBreakSeconds <= $shiftBreakSeconds) {
+                $totalWorkSeconds -= $shiftBreakSeconds;
+            } else {
+                $totalWorkSeconds -= ($totalBreakSeconds - $shiftBreakSeconds);
             }
         }
 
-        $netWorkSeconds = max(0, $totalWorkSeconds - $totalBreakSeconds);
-        $workTime = gmdate('H:i:s', $netWorkSeconds);
+        // Ensure no negative work time
+        $netWorkSeconds = max(0, $totalWorkSeconds);
         $breakTime = gmdate('H:i:s', $totalBreakSeconds);
 
-        // Overtime check
+        // Overtime calculation (exclude from work_time)
         $expectedWorkSeconds = CarbonInterval::createFromFormat('H:i:s', $shift->total_work_hours)->totalSeconds ?? 0;
         $graceBefore = intval($shift->grace_before_start ?? 0);
         $graceAfter = intval($shift->grace_after_end ?? 0);
@@ -595,11 +636,17 @@ private function updateAttendanceData($employee, $date, $shift)
         $graceStart = $shiftStart->copy()->subMinutes($graceBefore);
         $graceEnd = $shiftEnd->copy()->addMinutes($graceAfter);
 
+        $overtimeSeconds = 0;
         if ($netWorkSeconds > $expectedWorkSeconds &&
             ($inTime->lt($graceStart) || $outTime->gt($graceEnd))) {
             $overtimeSeconds = $netWorkSeconds - $expectedWorkSeconds;
-            $overTime = gmdate('H:i:s', $overtimeSeconds);
+            $regularSeconds = $expectedWorkSeconds;
+        } else {
+            $regularSeconds = $netWorkSeconds;
         }
+
+        $workTime = gmdate('H:i:s', $regularSeconds);
+        $overTime = $overtimeSeconds > 0 ? gmdate('H:i:s', $overtimeSeconds) : null;
     }
 
     // Day calculation
@@ -612,11 +659,7 @@ private function updateAttendanceData($employee, $date, $shift)
         $dayFraction = $inTime->gte($halfShiftTime) ? 1 : 0.5;
     }
 
-    $status = $attendance->status;
-
-    
-        $status = $dayFraction == 1 ? 5 : 4;
-    
+    $status = $dayFraction == 1 ? 5 : 4;
 
     $attendance->update([
         'in_time'     => $inTime,
