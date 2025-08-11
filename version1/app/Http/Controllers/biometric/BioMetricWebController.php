@@ -590,6 +590,7 @@ $request->validate([
 
         $id = $request->id;
         $employee = Employee::find($id);
+        $plainPassword = null;
 
         if (!$employee) {
             return response()->json(['success' => false, 'message' => 'Employee not found.'], 404);
@@ -600,6 +601,8 @@ $request->validate([
         }
 
         $isUser = 0;
+        $appUrl = env('APP_URL');
+
         if($request->login == 1){
             $user = User::where('emp_id', $id)->first();
             if($user){
@@ -638,7 +641,6 @@ $request->validate([
                 ]);
         
     
-                $appUrl = env('APP_URL');
 
 
             }
