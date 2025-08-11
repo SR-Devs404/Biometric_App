@@ -642,7 +642,11 @@ $request->validate([
             }
         }
         else{
-
+            $user = User::where('emp_id', $id)->first();
+            if($user){
+                $user->status = 2;
+                $user->save();
+            }
         }
         // Update fields
         $employee->login = $request->login;
