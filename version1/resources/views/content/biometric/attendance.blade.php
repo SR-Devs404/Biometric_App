@@ -220,6 +220,8 @@ $isNavbar = false;
         </div>
         <form method="GET" action="{{ route('attendance') }}" id="filterForm">
             <div class="d-flex justify-content-between align-items-center row pt-2 pb-1 gap-2 gap-md-0 gx-2">
+              <input type="hidden" id="filter_menu_id" name="id" value="{{ $menuID }}">
+
 
     <!-- Branch -->
     <div class="col-md-3 user_plan">
