@@ -359,10 +359,12 @@ use Carbon\Carbon;
     document.getElementById('searchInput').addEventListener('input', debounceSearch);
 </script>
 
-
-  
-  
-
-
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    setInterval(function(){
+        location.reload();
+    }, 180000); // Every 3 minutes
+});
+</script>
 @endsection
 
