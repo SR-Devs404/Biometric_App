@@ -412,6 +412,21 @@ public function punchData(Request $request)
                 }
 
                 // Insert punch
+                $lastPunchIn = Punch::where('user_id', $punch['user_id'])
+                        ->orderBy('punch_date', 'desc')
+                        ->first();
+
+                    // 2. Check missed punch condition
+                    if ($lastPunchIn && $lastPunchIn->c1 == 1 && $c1 == 1) {
+                        // 3. Get yesterday's date
+                        $yesterday = now()->subDay()->toDateString();
+
+                        // 4. Update missed_punch in Attendance table
+                        Attendance::where('user_id', $employee->id)
+                            ->whereDate('att_date', $yesterday)
+                            ->update(['missed_punch' => 1]);
+                    }
+
                 $punch = Punch::create([
                     'auid'        => $punch['uid'],
                     'user_id'     => $punch['user_id'],
