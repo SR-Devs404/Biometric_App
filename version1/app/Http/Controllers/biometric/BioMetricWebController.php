@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\biometric;
 
 use App\Http\Controllers\Controller;
+use App\Mail\SendLoginCredentials;
 use App\Models\Punch;
 use App\Models\Attendance;
 use App\Models\BankDetails;
@@ -28,6 +29,8 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
+use Illuminate\Support\Facades\Mail;
+
 
 
 
@@ -592,6 +595,10 @@ $request->validate([
             return response()->json(['success' => false, 'message' => 'Employee not found.'], 404);
         }
 
+        if(empty($employee->email)){
+            return response()->json(['success' => false, 'message' => 'Please update the email for the Employee.'], 404);
+        }
+
         if($request->login == 1){
             $user = User::where('emp_id', $id)->first();
             if($user){
@@ -628,6 +635,10 @@ $request->validate([
                 ]);
         
     
+                $appUrl = env('APP_URL');
+
+                Mail::to($employee->email)->send(new SendLoginCredentials($apiToken, $companyName, $apiUrl));
+
             }
         }
         else{
