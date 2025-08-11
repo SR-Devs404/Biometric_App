@@ -659,7 +659,14 @@ private function updateAttendanceData($employee, $date, $shift)
         $dayFraction = $inTime->gte($halfShiftTime) ? 1 : 0.5;
     }
 
+
+    if($attendance->status == 12){
+    $status = 12;
+    }
+    else{
     $status = $dayFraction == 1 ? 5 : 4;
+    }
+    
 
     $attendance->update([
         'in_time'     => $inTime,
