@@ -438,9 +438,7 @@ $isNavbar = false;
           <td>
             <div class="circle-btn">
                   <!-- Icon to view details -->
-                  <i class="hover-link mdi mdi-account view-details " style="cursor:pointer;" title="Employee"></i>
-                  <i class="hover-link mdi mdi-cash salary-details " style="cursor:pointer;" title="Payment"></i>  
-                  <i class="hover-link mdi mdi-bank bank-details " style="cursor:pointer;" title="Bank"></i>  
+                  <i class="hover-link mdi mdi-eye view-details " style="cursor:pointer;" title="View"></i>
               </div>
  
                 <td style="text-align: center;">
@@ -499,10 +497,10 @@ $isNavbar = false;
       <div class="modal-body">
         <form id="status-form">
           @csrf
-          <input type="hidden" class="form-label" name="user_id" id="status-id" value="0"> 
+          <input type="hidden" class="form-label" name="id" id="status-id" value="0"> 
           <div class="mb-4">
-              <label for="user-status" class="form-label">Status</label>
-              <select id="user-status" name="status" class="form-select text-capitalize w-100">
+              <label for="att-status" class="form-label">Status</label>
+              <select id="att-status" name="status" class="form-select text-capitalize w-100">
                 <option value="" disabled selected>Select Status</option>
                 @foreach($statusList as $status)
                   <option value="{{ $status->id }}">{{ $status->name }}</option>
@@ -1333,7 +1331,7 @@ $(document).ready(function () {
     // Clear previous values
     document.getElementById('status-id').value = roleID;
 
-    $('#user-status').val(status).trigger('change');
+    $('#att-status').val(status).trigger('change');
 
     // Show the modal
     var modal = new bootstrap.Modal(document.getElementById('statusModal'), {});
