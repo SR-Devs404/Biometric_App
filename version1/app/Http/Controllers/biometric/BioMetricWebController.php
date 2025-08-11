@@ -760,7 +760,6 @@ $menuID = $request->id;
     $filterDateRange = $request->input('filter_date_range');
     $search = $request->input('search');
 
-
     $deviceQuery = Device::query();
     $shiftQuery = Shift::query();
     $groupQuery = Group::query();
@@ -883,6 +882,8 @@ $menuID = $request->id;
 
             $startDate1->addMonth();
         }
+
+
 
         $query->whereBetween("att_date", [$startDate, $endDate]);
 
