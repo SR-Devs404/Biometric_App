@@ -760,7 +760,6 @@ $menuID = $request->id;
     $filterDateRange = $request->input('filter_date_range');
     $search = $request->input('search');
 
-    $this->checkMissedPunch();
 
     $deviceQuery = Device::query();
     $shiftQuery = Shift::query();
@@ -774,6 +773,7 @@ $menuID = $request->id;
     $mlCountQuery = Attendance::query();
     $lwpQuery = Attendance::query();
     $speacilQuery = Attendance::query();
+    $missedPunchQuery = Attendance::query();
     $daysInMonth = 0;
     $leaveDayQuery = LeaveDays::query(); 
 
@@ -788,6 +788,7 @@ $menuID = $request->id;
         $mlCountQuery->where('device_id', $device);
         $lwpQuery->where('device_id', $device);
         $speacilQuery->where('device_id', $device);
+        $missedPunchQuery->where('device_id', $device);
     }
 
     if ($shift != 0) {
@@ -799,6 +800,7 @@ $menuID = $request->id;
         $mlCountQuery->where('shift_id', $shift);
         $lwpQuery->where('shift_id', $shift);
         $speacilQuery->where('shift_id', $shift);
+        $missedPunchQuery->where('shift_id', $shift);
 
     }
 
@@ -811,6 +813,7 @@ $menuID = $request->id;
         $mlCountQuery->where('role_id', $role);
         $lwpQuery->where('role_id', $role);
         $speacilQuery->where('role_id', $role);
+        $missedPunchQuery->where('role_id', $role);
 
     }
 
@@ -823,6 +826,7 @@ $menuID = $request->id;
         $mlCountQuery->where('group_id', $group);
         $lwpQuery->where('group_id', $group);
         $speacilQuery->where('group_id', $group);
+        $missedPunchQuery->where('group_id', $group);
 
     }
 
@@ -835,6 +839,7 @@ $menuID = $request->id;
         $mlCountQuery->where('department_id', $department);
         $lwpQuery->where('department_id', $department);
         $speacilQuery->where('department_id', $department);
+        $missedPunchQuery->where('department_id', $department);
 
     }
 
@@ -880,6 +885,7 @@ $menuID = $request->id;
             $mlCountQuery->whereBetween("att_date", [$startDate, $endDate]);
             $lwpQuery->whereBetween("att_date", [$startDate, $endDate]);
             $speacilQuery->whereBetween("att_date", [$startDate, $endDate]);
+            $missedPunchQuery->whereBetween("att_date", [$startDate, $endDate]);
 
 
         $daysInMonth = $startDate2->diffInDays($endDate2) + 1;
@@ -898,6 +904,7 @@ $menuID = $request->id;
             $mlCountQuery->whereDate('att_date', $today);
             $lwpQuery->whereDate('att_date', $today);
             $speacilQuery->whereDate('att_date', $today);
+            $missedPunchQuery->whereDate('att_date', $today);
 
             $daysInMonth = Carbon::now()->daysInMonth;
             $currentMonth = Carbon::now()->month;
@@ -977,10 +984,6 @@ $menuID = $request->id;
         'departments',
         'users',
     ));
-}
-
-public function checkMissedPunch(){
-
 }
 
 public function attendanceStatusUpdate(Request $request){
