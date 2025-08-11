@@ -599,14 +599,17 @@ $request->validate([
             return response()->json(['success' => false, 'message' => 'Please update the email for the Employee.'], 404);
         }
 
+        $isUser = 0;
         if($request->login == 1){
             $user = User::where('emp_id', $id)->first();
             if($user){
                 $user->status = 1;
                 $user->save();
+                $isUser = 1;
             }
             else{
 
+                $isUser = 0;
                 $roleData = Role::find($employee->role_id);
                 $profileImagePath = $this->generateProfileImage($employee->name);
 
@@ -637,7 +640,6 @@ $request->validate([
     
                 $appUrl = env('APP_URL');
 
-                Mail::to($employee->email)->send(new SendLoginCredentials($employee->name, $employee->email, $plainPassword, $appUrl));
 
             }
         }
@@ -654,6 +656,12 @@ $request->validate([
         $employee->save();
 
         DB::commit();
+
+        if($request->login == 1 && $isUser != 1){
+                    Mail::to($employee->email)->send(new SendLoginCredentials($employee->name, $employee->email, $plainPassword, $appUrl));
+        }
+
+
 
         return response()->json(['success' => true, 'message' => 'Updated successfully!'], 200);
 
