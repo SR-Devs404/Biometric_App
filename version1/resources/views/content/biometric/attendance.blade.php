@@ -185,23 +185,24 @@ $isNavbar = false;
   <!-- Leave Days -->
   <div class="col-sm-6 col-xl-3 mb-4">
     <div class="card">
-      <div class="card-body">
-        <div class="d-flex justify-content-between">
-          <div class="me-1">
-            <p class="text-heading mb-1">Leave Days</p>
-            <div class="d-flex align-items-center">
-              <h4 class="mb-1 me-2">{{$leaveDay}}</h4>
+        <div class="card-body">
+            <div class="d-flex justify-content-between">
+                <div class="me-1">
+                    <p class="text-heading mb-1">Over Time</p>
+                    <div class="d-flex align-items-center">
+                        <h4 class="mb-1 me-2">{{$overTime}}</h4>
+                    </div>
+                </div>
+                <div class="avatar">
+                    <div class="avatar-initial bg-label-warning rounded">
+                        <i class="mdi mdi-clock-plus-outline mdi-36px"></i>
+                    </div>
+                </div>
             </div>
-          </div>
-          <div class="avatar">
-            <div class="avatar-initial bg-label-danger rounded">
-              <i class="mdi mdi-calendar-remove-outline mdi-36px"></i>
-            </div>
-          </div>
         </div>
-      </div>
     </div>
-  </div>
+</div>
+
 </div>
 
 
