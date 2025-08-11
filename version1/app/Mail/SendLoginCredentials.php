@@ -29,7 +29,7 @@ class SendLoginCredentials extends Mailable
     public function build()
     {
         return $this->subject('Your Login Credentials')
-                    ->view('mailTemplate.loginCredential')
+                    ->view('content.mailTemplate.loginCredential')
                     ->with([
                         'name' => $this->name,
                         'userName' => $this->userName,
