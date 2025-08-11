@@ -1372,20 +1372,20 @@ $(document).ready(function () {
         }).then((result) => {
             if (result.isConfirmed) {
                 const formData = $(this).serialize();
-
+                showLoader();
                 $.ajax({
                     url: "{{ route('employee-status-update') }}",
                     type: 'POST',
                     data: formData,
                     success: function (response) {
                         if (response.success) {
-                            
+                            hideLoader();
                             showAlert(response.message, 'alert-success', 'mdi mdi-check-circle-outline');
                             setTimeout(() => {
                                 location.reload();
                             }, 3000);
                         } else {
-                            
+                            hideLoader();
                             showAlert(response.message, 'alert-danger', 'mdi mdi-alert-outline');
                             setTimeout(() => {
                                 // location.reload();
@@ -1404,6 +1404,14 @@ $(document).ready(function () {
             }
         });
     });
+
+    function showLoader() {
+        $('#loadingOverlay').fadeIn();
+    }
+
+    function hideLoader() {
+        $('#loadingOverlay').fadeOut();
+    }
 
     function showAlert(message, alertType, iconClass) {
         $('#alertMessage').text(message);
@@ -1441,6 +1449,7 @@ $(document).ready(function () {
             reverseButtons: true,
         }).then((result) => {
             if (result.isConfirmed) {
+                showLoader();
                 $.ajax({
                     url: "{{ route('employee-login-update') }}",
                     type: 'POST',
@@ -1449,13 +1458,16 @@ $(document).ready(function () {
                         id: userId,
                         login: loginValue
                     },
+                    
                     success: function (response) {
                         if (response.success) {
+                          hideLoader();
                             showAlert(response.message, 'alert-success', 'mdi mdi-check-circle-outline');
                             setTimeout(() => {
                                 location.reload();
                             }, 2000);
                         } else {
+                          hideLoader();
                             showAlert(response.message, 'alert-danger', 'mdi mdi-alert-outline');
                         }
                     },
@@ -1467,6 +1479,14 @@ $(document).ready(function () {
             }
         });
     });
+
+    function showLoader() {
+        $('#loadingOverlay').fadeIn();
+    }
+
+    function hideLoader() {
+        $('#loadingOverlay').fadeOut();
+    }
 
     function showAlert(message, alertType, iconClass) {
         $('#alertMessage').text(message);
