@@ -167,20 +167,20 @@ $isNavbar = false;
       <div class="card-body">
         <div class="d-flex justify-content-between">
           <div class="me-1">
-            <p class="text-heading mb-1">Working Days</p>
+            <p class="text-heading mb-1">Missed Punch</p>
             <div class="d-flex align-items-center">
-              <h4 class="mb-1 me-2">{{$workDay}}</h4>
+              <h4 class="mb-1 me-2">{{$missedPunch}}</h4>
             </div>
           </div>
           <div class="avatar">
-            <div class="avatar-initial bg-label-success rounded">
-              <i class="mdi mdi-calendar-check-outline mdi-36px"></i>
+            <div class="avatar-initial bg-label-warning rounded">
+              <i class="mdi mdi-alert-circle-outline mdi-36px"></i>
             </div>
           </div>
         </div>
       </div>
     </div>
-  </div>
+</div>
 
   <!-- Leave Days -->
   <div class="col-sm-6 col-xl-3 mb-4">

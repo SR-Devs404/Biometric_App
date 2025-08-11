@@ -963,6 +963,7 @@ $menuID = $request->id;
     $mlCount = $mlCountQuery->where('status', 6)->count();
     $lwp = $lwpQuery->where('status', 7)->count();
     $speacil = $speacilQuery->where('status', 8)->count();
+    $missedPunch = $missedPunchQuery->sum('missed_punch');
     $leaveDay = $leaveDayQuery->count(); 
     $workDay = $daysInMonth - $leaveDay;
 
@@ -983,6 +984,7 @@ $menuID = $request->id;
         'roles',
         'departments',
         'users',
+        'missedPunch'
     ));
 }
 
