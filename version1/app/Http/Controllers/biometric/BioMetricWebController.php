@@ -645,6 +645,7 @@ $request->validate([
             $user = User::where('emp_id', $id)->first();
             if($user){
                 $user->status = 2;
+                $user->updated_by = Auth::user()->id;
                 $user->save();
             }
         }
