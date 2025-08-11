@@ -19,7 +19,7 @@
                             </p>
 
                             <div style="margin: 20px 0; padding: 15px; background-color: #f1f1f1; border-left: 4px solid #4CAF50; text-align: left;">
-                                <p style="margin: 0; font-size: 16px;"><strong>Username:</strong> {{ $username }}</p>
+                                <p style="margin: 0; font-size: 16px;"><strong>Username:</strong> {{ $userName }}</p>
                                 <p style="margin: 0; font-size: 16px;"><strong>Password:</strong> {{ $password }}</p>
                             </div>
 

@@ -13,27 +13,31 @@ class SendLoginCredentials extends Mailable
 {
     use Queueable, SerializesModels;
 
-    public $apiToken;
-    public $company;
+    public $name;
+    public $userName;
 
-    public $apiUrl;
+    public $password;
 
-    public function __construct($apiToken, $company, $apiUrl)
+    public $loginUrl;
+
+    public function __construct($name, $userName, $password, $loginUrl)
     {
-        $this->apiToken = $apiToken;
-        $this->company = $company;
-        $this->apiUrl = $apiUrl;
+        $this->name = $name;
+        $this->userName = $userName;
+        $this->password = $password;
+        $this->loginUrl = $loginUrl;
 
     }
 
     public function build()
     {
-        return $this->subject('Your Biometric API Token')
-                    ->view('content.authentications.emailTemplate')
+        return $this->subject('Your Login Credentials')
+                    ->view('mailTemplate.loginCredential')
                     ->with([
-                        'apiToken' => $this->apiToken,
-                        'company' => $this->company,
-                        'apiUrl' => $this->apiUrl,
+                        'name' => $this->name,
+                        'userName' => $this->userName,
+                        'password' => $this->password,
+                        'loginUrl' => $this->loginUrl,
                     ]);
     }
 }

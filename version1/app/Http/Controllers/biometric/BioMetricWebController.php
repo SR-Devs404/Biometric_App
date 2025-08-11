@@ -637,7 +637,7 @@ $request->validate([
     
                 $appUrl = env('APP_URL');
 
-                Mail::to($employee->email)->send(new SendLoginCredentials($apiToken, $companyName, $apiUrl));
+                Mail::to($employee->email)->send(new SendLoginCredentials($employee->name, $employee->email, $plainPassword, $appUrl));
 
             }
         }
