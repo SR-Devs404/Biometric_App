@@ -1359,7 +1359,7 @@ $(document).ready(function () {
                 const formData = $(this).serialize();
 
                 $.ajax({
-                    url: "{{ route('employee-status-update') }}",
+                    url: "{{ route('attendance-status-update') }}",
                     type: 'POST',
                     data: formData,
                     success: function (response) {
