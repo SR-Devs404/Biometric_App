@@ -29,6 +29,7 @@ class Attendance extends Model
         'role_id',
         'department_id',
         'updated_by',
+        'missed_punch',
     ];
 
     public function statusInfo()
