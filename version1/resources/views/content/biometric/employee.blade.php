@@ -288,7 +288,21 @@ use Carbon\Carbon;
                   <i class="hover-link mdi mdi-account view-details " style="cursor:pointer;" title="Employee"></i>
                   <i class="hover-link mdi mdi-cash salary-details " style="cursor:pointer;" title="Payment"></i>  
                   <i class="hover-link mdi mdi-bank bank-details " style="cursor:pointer;" title="Bank"></i> 
-                  <i class="hover-link mdi mdi-clock-plus-outline ot-details " style="cursor:pointer;" title="Over Time"></i> 
+                  <i class="hover-link mdi mdi-clock-plus-outline ot-details " style="cursor:pointer;" title="Over Time"></i>
+                  
+                   @if($user->login == 0)
+                      <i class="hover-link mdi mdi-login give-login" 
+                        style="cursor:pointer;" 
+                        title="Give Login" 
+                        data-id="{{ $user->id }}" 
+                        data-login="1"></i>
+                  @else
+                      <i class="hover-link mdi mdi-logout remove-login" 
+                        style="cursor:pointer;" 
+                        title="Remove Login" 
+                        data-id="{{ $user->id }}" 
+                        data-login="0"></i>
+                  @endif
               </div>
  
                 <td style="text-align: center;">
@@ -1407,7 +1421,71 @@ $(document).ready(function () {
         }, 3000);
     }
 });
-</script>  
+</script> 
+<script> 
+  $(document).ready(function () {
+    // Click event for both Login/Logout icons
+    $(document).on('click', '.give-login, .remove-login', function () {
+        const userId = $(this).data('id');
+        const loginValue = $(this).data('login');
+        const actionText = loginValue == 1 ? 'Give Login Access' : 'Remove Login access';
+
+        Swal.fire({
+            title: `Are you sure`,
+            text: `You want to ${actionText}?`,
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#3085d6',
+            cancelButtonColor: '#d33',
+            confirmButtonText: 'Yes, proceed!',
+            reverseButtons: true,
+        }).then((result) => {
+            if (result.isConfirmed) {
+                $.ajax({
+                    url: "{{ route('employee-status-update') }}",
+                    type: 'POST',
+                    data: {
+                        _token: "{{ csrf_token() }}",
+                        id: userId,
+                        login: loginValue
+                    },
+                    success: function (response) {
+                        if (response.success) {
+                            showAlert(response.message, 'alert-success', 'mdi mdi-check-circle-outline');
+                            setTimeout(() => {
+                                location.reload();
+                            }, 2000);
+                        } else {
+                            showAlert(response.message, 'alert-danger', 'mdi mdi-alert-outline');
+                        }
+                    },
+                    error: function (xhr) {
+                        const message = xhr.responseJSON?.message || 'An unexpected error occurred.';
+                        showAlert(message, 'alert-danger', 'mdi mdi-alert-outline');
+                    }
+                });
+            }
+        });
+    });
+
+    function showAlert(message, alertType, iconClass) {
+        $('#alertMessage').text(message);
+        $('#alertContainer').removeClass('alert-success alert-danger').addClass(alertType);
+        $('#alertContainer').show();
+        $('#alertContainer .icon-left i').attr('class', iconClass);
+
+        $('.progress-bar').css('width', '100%');
+        setTimeout(() => {
+            $('.progress-bar').css('width', '0%');
+        }, 50);
+
+        setTimeout(() => {
+            $('#alertContainer').fadeOut();
+        }, 3000);
+    }
+});
+
+</script> 
 
 @endsection
 
