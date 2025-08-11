@@ -26,6 +26,10 @@ use Carbon\Carbon;
 use Carbon\CarbonInterval;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\File;
+use Illuminate\Support\Str;
+
+
 
 class BioMetricWebController extends Controller
 {
@@ -573,7 +577,149 @@ $request->validate([
 }
 
 public function employeeLoginUpdate(Request $request){
+$request->validate([
+        'id' => 'required|integer',
+        'login' => 'required|numeric',
+    ]);
 
+    try {
+        DB::beginTransaction();
+
+        $id = $request->id;
+        $employee = Employee::find($id);
+
+        if (!$employee) {
+            return response()->json(['success' => false, 'message' => 'Employee not found.'], 404);
+        }
+
+        if($request->login == 1){
+            $user = User::where('emp_id', $id)->first();
+            if($user){
+                $user->status = 1;
+                $user->save();
+            }
+            else{
+
+                $roleData = Role::find($employee->role_id);
+                $profileImagePath = $this->generateProfileImage($employee->name);
+
+                $UserCount = User::where('type',1)->withTrashed()->count();
+
+                $userID = "U-". $UserCount + 1;
+
+                $plainPassword = Str::random(12);
+
+                 User::create([
+                    'name' => $employee->name,
+                    'user_id' => $userID,
+                    'menu'=> $roleData->menu,
+                    'sub_menu'=> $roleData->sub_menu,
+                    'option'=> $roleData->option,
+                    'status'=> 1,
+                    'password' => Hash::make($plainPassword),
+                    'role_id' => $employee->role_id,
+                    'created_by'=> Auth::user()->id,
+                    'type' => $roleData->type,
+                    'email' => $employee->email,
+                    'mobile_no' => $employee->mobile_no,
+                    'profile_image' => $profileImagePath,
+                    'address' => $employee->address,
+                    'emp_id' => $employee->id,
+                ]);
+        
+    
+            }
+        }
+        else{
+
+        }
+        // Update fields
+        $employee->login = $request->login;
+        $employee->save();
+
+        DB::commit();
+
+        return response()->json(['success' => true, 'message' => 'Updated successfully!'], 200);
+
+    } catch (\Exception $e) {
+        if (DB::transactionLevel() > 0) {
+            DB::rollBack();
+        }
+        return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 500);
+    }
+}
+
+public function generateProfileImage($name)
+{
+    // Set the image size
+    $width = 120;
+    $height = 120;
+
+    // Generate initials from first and last name
+    $initials = strtoupper(substr($name, 0, 2));
+    // Create a blank image
+    $image = imagecreatetruecolor($width, $height);
+    if ($image === false) {
+        Log::error('Failed to create image resource.');
+        return null; // Handle error
+    }
+
+    // Generate a random background color
+    $backgroundColor = $this->generateRandomColorGD();
+    imagefill($image, 0, 0, $backgroundColor);
+
+    // Set the text color (white)
+    $textColor = imagecolorallocate($image, 255, 255, 255);
+
+    // Set the path to the local font file
+    $fontPath = public_path('assets/static/SpaceGrotesk-Bold.ttf'); // Update this path
+
+    // Set the font size
+    $fontSize = 30; // Adjust this size for larger text
+
+    // Calculate the bounding box for the text
+    $boundingBox = imagettfbbox($fontSize, 0, $fontPath, $initials);
+    $textWidth = $boundingBox[2] - $boundingBox[0]; // Width of the text
+    $textHeight = $boundingBox[1] - $boundingBox[7]; // Height of the text
+
+    // Calculate the position of the text (centered)
+    $x = ($width - $textWidth) / 2;
+    $y = ($height - $textHeight) / 2 + $textHeight; // Adjust y position to account for baseline
+
+    // Add initials text to the image using the TrueType font
+    imagettftext($image, $fontSize, 0, $x, $y, $textColor, $fontPath, $initials);
+
+    // Generate a unique file name
+    $profileImageName = uniqid() . '.png';
+
+    // Define the path to save the image in the public directory
+    $profileImagePath = 'profile_images/' . $profileImageName;
+
+    // Ensure directory exists
+    if (!File::exists(public_path('profile_images'))) {
+        File::makeDirectory(public_path('profile_images'), 0755, true);
+    }
+
+    // Save the image directly to a file in the public directory
+    if (!imagepng($image, public_path($profileImagePath))) {
+        Log::error('Failed to create PNG image.');
+        return null; // Return null or handle error appropriately
+    }
+
+    Log::info('Profile image saved at: ' . $profileImagePath);
+
+    // Free memory
+    imagedestroy($image);
+
+    // Return the path of the saved image for later use
+    return $profileImageName;
+}
+
+// Random color generator for GD
+public function generateRandomColorGD()
+{
+    // Generate random RGB values
+    return imagecolorallocate(imagecreatetruecolor(1, 1), rand(0, 255), rand(0, 255), rand(0, 255));
 }
 public function attendanceList(Request $request){
 $menuID = $request->id;
