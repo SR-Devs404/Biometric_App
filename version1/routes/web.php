@@ -83,6 +83,7 @@ Route::post('/employee-details-update', [BioMetricWebController::class, 'employe
 Route::post('/employee-pay-update', [BioMetricWebController::class, 'employeePayUpdate'])->name('employee-pay-update');
 Route::post('/employee-bank-update', [BioMetricWebController::class, 'employeeBankUpdate'])->name('employee-bank-update');
 Route::post('/employee-ot-update', [BioMetricWebController::class, 'employeeOtUpdate'])->name('employee-ot-update');
+Route::post('/employee-login-update', [BioMetricWebController::class, 'employeeLoginUpdate'])->name('employee-login-update');
 Route::get('/attendance', [BioMetricWebController::class, 'attendanceList'])->name('attendance');
 
 Route::get('/request-leave', [BioMetricWebController::class, 'leaveRequestList'])->name('request-leave');

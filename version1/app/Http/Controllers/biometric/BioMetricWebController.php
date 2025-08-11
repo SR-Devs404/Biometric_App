@@ -571,6 +571,10 @@ $request->validate([
         return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 500);
     }
 }
+
+public function employeeLoginUpdate(Request $request){
+
+}
 public function attendanceList(Request $request){
 $menuID = $request->id;
 

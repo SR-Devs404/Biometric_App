@@ -1442,7 +1442,7 @@ $(document).ready(function () {
         }).then((result) => {
             if (result.isConfirmed) {
                 $.ajax({
-                    url: "{{ route('employee-status-update') }}",
+                    url: "{{ route('employee-login-update') }}",
                     type: 'POST',
                     data: {
                         _token: "{{ csrf_token() }}",
