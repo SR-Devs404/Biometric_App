@@ -4,6 +4,7 @@ use Carbon\Carbon;
 @php
 $isMenu = false;
 $navbarHideToggle = false;
+$isNavbar = false;
 @endphp
 
 @extends('layouts/contentNavbarLayout')
@@ -27,6 +28,7 @@ $navbarHideToggle = false;
 </style>
 <div class="layout-demo-info mb-4">
     <button class="btn btn-primary" type="button" onclick="history.back()">Go Back</button>
+    <button class="btn btn-warning" type="button" onclick="location.reload()">Refresh</button>
 </div>
 <div class="row g-4 mb-6">
 
