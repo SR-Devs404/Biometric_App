@@ -637,8 +637,31 @@ $request->validate([
     
                 $appUrl = env('APP_URL');
 
-                Mail::to($employee->email)->send(new SendLoginCredentials($employee->name, $employee->email, $plainPassword, $appUrl));
+                try {
+                    Mail::to($employee->email)->send(
+                        new SendLoginCredentials(
+                            $employee->name,
+                            $employee->email,
+                            $plainPassword,
+                            $appUrl
+                        )
+                    );
 
+                    if (count(Mail::failures()) > 0) {
+                        // Mail was attempted but failed to deliver
+                        Log::error("Mail sending failed to: {$employee->email}");
+                        $statusMessage = "Failed to send email to {$employee->email}";
+                    } else {
+                        // Mail was sent successfully
+                        Log::info("Mail sent successfully to: {$employee->email}");
+                        $statusMessage = "Email sent successfully to {$employee->email}";
+                    }
+
+                } catch (\Exception $e) {
+                    // Exception occurred while sending
+                    Log::error("Mail sending exception for {$employee->email}: " . $e->getMessage());
+                    $statusMessage = "Error sending email: " . $e->getMessage();
+                }
             }
         }
         else{
