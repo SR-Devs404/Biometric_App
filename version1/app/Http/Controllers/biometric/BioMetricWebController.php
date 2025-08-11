@@ -978,6 +978,7 @@ $menuID = $request->id;
     $workDay = $daysInMonth - $leaveDay;
 
     return view('content.biometric.attendance', compact(
+        'menuID',
         'attendanceList',
         'totalEmp',
         'present',
