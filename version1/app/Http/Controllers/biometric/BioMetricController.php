@@ -582,37 +582,34 @@ private function updateAttendanceData($employee, $date, $shift)
         $sorted = $punches->sortBy('punch_date')->values();
 
         if ($device->break == 0) {
-            // Calculate work time and break time by punch pairs
             for ($i = 0; $i < $sorted->count() - 1; $i++) {
                 $curr = $sorted[$i];
                 $next = $sorted[$i + 1];
 
-                if ($curr->c1 == 1 && $next->c1 == 0) { // IN → OUT
+                if ($curr->c1 == 1 && $next->c1 == 0) { 
                     $totalWorkSeconds += Carbon::parse($curr->punch_date)
                         ->diffInSeconds(Carbon::parse($next->punch_date));
                 }
-                if ($curr->c1 == 0 && $next->c1 == 1) { // OUT → IN = break
+                if ($curr->c1 == 0 && $next->c1 == 1) { 
                     $totalBreakSeconds += Carbon::parse($curr->punch_date)
                         ->diffInSeconds(Carbon::parse($next->punch_date));
                 }
             }
         } else {
-            // For break != 0
             for ($i = 0; $i < $sorted->count() - 1; $i++) {
                 $curr = $sorted[$i];
                 $next = $sorted[$i + 1];
 
-                if ($curr->c1 == 1 && $next->c1 == 0) { // IN → OUT
+                if ($curr->c1 == 1 && $next->c1 == 0) { 
                     $totalWorkSeconds += Carbon::parse($curr->punch_date)
                         ->diffInSeconds(Carbon::parse($next->punch_date));
                 }
-                if ($curr->c1 == 0 && $next->c1 == 1) { // OUT → IN = break
+                if ($curr->c1 == 0 && $next->c1 == 1) { 
                     $totalBreakSeconds += Carbon::parse($curr->punch_date)
                         ->diffInSeconds(Carbon::parse($next->punch_date));
                 }
             }
 
-            // Apply shift break_hours logic
             $shiftBreakSeconds = CarbonInterval::createFromFormat('H:i:s', $shift->break_hours)->totalSeconds ?? 0;
             if ($totalBreakSeconds <= $shiftBreakSeconds) {
                 $totalWorkSeconds -= $shiftBreakSeconds;
@@ -621,31 +618,52 @@ private function updateAttendanceData($employee, $date, $shift)
             }
         }
 
-        // Ensure no negative work time
         $netWorkSeconds = max(0, $totalWorkSeconds);
         $breakTime = gmdate('H:i:s', $totalBreakSeconds);
 
-        // Overtime calculation (exclude from work_time)
         $expectedWorkSeconds = CarbonInterval::createFromFormat('H:i:s', $shift->total_work_hours)->totalSeconds ?? 0;
         $graceBefore = intval($shift->grace_before_start ?? 0);
         $graceAfter = intval($shift->grace_after_end ?? 0);
 
         $shiftStart = Carbon::parse($shift->work_from);
         $shiftEnd = Carbon::parse($shift->work_to);
-
         $graceStart = $shiftStart->copy()->subMinutes($graceBefore);
         $graceEnd = $shiftEnd->copy()->addMinutes($graceAfter);
 
         $overtimeSeconds = 0;
-        if ($netWorkSeconds > $expectedWorkSeconds &&
-            ($inTime->lt($graceStart) || $outTime->gt($graceEnd))) {
-            $overtimeSeconds = $netWorkSeconds - $expectedWorkSeconds;
-            $regularSeconds = $expectedWorkSeconds;
+        $regularSeconds = $netWorkSeconds;
+
+        // ✅ Check if there is an approved OT request for today
+        $otRequests = OvertimeRequest::where('user_id', $employee->id)
+            ->where('status', 14)
+            ->where('ot_type', 13)
+            ->whereDate('ot_date', $date)
+            ->orderBy('id', 'desc')
+            ->get();
+
+        $status = null;
+
+        if ($otRequests->isNotEmpty()) {
+            $otRequest = $otRequests->first();
+            $otFrom = Carbon::parse($otRequest->over_time_from);
+            $otTo = Carbon::parse($otRequest->over_time_to);
+
+            // If outTime is after OT start and inTime is before OT end, calculate overtime
+            if ($outTime->gt($otFrom) && $inTime->lt($otTo)) {
+                $overtimeSeconds = $outTime->diffInSeconds($otFrom);
+                $regularSeconds = $netWorkSeconds - $overtimeSeconds;
+                $status = 13; // Set status to OT type
+            }
         } else {
-            $regularSeconds = $netWorkSeconds;
+            // Default OT logic if no request
+            if ($netWorkSeconds > $expectedWorkSeconds &&
+                ($inTime->lt($graceStart) || $outTime->gt($graceEnd))) {
+                $overtimeSeconds = $netWorkSeconds - $expectedWorkSeconds;
+                $regularSeconds = $expectedWorkSeconds;
+            }
         }
 
-        $workTime = gmdate('H:i:s', $regularSeconds);
+        $workTime = gmdate('H:i:s', max(0, $regularSeconds));
         $overTime = $overtimeSeconds > 0 ? gmdate('H:i:s', $overtimeSeconds) : null;
     }
 
@@ -659,14 +677,13 @@ private function updateAttendanceData($employee, $date, $shift)
         $dayFraction = $inTime->gte($halfShiftTime) ? 1 : 0.5;
     }
 
-
-    if($attendance->status == 12){
-    $status = 12;
+    if ($attendance->status == 12) {
+        $status = 12;
+    } else {
+        if (!$status) { // Keep old logic if OT request didn't set status
+            $status = $dayFraction == 1 ? 5 : 4;
+        }
     }
-    else{
-    $status = $dayFraction == 1 ? 5 : 4;
-    }
-    
 
     $attendance->update([
         'in_time'     => $inTime,
