@@ -1008,11 +1008,25 @@ try {
             $id = $request->id;
         
             $attendance = Attendance::find($id);
+
+            $shift = Shift::find($attendance->shift_id);
          
+            $status = $request->status;
         
             if ($attendance) {
+
+                if($status == 6 || $status == 7 || $status == 8){
+                $attendance->work_time = $shift->work_hours;    
+                }
+                elseif($status ==   12){
+                $attendance->extra_day = 1;    
+                }
+                elseif($status == 5){
+                 $attendance->day = 1;   
+                }
              
                 $attendance->status = $request->status;
+                $attendance->updated_by = Auth::user()->id;
                 $attendance->save();
     
                 DB::commit();
