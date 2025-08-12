@@ -838,6 +838,7 @@ $menuID = $request->id;
         $query->where('departement_id', $department);
         
         $totalEmpQuery->where('department', $department);
+        
         $presentQuery->where('department_id', $department);
         $absentQuery->where('department_id', $department);
         $mlCountQuery->where('department_id', $department);
