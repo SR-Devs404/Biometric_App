@@ -1720,7 +1720,7 @@ $user = Auth::user();
 
         $remainingMinutes = $totalMinutesAllowed - $takenMinutes;
         $overTime = floor($remainingMinutes / 60) + (($remainingMinutes % 60) / 100);
-        $extraDay = $employee->ed - $takenED;
+        $extraDay = $employee->ed ?? 0 - $takenED;
     
 
 
@@ -1839,7 +1839,7 @@ $user = Auth::user();
 
         $remainingMinutes = $totalMinutesAllowed - $takenMinutes;
         $overTime = floor($remainingMinutes / 60) + (($remainingMinutes % 60) / 100);
-        $extraDay = $employee->ed - $takenED;
+        $extraDay = $employee->ed ?? 0 - $takenED;
      
 
 
