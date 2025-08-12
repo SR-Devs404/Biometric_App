@@ -621,11 +621,12 @@ $isNavbar = false;
 
   </form>
 </div>
-
-      <div class="modal-footer">
+    @if (auth()->user()->role_id != 4)
+    <div class="modal-footer">
         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
         <button type="submit" class="btn btn-primary" form="user-form">Update</button>
       </div>
+    @endif        
     </div>
   </div>
 </div>
@@ -862,10 +863,13 @@ $(document).ready(function () {
     document.getElementById('status-id').value = roleID;
 
     $('#att-status').val(status).trigger('change');
-
+    let role = @json(auth()->user()->role_id);
     // Show the modal
+  if (role != 4) {
     var modal = new bootstrap.Modal(document.getElementById('statusModal'), {});
     modal.show();
+  }
+    
 }
 </script>
 <script>
