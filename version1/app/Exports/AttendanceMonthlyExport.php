@@ -132,46 +132,44 @@ class AttendanceMonthlyExport implements FromCollection, WithHeadings, WithColum
     public function headings(): array
 {
     return [
-        'Sno',
-        'Month',
-        'Name',
-        'Employee Code',
-        'Present',
-        'Absent',
-        'Medical Leave',
-        'Casual Leave',
-        'Special Circumstances',
-        'Out Side Work',
-        'Extra Day',
-        'Work Hours',
-        'Break Hours',
-        'Over Time',
-        'Out Side Work',
-        'Missed Punch',
+        'Sno',                   // A
+        'Month',                 // B
+        'Name',                  // C
+        'Employee Code',         // D
+        'Present',               // E
+        'Absent',                // F
+        'Medical Leave',         // G
+        'Casual Leave',          // H
+        'Special Circumstances', // I
+        'Out Side Work',         // J
+        'Extra Day',             // K
+        'Work Hours',            // L
+        'Break Hours',           // M
+        'Over Time',             // N
+        'Out Side Work',         // O
+        'Missed Punch',          // P
     ];
 }
-
 
 public function columnWidths(): array
 {
     return [
         'A' => 6,   // Sno
-        'B' => 20,  // Status
-        'C' => 15,  // Date
-        'D' => 25,  // Name
-        'E' => 18,  // Employee Code
-        'F' => 12,  // Punch In
-        'G' => 12,  // Punch Out
-        'H' => 15,  // Work Hours
-        'I' => 15,  // Break Hours
-        'J' => 15,  // Over Time
-        'K' => 18,  // Out Side Work
-        'L' => 18,  // Shift
-        'M' => 20,  // Branch
-        'N' => 20,  // Department
-        'O' => 20,  // Group
-        'P' => 18,  // Role
-        'Q' => 30,  // Note
+        'B' => 15,  // Month
+        'C' => 25,  // Name
+        'D' => 18,  // Employee Code
+        'E' => 12,  // Present
+        'F' => 12,  // Absent
+        'G' => 15,  // Medical Leave
+        'H' => 15,  // Casual Leave
+        'I' => 20,  // Special Circumstances
+        'J' => 18,  // Out Side Work
+        'K' => 12,  // Extra Day
+        'L' => 15,  // Work Hours
+        'M' => 15,  // Break Hours
+        'N' => 15,  // Over Time
+        'O' => 18,  // Out Side Work
+        'P' => 18,  // Missed Punch
     ];
 }
 
