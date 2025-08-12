@@ -583,7 +583,7 @@ $isNavbar = false;
     <div class="row mb-4">
       <div class="col-md-12">
         <div class="form-floating form-floating-outline">
-          <input type="text" class="form-control" id="name" name="name" placeholder="Name" required />
+          <input type="text" class="form-control" id="name" name="name" placeholder="Name" readonly />
           <label for="name"><i class="mdi mdi-account"></i> Name</label>
         </div>
       </div>
@@ -770,251 +770,6 @@ flatpickr("#out_side_work", {
 });
 
 </script>
-
-<script>
-    document.addEventListener('DOMContentLoaded', function () {
-    document.querySelectorAll('.salary-details').forEach(item => {
-        item.addEventListener('click', function () {
-            let row = this.closest('tr');
-
-            // Get data from row attributes
-            let id = row.getAttribute('data-id');
-            let userID = row.getAttribute('data-userID');
-            let baseSalary = row.getAttribute('data-baseSalary');
-            let pf = row.getAttribute('data-pf');
-            let esi = row.getAttribute('data-esi');
-            let pt = row.getAttribute('data-pt');
-            let tds = row.getAttribute('data-tds');
-            let lwp = row.getAttribute('data-lwp');
-            let ml = row.getAttribute('data-ml');
-          
-            // Populate modal fields
-            document.getElementById('salaryModalLabel').innerText = `Employee: ${userID}`;
-            document.getElementById('salary_id').value = id;
-            document.getElementById('base_salary').value = baseSalary;
-            document.getElementById('pf').value = pf;
-            document.getElementById('esi').value = esi;
-            document.getElementById('pt').value = pt;
-            document.getElementById('tds').value = tds;
-            document.getElementById('lwp').value = lwp;
-            document.getElementById('ml').value = ml;
-            
-            // Show the modal
-            var modal = new bootstrap.Modal(document.getElementById('salaryModal'), {});
-            modal.show();
-        });
-    });
-
-
-});
-
-</script>
-
-<script>
-    document.addEventListener('DOMContentLoaded', function () {
-    document.querySelectorAll('.bank-details').forEach(item => {
-        item.addEventListener('click', function () {
-            let row = this.closest('tr');
-
-            // Get data from row attributes
-            let id = row.getAttribute('data-id');
-            let userID = row.getAttribute('data-userID');
-            let bank_name = row.getAttribute('data-bank-name');
-            let ac_no = row.getAttribute('data-ac-no');
-            let ifsc = row.getAttribute('data-ifsc-code');
-            let branch = row.getAttribute('data-branch');
-            let bank_address = row.getAttribute('data-address-bank');
-            let bank_id = row.getAttribute('data-bank-id') || 0;
-
-            // Populate modal fields
-            document.getElementById('bankModalLabel').innerText = `Employee: ${userID}`;
-            document.getElementById('bank_user_id').value = id;
-            document.getElementById('bank_id').value = bank_id;
-            document.getElementById('bank_name').value = bank_name;
-            document.getElementById('branch').value = branch;
-            document.getElementById('ac_no').value = ac_no;
-            document.getElementById('ifsc').value = ifsc;
-            document.getElementById('bank_address').value = bank_address;
-
-            // Show the modal
-            var modal = new bootstrap.Modal(document.getElementById('bankModal'), {});
-            modal.show();
-        });
-    });
-
-
-});
-
-</script>
-
-
-
-<script>
-$(document).ready(function () {
-    // Prevent form submission on Enter key press
-    $('#salary-form').on('keydown', function (e) {
-        if (e.key === "Enter") {
-            e.preventDefault(); // Stop form submission
-        }
-    });
-
-    $('#salary-form').on('submit', function (e) {
-        e.preventDefault();
-        $('#salaryModal').modal('hide');
-
-        Swal.fire({
-            title: 'Are you sure?',
-            icon: 'warning',
-            showCancelButton: true,
-            confirmButtonColor: '#3085d6',
-            cancelButtonColor: '#d33',
-            confirmButtonText: 'Yes, submit it!',
-            reverseButtons: true,
-        }).then((result) => {
-            if (result.isConfirmed) {
-                const formData = $(this).serialize();
-                showLoader();
-                $.ajax({
-                    url: "{{ route('employee-pay-update') }}",
-                    type: 'POST',
-                    data: formData,
-                    success: function (response) {
-                        if (response.success) {
-                          hideLoader();
-                            showAlert(response.message, 'alert-success', 'mdi mdi-check-circle-outline');
-                            setTimeout(() => {
-                                location.reload();
-                            }, 3000);
-                        } else {
-                          hideLoader();
-                            showAlert(response.message, 'alert-danger', 'mdi mdi-alert-outline');
-                            setTimeout(() => {
-                                // location.reload();
-                            }, 3000);
-                        }
-                    },
-                    error: function (xhr, status, error) {
-                      hideLoader();
-                        const message = xhr.responseJSON?.message || 'An unexpected error occurred.';
-                        showAlert(message, 'alert-danger', 'mdi mdi-alert-outline');
-                        setTimeout(() => {
-                            // location.reload();
-                        }, 3000);
-                    }
-                });
-            }
-        });
-    });
-
-    function showLoader() {
-        $('#loadingOverlay').fadeIn();
-    }
-
-    function hideLoader() {
-        $('#loadingOverlay').fadeOut();
-    }
-
-    function showAlert(message, alertType, iconClass) {
-        $('#alertMessage').text(message);
-        $('#alertContainer').removeClass('alert-success alert-danger').addClass(alertType);
-        $('#alertContainer').show();
-        $('#alertContainer .icon-left i').attr('class', iconClass);
-
-        $('.progress-bar').css('width', '100%');
-        setTimeout(() => {
-            $('.progress-bar').css('width', '0%');
-        }, 50);
-
-        setTimeout(() => {
-            $('#alertContainer').fadeOut();
-        }, 3000);
-    }
-});
-</script>
-
-<script>
-$(document).ready(function () {
-    // Prevent form submission on Enter key press
-    $('#bank-form').on('keydown', function (e) {
-        if (e.key === "Enter") {
-            e.preventDefault(); // Stop form submission
-        }
-    });
-
-    $('#bank-form').on('submit', function (e) {
-        e.preventDefault();
-        $('#bankModal').modal('hide');
-
-        Swal.fire({
-            title: 'Are you sure?',
-            icon: 'warning',
-            showCancelButton: true,
-            confirmButtonColor: '#3085d6',
-            cancelButtonColor: '#d33',
-            confirmButtonText: 'Yes, submit it!',
-            reverseButtons: true,
-        }).then((result) => {
-            if (result.isConfirmed) {
-                const formData = $(this).serialize();
-                showLoader();
-                $.ajax({
-                    url: "{{ route('employee-bank-update') }}",
-                    type: 'POST',
-                    data: formData,
-                    success: function (response) {
-                        if (response.success) {
-                          hideLoader();
-                            showAlert(response.message, 'alert-success', 'mdi mdi-check-circle-outline');
-                            setTimeout(() => {
-                                location.reload();
-                            }, 3000);
-                        } else {
-                          hideLoader();
-                            showAlert(response.message, 'alert-danger', 'mdi mdi-alert-outline');
-                            setTimeout(() => {
-                                // location.reload();
-                            }, 3000);
-                        }
-                    },
-                    error: function (xhr, status, error) {
-                      hideLoader();
-                        const message = xhr.responseJSON?.message || 'An unexpected error occurred.';
-                        showAlert(message, 'alert-danger', 'mdi mdi-alert-outline');
-                        setTimeout(() => {
-                            // location.reload();
-                        }, 3000);
-                    }
-                });
-            }
-        });
-    });
-
-    function showLoader() {
-        $('#loadingOverlay').fadeIn();
-    }
-
-    function hideLoader() {
-        $('#loadingOverlay').fadeOut();
-    }
-
-    function showAlert(message, alertType, iconClass) {
-        $('#alertMessage').text(message);
-        $('#alertContainer').removeClass('alert-success alert-danger').addClass(alertType);
-        $('#alertContainer').show();
-        $('#alertContainer .icon-left i').attr('class', iconClass);
-
-        $('.progress-bar').css('width', '100%');
-        setTimeout(() => {
-            $('.progress-bar').css('width', '0%');
-        }, 50);
-
-        setTimeout(() => {
-            $('#alertContainer').fadeOut();
-        }, 3000);
-    }
-});
-</script>
-
   
 <script>
 $(document).ready(function () {
@@ -1099,26 +854,6 @@ $(document).ready(function () {
 });
 </script>
   
-
-<script>
-    let clickTimer = null;
-
-    function handleClick(event, url) {
-        event.preventDefault(); // Prevent the default link action
-
-        if (clickTimer) {
-            clearTimeout(clickTimer); // Clear the single click timer
-            clickTimer = null; // Reset the timer
-            window.location = url; // Navigate to the URL on double click
-        } else {
-            // Set a timer for the single click action
-            clickTimer = setTimeout(function() {
-                clickTimer = null; // Reset the timer
-                // Optionally, you can handle single click behavior here if needed
-            }, 300); // Time duration to distinguish between single and double click
-        }
-    }
-</script>
 <script>
   function openStatusModal(roleID, status) {
 
@@ -1151,20 +886,20 @@ $(document).ready(function () {
         }).then((result) => {
             if (result.isConfirmed) {
                 const formData = $(this).serialize();
-
+                showLoader();
                 $.ajax({
                     url: "{{ route('attendance-status-update') }}",
                     type: 'POST',
                     data: formData,
                     success: function (response) {
                         if (response.success) {
-                            
+                            hideLoader();
                             showAlert(response.message, 'alert-success', 'mdi mdi-check-circle-outline');
                             setTimeout(() => {
                                 location.reload();
                             }, 3000);
                         } else {
-                            
+                            hideLoader();
                             showAlert(response.message, 'alert-danger', 'mdi mdi-alert-outline');
                             setTimeout(() => {
                                 // location.reload();
@@ -1183,6 +918,14 @@ $(document).ready(function () {
             }
         });
     });
+
+    function showLoader() {
+        $('#loadingOverlay').fadeIn();
+    }
+
+    function hideLoader() {
+        $('#loadingOverlay').fadeOut();
+    }
 
     function showAlert(message, alertType, iconClass) {
         $('#alertMessage').text(message);
