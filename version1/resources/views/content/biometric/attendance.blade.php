@@ -1,6 +1,11 @@
 @php
 use Carbon\Carbon;
 @endphp
+@php
+$isMenu = false;
+$navbarHideToggle = false;
+$isNavbar = false;
+@endphp
 
 @extends('layouts/contentNavbarLayout')
 @section('title', 'Attendance')
@@ -354,14 +359,14 @@ use Carbon\Carbon;
         <!-- Group Select -->
 <div class="col-md-3">
     <div class="form-floating form-floating-outline">
-        <select class="form-select text-capitalize" id="pageNO" name="pageNO" onchange="this.form.submit()">
-            <option value="10" {{ !request()->has('pageNO') || request('pageNO') == '10' ? 'selected' : '' }}>10</option>
-            <option value="25" {{ request('pageNO') == '25' ? 'selected' : '' }}>25</option>
-            <option value="50" {{ request('pageNO') == '50' ? 'selected' : '' }}>50</option>
-            <option value="75" {{ request('pageNO') == '75' ? 'selected' : '' }}>75</option>
-            <option value="100" {{ request('pageNO') == '100' ? 'selected' : '' }}>100</option>
+        <select class="form-select text-capitalize" id="pageNo" name="pageNo" onchange="this.form.submit()">
+            <option value="10" {{ !request()->has('pageNo') || request('pageNo') == '10' ? 'selected' : '' }}>10</option>
+            <option value="25" {{ request('pageNo') == '25' ? 'selected' : '' }}>25</option>
+            <option value="50" {{ request('pageNo') == '50' ? 'selected' : '' }}>50</option>
+            <option value="75" {{ request('pageNo') == '75' ? 'selected' : '' }}>75</option>
+            <option value="100" {{ request('pageNo') == '100' ? 'selected' : '' }}>100</option>
         </select>
-        <label for="pageNO"><i class="mdi mdi-format-list-numbered"></i> Page Count</label>
+        <label for="pageNo"><i class="mdi mdi-format-list-numbered"></i> Page Count</label>
     </div>
 </div>
 
