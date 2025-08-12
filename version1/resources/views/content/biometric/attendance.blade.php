@@ -434,6 +434,10 @@ $isNavbar = false;
             data-device="{{ $attendance->deviceInfo->device_id ?? '' }}"
             data-shift="{{ $attendance->shiftInfo->shift ?? '' }}"
             data-group="{{ $attendance->groupInfo->name ?? '' }}"
+            data-workTime="{{ $attendance->work_time }}"
+            data-breakTime="{{ $attendance->break_time }}"
+            data-overTime="{{ $attendance->over_time }}"
+            data-outSideWork="{{ $attendance->out_side_work }}"
 
     
           >
@@ -585,103 +589,32 @@ $isNavbar = false;
       </div>
     </div>
 
-    <!-- Employee Code & Mobile -->
     <div class="row mb-2">
       <div class="col-md-6 mb-2">
         <div class="form-floating form-floating-outline">
-          <input type="text" class="form-control" id="emp_code" name="emp_code" placeholder="E01"/>
-          <label for="emp_code"><i class="mdi mdi-card-account-details"></i> Employee Code</label>
+          <input type="number" step="0.1" class="form-control" id="work_time" name="work_time" placeholder="00.00" required/>
+          <label for="work_time"><i class="mdi mdi-clock-outline"></i> Work Hours</label>
         </div>
       </div>
       <div class="col-md-6">
         <div class="form-floating form-floating-outline">
-          <input type="text" class="form-control" id="mobile_no" name="mobile" placeholder="123456" required 
-                 pattern="\d{10}" maxlength="10" minlength="10" 
-                 title="Enter exactly 10 digits"
-                 oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 10);" />
-          <label for="mobile_no"><i class="mdi mdi-phone"></i> Mobile Number</label>
+          <input type="number" step="0.1" class="form-control" id="break_time" name="break_time" placeholder="00.00" required/>
+          <label for="break_time"><i class="mdi mdi-coffee-outline"></i> Break Hours</label>
         </div>
       </div>
     </div>
 
-    <!-- Email -->
-    <div class="row mb-4">
-      <div class="col-md-12">
-        <div class="form-floating form-floating-outline">
-          <input type="email" class="form-control" id="email" name="email" placeholder="example@gmail.com" />
-          <label for="email"><i class="mdi mdi-email"></i> Email</label>
-        </div>
-      </div>
-    </div>
-
-    <!-- PAN & Department -->
-    <div class="row mb-4">
-      <div class="col-md-12">
-        <div class="form-floating form-floating-outline">
-          <input type="text" class="form-control" id="pan" name="pan" placeholder="ABC123" />
-          <label for="pan"><i class="mdi mdi-identifier"></i> PAN</label>
-        </div>
-      </div>
-    </div>
-
-    <!-- Role -->
     <div class="row mb-2">
       <div class="col-md-6 mb-2">
         <div class="form-floating form-floating-outline">
-          <select id="role" name="role" class="form-select text-capitalize" required>
-            <option value="" disabled selected>Select Role</option>
-            @foreach($roles as $role)
-              <option value="{{ $role->id }}">{{ $role->role }}</option>
-            @endforeach
-          </select>
-          <label for="role"><i class="mdi mdi-account-badge"></i> Role</label>
+          <input type="number" step="0.1" class="form-control" id="over_time" name="over_time" placeholder="00.00" required/>
+          <label for="over_time"><i class="mdi mdi-timer-plus-outline"></i> Over Time</label>
         </div>
       </div>
       <div class="col-md-6">
         <div class="form-floating form-floating-outline">
-          <select id="department" name="department" class="form-select text-capitalize" required>
-            <option value="" disabled selected>Select Department</option>
-            @foreach($departments as $department)
-              <option value="{{ $department->id }}">{{ $department->name }}</option>
-            @endforeach
-          </select>
-          <label for="department"><i class="mdi mdi-office-building"></i> Department</label>
-        </div>
-      </div>
-    </div>
-
-    <!-- Group & Shift -->
-    <div class="row mb-2">
-      <div class="col-md-6 mb-2">
-        <div class="form-floating form-floating-outline">
-          <select id="group" name="group" class="form-select text-capitalize" required>
-            <option value="" disabled selected>Select Group</option>
-            @foreach($groups as $group)
-              <option value="{{ $group->id }}">{{ $group->name }}</option>
-            @endforeach
-          </select>
-          <label for="group"><i class="mdi mdi-account-group"></i> Group</label>
-        </div>
-      </div>
-      <div class="col-md-6">
-        <div class="form-floating form-floating-outline">
-          <select id="shift" name="shift" class="form-select text-capitalize" required>
-            <option value="" disabled selected>Select Shift</option>
-            @foreach($shifts as $shift)
-              <option value="{{ $shift->id }}">{{ $shift->shift }}</option>
-            @endforeach
-          </select>
-          <label for="shift"><i class="mdi mdi-clock-outline"></i> Shift</label>
-        </div>
-      </div>
-    </div>
-
-    <!-- Address -->
-    <div class="row mb-4">
-      <div class="col-md-12">
-        <div class="form-floating form-floating-outline">
-          <textarea id="address" name="address" class="form-control" style="height: 100px" placeholder="Address"></textarea>
-          <label for="address"><i class="mdi mdi-map-marker"></i> Address</label>
+          <input type="number" step="0.1" class="form-control" id="out_side_work" name="out_side_work" placeholder="00.00" required/>
+          <label for="out_side_work"><i class="mdi mdi-briefcase-outline"></i> Outside Hours</label>
         </div>
       </div>
     </div>
@@ -784,19 +717,7 @@ $isNavbar = false;
             let id = row.getAttribute('data-id');
             let userID = row.getAttribute('data-userID');
             let name = row.getAttribute('data-name');
-            let mobileNo = row.getAttribute('data-mobileNo');
-            let email = row.getAttribute('data-email');
-            let address = row.getAttribute('data-address');
-            let department = row.getAttribute('data-department');
-            let empCode = row.getAttribute('data-empCode');
-            let pan = row.getAttribute('data-pan');
-            let roleID = row.getAttribute('data-roleID');
-            let deviceID = row.getAttribute('data-deviceID');
-            let shiftID = row.getAttribute('data-shiftID');
-            let groupID = row.getAttribute('data-groupID');
-            let role = row.getAttribute('data-role');
-            let device = row.getAttribute('data-device');
-            let shift = row.getAttribute('data-shift');
+        
 
           
             // Populate modal fields
@@ -808,18 +729,6 @@ $isNavbar = false;
             document.getElementById('email').value = email;
             document.getElementById('emp_code').value = empCode;
             document.getElementById('pan').value = pan;
-            if (department != 0) {
-            document.getElementById('department').value = department;
-            }
-            if (roleID != 0) {
-              document.getElementById('role').value = roleID;
-            }
-            if (shiftID != 0) {
-              document.getElementById('shift').value = shiftID;
-            }
-            if (groupID != 0) {
-              document.getElementById('group').value = groupID;
-            }
             
             
 
