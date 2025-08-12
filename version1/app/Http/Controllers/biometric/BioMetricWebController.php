@@ -835,7 +835,7 @@ $menuID = $request->id;
     }
 
     if ($department != 0) {
-        $query->where('departement_id', $department);
+        $query->where('department_id', $department);
         
         $totalEmpQuery->where('department', $department);
         
