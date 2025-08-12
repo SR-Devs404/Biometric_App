@@ -860,7 +860,7 @@ $isNavbar = false;
         document.getElementById('role_id').value = "0";
         document.getElementById('department_id').value = "0";
         document.getElementById('user_id').value = "0";
-        document.getElementById('page').value = "10";
+        document.getElementById('pageNo').value = "10";
         document.getElementById('FilterTransaction').value = "0";
 
         // Reset input fields (Date Range and Search)
