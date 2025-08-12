@@ -1088,6 +1088,43 @@ public function attendanceUpdate(Request $request){
 
 }
 
+public function attendanceNoteUpdate(Request $request){
+    $request->validate([
+        'id' => 'required|integer',      
+    ]);
+  
+    try {
+        // Start the transaction
+        DB::beginTransaction();
+
+        $user = Auth::user();
+
+        $id = $request->id;
+
+        $attendance = Attendance::find($id);
+
+        if($attendance){
+            $attendance->note = $request->note;
+            $attendance->updated_by = $user->id;
+            $attendance->save();
+        }
+
+        
+        DB::commit();
+
+        return response()->json(['success' => true, 'message' => 'Note updated successfully!'], 200);
+
+    } catch (\Exception $e) {
+        // Rollback the transaction on error
+        if (DB::transactionLevel() > 0) {
+            DB::rollBack();
+        }
+
+        return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 400);
+    }
+
+}
+
 public function leaveRequestList(Request $request){
 
    $user = Auth::user();
