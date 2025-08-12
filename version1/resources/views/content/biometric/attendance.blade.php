@@ -592,13 +592,13 @@ $isNavbar = false;
     <div class="row mb-2">
       <div class="col-md-6 mb-2">
         <div class="form-floating form-floating-outline">
-          <input type="time" step="1" class="form-control" id="work_time" name="work_time" placeholder="00.00" required/>
+          <input type="time" step="1" class="form-control" id="work_time" name="work_time" required/>
           <label for="work_time"><i class="mdi mdi-clock-outline"></i> Work Hours</label>
         </div>
       </div>
       <div class="col-md-6">
         <div class="form-floating form-floating-outline">
-          <input type="time" step="1" class="form-control" id="break_time" name="break_time" placeholder="00.00" required/>
+          <input type="time" step="1" class="form-control" id="break_time" name="break_time" required/>
           <label for="break_time"><i class="mdi mdi-coffee-outline"></i> Break Hours</label>
         </div>
       </div>
@@ -607,13 +607,13 @@ $isNavbar = false;
     <div class="row mb-2">
       <div class="col-md-6 mb-2">
         <div class="form-floating form-floating-outline">
-          <input type="time" step="1" class="form-control" id="over_time" name="over_time" placeholder="00.00" required/>
+          <input type="time" step="1" class="form-control" id="over_time" name="over_time" required/>
           <label for="over_time"><i class="mdi mdi-timer-plus-outline"></i> Over Time</label>
         </div>
       </div>
       <div class="col-md-6">
         <div class="form-floating form-floating-outline">
-          <input type="time" step="1" class="form-control" id="out_side_work" name="out_side_work" placeholder="00.00" required/>
+          <input type="time" step="1" class="form-control" id="out_side_work" name="out_side_work" required/>
           <label for="out_side_work"><i class="mdi mdi-briefcase-outline"></i> Outside Hours</label>
         </div>
       </div>
@@ -639,6 +639,14 @@ $isNavbar = false;
 @section('page-script')
 <script src="https://code.jquery.com/ui/1.13.0/jquery-ui.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+<script>
+flatpickr("#work_time", {
+    enableTime: true,
+    noCalendar: true,
+    dateFormat: "H:i:S", // 24-hour format
+    time_24hr: true
+});
+</script>
 <script>
     function resetFilters() {
         // Reset select fields
