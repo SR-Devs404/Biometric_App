@@ -717,18 +717,21 @@ $isNavbar = false;
             let id = row.getAttribute('data-id');
             let userID = row.getAttribute('data-userID');
             let name = row.getAttribute('data-name');
-        
+            let empCode = row.getAttribute('data-empCode');
+            let breakTime = row.getAttribute('data-breakTime');
+            let workTime = row.getAttribute('data-workTime');
+            let overTime = row.getAttribute('data-overTime');
+            let outSideWork = row.getAttribute('data-outSideWork');
 
           
             // Populate modal fields
-            document.getElementById('userModalLabel').innerText = `Employee: ${userID}`;
+            document.getElementById('userModalLabel').innerText = `Employee: ${empCode}`;
             document.getElementById('id').value = id;
             document.getElementById('name').value = name;
-            document.getElementById('mobile_no').value = mobileNo;
-            document.getElementById('address').value = address;
-            document.getElementById('email').value = email;
-            document.getElementById('emp_code').value = empCode;
-            document.getElementById('pan').value = pan;
+            document.getElementById('work_time').value = breakTime;
+            document.getElementById('break_time').value = workTime;
+            document.getElementById('over_time').value = overTime;
+            document.getElementById('out_side_work').value = outSideWork;
             
             
 
