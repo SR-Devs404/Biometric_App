@@ -1,6 +1,7 @@
 <?php
 
 use App\Exports\AttendanceDailyExport;
+use App\Exports\AttendanceMonthlyExport;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\dashboard\Analytics;
 use App\Http\Controllers\authentications\LoginBasic;
@@ -131,6 +132,12 @@ Route::get('/export-daily-attendance', function () {
     $filters = request()->only(['device_id','shift_id','group_id','role_id','department_id','status_id','filter_date_range','search']); // Get the filters from the request
     return Excel::download(new AttendanceDailyExport($filters), 'Attendance_Daily_Report_' . date('d-M-Y') . '.xlsx');
 })->name('export-daily-attendance');
+
+Route::get('/export-monthly-attendance', function () {
+    $filters = request()->only(['device_id','shift_id','group_id','role_id','department_id','status_id','filter_date_range','search']); // Get the filters from the request
+    return Excel::download(new AttendanceMonthlyExport($filters), 'Attendance_Monthly_Report_' . date('d-M-Y') . '.xlsx');
+})->name('export-monthly-attendance');
+
 
 Route::get('/export-department-list', function () {
     $filters = request()->only(['filter_date_range','search']); 

@@ -366,16 +366,17 @@ $isNavbar = false;
         </a>
         </li>
         <li>
-        <a class="dropdown-item" href="{{ route('export-daily-attendance', [
-              'invoice_client' => request('invoice_client') ?? 0,
-              'invoice_no' => request('invoice_no') ?? 0,
+        <a class="dropdown-item" href="{{ route('export-monthly-attendance', [
+              'device_id' => request('device_id') ?? 0,
+              'shift_id' => request('shift_id') ?? 0,
+              'group_id' => request('group_id') ?? 0,
+              'role_id' => request('role_id') ?? 0,
+              'department_id' => request('department_id') ?? 0,
               'status_id' => request('status_id') ?? 0,
               'filter_date_range' => request('filter_date_range') ?? "",
               'search' => request('search') ?? "",
-              'type' => 0,
-              'gst_type' => request('gst_type') ?? 0
           ]) }}">
-              Self Export
+              Monthly Export
         </a>
         </li>
     </ul>
