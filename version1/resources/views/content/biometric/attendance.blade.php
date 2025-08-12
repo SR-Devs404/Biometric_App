@@ -735,8 +735,8 @@ flatpickr("#work_time", {
             document.getElementById('userModalLabel').innerText = `Employee: ${empCode}`;
             document.getElementById('id').value = id;
             document.getElementById('name').value = name;
-            document.getElementById('work_time').value = breakTime;
-            document.getElementById('break_time').value = workTime;
+            document.getElementById('work_time').value = workTime;
+            document.getElementById('break_time').value = breakTime;
             document.getElementById('over_time').value = overTime;
             document.getElementById('out_side_work').value = outSideWork;
             
