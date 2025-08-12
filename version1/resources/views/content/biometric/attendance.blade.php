@@ -27,7 +27,7 @@ $isNavbar = false;
 }
 </style>
 <div class="layout-demo-info mb-4">
-    <button class="btn btn-primary" type="button" onclick="history.back()">Go Back</button>
+    <button class="btn btn-primary" type="button"  onclick="window.location.href='{{ url('dashboard-analytics') }}'">Go Back</button>
     <button class="btn btn-warning" type="button" onclick="location.reload()">Refresh</button>
 </div>
 <div class="row g-4 mb-6">
@@ -218,7 +218,7 @@ $isNavbar = false;
                         <button type="button" class="btn btn-danger ms-2" onclick="resetFilters()">Reset Filters</button>
 
         </div>
-        <form method="GET" action="{{ route('dashboard-analytics') }}" id="filterForm">
+        <form method="GET" action="{{ route('attendance') }}" id="filterForm">
             <div class="d-flex justify-content-between align-items-center row pt-2 pb-1 gap-2 gap-md-0 gx-2">
               <input type="hidden" id="filter_menu_id" name="id" value="{{ $menuID }}">
 
