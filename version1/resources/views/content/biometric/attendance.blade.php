@@ -646,6 +646,24 @@ flatpickr("#work_time", {
     dateFormat: "H:i:S", // 24-hour format
     time_24hr: true
 });
+flatpickr("#break_time", {
+    enableTime: true,
+    noCalendar: true,
+    dateFormat: "H:i:S", // 24-hour format
+    time_24hr: true
+});
+flatpickr("#over_time", {
+    enableTime: true,
+    noCalendar: true,
+    dateFormat: "H:i:S", // 24-hour format
+    time_24hr: true
+});
+flatpickr("#out_side_work", {
+    enableTime: true,
+    noCalendar: true,
+    dateFormat: "H:i:S", // 24-hour format
+    time_24hr: true
+});
 </script>
 <script>
     function resetFilters() {
