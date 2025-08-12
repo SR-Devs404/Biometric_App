@@ -124,8 +124,8 @@ class AttendanceDailyExport implements FromCollection, WithHeadings, WithColumnW
             'Shift' => optional($attendance->shiftInfo)->shift,
             'Branch' => optional($attendance->deviceInfo)->branch,
             'Department' => optional($attendance->departmentInfo)->name,
-            'Group' => optional($attendance->groupInfo)->role,
-            'Role' => optional($attendance->roleInfo)->employee_code,
+            'Group' => optional($attendance->groupInfo)->name,
+            'Role' => optional($attendance->roleInfo)->role,
             'Note' => $attendance->note,
         ];
     });
