@@ -1047,6 +1047,47 @@ try {
 
 }
 
+public function attendanceUpdate(Request $request){
+    $request->validate([
+        'work_time' => 'required',
+        'id' => 'required|integer',      
+    ]);
+  
+    try {
+        // Start the transaction
+        DB::beginTransaction();
+
+        $user = Auth::user();
+
+        $id = $request->id;
+
+        $attendance = Attendance::find($request->id);
+
+        if($attendance){
+            $attendance->work_time = $request->work_time;
+            $attendance->break_time = $request->break_time;
+            $attendance->over_time = $request->over_time;
+            $attendance->out_side_work = $request->out_side_work;
+            $attendance->updated_by = $user->id;
+            $attendance->save();
+        }
+
+        
+        DB::commit();
+
+        return response()->json(['success' => true, 'message' => 'Attendance updated successfully!'], 200);
+
+    } catch (\Exception $e) {
+        // Rollback the transaction on error
+        if (DB::transactionLevel() > 0) {
+            DB::rollBack();
+        }
+
+        return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 400);
+    }
+
+}
+
 public function leaveRequestList(Request $request){
 
    $user = Auth::user();
