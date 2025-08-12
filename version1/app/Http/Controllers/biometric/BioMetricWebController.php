@@ -756,7 +756,7 @@ $menuID = $request->id;
     $role = $request->input('role_id', 0);
     $department = $request->input('department_id', 0);
     $statusId = $request->input('status_id', 0);
-    $page = $request->input('page', 10);
+    $page = $request->input('pageNo', 10);
     $filterDateRange = $request->input('filter_date_range');
     $search = $request->input('search');
 
