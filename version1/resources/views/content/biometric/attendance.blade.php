@@ -1,11 +1,6 @@
 @php
 use Carbon\Carbon;
 @endphp
-@php
-$isMenu = false;
-$navbarHideToggle = false;
-$isNavbar = false;
-@endphp
 
 @extends('layouts/contentNavbarLayout')
 @section('title', 'Attendance')
