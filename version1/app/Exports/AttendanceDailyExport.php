@@ -141,11 +141,20 @@ public function styles(Worksheet $sheet)
 {
     foreach ($this->exportData as $rowIndex => $attendance) {
         if (!empty($attendance['Status Color'])) {
-            $sheet->getStyle('B' . ($rowIndex + 2))
+            $cell = 'B' . ($rowIndex + 2);
+
+            // Background color
+            $sheet->getStyle($cell)
                 ->getFill()
                 ->setFillType(\PhpOffice\PhpSpreadsheet\Style\Fill::FILL_SOLID)
                 ->getStartColor()
                 ->setRGB(ltrim($attendance['Status Color'], '#'));
+
+            // Make text white and bold
+            $sheet->getStyle($cell)->getFont()
+                ->setBold(true)
+                ->getColor()
+                ->setRGB('FFFFFF');
         }
     }
 }
