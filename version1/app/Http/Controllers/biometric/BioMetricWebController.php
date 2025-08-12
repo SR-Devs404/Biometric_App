@@ -1266,8 +1266,8 @@ $user = Auth::user();
         $takenMLeaves = LeaveRequest::where('leave_type',6)->whereNot('status',11)->sum('total_days');
         $takenCLeaves = LeaveRequest::where('leave_type', 7)->whereNot('status',11)->sum('total_days');
 
-        $medicalLeave = $employee->ml - $takenMLeaves;
-        $casualLeave = $employee->lwp - $takenCLeaves;
+        $medicalLeave = $employee->ml ?? 0 - $takenMLeaves;
+        $casualLeave = $employee->lwp ?? 0 - $takenCLeaves;
      
 
 
