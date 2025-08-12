@@ -1372,8 +1372,8 @@ $user = Auth::user();
         $takenMLeaves = LeaveRequest::where('leave_type',6)->whereNot('status',11)->sum('total_days');
         $takenCLeaves = LeaveRequest::where('leave_type', 7)->whereNot('status',11)->sum('total_days');
 
-        $medicalLeave = $employee->ml - $takenMLeaves;
-        $casualLeave = $employee->lwp - $takenCLeaves;
+        $medicalLeave = $employee->ml ?? 0 - $takenMLeaves;
+        $casualLeave = $employee->lwp ?? 0 - $takenCLeaves;
      
 
 
@@ -1713,7 +1713,7 @@ $user = Auth::user();
 
         $takenED = OvertimeRequest::where('ot_type', 12)->whereNot('status',14)->sum('ed');
 
-        $decimal = $employee->ot;
+        $decimal = $employee->ot ?? 0;
         $hours = floor($decimal); // 2
         $minutes = ($decimal - $hours) * 100; // 30
         $totalMinutesAllowed = ($hours * 60) + $minutes; // 150
@@ -1832,7 +1832,7 @@ $user = Auth::user();
 
         $takenED = OvertimeRequest::where('ot_type', 12)->whereNot('status',14)->sum('ed');
 
-        $decimal = $employee->ot;
+        $decimal = $employee->ot ?? 0;
         $hours = floor($decimal); // 2
         $minutes = ($decimal - $hours) * 100; // 30
         $totalMinutesAllowed = ($hours * 60) + $minutes; // 150
