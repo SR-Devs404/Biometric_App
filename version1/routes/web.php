@@ -87,6 +87,7 @@ Route::post('/employee-login-update', [BioMetricWebController::class, 'employeeL
 
 Route::get('/attendance', [BioMetricWebController::class, 'attendanceList'])->name('attendance');
 Route::post('/attendance-status-update', [BioMetricWebController::class, 'attendanceStatusUpdate'])->name('attendance-status-update');
+Route::post('/attendance-update', [BioMetricWebController::class, 'attendanceUpdate'])->name('attendance-update');
 
 Route::get('/request-leave', [BioMetricWebController::class, 'leaveRequestList'])->name('request-leave');
 Route::post('/request-leave-create-employee', [BioMetricWebController::class, 'leaveRequestEmployeeCreate'])->name('request-leave-create-employee');
