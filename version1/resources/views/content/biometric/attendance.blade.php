@@ -346,14 +346,40 @@ $isNavbar = false;
 
         <!-- Employee Select -->
         <div class="col-md-3">
-           <a href="{{ route('user-list', [
-                    'user_role' => request('user_role'),
-                    'status_id' => request('status_id'),
-                    'filter_date_range' => request('filter_date_range'),
-                    'search' => request('search')
-                ]) }}" class="btn btn-secondary">
-                    <i class="mdi mdi-file-excel-outline"></i> Export
-            </a>
+           <div class="dropdown">
+    <button class="btn btn-secondary dropdown-toggle" type="button" id="exportDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+        <i class="mdi mdi-file-excel-outline"></i> Export
+    </button>
+    <ul class="dropdown-menu" aria-labelledby="exportDropdown">
+        <li>
+        <a class="dropdown-item" href="{{ route('export-daily-attendance', [
+              'device_id' => request('device_id') ?? 0,
+              'shift_id' => request('shift_id') ?? 0,
+              'group_id' => request('group_id') ?? 0,
+              'role_id' => request('role_id') ?? 0,
+              'department_id' => request('department_id') ?? 0,
+              'status_id' => request('status_id') ?? 0,
+              'filter_date_range' => request('filter_date_range') ?? "",
+              'search' => request('search') ?? "",
+          ]) }}">
+              Daily Export
+        </a>
+        </li>
+        <li>
+        <a class="dropdown-item" href="{{ route('export-daily-attendance', [
+              'invoice_client' => request('invoice_client') ?? 0,
+              'invoice_no' => request('invoice_no') ?? 0,
+              'status_id' => request('status_id') ?? 0,
+              'filter_date_range' => request('filter_date_range') ?? "",
+              'search' => request('search') ?? "",
+              'type' => 0,
+              'gst_type' => request('gst_type') ?? 0
+          ]) }}">
+              Self Export
+        </a>
+        </li>
+    </ul>
+</div>
         </div>
 
         <!-- Group Select -->

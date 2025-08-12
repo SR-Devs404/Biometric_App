@@ -1,5 +1,6 @@
 <?php
 
+use App\Exports\AttendanceDailyExport;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\dashboard\Analytics;
 use App\Http\Controllers\authentications\LoginBasic;
@@ -12,6 +13,7 @@ use App\Exports\ExpenseExport;
 use App\Http\Controllers\biometric\BioMetricWebController;
 use Maatwebsite\Excel\Facades\Excel;
 use App\Exports\DepartmentExport;
+use App\Models\Attendance;
 
 // Main Page Route
 Route::middleware(['auth'])->group(function () {    
@@ -125,10 +127,10 @@ Route::get('/bank-details/{id}', [UserManagementController::class, 'bankDetails'
 Route::post('/theme', [UserManagementController::class, 'theme'])->name('theme');
 
 
-Route::get('/export-expense', function () {
-    $filters = request()->only(['header','employee','status_id','filter_date_range','search']); // Get the filters from the request
-    return Excel::download(new ExpenseExport($filters), 'SR_Expense_Report_' . date('d-M-Y') . '.xlsx');
-})->name('export-expense');
+Route::get('/export-daily-attendance', function () {
+    $filters = request()->only(['device_id','shift_id','group_id','role_id','department_id','status_id','filter_date_range','search']); // Get the filters from the request
+    return Excel::download(new AttendanceDailyExport($filters), 'Attendance_Daily_Report_' . date('d-M-Y') . '.xlsx');
+})->name('export-daily-attendance');
 
 Route::get('/export-department-list', function () {
     $filters = request()->only(['filter_date_range','search']); 
