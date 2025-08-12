@@ -722,8 +722,6 @@ $isNavbar = false;
             let workTime = row.getAttribute('data-workTime');
             let overTime = row.getAttribute('data-overTime');
             let outSideWork = row.getAttribute('data-outSideWork');
-
-          
             // Populate modal fields
             document.getElementById('userModalLabel').innerText = `Employee: ${empCode}`;
             document.getElementById('id').value = id;
