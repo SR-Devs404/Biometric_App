@@ -438,6 +438,7 @@ $isNavbar = false;
             data-breakTime="{{ $attendance->break_time }}"
             data-overTime="{{ $attendance->over_time }}"
             data-outSideWork="{{ $attendance->out_side_work }}"
+            data-note="{{ $attendance->note }}"
 
     
           >
@@ -446,6 +447,7 @@ $isNavbar = false;
             <div class="circle-btn">
                   <!-- Icon to view details -->
                   <i class="hover-link mdi mdi-eye view-details " style="cursor:pointer;" title="View"></i>
+                  <i class="hover-link mdi mdi-pencil note-details " style="cursor:pointer;" title="Note"></i>
               </div>
  
                 <td style="text-align: center;">
@@ -523,6 +525,32 @@ $isNavbar = false;
     </div>
   </div>
 </div>
+
+<div class="modal fade" id="noteModal" tabindex="-1" aria-labelledby="noteModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="noteModalLabel">Note</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <form id="note-form">
+          @csrf
+          <input type="hidden" class="form-label" name="id" id="note_id" value="0">
+          <div class="mb-4">
+            <label for="note" class="form-label">Note</label>
+            <textarea id="note" name="note" class="form-control" rows="3" placeholder="Enter Note"></textarea>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+        <button type="submit" class="btn btn-primary" form="note-form">Update</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 
 
 <!-- Pagination -->
@@ -916,6 +944,105 @@ $(document).ready(function () {
                         showAlert(message, 'alert-danger', 'mdi mdi-alert-outline');
                         setTimeout(() => {
                             // location.reload();
+                        }, 3000);
+                    }
+                });
+            }
+        });
+    });
+
+    function showLoader() {
+        $('#loadingOverlay').fadeIn();
+    }
+
+    function hideLoader() {
+        $('#loadingOverlay').fadeOut();
+    }
+
+    function showAlert(message, alertType, iconClass) {
+        $('#alertMessage').text(message);
+        $('#alertContainer').removeClass('alert-success alert-danger').addClass(alertType);
+        $('#alertContainer').show();
+        $('#alertContainer .icon-left i').attr('class', iconClass);
+
+        $('.progress-bar').css('width', '100%');
+        setTimeout(() => {
+            $('.progress-bar').css('width', '0%');
+        }, 50);
+
+        setTimeout(() => {
+            $('#alertContainer').fadeOut();
+        }, 3000);
+    }
+});
+</script>  
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+    document.querySelectorAll('.note-details').forEach(item => {
+        item.addEventListener('click', function () {
+            let row = this.closest('tr');
+
+          
+            let id = row.getAttribute('data-id');
+            let note = row.getAttribute('data-note');
+            
+            document.getElementById('note_id').value = id;
+            document.getElementById('note').value = note;
+            
+
+
+            
+            var modal = new bootstrap.Modal(document.getElementById('noteModal'), {});
+            modal.show();
+        });
+    });
+});
+
+</script>
+<script>
+$(document).ready(function () {
+    $('#note-form').on('submit', function (e) {
+        e.preventDefault();
+
+        // Show SweetAlert confirmation
+        $('#noteModal').modal('hide');
+        Swal.fire({
+            title: 'Are you sure?',
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#3085d6',
+            cancelButtonColor: '#d33',
+            confirmButtonText: 'Yes, submit it!',
+            reverseButtons: true,
+        }).then((result) => {
+            if (result.isConfirmed) {
+                const formData = $(this).serialize();
+                showLoader();
+                $.ajax({
+                    url: "{{ route('purchase-note-update-sr') }}",
+                    type: 'POST',
+                    data: formData,
+                    success: function (response) {
+                        if (response.success) {
+                          hideLoader();
+                            showAlert(response.message, 'alert-success', 'mdi mdi-check-circle-outline');
+                            setTimeout(() => {
+                                location.reload();
+                            }, 3000);
+                        } else {
+                          hideLoader();
+                            showAlert(response.message, 'alert-danger', 'mdi mdi-alert-outline');
+                            setTimeout(() => {
+                                location.reload();
+                            }, 3000);
+                        }
+                    },
+                    error: function (xhr, status, error) {
+                      hideLoader();
+                        const message = xhr.responseJSON?.message || 'An unexpected error occurred.';
+                        showAlert(message, 'alert-danger', 'mdi mdi-alert-outline');
+                        setTimeout(() => {
+                            location.reload();
                         }, 3000);
                     }
                 });
