@@ -38,7 +38,7 @@ class AttendanceMonthlyExport implements FromCollection, WithHeadings, WithColum
         'departmentInfo',
         'userInfo',
         'updatedByInfo:id,name'
-    ])->orderBy('id', 'desc');
+    ]);
 
     // Apply filters
     if (!empty($this->filters['device_id']) && $this->filters['device_id'] != 0) {
