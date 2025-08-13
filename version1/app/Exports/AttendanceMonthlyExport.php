@@ -95,7 +95,7 @@ class AttendanceMonthlyExport implements FromCollection, WithHeadings, WithColum
 
         return [
             'Sno' => $index + 1,
-            'Month' => $row->month_name,
+            'Month' => $row->month_name."-".$row->month_year,
             'Name' => $user->name ?? '',
             'Employee Code' => $user->emp_code ?? '',
             'Present' => $row->present_days,
