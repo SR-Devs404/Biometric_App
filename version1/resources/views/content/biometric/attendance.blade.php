@@ -390,7 +390,7 @@ $isNavbar = false;
               'filter_date_range' => request('filter_date_range') ?? "",
               'search' => request('search') ?? "",
           ]) }}">
-              Monthly Export
+              Yearly Export
         </a>
         </li>
     </ul>
