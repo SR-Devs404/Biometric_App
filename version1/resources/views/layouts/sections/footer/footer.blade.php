@@ -9,7 +9,7 @@
         <span class="text-danger">,</span><a href="https://themeselection.com/" target="_blank" class="footer-link fw-medium"><strong>ThemeSelection</strong></a>
       </div>
       <div  class="d-none d-lg-inline-block">
-        <a href="{{ config('custom.emailLink') ? config('custom.emailLink') : '#' }}" class="footer-link me-3" target="_blank"><strong><i class="tf-icons mdi mdi-email"></i> {{ config('custom.appEmail') ? config('custom.appEmail') : '' }}</strong></a>
+        <a href="https://mail.google.com/mail/?view=cm&fs=1&to=chronix.cloud@gmail.com" class="footer-link me-3" target="_blank"><strong><i class="tf-icons mdi mdi-email"></i>chronix.cloud@gmail.com</strong></a>
         <a href="{{ config('custom.wapp') ? config('custom.wapp') : '#' }}" target="_blank" class="footer-link me-3"><strong><i class="tf-icons mdi mdi-phone"></i> +91 {{ config('custom.appMobile') ? config('custom.appMobile') : '' }}</strong></a>
         <a href="{{ config('custom.support') ? config('custom.support') : '#' }}" target="_blank" class="footer-link d-none d-sm-inline-block"><strong><i class="tf-icons mdi mdi-headset"></i> Support</strong></a>
       </div>
