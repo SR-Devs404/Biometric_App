@@ -138,6 +138,12 @@ Route::get('/export-monthly-attendance', function () {
     return Excel::download(new AttendanceMonthlyExport($filters), 'Attendance_Monthly_Report_' . date('d-M-Y') . '.xlsx');
 })->name('export-monthly-attendance');
 
+Route::get('/export-yearly-attendance', function () {
+    $filters = request()->only(['device_id','shift_id','group_id','role_id','department_id','status_id','filter_date_range','search']); // Get the filters from the request
+    return Excel::download(new AttendanceMonthlyExport($filters), 'Attendance_Yearly_Report_' . date('d-M-Y') . '.xlsx');
+})->name('export-yearly-attendance');
+
+
 
 Route::get('/export-department-list', function () {
     $filters = request()->only(['filter_date_range','search']); 

@@ -65,6 +65,37 @@ class AttendanceMonthlyExport implements FromCollection, WithHeadings, WithColum
         }
     }
 
+    if (!empty($this->filters['search'])) {
+            $search = $this->filters['search'];
+            $query->where(function ($query) use ($search) {
+                $query->where('note', 'LIKE', "%{$search}%")                  
+                    ->orWhereHas('userInfo', function ($q) use ($search) {
+                        $q->where('name', 'LIKE', "%{$search}%")
+                        ->orWhere('employee_code', 'LIKE', "%{$search}%")
+                    ->orWhere('mobile_no', 'LIKE', "%{$search}%")
+                    ->orWhere('email', 'LIKE', "%{$search}%");
+                    })  
+                    ->orWhereHas('roleInfo', function ($q) use ($search) {
+                        $q->where('role', 'LIKE', "%{$search}%");
+                    })
+                    ->orWhereHas('shiftInfo', function ($q) use ($search) {
+                        $q->where('shift', 'LIKE', "%{$search}%");
+                    })
+                    ->orWhereHas('groupInfo', function ($q) use ($search) {
+                        $q->where('name', 'LIKE', "%{$search}%");
+                    })
+                    ->orWhereHas('departmentInfo', function ($q) use ($search) {
+                        $q->where('name', 'LIKE', "%{$search}%");
+                    })
+                    ->orWhereHas('deviceInfo', function ($q) use ($search) {
+                        $q->where('device_ip', 'LIKE', "%{$search}%")
+                            ->orWhere('device_id', 'LIKE', "%{$search}%")
+                            ->orWhere('branch', 'LIKE', "%{$search}%")
+                            ->orWhere('location', 'LIKE', "%{$search}%");
+                    });
+            });
+        }
+
     // Group and aggregate
     $data = $query
     ->selectRaw("
