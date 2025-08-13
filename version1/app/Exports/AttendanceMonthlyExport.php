@@ -67,27 +67,27 @@ class AttendanceMonthlyExport implements FromCollection, WithHeadings, WithColum
 
     // Group and aggregate
     $data = $query
-        ->selectRaw("
-            user_id,
-            DATE_FORMAT(att_date, '%b') as month_name,
-            DATE_FORMAT(att_date, '%Y-%m') as month_year,
+    ->selectRaw("
+        user_id,
+        DATE_FORMAT(att_date, '%b') as month_name,
+        DATE_FORMAT(att_date, '%Y-%m') as month_year,
 
-            SUM(CASE WHEN status != 12 THEN day ELSE 0 END) as present_days,
-            SUM(CASE WHEN day = 0 AND status NOT IN (6,7,8) THEN 1 ELSE 0 END) as absent_days,
-            SUM(CASE WHEN status = 6 THEN 1 ELSE 0 END) as medical_leave,
-            SUM(CASE WHEN status = 7 THEN 1 ELSE 0 END) as casual_leave,
-            SUM(CASE WHEN status = 8 THEN 1 ELSE 0 END) as special_circumstances,
-            SUM(CASE WHEN status = 12 THEN 1 ELSE 0 END) as extra_days,
+        SUM(CASE WHEN status != 12 THEN day ELSE 0 END) as present_days,
+        SUM(CASE WHEN day = 0 AND status NOT IN (6,7,8) THEN 1 ELSE 0 END) as absent_days,
+        SUM(CASE WHEN status = 6 THEN 1 ELSE 0 END) as medical_leave,
+        SUM(CASE WHEN status = 7 THEN 1 ELSE 0 END) as casual_leave,
+        SUM(CASE WHEN status = 8 THEN 1 ELSE 0 END) as special_circumstances,
+        SUM(CASE WHEN status = 12 THEN 1 ELSE 0 END) as extra_days,
 
-            SEC_TO_TIME(SUM(TIME_TO_SEC(work_time))) as total_work_time,
-            SEC_TO_TIME(SUM(TIME_TO_SEC(break_time))) as total_break_time,
-            SEC_TO_TIME(SUM(TIME_TO_SEC(over_time))) as total_over_time,
-            SEC_TO_TIME(SUM(TIME_TO_SEC(out_side_work))) as total_out_side_work,
+        SEC_TO_TIME(SUM(TIME_TO_SEC(work_time))) as total_work_time,
+        SEC_TO_TIME(SUM(TIME_TO_SEC(break_time))) as total_break_time,
+        SEC_TO_TIME(SUM(TIME_TO_SEC(over_time))) as total_over_time,
+        SEC_TO_TIME(SUM(TIME_TO_SEC(out_side_work))) as total_out_side_work,
 
-            SUM(missed_punch) as total_missed_punch
-        ")
-        ->groupBy('user_id', 'month_year')
-        ->get();
+        SUM(missed_punch) as total_missed_punch
+    ")
+    ->groupBy('user_id', DB::raw("DATE_FORMAT(att_date, '%b')"), DB::raw("DATE_FORMAT(att_date, '%Y-%m')"))
+    ->get();
 
     // Map to final format
     return $data->map(function ($row, $index) {
