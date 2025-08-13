@@ -838,7 +838,6 @@ $menuID = $request->id;
     if ($userID != 0) {
         $query->where('user_id', $userID);
         
-        $totalEmpQuery->where('id', $userID);
         $presentQuery->where('user_id', $userID);
         $absentQuery->where('user_id', $userID);
         $mlCountQuery->where('user_id', $userID);
