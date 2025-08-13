@@ -1,0 +1,41 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+
+class PayRollItems extends Model
+{
+    use HasFactory;
+
+    protected $fillable = [
+        'pr_id',
+        'user_id',
+        'base_amount',
+        'pf_amount',
+        'esi_amount',
+        'pt_amount',
+        'tds_amount',
+        'ot_amount',
+        'ed_amount',
+        'net_amount',
+        'deduction_amount',
+        'total_amount',
+        'total_days',
+        'created_by',
+        'updated_by'
+    ];
+
+public function createdByInfo()
+{
+        return $this->belongsTo(User::class, 'created_by', 'id');
+}
+
+public function updatedByInfo()
+{
+        return $this->belongsTo(User::class, 'updated_by', 'id');
+}
+
+
+}
