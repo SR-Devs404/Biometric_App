@@ -56,6 +56,9 @@ class AttendanceYearlyExport implements FromCollection, WithHeadings, WithColumn
     if (!empty($this->filters['department_id']) && $this->filters['department_id'] != 0) {
         $query->where('department_id', $this->filters['department_id']);
     }
+    if (!empty($this->filters['user_id']) && $this->filters['user_id'] != 0) {
+            $query->where('user_id', $this->filters['user_id']);
+        }
     if (!empty($this->filters['filter_date_range'])) {
         $dates = explode(' to ', $this->filters['filter_date_range']);
         if (count($dates) == 2) {

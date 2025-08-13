@@ -60,6 +60,10 @@ class AttendanceDailyExport implements FromCollection, WithHeadings, WithColumnW
             $query->where('status', $this->filters['status_id']);
         }
 
+        if (!empty($this->filters['user_id']) && $this->filters['user_id'] != 0) {
+            $query->where('user_id', $this->filters['user_id']);
+        }
+
         if (!empty($this->filters['filter_date_range'])) {
             // Split the date range into start and end date
             $dates = explode(' to ', $this->filters['filter_date_range']);

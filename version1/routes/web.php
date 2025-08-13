@@ -130,17 +130,17 @@ Route::post('/theme', [UserManagementController::class, 'theme'])->name('theme')
 
 
 Route::get('/export-daily-attendance', function () {
-    $filters = request()->only(['device_id','shift_id','group_id','role_id','department_id','status_id','filter_date_range','search']); // Get the filters from the request
+    $filters = request()->only(['device_id','shift_id','group_id','role_id','department_id','status_id','user_id','filter_date_range','search']); // Get the filters from the request
     return Excel::download(new AttendanceDailyExport($filters), 'Attendance_Daily_Report_' . date('d-M-Y') . '.xlsx');
 })->name('export-daily-attendance');
 
 Route::get('/export-monthly-attendance', function () {
-    $filters = request()->only(['device_id','shift_id','group_id','role_id','department_id','status_id','filter_date_range','search']); // Get the filters from the request
+    $filters = request()->only(['device_id','shift_id','group_id','role_id','department_id','status_id','user_id','filter_date_range','search']); // Get the filters from the request
     return Excel::download(new AttendanceMonthlyExport($filters), 'Attendance_Monthly_Report_' . date('d-M-Y') . '.xlsx');
 })->name('export-monthly-attendance');
 
 Route::get('/export-yearly-attendance', function () {
-    $filters = request()->only(['device_id','shift_id','group_id','role_id','department_id','status_id','filter_date_range','search']); // Get the filters from the request
+    $filters = request()->only(['device_id','shift_id','group_id','role_id','department_id','status_id','user_id','filter_date_range','search']); // Get the filters from the request
     return Excel::download(new AttendanceYearlyExport($filters), 'Attendance_Yearly_Report_' . date('d-M-Y') . '.xlsx');
 })->name('export-yearly-attendance');
 

@@ -754,6 +754,7 @@ $menuID = $request->id;
     $shift = $request->input('shift_id', 0);
     $group = $request->input('group_id', 0);
     $role = $request->input('role_id', 0);
+    $userID = $request->input('user_id', 0);
     $department = $request->input('department_id', 0);
     $statusId = $request->input('status_id', 0);
     $page = $request->input('pageNo', 10);
@@ -831,6 +832,20 @@ $menuID = $request->id;
         $speacilQuery->where('group_id', $group);
         $missedPunchQuery->where('group_id', $group);
         $overTimeQuery->where('group_id', $group);
+
+    }
+
+    if ($userID != 0) {
+        $query->where('user_id', $userID);
+        
+        $totalEmpQuery->where('id', $userID);
+        $presentQuery->where('user_id', $userID);
+        $absentQuery->where('user_id', $userID);
+        $mlCountQuery->where('user_id', $userID);
+        $lwpQuery->where('user_id', $userID);
+        $speacilQuery->where('user_id', $userID);
+        $missedPunchQuery->where('user_id', $userID);
+        $overTimeQuery->where('user_id', $userID);
 
     }
 
