@@ -36,6 +36,10 @@ public function updatedByInfo()
 {
         return $this->belongsTo(User::class, 'updated_by', 'id');
 }
+public function userInfo()
+{
+        return $this->belongsTo(Employee::class, 'user_id', 'id');
+}
 
 
 }
