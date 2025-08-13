@@ -379,6 +379,20 @@ $isNavbar = false;
               Monthly Export
         </a>
         </li>
+        <li>
+        <a class="dropdown-item" href="{{ route('export-yearly-attendance', [
+              'device_id' => request('device_id') ?? 0,
+              'shift_id' => request('shift_id') ?? 0,
+              'group_id' => request('group_id') ?? 0,
+              'role_id' => request('role_id') ?? 0,
+              'department_id' => request('department_id') ?? 0,
+              'status_id' => request('status_id') ?? 0,
+              'filter_date_range' => request('filter_date_range') ?? "",
+              'search' => request('search') ?? "",
+          ]) }}">
+              Monthly Export
+        </a>
+        </li>
     </ul>
 </div>
         </div>
