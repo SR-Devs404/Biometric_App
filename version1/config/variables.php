@@ -1,10 +1,10 @@
 <?php
   // Variables
   return [
-    "creatorName" => "SR INFOSOLUTIONS",
+    "creatorName" => "CHRONIX",
     "creatorUrl" => "https://srinfosolutions.com/web-application-and-site-development-in-salem/",
-    "templateName" => "SR INFOSOLUTIONS",
-    "templateSuffix" => "SR INFOSOLUTIONS",
+    "templateName" => "CHRONIX",
+    "templateSuffix" => "CHRONIX",
     "templateVersion" => "1.0.0",
     "templateFree" => true,
     "templateDescription" => "Most Powerful & Comprehensive Bootstrap 5 HTML Admin Dashboard Template built for developers!",

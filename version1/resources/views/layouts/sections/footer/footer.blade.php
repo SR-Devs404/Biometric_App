@@ -6,6 +6,7 @@
         © <script>
           document.write(new Date().getFullYear())
         </script>,<span class="text-danger"> <i class="tf-icons mdi mdi-heart"></i> </span><a href="{{ (!empty(config('custom.appWebsite')) ? config('custom.appWebsite') : '') }}" target="_blank" class="footer-link fw-medium"><strong>{{ (!empty(config('custom.appName')) ? config('custom.appName') : '') }}</strong></a>
+        <span class="text-danger">,</span><a href="https://themeselection.com/" target="_blank" class="footer-link fw-medium"><strong>ThemeSelection</strong></a>
       </div>
       <div  class="d-none d-lg-inline-block">
         <a href="{{ config('custom.emailLink') ? config('custom.emailLink') : '#' }}" class="footer-link me-3" target="_blank"><strong><i class="tf-icons mdi mdi-email"></i> {{ config('custom.appEmail') ? config('custom.appEmail') : '' }}</strong></a>
