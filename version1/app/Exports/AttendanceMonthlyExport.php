@@ -28,105 +28,91 @@ class AttendanceMonthlyExport implements FromCollection, WithHeadings, WithColum
     * @return \Illuminate\Support\Collection
     */
     public function collection()
-    {
-        $query = Attendance::query();
+{
+    $query = Attendance::with([
+        'statusInfo',
+        'deviceInfo',
+        'shiftInfo',
+        'roleInfo',
+        'groupInfo',
+        'departmentInfo',
+        'userInfo',
+        'updatedByInfo:id,name'
+    ])->orderBy('id', 'desc');
 
-    $query = Attendance::with(['statusInfo','deviceInfo','shiftInfo','roleInfo','groupInfo','departmentInfo','userInfo','updatedByInfo:id,name'])->orderBy('id', 'desc');
+    // Apply filters
+    if (!empty($this->filters['device_id']) && $this->filters['device_id'] != 0) {
+        $query->where('device_id', $this->filters['device_id']);
+    }
+    if (!empty($this->filters['shift_id']) && $this->filters['shift_id'] != 0) {
+        $query->where('shift_id', $this->filters['shift_id']);
+    }
+    if (!empty($this->filters['group_id']) && $this->filters['group_id'] != 0) {
+        $query->where('group_id', $this->filters['group_id']);
+    }
+    if (!empty($this->filters['role_id']) && $this->filters['role_id'] != 0) {
+        $query->where('role_id', $this->filters['role_id']);
+    }
+    if (!empty($this->filters['department_id']) && $this->filters['department_id'] != 0) {
+        $query->where('department_id', $this->filters['department_id']);
+    }
+    if (!empty($this->filters['filter_date_range'])) {
+        $dates = explode(' to ', $this->filters['filter_date_range']);
+        if (count($dates) == 2) {
+            $startDate = $dates[0];
+            $endDate = $dates[1];
+            $query->whereBetween("att_date", [$startDate, $endDate]);
+        }
+    }
 
-        if (!empty($this->filters['device_id']) && $this->filters['device_id'] != 0) {
-            $query->where('device_id', $this->filters['device_id']); 
-            
-        }
-     
-        if (!empty($this->filters['shift_id']) && $this->filters['shift_id'] != 0) {
-            $query->where('shift_id', $this->filters['shift_id']);
+    // Group and aggregate
+    $data = $query
+        ->selectRaw("
+            user_id,
+            DATE_FORMAT(att_date, '%b') as month_name,
+            DATE_FORMAT(att_date, '%Y-%m') as month_year,
 
-        }
+            SUM(CASE WHEN status != 12 THEN day ELSE 0 END) as present_days,
+            SUM(CASE WHEN day = 0 AND status NOT IN (6,7,8) THEN 1 ELSE 0 END) as absent_days,
+            SUM(CASE WHEN status = 6 THEN 1 ELSE 0 END) as medical_leave,
+            SUM(CASE WHEN status = 7 THEN 1 ELSE 0 END) as casual_leave,
+            SUM(CASE WHEN status = 8 THEN 1 ELSE 0 END) as special_circumstances,
+            SUM(CASE WHEN status = 12 THEN 1 ELSE 0 END) as extra_days,
 
-        if (!empty($this->filters['group_id']) && $this->filters['group_id'] != 0) {
-            $query->where('group_id', $this->filters['group_id']);
-        }
+            SEC_TO_TIME(SUM(TIME_TO_SEC(work_time))) as total_work_time,
+            SEC_TO_TIME(SUM(TIME_TO_SEC(break_time))) as total_break_time,
+            SEC_TO_TIME(SUM(TIME_TO_SEC(over_time))) as total_over_time,
+            SEC_TO_TIME(SUM(TIME_TO_SEC(out_side_work))) as total_out_side_work,
 
-        if (!empty($this->filters['role_id']) && $this->filters['role_id'] != 0) {
-            $query->where('role_id', $this->filters['role_id']);
-        }
+            SUM(missed_punch) as total_missed_punch
+        ")
+        ->groupBy('user_id', 'month_year')
+        ->get();
 
-        if (!empty($this->filters['department_id']) && $this->filters['department_id'] != 0) {
-            $query->where('department_id', $this->filters['department_id']);
-        }
-    
-        if (!empty($this->filters['status_id']) && $this->filters['status_id'] != 0) {
-            $query->where('status', $this->filters['status_id']);
-        }
+    // Map to final format
+    return $data->map(function ($row, $index) {
+        $user = $row->userInfo; // because we eager loaded
 
-        if (!empty($this->filters['filter_date_range'])) {
-            // Split the date range into start and end date
-            $dates = explode(' to ', $this->filters['filter_date_range']);
-            if (count($dates) == 2) {
-                $startDate = $dates[0];
-                $endDate = $dates[1];
-    
-                // Filter the query based on the date range
-                $query->whereBetween("att_date", [$startDate, $endDate]);
-            }
-        }
-        
-    
-        if (!empty($this->filters['search'])) {
-            $search = $this->filters['search'];
-            $query->where(function ($query) use ($search) {
-                $query->where('note', 'LIKE', "%{$search}%")                  
-                    ->orWhereHas('userInfo', function ($q) use ($search) {
-                        $q->where('name', 'LIKE', "%{$search}%")
-                        ->orWhere('employee_code', 'LIKE', "%{$search}%")
-                    ->orWhere('mobile_no', 'LIKE', "%{$search}%")
-                    ->orWhere('email', 'LIKE', "%{$search}%");
-                    })  
-                    ->orWhereHas('statusInfo', function ($q) use ($search) {
-                        $q->where('name', 'LIKE', "%{$search}%");
-                    })
-                    ->orWhereHas('roleInfo', function ($q) use ($search) {
-                        $q->where('role', 'LIKE', "%{$search}%");
-                    })
-                    ->orWhereHas('shiftInfo', function ($q) use ($search) {
-                        $q->where('shift', 'LIKE', "%{$search}%");
-                    })
-                    ->orWhereHas('groupInfo', function ($q) use ($search) {
-                        $q->where('name', 'LIKE', "%{$search}%");
-                    })
-                    ->orWhereHas('departmentInfo', function ($q) use ($search) {
-                        $q->where('name', 'LIKE', "%{$search}%");
-                    })
-                    ->orWhereHas('deviceInfo', function ($q) use ($search) {
-                        $q->where('device_ip', 'LIKE', "%{$search}%")
-                            ->orWhere('device_id', 'LIKE', "%{$search}%")
-                            ->orWhere('branch', 'LIKE', "%{$search}%")
-                            ->orWhere('location', 'LIKE', "%{$search}%");
-                    });
-            });
-        }
-
-    return $query->get()->map(function ($attendance, $index) {
         return [
             'Sno' => $index + 1,
-            'Month' => ,
-            'Name' => ,
-            'Employee Code' => ,
-            'Present' => ,
-            'Absent' => ,
-            'Medical Leave' => ,
-            'Casual Leave' => ,
-            'Special Circumstances' => ,
-            'Extra Day' => ,
-            'Work Hours' => ,
-            'Break Hours' => ,
-            'Over Time' => ,
-            'Out Side Work' => ,
-            'Missed Punch' => ,
+            'Month' => $row->month_name,
+            'Name' => $user->name ?? '',
+            'Employee Code' => $user->emp_code ?? '',
+            'Present' => $row->present_days,
+            'Absent' => $row->absent_days,
+            'Medical Leave' => $row->medical_leave,
+            'Casual Leave' => $row->casual_leave,
+            'Special Circumstances' => $row->special_circumstances,
+            'Extra Day' => $row->extra_days,
+            'Work Hours' => $row->total_work_time,
+            'Break Hours' => $row->total_break_time,
+            'Over Time' => $row->total_over_time,
+            'Out Side Work' => $row->total_out_side_work,
+            'Missed Punch' => $row->total_missed_punch,
         ];
     });
-
 }
+
 
 
     public function headings(): array
