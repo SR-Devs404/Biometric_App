@@ -128,7 +128,7 @@ class AttendanceMonthlyExport implements FromCollection, WithHeadings, WithColum
             'Sno' => $index + 1,
             'Month' => $row->month_name."-".Carbon::parse($row->month_year)->format('Y'),
             'Name' => $user->name ?? '',
-            'Employee Code' => $user->emp_code ?? '',
+            'Employee Code' => $user->employee_code ?? '',
             'Present' => $row->present_days,
             'Absent' => $row->absent_days,
             'Medical Leave' => $row->medical_leave,

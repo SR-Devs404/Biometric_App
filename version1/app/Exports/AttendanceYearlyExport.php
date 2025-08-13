@@ -127,7 +127,7 @@ class AttendanceYearlyExport implements FromCollection, WithHeadings, WithColumn
             'Sno' => $index + 1,
             'Year' => $row->year_name,
             'Name' => $user->name ?? '',
-            'Employee Code' => $user->emp_code ?? '',
+            'Employee Code' => $user->employee_code ?? '',
             'Present' => $row->present_days,
             'Absent' => $row->absent_days,
             'Medical Leave' => $row->medical_leave,
