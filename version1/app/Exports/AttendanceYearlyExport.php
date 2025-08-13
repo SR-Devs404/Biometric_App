@@ -158,7 +158,6 @@ class AttendanceYearlyExport implements FromCollection, WithHeadings, WithColumn
         'Medical Leave',         // G
         'Casual Leave',          // H
         'Special Circumstances', // I
-        'Out Side Work',         // J
         'Extra Day',             // K
         'Work Hours',            // L
         'Break Hours',           // M

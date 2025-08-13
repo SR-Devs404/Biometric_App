@@ -158,7 +158,6 @@ class AttendanceMonthlyExport implements FromCollection, WithHeadings, WithColum
         'Medical Leave',         // G
         'Casual Leave',          // H
         'Special Circumstances', // I
-        'Out Side Work',         // J
         'Extra Day',             // K
         'Work Hours',            // L
         'Break Hours',           // M
@@ -181,12 +180,11 @@ public function columnWidths(): array
         'H' => 15,  // Casual Leave
         'I' => 20,  // Special Circumstances
         'J' => 18,  // Out Side Work
-        'K' => 12,  // Extra Day
+        'K' => 18,  // Extra Day
         'L' => 15,  // Work Hours
         'M' => 15,  // Break Hours
         'N' => 15,  // Over Time
         'O' => 18,  // Out Side Work
-        'P' => 18,  // Missed Punch
     ];
 }
 
