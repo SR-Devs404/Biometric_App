@@ -96,6 +96,9 @@ use App\Helpers\NumberFormatter;
                 <td>
                     <div class="circle-btn">
                     <i class="hover-link mdi mdi-eye  view-details" style="cursor:pointer;" title="View"></i>
+                    @if ($payRoll->id == $lastId)
+                    <i class="hover-link mdi mdi-delete delete-icon" style="cursor:pointer;" title="Delete" data-id="{{ $payRoll->id }}" data-type="payroll"></i>
+                    @endif
                     </div>
                 </td> 
                 <td style="text-align: center;">{{ ($payRollList->currentPage() - 1) * $payRollList->perPage() + $index + 1 }}</td>
@@ -160,25 +163,19 @@ use App\Helpers\NumberFormatter;
   <div class="modal-dialog">
     <div class="modal-content">
       <div class="modal-header">
-        <h5 class="modal-title" id="tenantRegistrationModalLabel">Department Creations</h5>
+        <h5 class="modal-title" id="tenantRegistrationModalLabel">PayRoll Generation</h5>
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
       <div class="modal-body">
   <form id="tenant-form">
     @csrf
 
-    <!-- Name Field -->
     <div class="form-floating form-floating-outline mb-4">
-      <input type="text" class="form-control" id="name" name="name" placeholder="Deparment" required />
-      <label for="name"><i class="mdi mdi-office-building"></i> Name</label>
+      <input type="text" class="form-control" id="pr_no" name="pr_no" placeholder="PayRoll No" value="{{ $prNo }}" required readonly />
+      <label for="name"><i class="mdi mdi-office-building"></i> PayRoll No</label>
     </div>
 
-    <!-- Description Field -->
-    <div class="form-floating form-floating-outline">
-      <textarea class="form-control" id="description" name="description" placeholder="Description" style="height: 100px"></textarea>
-      <label for="description"><i class="mdi mdi-text-box-outline"></i> Description</label>
-    </div>
-
+    
   </form>
 </div>
 

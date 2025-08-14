@@ -29,7 +29,6 @@ class PayRollController extends Controller
 
     $query = PayRoll::with(['createdByInfo:id,name', 'updatedByInfo:id,name', 'prItemInfo'])->orderBy('id', 'desc');
 
-    
     if (!empty($filterDateRange)) {
         $dates = explode(' to ', $filterDateRange);
         if (count($dates) == 2) {
@@ -55,11 +54,18 @@ class PayRollController extends Controller
 
     $payRollList = $query->paginate(10)->appends($request->query());
 
+    $count = PayRoll::count();
 
+    $lastId = PayRoll::latest('id')->value('id') ?? 0;
+
+
+    $prNo = "PR-" . ($count + 1);
     
     return view('content.payroll.payroll', compact(
         'payRollList',
-        'menuID'
+        'menuID',
+        'prNo',
+        'lastId'
     ));
 
     }
