@@ -31,6 +31,11 @@ public function updatedByInfo()
         return $this->belongsTo(User::class, 'updated_by', 'id');
 }
 
+public function prItemInfo(){
+
+        return $this->hasMany(PayRollItems::class, 'pr_id', 'id');
+}
+
 
 }
 

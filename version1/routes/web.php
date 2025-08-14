@@ -15,21 +15,28 @@ use App\Exports\ExpenseExport;
 use App\Http\Controllers\biometric\BioMetricWebController;
 use Maatwebsite\Excel\Facades\Excel;
 use App\Exports\DepartmentExport;
+use App\Http\Controllers\biometric\PayRollController;
 use App\Models\Attendance;
+use App\Models\PayRoll;
 
 // Main Page Route
-Route::middleware(['auth'])->group(function () {    
+Route::middleware(['auth'])->group(function () {
+//dashbord        
 Route::get('/dashboard', [Analytics::class, 'index'])->name('dashboard-analytics');
-Route::post('/menu-creation', [CRMController::class, 'menuCreation'])->name('menu-create');
+
+//option
 Route::get('/option-list', [CRMController::class, 'optionList'])->name('option-list');
 Route::post('/option-creation', [CRMController::class, 'optionCreation'])->name('option-create');
 Route::get('/option-view/{id}', [CRMController::class, 'optionModalView'])->name('option-view');
 Route::post('/option-updation', [CRMController::class, 'optionUpation'])->name('option-update');
+
+//role
 Route::get('/role-list', [CRMController::class, 'roleList'])->name('role-list');
 Route::post('/role-creation', [CRMController::class, 'roleCreation'])->name('role-create');
 Route::post('/role-updation', [CRMController::class, 'roleUpdation'])->name('role-update');
 Route::post('/role-status-update', [CRMController::class, 'roleStatusUpdate'])->name('role-status-update');
-Route::post('/sub-menu-creation', [CRMController::class, 'subMenuCreation'])->name('sub-menu-create');
+
+//status
 Route::get('/status-list', [CRMController::class, 'statusList'])->name('status-list');
 Route::post('/status-update', [CRMController::class, 'statusUpdation'])->name('status-update');
 Route::post('/status-creation', [CRMController::class, 'statusCreate'])->name('status-create');
@@ -40,6 +47,8 @@ Route::post('/status-category-update', [CRMController::class, 'statusCategoryUpd
 //Menu
 Route::get('/menu-list', [CRMController::class, 'menuList'])->name('menu-list');
 Route::get('/menu-sublist', [CRMController::class, 'subMenuList'])->name('menu-sublist');
+Route::post('/menu-creation', [CRMController::class, 'menuCreation'])->name('menu-create');
+Route::post('/sub-menu-creation', [CRMController::class, 'subMenuCreation'])->name('sub-menu-create');
 Route::post('menu-update', [CRMController::class, 'menuUpdate'])->name('menu-update');
 Route::post('sub-menu-update', [CRMController::class, 'subMenuUpdate'])->name('sub-menu-update');
 Route::post('menu-update-order', [CRMController::class, 'menuOrderUpdate'])->name('menu-update-order');
@@ -80,7 +89,10 @@ Route::post('/leave-delete', [CRMController::class, 'leaveDelete'])->name('leave
 
 
 //biometric-web
+//punch
 Route::get('/punch', [BioMetricWebController::class, 'punchList'])->name('punch');
+
+//employee
 Route::get('/employee', [BioMetricWebController::class, 'employeeList'])->name('employee');
 Route::post('/employee-status-update', [BioMetricWebController::class, 'employeeStatusUpdate'])->name('employee-status-update');
 Route::post('/employee-details-update', [BioMetricWebController::class, 'employeeDetailsUpdate'])->name('employee-details-update');
@@ -89,20 +101,26 @@ Route::post('/employee-bank-update', [BioMetricWebController::class, 'employeeBa
 Route::post('/employee-ot-update', [BioMetricWebController::class, 'employeeOtUpdate'])->name('employee-ot-update');
 Route::post('/employee-login-update', [BioMetricWebController::class, 'employeeLoginUpdate'])->name('employee-login-update');
 
+//attendance
 Route::get('/attendance', [BioMetricWebController::class, 'attendanceList'])->name('attendance');
 Route::post('/attendance-status-update', [BioMetricWebController::class, 'attendanceStatusUpdate'])->name('attendance-status-update');
 Route::post('/attendance-update', [BioMetricWebController::class, 'attendanceUpdate'])->name('attendance-update');
 Route::post('/attendance-note-update', [BioMetricWebController::class, 'attendanceNoteUpdate'])->name('attendance-note-update');
 
+//leave request
 Route::get('/request-leave', [BioMetricWebController::class, 'leaveRequestList'])->name('request-leave');
 Route::post('/request-leave-create-employee', [BioMetricWebController::class, 'leaveRequestEmployeeCreate'])->name('request-leave-create-employee');
 Route::post('/request-leave-update-employee', [BioMetricWebController::class, 'leaveRequestEmployeeUpdate'])->name('request-leave-update-employee');
 Route::post('/request-leave-status-update', [BioMetricWebController::class, 'leaveRequestStatusUpdate'])->name('request-leave-status-update');
 
+//over time request
 Route::get('/request-overtime', [BioMetricWebController::class, 'otRequestList'])->name('request-overtime');
 Route::post('/request-ot-create', [BioMetricWebController::class, 'otRequestCreate'])->name('request-ot-create');
 Route::post('/request-ot-update', [BioMetricWebController::class, 'otRequestUpdate'])->name('request-ot-update');
 Route::post('/request-ot-status-update', [BioMetricWebController::class, 'otStatusUpdate'])->name('request-ot-status-update');
+
+//payroll
+Route::get('/pay-roll', [PayRollController::class, 'payRollList'])->name('pay-roll');
 
 
 //userManagement
