@@ -190,6 +190,13 @@ class PayRollController extends Controller
         ]);
     }
 
+    $totalPayrollAmount = PayRollItems::where('pr_id', $payRoll->id)->sum('net_amount');
+
+    $payRoll->update([
+        'pr_amount' => $totalPayrollAmount,
+        'updated_by' => Auth::user()->id,
+    ]);
+
     DB::commit();
 
         return response()->json(['success' => true, 'message' => 'PayRoll Genreated Successfully!'], 200);
