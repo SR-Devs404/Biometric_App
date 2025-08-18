@@ -84,122 +84,170 @@ class PayRollController extends Controller
     try {
         DB::beginTransaction();
 
+        // -------------------------------
+        // 1. Extract Payroll Period
+        // -------------------------------
+        $dateRange = $request->pr_date;
+        $startDate = $endDate = null;
 
-    $dateRange = $request->pr_date;
-    $startDate = $endDate = null;
+        if (!empty($dateRange)) {
+            $dates = explode(' to ', $dateRange);
+            if (count($dates) == 2) {
+                $startDate = $dates[0];
+                $endDate   = $dates[1];
+            }
+        }    
 
-    if (!empty($dateRange)) {
-        $dates = explode(' to ', $dateRange);
-        if (count($dates) == 2) {
-            $startDate = $dates[0];
-            $endDate   = $dates[1];
-        }
-    }    
-
-    // Create PayRoll master
-    $payRoll = PayRoll::create([
-        'pr_no'      => $request->pr_no, 
-        'pr_from'    => $startDate,
-        'pr_to'      => $endDate,
-        'created_by' => Auth::user()->id,
-    ]);
-
-    // Aggregate Attendance
-    $attendance = Attendance::select(
-            'user_id','device_id','group_id','shift_id',
-            DB::raw("SEC_TO_TIME(SUM(CASE WHEN extra_day = 0 THEN TIME_TO_SEC(work_time) ELSE 0 END)) as workHours"),
-            DB::raw("SEC_TO_TIME(SUM(CASE WHEN extra_day = 0 THEN TIME_TO_SEC(out_side_work) ELSE 0 END)) as outSideWork"),
-            DB::raw("SEC_TO_TIME(SUM(CASE WHEN extra_day = 1 THEN TIME_TO_SEC(work_time) ELSE 0 END)) as extraDay"),
-            DB::raw("SEC_TO_TIME(SUM(CASE WHEN extra_day = 1 THEN TIME_TO_SEC(out_side_work) ELSE 0 END)) as edOutSideWork"),
-            DB::raw("SEC_TO_TIME(SUM(CASE WHEN status = 13 THEN TIME_TO_SEC(over_time) ELSE 0 END)) as overTime")
-        )
-        ->whereBetween('att_date', [$startDate, $endDate])
-        ->groupBy('user_id','device_id','group_id','shift_id')
-        ->get()
-        ->map(function($row) {
-            $workHours     = strtotime("1970-01-01 $row->workHours UTC") - strtotime("1970-01-01 00:00:00 UTC");
-            $outSideWork   = strtotime("1970-01-01 $row->outSideWork UTC") - strtotime("1970-01-01 00:00:00 UTC");
-            $extraDay      = strtotime("1970-01-01 $row->extraDay UTC") - strtotime("1970-01-01 00:00:00 UTC");
-            $edOutSideWork = strtotime("1970-01-01 $row->edOutSideWork UTC") - strtotime("1970-01-01 00:00:00 UTC");
-
-            $row->totalWorkHours     = gmdate("H:i:s", $workHours + $outSideWork);
-            $row->totalExtraDayHours = gmdate("H:i:s", $extraDay + $edOutSideWork);
-
-            return $row;
-        });
-
-    // Loop each employee & calculate salary
-    foreach ($attendance as $att) {
-        $user  = Employee::find($att->user_id);
-        $shift = Shift::find($att->shift_id);
-
-        if (!$user || !$shift) {
-            continue;
-        }
-
-        // Work days from previous leave calculation logic
-        $workDays = $att->workDays ?? 0;
-        $shiftWorkHours   = $shift->total_work_hours;
-        $totalContractHrs = $workDays * $shiftWorkHours;
-
-        $perHourSalary = $totalContractHrs > 0 
-            ? $user->base_salary / $totalContractHrs 
-            : 0;
-
-        // Helper: convert HH:MM:SS to hours
-        $toHours = function($time) {
-            return (strtotime("1970-01-01 $time UTC") - strtotime("1970-01-01 00:00:00 UTC")) / 3600;
-        };
-
-        $workHours     = $toHours($att->totalWorkHours);
-        $extraDayHours = $toHours($att->totalExtraDayHours);
-        $overTimeHours = $toHours($att->overTime);
-
-        // Earnings
-        $basePay     = $perHourSalary * $workHours;
-        $extraDayPay = $extraDayHours * $user->ed_rate;
-        $otPay       = $overTimeHours * $user->ot_rate;
-        $grossSalary = $basePay + $extraDayPay + $otPay;
-
-        // Deductions (percentages)
-        $pfAmount  = ($grossSalary * $user->pf) / 100;
-        $esiAmount = ($grossSalary * $user->esi) / 100;
-        $ptAmount  = ($grossSalary * $user->pt) / 100;
-        $tdsAmount = ($grossSalary * $user->tds) / 100;
-
-        $totalDeductions = $pfAmount + $esiAmount + $ptAmount + $tdsAmount;
-        $netSalary       = $grossSalary - $totalDeductions;
-
-        // Save PayRollItems
-        PayRollItems::create([
-            'pr_id'            => $payRoll->id,
-            'user_id'          => $att->user_id,
-            'base_amount'      => round($basePay, 2),
-            'pf_amount'        => round($pfAmount, 2),
-            'esi_amount'       => round($esiAmount, 2),
-            'pt_amount'        => round($ptAmount, 2),
-            'tds_amount'       => round($tdsAmount, 2),
-            'ot_amount'        => round($otPay, 2),
-            'ed_amount'        => round($extraDayPay, 2),
-            'total_amount'     => round($grossSalary, 2),
-            'deduction_amount' => round($totalDeductions, 2),
-            'net_amount'       => round($netSalary, 2),
-            'total_days'       => $workDays,
-            'created_by'       => Auth::user()->id,
-            'updated_by'       => Auth::user()->id,
+        // -------------------------------
+        // 2. Create PayRoll master record
+        // -------------------------------
+        $payRoll = PayRoll::create([
+            'pr_no'      => $request->pr_no, 
+            'pr_from'    => $startDate,
+            'pr_to'      => $endDate,
+            'created_by' => Auth::id(),
         ]);
-    }
 
-    $totalPayrollAmount = PayRollItems::where('pr_id', $payRoll->id)->sum('net_amount');
+        // -------------------------------
+        // 3. Aggregate Attendance Data
+        // -------------------------------
+        $attendance = Attendance::select(
+                'user_id','device_id','group_id','shift_id',
+                DB::raw("SEC_TO_TIME(SUM(CASE WHEN extra_day = 0 THEN TIME_TO_SEC(work_time) ELSE 0 END)) as workHours"),
+                DB::raw("SEC_TO_TIME(SUM(CASE WHEN extra_day = 0 THEN TIME_TO_SEC(out_side_work) ELSE 0 END)) as outSideWork"),
+                DB::raw("SEC_TO_TIME(SUM(CASE WHEN extra_day = 1 THEN TIME_TO_SEC(work_time) ELSE 0 END)) as extraDay"),
+                DB::raw("SEC_TO_TIME(SUM(CASE WHEN extra_day = 1 THEN TIME_TO_SEC(out_side_work) ELSE 0 END)) as edOutSideWork"),
+                DB::raw("SEC_TO_TIME(SUM(CASE WHEN status = 13 THEN TIME_TO_SEC(over_time) ELSE 0 END)) as overTime")
+            )
+            ->whereBetween('att_date', [$startDate, $endDate])
+            ->groupBy('user_id','device_id','group_id','shift_id')
+            ->get()
+            ->map(function($row) {
+                $workHours     = strtotime("1970-01-01 $row->workHours UTC") - strtotime("1970-01-01 00:00:00 UTC");
+                $outSideWork   = strtotime("1970-01-01 $row->outSideWork UTC") - strtotime("1970-01-01 00:00:00 UTC");
+                $extraDay      = strtotime("1970-01-01 $row->extraDay UTC") - strtotime("1970-01-01 00:00:00 UTC");
+                $edOutSideWork = strtotime("1970-01-01 $row->edOutSideWork UTC") - strtotime("1970-01-01 00:00:00 UTC");
 
-    $payRoll->update([
-        'pr_amount' => $totalPayrollAmount,
-        'updated_by' => Auth::user()->id,
-    ]);
+                $row->totalWorkHours     = gmdate("H:i:s", $workHours + $outSideWork);
+                $row->totalExtraDayHours = gmdate("H:i:s", $extraDay + $edOutSideWork);
 
-    DB::commit();
+                return $row;
+            });
 
-        return response()->json(['success' => true, 'message' => 'PayRoll Genreated Successfully!'], 200);
+        // -------------------------------
+        // 4. Loop employees & Calculate Salary
+        // -------------------------------
+        foreach ($attendance as $att) {
+            $user  = Employee::find($att->user_id);
+            $shift = Shift::find($att->shift_id);
+
+            if (!$user || !$shift) {
+                continue;
+            }
+
+            // -------------------------------
+            // Leave Logic
+            // -------------------------------
+            $leaveDaysCount = 0;
+            $leave = Leave::where('device_id', $att->device_id)
+                        ->where('group_id', $att->group_id)
+                        ->where('shift_id', $att->shift_id)
+                        ->first();
+
+            if ($leave) {
+                $leaveDays = LeaveDays::where('leave_id', $leave->id)->get();
+                foreach ($leaveDays as $ld) {
+                    $leaveDate = Carbon::createFromDate($ld->year, $ld->month, $ld->day);
+                    if ($leaveDate->between(Carbon::parse($startDate), Carbon::parse($endDate))) {
+                        $leaveDaysCount++;
+                    }
+                }
+            }
+
+            // Total days in payroll range
+            $totalPeriodDays = Carbon::parse($startDate)->diffInDays(Carbon::parse($endDate)) + 1;
+
+            // Work days = total days - leave days
+            $workDays = $totalPeriodDays - $leaveDaysCount;
+
+            // -------------------------------
+            // Helper: HH:MM:SS → decimal hours
+            // -------------------------------
+            $toHours = function($time) {
+                if (!$time) return 0;
+                list($h, $m, $s) = explode(':', $time);
+                return ($h * 3600 + $m * 60 + $s) / 3600;
+            };
+
+            // Shift work hours (per day)
+            $shiftWorkHours   = $toHours($shift->total_work_hours); 
+            $totalContractHrs = $workDays * $shiftWorkHours;
+
+            // Per hour salary
+            $perHourSalary = $totalContractHrs > 0 
+                ? $user->base_salary / $totalContractHrs 
+                : 0;
+
+            // Convert attendance hours
+            $workHours     = $toHours($att->totalWorkHours);     
+            $extraDayHours = $toHours($att->totalExtraDayHours); 
+            $overTimeHours = $toHours($att->overTime);           
+
+            // -------------------------------
+            // Earnings
+            // -------------------------------
+            $basePay     = $perHourSalary * $workHours;
+            $extraDayPay = $extraDayHours * $user->ed_rate;
+            $otPay       = $overTimeHours * $user->ot_rate;
+            $grossSalary = $basePay + $extraDayPay + $otPay;
+
+            // -------------------------------
+            // Deductions
+            // -------------------------------
+            $pfAmount  = ($grossSalary * $user->pf) / 100;
+            $esiAmount = ($grossSalary * $user->esi) / 100;
+            $ptAmount  = ($grossSalary * $user->pt) / 100;
+            $tdsAmount = ($grossSalary * $user->tds) / 100;
+
+            $totalDeductions = $pfAmount + $esiAmount + $ptAmount + $tdsAmount;
+            $netSalary       = $grossSalary - $totalDeductions;
+
+            // -------------------------------
+            // Save PayRollItems
+            // -------------------------------
+            PayRollItems::create([
+                'pr_id'            => $payRoll->id,
+                'user_id'          => $att->user_id,
+                'base_amount'      => round($basePay, 2),
+                'pf_amount'        => round($pfAmount, 2),
+                'esi_amount'       => round($esiAmount, 2),
+                'pt_amount'        => round($ptAmount, 2),
+                'tds_amount'       => round($tdsAmount, 2),
+                'ot_amount'        => round($otPay, 2),
+                'ed_amount'        => round($extraDayPay, 2),
+                'total_amount'     => round($grossSalary, 2),
+                'deduction_amount' => round($totalDeductions, 2),
+                'net_amount'       => round($netSalary, 2),
+                'total_days'       => $workDays,
+                'leave_days'       => $leaveDaysCount,
+                'created_by'       => Auth::id(),
+                'updated_by'       => Auth::id(),
+            ]);
+        }
+
+        // -------------------------------
+        // 5. Final Payroll Update
+        // -------------------------------
+        $totalPayrollAmount = PayRollItems::where('pr_id', $payRoll->id)->sum('net_amount');
+
+        $payRoll->update([
+            'pr_amount'  => $totalPayrollAmount,
+            'updated_by' => Auth::id(),
+        ]);
+
+        DB::commit();
+
+        return response()->json(['success' => true, 'message' => 'PayRoll Generated Successfully!'], 200);
 
     } catch (\Exception $e) {
         if (DB::transactionLevel() > 0) {
@@ -208,6 +256,5 @@ class PayRollController extends Controller
         return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 500);
     }
 }
-
 
 }
