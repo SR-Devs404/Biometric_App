@@ -301,7 +301,7 @@ public function payRollNoteUpdate(Request $request){
 }
 
 public function payrollItemList(Request $request){
-$menuID = $request->id;
+$id = $request->id;
 
     $device = $request->input('device_id', 0);
     $shift = $request->input('shift_id', 0);
@@ -311,7 +311,6 @@ $menuID = $request->id;
     $department = $request->input('department_id', 0);
     $statusId = $request->input('status_id', 0);
     $page = $request->input('pageNo', 10);
-    $filterDateRange = $request->input('filter_date_range');
     $search = $request->input('search');
 
     $deviceQuery = Device::query();
@@ -323,123 +322,84 @@ $menuID = $request->id;
     $daysInMonth = 0;
     $leaveDayQuery = LeaveDays::query(); 
 
-    $query = Attendance::with(['statusInfo','deviceInfo','shiftInfo','roleInfo','groupInfo','departmentInfo','userInfo','updatedByInfo:id,name'])->orderBy('id', 'desc');
+$query = PayRollItems::with(['createdByInfo:id,name','updatedByInfo:id,name','userInfo' => function ($q) {
+        $q->with(['roleInfo','shiftInfo','groupInfo','departmentInfo','deviceInfo']);
+    }
+])->where('pr_id', $id)->orderBy('id', 'desc');
 
+$usersQuery = Employee::query();
     if ($device != 0) {
-        $query->where('device_id', $device);
-        
+        $usersQuery->where('device_id', $device);   
     }
 
     if ($shift != 0) {
-        $query->where('shift_id', $shift);   
+        $usersQuery->where('shift_id', $shift);
     }
 
     if($role != 0){
-        $query->where('role_id', $role); 
-    
+        $usersQuery->where('role_id', $role);
     }
 
     if ($group != 0) {
-        $query->where('group_id', $group);
-        
+        $usersQuery->where('group_id', $group);
     }
+ 
+    if ($department != 0) {
+        $usersQuery->where('department', $department);
+    }
+
+    if ($device || $shift || $role || $group || $department) {
+        $userIds = $usersQuery->pluck('id')->toArray();
+
+        $query->whereIn('user_id', $userIds);
+    }    
 
     if ($userID != 0) {
         $query->where('user_id', $userID);
     }
-
-    if ($department != 0) {
-        $query->where('department_id', $department);
-    }
-
     
-    if ($statusId != 0) {
-        $query->where('status', $statusId);
-    }
-
-    if (!empty($filterDateRange)) {
-    $months = [];
-    $years = [];
-    $dates = explode(' to ', $filterDateRange);
-
-    if (count($dates) == 2) {
-        $startDate = $dates[0];
-        $endDate = $dates[1];
-
-        $startDate1 = Carbon::parse($startDate)->startOfMonth();
-        $endDate1 = Carbon::parse($endDate)->startOfMonth();
-
-        $startDate2 = Carbon::parse($startDate);
-        $endDate2 = Carbon::parse($endDate);
-
-        while ($startDate1 <= $endDate1) {
-            $month = (int) $startDate1->format('n'); // 1–12
-            $year = (int) $startDate1->format('Y');
-
-            if (!in_array($month, $months)) {
-                $months[] = $month;
-            }
-
-            if (!in_array($year, $years)) {
-                $years[] = $year;
-            }
-
-            $startDate1->addMonth();
-        }
-
-
-
-        $query->whereBetween("att_date", [$startDate, $endDate]);
-
-        $daysInMonth = $startDate2->diffInDays($endDate2) + 1;
-
-        $leaveCount = $leaveDayQuery
-            ->whereIn('month', $months)
-            ->whereIn('year', $years);
-    }
-}
-
-    else{
-            $today = now()->toDateString();
-
-            $daysInMonth = Carbon::now()->daysInMonth;
-            $currentMonth = Carbon::now()->month;
-            $currentYear = Carbon::now()->year;
-            $leaveDayQuery->where('month', $currentMonth)->where('year',$currentYear);
-    } 
-
     if (!empty($search)) {
-        $query->where(function ($query) use ($search) {
-            $query->where('note', 'LIKE', "%{$search}%")                  
-                ->orWhereHas('userInfo', function ($q) use ($search) {
-                    $q->where('name', 'LIKE', "%{$search}%")
-                      ->orWhere('employee_code', 'LIKE', "%{$search}%")
-                  ->orWhere('mobile_no', 'LIKE', "%{$search}%")
-                  ->orWhere('email', 'LIKE', "%{$search}%");
-                })  
-                ->orWhereHas('statusInfo', function ($q) use ($search) {
-                    $q->where('name', 'LIKE', "%{$search}%");
+    $query->where(function ($q) use ($search) {
+        // direct note field
+        $q->where('note', 'LIKE', "%{$search}%")
+
+          // user related info
+          ->orWhereHas('userInfo', function ($u) use ($search) {
+              $u->where('name', 'LIKE', "%{$search}%")
+                ->orWhere('employee_code', 'LIKE', "%{$search}%")
+                ->orWhere('mobile_no', 'LIKE', "%{$search}%")
+                ->orWhere('email', 'LIKE', "%{$search}%")
+
+                // role
+                ->orWhereHas('roleInfo', function ($r) use ($search) {
+                    $r->where('role', 'LIKE', "%{$search}%");
                 })
-                ->orWhereHas('roleInfo', function ($q) use ($search) {
-                    $q->where('role', 'LIKE', "%{$search}%");
+
+                // shift
+                ->orWhereHas('shiftInfo', function ($s) use ($search) {
+                    $s->where('shift', 'LIKE', "%{$search}%");
                 })
-                ->orWhereHas('shiftInfo', function ($q) use ($search) {
-                    $q->where('shift', 'LIKE', "%{$search}%");
+
+                // group
+                ->orWhereHas('groupInfo', function ($g) use ($search) {
+                    $g->where('name', 'LIKE', "%{$search}%");
                 })
-                ->orWhereHas('groupInfo', function ($q) use ($search) {
-                    $q->where('name', 'LIKE', "%{$search}%");
+
+                // department
+                ->orWhereHas('departmentInfo', function ($d) use ($search) {
+                    $d->where('name', 'LIKE', "%{$search}%");
                 })
-                ->orWhereHas('departmentInfo', function ($q) use ($search) {
-                    $q->where('name', 'LIKE', "%{$search}%");
-                })
-                ->orWhereHas('deviceInfo', function ($q) use ($search) {
-                    $q->where('device_ip', 'LIKE', "%{$search}%")
+
+                // device
+                ->orWhereHas('deviceInfo', function ($dev) use ($search) {
+                    $dev->where('device_ip', 'LIKE', "%{$search}%")
                         ->orWhere('device_id', 'LIKE', "%{$search}%")
                         ->orWhere('branch', 'LIKE', "%{$search}%")
                         ->orWhere('location', 'LIKE', "%{$search}%");
                 });
-        });
-    }
+          });
+    });
+}
 
     $attendanceList = $query->paginate($page)->appends($request->query());
 
