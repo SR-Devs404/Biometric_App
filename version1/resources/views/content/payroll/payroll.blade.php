@@ -29,7 +29,7 @@ use App\Helpers\NumberFormatter;
             <!-- Reset Filters Button -->
             <button type="button" class="btn btn-danger ms-2" onclick="resetFilters()">Reset Filters</button>
         </div>
-        <form method="GET" action="{{ route('config-department') }}" id="filterForm">
+        <form method="GET" action="{{ route('pay-roll') }}" id="filterForm">
             
     </div>
 </div>
@@ -37,22 +37,23 @@ use App\Helpers\NumberFormatter;
 <div class="card" style="margin-top: -10px;">
     <div class="card-header d-flex justify-content-between align-items-center">
     <div>
-    <a href="{{ route('export-department-list', [
-                'filter_date_range' => request('filter_date_range'),
-                'search' => request('search')
-            ]) }}" class="btn btn-secondary">
-                <i class="mdi mdi-file-excel-outline"></i> Export
-            </a>
-</div>
+    
+    </div>
 
         <div class="d-flex align-items-center">
             <!-- Single Date Field for Date Range -->
             <div class="ms-2">
-                <input type="text" id="filterDateRange" name="filter_date_range" value="{{ request('filter_date_range') }}" class="form-control" placeholder="Select Date Range">
-            </div>
+                <div class="form-floating form-floating-outline">
+                    <input type="text" id="filterDateRange" name="filter_date_range" value="{{ request('filter_date_range') }}" class="form-control" placeholder="Select Date Range">
+                    <label for="filterDateRange"><i class="mdi mdi-calendar-range-outline"></i> Date Range</label>
+                </div>           
+             </div>
             <!-- Search Field -->
             <div class="ms-2">
-                <input type="search" name="search" value="{{ request('search') }}" class="form-control" placeholder="Search" id="searchInput">
+                <div class="form-floating form-floating-outline">
+                        <input type="search" name="search" value="{{ request('search') }}" class="form-control" placeholder="Search" id="searchInput">
+                        <label for="searchInput"><i class="mdi mdi-magnify"></i> Search</label>
+                </div>            
             </div>
 
             <button type="button" class="btn btn-primary ms-2" data-bs-toggle="modal" data-bs-target="#tenantRegistrationModal">
@@ -171,8 +172,13 @@ use App\Helpers\NumberFormatter;
     @csrf
 
     <div class="form-floating form-floating-outline mb-4">
-      <input type="text" class="form-control" id="pr_no" name="pr_no" placeholder="PayRoll No" value="{{ $prNo }}" required readonly />
-      <label for="name"><i class="mdi mdi-office-building"></i> PayRoll No</label>
+    <input type="text" class="form-control" id="pr_no" name="pr_no" placeholder="PayRoll No" value="{{ $prNo }}" required readonly />
+    <label for="pr_no"><i class="mdi mdi-file-document-outline"></i> Payroll No</label>
+    </div>
+
+    <div class="form-floating form-floating-outline mb-4">
+        <input type="text" class="form-control" id="pr_date" name="pr_date" placeholder="Payroll Date Range" required />
+        <label for="pr_date"><i class="mdi mdi-calendar-range"></i> Payroll Date Range</label>
     </div>
 
     
@@ -181,7 +187,7 @@ use App\Helpers\NumberFormatter;
 
       <div class="modal-footer">
         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-        <button type="submit" class="btn btn-primary" form="tenant-form">Submit</button>
+        <button type="submit" class="btn btn-primary" form="tenant-form">Generate</button>
       </div>
     </div>
   </div>
@@ -262,6 +268,11 @@ use App\Helpers\NumberFormatter;
         // Submit the form when the date range selection is complete
         document.getElementById('filterForm').submit();
     }
+});
+
+flatpickr("#pr_date", {
+    mode: "range", // Enable date range selection
+    dateFormat: "Y-m-d", // Format the selected dates
 });
 
 </script>

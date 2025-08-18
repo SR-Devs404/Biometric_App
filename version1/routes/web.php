@@ -121,6 +121,7 @@ Route::post('/request-ot-status-update', [BioMetricWebController::class, 'otStat
 
 //payroll
 Route::get('/pay-roll', [PayRollController::class, 'payRollList'])->name('pay-roll');
+Route::post('/pay-roll-create', [PayRollController::class, 'payRollCreation'])->name('pay-roll-create');
 
 
 //userManagement
