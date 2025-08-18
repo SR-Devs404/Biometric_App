@@ -313,14 +313,6 @@ $id = $request->id;
     $page = $request->input('pageNo', 10);
     $search = $request->input('search');
 
-    $deviceQuery = Device::query();
-    $shiftQuery = Shift::query();
-    $groupQuery = Group::query();
-    $roleQuery = Role::query();
-    $departmentQuery = Department::query();
-
-    $daysInMonth = 0;
-    $leaveDayQuery = LeaveDays::query(); 
 
 $query = PayRollItems::with(['createdByInfo:id,name','updatedByInfo:id,name','userInfo' => function ($q) {
         $q->with(['roleInfo','shiftInfo','groupInfo','departmentInfo','deviceInfo']);
@@ -401,41 +393,25 @@ $usersQuery = Employee::query();
     });
 }
 
-    $attendanceList = $query->paginate($page)->appends($request->query());
+    $payrollList = $query->paginate($page)->appends($request->query());
 
+   
+    $devices = Device::where('status', 1)->get();
+    $shifts = Shift::where('status',1)->get();
+    $groups = Group::where('status',1)->get();
+    $roles = Role::where('status', 1)->get();
+    $departments = Department::where('status', 1)->get();
+    $users = $usersQuery->get();
 
-    $devices = $deviceQuery->where('status', 1)->get();
-    $shifts = $shiftQuery->where('status', 1)->get();
-    $groups = $groupQuery->where('status', 1)->get();
-    $roles = $roleQuery->where('status', 1)->get();
-    $departments = $departmentQuery->where('status', 1)->get();
-    $users = $totalEmpQuery->where('status', 1)->get();
-
-    $statusList = $this->status($menuID,[0]);
-
-    $leaveDay = $leaveDayQuery->count(); 
-    $workDay = $daysInMonth - $leaveDay;
-
-    return view('content.biometric.attendance', compact(
-        'menuID',
-        'attendanceList',
-        'totalEmp',
-        'present',
-        'absent',
-        'mlCount',
-        'lwp',
-        'speacil',
-        'leaveDay',
-        'workDay',
-        'statusList',
+    return view('content.payroll.payrollItem', compact(
+        'payrollList',
         'devices',
         'shifts',
         'groups',
         'roles',
         'departments',
         'users',
-        'missedPunch',
-        'overTime'
+
     ));
 }
 }
