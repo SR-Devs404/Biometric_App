@@ -81,6 +81,10 @@ class PayRollController extends Controller
         'pr_date' => 'required|string',
     ]); 
 
+    try {
+        DB::beginTransaction();
+
+
     $dateRange = $request->pr_date;
     $startDate = $endDate = null;
 
@@ -186,10 +190,16 @@ class PayRollController extends Controller
         ]);
     }
 
-    return response()->json([
-        'message'   => 'Payroll created successfully',
-        'payroll'   => $payRoll,
-    ]);
+    DB::commit();
+
+        return response()->json(['success' => true, 'message' => 'PayRoll Genreated Successfully!'], 200);
+
+    } catch (\Exception $e) {
+        if (DB::transactionLevel() > 0) {
+            DB::rollBack();
+        }
+        return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 500);
+    }
 }
 
 
