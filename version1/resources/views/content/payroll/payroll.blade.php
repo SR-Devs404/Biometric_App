@@ -91,12 +91,13 @@ use App\Helpers\NumberFormatter;
             data-pr_from="{{ $payRoll->pr_from }}"
             data-pr_to="{{ $payRoll->pr_to }}"
             data-pr_amount="{{ $payRoll->pr_amount }}"
-            data-pr_note="{{ $payRoll->note }}"
+            data-note="{{ $payRoll->note }}"
 
             >
                 <td>
                     <div class="circle-btn">
                     <i class="hover-link mdi mdi-eye  view-details" style="cursor:pointer;" title="View"></i>
+                    <i class="hover-link mdi mdi-pencil note-details " style="cursor:pointer;" title="Note"></i>
                     @if ($payRoll->id == $lastId)
                     <i class="hover-link mdi mdi-delete delete-icon" style="cursor:pointer;" title="Delete" data-id="{{ $payRoll->id }}" data-type="payroll"></i>
                     @endif
@@ -119,6 +120,32 @@ use App\Helpers\NumberFormatter;
     </table>
 </div>
 </div>
+
+<div class="modal fade" id="noteModal" tabindex="-1" aria-labelledby="noteModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="noteModalLabel">Note</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <form id="note-form">
+          @csrf
+          <input type="hidden" class="form-label" name="id" id="note_id" value="0">
+          <div class="mb-4">
+            <label for="note" class="form-label">Note</label>
+            <textarea id="note" name="note" class="form-control" rows="3" placeholder="Enter Note"></textarea>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+        <button type="submit" class="btn btn-primary" form="note-form">Update</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 
 <!-- Pagination -->
 @php
@@ -188,47 +215,6 @@ use App\Helpers\NumberFormatter;
       <div class="modal-footer">
         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
         <button type="submit" class="btn btn-primary" form="tenant-form">Generate</button>
-      </div>
-    </div>
-  </div>
-</div>
-
-<div class="modal fade" id="groupModal" tabindex="-1" aria-labelledby="groupModalLabel" aria-hidden="true">
-  <div class="modal-dialog">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h5 class="modal-title" id="groupModalLabel">Department Updations</h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-      </div>
-      <div class="modal-body">
-  <form id="group-form">
-    @csrf
-
-    <!-- Hidden ID Field -->
-    <input type="hidden" name="id" id="id" value="0" />
-
-    <!-- Group Name Field -->
-    <div class="mb-4">
-      <div class="form-floating form-floating-outline">
-        <input type="text" class="form-control" id="edit_name" name="name" placeholder="Department" />
-        <label for="edit_name"><i class="mdi mdi-office-building-outline"></i> Name</label>
-      </div>
-    </div>
-
-    <!-- Description Field -->
-    <div class="mb-4">
-      <div class="form-floating form-floating-outline">
-        <textarea class="form-control" id="edit_description" name="description" placeholder="Description" style="height: 120px;"></textarea>
-        <label for="edit_description"><i class="mdi mdi-text-box-outline"></i> Description</label>
-      </div>
-    </div>
-
-  </form>
-</div>
-
-      <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-        <button type="submit" class="btn btn-primary" form="group-form">Update</button>
       </div>
     </div>
   </div>
@@ -402,28 +388,35 @@ $(document).ready(function () {
 
 
 <script>
-  function openStatusModal(roleID, status) {
+    document.addEventListener('DOMContentLoaded', function () {
+    document.querySelectorAll('.note-details').forEach(item => {
+        item.addEventListener('click', function () {
+            let row = this.closest('tr');
 
-      document.getElementById('data1-id').value = roleID;
-    $('#Data1-status').val(status);
-      var modal = new bootstrap.Modal(document.getElementById('statusModal'), {});
-      modal.show();
-}
+          
+            let id = row.getAttribute('data-id');
+            let note = row.getAttribute('data-note');
+            
+            document.getElementById('note_id').value = id;
+            document.getElementById('note').value = note;
+            
+
+
+            
+            var modal = new bootstrap.Modal(document.getElementById('noteModal'), {});
+            modal.show();
+        });
+    });
+});
+
 </script>
-
 <script>
 $(document).ready(function () {
-    // Prevent form submission on Enter key press
-    $('#group-form').on('keydown', function (e) {
-        if (e.key === "Enter") {
-            e.preventDefault(); // Stop form submission
-        }
-    });
-
-    $('#group-form').on('submit', function (e) {
+    $('#note-form').on('submit', function (e) {
         e.preventDefault();
-        $('#groupModal').modal('hide');
 
+        // Show SweetAlert confirmation
+        $('#noteModal').modal('hide');
         Swal.fire({
             title: 'Are you sure?',
             icon: 'warning',
@@ -437,7 +430,7 @@ $(document).ready(function () {
                 const formData = $(this).serialize();
                 showLoader();
                 $.ajax({
-                    url: "{{ route('department-update') }}",
+                    url: "{{ route('attendance-note-update') }}",
                     type: 'POST',
                     data: formData,
                     success: function (response) {
@@ -451,7 +444,7 @@ $(document).ready(function () {
                           hideLoader();
                             showAlert(response.message, 'alert-danger', 'mdi mdi-alert-outline');
                             setTimeout(() => {
-                                // location.reload();
+                                location.reload();
                             }, 3000);
                         }
                     },
@@ -460,7 +453,7 @@ $(document).ready(function () {
                         const message = xhr.responseJSON?.message || 'An unexpected error occurred.';
                         showAlert(message, 'alert-danger', 'mdi mdi-alert-outline');
                         setTimeout(() => {
-                            // location.reload();
+                            location.reload();
                         }, 3000);
                     }
                 });
@@ -475,76 +468,6 @@ $(document).ready(function () {
     function hideLoader() {
         $('#loadingOverlay').fadeOut();
     }
-
-    function showAlert(message, alertType, iconClass) {
-        $('#alertMessage').text(message);
-        $('#alertContainer').removeClass('alert-success alert-danger').addClass(alertType);
-        $('#alertContainer').show();
-        $('#alertContainer .icon-left i').attr('class', iconClass);
-
-        $('.progress-bar').css('width', '100%');
-        setTimeout(() => {
-            $('.progress-bar').css('width', '0%');
-        }, 50);
-
-        setTimeout(() => {
-            $('#alertContainer').fadeOut();
-        }, 3000);
-    }
-});
-</script>
-
-
-<script>
-$(document).ready(function () {
-    $('#status-form').on('submit', function (e) {
-        e.preventDefault();
-
-        // Show SweetAlert confirmation
-        $('#statusModal').modal('hide');
-        Swal.fire({
-            title: 'Are you sure?',
-            icon: 'warning',
-            showCancelButton: true,
-            confirmButtonColor: '#3085d6',
-            cancelButtonColor: '#d33',
-            confirmButtonText: 'Yes, submit it!',
-            reverseButtons: true,
-        }).then((result) => {
-            if (result.isConfirmed) {
-                const formData = $(this).serialize();
-
-                $.ajax({
-                    url: "{{ route('department-status-update') }}",
-                    type: 'POST',
-                    data: formData,
-                    success: function (response) {
-                        if (response.success) {
-                            
-                            showAlert(response.message, 'alert-success', 'mdi mdi-check-circle-outline');
-                            setTimeout(() => {
-                                location.reload();
-                            }, 3000);
-                        } else {
-                            
-                            showAlert(response.message, 'alert-danger', 'mdi mdi-alert-outline');
-                            setTimeout(() => {
-                                // location.reload();
-                            }, 3000);
-                        }
-                    },
-                    error: function (xhr, status, error) {
-                        
-                        const message = xhr.responseJSON?.message || 'An unexpected error occurred.';
-                        showAlert(message, 'alert-danger', 'mdi mdi-alert-outline');
-                        setTimeout(() => {
-                            // location.reload();
-                        }, 3000);
-                    }
-                });
-            }
-        });
-    });
 
     function showAlert(message, alertType, iconClass) {
         $('#alertMessage').text(message);
