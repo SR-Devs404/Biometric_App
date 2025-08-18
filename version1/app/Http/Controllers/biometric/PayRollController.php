@@ -234,7 +234,7 @@ class PayRollController extends Controller
                 'deduction_amount' => round($totalDeductions, 2),
                 'net_amount'       => round($netSalary, 2),
                 'total_days'       => $workDays,
-                'u_total_days'     => $att->p_days,
+                'p_total_days'     => $att->p_days,
                 'leave_days'       => $leaveDaysCount,
                 'created_by'       => Auth::id(),
                 'updated_by'       => Auth::id(),
