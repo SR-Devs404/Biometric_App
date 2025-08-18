@@ -23,6 +23,7 @@ class PayRollItems extends Model
         'deduction_amount',
         'total_amount',
         'total_days',
+        'u_total_days',
         'created_by',
         'updated_by'
     ];

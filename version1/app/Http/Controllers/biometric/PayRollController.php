@@ -4,12 +4,16 @@ namespace App\Http\Controllers\biometric;
 
 use App\Http\Controllers\Controller;
 use App\Models\Attendance;
+use App\Models\Department;
+use App\Models\Device;
 use App\Models\Employee;
+use App\Models\Group;
 use App\Models\Leave;
 use App\Models\LeaveDays;
 use App\Models\User;
 use App\Models\PayRoll;
 use App\Models\PayRollItems;
+use App\Models\Role;
 use App\Models\Shift;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\DB;
@@ -113,6 +117,7 @@ class PayRollController extends Controller
         // -------------------------------
         $attendance = Attendance::select(
                 'user_id','device_id','group_id','shift_id',
+                DB::raw("SUM(day) as p_days"),
                 DB::raw("SEC_TO_TIME(SUM(CASE WHEN extra_day = 0 THEN TIME_TO_SEC(work_time) ELSE 0 END)) as workHours"),
                 DB::raw("SEC_TO_TIME(SUM(CASE WHEN extra_day = 0 THEN TIME_TO_SEC(out_side_work) ELSE 0 END)) as outSideWork"),
                 DB::raw("SEC_TO_TIME(SUM(CASE WHEN extra_day = 1 THEN TIME_TO_SEC(work_time) ELSE 0 END)) as extraDay"),
@@ -229,6 +234,7 @@ class PayRollController extends Controller
                 'deduction_amount' => round($totalDeductions, 2),
                 'net_amount'       => round($netSalary, 2),
                 'total_days'       => $workDays,
+                'u_total_days'     => $att->p_days,
                 'leave_days'       => $leaveDaysCount,
                 'created_by'       => Auth::id(),
                 'updated_by'       => Auth::id(),
@@ -294,5 +300,182 @@ public function payRollNoteUpdate(Request $request){
 
 }
 
+public function payrollItemList(Request $request){
+$menuID = $request->id;
 
+    $device = $request->input('device_id', 0);
+    $shift = $request->input('shift_id', 0);
+    $group = $request->input('group_id', 0);
+    $role = $request->input('role_id', 0);
+    $userID = $request->input('user_id', 0);
+    $department = $request->input('department_id', 0);
+    $statusId = $request->input('status_id', 0);
+    $page = $request->input('pageNo', 10);
+    $filterDateRange = $request->input('filter_date_range');
+    $search = $request->input('search');
+
+    $deviceQuery = Device::query();
+    $shiftQuery = Shift::query();
+    $groupQuery = Group::query();
+    $roleQuery = Role::query();
+    $departmentQuery = Department::query();
+
+    $daysInMonth = 0;
+    $leaveDayQuery = LeaveDays::query(); 
+
+    $query = Attendance::with(['statusInfo','deviceInfo','shiftInfo','roleInfo','groupInfo','departmentInfo','userInfo','updatedByInfo:id,name'])->orderBy('id', 'desc');
+
+    if ($device != 0) {
+        $query->where('device_id', $device);
+        
+    }
+
+    if ($shift != 0) {
+        $query->where('shift_id', $shift);   
+    }
+
+    if($role != 0){
+        $query->where('role_id', $role); 
+    
+    }
+
+    if ($group != 0) {
+        $query->where('group_id', $group);
+        
+    }
+
+    if ($userID != 0) {
+        $query->where('user_id', $userID);
+    }
+
+    if ($department != 0) {
+        $query->where('department_id', $department);
+    }
+
+    
+    if ($statusId != 0) {
+        $query->where('status', $statusId);
+    }
+
+    if (!empty($filterDateRange)) {
+    $months = [];
+    $years = [];
+    $dates = explode(' to ', $filterDateRange);
+
+    if (count($dates) == 2) {
+        $startDate = $dates[0];
+        $endDate = $dates[1];
+
+        $startDate1 = Carbon::parse($startDate)->startOfMonth();
+        $endDate1 = Carbon::parse($endDate)->startOfMonth();
+
+        $startDate2 = Carbon::parse($startDate);
+        $endDate2 = Carbon::parse($endDate);
+
+        while ($startDate1 <= $endDate1) {
+            $month = (int) $startDate1->format('n'); // 1–12
+            $year = (int) $startDate1->format('Y');
+
+            if (!in_array($month, $months)) {
+                $months[] = $month;
+            }
+
+            if (!in_array($year, $years)) {
+                $years[] = $year;
+            }
+
+            $startDate1->addMonth();
+        }
+
+
+
+        $query->whereBetween("att_date", [$startDate, $endDate]);
+
+        $daysInMonth = $startDate2->diffInDays($endDate2) + 1;
+
+        $leaveCount = $leaveDayQuery
+            ->whereIn('month', $months)
+            ->whereIn('year', $years);
+    }
+}
+
+    else{
+            $today = now()->toDateString();
+
+            $daysInMonth = Carbon::now()->daysInMonth;
+            $currentMonth = Carbon::now()->month;
+            $currentYear = Carbon::now()->year;
+            $leaveDayQuery->where('month', $currentMonth)->where('year',$currentYear);
+    } 
+
+    if (!empty($search)) {
+        $query->where(function ($query) use ($search) {
+            $query->where('note', 'LIKE', "%{$search}%")                  
+                ->orWhereHas('userInfo', function ($q) use ($search) {
+                    $q->where('name', 'LIKE', "%{$search}%")
+                      ->orWhere('employee_code', 'LIKE', "%{$search}%")
+                  ->orWhere('mobile_no', 'LIKE', "%{$search}%")
+                  ->orWhere('email', 'LIKE', "%{$search}%");
+                })  
+                ->orWhereHas('statusInfo', function ($q) use ($search) {
+                    $q->where('name', 'LIKE', "%{$search}%");
+                })
+                ->orWhereHas('roleInfo', function ($q) use ($search) {
+                    $q->where('role', 'LIKE', "%{$search}%");
+                })
+                ->orWhereHas('shiftInfo', function ($q) use ($search) {
+                    $q->where('shift', 'LIKE', "%{$search}%");
+                })
+                ->orWhereHas('groupInfo', function ($q) use ($search) {
+                    $q->where('name', 'LIKE', "%{$search}%");
+                })
+                ->orWhereHas('departmentInfo', function ($q) use ($search) {
+                    $q->where('name', 'LIKE', "%{$search}%");
+                })
+                ->orWhereHas('deviceInfo', function ($q) use ($search) {
+                    $q->where('device_ip', 'LIKE', "%{$search}%")
+                        ->orWhere('device_id', 'LIKE', "%{$search}%")
+                        ->orWhere('branch', 'LIKE', "%{$search}%")
+                        ->orWhere('location', 'LIKE', "%{$search}%");
+                });
+        });
+    }
+
+    $attendanceList = $query->paginate($page)->appends($request->query());
+
+
+    $devices = $deviceQuery->where('status', 1)->get();
+    $shifts = $shiftQuery->where('status', 1)->get();
+    $groups = $groupQuery->where('status', 1)->get();
+    $roles = $roleQuery->where('status', 1)->get();
+    $departments = $departmentQuery->where('status', 1)->get();
+    $users = $totalEmpQuery->where('status', 1)->get();
+
+    $statusList = $this->status($menuID,[0]);
+
+    $leaveDay = $leaveDayQuery->count(); 
+    $workDay = $daysInMonth - $leaveDay;
+
+    return view('content.biometric.attendance', compact(
+        'menuID',
+        'attendanceList',
+        'totalEmp',
+        'present',
+        'absent',
+        'mlCount',
+        'lwp',
+        'speacil',
+        'leaveDay',
+        'workDay',
+        'statusList',
+        'devices',
+        'shifts',
+        'groups',
+        'roles',
+        'departments',
+        'users',
+        'missedPunch',
+        'overTime'
+    ));
+}
 }
