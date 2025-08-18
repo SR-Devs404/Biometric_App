@@ -311,28 +311,28 @@ $isNavbar = false;
             </tr>
         </thead>
         <tbody>
-            @foreach($attendanceList as $index => $attendance)
+            @foreach($payrollList as $index => $payroll)
             <!-- Main row -->
           
             <tr class="clickable-row" 
-            data-id="{{ $attendance->id }}" 
-            data-userID="{{ $attendance->user_id}}"
-            data-name="{{ $attendance->userInfo->name ?? '' }}" 
-            data-department="{{ $attendance->department_id }}"
-            data-empCode="{{ $attendance->userInfo->employee_code }}"
-            data-roleID = "{{ $attendance->role_id }}"
-            data-deviceID="{{ $attendance->device_id }}"
-            data-shiftID="{{ $attendance->shift_id }}"
-            data-groupID="{{ $attendance->group_id }}"
-            data-role="{{ $attendance->roleInfo->role ?? '' }}"
-            data-device="{{ $attendance->deviceInfo->device_id ?? '' }}"
-            data-shift="{{ $attendance->shiftInfo->shift ?? '' }}"
-            data-group="{{ $attendance->groupInfo->name ?? '' }}"
-            data-workTime="{{ $attendance->work_time }}"
-            data-breakTime="{{ $attendance->break_time }}"
-            data-overTime="{{ $attendance->over_time }}"
-            data-outSideWork="{{ $attendance->out_side_work }}"
-            data-note="{{ $attendance->note }}"
+            data-id="{{ $payroll->id }}" 
+            data-userID="{{ $payroll->user_id}}"
+            data-name="{{ $payroll->userInfo->name ?? '' }}" 
+            data-department="{{ $payroll->department_id }}"
+            data-empCode="{{ $payroll->userInfo->employee_code }}"
+            data-roleID = "{{ $payroll->role_id }}"
+            data-deviceID="{{ $payroll->device_id }}"
+            data-shiftID="{{ $payroll->shift_id }}"
+            data-groupID="{{ $payroll->group_id }}"
+            data-role="{{ $payroll->roleInfo->role ?? '' }}"
+            data-device="{{ $payroll->deviceInfo->device_id ?? '' }}"
+            data-shift="{{ $payroll->shiftInfo->shift ?? '' }}"
+            data-group="{{ $payroll->groupInfo->name ?? '' }}"
+            data-workTime="{{ $payroll->work_time }}"
+            data-breakTime="{{ $payroll->break_time }}"
+            data-overTime="{{ $payroll->over_time }}"
+            data-outSideWork="{{ $payroll->out_side_work }}"
+            data-note="{{ $payroll->note }}"
 
     
           >
@@ -345,42 +345,42 @@ $isNavbar = false;
               </div>
  
                 <td style="text-align: center;">
-                    {{ ($attendanceList->currentPage() - 1) * $attendanceList->perPage() + $index + 1 }} <!-- Pagination S.NO -->
+                    {{ ($payrollList->currentPage() - 1) * $payrollList->perPage() + $index + 1 }} <!-- Pagination S.NO -->
                 </td>
                 <td style="min-width: 150px; max-width: 100%;">
                       <span 
                           class="badge status-badge" 
-                          style="background-color: {{ $attendance->statusInfo->color ?? '' }};" 
-                          onclick="openStatusModal('{{ $attendance->id }}','{{$attendance->status}}')">
-                          {{ $attendance->statusInfo->name ?? '' }}
+                          style="background-color: {{ $payroll->statusInfo->color ?? '' }};" 
+                          onclick="openStatusModal('{{ $payroll->id }}','{{$payroll->status}}')">
+                          {{ $payroll->statusInfo->name ?? '' }}
                       </span>
                   </td>
                   <td style="min-width: 150px; max-width: 100%;">
-                      {{ Carbon::parse($attendance->att_date)->format('d-m-Y') }}
+                      {{ Carbon::parse($payroll->att_date)->format('d-m-Y') }}
                   </td>
                 <td style="min-width: 150px; max-width: 100%;">
                     <a href="#"   
                       class="hover-link">
-                        {{ $attendance->userInfo->name }}
+                        {{ $payroll->userInfo->name }}
                     </a>
                 </td>
                 
-                <td style="min-width: 150px; max-width: 100%;">{{ $attendance->userInfo->employee_code }}</td>
+                <td style="min-width: 150px; max-width: 100%;">{{ $payroll->userInfo->employee_code }}</td>
                 <td style="min-width: 150px; max-width: 100%;">
-                    {{ $attendance->in_time ? Carbon::parse($attendance->in_time)->format('h:i A') : '' }}
+                    {{ $payroll->in_time ? Carbon::parse($payroll->in_time)->format('h:i A') : '' }}
                 </td>
                 <td style="min-width: 150px; max-width: 100%;">
-                    {{ $attendance->out_time ? Carbon::parse($attendance->out_time)->format('h:i A') : '' }}
+                    {{ $payroll->out_time ? Carbon::parse($payroll->out_time)->format('h:i A') : '' }}
                 </td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $attendance->work_time }}</td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $attendance->break_time }}</td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $attendance->shiftInfo->shift ?? ''}}</td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $attendance->deviceInfo->branch ?? '' }}</td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $attendance->departmentInfo->name ?? ''}}</td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $attendance->groupInfo->name ?? ''}}</td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $attendance->roleInfo->role ?? '' }}</td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $attendance->updatedByInfo->name ?? ''}}</td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $attendance->updated_at ? Carbon::parse($attendance->updated_at)->format($settings->dateFormate) : '' }}</td>
+                <td style="min-width: 150px; max-width: 100%;">{{ $payroll->work_time }}</td>
+                <td style="min-width: 150px; max-width: 100%;">{{ $payroll->break_time }}</td>
+                <td style="min-width: 150px; max-width: 100%;">{{ $payroll->shiftInfo->shift ?? ''}}</td>
+                <td style="min-width: 150px; max-width: 100%;">{{ $payroll->deviceInfo->branch ?? '' }}</td>
+                <td style="min-width: 150px; max-width: 100%;">{{ $payroll->departmentInfo->name ?? ''}}</td>
+                <td style="min-width: 150px; max-width: 100%;">{{ $payroll->groupInfo->name ?? ''}}</td>
+                <td style="min-width: 150px; max-width: 100%;">{{ $payroll->roleInfo->role ?? '' }}</td>
+                <td style="min-width: 150px; max-width: 100%;">{{ $payroll->updatedByInfo->name ?? ''}}</td>
+                <td style="min-width: 150px; max-width: 100%;">{{ $payroll->updated_at ? Carbon::parse($payroll->updated_at)->format($settings->dateFormate) : '' }}</td>
             </tr>
             @endforeach
         </tbody>
@@ -449,21 +449,21 @@ $isNavbar = false;
 
 <!-- Pagination -->
 @php
-    $currentPage = $attendanceList->currentPage();
-    $lastPage = $attendanceList->lastPage();
+    $currentPage = $payrollList->currentPage();
+    $lastPage = $payrollList->lastPage();
     $start = max(1, $currentPage - 4); // Ensure the first page starts correctly
     $end = min($lastPage, $start + 9); // Limit to 10 pages
 @endphp
 
 <div class="card-footer d-flex justify-content-between align-items-center p-3 bg-light border-top">
     <div>
-        Showing <strong>{{ $attendanceList->firstItem() }}</strong> to <strong>{{ $attendanceList->lastItem() }}</strong> of <strong>{{ $attendanceList->total() }}</strong> entries
+        Showing <strong>{{ $payrollList->firstItem() }}</strong> to <strong>{{ $payrollList->lastItem() }}</strong> of <strong>{{ $payrollList->total() }}</strong> entries
     </div>
     <nav aria-label="Page navigation">
         <ul class="pagination mb-0">
             <!-- Previous Page Link -->
-            <li class="page-item {{ $attendanceList->onFirstPage() ? 'disabled' : '' }}">
-                <a class="page-link" href="{{ $attendanceList->previousPageUrl() }}" aria-label="Previous">
+            <li class="page-item {{ $payrollList->onFirstPage() ? 'disabled' : '' }}">
+                <a class="page-link" href="{{ $payrollList->previousPageUrl() }}" aria-label="Previous">
                     <span aria-hidden="true">&laquo;</span>
                 </a>
             </li>
@@ -471,13 +471,13 @@ $isNavbar = false;
             <!-- Pagination Links (Limited to 10) -->
             @for ($page = $start; $page <= $end; $page++)
                 <li class="page-item {{ $page == $currentPage ? 'active' : '' }}">
-                    <a class="page-link" href="{{ $attendanceList->url($page) }}">{{ $page }}</a>
+                    <a class="page-link" href="{{ $payrollList->url($page) }}">{{ $page }}</a>
                 </li>
             @endfor
 
             <!-- Next Page Link -->
-            <li class="page-item {{ $attendanceList->hasMorePages() ? '' : 'disabled' }}">
-                <a class="page-link" href="{{ $attendanceList->nextPageUrl() }}" aria-label="Next">
+            <li class="page-item {{ $payrollList->hasMorePages() ? '' : 'disabled' }}">
+                <a class="page-link" href="{{ $payrollList->nextPageUrl() }}" aria-label="Next">
                     <span aria-hidden="true">&raquo;</span>
                 </a>
             </li>
