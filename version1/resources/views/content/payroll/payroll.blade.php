@@ -96,7 +96,9 @@ use App\Helpers\NumberFormatter;
             >
                 <td>
                     <div class="circle-btn">
-                    <i class="hover-link mdi mdi-eye  view-details" style="cursor:pointer;" title="View"></i>
+                    <a href="{{ route('payroll-items', $payRoll->id) }}">
+                    <i class="hover-link mdi mdi-eye" style="cursor:pointer;" title="View"></i>
+                    </a>
                     <i class="hover-link mdi mdi-pencil note-details " style="cursor:pointer;" title="Note"></i>
                     @if ($payRoll->id == $lastId)
                     <i class="hover-link mdi mdi-delete delete-icon" style="cursor:pointer;" title="Delete" data-id="{{ $payRoll->id }}" data-type="payroll"></i>

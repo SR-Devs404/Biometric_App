@@ -123,6 +123,8 @@ Route::post('/request-ot-status-update', [BioMetricWebController::class, 'otStat
 Route::get('/pay-roll', [PayRollController::class, 'payRollList'])->name('pay-roll');
 Route::post('/pay-roll-create', [PayRollController::class, 'payRollCreation'])->name('pay-roll-create');
 Route::post('/pay-roll-note-update', [PayRollController::class, 'payRollNoteUpdate'])->name('pay-roll-note-update');
+Route::get('/payroll-items/{id}', [PayrollController::class, 'payrollItemList'])->name('payroll-items');
+
 
 //userManagement
 Route::get('/manage-employee', [UserManagementController::class, 'userList'])->name('user-list');

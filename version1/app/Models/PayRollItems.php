@@ -42,5 +42,9 @@ public function userInfo()
         return $this->belongsTo(Employee::class, 'user_id', 'id');
 }
 
+public function payrollInfo()
+{
+        return $this->belongsTo(PayRoll::class, 'pr_id', 'id');
+}
 
 }

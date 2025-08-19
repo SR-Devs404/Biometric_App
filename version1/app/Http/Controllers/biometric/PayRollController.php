@@ -223,16 +223,16 @@ class PayRollController extends Controller
             PayRollItems::create([
                 'pr_id'            => $payRoll->id,
                 'user_id'          => $att->user_id,
-                'base_amount'      => round($basePay, 2),
-                'pf_amount'        => round($pfAmount, 2),
-                'esi_amount'       => round($esiAmount, 2),
-                'pt_amount'        => round($ptAmount, 2),
-                'tds_amount'       => round($tdsAmount, 2),
-                'ot_amount'        => round($otPay, 2),
-                'ed_amount'        => round($extraDayPay, 2),
-                'total_amount'     => round($grossSalary, 2),
-                'deduction_amount' => round($totalDeductions, 2),
-                'net_amount'       => round($netSalary, 2),
+                'base_amount'      => round($basePay),
+                'pf_amount'        => round($pfAmount),
+                'esi_amount'       => round($esiAmount),
+                'pt_amount'        => round($ptAmount),
+                'tds_amount'       => round($tdsAmount),
+                'ot_amount'        => round($otPay),
+                'ed_amount'        => round($extraDayPay),
+                'total_amount'     => round($grossSalary),
+                'deduction_amount' => round($totalDeductions),
+                'net_amount'       => round($netSalary),
                 'total_days'       => $workDays,
                 'p_total_days'     => $att->p_days,
                 'leave_days'       => $leaveDaysCount,
@@ -300,8 +300,7 @@ public function payRollNoteUpdate(Request $request){
 
 }
 
-public function payrollItemList(Request $request){
-$id = $request->id;
+public function payrollItemList(Request $request, $id){
 
     $device = $request->input('device_id', 0);
     $shift = $request->input('shift_id', 0);
@@ -313,15 +312,17 @@ $id = $request->id;
     $page = $request->input('pageNo', 10);
     $search = $request->input('search');
 
+    $totalSalaryQuery = PayRollItems::where('pr_id', $id);
+    $usersQuery = Employee::query();
 
-$query = PayRollItems::with(['createdByInfo:id,name','updatedByInfo:id,name','userInfo' => function ($q) {
+$query = PayRollItems::with(['createdByInfo:id,name','updatedByInfo:id,name','payrollInfo','userInfo' => function ($q) {
         $q->with(['roleInfo','shiftInfo','groupInfo','departmentInfo','deviceInfo']);
     }
 ])->where('pr_id', $id)->orderBy('id', 'desc');
 
-$usersQuery = Employee::query();
+
     if ($device != 0) {
-        $usersQuery->where('device_id', $device);   
+        $usersQuery->where('device_id', $device);  
     }
 
     if ($shift != 0) {
@@ -344,10 +345,12 @@ $usersQuery = Employee::query();
         $userIds = $usersQuery->pluck('id')->toArray();
 
         $query->whereIn('user_id', $userIds);
+        $totalSalaryQuery->whereIn('user_id', $userIds);
     }    
 
     if ($userID != 0) {
         $query->where('user_id', $userID);
+        $totalSalaryQuery->where('user_id', $userID);
     }
     
     if (!empty($search)) {
@@ -403,6 +406,15 @@ $usersQuery = Employee::query();
     $departments = Department::where('status', 1)->get();
     $users = $usersQuery->get();
 
+    $totalSalary = $totalSalaryQuery->sum('net_amount');
+    $totalBase   = $totalSalaryQuery->sum('base_amount');
+    $totalOt     = $totalSalaryQuery->sum('ot_amount');
+    $totalEd     = $totalSalaryQuery->sum('ed_amount');
+    $totalPf     = $totalSalaryQuery->sum('pf_amount');
+    $totalEsi    = $totalSalaryQuery->sum('esi_amount');
+    $totalTds   = $totalSalaryQuery->sum('tds_amount'); // typo
+    $totalPt     = $totalSalaryQuery->sum('pt_amount');
+
     return view('content.payroll.payrollItem', compact(
         'payrollList',
         'devices',
@@ -411,7 +423,15 @@ $usersQuery = Employee::query();
         'roles',
         'departments',
         'users',
-
+        'totalSalary',
+        'totalBase',
+        'totalOt',
+        'totalEd',
+        'totalPf',
+        'totalEsi',
+        'totalTds',
+        'totalPt',
+        'id'
     ));
 }
 }

@@ -1,5 +1,6 @@
 @php
 use Carbon\Carbon;
+use App\Helpers\NumberFormatter;
 @endphp
 @php
 $isMenu = false;
@@ -27,7 +28,7 @@ $isNavbar = false;
 }
 </style>
 <div class="layout-demo-info mb-4">
-    <button class="btn btn-primary" type="button"  onclick="window.location.href='{{ url('dashboard') }}'">Go Back</button>
+    <button class="btn btn-primary" type="button"  onclick="window.location.href='{{ url('pay-roll') }}'">Go Back</button>
     <button class="btn btn-warning" type="button" onclick="location.reload()">Refresh</button>
 </div>
 <div class="row g-4 mb-6">
@@ -38,14 +39,14 @@ $isNavbar = false;
       <div class="card-body">
         <div class="d-flex justify-content-between">
           <div class="me-1">
-            <p class="text-heading mb-1">Total Employee</p>
+            <p class="text-heading mb-1">Total Salary</p>
             <div class="d-flex align-items-center">
-              <h4 class="mb-1 me-2">{{$totalEmp}}</h4>
+              <h4 class="mb-1 me-2">{{NumberFormatter::formatIndian($totalSalary) }}</h4>
             </div>
           </div>
           <div class="avatar">
             <div class="avatar-initial bg-label-primary rounded">
-              <i class="mdi mdi-account-group-outline mdi-36px"></i>
+              <i class="mdi mdi-cash-multiple mdi-36px"></i>
             </div>
           </div>
         </div>
@@ -53,8 +54,157 @@ $isNavbar = false;
     </div>
   </div>
 
+  <!-- Present -->
+  <div class="col-sm-6 col-xl-3 mb-4">
+    <div class="card">
+      <div class="card-body">
+        <div class="d-flex justify-content-between">
+          <div class="me-1">
+            <p class="text-heading mb-1">Base Amount</p>
+            <div class="d-flex align-items-center">
+              <h4 class="mb-1 me-2">{{NumberFormatter::formatIndian($totalBase) }}</h4>
+            </div>
+          </div>
+          <div class="avatar">
+            <div class="avatar-initial bg-label-success rounded">
+              <i class="mdi mdi-cash mdi-36px"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Absent -->
+  <div class="col-sm-6 col-xl-3 mb-4">
+    <div class="card">
+      <div class="card-body">
+        <div class="d-flex justify-content-between">
+          <div class="me-1">
+            <p class="text-heading mb-1">OverTime Amount</p>
+            <div class="d-flex align-items-center">
+              <h4 class="mb-1 me-2">{{NumberFormatter::formatIndian($totalOt) }}</h4>
+            </div>
+          </div>
+          <div class="avatar">
+            <div class="avatar-initial bg-label-danger rounded">
+              <i class="mdi mdi-clock-outline mdi-36px"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Medical Leave -->
+  <div class="col-sm-6 col-xl-3 mb-4">
+    <div class="card">
+      <div class="card-body">
+        <div class="d-flex justify-content-between">
+          <div class="me-1">
+            <p class="text-heading mb-1">ExtraDay Amount</p>
+            <div class="d-flex align-items-center">
+              <h4 class="mb-1 me-2">{{NumberFormatter::formatIndian($totalEd) }}</h4>
+            </div>
+          </div>
+          <div class="avatar">
+            <div class="avatar-initial bg-label-info rounded">
+              <i class="mdi mdi-calendar-plus mdi-36px"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
 </div>
 
+
+<div class="row g-4 mb-6">
+  <!-- Casual Leave -->
+  <div class="col-sm-6 col-xl-3 mb-4">
+    <div class="card">
+      <div class="card-body">
+        <div class="d-flex justify-content-between">
+          <div class="me-1">
+            <p class="text-heading mb-1">PF Amount</p>
+            <div class="d-flex align-items-center">
+              <h4 class="mb-1 me-2">{{NumberFormatter::formatIndian($totalPf) }}</h4>
+            </div>
+          </div>
+          <div class="avatar">
+            <div class="avatar-initial bg-label-warning rounded">
+              <i class="mdi mdi-bank mdi-36px"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Special Circumstances -->
+  <div class="col-sm-6 col-xl-3 mb-4">
+    <div class="card">
+      <div class="card-body">
+        <div class="d-flex justify-content-between">
+          <div class="me-1">
+            <p class="text-heading mb-1">ESI Amount</p>
+            <div class="d-flex align-items-center">
+              <h4 class="mb-1 me-2">{{NumberFormatter::formatIndian($totalEsi) }}</h4>
+            </div>
+          </div>
+          <div class="avatar">
+            <div class="avatar-initial bg-label-secondary rounded">
+              <i class="mdi mdi-hospital-building mdi-36px"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Working Days -->
+  <div class="col-sm-6 col-xl-3 mb-4">
+    <div class="card">
+      <div class="card-body">
+        <div class="d-flex justify-content-between">
+          <div class="me-1">
+            <p class="text-heading mb-1">TDS Amount</p>
+            <div class="d-flex align-items-center">
+              <h4 class="mb-1 me-2">{{NumberFormatter::formatIndian($totalTds) }}</h4>
+            </div>
+          </div>
+          <div class="avatar">
+            <div class="avatar-initial bg-label-warning rounded">
+              <i class="mdi mdi-percent mdi-36px"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+</div>
+
+  <!-- Leave Days -->
+  <div class="col-sm-6 col-xl-3 mb-4">
+    <div class="card">
+        <div class="card-body">
+            <div class="d-flex justify-content-between">
+                <div class="me-1">
+                    <p class="text-heading mb-1">PT Amount</p>
+                    <div class="d-flex align-items-center">
+                        <h4 class="mb-1 me-2">{{NumberFormatter::formatIndian($totalPt) }}</h4>
+                    </div>
+                </div>
+                <div class="avatar">
+                    <div class="avatar-initial bg-label-warning rounded">
+                        <i class="mdi mdi-file-percent mdi-36px"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+</div>
 
 
 <!-- Divider -->
@@ -68,13 +218,10 @@ $isNavbar = false;
                         <button type="button" class="btn btn-danger ms-2" onclick="resetFilters()">Reset Filters</button>
 
         </div>
-        <form method="GET" action="{{ route('attendance') }}" id="filterForm">
+        <form method="GET" action="{{ route('payroll-items', $id) }}" id="filterForm">
             <div class="d-flex justify-content-between align-items-center row pt-2 pb-1 gap-2 gap-md-0 gx-2">
-              <input type="hidden" id="filter_menu_id" name="id" value="{{ $menuID }}">
-
-
     <!-- Branch -->
-    <div class="col-md-3 user_plan">
+    <div class="col-md-4 user_plan">
         <div class="form-floating form-floating-outline">
             <select id="device_id" name="device_id" class="form-select text-capitalize" onchange="this.form.submit()">
                 <option value="0">Select Branch</option>
@@ -89,7 +236,7 @@ $isNavbar = false;
     </div>
 
     <!-- Shift -->
-    <div class="col-md-3 user_plan">
+    <div class="col-md-4 user_plan">
         <div class="form-floating form-floating-outline">
             <select id="shift_id" name="shift_id" class="form-select text-capitalize" onchange="this.form.submit()">
                 <option value="0">Select Shift</option>
@@ -104,7 +251,7 @@ $isNavbar = false;
     </div>
 
     <!-- Group -->
-    <div class="col-md-3 user_plan">
+    <div class="col-md-4 user_plan">
         <div class="form-floating form-floating-outline">
             <select id="group_id" name="group_id" class="form-select text-capitalize" onchange="this.form.submit()">
                 <option value="0">Select Group</option>
@@ -117,22 +264,6 @@ $isNavbar = false;
             <label for="group_id"><i class="mdi mdi-account-group-outline"></i> Group</label>
         </div>
     </div>
-
-    <!-- Status -->
-    <div class="col-md-3 user_status">
-        <div class="form-floating form-floating-outline">
-            <select id="FilterTransaction" name="status_id" class="form-select text-capitalize" onchange="this.form.submit()">
-                <option value="0">Select Status</option>
-                @foreach($statusList as $status)
-                    <option value="{{ $status->id }}" {{ request('status_id') == $status->id ? 'selected' : '' }}>
-                        {{ $status->name }}
-                    </option>
-                @endforeach
-            </select>
-            <label for="FilterTransaction"><i class="mdi mdi-checkbox-marked-circle-outline"></i> Status</label>
-        </div>
-    </div>
-
 </div>
 
              <div class="d-flex justify-content-between align-items-center row pt-2 pb-1 gap-2 gap-md-0 gx-2">
@@ -195,7 +326,7 @@ $isNavbar = false;
         <div class="d-flex justify-content-between align-items-center row pt-2 pb-2 gap-2 gap-md-0 gx-2">
 
         <!-- Employee Select -->
-        <div class="col-md-3">
+        <div class="col-md-4">
            <div class="dropdown">
     <button class="btn btn-secondary dropdown-toggle" type="button" id="exportDropdown" data-bs-toggle="dropdown" aria-expanded="false">
         <i class="mdi mdi-file-excel-outline"></i> Export
@@ -251,7 +382,7 @@ $isNavbar = false;
         </div>
 
         <!-- Group Select -->
-<div class="col-md-3">
+<div class="col-md-4">
     <div class="form-floating form-floating-outline">
         <select class="form-select text-capitalize" id="pageNo" name="pageNo" onchange="this.form.submit()">
             <option value="10" {{ !request()->has('pageNo') || request('pageNo') == '10' ? 'selected' : '' }}>10</option>
@@ -266,15 +397,9 @@ $isNavbar = false;
 
         <!-- Date Range -->
         <!-- Date Range -->
-<div class="col-md-3">
-    <div class="form-floating form-floating-outline">
-        <input type="text" id="filterDateRange" name="filter_date_range" value="{{ request('filter_date_range') }}" class="form-control" placeholder="Select Date Range">
-        <label for="filterDateRange"><i class="mdi mdi-calendar-range-outline"></i> Date Range</label>
-    </div>
-</div>
 
 <!-- Search -->
-<div class="col-md-3">
+<div class="col-md-4">
     <div class="form-floating form-floating-outline">
         <input type="search" name="search" value="{{ request('search') }}" class="form-control" placeholder="Search" id="searchInput">
         <label for="searchInput"><i class="mdi mdi-magnify"></i> Search</label>
@@ -293,19 +418,22 @@ $isNavbar = false;
             <tr>
                 <th style="width: 4px"></th>                
                 <th style="width: 18px; text-align: center;">S.NO</th>
-                <th style="min-width: 150px; max-width: 100%; text-align: center;">Status</th>
-                <th style="min-width: 150px; max-width: 100%; text-align: center;">Date</th>
+                <th style="min-width: 150px; max-width: 100%; text-align: center;">PR From - To</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Name</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Employee Code</th>
-                <th style="min-width: 150px; max-width: 100%; text-align: center;">Punch In</th>
-                <th style="min-width: 150px; max-width: 100%; text-align: center;">Punch Out</th>
-                <th style="min-width: 150px; max-width: 100%; text-align: center;">Work Hours</th>
-                <th style="min-width: 150px; max-width: 100%; text-align: center;">Break Hours</th>
-                <th style="min-width: 150px; max-width: 100%; text-align: center;">Shift</th>
-                <th style="min-width: 150px; max-width: 100%; text-align: center;">Branch</th>
-                <th style="min-width: 150px; max-width: 100%; text-align: center;">Department</th>
-                <th style="min-width: 150px; max-width: 100%; text-align: center;">Group</th>
-                <th style="min-width: 150px; max-width: 100%; text-align: center;">Role</th>
+                <th style="min-width: 150px; max-width: 100%; text-align: center;">Working Days</th>
+                <th style="min-width: 150px; max-width: 100%; text-align: center;">Salary</th>
+                <th style="min-width: 150px; max-width: 100%; text-align: center;">Gross Salary</th>
+                <th style="min-width: 150px; max-width: 100%; text-align: center;">Deduction</th>
+                <th style="min-width: 150px; max-width: 100%; text-align: center;">Base Amount</th>
+                <th style="min-width: 150px; max-width: 100%; text-align: center;">OverTime Amount</th>
+                <th style="min-width: 150px; max-width: 100%; text-align: center;">ExtraDay Amount</th>
+                <th style="min-width: 150px; max-width: 100%; text-align: center;">PF Amount</th>
+                <th style="min-width: 150px; max-width: 100%; text-align: center;">ESI Amount</th>
+                <th style="min-width: 150px; max-width: 100%; text-align: center;">TDS Amount</th>
+                <th style="min-width: 150px; max-width: 100%; text-align: center;">PT Amount</th>
+                <th style="min-width: 150px; max-width: 100%; text-align: center;">Created By</th>
+                <th style="min-width: 150px; max-width: 100%; text-align: center;">Created At</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Updated By</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Updated At</th>
             </tr>
@@ -317,21 +445,22 @@ $isNavbar = false;
             <tr class="clickable-row" 
             data-id="{{ $payroll->id }}" 
             data-userID="{{ $payroll->user_id}}"
+            data-prID="{{ $payroll->pr_id }}"
+            data-prNo="{{ $payroll->payrollInfo->pr_no }}"
             data-name="{{ $payroll->userInfo->name ?? '' }}" 
-            data-department="{{ $payroll->department_id }}"
-            data-empCode="{{ $payroll->userInfo->employee_code }}"
-            data-roleID = "{{ $payroll->role_id }}"
-            data-deviceID="{{ $payroll->device_id }}"
-            data-shiftID="{{ $payroll->shift_id }}"
-            data-groupID="{{ $payroll->group_id }}"
-            data-role="{{ $payroll->roleInfo->role ?? '' }}"
-            data-device="{{ $payroll->deviceInfo->device_id ?? '' }}"
-            data-shift="{{ $payroll->shiftInfo->shift ?? '' }}"
-            data-group="{{ $payroll->groupInfo->name ?? '' }}"
-            data-workTime="{{ $payroll->work_time }}"
-            data-breakTime="{{ $payroll->break_time }}"
-            data-overTime="{{ $payroll->over_time }}"
-            data-outSideWork="{{ $payroll->out_side_work }}"
+            data-empCode="{{ $payroll->userInfo->employee_code ?? '' }}"
+            data-base_amount="{{ $payroll->base_amount }}"
+            data-pf_amount = "{{ $payroll->pf_amount }}"
+            data-esi_amount="{{ $payroll->esi_amount }}"
+            data-pt_amount="{{ $payroll->pt_amount }}"
+            data-tds_amount="{{ $payroll->tds_amount }}"
+            data-ot_amount="{{ $payroll->ot_amount}}"
+            data-ed_amount="{{ $payroll->ed_amount}}"
+            data-net_amount="{{ $payroll->net_amount}}"
+            data-deduction_amount="{{ $payroll->deduction_amount}}"
+            data-total_amount="{{ $payroll->total_amount}}"
+            data-total_days="{{ $payroll->total_days}}"
+            data-p_total_days="{{ $payroll->p_total_days}}"
             data-note="{{ $payroll->note }}"
 
     
@@ -347,16 +476,9 @@ $isNavbar = false;
                 <td style="text-align: center;">
                     {{ ($payrollList->currentPage() - 1) * $payrollList->perPage() + $index + 1 }} <!-- Pagination S.NO -->
                 </td>
-                <td style="min-width: 150px; max-width: 100%;">
-                      <span 
-                          class="badge status-badge" 
-                          style="background-color: {{ $payroll->statusInfo->color ?? '' }};" 
-                          onclick="openStatusModal('{{ $payroll->id }}','{{$payroll->status}}')">
-                          {{ $payroll->statusInfo->name ?? '' }}
-                      </span>
-                  </td>
+                
                   <td style="min-width: 150px; max-width: 100%;">
-                      {{ Carbon::parse($payroll->att_date)->format('d-m-Y') }}
+                      {{ Carbon::parse($payroll->payrollInfo->pr_from)->format("d-M-y") }} / {{ Carbon::parse($payroll->payrollInfo->pr_to)->format("d-M-y") }}
                   </td>
                 <td style="min-width: 150px; max-width: 100%;">
                     <a href="#"   
@@ -366,19 +488,19 @@ $isNavbar = false;
                 </td>
                 
                 <td style="min-width: 150px; max-width: 100%;">{{ $payroll->userInfo->employee_code }}</td>
-                <td style="min-width: 150px; max-width: 100%;">
-                    {{ $payroll->in_time ? Carbon::parse($payroll->in_time)->format('h:i A') : '' }}
-                </td>
-                <td style="min-width: 150px; max-width: 100%;">
-                    {{ $payroll->out_time ? Carbon::parse($payroll->out_time)->format('h:i A') : '' }}
-                </td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $payroll->work_time }}</td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $payroll->break_time }}</td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $payroll->shiftInfo->shift ?? ''}}</td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $payroll->deviceInfo->branch ?? '' }}</td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $payroll->departmentInfo->name ?? ''}}</td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $payroll->groupInfo->name ?? ''}}</td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $payroll->roleInfo->role ?? '' }}</td>
+                <td style="min-width: 150px; max-width: 100%;">{{ $payroll->p_total_days }} / {{ $payroll->total_days }}</td>
+                <td style="min-width: 150px; max-width: 100%;">{{ NumberFormatter::formatIndian($payroll->net_amount) }}</td>
+                <td style="min-width: 150px; max-width: 100%;">{{ NumberFormatter::formatIndian($payroll->total_amount) }}</td>
+                <td style="min-width: 150px; max-width: 100%;">{{ NumberFormatter::formatIndian($payroll->deduction_amount)}}</td>
+                <td style="min-width: 150px; max-width: 100%;">{{ NumberFormatter::formatIndian($payroll->base_amount)}}</td>
+                <td style="min-width: 150px; max-width: 100%;">{{ NumberFormatter::formatIndian($payroll->ot_amount)}}</td>
+                <td style="min-width: 150px; max-width: 100%;">{{ NumberFormatter::formatIndian($payroll->ed_amount)}}</td>
+                <td style="min-width: 150px; max-width: 100%;">{{ NumberFormatter::formatIndian($payroll->pf_amount)}}</td>
+                <td style="min-width: 150px; max-width: 100%;">{{ NumberFormatter::formatIndian($payroll->esi_amount)}}</td>
+                <td style="min-width: 150px; max-width: 100%;">{{ NumberFormatter::formatIndian($payroll->tds_amount)}}</td>
+                <td style="min-width: 150px; max-width: 100%;">{{ NumberFormatter::formatIndian($payroll->pt_amount)}}</td>
+                <td style="min-width: 150px; max-width: 100%;">{{ $payroll->createdByInfo->name ?? ''}}</td>
+                <td style="min-width: 150px; max-width: 100%;">{{ $payroll->created_at ? Carbon::parse($payroll->created_at)->format($settings->dateFormate) : '' }}</td>
                 <td style="min-width: 150px; max-width: 100%;">{{ $payroll->updatedByInfo->name ?? ''}}</td>
                 <td style="min-width: 150px; max-width: 100%;">{{ $payroll->updated_at ? Carbon::parse($payroll->updated_at)->format($settings->dateFormate) : '' }}</td>
             </tr>
@@ -386,39 +508,8 @@ $isNavbar = false;
         </tbody>
     </table>
 </div>
-
-
 </div>
 
-<div class="modal fade" id="statusModal" tabindex="-1" aria-labelledby="statusModalLabel" aria-hidden="true">
-  <div class="modal-dialog">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h5 class="modal-title" id="statusModalLabel">Staus Updations</h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-      </div>
-      <div class="modal-body">
-        <form id="status-form">
-          @csrf
-          <input type="hidden" class="form-label" name="id" id="status-id" value="0"> 
-          <div class="mb-4">
-              <label for="att-status" class="form-label">Status</label>
-              <select id="att-status" name="status" class="form-select text-capitalize w-100">
-                <option value="" disabled selected>Select Status</option>
-                @foreach($statusList as $status)
-                  <option value="{{ $status->id }}">{{ $status->name }}</option>
-                @endforeach
-              </select>
-            </div>
-        </form>
-      </div>
-      <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-        <button type="submit" class="btn btn-primary" form="status-form">Update</button>
-      </div>
-    </div>
-  </div>
-</div>
 
 <div class="modal fade" id="noteModal" tabindex="-1" aria-labelledby="noteModalLabel" aria-hidden="true">
   <div class="modal-dialog">
