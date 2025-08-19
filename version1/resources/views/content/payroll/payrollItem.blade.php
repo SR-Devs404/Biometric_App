@@ -689,10 +689,7 @@ flatpickr("#out_side_work", {
         document.getElementById('department_id').value = "0";
         document.getElementById('user_id').value = "0";
         document.getElementById('pageNo').value = "10";
-        document.getElementById('FilterTransaction').value = "0";
 
-        // Reset input fields (Date Range and Search)
-        document.getElementById('filterDateRange').value = "";
         document.getElementById('searchInput').value = "";
 
         // Submit the form after resetting
