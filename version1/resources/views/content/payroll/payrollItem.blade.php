@@ -580,70 +580,99 @@ $isNavbar = false;
 <!-- Tenant Registration Modal -->
 
 
-<div class="modal fade" id="userModal" tabindex="-1" aria-labelledby="userModalLabel" aria-hidden="true">
-  <div class="modal-dialog">
+<div class="modal fade" id="PurchaseModal" tabindex="-1" aria-labelledby="PurchaseModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-lg-custom">
     <div class="modal-content">
       <div class="modal-header">
-        <h5 class="modal-title" id="userModalLabel"></h5>
+        <h5 class="modal-title" id="PurchaseModalLabel">New Purchase</h5>
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
       <div class="modal-body">
-  <form id="user-form">
-    @csrf
-    <input type="hidden" class="form-control" id="id" name="id" value="0" />
+        <form id="purchase-form">
+          @csrf
 
-    <!-- Name -->
-    <div class="row mb-4">
-      <div class="col-md-12">
-        <div class="form-floating form-floating-outline">
-          <input type="text" class="form-control" id="name" name="name" placeholder="Name" readonly />
-          <label for="name"><i class="mdi mdi-account"></i> Name</label>
-        </div>
-      </div>
-    </div>
+          <div id="product-details-section">
+            <!-- First Row -->
+            <div class="row mb-4">
+              <div class="col-md-4">
+              <input type="hidden" id="id" name="id" class="form-control id"  value="0">
+                <label for="name" class="form-label">Name</label>
+                <input type="text" class="form-control" id="name" name="name" placeholder="Name" value=""/>
+              </div>
+              <div class="col-md-4">
+                <label for="emp_code" class="form-label">Employee Code</label>
+                <input type="text" class="form-control" id="emp_code" name="emp_code" 
+                  placeholder="Employee Code" value=""/>
+              </div>
+              <div class="col-md-4">
+                <label for="working_days" class="form-label">Working Days</label>
+                <input type="text" class="form-control" id="working_days" name="working_days" 
+                  placeholder="Working Days" value=""/>
+              </div>
+            </div>
 
-    <div class="row mb-2">
-      <div class="col-md-6 mb-2">
-        <div class="form-floating form-floating-outline">
-          <input type="text" class="form-control" id="work_time" name="work_time" placeholder="--:--:--" required/>
-          <label for="work_time"><i class="mdi mdi-clock-outline"></i> Work Hours</label>
-        </div>
-      </div>
-      <div class="col-md-6">
-        <div class="form-floating form-floating-outline">
-          <input type="text" class="form-control" id="break_time" name="break_time" placeholder="--:--:--"/>
-          <label for="break_time"><i class="mdi mdi-coffee-outline"></i> Break Hours</label>
-        </div>
-      </div>
-    </div>
+            <!-- Second Row -->
+            <div class="row mb-4">
+              <div class="col-md-4">
+                <label for="base_amount" class="form-label">Base Amount</label>
+                <input type="number" id="base_amount" name="base_amount" class="form-control" placeholder="Base Amount" value="0" required />
+              </div>
+              <div class="col-md-4">
+                <label for="ot_amount" class="form-label">OverTime Amount</label>
+                <input type="number"  class="form-control" id="ot_amount" name="ot_amount"  placeholder="OverTime Amount" value="0" required />
+              </div>
+              <div class="col-md-4">
+                <label for="ed_amount" class="form-label">ExtraDay Amount</label>
+                <input type="number" class="form-control" id="ed_amount" name="ed_amount"  placeholder="ExtraDay Amount" value="0" required />
+              </div>
+            </div>
+      
+                <div class="row mb-4">
+                  <div class="col-md-3">
+                    <label for="pf_amount" class="form-label">PF Amount</label>
+                    <input type="number" class="form-control" id="pf_amount" name="pf_amount" placeholder="PF Amount" value="0" required />
+                  </div>
+                  <div class="col-md-3">
+                    <label for="esi_amount" class="form-label">ESI Amount</label>
+                    <input type="number" id="esi_amount" name="esi_amount" class="form-control" placeholder="ESI Amount"  value="0" required />
+                  </div>
+                  <div class="col-md-3">
+                    <label for="tds_amount" class="form-label">TDS Amount</label>
+                    <input type="number" id="tds_amount" name="tds_amount" class="form-control" placeholder="TDS Amount"  value="0" required />
+                  </div>
+                  <div class="col-md-3">
+                    <label for="pt_amount" class="form-label">PT Amount</label>
+                    <input type="number" class="form-control" id="pt_amount" name="pt_amount" placeholder="PT Amount" value="0" required />
+                  </div>
+                </div>
+             
+            <div class="row mb-4">
+              <div class="col-md-4">
+                <label for="gross_salary" class="form-label">Gross Salary</label>
+                <input type="number" id="gross_salary" name="gross_salary" class="form-control" placeholder="Gross Salary" value="0" required readonly>
+              </div>
+              <div class="col-md-4">
+                <label for="deduction_amount" class="form-label">Deduction</label>
+                <input type="number"  class="form-control" id="deduction_amount" name="deduction_amount"  placeholder="Deduction" value="0" required readonly />
+              </div>
+              <div class="col-md-4">
+                <label for="salary" class="form-label">Salary</label>
+                <input type="number" class="form-control" id="salary" name="salary"  placeholder="Salary" value="0" required readonly />
+              </div>
+            </div>
+      
 
-    <div class="row mb-2">
-      <div class="col-md-6 mb-2">
-        <div class="form-floating form-floating-outline">
-          <input type="text" class="form-control" id="over_time" name="over_time" placeholder="--:--:--"/>
-          <label for="over_time"><i class="mdi mdi-timer-plus-outline"></i> Over Time</label>
-        </div>
+          </div>
+        </form>
       </div>
-      <div class="col-md-6">
-        <div class="form-floating form-floating-outline">
-          <input type="text" class="form-control" id="out_side_work" name="out_side_work" placeholder="--:--:--"/>
-          <label for="out_side_work"><i class="mdi mdi-briefcase-outline"></i> Outside Hours</label>
-        </div>
-      </div>
-    </div>
 
-  </form>
-</div>
-    @if (auth()->user()->role_id != 4)
-    <div class="modal-footer">
+      <div class="modal-footer">
         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-        <button type="submit" class="btn btn-primary" form="user-form">Update</button>
+        <button type="submit" class="btn btn-primary" form="purchase-form">Update</button>
       </div>
-    @endif        
     </div>
   </div>
 </div>
-
 
 
 <!-- Alert container -->
