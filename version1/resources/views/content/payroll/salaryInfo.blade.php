@@ -28,7 +28,7 @@ $isNavbar = false;
 }
 </style>
 <div class="layout-demo-info mb-4">
-    <button class="btn btn-primary" type="button"  onclick="window.location.href='{{ url('pay-roll') }}'">Go Back</button>
+    <button class="btn btn-primary" type="button"  onclick="window.location.href='{{ url('dashboard-analytics') }}'">Go Back</button>
     <button class="btn btn-warning" type="button" onclick="location.reload()">Refresh</button>
 </div>
 <div class="row g-4 mb-6">
