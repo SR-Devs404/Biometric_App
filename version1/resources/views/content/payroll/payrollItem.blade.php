@@ -977,7 +977,7 @@ $(document).ready(function () {
                 const formData = $(this).serialize();
                 showLoader();
                 $.ajax({
-                    url: "{{ route('attendance-note-update') }}",
+                    url: "{{ route('pay-roll-item-note-update') }}",
                     type: 'POST',
                     data: formData,
                     success: function (response) {
