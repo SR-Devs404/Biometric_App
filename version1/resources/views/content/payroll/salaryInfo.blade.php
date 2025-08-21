@@ -629,16 +629,12 @@ $isNavbar = false;
 <script>
     function resetFilters() {
         // Reset select fields
-        document.getElementById('device_id').value = "0";
-        document.getElementById('shift_id').value = "0";
-        document.getElementById('group_id').value = "0";
-        document.getElementById('role_id').value = "0";
-        document.getElementById('department_id').value = "0";
-        document.getElementById('user_id').value = "0";
+        
         document.getElementById('pageNo').value = "10";
 
         document.getElementById('searchInput').value = "";
 
+        document.getElementById('filterDateRange').value = "";
         // Submit the form after resetting
         document.getElementById('filterForm').submit();
     }
