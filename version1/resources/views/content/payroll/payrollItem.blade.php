@@ -597,21 +597,21 @@ $isNavbar = false;
     <div class="row g-4 mb-4">
       <div class="col-md-4">
         <div class="form-floating form-floating-outline mb-4">
-          <input type="text" class="form-control" id="name" name="name" placeholder="Name" value=""/>
+          <input type="text" class="form-control" id="name" name="name" placeholder="Name" value="" readonly/>
           <label for="name"><i class="mdi mdi-account-outline"></i> Name</label>
         </div>
       </div>
 
       <div class="col-md-4">
         <div class="form-floating form-floating-outline mb-4">
-          <input type="text" class="form-control" id="emp_code" name="emp_code" placeholder="Employee Code" value=""/>
+          <input type="text" class="form-control" id="emp_code" name="emp_code" placeholder="Employee Code" value="" readonly/>
           <label for="emp_code"><i class="mdi mdi-card-account-details-outline"></i> Employee Code</label>
         </div>
       </div>
 
       <div class="col-md-4">
         <div class="form-floating form-floating-outline mb-4">
-          <input type="text" class="form-control" id="working_days" name="working_days" placeholder="Working Days" value=""/>
+          <input type="text" class="form-control" id="working_days" name="working_days" placeholder="Working Days" value="" readonly/>
           <label for="working_days"><i class="mdi mdi-calendar-check-outline"></i> Working Days</label>
         </div>
       </div>
@@ -854,15 +854,15 @@ $isNavbar = false;
 <script>
 $(document).ready(function () {
     // Prevent form submission on Enter key press
-    $('#user-form').on('keydown', function (e) {
+    $('#pr-form').on('keydown', function (e) {
         if (e.key === "Enter") {
             e.preventDefault(); // Stop form submission
         }
     });
 
-    $('#user-form').on('submit', function (e) {
+    $('#pr-form').on('submit', function (e) {
         e.preventDefault();
-        $('#userModal').modal('hide');
+        $('#prModal').modal('hide');
 
         Swal.fire({
             title: 'Are you sure?',
@@ -877,7 +877,7 @@ $(document).ready(function () {
                 const formData = $(this).serialize();
                 showLoader();
                 $.ajax({
-                    url: "{{ route('attendance-update') }}",
+                    url: "{{ route('pay-roll-item-update') }}",
                     type: 'POST',
                     data: formData,
                     success: function (response) {
@@ -934,99 +934,6 @@ $(document).ready(function () {
 });
 </script>
   
-<script>
-  function openStatusModal(roleID, status) {
-
-
-    // Clear previous values
-    document.getElementById('status-id').value = roleID;
-
-    $('#att-status').val(status).trigger('change');
-    let role = @json(auth()->user()->role_id);
-    // Show the modal
-  if (role != 4) {
-    var modal = new bootstrap.Modal(document.getElementById('statusModal'), {});
-    modal.show();
-  }
-    
-}
-</script>
-<script>
-$(document).ready(function () {
-    $('#status-form').on('submit', function (e) {
-        e.preventDefault();
-
-        // Show SweetAlert confirmation
-        $('#statusModal').modal('hide');
-        Swal.fire({
-            title: 'Are you sure?',
-            icon: 'warning',
-            showCancelButton: true,
-            confirmButtonColor: '#3085d6',
-            cancelButtonColor: '#d33',
-            confirmButtonText: 'Yes, submit it!',
-            reverseButtons: true,
-        }).then((result) => {
-            if (result.isConfirmed) {
-                const formData = $(this).serialize();
-                showLoader();
-                $.ajax({
-                    url: "{{ route('attendance-status-update') }}",
-                    type: 'POST',
-                    data: formData,
-                    success: function (response) {
-                        if (response.success) {
-                            hideLoader();
-                            showAlert(response.message, 'alert-success', 'mdi mdi-check-circle-outline');
-                            setTimeout(() => {
-                                location.reload();
-                            }, 3000);
-                        } else {
-                            hideLoader();
-                            showAlert(response.message, 'alert-danger', 'mdi mdi-alert-outline');
-                            setTimeout(() => {
-                                // location.reload();
-                            }, 3000);
-                        }
-                    },
-                    error: function (xhr, status, error) {
-                        
-                        const message = xhr.responseJSON?.message || 'An unexpected error occurred.';
-                        showAlert(message, 'alert-danger', 'mdi mdi-alert-outline');
-                        setTimeout(() => {
-                            // location.reload();
-                        }, 3000);
-                    }
-                });
-            }
-        });
-    });
-
-    function showLoader() {
-        $('#loadingOverlay').fadeIn();
-    }
-
-    function hideLoader() {
-        $('#loadingOverlay').fadeOut();
-    }
-
-    function showAlert(message, alertType, iconClass) {
-        $('#alertMessage').text(message);
-        $('#alertContainer').removeClass('alert-success alert-danger').addClass(alertType);
-        $('#alertContainer').show();
-        $('#alertContainer .icon-left i').attr('class', iconClass);
-
-        $('.progress-bar').css('width', '100%');
-        setTimeout(() => {
-            $('.progress-bar').css('width', '0%');
-        }, 50);
-
-        setTimeout(() => {
-            $('#alertContainer').fadeOut();
-        }, 3000);
-    }
-});
-</script>  
 <script>
     document.addEventListener('DOMContentLoaded', function () {
     document.querySelectorAll('.note-details').forEach(item => {

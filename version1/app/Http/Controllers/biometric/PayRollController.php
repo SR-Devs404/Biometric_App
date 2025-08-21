@@ -434,4 +434,59 @@ $query = PayRollItems::with(['createdByInfo:id,name','updatedByInfo:id,name','pa
         'id'
     ));
 }
+
+public function payRollItemUpdate(Request $request){
+$request->validate([
+        'id' => 'required|integer',
+        'base_amount' => 'required|numeric',
+        'ot_amount' => 'required|numeric',
+        'ed_amount' => 'required|numeric',
+        'pf_amount' => 'required|numeric',
+        'esi_amount' => 'required|numeric',
+        'tds_amount' => 'required|numeric',
+        'pt_amount' => 'required|numeric',
+        'gross_salary' => 'required|numeric',
+        'deduction_amount' => 'required|numeric',
+        'salary' => 'required|numeric',
+    ]);
+
+    try {
+        DB::beginTransaction();
+
+        $id = $request->id;
+        $prItem = PayRollItems::find($id);
+
+        if (!$prItem) {
+            return response()->json(['success' => false, 'message' => 'Data not found.'], 404);
+        }
+
+        
+        // Update fields
+        $prItem->base_amount = $request->base_amount ?? 0;
+        $prItem->ot_amount = $request->ot_amount ?? 0;
+        $prItem->ed_amount = $request->ed_amount ?? 0;
+        $prItem->pf_amount = $request->pf_amount ?? 0;
+        $prItem->esi_amount = $request->esi_amount ?? 0;
+        $prItem->tds_amount = $request->tds_amount ?? 0;
+        $prItem->pt_amount = $request->pt_amount ?? 0;
+        $prItem->total_amount = $request->gross_salary ?? 0;
+        $prItem->deduction_amount = $request->deduction_amount ?? 0;
+        $prItem->net_amount = $request->salary ?? 0;
+        $prItem->save();
+
+        DB::commit();
+
+        return response()->json(['success' => true, 'message' => 'Salary Info updated successfully!'], 200);
+
+    } catch (\Exception $e) {
+        if (DB::transactionLevel() > 0) {
+            DB::rollBack();
+        }
+        return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 500);
+    }
+}
+
+public function payRollItemNoteUpdate(Request $request){
+
+}
 }

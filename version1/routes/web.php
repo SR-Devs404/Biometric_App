@@ -124,7 +124,8 @@ Route::get('/pay-roll', [PayRollController::class, 'payRollList'])->name('pay-ro
 Route::post('/pay-roll-create', [PayRollController::class, 'payRollCreation'])->name('pay-roll-create');
 Route::post('/pay-roll-note-update', [PayRollController::class, 'payRollNoteUpdate'])->name('pay-roll-note-update');
 Route::get('/payroll-items/{id}', [PayrollController::class, 'payrollItemList'])->name('payroll-items');
-
+Route::post('/pay-roll-item-update', [PayRollController::class, 'payRollItemUpdate'])->name('pay-roll-item-update');
+Route::post('/pay-roll-item-note-update', [PayRollController::class, 'payRollItemNoteUpdate'])->name('pay-roll-item-note-update');
 
 //userManagement
 Route::get('/manage-employee', [UserManagementController::class, 'userList'])->name('user-list');
