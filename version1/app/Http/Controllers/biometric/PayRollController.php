@@ -521,4 +521,102 @@ $request->validate([
         return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 400);
     }
 }
+
+public function salaryInfoList(Request $request){
+
+    $id = Auth::user()->emp_id;
+    $filterDateRange = $request->input('filter_date_range');
+    $page = $request->input('pageNo', 10);
+    $search = $request->input('search');
+
+    $totalSalaryQuery = PayRollItems::where('user_id', $id);
+    $usersQuery = Employee::query();
+
+$query = PayRollItems::with(['createdByInfo:id,name','updatedByInfo:id,name','payrollInfo','userInfo' => function ($q) {
+        $q->with(['roleInfo','shiftInfo','groupInfo','departmentInfo','deviceInfo']);
+    }
+])->where('user_id', $id)->orderBy('id', 'desc');
+
+
+if (!empty($filterDateRange)) {
+        $dates = explode(' to ', $filterDateRange);
+        if (count($dates) == 2) {
+            $startDate = $dates[0];
+            $endDate = $dates[1];
+
+            $query->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
+        }
+    } 
+
+
+    
+    if (!empty($search)) {
+    $query->where(function ($q) use ($search) {
+        // direct note field
+        $q->where('note', 'LIKE', "%{$search}%")
+
+          // user related info
+          ->orWhereHas('userInfo', function ($u) use ($search) {
+              $u->where('name', 'LIKE', "%{$search}%")
+                ->orWhere('employee_code', 'LIKE', "%{$search}%")
+                ->orWhere('mobile_no', 'LIKE', "%{$search}%")
+                ->orWhere('email', 'LIKE', "%{$search}%")
+
+                // role
+                ->orWhereHas('roleInfo', function ($r) use ($search) {
+                    $r->where('role', 'LIKE', "%{$search}%");
+                })
+
+                // shift
+                ->orWhereHas('shiftInfo', function ($s) use ($search) {
+                    $s->where('shift', 'LIKE', "%{$search}%");
+                })
+
+                // group
+                ->orWhereHas('groupInfo', function ($g) use ($search) {
+                    $g->where('name', 'LIKE', "%{$search}%");
+                })
+
+                // department
+                ->orWhereHas('departmentInfo', function ($d) use ($search) {
+                    $d->where('name', 'LIKE', "%{$search}%");
+                })
+
+                // device
+                ->orWhereHas('deviceInfo', function ($dev) use ($search) {
+                    $dev->where('device_ip', 'LIKE', "%{$search}%")
+                        ->orWhere('device_id', 'LIKE', "%{$search}%")
+                        ->orWhere('branch', 'LIKE', "%{$search}%")
+                        ->orWhere('location', 'LIKE', "%{$search}%");
+                });
+          });
+    });
+}
+
+    $payrollList = $query->paginate($page)->appends($request->query());
+
+   
+
+    $totalSalary = $totalSalaryQuery->sum('net_amount');
+    $totalBase   = $totalSalaryQuery->sum('base_amount');
+    $totalOt     = $totalSalaryQuery->sum('ot_amount');
+    $totalEd     = $totalSalaryQuery->sum('ed_amount');
+    $totalPf     = $totalSalaryQuery->sum('pf_amount');
+    $totalEsi    = $totalSalaryQuery->sum('esi_amount');
+    $totalTds   = $totalSalaryQuery->sum('tds_amount'); // typo
+    $totalPt     = $totalSalaryQuery->sum('pt_amount');
+
+    return view('content.payroll.salaryInfo', compact(
+        'payrollList',
+        'totalSalary',
+        'totalBase',
+        'totalOt',
+        'totalEd',
+        'totalPf',
+        'totalEsi',
+        'totalTds',
+        'totalPt',
+    ));
+}
+
 }
