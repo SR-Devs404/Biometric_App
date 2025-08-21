@@ -15,7 +15,7 @@ $isNavbar = false;
 
 <style>/* Custom width for modal */
 .modal-lg-custom {
-  max-width: 1150px; /* Adjust this value as needed */
+  max-width: 800px; /* Adjust this value as needed */
 }
 .status-badge {
     cursor: pointer;
@@ -580,95 +580,128 @@ $isNavbar = false;
 <!-- Tenant Registration Modal -->
 
 
-<div class="modal fade" id="PurchaseModal" tabindex="-1" aria-labelledby="PurchaseModalLabel" aria-hidden="true">
+<div class="modal fade" id="prModal" tabindex="-1" aria-labelledby="prModalLabel" aria-hidden="true">
   <div class="modal-dialog modal-lg-custom">
     <div class="modal-content">
       <div class="modal-header">
-        <h5 class="modal-title" id="PurchaseModalLabel">New Purchase</h5>
+        <h5 class="modal-title" id="prModalLabel">PayRoll Details</h5>
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
       <div class="modal-body">
-        <form id="purchase-form">
-          @csrf
+  <form id="pr-form">
+    @csrf
 
-          <div id="product-details-section">
-            <!-- First Row -->
-            <div class="row mb-4">
-              <div class="col-md-4">
-              <input type="hidden" id="id" name="id" class="form-control id"  value="0">
-                <label for="name" class="form-label">Name</label>
-                <input type="text" class="form-control" id="name" name="name" placeholder="Name" value=""/>
-              </div>
-              <div class="col-md-4">
-                <label for="emp_code" class="form-label">Employee Code</label>
-                <input type="text" class="form-control" id="emp_code" name="emp_code" 
-                  placeholder="Employee Code" value=""/>
-              </div>
-              <div class="col-md-4">
-                <label for="working_days" class="form-label">Working Days</label>
-                <input type="text" class="form-control" id="working_days" name="working_days" 
-                  placeholder="Working Days" value=""/>
-              </div>
-            </div>
+    <input type="hidden" id="id" name="id" class="form-control id" value="0">
 
-            <!-- Second Row -->
-            <div class="row mb-4">
-              <div class="col-md-4">
-                <label for="base_amount" class="form-label">Base Amount</label>
-                <input type="number" id="base_amount" name="base_amount" class="form-control" placeholder="Base Amount" value="0" required />
-              </div>
-              <div class="col-md-4">
-                <label for="ot_amount" class="form-label">OverTime Amount</label>
-                <input type="number"  class="form-control" id="ot_amount" name="ot_amount"  placeholder="OverTime Amount" value="0" required />
-              </div>
-              <div class="col-md-4">
-                <label for="ed_amount" class="form-label">ExtraDay Amount</label>
-                <input type="number" class="form-control" id="ed_amount" name="ed_amount"  placeholder="ExtraDay Amount" value="0" required />
-              </div>
-            </div>
-      
-                <div class="row mb-4">
-                  <div class="col-md-3">
-                    <label for="pf_amount" class="form-label">PF Amount</label>
-                    <input type="number" class="form-control" id="pf_amount" name="pf_amount" placeholder="PF Amount" value="0" required />
-                  </div>
-                  <div class="col-md-3">
-                    <label for="esi_amount" class="form-label">ESI Amount</label>
-                    <input type="number" id="esi_amount" name="esi_amount" class="form-control" placeholder="ESI Amount"  value="0" required />
-                  </div>
-                  <div class="col-md-3">
-                    <label for="tds_amount" class="form-label">TDS Amount</label>
-                    <input type="number" id="tds_amount" name="tds_amount" class="form-control" placeholder="TDS Amount"  value="0" required />
-                  </div>
-                  <div class="col-md-3">
-                    <label for="pt_amount" class="form-label">PT Amount</label>
-                    <input type="number" class="form-control" id="pt_amount" name="pt_amount" placeholder="PT Amount" value="0" required />
-                  </div>
-                </div>
-             
-            <div class="row mb-4">
-              <div class="col-md-4">
-                <label for="gross_salary" class="form-label">Gross Salary</label>
-                <input type="number" id="gross_salary" name="gross_salary" class="form-control" placeholder="Gross Salary" value="0" required readonly>
-              </div>
-              <div class="col-md-4">
-                <label for="deduction_amount" class="form-label">Deduction</label>
-                <input type="number"  class="form-control" id="deduction_amount" name="deduction_amount"  placeholder="Deduction" value="0" required readonly />
-              </div>
-              <div class="col-md-4">
-                <label for="salary" class="form-label">Salary</label>
-                <input type="number" class="form-control" id="salary" name="salary"  placeholder="Salary" value="0" required readonly />
-              </div>
-            </div>
-      
-
-          </div>
-        </form>
+    <!-- First Row -->
+    <div class="row g-4 mb-4">
+      <div class="col-md-4">
+        <div class="form-floating form-floating-outline mb-4">
+          <input type="text" class="form-control" id="name" name="name" placeholder="Name" value=""/>
+          <label for="name"><i class="mdi mdi-account-outline"></i> Name</label>
+        </div>
       </div>
+
+      <div class="col-md-4">
+        <div class="form-floating form-floating-outline mb-4">
+          <input type="text" class="form-control" id="emp_code" name="emp_code" placeholder="Employee Code" value=""/>
+          <label for="emp_code"><i class="mdi mdi-card-account-details-outline"></i> Employee Code</label>
+        </div>
+      </div>
+
+      <div class="col-md-4">
+        <div class="form-floating form-floating-outline mb-4">
+          <input type="text" class="form-control" id="working_days" name="working_days" placeholder="Working Days" value=""/>
+          <label for="working_days"><i class="mdi mdi-calendar-check-outline"></i> Working Days</label>
+        </div>
+      </div>
+    </div>
+
+    <!-- Second Row -->
+    <div class="row g-4 mb-4">
+      <div class="col-md-4">
+        <div class="form-floating form-floating-outline mb-4">
+          <input type="number" id="base_amount" name="base_amount" class="form-control" placeholder="Base Amount" value="0" required />
+          <label for="base_amount"><i class="mdi mdi-cash"></i> Base Amount</label>
+        </div>
+      </div>
+
+      <div class="col-md-4">
+        <div class="form-floating form-floating-outline mb-4">
+          <input type="number" class="form-control" id="ot_amount" name="ot_amount" placeholder="OverTime Amount" value="0" required />
+          <label for="ot_amount"><i class="mdi mdi-clock-outline"></i> OverTime Amount</label>
+        </div>
+      </div>
+
+      <div class="col-md-4">
+        <div class="form-floating form-floating-outline mb-4">
+          <input type="number" class="form-control" id="ed_amount" name="ed_amount" placeholder="ExtraDay Amount" value="0" required />
+          <label for="ed_amount"><i class="mdi mdi-calendar-plus-outline"></i> ExtraDay Amount</label>
+        </div>
+      </div>
+    </div>
+
+    <!-- Third Row -->
+    <div class="row g-4 mb-4">
+      <div class="col-md-3">
+        <div class="form-floating form-floating-outline mb-4">
+          <input type="number" class="form-control" id="pf_amount" name="pf_amount" placeholder="PF Amount" value="0" required />
+          <label for="pf_amount"><i class="mdi mdi-bank-outline"></i> PF Amount</label>
+        </div>
+      </div>
+
+      <div class="col-md-3">
+        <div class="form-floating form-floating-outline mb-4">
+          <input type="number" id="esi_amount" name="esi_amount" class="form-control" placeholder="ESI Amount" value="0" required />
+          <label for="esi_amount"><i class="mdi mdi-hospital-building"></i> ESI Amount</label>
+        </div>
+      </div>
+
+      <div class="col-md-3">
+        <div class="form-floating form-floating-outline mb-4">
+          <input type="number" id="tds_amount" name="tds_amount" class="form-control" placeholder="TDS Amount" value="0" required />
+          <label for="tds_amount"><i class="mdi mdi-percent-outline"></i> TDS Amount</label>
+        </div>
+      </div>
+
+      <div class="col-md-3">
+        <div class="form-floating form-floating-outline mb-4">
+          <input type="number" class="form-control" id="pt_amount" name="pt_amount" placeholder="PT Amount" value="0" required />
+          <label for="pt_amount"><i class="mdi mdi-file-percent-outline"></i> PT Amount</label>
+        </div>
+      </div>
+    </div>
+
+    <!-- Fourth Row -->
+    <div class="row g-4 mb-4">
+      <div class="col-md-4">
+        <div class="form-floating form-floating-outline mb-4">
+          <input type="number" id="gross_salary" name="gross_salary" class="form-control" placeholder="Gross Salary" value="0" required readonly />
+          <label for="gross_salary"><i class="mdi mdi-cash-multiple"></i> Gross Salary</label>
+        </div>
+      </div>
+
+      <div class="col-md-4">
+        <div class="form-floating form-floating-outline mb-4">
+          <input type="number" class="form-control" id="deduction_amount" name="deduction_amount" placeholder="Deduction" value="0" required readonly />
+          <label for="deduction_amount"><i class="mdi mdi-minus-circle-outline"></i> Deduction</label>
+        </div>
+      </div>
+
+      <div class="col-md-4">
+        <div class="form-floating form-floating-outline mb-4">
+          <input type="number" class="form-control" id="salary" name="salary" placeholder="Salary" value="0" required readonly />
+          <label for="salary"><i class="mdi mdi-cash-check"></i> Salary</label>
+        </div>
+      </div>
+    </div>
+
+  </form>
+</div>
 
       <div class="modal-footer">
         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-        <button type="submit" class="btn btn-primary" form="purchase-form">Update</button>
+        <button type="submit" class="btn btn-primary" form="pr-form">Update</button>
       </div>
     </div>
   </div>
@@ -682,32 +715,7 @@ $isNavbar = false;
 @section('page-script')
 <script src="https://code.jquery.com/ui/1.13.0/jquery-ui.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
-<script>
-flatpickr("#work_time", {
-    enableTime: true,
-    noCalendar: true,
-    dateFormat: "H:i:S", // 24-hour format
-    time_24hr: true
-});
-flatpickr("#break_time", {
-    enableTime: true,
-    noCalendar: true,
-    dateFormat: "H:i:S", // 24-hour format
-    time_24hr: true
-});
-flatpickr("#over_time", {
-    enableTime: true,
-    noCalendar: true,
-    dateFormat: "H:i:S", // 24-hour format
-    time_24hr: true
-});
-flatpickr("#out_side_work", {
-    enableTime: true,
-    noCalendar: true,
-    dateFormat: "H:i:S", // 24-hour format
-    time_24hr: true
-});
-</script>
+
 <script>
     function resetFilters() {
         // Reset select fields
@@ -751,26 +759,41 @@ flatpickr("#out_side_work", {
     document.getElementById('searchInput').addEventListener('input', debounceSearch);
 </script>
 <script>
+  function calculateSalary() {
+    // Parse amounts (default to 0 if empty)
+    let base = parseFloat(document.getElementById('base_amount').value) || 0;
+    let ot   = parseFloat(document.getElementById('ot_amount').value) || 0;
+    let ed   = parseFloat(document.getElementById('ed_amount').value) || 0;
+
+    let pf   = parseFloat(document.getElementById('pf_amount').value) || 0;
+    let esi  = parseFloat(document.getElementById('esi_amount').value) || 0;
+    let tds  = parseFloat(document.getElementById('tds_amount').value) || 0;
+    let pt   = parseFloat(document.getElementById('pt_amount').value) || 0;
+
+    // Calculate totals
+    let gross = base + ot + ed;
+    let deduction = pf + esi + tds + pt;
+    let salary = gross - deduction;
+
+    // Update fields
+    document.getElementById('gross_salary').value = gross.toFixed(2);
+    document.getElementById('deduction_amount').value = deduction.toFixed(2);
+    document.getElementById('salary').value = salary.toFixed(2);
+  }
+
+  // Attach events (so when user types, calculation happens instantly)
+  document.querySelectorAll('#base_amount, #ot_amount, #ed_amount, #pf_amount, #esi_amount, #tds_amount, #pt_amount')
+    .forEach(input => {
+      input.addEventListener('input', calculateSalary);
+    });
+</script>
+
+<script>
     window.routes = {
         dataDelete: "{{ route('data-delete') }}",
         clientList: "{{ route('user-list') }}"
     };
     csrfToken = "{{ csrf_token() }}";  // Corrected the variable name
-</script>
-<script>
-  function validateDecimal(el) {
-    const regex = /^\d+(\.\d{0,2})?$/;
-    if (!regex.test(el.value)) {
-      el.value = el.value.slice(0, -1);
-    }
-  }
-
-  function validateInteger(el) {
-    const regex = /^\d+$/;
-    if (!regex.test(el.value)) {
-      el.value = el.value.replace(/\D/g, '');
-    }
-  }
 </script>
 
 <script>
@@ -778,30 +801,47 @@ flatpickr("#out_side_work", {
     document.querySelectorAll('.view-details').forEach(item => {
         item.addEventListener('click', function () {
             let row = this.closest('tr');
-
             // Get data from row attributes
             let id = row.getAttribute('data-id');
             let userID = row.getAttribute('data-userID');
+            let prID = row.getAttribute('data-prID');
+            let prNo = row.getAttribute('data-prNo');
             let name = row.getAttribute('data-name');
             let empCode = row.getAttribute('data-empCode');
-            let breakTime = row.getAttribute('data-breakTime');
-            let workTime = row.getAttribute('data-workTime');
-            let overTime = row.getAttribute('data-overTime');
-            let outSideWork = row.getAttribute('data-outSideWork');
+            let base_amount = row.getAttribute('data-base_amount');
+            let pf_amount = row.getAttribute('data-pf_amount');
+            let esi_amount = row.getAttribute('data-esi_amount');
+            let pt_amount = row.getAttribute('data-pt_amount');
+            let tds_amount = row.getAttribute('data-tds_amount');
+            let ot_amount = row.getAttribute('data-ot_amount');
+            let ed_amount = row.getAttribute('data-ed_amount');
+            let net_amount = row.getAttribute('data-net_amount');
+            let deduction_amount = row.getAttribute('data-deduction_amount');
+            let total_amount = row.getAttribute('data-total_amount');
+            let total_days = row.getAttribute('data-total_days');
+            let p_total_days = row.getAttribute('data-p_total_days');
           
-            // Populate modal fields
-            document.getElementById('userModalLabel').innerText = `Employee: ${empCode}`;
             document.getElementById('id').value = id;
             document.getElementById('name').value = name;
-            document.getElementById('work_time').value = workTime;
-            document.getElementById('break_time').value = breakTime;
-            document.getElementById('over_time').value = overTime;
-            document.getElementById('out_side_work').value = outSideWork;
+            document.getElementById('emp_code').value = empCode;
+            document.getElementById('working_days').value = p_total_days + '/' + total_days;
+            document.getElementById('base_amount').value = base_amount;
+            document.getElementById('ot_amount').value = ot_amount;
+            document.getElementById('ed_amount').value = ed_amount;
+
+            document.getElementById('pf_amount').value = pf_amount;
+            document.getElementById('esi_amount').value = esi_amount;
+            document.getElementById('tds_amount').value = tds_amount;
+            document.getElementById('pt_amount').value = pt_amount;
+
+            document.getElementById('gross_salary').value = total_amount;
+            document.getElementById('deduction_amount').value = deduction_amount;
+            document.getElementById('salary').value = net_amount;
             
             
 
             // Show the modal
-            var modal = new bootstrap.Modal(document.getElementById('userModal'), {});
+            var modal = new bootstrap.Modal(document.getElementById('prModal'), {});
             modal.show();
         });
     });
