@@ -218,7 +218,7 @@ $isNavbar = false;
                         <button type="button" class="btn btn-danger ms-2" onclick="resetFilters()">Reset Filters</button>
 
         </div>
-        <form method="GET" action="{{ route('payroll-items') }}" id="filterForm">
+        <form method="GET" action="{{ route('salary-info') }}" id="filterForm">
             <div class="d-flex justify-content-between align-items-center row pt-2 pb-1 gap-2 gap-md-0 gx-2">
             </div>
     </div>
