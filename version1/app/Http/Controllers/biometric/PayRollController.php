@@ -122,7 +122,29 @@ class PayRollController extends Controller
         // -------------------------------
         // 3. Aggregate Attendance Data
         // -------------------------------
-        $attendance = Attendance::select(
+
+        $result = $this->payRollItemCreation($payRoll, $startDate, $endDate);
+
+        if ($result !== true) {
+            DB::rollBack();
+            return response()->json(['success' => false, 'message' => $result], 500);
+        }
+        
+        DB::commit();
+
+        return response()->json(['success' => true, 'message' => 'PayRoll Generated Successfully!'], 200);
+
+    } catch (\Exception $e) {
+        if (DB::transactionLevel() > 0) {
+            DB::rollBack();
+        }
+        return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 500);
+    }
+}
+
+public function payRollItemCreation($payRoll,$startDate,$endDate){
+    try {
+    $attendance = Attendance::select(
                 'user_id','device_id','group_id','shift_id',
                 DB::raw("SUM(day) as p_days"),
                 DB::raw("SEC_TO_TIME(SUM(CASE WHEN extra_day = 0 THEN TIME_TO_SEC(work_time) ELSE 0 END)) as workHours"),
@@ -258,16 +280,13 @@ class PayRollController extends Controller
             'updated_by' => Auth::id(),
         ]);
 
-        DB::commit();
+        return true;
 
-        return response()->json(['success' => true, 'message' => 'PayRoll Generated Successfully!'], 200);
-
-    } catch (\Exception $e) {
-        if (DB::transactionLevel() > 0) {
-            DB::rollBack();
-        }
-        return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 500);
+    } catch (\Throwable $e) {
+        // ✅ Bubble the error back to parent
+        throw new \Exception("Payroll item creation failed: " . $e->getMessage());
     }
+
 }
 
 public function payRollNoteUpdate(Request $request){
@@ -625,5 +644,47 @@ if (!empty($filterDateRange)) {
         'totalPt',
     ));
 }
+
+public function regenerate(Request $request)
+{
+    $request->validate([
+        'id' => 'required|integer',      
+    ]);
+
+    try {
+        DB::beginTransaction();
+
+        $id = $request->id;
+        $payRoll = PayRoll::find($id);
+
+        if (!$payRoll) {
+            DB::rollBack();
+            return response()->json(['success' => false, 'message' => 'Payroll not found.'], 200);
+        }
+
+        // Delete old items
+        PayRollItems::where('pr_id', $id)->delete();
+
+        // Re-run item creation
+        $result = $this->payRollItemCreation($payRoll, $payRoll->pr_from, $payRoll->pr_to);
+
+        if ($result !== true) {
+            DB::rollBack();
+            return response()->json(['success' => false, 'message' => $result], 200);
+        }
+
+        DB::commit();
+
+        return response()->json(['success' => true, 'message' => 'Payroll regenerated successfully!'], 200);
+
+    } catch (\Throwable $e) {
+        if (DB::transactionLevel() > 0) {
+            DB::rollBack();
+        }
+
+        return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 200);
+    }
+}
+
 
 }

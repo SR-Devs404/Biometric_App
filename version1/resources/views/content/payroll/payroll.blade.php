@@ -99,6 +99,8 @@ use App\Helpers\NumberFormatter;
                     <a href="{{ route('payroll-items', $payRoll->id) }}">
                     <i class="hover-link mdi mdi-eye" style="cursor:pointer;" title="View"></i>
                     </a>
+                    <i class="hover-link mdi mdi-cached regenerate-icon" style="cursor:pointer;" title="Regenerate" data-id="{{ $payRoll->id }}" data-type="payroll"></i>
+
                     <i class="hover-link mdi mdi-pencil note-details " style="cursor:pointer;" title="Note"></i>
                     @if ($payRoll->id == $lastId)
                     <i class="hover-link mdi mdi-delete delete-icon" style="cursor:pointer;" title="Delete" data-id="{{ $payRoll->id }}" data-type="payroll"></i>
@@ -487,7 +489,91 @@ $(document).ready(function () {
         }, 3000);
     }
 });
-</script>  
+</script>
+
+<script>
+$(document).ready(function () {
+
+    // -------------------------------
+    // Handle Regenerate Payroll Click
+    // -------------------------------
+    $(document).on('click', '.regenerate-icon', function (e) {
+        e.preventDefault();
+
+        const payrollId = $(this).data('id');
+
+        Swal.fire({
+            title: 'Are you sure you want to regenerate this payroll?',
+            text: "This will overwrite the existing payroll items.",
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#3085d6',
+            cancelButtonColor: '#d33',
+            confirmButtonText: 'Yes, regenerate it!',
+            reverseButtons: true,
+        }).then((result) => {
+            if (result.isConfirmed) {
+                showLoader();
+                $.ajax({
+                    url: "{{ route('pay-roll-regenerate') }}", // ✅ correct regenerate route
+                    type: 'POST',
+                    data: {
+                        _token: "{{ csrf_token() }}",
+                        id: payrollId
+                    },
+                    success: function (response) {
+                        hideLoader();
+                        if (response.success) {
+                            showAlert(response.message, 'alert-success', 'mdi mdi-check-circle-outline');
+                            setTimeout(() => { location.reload(); }, 3000);
+                        } else {
+                            showAlert(response.message, 'alert-danger', 'mdi mdi-alert-outline');
+                            setTimeout(() => { location.reload(); }, 3000);
+                        }
+                    },
+                    error: function (xhr) {
+                        hideLoader();
+                        const message = xhr.responseJSON?.message || 'An unexpected error occurred.';
+                        showAlert(message, 'alert-danger', 'mdi mdi-alert-outline');
+                        setTimeout(() => { location.reload(); }, 3000);
+                    }
+                });
+            }
+        });
+    });
+
+    // -------------------------------
+    // Loader Functions
+    // -------------------------------
+    function showLoader() {
+        $('#loadingOverlay').fadeIn();
+    }
+
+    function hideLoader() {
+        $('#loadingOverlay').fadeOut();
+    }
+
+    // -------------------------------
+    // Alert Function
+    // -------------------------------
+    function showAlert(message, alertType, iconClass) {
+        $('#alertMessage').text(message);
+        $('#alertContainer')
+            .removeClass('alert-success alert-danger')
+            .addClass(alertType);
+        $('#alertContainer').show();
+        $('#alertContainer .icon-left i').attr('class', iconClass);
+
+        // Progress bar animation
+        $('.progress-bar').css('width', '100%');
+        setTimeout(() => { $('.progress-bar').css('width', '0%'); }, 50);
+
+        // Auto-hide
+        setTimeout(() => { $('#alertContainer').fadeOut(); }, 3000);
+    }
+
+});
+</script>
 
 @endsection
 
