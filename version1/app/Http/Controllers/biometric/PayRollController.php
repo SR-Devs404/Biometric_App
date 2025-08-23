@@ -102,6 +102,13 @@ class PayRollController extends Controller
             }
         }    
 
+        $existPayRoll = PayRoll::whereDate('pr_from', $startDate)->whereDate('pr_to', $endDate)->first();
+
+        if($existPayRoll){
+                    return response()->json(['success' => false, 'message' => 'A payroll record already exists for the selected period.'], 500);
+
+        }
+
         // -------------------------------
         // 2. Create PayRoll master record
         // -------------------------------
