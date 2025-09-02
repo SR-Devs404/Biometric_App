@@ -19,7 +19,6 @@ class Attendance extends Model
         'out_time',
         'work_time',
         'break_time',
-        'updated_by',
         'note',
         'over_time',
         'absent_time',
