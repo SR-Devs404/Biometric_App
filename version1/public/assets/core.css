@@ -18065,6 +18065,26 @@ html:not(.layout-menu-fixed) .menu-inner-shadow {
     display: none;
   }
 }
+
+.menu-collapsed:hover {
+  width: 16.25rem;
+}
+
+.menu-collapsed:hover .menu-inner > .menu-item,
+.menu-collapsed:hover .menu-inner > .menu-header,
+.menu-collapsed:hover .menu-block {
+  width: 16.25rem;
+  opacity: 1; /* make text visible again */
+}
+
+.menu-collapsed:hover .menu-inner > .menu-header .menu-header-text,
+.menu-collapsed:hover .menu-block .menu-header-text,
+.menu-collapsed:hover .menu-inner > .menu-item div:not(.menu-block) {
+  opacity: 1;
+  white-space: nowrap;
+  overflow: visible;
+}
+
 .layout-page,
 .content-wrapper,
 .content-wrapper > *,
@@ -18277,12 +18297,28 @@ html:not(.layout-menu-fixed) .menu-inner-shadow {
     left: 0;
     margin-right: 0 !important;
     margin-left: 0 !important;
+    transition: width 0.3s ease;
   }
-  .layout-menu-fixed:not(.layout-menu-collapsed) .layout-page,
-  .layout-menu-fixed-offcanvas:not(.layout-menu-collapsed) .layout-page {
+
+  /* collapsed (default) */
+  .layout-menu.menu-collapsed:not(:hover) {
+    width: 4.25rem;
+  }
+  .layout-menu.menu-collapsed:not(:hover) ~ .layout-page {
+    padding-left: 4.25rem;
+    transition: padding-left 0.3s ease;
+  }
+
+  /* expanded (on hover) */
+  .layout-menu.menu-collapsed:hover {
+    width: 16.25rem;
+  }
+  .layout-menu.menu-collapsed:hover ~ .layout-page {
     padding-left: 16.25rem;
+    transition: padding-left 0.3s ease;
   }
 }
+
 html:not(.layout-navbar-fixed):not(.layout-menu-fixed):not(.layout-menu-fixed-offcanvas) .layout-page,
 html:not(.layout-navbar-fixed) .layout-content-navbar .layout-page {
   padding-top: 0 !important;
