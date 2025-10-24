@@ -157,13 +157,30 @@ public function payRollItemCreation($payRoll,$startDate,$endDate){
             ->groupBy('user_id','device_id','group_id','shift_id')
             ->get()
             ->map(function($row) {
-                $workHours     = strtotime("1970-01-01 $row->workHours UTC") - strtotime("1970-01-01 00:00:00 UTC");
-                $outSideWork   = strtotime("1970-01-01 $row->outSideWork UTC") - strtotime("1970-01-01 00:00:00 UTC");
-                $extraDay      = strtotime("1970-01-01 $row->extraDay UTC") - strtotime("1970-01-01 00:00:00 UTC");
-                $edOutSideWork = strtotime("1970-01-01 $row->edOutSideWork UTC") - strtotime("1970-01-01 00:00:00 UTC");
+                $toSeconds = function($time) {
+                    if (!$time) return 0;
+                    list($h, $m, $s) = array_pad(sscanf($time, "%d:%d:%d"), 3, 0);
+                    return $h * 3600 + $m * 60 + $s;
+                };
 
-                $row->totalWorkHours     = gmdate("H:i:s", $workHours + $outSideWork);
-                $row->totalExtraDayHours = gmdate("H:i:s", $extraDay + $edOutSideWork);
+                $workHours     = $toSeconds($row->workHours);
+                $outSideWork   = $toSeconds($row->outSideWork);
+                $extraDay      = $toSeconds($row->extraDay);
+                $edOutSideWork = $toSeconds($row->edOutSideWork);
+
+                $totalWorkSeconds     = $workHours + $outSideWork;
+                $totalExtraDaySeconds = $extraDay + $edOutSideWork;
+
+                // ✅ custom formatter that supports >24 hours
+                $formatTime = function($seconds) {
+                    $hours   = floor($seconds / 3600);
+                    $minutes = floor(($seconds % 3600) / 60);
+                    $seconds = $seconds % 60;
+                    return sprintf('%02d:%02d:%02d', $hours, $minutes, $seconds);
+                };
+
+                $row->totalWorkHours     = $formatTime($totalWorkSeconds);
+                $row->totalExtraDayHours = $formatTime($totalExtraDaySeconds);
 
                 return $row;
             });
