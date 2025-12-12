@@ -87,7 +87,7 @@ private function cleaneName($name){
 
   public function totalEmployee($startDate,$endDate){
 
-        $totalEmployees = Employee::where('status',2)->count();
+        $totalEmployees = Employee::where('status',1)->count();
 
         return $totalEmployees;
 
