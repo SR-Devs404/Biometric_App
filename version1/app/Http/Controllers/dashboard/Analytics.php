@@ -67,11 +67,11 @@ private function cleaneName($name){
             'todayJob' => $totalEmployee,
             'openJob' => $totalPresent,
             'completedJob' => $totalAbsent,
-            'medicalLeave' => $medicalLeave,
-            'casualLeave' => $casualLeave,
-            'special' => $special,
-            'missed' => $missed,
-            'over' => $over,
+            'deliveredJob' => $medicalLeave,
+            'approvalWaiting' => $casualLeave,
+            'approvedJob' => $special,
+            'returnJob' => $missed,
+            'warning' => $over,
             
         ],200);
 
