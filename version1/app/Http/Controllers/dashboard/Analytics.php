@@ -12,6 +12,8 @@ use Dompdf\Options;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Carbon\Carbon;
 use App\Helpers\NumberFormatter;
+use App\Models\Attendance;
+use App\Models\Employee;
 use Illuminate\Support\Facades\App;
 
 class Analytics extends Controller
@@ -42,55 +44,35 @@ private function cleaneName($name){
     
     public function dashboardData(Request $request){
 
-        $todayJob = $openJob = $completedJob = $deliveredJob = $approvalWaiting = $approvedJob = $returnJob = $warning = $totalService = $completedService = $notCompletedService = 0;
+        $totalEmployee = $totalPresent = $totalAbsent = $medicalLeave = $casualLeave = $special = $missed = $over = 0;
 
         try {
             $startDate = $request->start_date ?? null;
             $endDate = $request->end_date ?? null;
             
             if ($startDate && $endDate) {
-                $todayJob = $this->todayJob($startDate,$endDate);
-                $openJob = $this->openJob($startDate,$endDate);
-                $completedJob = $this->completedJob($startDate,$endDate);
-                $deliveredJob = $this->deliveredJob($startDate,$endDate);
-                $approvalWaiting = $this->approvalWaiting($startDate,$endDate);
-                $approvedJob = $this->approvedJob($startDate,$endDate);
-                $returnJob = $this->returnJob($startDate,$endDate);
-                $warning = $this->warning($startDate,$endDate);
-                $totalService = $this->totalService($startDate,$endDate);
-                $completedService = $this->completedService($startDate,$endDate);
-                $notCompletedService = $this->notCompletedService($startDate,$endDate);
-
-                //chart
-                $dailyService = $this->dailyService($startDate,$endDate);
-                $monthlyService = $this->monthlyService($startDate,$endDate);
-                $yearlyService = $this->yearlyService($startDate,$endDate);
-                $yearlyOpen = $this->yearlyOpen($startDate,$endDate);
-                $yearlyCompleted = $this->yearlyCompleted($startDate,$endDate);
-                $yearlyDeliver = $this->yearlyDeliver($startDate,$endDate);
-                $yearlyReturn = $this->yearlyReturn($startDate,$endDate);
+                $totalEmployee = $this->totalEmployee($startDate,$endDate);
+                $totalPresent = $this->totalPresent($startDate,$endDate);
+                $totalAbsent = $this->totalAbsent($startDate,$endDate);
+                $medicalLeave = $this->medicalLeave($startDate,$endDate);
+                $casualLeave = $this->casualLeave($startDate,$endDate);
+                $special = $this->special($startDate,$endDate);
+                $missed = $this->missed($startDate,$endDate);
+                $over = $this->over($startDate,$endDate);
+        
             }
 
         return response()->json([
             'success' => true,
-            'todayJob' => $todayJob,
-            'openJob' => $openJob,
-            'completedJob' => $completedJob,
-            'deliveredJob' => $deliveredJob,
-            'approvalWaiting' => $approvalWaiting,
-            'approvedJob' => $approvedJob,
-            'returnJob' => $returnJob,
-            'warning' => $warning,
-            'totalService' => $totalService,
-            'completedService' => $completedService,
-            'notCompletedService' => $notCompletedService,
-            'dailyService' => $dailyService, 
-            'monthlyService' => $monthlyService, 
-            'yearlyService' => $yearlyService,
-            'yearlyOpen' => $yearlyOpen,
-            'yearlyCompleted' => $yearlyCompleted,
-            'yearlyDeliver' => $yearlyDeliver,
-            'yearlyReturn' => $yearlyReturn,
+            'todayJob' => $totalEmployee,
+            'openJob' => $totalPresent,
+            'completedJob' => $totalAbsent,
+            'medicalLeave' => $medicalLeave,
+            'casualLeave' => $casualLeave,
+            'special' => $special,
+            'missed' => $missed,
+            'over' => $over,
+            
         ],200);
 
     } catch (\Exception $e) {
@@ -102,6 +84,66 @@ private function cleaneName($name){
         return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 400);
     }
     }
+
+  public function totalEmployee($startDate,$endDate){
+
+        $totalEmployees = Employee::where('status',2)->count();
+
+        return $totalEmployees;
+
+  }
+  
+  public function totalPresent($startDate,$endDate){
+
+        $present = Attendance::whereBetween("att_date", [$startDate, $endDate])->whereIn('status',[4,5])->count();
+
+        return $present;
+  }
+
+  public function totalAbsent($startDate,$endDate){
+
+       $absent = Attendance::whereBetween("att_date", [$startDate, $endDate])->where('status', 3)->count();
+
+       return $absent;
+  }
+
+  public function medicalLeave($startDate,$endDate){
+
+    $medicalLeave = Attendance::whereBetween("att_date", [$startDate, $endDate])->where('status', 6)->count();
+
+    return $medicalLeave;
+
+  }
+
+  public function casualLeave($startDate,$endDate){
+
+    $casualLeave = Attendance::whereBetween("att_date", [$startDate, $endDate])->where('status', 7)->count();
+
+    return $casualLeave;
+  }
+
+  public function special($startDate,$endDate){
+
+    $special = Attendance::whereBetween("att_date", [$startDate, $endDate])->where('status', 8)->count();
+
+    return $special;
+  }
+
+  public function missed($startDate,$endDate){
+
+    $missed = Attendance::whereBetween("att_date", [$startDate, $endDate])->sum('missed_punch');
+
+    return $missed;
+  }
+
+  public function over($startDate,$endDate){
+
+    $over = Attendance::whereBetween("att_date", [$startDate, $endDate])->where('status', 13)->count();
+
+    return $over;
+  }
+
+
 
     
 }
