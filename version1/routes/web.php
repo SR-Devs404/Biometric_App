@@ -83,6 +83,7 @@ Route::post('/department-status-update', [CRMController::class, 'departmentStatu
 
 //leaveManagement
 Route::get('/leave-management', [CRMController::class, 'leaveList'])->name('leave-management');
+Route::post('/leave-create', [CRMController::class, 'leaveCreate'])->name('leave-create');
 Route::post('/leave-update', [CRMController::class, 'leaveUpdate'])->name('leave-update');
 Route::get('/leave-events/{id}', [CRMController::class, 'getLeaveEvents'])->name('leave-events');
 Route::post('/leave-delete', [CRMController::class, 'leaveDelete'])->name('leave-delete');

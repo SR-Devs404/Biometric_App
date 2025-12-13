@@ -1628,6 +1628,28 @@ try {
 
     }
 
+    public function leaveCreate(Request $request){
+
+        try {
+        DB::beginTransaction();
+
+            $leave = Leave::create([
+                'device_id' => $request->device_id,
+                'group_id' => $request->group_id,
+                'shift_id' => $request->shift_id,
+            ]);
+
+         DB::commit();
+
+        return response()->json(['success' => true, 'message' => 'Leave Created Successfully!'], 200);
+    } catch (\Exception $e) {
+        DB::rollBack();
+        return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 400);
+    }
+
+
+    }
+
     public function leaveUpdate(Request $request)
 {
     $request->validate([

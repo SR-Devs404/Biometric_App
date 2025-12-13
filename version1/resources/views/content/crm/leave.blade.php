@@ -182,9 +182,9 @@ use Carbon\Carbon;
                 <input type="search" name="search" value="{{ request('search') }}" class="form-control" placeholder="Search" id="searchInput">
             </div>
 
-      <!-- <button type="button" class="btn btn-primary ms-2" data-bs-toggle="modal" data-bs-target="#tenantRegistrationModal">
-             Add Device
-      </button> -->
+      <button type="button" class="btn btn-primary ms-2" data-bs-toggle="modal" data-bs-target="#tenantRegistrationModal">
+             Add Leave
+      </button>
     </div>
     </form>
   </div>
@@ -324,6 +324,72 @@ use Carbon\Carbon;
 
 </div>
 <!-- Tenant Registration Modal -->
+
+<div class="modal fade" id="tenantRegistrationModal" tabindex="-1" aria-labelledby="tenantRegistrationModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="tenantRegistrationModalLabel">Leave Creations</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+    <form id="tenant-form">
+        @csrf
+
+        <!-- Device -->
+        <div class="form-floating form-floating-outline mb-4">
+            <select class="form-select" id="device_id" name="device_id" required>
+                <option value="" disabled selected>Select Device</option>
+                @foreach($devices as $device)
+                    <option value="{{ $device->id }}">{{ $device->device_id }}</option>
+                @endforeach
+            </select>
+            <label for="device_id">
+                <i class="mdi mdi-devices"></i> Device
+            </label>
+        </div>
+
+        <!-- Group -->
+        <div class="form-floating form-floating-outline mb-4">
+            <select class="form-select" id="group_id" name="group_id" required>
+                <option value="" disabled selected>Select Group</option>
+                @foreach($groups as $group)
+                    <option value="{{ $group->id }}">{{ $group->name }}</option>
+                @endforeach
+            </select>
+            <label for="group_id">
+                <i class="mdi mdi-account-group"></i> Group
+            </label>
+        </div>
+
+        <!-- Shift -->
+        <div class="form-floating form-floating-outline mb-4">
+            <select class="form-select" id="shift_id" name="shift_id" required>
+                <option value="" disabled selected>Select Shift</option>
+                @foreach($shifts as $shift)
+                    <option value="{{ $shift->id }}">
+                        {{ $shift->shift }})
+                    </option>
+                @endforeach
+            </select>
+            <label for="shift_id">
+                <i class="mdi mdi-clock-outline"></i> Shift
+            </label>
+        </div>
+
+    </form>
+</div>
+
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+        <button type="submit" class="btn btn-primary" form="tenant-form">Submit</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+
 <div class="modal fade" id="calendarModal" tabindex="-1">
   <div class="modal-dialog modal-md modal-dialog-centered">
     <div class="modal-content rounded-4">
@@ -649,7 +715,7 @@ $(document).ready(function () {
                 const formData = $(this).serialize();
                 showLoader();
                 $.ajax({
-                    url: "{{ route('device-create') }}",
+                    url: "{{ route('leave-create') }}",
                     type: 'POST',
                     data: formData,
                     success: function (response) {
