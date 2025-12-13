@@ -1628,27 +1628,52 @@ try {
 
     }
 
-    public function leaveCreate(Request $request){
+    public function leaveCreate(Request $request)
+{
+    $request->validate([
+        'device_id' => 'required|integer',
+        'group_id'  => 'required|integer',
+        'shift_id'  => 'required|integer',
+    ]);
 
-        try {
+    try {
         DB::beginTransaction();
 
-            $leave = Leave::create([
-                'device_id' => $request->device_id,
-                'group_id' => $request->group_id,
-                'shift_id' => $request->shift_id,
-            ]);
+        $exists = Leave::where('device_id', $request->device_id)
+            ->where('group_id', $request->group_id)
+            ->where('shift_id', $request->shift_id)
+            ->exists();
 
-         DB::commit();
+        if ($exists) {
+            return response()->json([
+                'success' => false,
+                'message' => 'This Device, Group and Shift combination already exists.'
+            ], 422);
+        }
 
-        return response()->json(['success' => true, 'message' => 'Leave Created Successfully!'], 200);
+        Leave::create([
+            'device_id' => $request->device_id,
+            'group_id'  => $request->group_id,
+            'shift_id'  => $request->shift_id,
+        ]);
+
+        DB::commit();
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Leave Created Successfully!'
+        ], 200);
+
     } catch (\Exception $e) {
         DB::rollBack();
-        return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 400);
-    }
 
-
+        return response()->json([
+            'success' => false,
+            'message' => 'Something went wrong!'
+        ], 500);
     }
+}
+
 
     public function leaveUpdate(Request $request)
 {
