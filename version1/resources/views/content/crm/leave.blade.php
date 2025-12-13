@@ -368,7 +368,7 @@ use Carbon\Carbon;
                 <option value="" disabled selected>Select Shift</option>
                 @foreach($shifts as $shift)
                     <option value="{{ $shift->id }}">
-                        {{ $shift->shift }})
+                        {{ $shift->shift }}
                     </option>
                 @endforeach
             </select>
