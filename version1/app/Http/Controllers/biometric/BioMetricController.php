@@ -319,7 +319,7 @@ public function punchData(Request $request)
             $groupedPunches[$key][] = $user;
         }
 
-        $lastAuid = null;
+        $lastAuid = 0;
 
         foreach ($groupedPunches as $punches) {
             // Sort punches by time (oldest first)
