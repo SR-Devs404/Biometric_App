@@ -433,6 +433,7 @@ public function punchData(Request $request)
                     'punch_date'  => $punch['timestamp'],
                     'employee_id' => $employee->id,
                     'shift_id'    => $employee->shift_id,
+                    'group_id'    => $employee->group_id,
                     'status'      => $punch['status'],
                     'punch'       => $punch['punch'],
                     'device_id'   => $punch['server_id'],
@@ -683,14 +684,25 @@ private function updateAttendanceData($employee, $date, $shift)
     }
 
     // Day calculation
-    $dayFraction = 0.5;
-    if ($inTime && $shift?->work_from && $shift?->work_to) {
-        $shiftStart = Carbon::parse($shift->work_from);
-        $shiftEnd = Carbon::parse($shift->work_to);
-        $totalShift = $shiftStart->diffInSeconds($shiftEnd > $shiftStart ? $shiftEnd : $shiftEnd->addDay());
-        $halfShiftTime = $shiftStart->copy()->addSeconds($totalShift / 2);
-        $dayFraction = $inTime->gte($halfShiftTime) ? 1 : 0.5;
-    }
+            $dayFraction = 0.5;
+
+            if ($inTime && $shift?->work_from && $shift?->work_to) {
+
+                $shiftStart = Carbon::parse($shift->work_from);
+                $shiftEnd   = Carbon::parse($shift->work_to);
+
+                // ✅ FIX: Carbon-safe overnight check
+                $isOvernight = $shiftEnd->lte($shiftStart);
+
+                $totalShift = $shiftStart->diffInSeconds(
+                    $isOvernight ? $shiftEnd->copy()->addDay() : $shiftEnd
+                );
+
+                $halfShiftTime = $shiftStart->copy()->addSeconds($totalShift / 2);
+
+                $dayFraction = $inTime->gte($halfShiftTime) ? 1 : 0.5;
+            }
+
 
     if ($attendance->status == 12) {
         $status = 12;
