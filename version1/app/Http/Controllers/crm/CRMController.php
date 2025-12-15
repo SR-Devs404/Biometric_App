@@ -1417,6 +1417,7 @@ try {
         $break_hours = $request->break_hours;
         $work_from = $request->work_from;
         $work_to = $request->work_to;
+        $minTime = $request->min_hours;
 
         list($work_h, $work_m) = explode(':', $work_hours);
         list($break_h, $break_m) = explode(':', $break_hours);
@@ -1439,6 +1440,7 @@ try {
             'break_hours' => $break_hours,
             'work_from' => $work_from,
             'work_to' => $work_to,
+            'min_time' => $minTime, 
             'total_work_hours' => $total_work_hours,
             'grace_before_start' => $request->grace_before_start,
             'grace_after_start' => $request->grace_after_start,
@@ -1486,6 +1488,7 @@ try {
             $break_hours = $request->break_hours;
             $work_from = $request->work_from;
             $work_to = $request->work_to;
+            $min_time = $request->min_hours;
 
             list($work_h, $work_m) = explode(':', $work_hours);
             list($break_h, $break_m) = explode(':', $break_hours);
@@ -1509,6 +1512,7 @@ try {
                 $shift->work_hours = $work_hours;
                 $shift->break_hours = $break_hours;
                 $shift->work_from = $work_from;
+                $shift->min_time = $min_time;
                 $shift->work_to = $work_to;
                 $shift->total_work_hours = $total_work_hours;
                 $shift->grace_before_start = $request->grace_before_start;

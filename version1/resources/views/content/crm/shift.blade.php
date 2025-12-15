@@ -134,6 +134,7 @@ use Carbon\Carbon;
             data-workHours="{{ $shift->work_hours }}"
             data-breakHours="{{ $shift->break_hours }}"
             data-workFrom="{{ $shift->work_from }}"
+            data-minTime="{{ $shift->min_time }}"
             data-grace_before_start="{{ $shift->grace_before_start }}"
             data-grace_after_start="{{ $shift->grace_after_start }}"
             data-grace_before_end="{{ $shift->grace_before_end }}"
@@ -264,7 +265,7 @@ use Carbon\Carbon;
   </div>
 
   <div class="row">
-  <div class="col-md-6 mb-4">
+  <div class="col-md-6 mb-3">
     <label for="work_hours" class="form-label">Work Hours/Per Day</label>
     <div class="input-group input-group-merge">
       <span class="input-group-text"><i class="mdi mdi-timer-outline"></i></span>
@@ -272,11 +273,19 @@ use Carbon\Carbon;
     </div>
   </div>
 
-  <div class="col-md-6 mb-4">
+  <div class="col-md-6 mb-3">
     <label for="break_hours" class="form-label">Break Hours/Per Day</label>
     <div class="input-group input-group-merge">
       <span class="input-group-text"><i class="mdi mdi-coffee-outline"></i></span>
       <input type="text" class="form-control" id="break_hours" name="break_hours" placeholder="HH:MM" required>
+    </div>
+  </div>
+
+  <div class="col-md-6 mb-3">
+    <label for="min_hours" class="form-label">Min Hours/Per Day</label>
+    <div class="input-group input-group-merge">
+      <span class="input-group-text"><i class="mdi mdi-timer-outline"></i></span>
+      <input type="text" class="form-control" id="min_hours" name="min_hours" placeholder="HH:MM" required>
     </div>
   </div>
 </div>
@@ -372,7 +381,7 @@ use Carbon\Carbon;
   </div>
 
   <div class="row">
-  <div class="col-md-6 mb-4">
+  <div class="col-md-6 mb-3">
     <label for="work_hours" class="form-label">Work Hours/Per Day</label>
     <div class="input-group input-group-merge">
       <span class="input-group-text"><i class="mdi mdi-timer-outline"></i></span>
@@ -380,11 +389,19 @@ use Carbon\Carbon;
     </div>
   </div>
 
-  <div class="col-md-6 mb-4">
+  <div class="col-md-6 mb-3">
     <label for="break_hours" class="form-label">Break Hours/Per Day</label>
     <div class="input-group input-group-merge">
       <span class="input-group-text"><i class="mdi mdi-coffee-outline"></i></span>
       <input type="text" class="form-control" id="edit_break_hours" name="break_hours" placeholder="HH:MM" required>
+    </div>
+  </div>
+
+  <div class="col-md-6 mb-3">
+    <label for="edit_min_hours" class="form-label">Min Hours/Per Day</label>
+    <div class="input-group input-group-merge">
+      <span class="input-group-text"><i class="mdi mdi-timer-outline"></i></span>
+      <input type="text" class="form-control" id="edit_min_hours" name="min_hours" placeholder="HH:MM" required>
     </div>
   </div>
 </div>
@@ -485,7 +502,25 @@ use Carbon\Carbon;
       allowInput: true  // makes it editable
   });
 
+  flatpickr("#min_hours", {
+      enableTime: true,
+      noCalendar: true,
+      dateFormat: "H:i",
+      time_24hr: true,
+      allowInput: true  // makes it editable
+  });
+
   flatpickr("#edit_work_hours", {
+      enableTime: true,
+      noCalendar: true,
+      dateFormat: "H:i",
+      time_24hr: true,
+      allowInput: true  // makes it editable
+  });
+
+  
+
+  flatpickr("#edit_min_hours", {
       enableTime: true,
       noCalendar: true,
       dateFormat: "H:i",
@@ -614,6 +649,7 @@ $(document).ready(function () {
             let breakHours = row.getAttribute('data-breakHours');
             let workFrom = row.getAttribute('data-workFrom');
             let workTo = row.getAttribute('data-workTo');
+            let minTime = row.getAttribute('data-minTime');
             let grace_before_start = row.getAttribute('data-grace_before_start');
             let grace_after_start = row.getAttribute('data-grace_after_start');
             let grace_before_end = row.getAttribute('data-grace_before_end');
@@ -621,6 +657,7 @@ $(document).ready(function () {
 
             document.getElementById('id').value = id;
             document.getElementById('edit_shift').value = shift;
+            document.getElementById('edit_min_hours').value = minTime;
             document.getElementById('edit_work_hours').value = workHours;
             document.getElementById('edit_break_hours').value = breakHours;
             document.getElementById('edit_work_from').value = workFrom;

@@ -17,6 +17,7 @@ class Shift extends Model
         'break_hours',
         'work_from',
         'work_to',
+        'min_time',
         'total_work_hours',
         'grace_before_start',
         'grace_after_start',

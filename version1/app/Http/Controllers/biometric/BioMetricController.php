@@ -445,6 +445,10 @@ public function punchData(Request $request)
                 $punchDate = $this->updatePunchDate($employee, $punchDate, $shift, $punch);
                 $this->updateAttendanceData($employee, $punchDate, $shift);
 
+                
+                    $this->updateAbsent($punchDate);
+            
+
                 $lastAuid = $punch['uid'];
             }
         }
@@ -760,5 +764,49 @@ public function getDevice(Request $request)
         'device_count'  => $device_count
     ]);
 }
+
+private function updateAbsent($date)
+{
+    $attendanceList = Attendance::where('att_date', $date)->get();
+
+    if ($attendanceList->isEmpty()) return;
+
+    $now = Carbon::now(); // current time (24-hour safe)
+
+    foreach ($attendanceList as $att) {
+
+        $shift = Shift::find($att->shift_id);
+        if (!$shift) continue;
+
+        // Shift end time
+        $workTo = Carbon::parse($date . ' ' . $shift->work_to);
+
+        // 30-minute window
+        $windowStart = $workTo->copy()->subMinutes(30);
+        $windowEnd   = $workTo->copy()->addMinutes(30);
+
+        // Check if current time is within window
+        if ($now->between($windowStart, $windowEnd)) {
+
+            // Convert times to minutes for safe comparison
+            $workedMinutes = $this->timeToMinutes($att->work_time);
+            $minMinutes    = $this->timeToMinutes($shift->min_time);
+
+            if ($workedMinutes < $minMinutes) {
+                $att->status = 3; // Absent
+                $att->save();
+            }
+        }
+    }
+}
+private function timeToMinutes($time)
+{
+    if (!$time) return 0;
+
+    [$h, $m, $s] = array_pad(explode(':', $time), 3, 0);
+
+    return ($h * 60) + $m;
+}
+
 
 }
