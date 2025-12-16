@@ -441,10 +441,52 @@ public function punchData(Request $request)
                     'c2'          => $c2,
                 ]);
 
-                // Update attendance
-                $punchDate = $this->updatePunchDate($employee, $punchDate, $shift, $punch);
-                $this->updateAttendanceData($employee, $punchDate, $shift);
-                $this->updateAbsent($punchDate);
+                 
+                try {
+
+                    Log::channel('custom_channel')->info('Punch created successfully', [
+                        'employee_id' => $employee->id,
+                        'user_id'     => $employee->user_id,
+                        'punch_id'    => $punch->id,
+                        'raw_date'    => $punchDate,
+                        'shift_id'    => $shift->id,
+                    ]);
+
+                    // Update attendance
+                    $pDate = $this->updatePunchDate($punchDate, $shift);
+
+                    Log::channel('custom_channel')->info('Punch date resolved', [
+                        'resolved_date' => $pDate,
+                        'employee_id'   => $employee->id,
+                    ]);
+
+                    $this->updateAttendanceData($employee, $pDate, $shift);
+
+                    Log::channel('custom_channel')->info('Attendance updated', [
+                        'employee_id' => $employee->id,
+                        'date'        => $pDate,
+                    ]);
+
+                    $this->updateAbsent($pDate);
+
+                    Log::channel('custom_channel')->info('Absent update completed', [
+                        'employee_id' => $employee->id,
+                        'date'        => $pDate,
+                    ]);
+
+                } catch (\Throwable $e) {
+
+                    Log::channel('custom_channel')->error('Post-punch processing failed', [
+                        'employee_id' => $employee->id,
+                        'user_id'     => $employee->user_id,
+                        'error'       => $e->getMessage(),
+                        'line'        => $e->getLine(),
+                        'file'        => $e->getFile(),
+                        'trace'       => $e->getTraceAsString(),
+                    ]);
+
+                    throw $e; // IMPORTANT: rollback transaction
+                }
 
                 $lastAuid = $punch['uid'];
             }
@@ -484,7 +526,7 @@ private function resolvePunchDate($timestamp, $shift)
     return $timestamp->toDateString();
 }
 
-public function updatePunchDate($employee, $punchDate, $shift, $punch)
+public function updatePunchDate($punchDate, $shift)
 {
     $shiftStart = Carbon::parse($shift->work_from);
     $shiftEnd = Carbon::parse($shift->work_to);
@@ -574,6 +616,8 @@ private function updateAttendanceData($employee, $date, $shift)
         ->first();
 
     if (!$attendance) return;
+
+    $status = $attendance->status ?? 3;
 
     $device = Device::find($employee->device_id);
 
@@ -695,12 +739,13 @@ private function updateAttendanceData($employee, $date, $shift)
     }
 
     if ($attendance->status == 12) {
-        $status = 12;
+    $status = 12;
     } else {
-        if (!$status) { // Keep old logic if OT request didn't set status
+        if (!$status) {
             $status = $dayFraction == 1 ? 5 : 4;
         }
     }
+
 
     $attendance->update([
         'in_time'     => $inTime,
