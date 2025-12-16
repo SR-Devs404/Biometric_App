@@ -441,58 +441,26 @@ public function punchData(Request $request)
                     'c2'          => $c2,
                 ]);
 
-                 
-                try {
-
-                    Log::channel('custom_channel')->info('Punch created successfully', [
-                        'employee_id' => $employee->id,
-                        'user_id'     => $employee->user_id,
-                        'punch_id'    => $punch->id,
-                        'raw_date'    => $punchDate,
-                        'shift_id'    => $shift->id,
-                    ]);
 
                     // Update attendance
                     $pDate = $this->updatePunchDate($punchDate, $shift);
 
-                    Log::channel('custom_channel')->info('Punch date resolved', [
-                        'resolved_date' => $pDate,
-                        'employee_id'   => $employee->id,
-                    ]);
-
                     $this->updateAttendanceData($employee, $pDate, $shift);
 
-                    Log::channel('custom_channel')->info('Attendance updated', [
-                        'employee_id' => $employee->id,
-                        'date'        => $pDate,
-                    ]);
 
                     $this->updateAbsent($pDate);
 
-                    Log::channel('custom_channel')->info('Absent update completed', [
-                        'employee_id' => $employee->id,
-                        'date'        => $pDate,
-                    ]);
-
-                } catch (\Throwable $e) {
-
-                    Log::channel('custom_channel')->error('Post-punch processing failed', [
-                        'employee_id' => $employee->id,
-                        'user_id'     => $employee->user_id,
-                        'error'       => $e->getMessage(),
-                        'line'        => $e->getLine(),
-                        'file'        => $e->getFile(),
-                        'trace'       => $e->getTraceAsString(),
-                    ]);
-
-                    throw $e; // IMPORTANT: rollback transaction
-                }
-
+                
                 $lastAuid = $punch['uid'];
+
             }
         }
 
         DB::commit();
+
+        Log::channel('custom_channel')->info('lastAuid', [
+                        'lastAuid' => $lastAuid,
+                    ]);
 
         return response()->json([
             'status'  => 'success',
