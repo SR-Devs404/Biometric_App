@@ -617,7 +617,7 @@ private function updateAttendanceData($employee, $date, $shift)
 
     if (!$attendance) return;
 
-    $status = $attendance->status ?? 3;
+    $status = null;
 
     $device = Device::find($employee->device_id);
 
