@@ -529,25 +529,23 @@ private function resolvePunchDate($timestamp, $shift)
 public function updatePunchDate($punchDate, $shift)
 {
     $shiftStart = Carbon::parse($shift->work_from);
-    $shiftEnd = Carbon::parse($shift->work_to);
-    $punchTime = Carbon::parse($punchDate);
-    $originalTime = $punchTime->format('H:i:s');
+    $shiftEnd   = Carbon::parse($shift->work_to);
+    $punchTime  = Carbon::parse($punchDate);
 
-    // AM to PM shift
-    if ($shiftStart->isBefore($shiftEnd)) {
-        if ($punchTime->lt(Carbon::today()->addHours(6))) { // before 6 AM
-            $punchDate = Carbon::yesterday()->format('Y-m-d') . ' ' . $originalTime;
+    // DAY SHIFT (AM → PM) → NO date change
+    if ($shiftStart->lt($shiftEnd)) {
+        return $punchTime;
+    }
+
+    // NIGHT SHIFT (PM → AM)
+    if ($shiftStart->gt($shiftEnd)) {
+        // Punch after midnight but before shift end → previous date
+        if ($punchTime->format('H:i:s') < $shiftEnd->format('H:i:s')) {
+            return $punchTime->subDay();
         }
     }
 
-    // PM to AM shift
-    elseif ($shiftStart->isAfter($shiftEnd)) {
-        if ($punchTime->lt(Carbon::today()->addHours(18))) { // before 6 PM
-            $punchDate = Carbon::yesterday()->format('Y-m-d') . ' ' . $originalTime;
-        }
-    }
-
-    return $punchDate;
+    return $punchTime;
 }
 
 private function createAttendanceForShift($shiftId, $date)
