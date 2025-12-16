@@ -319,7 +319,7 @@ public function punchData(Request $request)
             $groupedPunches[$key][] = $user;
         }
 
-        $lastAuid = null;
+        $lastAuid = 0;
 
         foreach ($groupedPunches as $punches) {
             // Sort punches by time (oldest first)
@@ -427,7 +427,7 @@ public function punchData(Request $request)
                             ->update(['missed_punch' => 1]);
                     }
 
-                $punch = Punch::create([
+                $punchCreate = Punch::create([
                     'auid'        => $punch['uid'],
                     'user_id'     => $punch['user_id'],
                     'punch_date'  => $punch['timestamp'],
@@ -450,8 +450,7 @@ public function punchData(Request $request)
 
                     $this->updateAbsent($pDate);
 
-                
-                $lastAuid = $punch['uid'];
+        $lastAuid = $punch['uid'];
 
             }
         }
