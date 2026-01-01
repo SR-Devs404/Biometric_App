@@ -638,7 +638,7 @@ h5 {
 
             // Check if the current date has passed the end of the range
             if (currentDate.toISOString() > endDateStr) {
-                startYear = endYear + 1;
+                startYear = endYear;
                 endYear = startYear + 10; // Update the range for the next 10 years
 
                 // Fetch new data and update the chart
