@@ -319,7 +319,7 @@ public function punchData(Request $request)
             $groupedPunches[$key][] = $user;
         }
 
-        $lastAuid = null;
+        $lastAuid = 0;
 
         foreach ($groupedPunches as $punches) {
             // Sort punches by time (oldest first)
@@ -427,7 +427,7 @@ public function punchData(Request $request)
                             ->update(['missed_punch' => 1]);
                     }
 
-                $punch = Punch::create([
+                $punchCreate = Punch::create([
                     'auid'        => $punch['uid'],
                     'user_id'     => $punch['user_id'],
                     'punch_date'  => $punch['timestamp'],
@@ -441,58 +441,25 @@ public function punchData(Request $request)
                     'c2'          => $c2,
                 ]);
 
-                 
-                try {
-
-                    Log::channel('custom_channel')->info('Punch created successfully', [
-                        'employee_id' => $employee->id,
-                        'user_id'     => $employee->user_id,
-                        'punch_id'    => $punch->id,
-                        'raw_date'    => $punchDate,
-                        'shift_id'    => $shift->id,
-                    ]);
 
                     // Update attendance
                     $pDate = $this->updatePunchDate($punchDate, $shift);
 
-                    Log::channel('custom_channel')->info('Punch date resolved', [
-                        'resolved_date' => $pDate,
-                        'employee_id'   => $employee->id,
-                    ]);
-
                     $this->updateAttendanceData($employee, $pDate, $shift);
 
-                    Log::channel('custom_channel')->info('Attendance updated', [
-                        'employee_id' => $employee->id,
-                        'date'        => $pDate,
-                    ]);
 
                     $this->updateAbsent($pDate);
 
-                    Log::channel('custom_channel')->info('Absent update completed', [
-                        'employee_id' => $employee->id,
-                        'date'        => $pDate,
-                    ]);
+        $lastAuid = $punch['uid'];
 
-                } catch (\Throwable $e) {
-
-                    Log::channel('custom_channel')->error('Post-punch processing failed', [
-                        'employee_id' => $employee->id,
-                        'user_id'     => $employee->user_id,
-                        'error'       => $e->getMessage(),
-                        'line'        => $e->getLine(),
-                        'file'        => $e->getFile(),
-                        'trace'       => $e->getTraceAsString(),
-                    ]);
-
-                    throw $e; // IMPORTANT: rollback transaction
-                }
-
-                $lastAuid = $punch['uid'];
             }
         }
 
         DB::commit();
+
+        Log::channel('custom_channel')->info('lastAuid', [
+                        'lastAuid' => $lastAuid,
+                    ]);
 
         return response()->json([
             'status'  => 'success',
@@ -532,20 +499,20 @@ public function updatePunchDate($punchDate, $shift)
     $shiftEnd   = Carbon::parse($shift->work_to);
     $punchTime  = Carbon::parse($punchDate);
 
-    // DAY SHIFT (AM → PM) → NO date change
+    // DAY SHIFT (AM → PM) → same date
     if ($shiftStart->lt($shiftEnd)) {
-        return $punchTime;
+        return $punchTime->toDateString(); // Y-m-d
     }
 
     // NIGHT SHIFT (PM → AM)
     if ($shiftStart->gt($shiftEnd)) {
-        // Punch after midnight but before shift end → previous date
+        // After midnight but before shift end → previous date
         if ($punchTime->format('H:i:s') < $shiftEnd->format('H:i:s')) {
-            return $punchTime->subDay();
+            return $punchTime->subDay()->toDateString(); // Y-m-d
         }
     }
 
-    return $punchTime;
+    return $punchTime->toDateString(); // Y-m-d
 }
 
 private function createAttendanceForShift($shiftId, $date)

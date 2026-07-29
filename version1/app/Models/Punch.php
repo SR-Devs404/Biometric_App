@@ -33,6 +33,11 @@ public function shiftInfo()
         return $this->belongsTo(Shift::class, 'shift_id', 'id');
 }
 
+public function groupInfo()
+{
+        return $this->belongsTo(Group::class, 'group_id', 'id');
+}
+
 public function userInfo()
 {
         return $this->belongsTo(Employee::class, 'user_id', 'id');
