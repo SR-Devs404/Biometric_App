@@ -176,6 +176,7 @@ use Carbon\Carbon;
                 <th style="width: 4px"></th>                
                 <th style="width: 18px; text-align: center;">S.NO</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Status</th>
+                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Device Name</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Device ID</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Device IP</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Branch</th>
@@ -192,6 +193,8 @@ use Carbon\Carbon;
           
             <tr class="clickable-row" 
             data-id="{{ $device->id }}" 
+             data-name="{{ $device->device_name }}" 
+             data-deviceId="{{ $device->device_id }}" 
             data-deviceIP="{{ $device->device_ip }}" 
             data-location="{{ $device->location}}" 
             data-branch="{{ $device->branch}}"
@@ -219,6 +222,7 @@ use Carbon\Carbon;
                           {{ $device->statusInfo->name }}
                       </span>
                   </td>
+                   <td style="min-width: 150px; max-width: 100%;">{{ $device->device_name }}</td>  
                 <td style="min-width: 150px; max-width: 100%;">{{ $device->device_id }}</td>  
                 <td style="min-width: 150px; max-width: 100%;">
                         {{ $device->device_ip }}
@@ -320,6 +324,25 @@ use Carbon\Carbon;
         <form id="tenant-form">
           @csrf
           <!-- Form fields here -->
+             <div class="row mb-4">
+                  <div class="col-md-12">
+                    <div class="input-group input-group-merge">
+                      <span class="input-group-text"><i class="mdi mdi-devices"></i></span>
+                      <input type="text" class="form-control" id="device_name" name="device_name" placeholder="Device Name" aria-label="Device Name" required />
+                    </div>
+                  </div>
+                  
+                </div>
+                  <div class="row mb-4">
+                  <div class="col-md-12">
+                    <div class="input-group input-group-merge">
+                      <span class="input-group-text"><i class="mdi-barcode"></i></span>
+                      <input type="text" class="form-control" id="device_id" name="device_id" placeholder="Device Serial Number" aria-label="Device Serial Number" required />
+                    </div>
+                  </div>
+                  
+                </div>
+                
           <div class="row mb-4">
                   <div class="col-md-12">
                     <div class="input-group input-group-merge">
@@ -385,6 +408,18 @@ use Carbon\Carbon;
         <form id="device-form">
                 @csrf
                 <input type="hidden" class="form-label" name="id" id="id" value="0"> 
+                <div class="mb-4">
+                    <div class="form-floating form-floating-outline">
+                        <input type="text" id="edit_device_name" name="device_name" class="form-control" placeholder="Device Name" required />
+                        <label for="edit_device_name"><i class="mdi mdi-devices"></i> Device Name</label>
+                    </div>
+                </div>
+                <div class="mb-4">
+                    <div class="form-floating form-floating-outline">
+                        <input type="text" id="edit_device_id" name="device_id" class="form-control" placeholder="Device Serial Number" required />
+                        <label for="edit_device_id"><i class="mdi mdi-barcode"></i> Device Serial Number</label>
+                    </div>
+                </div>
 
                 <div class="mb-4">
                     <div class="form-floating form-floating-outline">
@@ -497,6 +532,8 @@ use Carbon\Carbon;
             let row = this.closest('tr');
 
             // Get data from row attributes
+             let deviceName = row.getAttribute('data-name');
+              let deviceId = row.getAttribute('data-deviceId');
             let deviceIP = row.getAttribute('data-deviceIP');
             let location = row.getAttribute('data-location');
             let branch = row.getAttribute('data-branch');
@@ -504,8 +541,8 @@ use Carbon\Carbon;
         
           
             let id = row.getAttribute('data-id');
-
-            
+              document.getElementById('edit_device_name').value = deviceName;
+             document.getElementById('edit_device_id').value = deviceId;
             document.getElementById('edit_device_ip').value = deviceIP;
             document.getElementById('edit_location').value = location;
             document.getElementById('edit_branch').value = branch;

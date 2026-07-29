@@ -12,6 +12,7 @@ class Device extends Model
 
     protected $fillable = [
         'device_id',
+        'device_name',
         'device_ip',
         'location',
         'branch',

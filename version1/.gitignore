@@ -23,6 +23,7 @@ yarn.lock
 package-lock.log
 /.idea
 /.vscode
+/.htaccess
 
 /public/css
 /public/js
