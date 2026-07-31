@@ -62,6 +62,10 @@ Route::post('device-create', [CRMController::class, 'deviceCreate'])->name('devi
 Route::post('/device-update', [CRMController::class, 'deviceUpdate'])->name('device-update');
 Route::post('/device-status-update', [CRMController::class, 'deviceStatusUpdate'])->name('device-status-update');
 
+//Email Configuration
+Route::get('/emailconfiguration', [CRMController::class, 'emailConfigurationList'])->name('emailconfiguration');
+Route::post('email-create', [CRMController::class, 'emailCreate'])->name('email-create');
+
 //group
 Route::get('/config-group', [CRMController::class, 'groupList'])->name('config-group');
 Route::post('group-create', [CRMController::class, 'groupCreate'])->name('group-create');

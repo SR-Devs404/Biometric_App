@@ -16,6 +16,7 @@ use App\Models\User;
 use App\Models\Options;
 use App\Models\Shift;
 use App\Models\StatusCategory;
+use App\models\EmailConfiguration;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
@@ -1958,6 +1959,142 @@ public function departmentUpdation(Request $request){
     
 
     }
+
+    // Email Configuration
+
+    public function emailConfigurationList(Request $request)
+{
+    $menuID = $request->id;
+
+    $reportType = $request->input('report_type');
+    $frequency = $request->input('frequency');
+    $statusId = $request->input('status_id', 0);
+    $filterDateRange = $request->input('filter_date_range');
+    $search = $request->input('search');
+
+    $query = EmailConfiguration::with([
+        'statusInfo',
+        'createdByInfo:id,name',
+        'updatedByInfo:id,name'
+    ])->orderBy('id', 'desc');
+
+    // Report Type Filter
+    if (!empty($reportType)) {
+        $query->where('report_type', $reportType);
+    }
+
+    // Frequency Filter
+    if (!empty($frequency)) {
+        $query->where('frequency', $frequency);
+    }
+
+    // Status Filter
+    if ($statusId != 0) {
+        $query->where('status', $statusId);
+    }
+
+    // Date Filter
+    if (!empty($filterDateRange)) {
+
+        $dates = explode(' to ', $filterDateRange);
+
+        if (count($dates) == 2) {
+
+            $startDate = $dates[0];
+            $endDate = $dates[1];
+
+            $query->whereBetween(
+                DB::raw('DATE(created_at)'),
+                [$startDate, $endDate]
+            );
+        }
+    }
+
+    // Search
+    if (!empty($search)) {
+
+        $query->where(function ($query) use ($search) {
+
+            $query->where('email_to', 'LIKE', "%{$search}%")
+                  ->orWhere('email_cc', 'LIKE', "%{$search}%")
+                  ->orWhere('applicable_branches', 'LIKE', "%{$search}%")
+                  ->orWhereHas('statusInfo', function ($q) use ($search) {
+                        $q->where('name', 'LIKE', "%{$search}%");
+                  });
+        });
+    }
+
+    $emailConfigurations = $query->paginate(10)->appends($request->query());
+
+    // Dashboard Counts
+    $totalCount = EmailConfiguration::count();
+
+    $activeCount = EmailConfiguration::where('status', 1)->count();
+
+    $inactiveCount = EmailConfiguration::where('status', 2)->count();
+
+    // Status List
+    $statusList = $this->status($menuID, [1]);
+
+    return view(
+        'content.crm.emailConfig-list',
+        compact(
+            'totalCount',
+            'activeCount',
+            'inactiveCount',
+            'emailConfigurations',
+            'statusList'
+        )
+    );
+}
+
+     public function emailCreate(Request $request)
+{
+    $request->validate([
+        'report_type'      => 'required|integer',
+        'frequency'        => 'required|integer',
+        'send_time'        => 'required',
+        'email_to'         => 'required|string',
+        'email_cc'         => 'nullable|string',        
+       
+    ]);
+
+    try {
+
+        DB::beginTransaction();
+
+        $user = Auth::user();
+
+        EmailConfiguration::create([
+            'report_type'     => $request->report_type,
+             'branch'     => $request->branch,
+            'frequency'       => $request->frequency,
+            'send_time'       => $request->send_time,
+            'email_to'        => $request->email_to,
+            'email_cc'        => $request->email_cc,
+            'attachment_type' => 2,
+            'status'          => 1,
+            'created_by'      => $user->id,
+        ]);
+
+        DB::commit();
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Email Configuration created successfully!'
+        ], 200);
+
+    } catch (\Exception $e) {
+
+        DB::rollBack();
+
+        return response()->json([
+            'success' => false,
+            'message' => 'Error : '.$e->getMessage()
+        ], 400);
+    }
+}
+
 
     
 }
