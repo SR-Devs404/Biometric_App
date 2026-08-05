@@ -17,6 +17,8 @@ class Device extends Model
         'location',
         'branch',
         'break',
+        'username',
+        'password',
         'status',
         'created_by',
         'updated_by',

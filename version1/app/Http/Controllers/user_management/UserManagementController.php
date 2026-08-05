@@ -18,7 +18,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\File;
-
+use App\Helpers\Notify;
 
 class UserManagementController extends Controller
 {
@@ -451,11 +451,10 @@ public function accountSettings(Request $request,$id){
 
 public function accountUpdate(Request $request){
     $request->validate([
-        'firstName' => 'required|string',
-        'lastName' => 'required|string',
+       
         'email' => 'required|string|unique:users,email,' . $request->id,
         'mobile' => 'required|string|unique:users,mobile_no,' . $request->id,
-        'role' => 'required',
+        
     ]);
     try {
         DB::beginTransaction();
@@ -466,14 +465,10 @@ public function accountUpdate(Request $request){
 
         $userData = User::find($id);
 
-        $roleData = Role::find($request->role);
+      
 
         if ($userData) {
-            $userData->name = $request->name;
-            $userData->menu = $roleData->menu;
-            $userData->sub_menu = $roleData->menu;
-            $userData->option = $roleData->option;
-            $userData->role_id = $request->role;
+            $userData->name = $request->name;           
             $userData->mobile_no = $request->mobile;
             $userData->address = $request->address;
             $userData->updated_by = $user->id;
@@ -656,5 +651,116 @@ public function dataDeletion(Request $request)
         return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 400);
     }
 }
+
+public function myProfile(Request $request){
+    return view('content.pages.pages-account-settings-account');
+}
+
+public function profileSettings(Request $request){
+     return view('content.pages.pages-account-settings-notifications');
+}
+public function profileSettingsUpdate(Request $request)
+{
+    try {
+        DB::beginTransaction();
+
+        $user = Auth::user();
+        $userData = User::find($user->id);
+
+        if ($userData) {
+            $userData->notify = $request->boolean('notify');
+            $userData->voice  = $request->boolean('voice');
+            $userData->updated_by = $user->id;
+            $userData->save();
+
+            DB::commit();
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Settings updated successfully'
+            ], 200);
+        }
+
+        return response()->json(['success' => false, 'message' => 'Data not found!'], 404);
+
+    } catch (\Exception $e) {
+        if (DB::transactionLevel() > 0) {
+            DB::rollBack();
+        }
+
+        return response()->json([
+            'success' => false,
+            'message' => 'Error: ' . $e->getMessage()
+        ], 400);
+    }
+}
+
+public function changePassword(Request $request){
+    try {
+        DB::beginTransaction();
+
+        $authUser = Auth::user();
+        $id = $request->id;
+        $user = User::find($id);
+
+        if ($user) {     
+            $user->password = Hash::make($request->new_password);
+            $user->updated_by = $authUser->id;
+            $user->save();
+
+            DB::commit();
+
+            if($authUser->id == $id){
+                Auth::login($user);
+            }
+            
+            return response()->json(['success' => true, 'message' => 'Password Updated Successfully!'], 200);
+        } else {
+            return response()->json(['success' => false, 'message' => 'User Not Found'], 404);
+        }
+
+    } catch (\Exception $e) {
+        if (DB::transactionLevel() > 0) {
+            DB::rollBack();
+        }
+
+        return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 400);
+    }
+}
+
+public function userPrivilegeUpdate(Request $request){
+
+    try {
+        DB::beginTransaction();
+
+         $authUser = Auth::user();
+            $id = $request->id;
+            $user = User::find($id);
+
+        if ($user) {     
+            $user->privilege = $request->privilege ?? 0;
+            $user->notify = $request->notify ?? 0;
+            $user->voice = $request->voice ?? 0;
+            $user->updated_by = $authUser->id;
+            $user->save();
+               
+            DB::commit();
+          
+
+            return response()->json(['success' => true, 'message' => 'Privilege Updated Successfully!'], 200);
+        } else {
+            return response()->json(['success' => false, 'message' => 'User Not Found'], 404);
+        }
+
+    } catch (\Exception $e) {
+        if (DB::transactionLevel() > 0) {
+            DB::rollBack();
+        }
+
+        return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 400);
+    }
+}
+
+    
     
 }

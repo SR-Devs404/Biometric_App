@@ -32,7 +32,6 @@
 
 @endif
 
-
   <!-- Include Scripts for customizer, helper, analytics, config -->
   @include('layouts/sections/scriptsIncludes') 
   <script src="{{ asset('assets/js/theme.js') }}"></script>
@@ -121,14 +120,98 @@ $(document).ready(function () {
   
   }
 </style>
-  <!--/ Layout Content -->
-
- 
-  <!-- Include Scripts -->
+  @include('content/alert/notification')
+  @include('content/alert/notification-pannel')
+  @include('content/alert/notifyScript')
+    @include('content/alert/voice') 
+    @include('content/alert/voiceHelpTab')
   @include('layouts/sections/scripts')
-  <!-- Scripts -->
+ 
+<script>
+    function confirmAndSubmit(formSelector, routeUrl, reload = true) {
+    const $form = $(formSelector);
+    const formData = $form.serialize();
 
-    
+    Swal.fire({
+        title: 'Are you sure?',
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: '#3085d6',
+        cancelButtonColor: '#d33',
+        confirmButtonText: 'Yes, submit it!',
+        reverseButtons: true,
+    }).then((result) => {
+        if (result.isConfirmed) {
+            showLoader();
+            $.ajax({
+                url: routeUrl,
+                type: 'POST',
+                data: formData,
+                success: function (response) {
+                    hideLoader();
+                    if (response.success) {
+                        showAlert(response.message, 'alert-success', 'mdi mdi-check-circle-outline');
+                        if (reload) {
+                            setTimeout(() => location.reload(), 3000);
+                        }
+                    } else {
+                        showAlert(response.message, 'alert-danger', 'mdi mdi-alert-outline');
+                    }
+                },
+                error: function (xhr) {
+                    hideLoader();
+                    const message = xhr.responseJSON?.message || 'An unexpected error occurred.';
+                    showAlert(message, 'alert-danger', 'mdi mdi-alert-outline');
+                },
+            });
+        }
+    });
+}
+
+</script>
+<script>
+window.showAlert = function(message, alertType, iconClass) {
+    const $alert = $('#alertContainer');
+    const $progress = $alert.find('.progress-bar');
+
+    // Stop previous animations and hide alert
+    $alert.stop(true, true).hide();
+
+    // Reset progress bar to full width
+    $progress.stop(true, true).css({ width: '100%' });
+
+    // Set message, type, icon
+    $('#alertMessage').text(message);
+    $alert.removeClass('alert-success alert-danger').addClass(alertType);
+    $alert.find('.icon-left i').attr('class', iconClass);
+
+    // Show alert
+    $alert.show();
+
+    // Trigger CSS transition from 100% → 0%
+    setTimeout(() => {
+        $progress.css({ width: '0%' });
+    }, 50); // small delay to allow DOM to render width: 100%
+
+    // Fade out after 3 seconds
+    setTimeout(() => {
+        $alert.fadeOut(() => {
+            $progress.css({ width: '100%' }); // reset for next alert
+        });
+    }, 3000);
+}
+</script>
+
+<script>
+    window.showLoader = function() {
+        $('#loadingOverlay').fadeIn();
+    }
+
+    window.hideLoader = function() {
+        $('#loadingOverlay').fadeOut();
+    }
+</script>
+
   @push('scripts')
     <!-- <script>
             setTheme(

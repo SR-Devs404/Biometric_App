@@ -19,7 +19,7 @@ use App\Models\Role;
 use App\Models\Settings;
 use App\Models\Shift;
 use App\Models\Status;
-use App\Models\User;
+use App\Models\User; 
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
@@ -30,6 +30,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Mail;
+use App\Services\HikvisionService;
 
 
 
@@ -2073,5 +2074,17 @@ try {
 }
 
 
+public function checkConnection($id)
+{
+    $device = Device::findOrFail($id);
 
+    $hikvision = new HikvisionService($device);
+
+    $result = $hikvision->testConnection();
+
+    $device->status = $result['success'] ? 25 : 26;
+    $device->save();
+
+    return response()->json($result);
+}
 }

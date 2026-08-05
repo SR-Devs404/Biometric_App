@@ -208,7 +208,8 @@ use Carbon\Carbon;
 
                   
                   <!-- Delete icon -->
-                  <!-- <i class="hover-link mdi mdi-delete delete-icon" style="cursor:pointer;" title="Delete" data-id="{{ $device->id }}" data-type="user"></i> -->
+                <i class="mdi mdi-lan-connect text-success test-connection"    style="cursor:pointer;font-size:20px;"   title="Test Connection"   data-id="{{ $device->id }}">
+</i>
               </div>
  
                 <td style="text-align: center;">
@@ -827,7 +828,42 @@ $(document).ready(function () {
         }, 3000);
     }
 });
-</script>  
+</script> 
+<script>
+$(document).on('click', '.test-connection', function () {
 
+    let id = $(this).data('id');
+
+    $.ajax({
+        url: '/device/test/' + id,
+        type: 'GET',
+        beforeSend: function () {
+            Swal.fire({
+                title: 'Testing Connection...',
+                text: 'Please wait...',
+                allowOutsideClick: false,
+                didOpen: () => {
+                    Swal.showLoading();
+                }
+            });
+        },
+        success: function (response) {
+            Swal.fire({
+                icon: response.success ? 'success' : 'error',
+                title: response.success ? 'Connected' : 'Connection Failed',
+                text: response.message || ''
+            });
+        },
+        error: function () {
+            Swal.fire({
+                icon: 'error',
+                title: 'Connection Failed',
+                text: 'Unable to connect to the device.'
+            });
+        }
+    });
+
+});
+</script> 
 @endsection
 

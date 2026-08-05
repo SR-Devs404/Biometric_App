@@ -18,6 +18,12 @@ use App\Exports\DepartmentExport;
 use App\Http\Controllers\biometric\PayRollController;
 use App\Models\Attendance;
 use App\Models\PayRoll;
+use App\Helpers\Notify;
+use App\Http\Controllers\pages\AccountSettingsAccount;
+use App\Http\Controllers\pages\AccountSettingsNotifications;
+use App\Http\Controllers\pages\AccountSettingsConnections;
+use App\Http\Controllers\HikvisionController;
+use Illuminate\Http\Request;
 
 // Main Page Route
 Route::middleware(['auth'])->group(function () {
@@ -65,6 +71,7 @@ Route::post('/device-status-update', [CRMController::class, 'deviceStatusUpdate'
 //Email Configuration
 Route::get('/emailconfiguration', [CRMController::class, 'emailConfigurationList'])->name('emailconfiguration');
 Route::post('email-create', [CRMController::class, 'emailCreate'])->name('email-create');
+Route::post('/email-status-update', [CRMController::class, 'emailStatusUpdate'])->name('email-status-update');
 
 //group
 Route::get('/config-group', [CRMController::class, 'groupList'])->name('config-group');
@@ -96,7 +103,7 @@ Route::post('/leave-delete', [CRMController::class, 'leaveDelete'])->name('leave
 //biometric-web
 //punch
 Route::get('/punch', [BioMetricWebController::class, 'punchList'])->name('punch');
-
+Route::get('/device/test/{id}',[BioMetricWebController::class,'checkConnection'])->name('device/test');
 //employee
 Route::get('/employee', [BioMetricWebController::class, 'employeeList'])->name('employee');
 Route::post('/employee-status-update', [BioMetricWebController::class, 'employeeStatusUpdate'])->name('employee-status-update');
@@ -139,6 +146,8 @@ Route::get('/manage-employee', [UserManagementController::class, 'userList'])->n
 Route::post('/employee-creation', [UserManagementController::class, 'userCreation'])->name('user-create');
 Route::post('/employee-updation', [UserManagementController::class, 'userUpdation'])->name('user-update');
 Route::post('/user-status-update', [UserManagementController::class, 'userStatusUpdate'])->name('user-status-update');
+Route::post('/user-change-password', [UserManagementController::class, 'changePassword'])->name('user-change-password');
+Route::post('/user-privilege-update', [UserManagementController::class, 'userPrivilegeUpdate'])->name('user-privilege-update');
 
 
 
@@ -230,4 +239,111 @@ Route::get('/disagree-page', [Analytics::class, 'disagreePage'])->name('disagree
 Route::get('/session-check', function () {
     return response()->json(['active' => auth()->check()]);
 })->name('session-check');
+
+//Notify
+// routes/web.php
+Route::get('/notification-count', function () {
+    return response()->json(['count' => Notify::getCount()]);
+})->name('notification-count');
+
+Route::get('/notifications/popup', function () {
+    return response()->json(Notify::getPopUp());
+})->name('notifications.popup');
+
+// routes/web.php
+Route::get('/system-messages', function (Request $request) {
+    $page = $request->query('page', 1);
+    $perPage = $request->query('per_page', 50);
+
+    $data = Notify::getSystemMsg($page, $perPage);
+
+    return response()->json($data);
+})->name('system.messages');
+
+Route::get('/inbox-messages', function (Request $request) {
+    $page = $request->query('page', 1);
+    $perPage = $request->query('per_page', 50);
+
+    $data = Notify::getInboxMsg($page, $perPage);
+
+    return response()->json($data);
+})->name('inbox.messages');
+
+Route::get('/sent-messages', function (Request $request) {
+    $page = $request->query('page', 1);
+    $perPage = $request->query('per_page', 50);
+
+    $data = Notify::getSentMsg($page, $perPage);
+
+    return response()->json($data);
+})->name('sent.messages');
+
+Route::post('/notify/read', function (Request $request) {
+    $request->validate([
+        'id' => 'required|integer',
+        'tab' => 'required|string'
+    ]);
+
+    $success = Notify::read($request->id, $request->tab);
+
+    return response()->json(['success' => $success]);
+})->name('notify.read');
+
+Route::post('/mark-all-read', function (Request $request) {
+    $request->validate([
+        'tab' => 'required|string'
+    ]);
+
+    $success = Notify::markRead($request->tab);
+
+    return response()->json(['success' => $success]);
+})->name('mark-all-read');
+
+Route::post('/clear-all', function (Request $request) {
+    $request->validate([
+        'tab' => 'required|string'
+    ]);
+
+    $success = Notify::clearAll($request->tab);
+
+    return response()->json(['success' => $success]);
+})->name('clear-all');
+
+Route::post('/send-group', function (Request $request) {
+    $request->validate([
+        'user_ids' => 'required|string',
+        'status' => 'required|integer',
+        'subject' => 'required|string',
+        'message' => 'required|string',
+    ]);
+
+    $success = Notify::group( explode(',', $request->input('user_ids')), $request->subject, $request->message, $request->status);
+
+    return response()->json(['success' => $success]);
+})->name('send-group');
+
+
+
+Route::post('/notify/systemDelete', function (Request $request) {
+    $request->validate([
+        'id' => 'required|integer',
+        'tab' => 'required|string'
+    ]);
+
+    $success = Notify::delete($request->id, $request->tab);
+
+    return response()->json(['success' => $success]);
+})->name('notify-system-delete');
+
+//profile 
+Route::get('/my-profile', [UserManagementController::class, 'myProfile'])->name('my-profile');
+Route::get('/profile-settings', [UserManagementController::class, 'profileSettings'])->name('profile-settings');
+Route::post('/profile-settings-update', [UserManagementController::class, 'profileSettingsUpdate'])->name('profile-settings-update');
+
+// pages
+Route::get('/pages/account-settings-account', [AccountSettingsAccount::class, 'index'])->name('pages-account-settings-account');
+Route::get('/pages/account-settings-notifications', [AccountSettingsNotifications::class, 'index'])->name('pages-account-settings-notifications');
+Route::get('/pages/account-settings-connections', [AccountSettingsConnections::class, 'index'])->name('pages-account-settings-connections');
+
+
 

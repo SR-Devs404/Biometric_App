@@ -49,6 +49,9 @@ class User extends Authenticatable
         'agreement',
         'job_id',
         'emp_id',
+         'notify',
+        'voice',
+         'privilege',
     ];
 
     /**

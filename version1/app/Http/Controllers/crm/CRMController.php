@@ -1092,7 +1092,7 @@ public function deviceList(Request $request){
         $inActiveCount = Device::where('status', 2)->count();
 
 
-        $statusList = $this->status($menuID, [1]);
+        $statusList = $this->status($menuID, [0]);
 
         $locations = Device::select('location')->where('status', 1)->distinct()->get();
 
@@ -2095,6 +2095,40 @@ public function departmentUpdation(Request $request){
     }
 }
 
+ public function emailStatusUpdate(Request $request){
+
+try {
+            DB::beginTransaction();
+    
+            $id = $request->email_id;
+        
+            $device = Device::find($id);
+            $user = Auth::user();
+         
+        
+            if ($device) {
+             
+                $device->status = $request->status;
+                $device->updated_by = $user->id;
+                $device->save();
+    
+                DB::commit();
+        
+                return response()->json(['success' => true, 'message' => 'Status Updated Successfully!'], 200);
+            } else {
+                return response()->json(['success' => false, 'message' => 'Device Not Found'], 404);
+            }
+    
+         } catch (\Exception $e) {
+        //     // Rollback the transaction on error
+             if (DB::transactionLevel() > 0) {
+                 DB::rollBack();
+             }
+    
+             return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 400);
+         }     
+    
+    }
 
     
 }

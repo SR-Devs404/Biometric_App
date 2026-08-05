@@ -238,7 +238,7 @@ use Carbon\Carbon;
       <div class="modal-body">
         <form id="status-form">
           @csrf
-          <input type="hidden" class="form-label" name="device_id" id="status-id" value="0"> 
+          <input type="hidden" class="form-label" name="email_id" id="status-id" value="0"> 
           <div class="mb-4">
               <label for="device-status" class="form-label">Status</label>
               <select id="device-status" name="status" class="form-select text-capitalize w-100">
@@ -441,78 +441,162 @@ use Carbon\Carbon;
     </div>
 </div>
 
-<div class="modal fade" id="deviceModal" tabindex="-1" aria-labelledby="deviceModalLabel" aria-hidden="true">
-  <div class="modal-dialog">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h5 class="modal-title" id="deviceModalLabel">Device Details</h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-      </div>
-      <div class="modal-body">
-        <form id="device-form">
-                @csrf
-                <input type="hidden" class="form-label" name="id" id="id" value="0"> 
-                <div class="mb-4">
-                    <div class="form-floating form-floating-outline">
-                        <input type="text" id="edit_device_name" name="device_name" class="form-control" placeholder="Device Name" required />
-                        <label for="edit_device_name"><i class="mdi mdi-devices"></i> Device Name</label>
+<<div class="modal fade" id="emailConfigurationEditModal" tabindex="-1" aria-labelledby="emailConfigurationEditModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+
+            <div class="modal-header">
+                <h5 class="modal-title" id="emailConfigurationEditModalLabel">
+                    <i class="mdi mdi-email-edit-outline"></i> Edit Email Configuration
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+
+            <div class="modal-body">
+
+                <form id="emailConfigurationEditForm">
+                    @csrf
+
+                    <input type="hidden" id="email_config_id" name="id">
+
+                    <div class="row">
+
+                        <!-- Report Type -->
+                        <div class="col-md-6 mb-4">
+                            <div class="form-floating form-floating-outline">
+                                <select class="form-select" id="edit_report_type" name="report_type" required>
+                                    <option value="1">Attendance Report</option>
+                                    <option value="2">Payroll Report</option>
+                                </select>
+                                <label>
+                                    <i class="mdi mdi-file-document-outline"></i>
+                                    Report Type
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Frequency -->
+                        <div class="col-md-6 mb-4">
+                            <div class="form-floating form-floating-outline">
+                                <select class="form-select" id="edit_frequency" name="frequency" required>
+                                    <option value="1">Daily</option>
+                                    <option value="2">Weekly</option>
+                                    <option value="3">Monthly</option>
+                                </select>
+                                <label>
+                                    <i class="mdi mdi-calendar-clock"></i>
+                                    Frequency
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Send Time -->
+                        <div class="col-md-6 mb-4">
+                            <div class="form-floating form-floating-outline">
+                                <input type="time"
+                                       class="form-control"
+                                       id="edit_send_time"
+                                       name="send_time"
+                                       required>
+                                <label>
+                                    <i class="mdi mdi-clock-outline"></i>
+                                    Send Time
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Attachment -->
+                        <div class="col-md-6 mb-4">
+                            <div class="form-floating form-floating-outline">
+                                <input type="text"
+                                       class="form-control"
+                                       id="edit_branch"
+                                       name="branch"
+                                       placeholder="All or Salem, Chennai"
+                                       required>
+
+                                <label>
+                                    <i class="mdi mdi-office-building"></i>
+                                    Branch
+                                </label>
+                            
+                            </div>
+                             <small class="text-danger">
+                                Note: Enter <strong>All</strong> to send reports for all branches,
+                                or specify branch names separated by commas
+                                (Example: Salem, Chennai, Coimbatore).
+                            </small>
+                        </div>
+
+                        <!-- Branch -->
+                      
+
+                        <!-- Email To -->
+                        <div class="col-md-12 mb-4">
+                            <div class="form-floating form-floating-outline">
+                                <textarea class="form-control"
+                                          id="edit_email_to"
+                                          name="email_to"
+                                          style="height:90px"
+                                          placeholder="Recipient Email"></textarea>
+
+                                <label>
+                                    <i class="mdi mdi-email-outline"></i>
+                                    Email To
+                                </label>
+                            </div>
+
+                            <small class="text-muted">
+                                Separate multiple email addresses using commas (,)
+                            </small>
+                        </div>
+
+                        <!-- Email CC -->
+                        <div class="col-md-12 mb-4">
+                            <div class="form-floating form-floating-outline">
+                                <textarea class="form-control"
+                                          id="edit_email_cc"
+                                          name="email_cc"
+                                          style="height:90px"
+                                          placeholder="CC Email"></textarea>
+
+                                <label>
+                                    <i class="mdi mdi-email-multiple-outline"></i>
+                                    Email CC
+                                </label>
+                            </div>
+
+                            <small class="text-muted">
+                                Separate multiple email addresses using commas (,)
+                            </small>
+                        </div>
+
+                        <!-- Status -->
+                       
+
                     </div>
-                </div>
-                <div class="mb-4">
-                    <div class="form-floating form-floating-outline">
-                        <input type="text" id="edit_device_id" name="device_id" class="form-control" placeholder="Device Serial Number" required />
-                        <label for="edit_device_id"><i class="mdi mdi-barcode"></i> Device Serial Number</label>
-                    </div>
-                </div>
 
-                <div class="mb-4">
-                    <div class="form-floating form-floating-outline">
-                        <input type="text" id="edit_device_ip" name="device_ip" class="form-control" placeholder="Device IP" required />
-                        <label for="edit_device_ip"><i class="mdi mdi-lan-connect"></i> Device IP</label>
-                    </div>
-                </div>
+                </form>
 
-                <!-- Url Input -->
-                <div class="mb-4">
-                    <div class="form-floating form-floating-outline">
-                        <input type="text" id="edit_branch" name="branch" class="form-control" placeholder="Branch" required />
-                        <label for="edit_branch"><i class="mdi mdi-office-building"></i> Branch</label>
-                    </div>
-                </div>
+            </div>
 
-                <!-- Slug Input -->
-                <div class="mb-4">
-                    <div class="form-floating form-floating-outline">
-                        <input type="text" id="edit_location" name="location" class="form-control" placeholder="Location" required />
-                        <label for="edit_location"><i class="mdi mdi-map-marker"></i> Location</label>
-                    </div>
-                </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline-secondary"
+                        data-bs-dismiss="modal">
+                    Close
+                </button>
 
-                <div class="mb-4">
-                  <div class="form-floating form-floating-outline">
-                    <select class="form-select" id="edit_break_type" name="break_type" required>
-                      <option value="0">Break Outside</option>
-                      <option value="1" selected>Break Inside</option>
-                    </select>
-                    <label for="edit_break_type"><i class="mdi mdi-timer-sand"></i> Break Type</label>
-                  </div>
-                  <small class="text-danger d-block mt-1">
-                    Note: Select <strong>Break Outside</strong> if employees punch out when taking a break. 
-                    Choose <strong>Break Inside</strong> if employees stay inside and do not punch out during breaks.
-                  </small>
-                </div>
+                <button type="submit"
+                        form="emailConfigurationEditForm"
+                        class="btn btn-primary">
+                    <i class="mdi mdi-content-save"></i>
+                    Update
+                </button>
+            </div>
 
-            </form>
-
-      </div>
-      <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-        <button type="submit" class="btn btn-primary" form="device-form">Update</button>
-      </div>
+        </div>
     </div>
-  </div>
 </div>
-
 
 <!-- Alert container -->
 @include('content.alert.alert')
@@ -570,40 +654,43 @@ use Carbon\Carbon;
 </script>
 
 <script>
-    document.addEventListener('DOMContentLoaded', function () {
+document.addEventListener('DOMContentLoaded', function () {
+
     document.querySelectorAll('.view-details').forEach(item => {
+
         item.addEventListener('click', function () {
+
             let row = this.closest('tr');
 
-            // Get data from row attributes
-             let deviceName = row.getAttribute('data-name');
-              let deviceId = row.getAttribute('data-deviceId');
-            let deviceIP = row.getAttribute('data-deviceIP');
-            let location = row.getAttribute('data-location');
-            let branch = row.getAttribute('data-branch');
-            let break_type = row.getAttribute('data-break');
-        
+            // Get data from table row
+          let id          = row.getAttribute('data-id');
+let reportType  = row.getAttribute('data-reporttype');
+let frequency   = row.getAttribute('data-frequency');
+let sendTime    = row.getAttribute('data-sendtime');
+let emailTo     = row.getAttribute('data-emailto');
+let emailCc     = row.getAttribute('data-emailcc');
+let branches    = row.getAttribute('data-branches');
+let status      = row.getAttribute('data-status');
+            // Set values into modal
+            document.getElementById('email_config_id').value = id;
+            document.getElementById('edit_report_type').value = reportType;
+            document.getElementById('edit_frequency').value = frequency;
+            document.getElementById('edit_send_time').value = sendTime;           
+            document.getElementById('edit_branch').value = branches;
+            document.getElementById('edit_email_to').value = emailTo;
+            document.getElementById('edit_email_cc').value = emailCc;
           
-            let id = row.getAttribute('data-id');
-              document.getElementById('edit_device_name').value = deviceName;
-             document.getElementById('edit_device_id').value = deviceId;
-            document.getElementById('edit_device_ip').value = deviceIP;
-            document.getElementById('edit_location').value = location;
-            document.getElementById('edit_branch').value = branch;
-            document.getElementById('edit_break_type').value = break_type;
-            document.getElementById('id').value = id;
 
-            // Show the modal
-            var modal = new bootstrap.Modal(document.getElementById('deviceModal'), {});
+            // Show Modal
+            let modal = new bootstrap.Modal(document.getElementById('emailConfigurationEditModal'));
             modal.show();
+
         });
+
     });
 
-
 });
-
 </script>
-
 <script>
 $(document).ready(function () {
     // Prevent form submission on Enter key press
@@ -791,6 +878,17 @@ $(document).ready(function () {
     }
 </script>
 <script>
+$(document).ready(function () {
+    $('#status-form').on('submit', function (e) {
+        e.preventDefault();
+
+        // Show SweetAlert confirmation
+        $('#statusModal').modal('hide');
+        confirmAndSubmit('#status-form', "{{ route('email-status-update') }}"); 
+    });
+});
+</script>  
+<script>
   function openStatusModal(roleID, status) {
 
 
@@ -804,74 +902,6 @@ $(document).ready(function () {
     modal.show();
 }
 </script>
-<script>
-$(document).ready(function () {
-    $('#status-form').on('submit', function (e) {
-        e.preventDefault();
-
-        // Show SweetAlert confirmation
-        $('#statusModal').modal('hide');
-        Swal.fire({
-            title: 'Are you sure?',
-            icon: 'warning',
-            showCancelButton: true,
-            confirmButtonColor: '#3085d6',
-            cancelButtonColor: '#d33',
-            confirmButtonText: 'Yes, submit it!',
-            reverseButtons: true,
-        }).then((result) => {
-            if (result.isConfirmed) {
-                const formData = $(this).serialize();
-
-                $.ajax({
-                    url: "{{ route('device-status-update') }}",
-                    type: 'POST',
-                    data: formData,
-                    success: function (response) {
-                        if (response.success) {
-                            
-                            showAlert(response.message, 'alert-success', 'mdi mdi-check-circle-outline');
-                            setTimeout(() => {
-                                location.reload();
-                            }, 3000);
-                        } else {
-                            
-                            showAlert(response.message, 'alert-danger', 'mdi mdi-alert-outline');
-                            setTimeout(() => {
-                                // location.reload();
-                            }, 3000);
-                        }
-                    },
-                    error: function (xhr, status, error) {
-                        
-                        const message = xhr.responseJSON?.message || 'An unexpected error occurred.';
-                        showAlert(message, 'alert-danger', 'mdi mdi-alert-outline');
-                        setTimeout(() => {
-                            // location.reload();
-                        }, 3000);
-                    }
-                });
-            }
-        });
-    });
-
-    function showAlert(message, alertType, iconClass) {
-        $('#alertMessage').text(message);
-        $('#alertContainer').removeClass('alert-success alert-danger').addClass(alertType);
-        $('#alertContainer').show();
-        $('#alertContainer .icon-left i').attr('class', iconClass);
-
-        $('.progress-bar').css('width', '100%');
-        setTimeout(() => {
-            $('.progress-bar').css('width', '0%');
-        }, 50);
-
-        setTimeout(() => {
-            $('#alertContainer').fadeOut();
-        }, 3000);
-    }
-});
-</script>  
 
 @endsection
 

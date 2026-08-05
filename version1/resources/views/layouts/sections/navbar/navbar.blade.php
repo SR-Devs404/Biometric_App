@@ -45,7 +45,17 @@ $navbarDetached = ($navbarDetached ?? '');
         </div>
     </div> -->
     <!-- /Search -->
+    
     <ul class="navbar-nav flex-row align-items-center ms-auto">
+ 
+     <li class="nav-item">
+  <a href="{{ asset('help/Application_Help_Illustrated_Final.pdf') }}" 
+     target="_blank" 
+     class="nav-link" 
+     title="Help">
+      <i class="mdi mdi-help-circle fs-4 text-success"></i>
+  </a>
+</li>
 
         <!-- Place this tag where you want the button to render. -->
          <li class="nav-item lh-1 me-3">
@@ -57,13 +67,15 @@ $navbarDetached = ($navbarDetached ?? '');
 
 
          </li>
-        <li class="nav-item lh-1 me-3">
-    <div class="form-check form-switch d-flex align-items-center d-none">
+
+         
+        <!-- <li class="nav-item lh-1 me-3">
+    <div class="form-check form-switch d-flex align-items-center">
 
         <input class="form-check-input" type="checkbox" id="liveToggle" {{ $settings->live == 1 ? 'checked' : '' }}>
         <label class="form-check-label me-1" for="liveToggle">Live</label>
     </div>
-</li>
+</li> -->
 
         <!-- User -->
         <li class="nav-item navbar-dropdown dropdown-user dropdown">
@@ -122,7 +134,7 @@ $navbarDetached = ($navbarDetached ?? '');
                             </div>
                             <div class="flex-grow-1">
                                 <h6 class="mb-0">{{ auth()->user()->name }}</h6> <!-- Display user's name -->
-                                <small class="text-muted">{{ auth()->user()->roleInfo->role ?? '' }}</small> <!-- Display user's role -->
+                                <small class="text-muted">{{ auth()->user()->roleInfo->role }}</small> <!-- Display user's role -->
                             </div>
                         </div>
                     </a>
@@ -131,7 +143,7 @@ $navbarDetached = ($navbarDetached ?? '');
                     <div class="dropdown-divider my-1"></div>
                 </li>
                 <li>
-                    <a class="dropdown-item" href={{ route('account-settings', ['id' => auth()->user()->id]) }}>
+                    <a class="dropdown-item" href={{ route('my-profile') }}>
                         <i class="mdi mdi-account-outline me-1 mdi-20px"></i>
                         <span class="align-middle">My Profile</span>
                     </a>

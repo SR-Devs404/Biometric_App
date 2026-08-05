@@ -205,12 +205,17 @@ use Carbon\Carbon;
             data-optionNames="{{ $user->optionNames }}"
             data-roleID = "{{ $user->role_id }}"
             data-mobileNo = "{{ $user->mobile_no }}"
+             data-notify = "{{ $user->notify }}"
+            data-voice = "{{ $user->voice }}"
+            data-privilege = "{{ $user->privilege }}"
           >
             
           <td>
             <div class="circle-btn">
                   <!-- Icon to view details -->
                   <i class="hover-link mdi mdi-eye view-details " style="cursor:pointer;" title="View"></i>
+                  <i class="mdi mdi-key password-details" style="cursor:pointer;"></i>
+                <i class="mdi mdi-shield-key privilege-details" style="cursor:pointer;"></i>
 
                   
                   <!-- Delete icon -->
@@ -479,6 +484,96 @@ use Carbon\Carbon;
     </div>
   </div>
 </div>
+<!-- Password -->
+ <div class="modal fade" id="passwordModal" tabindex="-1" aria-labelledby="passwordModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="passwordModalLabel">Change Password</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <form id="password-form">
+          @csrf
+          <input type="hidden" name="id" id="password_id" value="0">
+
+          <!-- New Password -->
+          <div class="mb-4 position-relative">
+            <label for="new_password" class="form-label">New Password</label>
+            <div class="input-group">
+              <input type="password" id="new_password" name="new_password" class="form-control" placeholder="****" required>
+              <button type="button" class="btn btn-outline-secondary toggle-password" data-target="new_password">
+                <i class="mdi mdi-eye-off"></i>
+              </button>
+            </div>
+            <small id="new_password_error" class="form-text"></small>
+          </div>
+
+          <!-- Confirm Password -->
+          <div class="mb-4 position-relative">
+            <label for="confirm_password" class="form-label">Confirm Password</label>
+            <div class="input-group">
+              <input type="password" id="confirm_password" name="confirm_password" class="form-control" placeholder="****" required>
+              <button type="button" class="btn btn-outline-secondary toggle-password" data-target="confirm_password">
+                <i class="mdi mdi-eye-off"></i>
+              </button>
+            </div>
+            <small id="confirm_password_error" class="form-text"></small>
+          </div>
+        </form>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+        <button type="submit" class="btn btn-primary" form="password-form">Update</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal fade" id="privilegeModal" tabindex="-1" aria-labelledby="privilegeModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      
+      <div class="modal-header">
+        <h5 class="modal-title" id="privilegeModalLabel">Privilege</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      
+      <div class="modal-body">
+        <form id="privilege-form">
+          @csrf
+          <input type="hidden" name="id" id="privilege_id" value="0">
+
+          <div class="mb-3 form-check">
+            <input type="hidden" name="privilege" value="0">
+            <input class="form-check-input" type="checkbox" id="privilege" name="privilege" value="1">
+            <label class="form-check-label" for="privilege">Privilege</label>
+          </div>
+
+          <div class="mb-3 form-check">
+            <input type="hidden" name="notify" value="0">
+            <input class="form-check-input" type="checkbox" id="notify" name="notify" value="1">
+            <label class="form-check-label" for="notify">Notification</label>
+          </div>
+
+          <div class="mb-3 form-check">
+            <input type="hidden" name="voice" value="0">
+            <input class="form-check-input" type="checkbox" id="voice" name="voice" value="1">
+            <label class="form-check-label" for="voice">Voice Command</label>
+          </div>
+
+        </form>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+        <button type="submit" class="btn btn-primary" form="privilege-form">Update</button>
+      </div>
+
+    </div>
+  </div>
+</div>
 
 
 <!-- Alert container -->
@@ -572,174 +667,15 @@ use Carbon\Carbon;
 });
 
 </script>
-
 <script>
 $(document).ready(function () {
-    // Prevent form submission on Enter key press
-    $('#tenant-form').on('keydown', function (e) {
-        if (e.key === "Enter") {
-            e.preventDefault(); // Stop form submission
-        }
-    });
-
     $('#tenant-form').on('submit', function (e) {
         e.preventDefault();
         $('#tenantRegistrationModal').modal('hide');
-
-        Swal.fire({
-            title: 'Are you sure?',
-            icon: 'warning',
-            showCancelButton: true,
-            confirmButtonColor: '#3085d6',
-            cancelButtonColor: '#d33',
-            confirmButtonText: 'Yes, submit it!',
-            reverseButtons: true,
-        }).then((result) => {
-            if (result.isConfirmed) {
-                const formData = $(this).serialize();
-                showLoader();
-                $.ajax({
-                    url: "{{ route('user-create') }}",
-                    type: 'POST',
-                    data: formData,
-                    success: function (response) {
-                        if (response.success) {
-                          hideLoader();
-                            showAlert(response.message, 'alert-success', 'mdi mdi-check-circle-outline');
-                            setTimeout(() => {
-                                location.reload();
-                            }, 3000);
-                        } else {
-                          hideLoader();
-                            showAlert(response.message, 'alert-danger', 'mdi mdi-alert-outline');
-                            setTimeout(() => {
-                                // location.reload();
-                            }, 3000);
-                        }
-                    },
-                    error: function (xhr, status, error) {
-                      hideLoader();
-                        const message = xhr.responseJSON?.message || 'An unexpected error occurred.';
-                        showAlert(message, 'alert-danger', 'mdi mdi-alert-outline');
-                        setTimeout(() => {
-                            // location.reload();
-                        }, 3000);
-                    }
-                });
-            }
-        });
+        confirmAndSubmit('#tenant-form', "{{ route('user-create') }}");
     });
-
-    function showLoader() {
-        $('#loadingOverlay').fadeIn();
-    }
-
-    function hideLoader() {
-        $('#loadingOverlay').fadeOut();
-    }
-
-    function showAlert(message, alertType, iconClass) {
-        $('#alertMessage').text(message);
-        $('#alertContainer').removeClass('alert-success alert-danger').addClass(alertType);
-        $('#alertContainer').show();
-        $('#alertContainer .icon-left i').attr('class', iconClass);
-
-        $('.progress-bar').css('width', '100%');
-        setTimeout(() => {
-            $('.progress-bar').css('width', '0%');
-        }, 50);
-
-        setTimeout(() => {
-            $('#alertContainer').fadeOut();
-        }, 3000);
-    }
 });
 </script>
-  
-<script>
-$(document).ready(function () {
-    // Prevent form submission on Enter key press
-    $('#user-form').on('keydown', function (e) {
-        if (e.key === "Enter") {
-            e.preventDefault(); // Stop form submission
-        }
-    });
-
-    $('#user-form').on('submit', function (e) {
-        e.preventDefault();
-        $('#userModal').modal('hide');
-
-        Swal.fire({
-            title: 'Are you sure?',
-            icon: 'warning',
-            showCancelButton: true,
-            confirmButtonColor: '#3085d6',
-            cancelButtonColor: '#d33',
-            confirmButtonText: 'Yes, submit it!',
-            reverseButtons: true,
-        }).then((result) => {
-            if (result.isConfirmed) {
-                const formData = $(this).serialize();
-                showLoader();
-                $.ajax({
-                    url: "{{ route('user-update') }}",
-                    type: 'POST',
-                    data: formData,
-                    success: function (response) {
-                        if (response.success) {
-                          hideLoader();
-                            showAlert(response.message, 'alert-success', 'mdi mdi-check-circle-outline');
-                            setTimeout(() => {
-                                location.reload();
-                            }, 3000);
-                        } else {
-                          hideLoader();
-                            showAlert(response.message, 'alert-danger', 'mdi mdi-alert-outline');
-                            setTimeout(() => {
-                                // location.reload();
-                            }, 3000);
-                        }
-                    },
-                    error: function (xhr, status, error) {
-                      hideLoader();
-                        const message = xhr.responseJSON?.message || 'An unexpected error occurred.';
-                        showAlert(message, 'alert-danger', 'mdi mdi-alert-outline');
-                        setTimeout(() => {
-                            // location.reload();
-                        }, 3000);
-                    }
-                });
-            }
-        });
-    });
-
-    function showLoader() {
-        $('#loadingOverlay').fadeIn();
-    }
-
-    function hideLoader() {
-        $('#loadingOverlay').fadeOut();
-    }
-
-    function showAlert(message, alertType, iconClass) {
-        $('#alertMessage').text(message);
-        $('#alertContainer').removeClass('alert-success alert-danger').addClass(alertType);
-        $('#alertContainer').show();
-        $('#alertContainer .icon-left i').attr('class', iconClass);
-
-        $('.progress-bar').css('width', '100%');
-        setTimeout(() => {
-            $('.progress-bar').css('width', '0%');
-        }, 50);
-
-        setTimeout(() => {
-            $('#alertContainer').fadeOut();
-        }, 3000);
-    }
-});
-</script>
-  
-
 <script>
     let clickTimer = null;
 
@@ -773,74 +709,161 @@ $(document).ready(function () {
     modal.show();
 }
 </script>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+    document.querySelectorAll('.password-details').forEach(item => {
+        item.addEventListener('click', function () {
+            let row = this.closest('tr');
+          
+            let id = row.getAttribute('data-id');
+  
+            document.getElementById('password_id').value = id;
+          
+            var modal = new bootstrap.Modal(document.getElementById('passwordModal'), {});
+            modal.show();
+        });
+    });
+});
+
+</script>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    document.querySelectorAll('.privilege-details').forEach(item => {
+        item.addEventListener('click', function () {
+            let row = this.closest('tr');
+
+            // Get values from row attributes
+            let id = row.getAttribute('data-id');
+            let privilege = row.getAttribute('data-privilege');
+            let voice = row.getAttribute('data-voice');
+            let notify = row.getAttribute('data-notify');
+
+            // Set hidden input (user id)
+            document.getElementById('privilege_id').value = id;
+
+            // Set checkbox states (checked if 1, unchecked if 0)
+            document.getElementById('privilege').checked = privilege == '1';
+            document.getElementById('voice').checked = voice == '1';
+            document.getElementById('notify').checked = notify == '1';
+
+            // Show modal
+            var modal = new bootstrap.Modal(document.getElementById('privilegeModal'));
+            modal.show();
+        });
+    });
+});
+</script>
+<script>
+$(document).ready(function () {
+    $('#password-form').on('submit', function (e) {
+        e.preventDefault();
+        $('#passwordModal').modal('hide');
+        confirmAndSubmit('#password-form', "{{ route('user-change-password') }}");
+    });
+});
+</script>  
+<script>
+$(document).ready(function () {
+    $('#privilege-form').on('submit', function (e) {
+        e.preventDefault();
+        $('#privilegeModal').modal('hide');
+        confirmAndSubmit('#privilege-form', "{{ route('user-privilege-update') }}");
+    });
+});
+</script>
 <script>
 $(document).ready(function () {
     $('#status-form').on('submit', function (e) {
         e.preventDefault();
-
-        // Show SweetAlert confirmation
         $('#statusModal').modal('hide');
-        Swal.fire({
-            title: 'Are you sure?',
-            icon: 'warning',
-            showCancelButton: true,
-            confirmButtonColor: '#3085d6',
-            cancelButtonColor: '#d33',
-            confirmButtonText: 'Yes, submit it!',
-            reverseButtons: true,
-        }).then((result) => {
-            if (result.isConfirmed) {
-                const formData = $(this).serialize();
-
-                $.ajax({
-                    url: "{{ route('user-status-update') }}",
-                    type: 'POST',
-                    data: formData,
-                    success: function (response) {
-                        if (response.success) {
-                            
-                            showAlert(response.message, 'alert-success', 'mdi mdi-check-circle-outline');
-                            setTimeout(() => {
-                                location.reload();
-                            }, 3000);
-                        } else {
-                            
-                            showAlert(response.message, 'alert-danger', 'mdi mdi-alert-outline');
-                            setTimeout(() => {
-                                // location.reload();
-                            }, 3000);
-                        }
-                    },
-                    error: function (xhr, status, error) {
-                        
-                        const message = xhr.responseJSON?.message || 'An unexpected error occurred.';
-                        showAlert(message, 'alert-danger', 'mdi mdi-alert-outline');
-                        setTimeout(() => {
-                            // location.reload();
-                        }, 3000);
-                    }
-                });
-            }
-        });
+        confirmAndSubmit('#status-form', "{{ route('user-status-update') }}");
     });
-
-    function showAlert(message, alertType, iconClass) {
-        $('#alertMessage').text(message);
-        $('#alertContainer').removeClass('alert-success alert-danger').addClass(alertType);
-        $('#alertContainer').show();
-        $('#alertContainer .icon-left i').attr('class', iconClass);
-
-        $('.progress-bar').css('width', '100%');
-        setTimeout(() => {
-            $('.progress-bar').css('width', '0%');
-        }, 50);
-
-        setTimeout(() => {
-            $('#alertContainer').fadeOut();
-        }, 3000);
-    }
 });
-</script>  
+</script>
+<script>
+$(document).ready(function () {
+    $('#user-form').on('submit', function (e) {
+        e.preventDefault();
+        $('#userModal').modal('hide');
+        confirmAndSubmit('#user-form', "{{ route('user-update') }}");
+    });
+});
+</script>
+<script>
+const newPassword = document.getElementById("new_password");
+const confirmPassword = document.getElementById("confirm_password");
+const newPasswordError = document.getElementById("new_password_error");
+const confirmPasswordError = document.getElementById("confirm_password_error");
+const form = document.getElementById("password-form");
+
+const passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*()_\-+=<>?{}~]).{8,}$/;
+
+function setValid(input, messageElement, message) {
+  input.classList.remove("is-invalid");
+  input.classList.add("is-valid");
+  messageElement.textContent = message;
+  messageElement.style.color = "green";
+}
+
+function setInvalid(input, messageElement, message) {
+  input.classList.remove("is-valid");
+  input.classList.add("is-invalid");
+  messageElement.textContent = message;
+  messageElement.style.color = "red";
+}
+
+function validateNewPassword() {
+  const value = newPassword.value.trim();
+  if (!passwordRegex.test(value)) {
+    setInvalid(newPassword, newPasswordError,
+      "Must contain uppercase, lowercase, number, special char, and min 8 characters.");
+    return false;
+  } else {
+    setValid(newPassword, newPasswordError, "Password format looks good ✅");
+    return true;
+  }
+}
+
+function validateConfirmPassword() {
+  const newPass = newPassword.value.trim();
+  const confirmPass = confirmPassword.value.trim();
+
+  if (newPass !== confirmPass || confirmPass === "") {
+    setInvalid(confirmPassword, confirmPasswordError, "Passwords do not match ❌");
+    return false;
+  } else {
+    setValid(confirmPassword, confirmPasswordError, "Passwords match ✅");
+    return true;
+  }
+}
+
+newPassword.addEventListener("input", validateNewPassword);
+confirmPassword.addEventListener("input", validateConfirmPassword);
+
+form.addEventListener("submit", function (e) {
+  const valid = validateNewPassword() && validateConfirmPassword();
+  if (!valid) e.preventDefault();
+});
+
+// 👁️ Toggle show/hide password
+document.querySelectorAll(".toggle-password").forEach(btn => {
+  btn.addEventListener("click", () => {
+    const targetId = btn.getAttribute("data-target");
+    const input = document.getElementById(targetId);
+    const icon = btn.querySelector("i");
+
+    if (input.type === "password") {
+      input.type = "text";
+      icon.classList.replace("mdi-eye-off", "mdi-eye");
+    } else {
+      input.type = "password";
+      icon.classList.replace("mdi-eye", "mdi-eye-off");
+    }
+  });
+});
+</script>
+
 
 @endsection
 
