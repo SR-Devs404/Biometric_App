@@ -210,6 +210,11 @@ use Carbon\Carbon;
                   <!-- Delete icon -->
                 <i class="mdi mdi-lan-connect text-success test-connection"    style="cursor:pointer;font-size:20px;"   title="Test Connection"   data-id="{{ $device->id }}">
 </i>
+<i class="mdi mdi-account-sync text-info employee-sync"
+   style="cursor:pointer;font-size:20px;"
+   title="Employee Sync"
+   data-id="{{ $device->id }}">
+</i>
               </div>
  
                 <td style="text-align: center;">
@@ -835,7 +840,7 @@ $(document).on('click', '.test-connection', function () {
     let id = $(this).data('id');
 
     $.ajax({
-        url: '/device/test/' + id,
+       url: "{{ url('device/test') }}/" + id,
         type: 'GET',
         beforeSend: function () {
             Swal.fire({
@@ -865,5 +870,42 @@ $(document).on('click', '.test-connection', function () {
 
 });
 </script> 
+<script>
+$(document).on('click', '.employee-sync', function () {
+
+    let id = $(this).data('id');
+
+    $.ajax({
+        url: "{{ url('device/employee-sync') }}/" + id,
+        type: "GET",
+
+        beforeSend: function () {
+            Swal.fire({
+                title: "Employee Synchronization",
+                text: "Fetching employees from device...",
+                allowOutsideClick: false,
+                didOpen: () => Swal.showLoading()
+            });
+        },
+
+        success: function (response) {
+            Swal.fire({
+                icon: response.success ? "success" : "error",
+                title: response.success ? "Synchronization Completed" : "Synchronization Failed",
+                text: response.message
+            });
+        },
+
+        error: function () {
+            Swal.fire({
+                icon: "error",
+                title: "Synchronization Failed",
+                text: "Unable to synchronize employees."
+            });
+        }
+    });
+
+});
+</script>
 @endsection
 

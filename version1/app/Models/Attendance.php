@@ -30,6 +30,14 @@ class Attendance extends Model
         'department_id',
         'updated_by',
         'missed_punch',
+        'first_punch_id',
+        'last_punch_id',
+        'late_time',
+        'early_out',
+        'late_minutes',
+        'early_minutes',
+        'shift_start_time',
+        'shift_end_time',
     ];
 
     public function statusInfo()

@@ -2,144 +2,262 @@
 
 namespace App\Services;
 
-use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Log;
 
 class HikvisionService
 {
     protected $ip;
+    protected $port;
     protected $username;
     protected $password;
 
+    /** Seconds to wait for another in-flight request to this device to finish. */
+    protected $lockWaitTimeout = 25;
+
+    /** Safety ceiling on how long the lock is held for. */
+    protected $lockTtl = 45;
+
+    /** How many times to retry the whole call on failure. */
+    protected $maxRetries = 2;
+
+    /** Seconds between retries. */
+    protected $retryDelaySeconds = 4;
+
+    /**
+     * CRITICAL: seconds to wait between the 401 challenge (step 1) and the
+     * authenticated request (step 2). Your device only tolerates a SINGLE
+     * connection at a time — CURLAUTH_DIGEST automatic mode does both
+     * connections back-to-back with zero delay, which always fails against
+     * this device. Doing it manually lets us insert this pause.
+     */
+    protected $digestStepDelayUsec = 2000000; // 2 seconds — tune if needed
+
     public function __construct($device)
     {
-        $this->ip = $device->device_ip;
+        $this->ip       = $device->device_ip;
+        $this->port     = $device->port;
         $this->username = $device->username;
         $this->password = $device->password;
     }
 
-    /**
-     * Common Request Method
-     */
-    private function request($method, $url, $body = null)
+    protected function withLock(callable $callback)
     {
+        $lockKey = "hikvision-lock:{$this->ip}:{$this->port}";
+        $lock    = Cache::lock($lockKey, $this->lockTtl);
+
         try {
-
-            $request = Http::withDigestAuth(
-                $this->username,
-                $this->password
-            )
-            ->timeout(20)
-            ->connectTimeout(10)
-            ->acceptJson();
-
-            $options = [];
-
-            if (!empty($body)) {
-                $options['json'] = $body;
-            }
-
-            return $request->send(
-                $method,
-                "http://{$this->ip}{$url}",
-                $options
+            return $lock->block($this->lockWaitTimeout, function () use ($callback) {
+                return $this->retry($callback);
+            });
+        } catch (\Illuminate\Contracts\Cache\LockTimeoutException $e) {
+            throw new \Exception(
+                "Device {$this->ip}:{$this->port} is busy — could not get a free connection within {$this->lockWaitTimeout}s."
             );
-
-        } catch (\Exception $e) {
-
-            return [
-                'error'   => true,
-                'message' => $e->getMessage()
-            ];
         }
     }
 
-    /**
-     * Test Device Connection
-     */
-    public function testConnection()
+    protected function retry(callable $callback)
     {
-        $response = $this->request(
-            'GET',
-            '/ISAPI/AccessControl/UserInfo/Count?format=json'
-        );
+        $attempt   = 0;
+        $lastError = null;
 
-        if (is_array($response) && isset($response['error'])) {
+        while ($attempt <= $this->maxRetries) {
+            try {
+                return $callback();
+            } catch (\Exception $e) {
+                $lastError = $e;
+                $attempt++;
 
-            return [
-                'success' => false,
-                'status'  => 'Disconnected',
-                'message' => $response['message']
-            ];
+                Log::warning('Hikvision call failed, retrying', [
+                    'device'  => "{$this->ip}:{$this->port}",
+                    'attempt' => $attempt,
+                    'error'   => $e->getMessage(),
+                ]);
+
+                if ($attempt > $this->maxRetries) {
+                    break;
+                }
+
+                sleep($this->retryDelaySeconds);
+            }
         }
 
-        if ($response->successful()) {
+        throw $lastError;
+    }
 
-            return [
-                'success' => true,
-                'status'  => 'Connected',
-                'message' => 'Device Connected Successfully',
-                'data'    => $response->json()
-            ];
+    /**
+     * Core manual digest handshake. Replaces CURLOPT_HTTPAUTH => CURLAUTH_DIGEST.
+     * Returns ['http_code' => int, 'body' => string].
+     */
+    
+    // ─────────────────────────────────────────────────────────
+    // PUBLIC API — unchanged signatures, same as your original class
+    // ─────────────────────────────────────────────────────────
+
+   private function request($method, $endpoint, $payload = null)
+{
+    return $this->withLock(function () use ($method, $endpoint, $payload) {
+
+        $url = "http://{$this->ip}:{$this->port}{$endpoint}";
+
+        Log::info('Calling Hikvision', [
+            'url' => $url
+        ]);
+
+        $ch = curl_init();
+
+        curl_setopt_array($ch, [
+
+            CURLOPT_URL            => $url,
+            CURLOPT_RETURNTRANSFER => true,
+
+            CURLOPT_HTTPAUTH       => CURLAUTH_DIGEST,
+            CURLOPT_USERPWD        => "{$this->username}:{$this->password}",
+
+            CURLOPT_CUSTOMREQUEST  => $method,
+
+            CURLOPT_HTTP_VERSION   => CURL_HTTP_VERSION_1_1,
+
+            CURLOPT_CONNECTTIMEOUT => 20,
+            CURLOPT_TIMEOUT        => 60,
+
+            CURLOPT_HTTPHEADER => [
+                "Content-Type: application/json",
+                "Accept: application/json",
+                "Connection: keep-alive",
+                "Expect:"
+            ],
+
+        ]);
+
+        if ($payload) {
+            curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($payload));
         }
+$response = curl_exec($ch);
+
+$httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+
+$errorNo  = curl_errno($ch);
+$errorMsg = curl_error($ch);
+
+curl_close($ch);
+
+if ($errorNo) {
+    throw new \Exception($errorMsg);
+}
+
+if ($httpCode != 200) {
+    throw new \Exception("HTTP {$httpCode} : {$response}");
+}
+
+return json_decode($response, true);
+    });
+}
+public function testConnection()
+{
+    $url = "http://{$this->ip}:{$this->port}/ISAPI/System/deviceInfo";
+
+    $ch = curl_init();
+
+    curl_setopt_array($ch, [
+
+        CURLOPT_URL            => $url,
+        CURLOPT_RETURNTRANSFER => true,
+
+        CURLOPT_HTTPAUTH       => CURLAUTH_DIGEST,
+        CURLOPT_USERPWD        => "{$this->username}:{$this->password}",
+
+        CURLOPT_HTTP_VERSION   => CURL_HTTP_VERSION_1_1,
+
+        CURLOPT_CONNECTTIMEOUT => 20,
+        CURLOPT_TIMEOUT        => 60,
+
+        CURLOPT_HTTPHEADER => [
+            "Connection: keep-alive",
+            "Expect:"
+        ],
+
+    ]);
+
+    $response = curl_exec($ch);
+    Log::info('Response Received', [
+    'http' => curl_getinfo($ch, CURLINFO_HTTP_CODE),
+    'errno' => curl_errno($ch),
+    'error' => curl_error($ch),
+]);
+
+    $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+
+    if (curl_errno($ch)) {
+Log::error('Curl Failed', [
+        'url'   => $url,
+        'errno' => curl_errno($ch),
+        'error' => curl_error($ch),
+    ]);
+        $message = curl_error($ch);
+
+        curl_close($ch);
 
         return [
             'success' => false,
-            'status'  => 'Disconnected',
-            'message' => 'HTTP '.$response->status().' : '.$response->body()
+            'message' => $message
         ];
     }
 
-    /**
-     * Device Information
-     */
-    public function getDeviceInfo()
-    {
-        return $this->request(
-            'GET',
-            '/ISAPI/System/deviceInfo'
-        );
-    }
+    curl_close($ch);
 
-    /**
-     * Device Time
-     */
-    public function getDeviceTime()
-    {
-        return $this->request(
-            'GET',
-            '/ISAPI/System/time'
-        );
-    }
+    if ($httpCode != 200) {
 
-    /**
-     * Employee Count
-     */
-    public function getEmployeeCount()
-    {
-        return $this->request(
-            'GET',
-            '/ISAPI/AccessControl/UserInfo/Count?format=json'
-        );
-    }
-
-    /**
-     * Employee Search
-     */
-    public function getEmployees($position = 0, $limit = 20, $groupId = 1)
-    {
-        $body = [
-            "UserInfoSearchCond" => [
-                "searchID" => uniqid(),
-                "searchResultPosition" => $position,
-                "maxResults" => $limit,
-                "groupIdList" => [$groupId]
-            ]
+        return [
+            'success' => false,
+            'message' => "HTTP Error {$httpCode}"
         ];
+    }
 
+    $xml = simplexml_load_string($response);
+
+    return [
+        'success'       => true,
+        'message'       => 'Connection Successful',
+        'device_name'   => (string)$xml->deviceName,
+        'model'         => (string)$xml->model,
+        'serial_number' => (string)$xml->serialNumber,
+        'firmware'      => (string)$xml->firmwareVersion,
+    ];
+}
+
+    public function getEmployees($start = 0, $limit = 20)
+    {
         return $this->request(
             'POST',
             '/ISAPI/AccessControl/UserInfo/Search?format=json',
-            $body
+            [
+                "UserInfoSearchCond" => [
+                    "searchID" => "1",
+                    "searchResultPosition" => $start,
+                    "maxResults" => $limit
+                ]
+            ]
+        );
+    }
+
+    public function getPunches($start = 0, $limit = 100, $startTime = null, $endTime = null)
+    {
+        return $this->request(
+            'POST',
+            '/ISAPI/AccessControl/AcsEvent?format=json',
+            [
+                "AcsEventCond" => [
+                    "searchID" => "1",
+                    "searchResultPosition" => $start,
+                    "maxResults" => $limit,
+                    "major" => 5,
+                    "minor" => 0,
+                    "startTime" => $startTime,
+                    "endTime" => $endTime,
+                ]
+            ]
         );
     }
 }

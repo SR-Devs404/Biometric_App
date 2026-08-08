@@ -23,6 +23,7 @@ use App\Http\Controllers\pages\AccountSettingsAccount;
 use App\Http\Controllers\pages\AccountSettingsNotifications;
 use App\Http\Controllers\pages\AccountSettingsConnections;
 use App\Http\Controllers\HikvisionController;
+use App\Http\Controllers\HikvisionTestController;
 use Illuminate\Http\Request;
 
 // Main Page Route
@@ -104,6 +105,7 @@ Route::post('/leave-delete', [CRMController::class, 'leaveDelete'])->name('leave
 //punch
 Route::get('/punch', [BioMetricWebController::class, 'punchList'])->name('punch');
 Route::get('/device/test/{id}',[BioMetricWebController::class,'checkConnection'])->name('device/test');
+Route::get('/device/employee-sync/{id}', [BioMetricWebController::class, 'employeeSync'])->name('device/employee-sync');
 //employee
 Route::get('/employee', [BioMetricWebController::class, 'employeeList'])->name('employee');
 Route::post('/employee-status-update', [BioMetricWebController::class, 'employeeStatusUpdate'])->name('employee-status-update');
@@ -345,5 +347,8 @@ Route::get('/pages/account-settings-account', [AccountSettingsAccount::class, 'i
 Route::get('/pages/account-settings-notifications', [AccountSettingsNotifications::class, 'index'])->name('pages-account-settings-notifications');
 Route::get('/pages/account-settings-connections', [AccountSettingsConnections::class, 'index'])->name('pages-account-settings-connections');
 
-
+Route::get(
+    '/hikvision/test',
+    [HikvisionTestController::class,'testConnection']
+);
 

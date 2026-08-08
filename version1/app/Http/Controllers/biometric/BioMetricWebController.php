@@ -2076,15 +2076,104 @@ try {
 
 public function checkConnection($id)
 {
-    $device = Device::findOrFail($id);
+    try {
 
-    $hikvision = new HikvisionService($device);
+        $device = Device::findOrFail($id);
 
-    $result = $hikvision->testConnection();
+     //   $hikvision = new HikvisionService($device);
 
-    $device->status = $result['success'] ? 25 : 26;
-    $device->save();
+   //     $result = $hikvision->testConnection();
+       $result = (new HikvisionService($device))->testConnection();
 
-    return response()->json($result);
+        $device->status = $result['success'] ? 25 : 26;
+        $device->save();
+
+        return response()->json($result);
+
+    } catch (\Exception $e) {
+
+        return response()->json([
+            'success' => false,
+            'message' => $e->getMessage()
+        ], 500);
+
+    }
 }
+
+public function employeeSync($id)
+{
+    try {
+
+        $device = Device::findOrFail($id);
+
+        $hikvision = new HikvisionService($device);
+
+        $start = 0;
+        $limit = 20;
+
+        $inserted = 0;
+        $updated = 0;
+
+        do {
+
+            $result = $hikvision->getEmployees($start, $limit);
+
+            if (
+                !isset($result['UserInfoSearch']) ||
+                !isset($result['UserInfoSearch']['UserInfo'])
+            ) {
+                break;
+            }
+
+            foreach ($result['UserInfoSearch']['UserInfo'] as $user) {
+
+                $employee = Employee::updateOrCreate(
+
+                    [
+                        'employee_code' => $user['employeeNo'],
+                        'device_id'     => $device->id,
+                    ],
+
+                    [
+                        'name'         => $user['name'] ?? '',
+                        'device_name'  => $device->device_name ?? '',
+                        'group_id'     => $user['groupId'] ?? 0,
+                        'status'       => 1,
+                        'user_id'      => $user['employeeNo'] ?? null,
+                        'password'     => $user['password'] ?? null,
+                        'privilege'    => $user['userType'] ?? null,
+                    ]
+                );
+
+                if ($employee->wasRecentlyCreated) {
+                    $inserted++;
+                } else {
+                    $updated++;
+                }
+            }
+
+            $start += $limit;
+
+        } while (
+            isset($result['UserInfoSearch']['responseStatusStrg']) &&
+            $result['UserInfoSearch']['responseStatusStrg'] == 'MORE'
+        );
+
+        return response()->json([
+            'success'   => true,
+            'inserted'  => $inserted,
+            'updated'   => $updated,
+            'total'     => $inserted + $updated,
+            'message'   => "Employee synchronization completed successfully."
+        ]);
+
+    } catch (\Exception $e) {
+
+        return response()->json([
+            'success' => false,
+            'message' => $e->getMessage()
+        ], 500);
+    }
+}
+
 }

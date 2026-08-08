@@ -9,19 +9,32 @@ class Punch extends Model
 {
     use HasFactory;
 
-    protected $fillable = [
-        'device_id',
-        'auid',
-        'user_id',
-        'punch_date',
-        'employee_id',
-        'status',
-        'punch',
-        'c1',
-        'c2',
-        'shift_id',
-        'group_id'
-    ];
+   protected $fillable = [
+    'device_id',
+    'serial_no',
+    'auid',
+
+    'employee_id',
+    'employee_code',
+    'user_id',
+
+    'punch_date',
+
+    'status',
+    'punch',
+
+    'verify_mode',
+
+    'c1',
+    'c2',
+    'processed',
+
+    'shift_id',
+    'group_id',
+
+    'punch_type',
+    'remarks',
+];
 
     public function deviceInfo()
 {

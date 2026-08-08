@@ -10,36 +10,45 @@ class Employee extends Model
     use HasFactory;
 
     protected $fillable = [
-        'uuid',
-        'employee_code',
-        'device_name',
-        'user_id',
-        'password',
-        'privilege',
-        'name',
-        'device_id',
-        'group_id',
-        'shift_id',
-        'base_salary',
-        'pan_no',
-        'address',
-        'mobile_no',
-        'email',
-        'pf',
-        'esi',
-        'pt',
-        'tds',
-        'status',
-        'department',
-        'role_id',
-        'lwp',
-        'ml',
-        'login',
-        'ot',
-        'ot_rate',
-        'ed',
-        'ed_rate',
-    ];
+    'uuid',
+    'employee_code',
+    'device_name',
+    'user_id',
+    'password',
+    'privilege',
+    'name',
+
+    'device_id',
+    'group_id',
+    'shift_id',
+
+    'base_salary',
+
+    'pan_no',
+    'address',
+    'mobile_no',
+    'email',
+
+    'pf',
+    'esi',
+    'pt',
+    'tds',
+
+    'status',
+
+    'department',
+    'role_id',
+
+    'lwp',
+    'ml',
+    'login',
+
+    'ot',
+    'ot_rate',
+
+    'ed',
+    'ed_rate',
+];
 
     public function statusInfo()
 {

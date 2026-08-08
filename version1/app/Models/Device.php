@@ -14,6 +14,7 @@ class Device extends Model
         'device_id',
         'device_name',
         'device_ip',
+        'port',
         'location',
         'branch',
         'break',

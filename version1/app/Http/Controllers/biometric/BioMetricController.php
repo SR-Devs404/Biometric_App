@@ -517,17 +517,24 @@ public function updatePunchDate($punchDate, $shift)
 
 private function createAttendanceForShift($shiftId, $date)
 {
-    $usersInShift = Employee::where('shift_id', $shiftId)->get();
+    $usersInShift = Employee::where('shift_id', $shiftId)
+    ->where('status', 1)      // Active employees only
+    ->get();
     $shift = Shift::find($shiftId);
+    $today = Carbon::parse($date);
     foreach ($usersInShift as $user) {
 
-        $leaveRequests = LeaveRequest::where('user_id',$user->id)->where('status',9)->orderBy('id', 'desc')->get();
+       $leaveRequests = LeaveRequest::where('user_id', $user->id)
+    ->where('status', 9)
+    ->whereDate('leave_from', '<=', $date)
+    ->whereDate('leave_to', '>=', $date)
+    ->first();
 
         $otRequests = OvertimeRequest::where('user_id',$user->id)->where('status',14)->where('ot_type', 12)->orderBy('id', 'desc')->get();
 
         $status = 3;
         $extraDay = 0;
-        $today = Carbon::today();
+       $today = Carbon::parse($date);
 
         foreach ($leaveRequests as $leaveRequest) {
             if (
@@ -557,6 +564,13 @@ private function createAttendanceForShift($shiftId, $date)
             $workTime = $shift->total_work_hours;
         }
 
+           $exists = Attendance::where('user_id', $user->id)
+    ->where('att_date', $date)
+    ->exists();
+
+if ($exists) {
+    continue;
+}
         Attendance::create([
             'user_id'     => $user->id,
             'status'      => $status, // Absent
