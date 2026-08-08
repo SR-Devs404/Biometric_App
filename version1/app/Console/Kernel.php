@@ -12,15 +12,24 @@ class Kernel extends ConsoleKernel
      */
     protected function schedule(Schedule $schedule): void
     {
-        // Fetch Hikvision punches every 5 minutes
+     // Create today's attendance at 00:01
+    $schedule->call(function () {
+        app(\App\Services\AttendanceService::class)
+            ->createDailyAttendance();
+    })
+    ->name('create-daily-attendance')
+    ->dailyAt('00:01')
+    ->withoutOverlapping();
+
+    // Hikvision punch sync every 5 minutes
     $schedule->command('app:hikvision-punch-sync')
         ->everyFiveMinutes()
         ->withoutOverlapping();
 
-        // $schedule->command('inspire')->hourly();
-       $schedule->command('attendance:finalize')
-    ->dailyAt('00:10')
-    ->withoutOverlapping();
+    // Finalize yesterday's attendance at 00:10
+    $schedule->command('attendance:finalize')
+        ->dailyAt('00:10')
+        ->withoutOverlapping();
     }
 
     /**

@@ -181,10 +181,10 @@ class PunchSyncService
 
     $punchTime = Carbon::parse($event['time'])
                     ->setTimezone('Asia/Kolkata');
-
-    $lastPunch = Punch::where('employee_id', $employee->id)
-        ->orderByDesc('punch_date')
-        ->first();
+$lastPunch = Punch::where('employee_id', $employee->id)
+    ->whereDate('punch_date', $punchTime->toDateString())
+    ->orderByDesc('punch_date')
+    ->first();
 
     if (!$lastPunch) {
         $c1 = 1;

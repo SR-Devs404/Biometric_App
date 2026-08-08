@@ -377,6 +377,35 @@ private function checkHolidayOrWeekOff($attendance, $employee, $date)
     return true;
 }
 
+public function createDailyAttendance($date = null)
+{
+    $date = $date ?? Carbon::today()->toDateString();
+
+    $employees = Employee::where('status', 1)
+        ->whereNotNull('shift_id')
+        ->get();
+
+    foreach ($employees as $employee) {
+
+        Attendance::firstOrCreate(
+            [
+                'user_id' => $employee->id,
+                'att_date' => $date,
+            ],
+            [
+                'status' => 3,
+                'day' => 0,
+                'shift_id' => $employee->shift_id,
+                'device_id' => $employee->device_id,
+                'group_id' => $employee->group_id,
+                'department_id' => $employee->department,
+                'role_id' => $employee->role_id,
+            ]
+        );
+    }
+
+    return true;
+}
 public function finalizeAttendance($date)
 {
     // Get all active employees
