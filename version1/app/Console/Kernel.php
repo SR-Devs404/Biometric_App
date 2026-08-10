@@ -25,6 +25,10 @@ class Kernel extends ConsoleKernel
     $schedule->command('app:hikvision-punch-sync')
         ->everyFiveMinutes()
         ->withoutOverlapping();
+        
+        $schedule->command('attendance:update-every-10-minutes')
+    ->everyTenMinutes()
+    ->withoutOverlapping();
 
     // Finalize yesterday's attendance at 00:10
     $schedule->command('attendance:finalize')

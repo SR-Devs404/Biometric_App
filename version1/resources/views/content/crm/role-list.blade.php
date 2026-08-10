@@ -134,7 +134,7 @@
                     <div class="circle-btn">
                     <i class="hover-link mdi mdi-account  role-details" style="cursor:pointer;" title="Role"></i>                        
                     <i class="hover-link mdi mdi-menu  menu-details" style="cursor:pointer;" title="Menu"></i>
-                    <i class="hover-link mdi mdi-cogs  option-details" style="cursor:pointer;" title="Option"></i>
+                    <i class="hover-link mdi mdi-cogs  option-details" style="cursor:pointer;" title="Option" ></i>
                     </div>
                 </td> 
                 <td style="text-align: center;">{{ ($roleList->currentPage() - 1) * $roleList->perPage() + $index + 1 }}</td>
@@ -252,36 +252,88 @@
   </div>
 </div>
 
-<div class="modal fade" id="optionModal" tabindex="-1" aria-labelledby="optionModalLabel" aria-hidden="true">
-  <div class="modal-dialog">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h5 class="modal-title" id="optionModalLabel">Option Updations</h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-      </div>
-      <div class="modal-body">
-        <form id="option-form">
-          @csrf
-          <input type="hidden" class="form-label" name="role_id" id="option-id" value="0"> 
-          <div class="mb-4">
-              <label for="stock-status" class="form-label">Status</label>
-              <select id="stock-status" name="status" class="form-select text-capitalize w-100">
-                <option value="" disabled selected>Select Status</option>
-                @foreach($statusList as $status)
-                  <option value="{{ $status->id }}">{{ $status->name }}</option>
-                @endforeach
-              </select>
-            </div>
-        </form>
-      </div>
-      <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-        <button type="submit" class="btn btn-primary" form="option-form">Update</button>
-      </div>
-    </div>
-  </div>
-</div>
+<div class="modal fade" id="optionModal" tabindex="-1"
+     aria-labelledby="optionModalLabel" aria-hidden="true">
 
+    <div class="modal-dialog">
+        <div class="modal-content">
+
+            <div class="modal-header">
+                <h5 class="modal-title" id="optionModalLabel">
+                    Option Updations
+                </h5>
+
+                <button type="button"
+                        class="btn-close"
+                        data-bs-dismiss="modal"
+                        aria-label="Close">
+                </button>
+            </div>
+
+            <div class="modal-body">
+
+                <form id="option-form">
+                    @csrf
+
+                    <input type="hidden"
+                           name="role_id"
+                           id="option-id"
+                           value="0">
+
+                    <div class="mb-3">
+                        <label class="form-label">Options</label>
+
+                        <div class="form-check">
+                            <input class="form-check-input option-checkbox"
+                                   type="checkbox"
+                                   name="option[]"
+                                   value="1"
+                                   id="option-edit">
+
+                            <label class="form-check-label"
+                                   for="option-edit">
+                                Edit
+                            </label>
+                        </div>
+
+                        <div class="form-check">
+                            <input class="form-check-input option-checkbox"
+                                   type="checkbox"
+                                   name="option[]"
+                                   value="2"
+                                   id="option-delete">
+
+                            <label class="form-check-label"
+                                   for="option-delete">
+                                Delete
+                            </label>
+                        </div>
+
+                    </div>
+
+                </form>
+
+            </div>
+
+            <div class="modal-footer">
+
+                <button type="button"
+                        class="btn btn-secondary"
+                        data-bs-dismiss="modal">
+                    Close
+                </button>
+
+                <button type="submit"
+                        class="btn btn-primary"
+                        form="option-form">
+                    Update
+                </button>
+
+            </div>
+
+        </div>
+    </div>
+</div>
 <div class="modal fade" id="statusModal" tabindex="-1" aria-labelledby="statusModalLabel" aria-hidden="true">
   <div class="modal-dialog">
     <div class="modal-content">
@@ -448,86 +500,15 @@
 
 <script>
 $(document).ready(function () {
-    // Prevent form submission on Enter key press
-    $('#tenant-form').on('keydown', function (e) {
-        if (e.key === "Enter") {
-            e.preventDefault(); // Stop form submission
-        }
-    });
-
     $('#tenant-form').on('submit', function (e) {
         e.preventDefault();
+
+        // Show SweetAlert confirmation
         $('#tenantRegistrationModal').modal('hide');
-
-        Swal.fire({
-            title: 'Are you sure?',
-            icon: 'warning',
-            showCancelButton: true,
-            confirmButtonColor: '#3085d6',
-            cancelButtonColor: '#d33',
-            confirmButtonText: 'Yes, submit it!',
-            reverseButtons: true,
-        }).then((result) => {
-            if (result.isConfirmed) {
-                const formData = $(this).serialize();
-                showLoader();
-                $.ajax({
-                    url: "{{ route('role-create') }}",
-                    type: 'POST',
-                    data: formData,
-                    success: function (response) {
-                        if (response.success) {
-                          hideLoader();
-                            showAlert(response.message, 'alert-success', 'mdi mdi-check-circle-outline');
-                            setTimeout(() => {
-                                location.reload();
-                            }, 3000);
-                        } else {
-                          hideLoader();
-                            showAlert(response.message, 'alert-danger', 'mdi mdi-alert-outline');
-                            setTimeout(() => {
-                                // location.reload();
-                            }, 3000);
-                        }
-                    },
-                    error: function (xhr, status, error) {
-                      hideLoader();
-                        const message = xhr.responseJSON?.message || 'An unexpected error occurred.';
-                        showAlert(message, 'alert-danger', 'mdi mdi-alert-outline');
-                        setTimeout(() => {
-                            // location.reload();
-                        }, 3000);
-                    }
-                });
-            }
-        });
+        confirmAndSubmit('#rtenant-form', "{{ route('role-create') }}"); 
     });
-
-    function showLoader() {
-        $('#loadingOverlay').fadeIn();
-    }
-
-    function hideLoader() {
-        $('#loadingOverlay').fadeOut();
-    }
-
-    function showAlert(message, alertType, iconClass) {
-        $('#alertMessage').text(message);
-        $('#alertContainer').removeClass('alert-success alert-danger').addClass(alertType);
-        $('#alertContainer').show();
-        $('#alertContainer .icon-left i').attr('class', iconClass);
-
-        $('.progress-bar').css('width', '100%');
-        setTimeout(() => {
-            $('.progress-bar').css('width', '0%');
-        }, 50);
-
-        setTimeout(() => {
-            $('#alertContainer').fadeOut();
-        }, 3000);
-    }
 });
-</script>
+</script>  
 
 <script>
   document.addEventListener('DOMContentLoaded', function () {
@@ -765,170 +746,38 @@ $(document).ready(function () {
 
 <script>
 $(document).ready(function () {
-    // Prevent form submission on Enter key press
-    $('#role-form').on('keydown', function (e) {
-        if (e.key === "Enter") {
-            e.preventDefault(); // Stop form submission
-        }
-    });
-
-    $('#role-form').on('submit', function (e) {
+    $('#option-form').on('submit', function (e) {
         e.preventDefault();
-        $('#roleModal').modal('hide');
 
-        Swal.fire({
-            title: 'Are you sure?',
-            icon: 'warning',
-            showCancelButton: true,
-            confirmButtonColor: '#3085d6',
-            cancelButtonColor: '#d33',
-            confirmButtonText: 'Yes, submit it!',
-            reverseButtons: true,
-        }).then((result) => {
-            if (result.isConfirmed) {
-                const formData = $(this).serialize();
-                showLoader();
-                $.ajax({
-                    url: "{{ route('role-update') }}",
-                    type: 'POST',
-                    data: formData,
-                    success: function (response) {
-                        if (response.success) {
-                          hideLoader();
-                            showAlert(response.message, 'alert-success', 'mdi mdi-check-circle-outline');
-                            setTimeout(() => {
-                                location.reload();
-                            }, 3000);
-                        } else {
-                          hideLoader();
-                            showAlert(response.message, 'alert-danger', 'mdi mdi-alert-outline');
-                            setTimeout(() => {
-                                // location.reload();
-                            }, 3000);
-                        }
-                    },
-                    error: function (xhr, status, error) {
-                      hideLoader();
-                        const message = xhr.responseJSON?.message || 'An unexpected error occurred.';
-                        showAlert(message, 'alert-danger', 'mdi mdi-alert-outline');
-                        setTimeout(() => {
-                            // location.reload();
-                        }, 3000);
-                    }
-                });
-            }
-        });
+        // Show SweetAlert confirmation
+        $('#optionModal').modal('hide');
+        confirmAndSubmit('#option-form', "{{ route('role-update') }}"); 
     });
-
-    function showLoader() {
-        $('#loadingOverlay').fadeIn();
-    }
-
-    function hideLoader() {
-        $('#loadingOverlay').fadeOut();
-    }
-
-    function showAlert(message, alertType, iconClass) {
-        $('#alertMessage').text(message);
-        $('#alertContainer').removeClass('alert-success alert-danger').addClass(alertType);
-        $('#alertContainer').show();
-        $('#alertContainer .icon-left i').attr('class', iconClass);
-
-        $('.progress-bar').css('width', '100%');
-        setTimeout(() => {
-            $('.progress-bar').css('width', '0%');
-        }, 50);
-
-        setTimeout(() => {
-            $('#alertContainer').fadeOut();
-        }, 3000);
-    }
 });
-</script>
+</script>  
 
 <script>
 $(document).ready(function () {
-    // Prevent form submission on Enter key press
-    $('#menu-form').on('keydown', function (e) {
-        if (e.key === "Enter") {
-            e.preventDefault(); // Stop form submission
-        }
-    });
+    $('#role-form').on('submit', function (e) {
+        e.preventDefault();
 
+        // Show SweetAlert confirmation
+        $('#roleModal').modal('hide');
+        confirmAndSubmit('#role-form', "{{ route('role-update') }}"); 
+    });
+});
+</script>  
+<script>
+$(document).ready(function () {
     $('#menu-form').on('submit', function (e) {
         e.preventDefault();
+
+        // Show SweetAlert confirmation
         $('#menuModal').modal('hide');
-
-        Swal.fire({
-            title: 'Are you sure?',
-            icon: 'warning',
-            showCancelButton: true,
-            confirmButtonColor: '#3085d6',
-            cancelButtonColor: '#d33',
-            confirmButtonText: 'Yes, submit it!',
-            reverseButtons: true,
-        }).then((result) => {
-            if (result.isConfirmed) {
-                const formData = $(this).serialize();
-                showLoader();
-                $.ajax({
-                    url: "{{ route('role-update') }}",
-                    type: 'POST',
-                    data: formData,
-                    success: function (response) {
-                        if (response.success) {
-                          hideLoader();
-                            showAlert(response.message, 'alert-success', 'mdi mdi-check-circle-outline');
-                            setTimeout(() => {
-                                location.reload();
-                            }, 3000);
-                        } else {
-                          hideLoader();
-                            showAlert(response.message, 'alert-danger', 'mdi mdi-alert-outline');
-                            setTimeout(() => {
-                                // location.reload();
-                            }, 3000);
-                        }
-                    },
-                    error: function (xhr, status, error) {
-                      hideLoader();
-                        const message = xhr.responseJSON?.message || 'An unexpected error occurred.';
-                        showAlert(message, 'alert-danger', 'mdi mdi-alert-outline');
-                        setTimeout(() => {
-                            // location.reload();
-                        }, 3000);
-                    }
-                });
-            }
-        });
+        confirmAndSubmit('#menu-form', "{{ route('role-update') }}"); 
     });
-
-    function showLoader() {
-        $('#loadingOverlay').fadeIn();
-    }
-
-    function hideLoader() {
-        $('#loadingOverlay').fadeOut();
-    }
-
-    function showAlert(message, alertType, iconClass) {
-        $('#alertMessage').text(message);
-        $('#alertContainer').removeClass('alert-success alert-danger').addClass(alertType);
-        $('#alertContainer').show();
-        $('#alertContainer .icon-left i').attr('class', iconClass);
-
-        $('.progress-bar').css('width', '100%');
-        setTimeout(() => {
-            $('.progress-bar').css('width', '0%');
-        }, 50);
-
-        setTimeout(() => {
-            $('#alertContainer').fadeOut();
-        }, 3000);
-    }
 });
-</script>
-
+</script>  
 <script>
 $(document).ready(function () {
     $('#status-form').on('submit', function (e) {
@@ -936,67 +785,142 @@ $(document).ready(function () {
 
         // Show SweetAlert confirmation
         $('#statusModal').modal('hide');
-        Swal.fire({
-            title: 'Are you sure?',
-            icon: 'warning',
-            showCancelButton: true,
-            confirmButtonColor: '#3085d6',
-            cancelButtonColor: '#d33',
-            confirmButtonText: 'Yes, submit it!',
-            reverseButtons: true,
-        }).then((result) => {
-            if (result.isConfirmed) {
-                const formData = $(this).serialize();
-
-                $.ajax({
-                    url: "{{ route('role-status-update') }}",
-                    type: 'POST',
-                    data: formData,
-                    success: function (response) {
-                        if (response.success) {
-                            
-                            showAlert(response.message, 'alert-success', 'mdi mdi-check-circle-outline');
-                            setTimeout(() => {
-                                location.reload();
-                            }, 3000);
-                        } else {
-                            
-                            showAlert(response.message, 'alert-danger', 'mdi mdi-alert-outline');
-                            setTimeout(() => {
-                                // location.reload();
-                            }, 3000);
-                        }
-                    },
-                    error: function (xhr, status, error) {
-                        
-                        const message = xhr.responseJSON?.message || 'An unexpected error occurred.';
-                        showAlert(message, 'alert-danger', 'mdi mdi-alert-outline');
-                        setTimeout(() => {
-                            // location.reload();
-                        }, 3000);
-                    }
-                });
-            }
-        });
+        confirmAndSubmit('#status-form', "{{ route('role-status-update') }}"); 
     });
-
-    function showAlert(message, alertType, iconClass) {
-        $('#alertMessage').text(message);
-        $('#alertContainer').removeClass('alert-success alert-danger').addClass(alertType);
-        $('#alertContainer').show();
-        $('#alertContainer .icon-left i').attr('class', iconClass);
-
-        $('.progress-bar').css('width', '100%');
-        setTimeout(() => {
-            $('.progress-bar').css('width', '0%');
-        }, 50);
-
-        setTimeout(() => {
-            $('#alertContainer').fadeOut();
-        }, 3000);
-    }
 });
 </script>  
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+
+    // ============================================================
+    // OPTION DETAILS
+    // ============================================================
+
+    document.querySelectorAll('.option-details').forEach(item => {
+
+        item.addEventListener('click', function (e) {
+
+            e.preventDefault();
+            e.stopPropagation();
+
+            // Get the current row
+            let row = this.closest('tr');
+
+            if (!row) {
+                console.log('Row not found');
+                return;
+            }
+
+            // ----------------------------------------------------
+            // Get Role ID
+            // ----------------------------------------------------
+
+            let id = row.getAttribute('data-id');
+
+            // ----------------------------------------------------
+            // Get saved options
+            // Database example:
+            // ["1","2"]
+            // ----------------------------------------------------
+
+            let optionData = row.getAttribute('data-option');
+
+            let selectedOptions = [];
+
+            if (optionData) {
+
+                try {
+
+                    selectedOptions = JSON.parse(optionData);
+
+                } catch (error) {
+
+                    console.log('Invalid option JSON:', error);
+
+                    selectedOptions = [];
+                }
+            }
+
+            // Make sure it is an array
+            if (!Array.isArray(selectedOptions)) {
+                selectedOptions = [];
+            }
+
+            // ----------------------------------------------------
+            // Debug
+            // ----------------------------------------------------
+
+            console.log('Role ID:', id);
+            console.log('Option Data:', optionData);
+            console.log('Selected Options:', selectedOptions);
+
+            // ----------------------------------------------------
+            // Set Role ID
+            // ----------------------------------------------------
+
+            let optionId = document.getElementById('option-id');
+
+            if (optionId) {
+                optionId.value = id;
+            }
+
+            // ----------------------------------------------------
+            // Clear all checkboxes first
+            // ----------------------------------------------------
+
+            document.querySelectorAll('.option-checkbox').forEach(checkbox => {
+
+                checkbox.checked = false;
+
+            });
+
+            // ----------------------------------------------------
+            // Check saved options
+            // ----------------------------------------------------
+
+            selectedOptions.forEach(optionId => {
+
+                let checkbox = document.querySelector(
+                    '.option-checkbox[value="' + optionId + '"]'
+                );
+
+                if (checkbox) {
+
+                    checkbox.checked = true;
+
+                }
+
+            });
+
+            // ----------------------------------------------------
+            // Open Option Modal
+            // ----------------------------------------------------
+
+            let modalElement = document.getElementById('optionModal');
+
+            if (!modalElement) {
+
+                console.log('optionModal not found');
+
+                return;
+            }
+
+            let modal = bootstrap.Modal.getOrCreateInstance(modalElement);
+
+            modal.show();
+
+        });
+
+    });
+
+
+   
+
+    
+
+});
+</script>
 
 @endsection
 

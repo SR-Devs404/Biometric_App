@@ -178,7 +178,9 @@ use Carbon\Carbon;
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Status</th>
                  <th style="min-width: 150px; max-width: 100%; text-align: center;">Device Name</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Device ID</th>
-                <th style="min-width: 150px; max-width: 100%; text-align: center;">Device IP</th>
+                <th style="min-width: 150px; max-width: 100%; text-align: center;">Device IP OR Network IP</th>
+                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Port</th>
+                  <th style="min-width: 150px; max-width: 100%; text-align: center;">Device User Name</th>                 
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Branch</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Location</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Created By</th>
@@ -196,6 +198,9 @@ use Carbon\Carbon;
              data-name="{{ $device->device_name }}" 
              data-deviceId="{{ $device->device_id }}" 
             data-deviceIP="{{ $device->device_ip }}" 
+            data-Port="{{ $device->port }}" 
+            data-username="{{ $device->username }}" 
+            data-password="{{ $device->password }}" 
             data-location="{{ $device->location}}" 
             data-branch="{{ $device->branch}}"
             data-break="{{ $device->break }}"
@@ -233,6 +238,8 @@ use Carbon\Carbon;
                 <td style="min-width: 150px; max-width: 100%;">
                         {{ $device->device_ip }}
                 </td>
+                <td style="min-width: 150px; max-width: 100%;">{{ $device->port }}</td>
+                <td style="min-width: 150px; max-width: 100%;">{{ $device->username }}</td>
                 <td style="min-width: 150px; max-width: 100%;">{{ $device->branch }}</td>
                 <td style="min-width: 150px; max-width: 100%;">{{ $device->location }}</td>
                 <td style="min-width: 150px; max-width: 100%;">{{ $device->createdByInfo->name }}</td>
@@ -358,6 +365,33 @@ use Carbon\Carbon;
                   </div>
                   
                 </div>
+                <div class="row mb-4">
+                  <div class="col-md-12">
+                    <div class="input-group input-group-merge">
+                      <span class="input-group-text"><i class="mdi mdi-lan-connect"></i></span>
+                      <input type="text" class="form-control" id="port" name="port" placeholder="Port" aria-label="Port" required />
+                    </div>
+                  </div>
+                  
+                </div>
+                 <div class="row mb-4">
+                  <div class="col-md-12">
+                    <div class="input-group input-group-merge">
+                      <span class="input-group-text"><i class="mdi mdi-lan-connect"></i></span>
+                      <input type="text" class="form-control" id="username" name="username" placeholder="User Name" aria-label="User Name" required />
+                    </div>
+                  </div>
+                  
+                </div>
+                <div class="row mb-4">
+                  <div class="col-md-12">
+                    <div class="input-group input-group-merge">
+                      <span class="input-group-text"><i class="mdi mdi-lan-connect"></i></span>
+                      <input type="text" class="form-control" id="password" name="password" placeholder="Password" aria-label="Password" required />
+                    </div>
+                  </div>
+                  
+                </div>
 
                 <div class="row mb-4">  
                  <div class="col-md-12">
@@ -431,6 +465,26 @@ use Carbon\Carbon;
                     <div class="form-floating form-floating-outline">
                         <input type="text" id="edit_device_ip" name="device_ip" class="form-control" placeholder="Device IP" required />
                         <label for="edit_device_ip"><i class="mdi mdi-lan-connect"></i> Device IP</label>
+                    </div>
+                </div>
+
+                
+                <div class="mb-4">
+                    <div class="form-floating form-floating-outline">
+                        <input type="text" id="edit_port" name="port" class="form-control" placeholder="Port" required />
+                        <label for="edit_port"><i class="mdi mdi-lan-connect"></i> Port</label>
+                    </div>
+                </div>
+                <div class="mb-4">
+                    <div class="form-floating form-floating-outline">
+                        <input type="text" id="edit_username" name="username" class="form-control" placeholder="User Name" required />
+                        <label for="edit_username"><i class="mdi mdi-lan-connect"></i> Device User Name</label>
+                    </div>
+                </div>
+                <div class="mb-4">
+                    <div class="form-floating form-floating-outline">
+                        <input type="text" id="edit_password" name="password" class="form-control" placeholder="Password" required />
+                        <label for="edit_password"><i class="mdi mdi-lan-connect"></i> Password</label>
                     </div>
                 </div>
 
@@ -541,6 +595,9 @@ use Carbon\Carbon;
              let deviceName = row.getAttribute('data-name');
               let deviceId = row.getAttribute('data-deviceId');
             let deviceIP = row.getAttribute('data-deviceIP');
+            let port = row.getAttribute('data-Port');
+             let username = row.getAttribute('data-username');
+              let password = row.getAttribute('data-password');
             let location = row.getAttribute('data-location');
             let branch = row.getAttribute('data-branch');
             let break_type = row.getAttribute('data-break');
@@ -550,6 +607,9 @@ use Carbon\Carbon;
               document.getElementById('edit_device_name').value = deviceName;
              document.getElementById('edit_device_id').value = deviceId;
             document.getElementById('edit_device_ip').value = deviceIP;
+             document.getElementById('edit_port').value = port;
+              document.getElementById('edit_username').value = username;
+               document.getElementById('edit_password').value = password;
             document.getElementById('edit_location').value = location;
             document.getElementById('edit_branch').value = branch;
             document.getElementById('edit_break_type').value = break_type;

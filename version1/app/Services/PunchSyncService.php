@@ -106,13 +106,14 @@ class PunchSyncService
 {
     try {
 
+        Log::info('HIKVISION EVENT', $event);
+        if ($event['minor'] != 75) {
+    Log::info('Skipped - Minor '.$event['minor']);
+    return 'failed';
+}
+
         if (!isset($event['minor'])) {
             Log::info('Skipped - Minor missing', $event);
-            return 'failed';
-        }
-
-        if ($event['minor'] != 75) {
-            Log::info('Skipped - Minor '.$event['minor']);
             return 'failed';
         }
 
@@ -121,19 +122,37 @@ class PunchSyncService
             return 'failed';
         }
 
-        $employee = Employee::where('employee_code', $event['employeeNoString'])
-            ->where('device_id', $device->id)
-            ->first();
 
-        if (!$employee) {
+       $employee = Employee::where('employee_code', $event['employeeNoString'])
+    ->where('device_id', $device->id)
+    ->first();
 
-            Log::warning('Employee Not Found', [
-                'employee_code' => $event['employeeNoString'],
-                'device_id' => $device->id,
-            ]);
+if (!$employee) {
 
-            return 'failed';
-        }
+    Log::warning('Employee Not Found - Creating Default Employee', [
+        'employee_code' => $event['employeeNoString'],
+        'device_id'     => $device->id,
+    ]);
+
+    $employee = Employee::create([
+        'employee_code' => $event['employeeNoString'],
+        'name'          => $event['name'] ?? $event['employeeNoString'],
+        'device_id'     => $device->id,
+
+        // Default values
+        'status'        => 1,
+        'shift_id'      => 1,
+        'group_id'      => 0,
+        'department'    => 0,
+        'role_id'       => 0,
+    ]);
+
+    Log::info('Default Employee Created', [
+        'employee_id'   => $employee->id,
+        'employee_code' => $employee->employee_code,
+        'device_id'     => $employee->device_id,
+    ]);
+}
 
         $exists = Punch::where('device_id', $device->id)
             ->where('auid', $event['serialNo'])
@@ -146,7 +165,7 @@ class PunchSyncService
 
             return 'duplicate';
         }
-
+   Log::info('HIKVISION RAW EVENT', $event);
         $this->savePunch($device, $employee, $event);
 
         Log::info('Punch Inserted', [

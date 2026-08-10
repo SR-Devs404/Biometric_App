@@ -22,6 +22,11 @@ class AttendanceService
      */
    public function updateAttendanceAfterPunch($employee, $punchTime)
     {
+         Log::info('UPDATE ATTENDANCE AFTER PUNCH CALLED', [
+        'employee_id' => $employee->id,
+        'employee_code' => $employee->employee_code,
+        'punch_time' => $punchTime,
+    ]);
         $date = Carbon::parse($punchTime)->toDateString();
 
         $attendance = Attendance::firstOrCreate(
@@ -30,7 +35,7 @@ class AttendanceService
                 'att_date' => $date,
             ],
             [
-                'status' => AttendanceStatusHelper::getAttendanceStatus($employee->id,$date),
+                'status' => 3,
                 'day'           => 0,
                 'shift_id'      => $employee->shift_id,
                 'device_id'     => $employee->device_id,
@@ -39,12 +44,28 @@ class AttendanceService
                 'role_id'       => $employee->role_id,
             ]
         );
+        
+    Log::info('ATTENDANCE FOUND', [
+        'attendance_id' => $attendance->id,
+        'employee'      => $employee->employee_code,
+        'status'        => $attendance->status,
+        'shift_id'      => $attendance->shift_id,
+    ]);
 
         $shift = Shift::find($attendance->shift_id);
 
         if (!$shift) {
+              Log::error('SHIFT NOT FOUND', [
+            'employee' => $employee->employee_code,
+            'shift_id' => $attendance->shift_id,
+        ]);
             return;
         }
+          Log::info('CALLING UPDATE ATTENDANCE DATA', [
+        'employee' => $employee->employee_code,
+        'date'     => $date,
+        'shift_id' => $shift->id,
+    ]);
 
         $this->updateAttendanceData($employee, $date, $shift);
     }
@@ -60,6 +81,11 @@ class AttendanceService
      */
      private function updateAttendanceData($employee, $date, $shift)
     {
+        Log::info('UPDATE ATTENDANCE DATA START', [
+        'employee' => $employee->employee_code,
+        'date'     => $date,
+        'shift_id' => $shift->id,
+    ]);
          $totalWorkSeconds = 0;
                 $totalBreakSeconds = 0;
 
@@ -77,6 +103,18 @@ class AttendanceService
             ->whereDate('punch_date', $date)
             ->orderBy('punch_date')
             ->get();
+            Log::info('PUNCHES FOUND FOR ATTENDANCE', [
+    'employee' => $employee->employee_code,
+    'count'    => $punches->count(),
+    'punches'  => $punches->map(function ($punch) {
+        return [
+            'id'   => $punch->id,
+            'time' => $punch->punch_date,
+            'c1'   => $punch->c1,
+            'c2'   => $punch->c2,
+        ];
+    })->toArray(),
+]);
 
         if ($punches->isEmpty()) {
             return;
@@ -144,22 +182,41 @@ if ($outTime && $outTime->lt($allowedOut)) {
         
         $breakTime = null;
         $overTime = null;
+       $status = 3;
+
+if ($inTime) {
+
+    // Employee has punched
+    if (in_array($attendance->status, [6, 7, 8, 12])) {
+        // Keep Leave / Holiday / Extra Day
+        $status = $attendance->status;
+    } else {
+        // Punch found = Present
         $status = 5;
+    }
 
-        if ($inTime) {
+    Log::info('ATTENDANCE STATUS CHANGED AFTER PUNCH', [
+        'employee' => $employee->employee_code,
+        'old_status' => $attendance->status,
+        'new_status' => $status,
+        'in_time' => $inTime->format('Y-m-d H:i:s'),
+    ]);
 
-            // First punch -> Present
-          $status = $attendance->status;
-           if (in_array($attendance->status, [3, 6, 7, 8, 12])) {
-    // Do nothing
-} else {
-    $status = 5;
-}
 
             // Store first punch immediately
            $attendance->in_time = $inTime?->format('H:i:s');
              $attendance->out_time = $outTime?->format('H:i:s');
          
+         
+    // Set attendance day immediately
+    if ($status == 5) {
+        $attendance->day = 1;
+    } elseif ($status == 4) {
+        $attendance->day = 0.5;
+    } elseif ($status == 12) {
+        $attendance->day = 1;
+        $attendance->extra_day = 1;
+    }
 
             if ($outTime && !$inTime->equalTo($outTime)) {
 
@@ -220,28 +277,33 @@ if (!in_array($attendance->status, [6, 7, 8, 12])) {
             $absentSeconds = max(0, $expectedSeconds - $totalWorkSeconds);
 
             $attendance->absent_time = gmdate('H:i:s', $absentSeconds);
-            //Day
-            switch ($status) {
+           /*
+|--------------------------------------------------------------------------
+| Calculate Day
+|--------------------------------------------------------------------------
+*/
 
-    case 5: // Present
-        $attendance->day = 1;
-        break;
+if ($status == 5) {
 
-    case 4: // Half Day
-        $attendance->day = 0.5;
-        break;
+    // Present
+    $attendance->day = 1;
 
-    case 12: // Extra Day
-        $attendance->day = 1;
-        $attendance->extra_day = 1;
-        break;
+} elseif ($status == 4) {
 
-    default:
-        $attendance->day = 0;
-        break;
+    // Half Day
+    $attendance->day = 0.5;
+
+} elseif ($status == 12) {
+
+    // Extra Day / Holiday / Week Off
+    $attendance->day = 1;
+    $attendance->extra_day = 1;
+
+} else {
+
+    // Absent / Leave
+    $attendance->day = 0;
 }
-
-             
             }
     $overTime = $this->calculateOvertime(
     $employee,
@@ -372,7 +434,22 @@ private function checkHolidayOrWeekOff($attendance, $employee, $date)
 
     $attendance->day = 1;
     $attendance->note = $leave->reason;
+    Log::info('SAVING ATTENDANCE', [
+    'attendance_id' => $attendance->id,
+    'employee' => $employee->employee_code,
+    'status' => $attendance->status,
+    'day' => $attendance->day,
+    'in_time' => $attendance->in_time,
+    'out_time' => $attendance->out_time,
+    'work_time' => $attendance->work_time,
+]);
     $attendance->save();
+    Log::info('ATTENDANCE SAVED SUCCESSFULLY', [
+    'attendance_id' => $attendance->id,
+    'employee' => $employee->employee_code,
+    'status' => $attendance->status,
+    'day' => $attendance->day,
+]);
 
     return true;
 }
@@ -470,7 +547,20 @@ $leave = LeaveRequest::where('user_id', $employee->id)
     ->first();
 if ($leave && $attendance->status == 3) {
 
-    $attendance->status = $leave->leave_type;
+    switch ($leave->leave_type) {
+        case 1:
+            $attendance->status = 6; // Medical Leave
+            break;
+
+        case 2:
+            $attendance->status = 7; // Casual Leave
+            break;
+
+        case 3:
+            $attendance->status = 8; // Special Circumstances
+            break;
+    }
+
     $attendance->day = 1;
     $attendance->save();
 
