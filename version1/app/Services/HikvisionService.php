@@ -243,21 +243,47 @@ Log::error('Curl Failed', [
     }
 
     public function getPunches($start = 0, $limit = 100, $startTime = null, $endTime = null)
-    {
-        return $this->request(
-            'POST',
-            '/ISAPI/AccessControl/AcsEvent?format=json',
-            [
-                "AcsEventCond" => [
-                    "searchID" => "1",
-                    "searchResultPosition" => $start,
-                    "maxResults" => $limit,
-                    "major" => 5,
-                    "minor" => 0,
-                    "startTime" => $startTime,
-                    "endTime" => $endTime,
-                ]
+{
+    $response = $this->request(
+        'POST',
+        '/ISAPI/AccessControl/AcsEvent?format=json',
+        [
+            "AcsEventCond" => [
+                "searchID" => "1",
+                "searchResultPosition" => $start,
+                "maxResults" => $limit,
+                "major" => 5,
+                "minor" => 0,
+                "startTime" => $startTime,
+                "endTime" => $endTime,
             ]
-        );
+        ]
+    );
+
+    Log::info('HIKVISION PUNCH SEARCH RESULT', [
+        'start' => $start,
+        'limit' => $limit,
+        'startTime' => $startTime,
+        'endTime' => $endTime,
+        'responseStatus' => $response['AcsEvent']['responseStatusStrg'] ?? null,
+        'totalMatches' => $response['AcsEvent']['totalMatches'] ?? null,
+        'returnedCount' => count(
+            $response['AcsEvent']['InfoList'] ?? []
+        ),
+    ]);
+
+    // Log the actual punches returned by Hikvision
+    foreach ($response['AcsEvent']['InfoList'] ?? [] as $event) {
+
+        Log::info('HIKVISION EVENT RECEIVED', [
+            'employee' => $event['employeeNoString'] ?? null,
+            'serialNo' => $event['serialNo'] ?? null,
+            'time' => $event['time'] ?? null,
+            'major' => $event['major'] ?? null,
+            'minor' => $event['minor'] ?? null,
+        ]);
     }
+
+    return $response;
+}
 }

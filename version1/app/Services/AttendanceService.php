@@ -579,6 +579,54 @@ if ($attendance->status == 3) {
 }
  }
 }
+public function updateAllTodayAttendance($date)
+{
+    Log::info('10 MINUTE ATTENDANCE UPDATE STARTED', [
+        'date' => $date,
+    ]);
+
+    $employees = Employee::where('status', 1)
+        ->whereNotNull('shift_id')
+        ->get();
+
+    foreach ($employees as $employee) {
+
+        $attendance = Attendance::where('user_id', $employee->id)
+            ->where('att_date', $date)
+            ->first();
+
+        if (!$attendance) {
+            Log::warning('Attendance not found', [
+                'employee' => $employee->employee_code,
+                'date' => $date,
+            ]);
+
+            continue;
+        }
+
+        $shift = Shift::find($employee->shift_id);
+
+        if (!$shift) {
+            Log::warning('Shift not found', [
+                'employee' => $employee->employee_code,
+                'shift_id' => $employee->shift_id,
+            ]);
+
+            continue;
+        }
+
+        // Recalculate attendance from today's punches
+        $this->updateAttendanceData(
+            $employee,
+            $date,
+            $shift
+        );
+    }
+
+    Log::info('10 MINUTE ATTENDANCE UPDATE COMPLETED', [
+        'date' => $date,
+    ]);
+}
    
 
 }
