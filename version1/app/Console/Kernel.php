@@ -12,28 +12,45 @@ class Kernel extends ConsoleKernel
      */
     protected function schedule(Schedule $schedule): void
     {
-     // Create today's attendance at 00:01
-    $schedule->call(function () {
-        app(\App\Services\AttendanceService::class)
-            ->createDailyAttendance();
-    })
-    ->name('create-daily-attendance')
-    ->dailyAt('00:01')
-    ->withoutOverlapping();
+        // ==========================================
+        // CREATE TODAY'S ATTENDANCE
+        // ==========================================
 
-    // Hikvision punch sync every 5 minutes
-    $schedule->command('app:hikvision-punch-sync')
-        ->everyFiveMinutes()
-        ->withoutOverlapping();
-        
+        $schedule->call(function () {
+            app(\App\Services\AttendanceService::class)
+                ->createDailyAttendance();
+        })
+        ->name('create-daily-attendance')
+        ->dailyAt('00:01')
+        ->withoutOverlapping(2);
+
+
+        // ==========================================
+        // HIKVISION PUNCH SYNC
+        // DEVICE 1 ONLY
+        // ==========================================
+$schedule->command('app:hikvision-punch-sync', ['2'])
+    ->everyFiveMinutes() // CRITICAL: Run every 5 minutes instead of every 60 seconds
+    ->withoutOverlapping(15) // Protects the process state window for up to 15 minutes
+   ->onOneServer(); // Prevents duplication loops if you scale out your servers
+
+        // ==========================================
+        // ATTENDANCE UPDATE
+        // EVERY 2 HOURS STARTING AT 09:15
+        // ==========================================
+
         $schedule->command('attendance:update-every-10-minutes')
-    ->everyTenMinutes()
-    ->withoutOverlapping();
+            ->cron('15 9-23/2 * * *')
+            ->withoutOverlapping(2);
 
-    // Finalize yesterday's attendance at 00:10
-    $schedule->command('attendance:finalize')
-        ->dailyAt('00:10')
-        ->withoutOverlapping();
+
+        // ==========================================
+        // FINALIZE YESTERDAY
+        // ==========================================
+
+        $schedule->command('attendance:finalize')
+            ->dailyAt('00:10')
+            ->withoutOverlapping(2);
     }
 
     /**

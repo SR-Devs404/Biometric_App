@@ -16,6 +16,7 @@ use App\Http\Controllers\biometric\BioMetricWebController;
 use Maatwebsite\Excel\Facades\Excel;
 use App\Exports\DepartmentExport;
 use App\Http\Controllers\biometric\PayRollController;
+use App\Http\Controllers\biometric\OutsideAttendanceController;
 use App\Models\Attendance;
 use App\Models\PayRoll;
 use App\Helpers\Notify;
@@ -351,4 +352,24 @@ Route::get(
     '/hikvision/test',
     [HikvisionTestController::class,'testConnection']
 );
+
+Route::get('/outsideAttendance', [OutsideAttendanceController::class, 'outsideAttendanceList'])->name('outsideAttendance');
+Route::post('/store', [OutsideAttendanceController::class, 'store'])->name('store');
+ Route::get('/punch/{token}', [
+            OutsideAttendanceController::class,
+            'punch'
+        ])->name('punch');
+ Route::post('/punch/{token}', [
+            OutsideAttendanceController::class,
+            'submitPunch'
+        ])->name('submit-punch');
+ Route::post('/verify', [
+            OutsideAttendanceController::class,
+            'verify'
+        ])->name('verify');
+ Route::post('/status-update', [
+            OutsideAttendanceController::class,
+            'statusUpdate'
+        ])->name('status-update');
+
 

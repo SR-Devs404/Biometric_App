@@ -15,12 +15,14 @@ class Device extends Model
         'device_name',
         'device_ip',
         'port',
+        'timezone',
         'location',
         'branch',
         'break',
         'username',
         'password',
         'status',
+       
         'created_by',
         'updated_by',
         'deleted_by'
