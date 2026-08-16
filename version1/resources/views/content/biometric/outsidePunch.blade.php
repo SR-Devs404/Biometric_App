@@ -1,877 +1,328 @@
-@extends('layouts/contentNavbarLayout')
-
-@section('title', 'Outside Attendance Punch')
-
-@section('content')
-
-<style>
-    body {
-        background: #f5f5f9;
-    }
-
-    .punch-card {
-        max-width: 650px;
-        margin: 30px auto;
-    }
-
-    .camera-container {
-        width: 100%;
-        background: #000;
-        border-radius: 12px;
-        overflow: hidden;
-        position: relative;
-    }
-
-    #camera {
-        width: 100%;
-        display: block;
-        transform: scaleX(-1);
-    }
-
-    #photoPreview {
-        width: 100%;
-        display: none;
-        border-radius: 12px;
-    }
-
-    .camera-placeholder {
-        min-height: 300px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        color: #aaa;
-        flex-direction: column;
-    }
-
-    .location-status {
-        font-size: 14px;
-    }
-
-    .info-row {
-        border-bottom: 1px solid #eee;
-        padding: 10px 0;
-    }
-
-    .info-label {
-        font-weight: 600;
-    }
-
-    .punch-button {
-        width: 100%;
-        height: 55px;
-        font-size: 18px;
-        font-weight: 600;
-    }
-
-    #canvas {
-        display: none;
-    }
-</style>
-
-<div class="container-fluid">
-
-    <div class="card punch-card">
-
-        {{-- Header --}}
-        <div class="card-header text-center">
-
-            <h4 class="mb-1">
-
-                <i class="mdi mdi-map-marker-account-outline"></i>
-
-                Outside Attendance
-
-            </h4>
-
-            <small class="text-muted">
-
-                Employee GPS & Photo Attendance
-
-            </small>
-
-        </div>
-
-
-        <div class="card-body">
-
-            {{-- Employee --}}
-            <div class="mb-4">
-
-                <div class="info-row">
-
-                    <div class="info-label">
-                        Employee
-                    </div>
-
-                    <div>
-                        {{ $outsideAttendance->employee->name ?? '-' }}
-                    </div>
-
-                </div>
-
-
-                <div class="info-row">
-
-                    <div class="info-label">
-                        Work Location
-                    </div>
-
-                    <div>
-                        {{ $outsideAttendance->location_name }}
-                    </div>
-
-                </div>
-
-
-                <div class="info-row">
-
-                    <div class="info-label">
-                        Address
-                    </div>
-
-                    <div>
-                        {{ $outsideAttendance->address }}
-                    </div>
-
-                </div>
-
-
-                <div class="info-row">
-
-                    <div class="info-label">
-                        Work Date
-                    </div>
-
-                    <div>
-                        {{ $outsideAttendance->work_date->format('d-m-Y') }}
-                    </div>
-
-                </div>
-
-            </div>
-
-
-            {{-- Punch Type --}}
-
-            @if(!$outsideAttendance->in_punched_at)
-
-                <div class="alert alert-primary text-center">
-
-                    <i class="mdi mdi-login mdi-24px"></i>
-
-                    <strong>IN Punch</strong>
-
-                    <br>
-
-                    Please capture your photo and current location.
-
-                </div>
-
-                @php
-                    $punchType = 'in';
-                    $buttonText = 'Punch IN';
-                    $buttonIcon = 'mdi-login';
-                @endphp
-
-            @elseif(!$outsideAttendance->out_punched_at)
-
-                <div class="alert alert-warning text-center">
-
-                    <i class="mdi mdi-logout mdi-24px"></i>
-
-                    <strong>OUT Punch</strong>
-
-                    <br>
-
-                    Your IN punch is already recorded.
-                    Please capture your photo and location for OUT.
-
-                </div>
-
-                @php
-                    $punchType = 'out';
-                    $buttonText = 'Punch OUT';
-                    $buttonIcon = 'mdi-logout';
-                @endphp
-
-            @else
-
-                <div class="alert alert-success text-center">
-
-                    <i class="mdi mdi-check-circle mdi-36px"></i>
-
-                    <h5 class="mt-2">
-                        Attendance Completed
-                    </h5>
-
-                    <p class="mb-0">
-                        Both IN and OUT punches have already been recorded.
-                    </p>
-
-                </div>
-
-            @endif
-
-
-            @if(
-                !$outsideAttendance->in_punched_at ||
-                !$outsideAttendance->out_punched_at
-            )
-
-                {{-- Camera --}}
-
-                <div class="mb-4">
-
-                    <label class="form-label fw-bold">
-
-                        <i class="mdi mdi-camera-outline"></i>
-
-                        Capture Photo
-
-                    </label>
-
-                    <div class="camera-container">
-
-                        <video
-                            id="camera"
-                            autoplay
-                            playsinline>
-                        </video>
-
-                        <img
-                            id="photoPreview"
-                            alt="Captured Photo">
-
-                        <div
-                            id="cameraPlaceholder"
-                            class="camera-placeholder">
-
-                            <i class="mdi mdi-camera-off mdi-48px"></i>
-
-                            <span>
-                                Camera not started
-                            </span>
-
-                        </div>
-
-                    </div>
-
-                    <canvas id="canvas"></canvas>
-
-                    <div class="d-flex gap-2 mt-3">
-
-                        <button
-                            type="button"
-                            class="btn btn-primary flex-fill"
-                            id="startCamera">
-
-                            <i class="mdi mdi-camera"></i>
-
-                            Start Camera
-
-                        </button>
-
-                        <button
-                            type="button"
-                            class="btn btn-success flex-fill"
-                            id="capturePhoto"
-                            disabled>
-
-                            <i class="mdi mdi-camera-iris"></i>
-
-                            Capture Photo
-
-                        </button>
-
-                    </div>
-
-                </div>
-
-
-                {{-- GPS --}}
-
-                <div class="mb-4">
-
-                    <label class="form-label fw-bold">
-
-                        <i class="mdi mdi-crosshairs-gps"></i>
-
-                        Current Location
-
-                    </label>
-
-                    <div
-                        id="locationStatus"
-                        class="alert alert-warning location-status">
-
-                        <i class="mdi mdi-map-marker-question"></i>
-
-                        Waiting for GPS location...
-
-                    </div>
-
-                    <input
-                        type="hidden"
-                        id="latitude">
-
-                    <input
-                        type="hidden"
-                        id="longitude">
-
-                    <input
-                        type="hidden"
-                        id="accuracy">
-
-                </div>
-
-
-                {{-- Preview --}}
-
-                <div
-                    id="photoStatus"
-                    class="alert alert-secondary"
-                    style="display:none;">
-
-                    <i class="mdi mdi-camera-check"></i>
-
-                    Photo captured successfully.
-
-                </div>
-
-
-                {{-- Punch Button --}}
-
-                <button
-                    type="button"
-                    id="punchButton"
-                    class="btn btn-primary punch-button"
-                    disabled>
-
-                    <i class="mdi {{ $buttonIcon }}"></i>
-
-                    {{ $buttonText }}
-
-                </button>
-
-            @endif
-
-        </div>
-
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Outside Attendance Punch</title>
+    
+    <!-- Clean, lightweight styling font -->
+    <link href="https://googleapis.com" rel="stylesheet">
+    
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background-color: #f4f6f9;
+            color: #333;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 500px;
+            background: #ffffff;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+            overflow: hidden;
+            padding: 25px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .header h2 {
+            font-size: 22px;
+            color: #1e293b;
+            font-weight: 600;
+        }
+
+        .header p {
+            font-size: 13px;
+            color: #64748b;
+            margin-top: 4px;
+        }
+
+        .info-box {
+            background: #f8fafc;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 20px;
+        }
+
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 14px;
+            padding: 8px 0;
+        }
+
+        .info-row:not(:last-child) {
+            border-bottom: 1px solid #f1f5f9;
+        }
+
+        .label {
+            font-weight: 500;
+            color: #64748b;
+        }
+
+        .value {
+            font-weight: 600;
+            color: #0f172a;
+            text-align: right;
+        }
+
+        .alert {
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 14px;
+            text-align: center;
+            font-weight: 500;
+            margin-bottom: 20px;
+        }
+
+        .alert-in { background-color: #e0f2fe; color: #0369a1; }
+        .alert-out { background-color: #fef3c7; color: #b45309; }
+        .alert-success { background-color: #dcfce7; color: #15803d; }
+
+        .camera-box {
+            width: 100%;
+            height: 280px;
+            background: #000;
+            border-radius: 8px;
+            overflow: hidden;
+            position: relative;
+            margin-bottom: 15px;
+        }
+
+        #camera {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transform: scaleX(-1);
+            display: none;
+        }
+
+        #photoPreview {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: none;
+        }
+
+        .camera-placeholder {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #94a3b8;
+            font-size: 14px;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        button {
+            cursor: pointer;
+            border: none;
+            border-radius: 6px;
+            font-weight: 500;
+            font-size: 14px;
+            transition: background 0.2s;
+        }
+
+        .btn-secondary {
+            background: #e2e8f0;
+            color: #334155;
+            padding: 10px 15px;
+            flex: 1;
+        }
+
+        .btn-secondary:hover { background: #cbd5e1; }
+
+        .btn-action {
+            background: #2563eb;
+            color: #fff;
+            padding: 10px 15px;
+            flex: 1;
+        }
+
+        .btn-action:hover { background: #1d4ed8; }
+
+        .status-box {
+            background: #f1f5f9;
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 13px;
+            color: #475569;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-submit {
+            width: 100%;
+            background: #059669;
+            color: #fff;
+            padding: 14px;
+            font-size: 16px;
+            font-weight: 600;
+            border-radius: 8px;
+        }
+
+        .btn-submit:disabled {
+            background: #cbd5e1;
+            color: #94a3b8;
+            cursor: not-allowed;
+        }
+
+        .btn-submit:not(:disabled):hover { background: #047857; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <h2>Outside Attendance</h2>
+        <p>Field GPS & Photo Verification</p>
     </div>
 
+    <!-- Info Section -->
+    <div class="info-box">
+        <div class="info-row">
+            <span class="label">Employee</span>
+            <span class="value">{{ $outsideAttendance->employee->name ?? 'Arjanan' }}</span>
+        </div>
+        <div class="info-row">
+            <span class="label">Location</span>
+            <span class="value">{{ $outsideAttendance->location_name ?? 'Salem' }}</span>
+        </div>
+        <div class="info-row">
+            <span class="label">Address</span>
+            <span class="value">{{ $outsideAttendance->address ?? 'Salem' }}</span>
+        </div>
+        <div class="info-row">
+            <span class="label">Date</span>
+            <span class="value">{{ isset($outsideAttendance->work_date) ? $outsideAttendance->work_date->format('d-m-Y') : date('d-m-Y') }}</span>
+        </div>
+    </div>
+
+    <!-- Dynamic Status Banner -->
+    @if(!($outsideAttendance->in_punched_at ?? false))
+        <div class="alert alert-in"><strong>IN Punch Mode</strong><br>Ready to capture photo and location.</div>
+        @php $punchType = 'in'; $btnText = 'Submit Punch IN'; @endphp
+    @elseif(!($outsideAttendance->out_punched_at ?? false))
+        <div class="alert alert-out"><strong>OUT Punch Mode</strong><br>IN stamp verified. Ready to capture OUT exit parameters.</div>
+        @php $punchType = 'out'; $btnText = 'Submit Punch OUT'; @endphp
+    @else
+        <div class="alert alert-success"><strong>Attendance Completed</strong><br>Both check-in and check-out logs are safely recorded today.</div>
+    @endif
+
+    @if(!($outsideAttendance->in_punched_at ?? false) || !($outsideAttendance->out_punched_at ?? false))
+        <!-- Camera Stream Interface Box -->
+        <div class="camera-box">
+            <div id="placeholder" class="camera-placeholder">Camera has not been initialized</div>
+            <video id="camera" autoplay playsinline></video>
+            <img id="photoPreview" alt="Captured Frame">
+        </div>
+        <canvas id="canvas" width="640" height="480" style="display: none;"></canvas>
+
+        <div class="btn-group">
+            <button type="button" class="btn-secondary" id="startBtn">Start Camera</button>
+            <button type="button" class="btn-action" id="captureBtn" disabled>Capture Snapshot</button>
+        </div>
+
+        <!-- GPS Verification Status Badge -->
+        <div id="gpsStatus" class="status-box">
+            Waiting for device GPS location accuracy verification...
+        </div>
+
+        <!-- Hidden input forms parameters -->
+        <input type="hidden" id="lat"><input type="hidden" id="lng"><input type="hidden" id="acc">
+
+        <!-- Final Submission Button -->
+        <button type="button" id="submitBtn" class="btn-submit" disabled>{{ $btnText }}</button>
+    @endif
 </div>
 
-
-@include('content.alert.alert')
-
-@endsection
-
-
-@section('page-script')
-
 <script>
-
-$(document).ready(function () {
-
-    let stream = null;
-
-    let capturedPhoto = null;
-
-    let gpsReady = false;
-
-    let photoReady = false;
-
-
+document.addEventListener('DOMContentLoaded', function() {
     const video = document.getElementById('camera');
-
-    const canvas = document.getElementById('canvas');
-
     const preview = document.getElementById('photoPreview');
+    const placeholder = document.getElementById('placeholder');
+    const canvas = document.getElementById('canvas');
+    const startBtn = document.getElementById('startBtn');
+    const captureBtn = document.getElementById('captureBtn');
+    const submitBtn = document.getElementById('submitBtn');
+    const gpsStatus = document.getElementById('gpsStatus');
 
-    const startCameraButton = $('#startCamera');
+    let streamObj = null;
+    let hasGps = false;
+    let hasPhoto = false;
 
-    const captureButton = $('#capturePhoto');
-
-    const punchButton = $('#punchButton');
-
-
-    /*
-    |--------------------------------------------------------------------------
-    | START CAMERA
-    |--------------------------------------------------------------------------
-    */
-
-    startCameraButton.on('click', async function () {
-
+    // Camera Hardware Access Engine
+    startBtn.addEventListener('click', async function() {
         try {
-
-            stream = await navigator.mediaDevices.getUserMedia({
-
-                video: {
-                    facingMode: 'user'
-                },
-
-                audio: false
-
-            });
-
-
-            video.srcObject = stream;
-
-            $('#cameraPlaceholder').hide();
-
-            captureButton.prop('disabled', false);
-
-            startCameraButton
-                .html('<i class="mdi mdi-camera"></i> Camera Started')
-                .removeClass('btn-primary')
-                .addClass('btn-success');
-
-
-        } catch (error) {
-
-            console.error(error);
-
-            Swal.fire({
-
-                icon: 'error',
-
-                title: 'Camera Permission Required',
-
-                text: 'Please allow camera permission to capture your attendance photo.'
-
-            });
-
+            streamObj = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" }, audio: false });
+            video.srcObject = streamObj;
+            video.style.display = 'block';
+            placeholder.style.display = 'none';
+            preview.style.display = 'none';
+            captureBtn.removeAttribute('disabled');
+        } catch (err) {
+            alert('Hardware Access Rejection: Please allow camera system parameters inside browser.');
         }
-
     });
 
-
-    /*
-    |--------------------------------------------------------------------------
-    | CAPTURE PHOTO
-    |--------------------------------------------------------------------------
-    */
-
-    captureButton.on('click', function () {
-
-        if (!stream) {
-
-            return;
-
-        }
-
-
-        const width = video.videoWidth;
-
-        const height = video.videoHeight;
-
-
-        canvas.width = width;
-
-        canvas.height = height;
-
-
+    // Capture Static Frame Image
+    captureBtn.addEventListener('click', function() {
+        if (!streamObj) return;
         const context = canvas.getContext('2d');
-
-
-        /*
-        |--------------------------------------------------------------------------
-        | Mirror correction
-        |--------------------------------------------------------------------------
-        */
-
-        context.save();
-
-        context.scale(-1, 1);
-
-        context.drawImage(
-            video,
-            -width,
-            0,
-            width,
-            height
-        );
-
-        context.restore();
-
-
-        capturedPhoto = canvas.toDataURL(
-            'image/jpeg',
-            0.85
-        );
-
-
-        preview.src = capturedPhoto;
-
+        context.drawImage(video, 0, 0, canvas.width, canvas.height);
+        
+        preview.src = canvas.toDataURL('image/jpeg');
         preview.style.display = 'block';
-
         video.style.display = 'none';
-
-
-        photoReady = true;
-
-
-        $('#photoStatus')
-            .removeClass('alert-secondary')
-            .addClass('alert-success')
-            .html(
-                '<i class="mdi mdi-camera-check"></i> ' +
-                'Photo captured successfully.'
-            )
-            .show();
-
-
-        checkPunchReady();
-
+        
+        hasPhoto = true;
+        checkFormValidity();
     });
 
-
-    /*
-    |--------------------------------------------------------------------------
-    | GET GPS LOCATION
-    |--------------------------------------------------------------------------
-    */
-
+    // Native Browser Geolocation Engine
     if (navigator.geolocation) {
-
         navigator.geolocation.getCurrentPosition(
-
-            function (position) {
-
-                const latitude =
-                    position.coords.latitude;
-
-                const longitude =
-                    position.coords.longitude;
-
-                const accuracy =
-                    position.coords.accuracy;
-
-
-                $('#latitude').val(latitude);
-
-                $('#longitude').val(longitude);
-
-                $('#accuracy').val(accuracy);
-
-
-                gpsReady = true;
-
-
-                $('#locationStatus')
-                    .removeClass('alert-warning')
-                    .addClass('alert-success')
-                    .html(
-
-                        '<i class="mdi mdi-map-marker-check"></i> ' +
-
-                        '<strong>Location captured</strong><br>' +
-
-                        'Latitude: ' +
-                        latitude.toFixed(7) +
-
-                        '<br>Longitude: ' +
-                        longitude.toFixed(7) +
-
-                        '<br>Accuracy: ' +
-                        accuracy.toFixed(2) +
-                        ' meters'
-
-                    );
-
-
-                checkPunchReady();
-
-            },
-
-            function (error) {
-
-                console.error(error);
-
-
-                $('#locationStatus')
-                    .removeClass('alert-warning')
-                    .addClass('alert-danger')
-                    .html(
-
-                        '<i class="mdi mdi-map-marker-off"></i> ' +
-
-                        '<strong>Unable to get location.</strong><br>' +
-
-                        'Please enable GPS/location permission and try again.'
-
-                    );
-
-            },
-
-            {
-
-                enableHighAccuracy: true,
-
-                timeout: 15000,
-
-                maximumAge: 0
-
-            }
-
-        );
-
-    } else {
-
-        $('#locationStatus')
-            .removeClass('alert-warning')
-            .addClass('alert-danger')
-            .text(
-                'GPS is not supported by this browser.'
-            );
-
-    }
-
-
-    /*
-    |--------------------------------------------------------------------------
-    | CHECK PUNCH READY
-    |--------------------------------------------------------------------------
-    */
-
-    function checkPunchReady() {
-
-        if (
-            gpsReady &&
-            photoReady
-        ) {
-
-            punchButton.prop(
-                'disabled',
-                false
-            );
-
-        }
-
-    }
-
-
-    /*
-    |--------------------------------------------------------------------------
-    | PUNCH
-    |--------------------------------------------------------------------------
-    */
-
-    punchButton.on('click', function () {
-
-        if (!gpsReady || !photoReady) {
-
-            Swal.fire({
-
-                icon: 'warning',
-
-                title: 'Incomplete',
-
-                text: 'Please capture your photo and GPS location before punching.'
-
-            });
-
-            return;
-
-        }
-
-
-        const punchType = "{{ $punchType ?? '' }}";
-
-        const punchText =
-            punchType === 'in'
-                ? 'IN'
-                : 'OUT';
-
-
-        Swal.fire({
-
-            title: 'Confirm ' + punchText + ' Punch',
-
-            text:
-                'Your photo and current GPS location will be recorded.',
-
-            icon: 'question',
-
-            showCancelButton: true,
-
-            confirmButtonText:
-                'Yes, Punch ' + punchText,
-
-            cancelButtonText: 'Cancel',
-
-            reverseButtons: true
-
-        }).then(function (result) {
-
-            if (!result.isConfirmed) {
-
-                return;
-
-            }
-
-
-            showLoader();
-
-
-            $.ajax({
-
-                url:
-                    "{{ route('submit-punch', ['token' => $outsideAttendance->punch_token]) }}",
-
-                type: 'POST',
-
-                data: {
-
-                    _token:
-                        "{{ csrf_token() }}",
-
-                    punch_type:
-                        punchType,
-
-                    latitude:
-                        $('#latitude').val(),
-
-                    longitude:
-                        $('#longitude').val(),
-
-                    accuracy:
-                        $('#accuracy').val(),
-
-                    photo:
-                        capturedPhoto
-
-                },
-
-
-                success: function (response) {
-
-                    hideLoader();
-
-
-                    if (response.success) {
-
-                        Swal.fire({
-
-                            icon: 'success',
-
-                            title:
-                                punchText +
-                                ' Punch Successful',
-
-                            text:
-                                response.message,
-
-                            confirmButtonText:
-                                'OK'
-
-                        }).then(function () {
-
-                            location.reload();
-
-                        });
-
-                    } else {
-
-                        Swal.fire({
-
-                            icon: 'error',
-
-                            title: 'Unable to Punch',
-
-                            text:
-                                response.message
-
-                        });
-
-                    }
-
-                },
-
-
-                error: function (xhr) {
-
-                    hideLoader();
-
-
-                    const message =
-                        xhr.responseJSON?.message ||
-                        'Unable to submit attendance punch.';
-
-
-                    Swal.fire({
-
-                        icon: 'error',
-
-                        title: 'Punch Failed',
-
-                        text: message
-
-                    });
-
-                }
-
-            });
-
-        });
-
-    });
-
-
-    /*
-    |--------------------------------------------------------------------------
-    | STOP CAMERA
-    |--------------------------------------------------------------------------
-    */
-
-    window.addEventListener(
-        'beforeunload',
-        function () {
-
-            if (stream) {
-
-                stream
-                    .getTracks()
-                    .forEach(
-                        track => track.stop()
-                    );
-
-            }
-
-        }
-    );
-
-});
-
-
-/*
-|--------------------------------------------------------------------------
-| LOADER
-|--------------------------------------------------------------------------
-*/
-
-function showLoader() {
-
-    if ($('#loadingOverlay').length) {
-
-        $('#loadingOverlay').fadeIn();
-
-    }
-
-}
-
-
-function hideLoader() {
-
-    if ($('#loadingOverlay').length) {
-
-        $('#loadingOverlay').fadeOut();
-
-    }
-
-}
-
-</script>
-
-@endsection
+            function(pos) {
+                document.getElementById('lat').value = pos.coords.latitude;
+                document.getElementById('lng').value = pos.coords.longitude;
+                document.getElementById('acc').value = pos.coords.accuracy;
+                
+                gpsStatus.style.color = '#15803d';
+                gpsStatus.style.backgroundColor = '#dcfce7';
+                gpsStatus.textContent = 'GPS location successfully locked (' + pos.coords.latitude.toFixed(4) + ', ' + pos.coords.longitude.toFixed(4) + ')';hasGps = true;checkFormValidity();},
+function(err) 
+{gpsStatus.style.color = '#b91c1c';gpsStatus.style.backgroundColor = '#fee2e2';gpsStatus.textContent = 'GPS Capture Error: Access tracking permissions denied.';},
+{ enableHighAccuracy: true, timeout: 10000 });}
+function checkFormValidity() {if (hasGps && hasPhoto) {submitBtn.removeAttribute('disabled');}}
+submitBtn.addEventListener('click', function() {submitBtn.setAttribute('disabled', 'true');submitBtn.textContent = 'Sending...';const dataPayload = {punch_type: '{{ $punchType ?? "in" }}',latitude: document.getElementById('lat').value,longitude: document.getElementById('lng').value,image: preview.src,_token: '{{ csrf_token() }}'};
+fetch(window.location.href, {method: 'POST',headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },body: JSON.stringify(dataPayload)})
+.then(res => res.json()).then(data => {if(data.success) {window.location.reload();} else {alert('Error: ' + (data.message || 'Verification rejected.'));submitBtn.removeAttribute('disabled');submitBtn.textContent = 'Retry Submission';}}).catch(err => {alert('Transmission error. Check network channels.');submitBtn.removeAttribute('disabled');});
+});});

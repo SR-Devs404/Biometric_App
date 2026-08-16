@@ -175,7 +175,7 @@ public function store(Request $request)
     /**
  * Show employee punch page
  */
-public function punch($token)
+public function outpunch($token)
 {
     $outsideAttendance = OutsideAttendance::where(
         'punch_token',
@@ -223,6 +223,9 @@ public function punch($token)
  * 31 = Rejected
  * 32 = OUT Punched
  */
+    /**
+     * Process asynchronous In/Out punch data transmission.
+     */
 public function submitPunch(Request $request, $token)
 {
     /*
@@ -230,7 +233,6 @@ public function submitPunch(Request $request, $token)
     | Find Assignment
     |--------------------------------------------------------------------------
     */
-
     $outsideAttendance = OutsideAttendance::where(
         'punch_token',
         $token
@@ -243,13 +245,11 @@ public function submitPunch(Request $request, $token)
         ], 404);
     }
 
-
     /*
     |--------------------------------------------------------------------------
     | Check Work Date
     |--------------------------------------------------------------------------
     */
-
     if (
         Carbon::today()->toDateString() !==
         Carbon::parse($outsideAttendance->work_date)->toDateString()
@@ -260,296 +260,220 @@ public function submitPunch(Request $request, $token)
         ], 403);
     }
 
-
     /*
     |--------------------------------------------------------------------------
-    | Check Rejected
+    | Check Status Boundaries (Rejected / Verified)
     |--------------------------------------------------------------------------
     */
-
-    if ($outsideAttendance->status === OutsideAttendance::STATUS_REJECTED) {
-
+    if ((int)$outsideAttendance->status === 31) { // 31 = STATUS_REJECTED
         return response()->json([
             'success' => false,
             'message' => 'This outside attendance has been rejected.'
         ], 403);
     }
 
-
-    /*
-    |--------------------------------------------------------------------------
-    | Check Already Verified
-    |--------------------------------------------------------------------------
-    |
-    | Once admin verifies the attendance, no further punch should happen.
-    |
-    */
-
-    if ($outsideAttendance->status === OutsideAttendance::STATUS_VERIFIED) {
-
+    if ((int)$outsideAttendance->status === 30) { // 30 = STATUS_VERIFIED
         return response()->json([
             'success' => false,
             'message' => 'This attendance has already been verified.'
         ], 403);
     }
 
-
     /*
     |--------------------------------------------------------------------------
-    | Validate Request
+    | Validate Request Payload Constraints
     |--------------------------------------------------------------------------
     */
-
     $request->validate([
-
-        'latitude' => [
-            'required',
-            'numeric',
-            'between:-90,90'
-        ],
-
-        'longitude' => [
-            'required',
-            'numeric',
-            'between:-180,180'
-        ],
-
-        'accuracy' => [
-            'nullable',
-            'numeric',
-            'min:0'
-        ],
-
-        'photo' => [
-            'required',
-            'image',
-            'mimes:jpg,jpeg,png,webp',
-            'max:5120'
-        ],
-
+        'latitude'  => ['required', 'numeric', 'between:-90,90'],
+        'longitude' => ['required', 'numeric', 'between:-180,180'],
+        'accuracy'  => ['nullable', 'numeric', 'min:0'],
+        'image'     => ['required', 'string'], 
     ]);
 
-
     /*
     |--------------------------------------------------------------------------
-    | Determine IN / OUT
+    | Determine IN / OUT Stage
     |--------------------------------------------------------------------------
     */
-
     $punchType = null;
+    $directionType = 1; // Default 1 = In
+    $directionStr  = 'In';
 
-
-    /*
-    |--------------------------------------------------------------------------
-    | IN PUNCH
-    |--------------------------------------------------------------------------
-    |
-    | Assignment is waiting for first punch.
-    |
-    */
-
-    if (
-        $outsideAttendance->status ===
-        OutsideAttendance::STATUS_ASSIGNED
-    ) {
-
+    if ((int)$outsideAttendance->status === 28) { // 28 = STATUS_ASSIGNED
         $punchType = 'IN';
-
-    }
-
-
-    /*
-    |--------------------------------------------------------------------------
-    | OUT PUNCH
-    |--------------------------------------------------------------------------
-    |
-    | IN has already been punched.
-    |
-    */
-
-    elseif (
-        $outsideAttendance->status ===
-        OutsideAttendance::STATUS_PUNCHED
-    ) {
-
-        /*
-        |--------------------------------------------------------------------------
-        | Make sure IN exists
-        |--------------------------------------------------------------------------
-        */
-
+        $directionType = 1;
+        $directionStr  = 'In';
+    } 
+    elseif ((int)$outsideAttendance->status === 29) { // 29 = STATUS_PUNCHED (IN completed)
         if (empty($outsideAttendance->in_punched_at)) {
-
             return response()->json([
                 'success' => false,
                 'message' => 'IN punch is required before OUT punch.'
             ], 422);
         }
 
-
-        /*
-        |--------------------------------------------------------------------------
-        | Prevent duplicate OUT
-        |--------------------------------------------------------------------------
-        */
-
         if (!empty($outsideAttendance->out_punched_at)) {
-
             return response()->json([
                 'success' => false,
                 'message' => 'OUT punch has already been recorded.'
             ], 422);
         }
 
-
         $punchType = 'OUT';
-
-    }
-
-
-    /*
-    |--------------------------------------------------------------------------
-    | Invalid Status
-    |--------------------------------------------------------------------------
-    */
-
+        $directionType = 0; // 0 = Out
+        $directionStr  = 'Out';
+    } 
     else {
-
         return response()->json([
             'success' => false,
             'message' => 'This attendance is not available for punching.'
         ], 422);
     }
 
-
     /*
     |--------------------------------------------------------------------------
-    | Store Photo
+    | BASE64 DECODER & FILE STORAGE DISK INTERFACE
     |--------------------------------------------------------------------------
     */
-
     $photoPath = null;
+    $base64Image = $request->input('image');
 
-    if ($request->hasFile('photo')) {
+    try {
+        if (preg_match('/^data:image\/(\w+);base64,/', $base64Image, $matches)) {
+            $extension = strtolower($matches[1]); 
+            $base64Image = substr($base64Image, strpos($base64Image, ',') + 1);
 
-        $photoPath = $request->file('photo')->store(
-            'outside-attendance',
-            'public'
-        );
+            $imageBinary = base64_decode($base64Image);
+            if ($imageBinary === false) {
+                return response()->json(['success' => false, 'message' => 'Image decode sequence failed.'], 422);
+            }
+
+            $fileName = 'outside-attendance/' . $token . '_' . strtolower($punchType) . '_' . time() . '.' . $extension;
+            \Illuminate\Support\Facades\Storage::disk('public')->put($fileName, $imageBinary);
+            $photoPath = $fileName; 
+        } else {
+            return response()->json(['success' => false, 'message' => 'Invalid picture signature framework format.'], 422);
+        }
+    } catch (\Exception $e) {
+        return response()->json(['success' => false, 'message' => 'Failed to write snapshot block to disk storage.'], 500);
     }
 
-
     /*
     |--------------------------------------------------------------------------
-    | Current Time
+    | Commit Transaction State Changes Natively
     |--------------------------------------------------------------------------
     */
+    $punchedAt = Carbon::now('Asia/Kolkata');
+    $dbFormatTime = $punchedAt->toDateTimeString();
 
-    $punchedAt = Carbon::now();
+    // Fetch employee data structure context directly to pass into the punches table
+    $employee = \Illuminate\Support\Facades\DB::table('employees')
+        ->where('id', $outsideAttendance->employee_id)
+        ->first();
 
+    if (!$employee) {
+        return response()->json(['success' => false, 'message' => 'Associated employee profile mapping missing.'], 422);
+    }
 
-    /*
-    |--------------------------------------------------------------------------
-    | Save IN Punch
-    |--------------------------------------------------------------------------
-    */
+    // Generate a clean pseudo unique tracking identity reference block for auid checks
+    $generatedSerialNo = rand(100000, 999999);
 
     if ($punchType === 'IN') {
-
-        $outsideAttendance->in_latitude =
-            $request->latitude;
-
-        $outsideAttendance->in_longitude =
-            $request->longitude;
-
-        $outsideAttendance->in_accuracy =
-            $request->accuracy;
-
-        $outsideAttendance->in_photo =
-            $photoPath;
-
-        $outsideAttendance->in_punched_at =
-            $punchedAt;
+        $outsideAttendance->in_latitude   = $request->latitude;
+        $outsideAttendance->in_longitude  = $request->longitude;
+        $outsideAttendance->in_accuracy   = $request->accuracy;
+        $outsideAttendance->in_photo      = $photoPath;
+        $outsideAttendance->in_punched_at = $punchedAt;
+        $outsideAttendance->status        = 29; 
+        $outsideAttendance->save();
 
         /*
         |--------------------------------------------------------------------------
-        | STATUS = 29
-        | IN Punched
+        | CORE PUNCHES LEDGER AUTO-INSERTION PASSTHROUGH (IN STAMP)
         |--------------------------------------------------------------------------
         */
+        \Illuminate\Support\Facades\DB::table('punches')->insert([
+            'device_id'     => 0, // 0 tracks mobile/outside entries cleanly
+            'auid'          => $generatedSerialNo,
+            'serial_no'     => $generatedSerialNo,
+            'user_id'       => (int) $employee->id,
+            'employee_code' => (string) $employee->employee_code,
+            'employee_id'   => (int) $employee->id,
+            'punch_date'    => $dbFormatTime,
+            'status'        => 1,
+            'punch'         => 1,
+            'verify_mode'   => 'mobile_gps_photo',
+            'punch_type'    => 'mobile', // Enum tracker mapping column
+            'remarks'       => 'Logged via Mobile Outside Attendance Web Engine Link',
+            'created_at'    => Carbon::now('Asia/Kolkata'),
+            'updated_at'    => null,
+            'c1'            => (int) $directionType, // 1 = In
+            'c2'            => (string) $directionStr, // "In"
+            'processed'     => 0,
+            'shift_id'      => (int) ($employee->shift_id ?? 1),
+            'group_id'      => (int) ($employee->group_id ?? 1)
+        ]);
 
-        $outsideAttendance->status =
-            OutsideAttendance::STATUS_PUNCHED;
-
-        $outsideAttendance->save();
-
+        // Trigger dynamic attendance calculation hook engine if class available
+        if (class_exists(\App\Services\AttendanceService::class)) {
+            try {
+                app(\App\Services\AttendanceService::class)->updateAttendanceAfterPunch($employee, $dbFormatTime);
+            } catch (\Throwable $attEx) {
+                // Fail silently to safeguard submission response layout context returns
+            }
+        }
 
         return response()->json([
-            'success' => true,
-            'type' => 'IN',
-            'status' => OutsideAttendance::STATUS_PUNCHED,
-            'message' => 'IN punch recorded successfully.',
+            'success'    => true,
+            'type'       => 'IN',
+            'status'     => 29,
+            'message'    => 'IN punch recorded successfully and ledger synchronized.',
             'punched_at' => $punchedAt->format('d-m-Y h:i A'),
         ]);
     }
-
-
-    /*
-    |--------------------------------------------------------------------------
-    | Save OUT Punch
-    |--------------------------------------------------------------------------
-    */
 
     if ($punchType === 'OUT') {
-
-        $outsideAttendance->out_latitude =
-            $request->latitude;
-
-        $outsideAttendance->out_longitude =
-            $request->longitude;
-
-        $outsideAttendance->out_accuracy =
-            $request->accuracy;
-
-        $outsideAttendance->out_photo =
-            $photoPath;
-
-        $outsideAttendance->out_punched_at =
-            $punchedAt;
+        $outsideAttendance->out_latitude   = $request->latitude;
+        $outsideAttendance->out_longitude  = $request->longitude;
+        $outsideAttendance->out_accuracy   = $request->accuracy;
+        $outsideAttendance->out_photo      = $photoPath;
+        $outsideAttendance->out_punched_at = $punchedAt;
+        $outsideAttendance->status         = 32; 
+        $outsideAttendance->save();
 
         /*
         |--------------------------------------------------------------------------
-        | STATUS = 32
-        | OUT Punched
+        | CORE PUNCHES LEDGER AUTO-INSERTION PASSTHROUGH (OUT STAMP)
         |--------------------------------------------------------------------------
         */
-
-        $outsideAttendance->status = 32;
-
-        $outsideAttendance->save();
-
-
-        return response()->json([
-            'success' => true,
-            'type' => 'OUT',
-            'status' => 32,
-            'message' => 'OUT punch recorded successfully.',
-            'punched_at' => $punchedAt->format('d-m-Y h:i A'),
+        \Illuminate\Support\Facades\DB::table('punches')->insert([
+            'device_id'     => 0, 
+            'auid'          => $generatedSerialNo,
+            'serial_no'     => $generatedSerialNo,
+            'user_id'       => (int) $employee->id,
+            'employee_code' => (string) $employee->employee_code,
+            'employee_id'   => (int) $employee->id,
+            'punch_date'    => $dbFormatTime,
+            'status'        => 1,
+            'punch'         => 1,
+            'verify_mode'   => 'mobile_gps_photo',
+            'punch_type'    => 'mobile',
+            'remarks'       => 'Logged via Mobile Outside Attendance Web Engine Link',
+            'created_at'    => Carbon::now('Asia/Kolkata'),
+            'updated_at'    => null,
+            'c1'            => (int) $directionType, // 0 = Out
+            'c2'            => (string) $directionStr, // "Out"
+            'processed'     => 0,
+            'shift_id'      => (int) ($employee->shift_id ?? 1),
+            'group_id'      => (int) ($employee->group_id ?? 1)
         ]);
+
+if (class_exists(\App\Services\AttendanceService::class)) {
+    try {app(\App\Services\AttendanceService::class)->updateAttendanceAfterPunch($employee, $dbFormatTime);
+    } 
+    catch (\Throwable $attEx) {
+        
     }
-
-
-    /*
-    |--------------------------------------------------------------------------
-    | Fallback
-    |--------------------------------------------------------------------------
-    */
-
-    return response()->json([
-        'success' => false,
-        'message' => 'Unable to process punch.'
-    ], 422);
-}
-
-
+    }return response()->json(['success'    => true,'type'       => 'OUT','status'     => 32,'message'    => 'OUT punch recorded successfully and ledger synchronized.','punched_at' => $punchedAt->format('d-m-Y h:i A'),]);}return response()->json(['success' => false, 'message' => 'Execution context failure.'], 500);}
 }

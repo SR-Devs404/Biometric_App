@@ -34,6 +34,13 @@ $schedule->command('app:hikvision-punch-sync', ['2'])
     ->withoutOverlapping(15) // Protects the process state window for up to 15 minutes
    ->onOneServer(); // Prevents duplication loops if you scale out your servers
 
+
+
+   $schedule->command('app:hikvision-punch-sync', ['4'])
+    ->everyFiveMinutes() // CRITICAL: Run every 5 minutes instead of every 60 seconds
+    ->withoutOverlapping(15) // Protects the process state window for up to 15 minutes
+   ->onOneServer(); // Prevents duplication loops if you scale out your servers
+
         // ==========================================
         // ATTENDANCE UPDATE
         // EVERY 2 HOURS STARTING AT 09:15

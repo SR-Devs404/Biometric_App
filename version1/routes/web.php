@@ -104,7 +104,7 @@ Route::post('/leave-delete', [CRMController::class, 'leaveDelete'])->name('leave
 
 //biometric-web
 //punch
-Route::get('/punch', [BioMetricWebController::class, 'punchList'])->name('punch');
+Route::get('/punchList', [BioMetricWebController::class, 'punchList'])->name('punchList');
 Route::get('/device/test/{id}',[BioMetricWebController::class,'checkConnection'])->name('device/test');
 Route::get('/device/employee-sync/{id}', [BioMetricWebController::class, 'employeeSync'])->name('device/employee-sync');
 //employee
@@ -355,14 +355,7 @@ Route::get(
 
 Route::get('/outsideAttendance', [OutsideAttendanceController::class, 'outsideAttendanceList'])->name('outsideAttendance');
 Route::post('/store', [OutsideAttendanceController::class, 'store'])->name('store');
- Route::get('/punch/{token}', [
-            OutsideAttendanceController::class,
-            'punch'
-        ])->name('punch');
- Route::post('/punch/{token}', [
-            OutsideAttendanceController::class,
-            'submitPunch'
-        ])->name('submit-punch');
+ 
  Route::post('/verify', [
             OutsideAttendanceController::class,
             'verify'
@@ -371,5 +364,10 @@ Route::post('/store', [OutsideAttendanceController::class, 'store'])->name('stor
             OutsideAttendanceController::class,
             'statusUpdate'
         ])->name('status-update');
+
+
+// Single unified route entry points targeting the tokenized layout parameters
+Route::get('/attendance/outside/{token}', [OutsideAttendanceController::class, 'outpunch'])->name('outside-attendance.show');
+Route::post('/attendance/outside/{token}', [OutsideAttendanceController::class, 'submitPunch'])->name('outside-attendance.store');
 
 

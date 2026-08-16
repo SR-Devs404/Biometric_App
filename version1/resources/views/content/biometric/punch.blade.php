@@ -116,7 +116,7 @@ use Carbon\Carbon;
                         <button type="button" class="btn btn-danger ms-2" onclick="resetFilters()">Reset Filters</button>
 
         </div>
-        <form method="GET" action="{{ route('punch') }}" id="filterForm">
+        <form method="GET" action="{{ route('punchList') }}" id="filterForm">
             <div class="d-flex justify-content-between align-items-center row pt-4 pb-2 gap-4 gap-md-0 gx-5">
 
                 <div class="col-md-4 user_plan">
