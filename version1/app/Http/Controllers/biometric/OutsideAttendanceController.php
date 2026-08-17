@@ -177,40 +177,43 @@ public function store(Request $request)
  */
 public function outpunch($token)
 {
-    $outsideAttendance = OutsideAttendance::where(
-        'punch_token',
-        $token
-    )->firstOrFail();
+    // 1. Find record or throw a clean 404 if token is altered
+    $outsideAttendance = OutsideAttendance::where('punch_token', $token)->firstOrFail();
 
     /*
     |--------------------------------------------------------------------------
-    | Validate assignment
+    | Validate Workflow Status Boundaries
     |--------------------------------------------------------------------------
     */
+    $status = (int) $outsideAttendance->status;
 
-    if ($outsideAttendance->status != 1) {
+    // If already fully completed (32 = OUT Punched)
+    if ($status === 32) {
+        abort(403, 'This attendance log has already been fully completed today.');
+    }
+
+    // If rejected (31) or already verified by HR (30)
+    if (in_array($status, [30, 31])) {
+        abort(403, 'This attendance link is closed or has already been verified.');
+    }
+
+    // Secure Check: Ensure it is currently in an allowed punchable state (28 or 29)
+    if (!in_array($status, [28, 29])) {
         abort(403, 'This attendance link is no longer active.');
     }
 
     /*
     |--------------------------------------------------------------------------
-    | Check work date
+    | Check Work Date Validity
     |--------------------------------------------------------------------------
     */
-
-    if (
-        Carbon::today()->toDateString() !==
-        Carbon::parse($outsideAttendance->work_date)->toDateString()
-    ) {
+    if (Carbon::today()->toDateString() !== Carbon::parse($outsideAttendance->work_date)->toDateString()) {
         abort(403, 'This attendance link is not valid for today.');
     }
 
-    return view(
-        'content.biometric.outsidePunch',
-        compact('outsideAttendance')
-    );
+    // 2. Safely render view if all hardware conditions clear out
+    return view('content.biometric.outsidePunch', compact('outsideAttendance'));
 }
-
 /**
  * Employee IN / OUT Punch
  *
@@ -368,7 +371,7 @@ public function submitPunch(Request $request, $token)
     $dbFormatTime = $punchedAt->toDateTimeString();
 
     // Fetch employee data structure context directly to pass into the punches table
-    $employee = \Illuminate\Support\Facades\DB::table('employees')
+    $employee = DB::table('employees')
         ->where('id', $outsideAttendance->employee_id)
         ->first();
 
@@ -393,7 +396,7 @@ public function submitPunch(Request $request, $token)
         | CORE PUNCHES LEDGER AUTO-INSERTION PASSTHROUGH (IN STAMP)
         |--------------------------------------------------------------------------
         */
-        \Illuminate\Support\Facades\DB::table('punches')->insert([
+       DB::table('punches')->insert([
             'device_id'     => 0, // 0 tracks mobile/outside entries cleanly
             'auid'          => $generatedSerialNo,
             'serial_no'     => $generatedSerialNo,
@@ -404,7 +407,7 @@ public function submitPunch(Request $request, $token)
             'status'        => 1,
             'punch'         => 1,
             'verify_mode'   => 'mobile_gps_photo',
-            'punch_type'    => 'mobile', // Enum tracker mapping column
+            'punch_type'    => 'web', // Enum tracker mapping column
             'remarks'       => 'Logged via Mobile Outside Attendance Web Engine Link',
             'created_at'    => Carbon::now('Asia/Kolkata'),
             'updated_at'    => null,
@@ -447,7 +450,7 @@ public function submitPunch(Request $request, $token)
         | CORE PUNCHES LEDGER AUTO-INSERTION PASSTHROUGH (OUT STAMP)
         |--------------------------------------------------------------------------
         */
-        \Illuminate\Support\Facades\DB::table('punches')->insert([
+        DB::table('punches')->insert([
             'device_id'     => 0, 
             'auid'          => $generatedSerialNo,
             'serial_no'     => $generatedSerialNo,
@@ -458,7 +461,7 @@ public function submitPunch(Request $request, $token)
             'status'        => 1,
             'punch'         => 1,
             'verify_mode'   => 'mobile_gps_photo',
-            'punch_type'    => 'mobile',
+            'punch_type'    => 'web',
             'remarks'       => 'Logged via Mobile Outside Attendance Web Engine Link',
             'created_at'    => Carbon::now('Asia/Kolkata'),
             'updated_at'    => null,

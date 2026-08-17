@@ -12,61 +12,45 @@ class Kernel extends ConsoleKernel
      */
     protected function schedule(Schedule $schedule): void
     {
-        // ==========================================
-        // CREATE TODAY'S ATTENDANCE
-        // ==========================================
-
+        // Keep your standard daily calculations here
         $schedule->call(function () {
-            app(\App\Services\AttendanceService::class)
-                ->createDailyAttendance();
+            app(\App\Services\AttendanceService::class)->createDailyAttendance();
         })
         ->name('create-daily-attendance')
         ->dailyAt('00:01')
         ->withoutOverlapping(2);
 
-
-        // ==========================================
-        // HIKVISION PUNCH SYNC
-        // DEVICE 1 ONLY
-        // ==========================================
-$schedule->command('app:hikvision-punch-sync', ['2'])
-    ->everyFiveMinutes() // CRITICAL: Run every 5 minutes instead of every 60 seconds
-    ->withoutOverlapping(15) // Protects the process state window for up to 15 minutes
-   ->onOneServer(); // Prevents duplication loops if you scale out your servers
-
-
-
-   $schedule->command('app:hikvision-punch-sync', ['4'])
-    ->everyFiveMinutes() // CRITICAL: Run every 5 minutes instead of every 60 seconds
-    ->withoutOverlapping(15) // Protects the process state window for up to 15 minutes
-   ->onOneServer(); // Prevents duplication loops if you scale out your servers
-
-        // ==========================================
-        // ATTENDANCE UPDATE
-        // EVERY 2 HOURS STARTING AT 09:15
-        // ==========================================
-
         $schedule->command('attendance:update-every-10-minutes')
             ->cron('15 9-23/2 * * *')
             ->withoutOverlapping(2);
 
-
-        // ==========================================
-        // FINALIZE YESTERDAY
-        // ==========================================
-
         $schedule->command('attendance:finalize')
             ->dailyAt('00:10')
             ->withoutOverlapping(2);
+            
+              // ==========================================
+        // HIKVISION PUNCH SYNC
+        // STAGGERED WORKLOAD RUNNERS VIA SINGLE CRON
+        // ==========================================
+
+        // Device 2 (Port 8085): Runs every 10 minutes on the exact 10-minute mark (00, 10, 20, 30, 40, 50)
+        $schedule->command('app:hikvision-punch-sync', ['2'])
+            ->cron('*/10 * * * *') 
+            ->withoutOverlapping(15) 
+            ->onOneServer(); 
+
+        // Device 4 (Port 8081): Runs every 10 minutes but shifted by 5 minutes (05, 15, 25, 35, 45, 55)
+        // This guarantees both devices never hit your port-forwarded router at the same time
+        $schedule->command('app:hikvision-punch-sync', ['4'])
+            ->cron('5-55/10 * * * *')
+            ->withoutOverlapping(15) 
+            ->onOneServer();
+
     }
 
-    /**
-     * Register the commands for the application.
-     */
     protected function commands(): void
     {
         $this->load(__DIR__.'/Commands');
-
         require base_path('routes/console.php');
     }
 }

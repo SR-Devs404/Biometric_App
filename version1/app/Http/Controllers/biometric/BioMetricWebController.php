@@ -538,9 +538,7 @@ class BioMetricWebController extends Controller
     |--------------------------------------------------------------------------
     */
 
-    $devices = $deviceQuery
-        ->where('status', 1)
-        ->get();
+    $devices = $deviceQuery->get();
 
 
     /*
@@ -1152,9 +1150,7 @@ public function employeeList(Request $request)
     |--------------------------------------------------------------------------
     */
 
-    $devices = $deviceQuery
-        ->where('status', 1)
-        ->get();
+    $devices = $deviceQuery->get();
 
     $shifts = $shiftQuery
         ->where('status', 1)
@@ -2229,9 +2225,7 @@ if ($user->role_id == 1) {
     |--------------------------------------------------------------------------
     */
 
-    $devices = $deviceQuery
-        ->where('status', 1)
-        ->get();
+    $devices = $deviceQuery->get();
 
     $shifts = $shiftQuery
         ->where('status', 1)
@@ -4038,7 +4032,7 @@ public function otListAdmin($request)
 
         $roles = Role::where('status', 1)->get();
 
-        $devices = Device::where('status', 1)->get();
+     $devices = Device::query()->get();
 
         $departments = Department::where('status', 1)->get();
 
@@ -4111,8 +4105,7 @@ public function otListAdmin($request)
             ->get();
 
 
-        $devices = Device::whereIn('id', $deviceIDs)
-            ->where('status', 1)
+        $devices = Device::whereIn('id', $deviceIDs)          
             ->get();
 
 

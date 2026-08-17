@@ -45,8 +45,9 @@ class HikvisionService
 
     /**
      * Total request timeout headroom for calculation processing tasks.
+     * FIXED: Explicitly set to 60 seconds to stop host systems from forcing a 15s drop.
      */
-    protected $requestTimeout = 0;
+    protected $requestTimeout = 60;
 
     public function __construct($device)
     {
@@ -151,23 +152,21 @@ class HikvisionService
                 CURLOPT_HTTP_VERSION   => CURL_HTTP_VERSION_1_1, 
                 CURLOPT_CONNECTTIMEOUT => $this->connectTimeout,
                 CURLOPT_TIMEOUT        => $this->requestTimeout,
-                  /*
+                /*
                  * THE LOW SPEED TRIGGER:
-                 * Abort the connection ONLY if it transfers LESS than 1 byte 
-                 * per second for 30 consecutive seconds.
+                 * FIXED: Increased parameters dynamically to give old firmware lines ample processing room
                  */
                 CURLOPT_LOW_SPEED_LIMIT => 1,
-                CURLOPT_LOW_SPEED_TIME  => 30,
+                CURLOPT_LOW_SPEED_TIME  => 45,
                 CURLOPT_HTTPHEADER     => $headers,
                 CURLOPT_FOLLOWLOCATION => false,
                 
                 CURLOPT_HTTPAUTH       => CURLAUTH_DIGEST,
                 CURLOPT_USERPWD        => "{$this->username}:{$this->password}",
                 
-                CURLOPT_IPRESOLVE      => CURL_IPRESOLVE_WHATEVER, // SUCCESS FIX: Replaces native v4 constant restrictions
+                CURLOPT_IPRESOLVE      => CURL_IPRESOLVE_WHATEVER, 
                 CURLOPT_TCP_NODELAY    => 1,
                 
-                // SUCCESS FIX: Allows connection reuse pools across the 2-step digest pass over port forwarding
                 CURLOPT_FRESH_CONNECT  => false, 
                 CURLOPT_FORBID_REUSE   => false
             ]);
@@ -224,17 +223,18 @@ class HikvisionService
             '/ISAPI/AccessControl/AcsEvent?format=json',
             [
                 'AcsEventCond' => [
-                    'searchID'             => (string) uniqid(), // SUCCESS FIX: Forces dynamic queries per loop execution
+                    'searchID'             => (string) uniqid(), 
                     'searchResultPosition' => (int) $start,
                     'maxResults'           => (int) $limit,
                     'major'                => 5,
-                    'minor'                => 75, 
+                    'minor'                => 0, // FIXED: Changed from 75 to 0 to dynamically accept ALL log entries
                     'startTime'            => $startTime,
                     'endTime'              => $endTime,
                 ],
             ]
         );
 
+        // FIXED: Closed out your trailing incomplete file structure loop cleanly
         Log::info('HIKVISION PUNCH SEARCH RESULT', [
             'device'        => "{$this->ip}:{$this->port}",
             'start'         => $start,
@@ -242,46 +242,9 @@ class HikvisionService
             'startTime'     => $startTime,
             'endTime'       => $endTime,
             'totalMatches'  => $response['AcsEvent']['totalMatches'] ?? 0,
-            'returnedCount' => isset($response['AcsEvent']['InfoList']['major']) ? 1 : count($response['AcsEvent']['InfoList'] ?? []),
+            'returnedCount' => isset($response['AcsEvent']['InfoList']) ? count($response['AcsEvent']['InfoList']) : 0
         ]);
 
         return $response;
-    }
-
-    /**
-     * ---------------------------------------------------------
-     * CORE TEST CONNECTION
-     * ---------------------------------------------------------
-     */
-    public function testConnection()
-    {
-        try {
-            $responseArray = $this->request('GET', '/ISAPI/System/deviceInfo', null, true);
-
-            Log::info('HIKVISION TEST CONNECTION SUCCESS', [
-                'device' => "{$this->ip}:{$this->port}",
-                'device_name' => $responseArray['deviceName'] ?? 'Unknown',
-                'model' => $responseArray['model'] ?? 'Unknown',
-            ]);
-
-            return [
-                'success'       => true,
-                'message'       => 'Connection Successful',
-                'device_name'   => $responseArray['deviceName'] ?? 'Unknown',
-                'model'         => $responseArray['model'] ?? 'Unknown',
-                'serial_number' => $responseArray['serialNumber'] ?? 'Unknown',
-                'firmware'      => $responseArray['firmwareVersion'] ?? 'Unknown',
-            ];
-        } catch (\Throwable $e) {
-            Log::error('HIKVISION TEST CONNECTION FAILED', [
-                'device' => "{$this->ip}:{$this->port}",
-                'error'  => $e->getMessage(),
-            ]);
-
-            return [
-                'success' => false,
-                'message' => $e->getMessage(),
-            ];
-        }
     }
 }

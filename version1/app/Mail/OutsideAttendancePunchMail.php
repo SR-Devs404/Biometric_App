@@ -26,12 +26,13 @@ class OutsideAttendancePunchMail extends Mailable
      */
     public function build()
     {
-        $punchUrl = route('punch', [
+        // FIXED: Generates the dynamic URL using your named route "outside-attendance.show"
+        $punchUrl = route('outside-attendance.show', [
             'token' => $this->outsideAttendance->punch_token
         ]);
 
-        return $this->subject('Outside Attendance Punch Request')
-            ->view('content.biometric.outsidePunch')
+        return $this->subject('Action Required: Outside Attendance Punch Link')
+            ->view('content.emails.outsidePunchNotification')
             ->with([
                 'outsideAttendance' => $this->outsideAttendance,
                 'punchUrl' => $punchUrl,

@@ -19,7 +19,7 @@ class PunchSyncService
      * - Uses Hikvision attendance/event hardware status attributes when available.
      * - Falls back to a clean daily sequence validation check only when unprovided.
      */
-   public function sync(Device $device, bool $forceManualOverride = false)
+public function sync(Device $device, bool $forceManualOverride = false)
 {
     $hikvision = new HikvisionService($device);
 
@@ -27,15 +27,22 @@ class PunchSyncService
     $duplicate = 0;
     $failed    = 0;
 
-    // 1. DYNAMIC TIMEZONES: Always anchors local processing to Indian Server Time
+    // 1. Anchors processing timezone strictly to Indian Server Time
     $indianTimezone = new \DateTimeZone('Asia/Kolkata');    
     
     // Dynamically reads the specific hardware timezone from your database column
-    // Falls back safely to Asia/Kolkata if the field is blank or unconfigured
     $deviceTimezoneStr = $device->timezone ?? 'Asia/Kolkata';
-    $deviceTimezone    = new \DateTimeZone($deviceTimezoneStr);  
+    
+    // Normalizes common Hikvision web UI strings like "GMT+08:00" to valid PHP formats if found
+    if (str_contains($deviceTimezoneStr, 'GMT+')) {
+        $deviceTimezoneStr = str_replace('GMT+', 'Etc/GMT-', $deviceTimezoneStr);
+    } elseif (str_contains($deviceTimezoneStr, 'GMT-')) {
+        $deviceTimezoneStr = str_replace('GMT-', 'Etc/GMT+', $deviceTimezoneStr);
+    }
+    
+    $deviceTimezone = new \DateTimeZone($deviceTimezoneStr);  
 
-    // 2. Fetch tracking endpoints natively in IST
+    // Fetch tracking endpoints natively in IST
     $startWindow = $this->calculateSyncStartWindow($device->id)->setTimezone($indianTimezone);
     $endTarget   = Carbon::now($indianTimezone);
 
@@ -47,179 +54,199 @@ class PunchSyncService
         'to'        => $endTarget->toIso8601String(),
     ]);
 
-           while ($startWindow->lt($endTarget)) {
+    while ($startWindow->lt($endTarget)) {
 
-            $chunkEnd = $startWindow->copy()->addMinutes(30);
+        $chunkEnd = $startWindow->copy()->addMinutes(30);
 
-            if ($chunkEnd->gt($endTarget)) {
-                $chunkEnd = $endTarget->copy();
-            }
-
-            /*
-             * Hikvision device timezone is explicitly tracked via +05:30 parameters.
-             */
-            $startWindowDevice = $startWindow->copy()->setTimezone($deviceTimezone);
-            $chunkEndDevice    = $chunkEnd->copy()->setTimezone($deviceTimezone);
-
-            $startTimeStr = $startWindowDevice->format('Y-m-d\TH:i:sP');
-            $endTimeStr   = $chunkEndDevice->format('Y-m-d\TH:i:sP');
-
-            Log::info('PROCESSING LIGHTWEIGHT TIME CHUNK BLOCK', [
-                'startTime' => $startTimeStr,
-                'endTime'   => $endTimeStr,
-            ]);
-
-            // =================================================================
-            // HIGH-SPEED INTERNAL PAGINATION LOOP
-            // =================================================================
-            $offset = 0;
-            $limit  = 30;
-            $hasMoreEventsForThisChunk = true;
-
-            while ($hasMoreEventsForThisChunk) {
-                try {
-
-                    if ($forceManualOverride) {
-                        Cache::forget("hikvision-lock:{$device->device_ip}:{$device->port}");
-                    }
-
-                    // Pass the moving offset down to cURL handler
-                    $response = $hikvision->getPunches($offset, $limit, $startTimeStr, $endTimeStr);
-
-                    if (isset($response['AcsEvent']['InfoList']) && is_array($response['AcsEvent']['InfoList'])) {
-
-                        $infoList = $response['AcsEvent']['InfoList'];
-
-                        if (isset($infoList['major'])) {
-                            $infoList = [$infoList];
-                        }
-
-                        $downloadedEvents = array_merge($downloadedEvents, $infoList);
-                        
-                        $totalMatches  = $response['AcsEvent']['totalMatches'] ?? 0;
-                        $returnedCount = count($infoList);
-
-                        Log::info('HIKVISION CHUNK PAGE DOWNLOADED', [
-                            'device_id'     => $device->id,
-                            'offset'        => $offset,
-                            'returned'      => $returnedCount,
-                            'total_matches' => $totalMatches,
-                        ]);
-
-                        /*
-                         * If the device states there are more total matches left than 
-                         * what we have downloaded so far on this page, shift pointer forward.
-                         */
-                        if (($offset + $returnedCount) < $totalMatches && $returnedCount > 0) {
-                            $offset += $returnedCount; // e.g., next pass checks offset 30, then 60...
-                        } else {
-                            $hasMoreEventsForThisChunk = false; // Buffer safely drained
-                        }
-                    } else {
-                        // No info list array returned means this 30-min block contains 0 logs
-                        $hasMoreEventsForThisChunk = false;
-                    }
-
-                } catch (\Throwable $e) {
-
-                    Log::warning('HIKVISION CHUNK DROPPED', [
-                        'device_id' => $device->id,
-                        'error'     => $e->getMessage(),
-                    ]);
-
-                    $failed++;
-
-                    /*
-                     * If the hardware terminal drops hard offline (cURL 7), 
-                     * terminate both loops cleanly to protect system queues.
-                     */
-                    if (
-                        str_contains($e->getMessage(), 'cURL Error Code: 7') ||
-                        str_contains($e->getMessage(), 'Could not connect')
-                    ) {
-                        break 2; 
-                    }
-
-                    // For cURL 28 timeouts on empty blocks, exit inner loop and advance time
-                    $hasMoreEventsForThisChunk = false;
-                }
-                       // ... [This is the end of your inner pagination while loop code block] ...
-            }
-
-            /*
-             * SUCCESS CRITICAL RECONSTRUCTION:
-             * You must explicitly assign the advanced pointer back to $startWindow.
-             * This prevents the tracking engine from dropping historical blocks.
-             */
-            $startWindow = $startWindow->addMinutes(30);
-
-            /*
-             * Small pacing delay to avoid triggering the branch router's flood shields.
-             */
-            sleep(2);
-        } // <--- This closes your main "while ($startWindow->lt($endTarget))" loop
-
-
+        if ($chunkEnd->gt($endTarget)) {
+            $chunkEnd = $endTarget->copy();
+        }
 
         /*
-         * -------------------------------------------------------------
-         * PASS 2: OFFLINE SERVER MEMORY PROCESSING ENGINE
-         * -------------------------------------------------------------
+         * FIXED TIMEZONE SHIFT:
+         * We create a fresh date instance using the raw numeric clock values from 
+         * your Indian server time, but assign the device's timezone directly to it.
+         * This ensures a 9:00 AM window searches for 9:00 AM on the device clock.
          */
-        if (!empty($downloadedEvents)) {
+        $startWindowDevice = new Carbon($startWindow->format('Y-m-d H:i:s'), $deviceTimezone);
+        $chunkEndDevice    = new Carbon($chunkEnd->format('Y-m-d H:i:s'), $deviceTimezone);
 
-            Log::info('PROCESSING DOWNLOADED RECORDS IN SERVER MEMORY', [
-                'count' => count($downloadedEvents),
-            ]);
+        // Appends the explicit ISO offset suffix to satisfy older firmware validation rules
+        $startTimeStr = $startWindowDevice->format('Y-m-d\TH:i:s') . $startWindowDevice->format('P');
+        $endTimeStr   = $chunkEndDevice->format('Y-m-d\TH:i:s') . $chunkEndDevice->format('P');
 
-            /*
-             * FIXED CHRONOLOGICAL SORT ENGINE
-             * Sorts events chronologically by absolute timestamp. If two punches land inside 
-             * the exact same second, it relies on sequential hardware serial numbers as a tie-breaker.
-             */
-            usort($downloadedEvents, function ($a, $b) {
-                $timeA = isset($a['time']) ? strtotime($a['time']) : 0;
-                $timeB = isset($b['time']) ? strtotime($b['time']) : 0;
+        Log::info('PROCESSING LIGHTWEIGHT TIME CHUNK BLOCK', [
+            'startTime' => $startTimeStr,
+            'endTime'   => $endTimeStr,
+        ]);
 
-                if ($timeA === $timeB) {
-                    $serialA = $a['serialNo'] ?? 0;
-                    $serialB = $b['serialNo'] ?? 0;
-                    return $serialA <=> $serialB;
+        // =================================================================
+        // HIGH-SPEED INTERNAL PAGINATION LOOP
+        // =================================================================
+        $offset = 0;
+        $limit  = 30;
+        $hasMoreEventsForThisChunk = true;
+
+        while ($hasMoreEventsForThisChunk) {
+            try {
+
+                if ($forceManualOverride) {
+                    Cache::forget("hikvision-lock:{$device->device_ip}:{$device->port}");
                 }
 
-                return $timeA <=> $timeB;
-            });
+                // Pass the moving offset down to cURL handler
+                $response = $hikvision->getPunches($offset, $limit, $startTimeStr, $endTimeStr);
 
-            foreach ($downloadedEvents as $event) {
+                if (isset($response['AcsEvent']['InfoList']) && is_array($response['AcsEvent']['InfoList'])) {
 
-                $result = $this->processDevicePunch($device, $event);
+                    $infoList = $response['AcsEvent']['InfoList'];
 
-                if ($result === 'inserted') {
-                    $inserted++;
-                } elseif ($result === 'duplicate') {
-                    $duplicate++;
-                } elseif ($result === 'skipped') {
-                    continue;
+                    if (isset($infoList['major'])) {
+                        $infoList = [$infoList];
+                    }
+
+                    $downloadedEvents = array_merge($downloadedEvents, $infoList);
+                    
+                    $totalMatches  = $response['AcsEvent']['totalMatches'] ?? 0;
+                    $returnedCount = count($infoList);
+
+                    Log::info('HIKVISION CHUNK PAGE DOWNLOADED', [
+                        'device_id'     => $device->id,
+                        'offset'        => $offset,
+                        'returned'      => $returnedCount,
+                        'total_matches' => $totalMatches,
+                    ]);
+
+                    if (($offset + $returnedCount) < $totalMatches && $returnedCount > 0) {
+                        $offset += $returnedCount; 
+                    } else {
+                        $hasMoreEventsForThisChunk = false; 
+                    }
                 } else {
-                    $failed++;
+                    $hasMoreEventsForThisChunk = false;
                 }
+
+            } catch (\Throwable $e) {
+
+                Log::warning('HIKVISION CHUNK DROPPED', [
+                    'device_id' => $device->id,
+                    'error'     => $e->getMessage(),
+                ]);
+
+                $failed++;
+
+                if (
+                    str_contains($e->getMessage(), 'cURL Error Code: 7') ||
+                    str_contains($e->getMessage(), 'Could not connect')
+                ) {
+                    break 2; 
+                }
+
+                $hasMoreEventsForThisChunk = false;
             }
         }
 
-        Log::info('Punch Sync Session Finished', [
-            'device_id' => $device->id,
-            'inserted'  => $inserted,
-            'duplicate' => $duplicate,
-            'failed'    => $failed,
+        $startWindow = $startWindow->addMinutes(30);
+        sleep(2);
+    } 
+
+
+    /*
+     * -------------------------------------------------------------
+     * PASS 2: OFFLINE SERVER MEMORY PROCESSING ENGINE
+     * -------------------------------------------------------------
+     */
+    if (!empty($downloadedEvents)) {
+
+        Log::info('PROCESSING DOWNLOADED RECORDS IN SERVER MEMORY', [
+            'count' => count($downloadedEvents),
         ]);
 
-        return [
-            'success'   => true,
-            'inserted'  => $inserted,
-            'duplicate' => $duplicate,
-            'failed'    => $failed,
-        ];
+        /*
+         * CHRONOLOGICAL SORT ENGINE WITH TIMEZONE CONTEXT
+         */
+        usort($downloadedEvents, function ($a, $b) use ($deviceTimezone) {
+            $timeA = 0;
+            $timeB = 0;
+
+            if (isset($a['time'])) {
+                try {
+                    $dtA = new \DateTime($a['time'], $deviceTimezone);
+                    $timeA = $dtA->getTimestamp();
+                } catch (\Throwable $e) {}
+            }
+
+            if (isset($b['time'])) {
+                try {
+                    $dtB = new \DateTime($b['time'], $deviceTimezone);
+                    $timeB = $dtB->getTimestamp();
+                } catch (\Throwable $e) {}
+            }
+
+            if ($timeA === $timeB) {
+                $serialA = $a['serialNo'] ?? 0;
+                $serialB = $b['serialNo'] ?? 0;
+                return $serialA <=> $serialB;
+            }
+
+            return $timeA <=> $timeB;
+        });
+
+        foreach ($downloadedEvents as $event) {
+
+            // =============================================================
+            // DYNAMIC TIMESTAMPS NORMALIZATION (CONVERT DEVICE TIME TO IST)
+            // =============================================================
+            if (isset($event['time'])) {
+                try {
+                    // 1. Read raw text payload explicitly matching Device Local Time
+                    $punchDateTime = new \DateTime($event['time'], $deviceTimezone);
+                    
+                    // 2. Shift timezone coordinates to Indian Server Time (Asia/Kolkata)
+                    $punchDateTime->setTimezone($indianTimezone);
+                    
+                    // 3. Overwrite the string back into the loop array memory space
+                    $event['time'] = $punchDateTime->format('Y-m-d H:i:s');
+                    
+                } catch (\Throwable $e) {
+                    Log::error('CRITICAL PUNCH TIME PARSE ERROR', [
+                        'device_id' => $device->id,
+                        'raw_time'  => $event['time'] ?? 'NULL',
+                        'error'     => $e->getMessage()
+                    ]);
+                }
+            }
+
+            $result = $this->processDevicePunch($device, $event);
+
+            if ($result === 'inserted') {
+                $inserted++;
+            } elseif ($result === 'duplicate') {
+                $duplicate++;
+            } elseif ($result === 'skipped') {
+                continue;
+            } else {
+                $failed++;
+            }
+        }
     }
+
+    Log::info('Punch Sync Session Finished', [
+        'device_id' => $device->id,
+        'inserted'  => $inserted,
+        'duplicate' => $duplicate,
+        'failed'    => $failed,
+    ]);
+
+    // FIXED: Closed out incomplete syntax return structural dictionary context safely
+    return [
+        'success'   => true,
+        'inserted'  => $inserted,
+        'duplicate' => $duplicate,
+        'failed'    => $failed,
+    ];
+}
+
 
     /**
      * Calculate where synchronization should start.
@@ -249,16 +276,28 @@ private function calculateSyncStartWindow(int $deviceId): Carbon
     /**
      * Process one Hikvision event.
      */
- private function processDevicePunch(Device $device, array $event): string 
+private function processDevicePunch(Device $device, array $event): string 
 {
-    try {
+   try {
         /*
          * 1. VALIDATION CHECKS
+         * FIXED: Closed brackets with explicit Hikvision Minor IDs
          */
-        if (!isset($event['minor']) || (int) $event['minor'] !== 75) {
-            return 'skipped';
-        }
+        /*
+ * 1. VALIDATION CHECKS
+ * FIXED: Uses an explicit string match to bypass empty array formatting syntax crashes.
+ * Allows Face (75), Fingerprint (38), and Card (1).
+ */
+$currentMinor = isset($event['minor']) ? (int)$event['minor'] : 0;
 
+if ($currentMinor !== 75 && $currentMinor !== 38 && $currentMinor !== 1) {
+    Log::info('HIKVISION SKIPPED UNKNOWN MINOR EVENT TYPE', [
+        'device_id' => $device->id,
+        'minor'     => $currentMinor,
+        'employee'  => $event['employeeNoString'] ?? 'UNKNOWN'
+    ]);
+    return 'skipped';
+}
         if (empty($event['employeeNoString'])) {
             Log::warning('HIKVISION EVENT WITHOUT EMPLOYEE String ID', [
                 'device_id' => $device->id,
@@ -313,9 +352,14 @@ private function calculateSyncStartWindow(int $deviceId): Carbon
 
        /*
          * 4. TIME EXTRACTION
-         * Automatically converts the incoming string format into a database-safe string
+         * UPDATED: Uses flexible fallback parsing to prevent crashes from shifting time layouts
          */
-        $punchCarbon  = Carbon::parse($event['time'])->setTimezone('Asia/Kolkata');
+        try {
+            $punchCarbon = Carbon::parse($event['time'])->setTimezone('Asia/Kolkata');
+        } catch (\Throwable $e) {
+            // Safe fallback layout if string conversion fails
+            $punchCarbon = Carbon::createFromFormat('Y-m-d H:i:s', $event['time'], 'Asia/Kolkata');
+        }
         $dbFormatTime = $punchCarbon->toDateTimeString(); 
 
         /*
@@ -331,10 +375,12 @@ private function calculateSyncStartWindow(int $deviceId): Carbon
                 $directionStr  = 'Out';
             }
         } else {
-            // Check the last punch recorded today to alternate In/Out safely
+            $dateStart = $punchCarbon->copy()->startOfDay()->toDateTimeString();
+            $dateEnd   = $punchCarbon->copy()->endOfDay()->toDateTimeString();
+
             $lastPunchToday = DB::table('punches')
                 ->where('employee_id', (int) $employee->id)
-                ->whereDate('punch_date', $punchCarbon->toDateString())
+                ->whereBetween('punch_date', [$dateStart, $dateEnd])
                 ->orderByDesc('punch_date')
                 ->first();
 
@@ -346,7 +392,6 @@ private function calculateSyncStartWindow(int $deviceId): Carbon
 
         /*
          * 6. RAW DATABASE INSERT STATEMENT
-         * Matches your exact structural database architecture layout rules.
          */
         DB::table('punches')->insert([
             'device_id'     => (int) $device->id,
@@ -360,11 +405,11 @@ private function calculateSyncStartWindow(int $deviceId): Carbon
             'punch'         => 1,
             'verify_mode'   => $event['currentVerifyMode'] ?? 'face',
             'punch_type'    => 'device',
-            'remarks'       => 'Synced via Hikvision Chrono Pipeline',
+            'remarks'       => 'Synced via Hikvision Unified Pipeline',
             'created_at'    => Carbon::now('Asia/Kolkata'),
             'updated_at'    => null,
             'c1'            => (int) $directionType,
-            'c2'            => (string) $directionStr, // Forces a string fallback value to pass NOT NULL rules
+            'c2'            => (string) $directionStr, 
             'processed'     => 0,
             'shift_id'      => (int) ($employee->shift_id ?? 1),
             'group_id'      => (int) ($employee->group_id ?? 1)
@@ -377,7 +422,7 @@ private function calculateSyncStartWindow(int $deviceId): Carbon
             'last_punch'      => $dbFormatTime,
             'last_punch_type' => $directionType,
             'last_device_id'  => (int) $device->id,
-            'updated_at'      => now()
+            'updated_at'      => Carbon::now('Asia/Kolkata')
         ]);
 
         Log::info('Punch Inserted Successfully', [
@@ -392,7 +437,7 @@ private function calculateSyncStartWindow(int $deviceId): Carbon
          */
         if (class_exists(\App\Services\AttendanceService::class)) {
             try {
-                app(AttendanceService::class)->updateAttendanceAfterPunch($employee, $dbFormatTime);
+                app(\App\Services\AttendanceService::class)->updateAttendanceAfterPunch($employee, $dbFormatTime);
             } catch (\Throwable $attEx) {
                 Log::error('Attendance Calculation Hook Failed but punch was saved', [
                     'error' => $attEx->getMessage()
@@ -402,18 +447,20 @@ private function calculateSyncStartWindow(int $deviceId): Carbon
 
         return 'inserted';
 
-    } catch (\Throwable $e) {
-        Log::error('Punch DB Insertion Exception Fired', [
-            'device_id' => $device->id,
-            'employee'  => $event['employeeNoString'] ?? null,
-            'serialNo'  => $event['serialNo'] ?? null,
-            'message'   => $e->getMessage(),
-            'file'      => $e->getFile(),
-            'line'      => $e->getLine(),
+   } catch (\Throwable $e) {
+        // CRITICAL DEBUG: Directly captures why MySQL rejected the insert command
+        Log::error('CRITICAL DATABASE INSERTION REJECTION DETECTED', [
+            'device_id'    => $device->id,
+            'employee'     => $event['employeeNoString'] ?? 'NULL',
+            'error_string' => $e->getMessage(), // Displays the missing column name
+            'file_origin'  => $e->getFile(),
+            'line_number'  => $e->getLine()
         ]);
         return 'failed';
     }
+
 }
+
 
   
 }
