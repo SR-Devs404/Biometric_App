@@ -691,171 +691,28 @@ let status      = row.getAttribute('data-status');
 
 });
 </script>
-<script>
+  <script>
 $(document).ready(function () {
-    // Prevent form submission on Enter key press
-    $('#emailConfigurationForm').on('keydown', function (e) {
-        if (e.key === "Enter") {
-            e.preventDefault(); // Stop form submission
-        }
-    });
-
     $('#emailConfigurationForm').on('submit', function (e) {
         e.preventDefault();
+
+        // Show SweetAlert confirmation
         $('#emailConfigurationModal').modal('hide');
-
-        Swal.fire({
-            title: 'Are you sure?',
-            icon: 'warning',
-            showCancelButton: true,
-            confirmButtonColor: '#3085d6',
-            cancelButtonColor: '#d33',
-            confirmButtonText: 'Yes, submit it!',
-            reverseButtons: true,
-        }).then((result) => {
-            if (result.isConfirmed) {
-                const formData = $(this).serialize();
-                showLoader();
-                $.ajax({
-                    url: "{{ route('email-create') }}",
-                    type: 'POST',
-                    data: formData,
-                    success: function (response) {
-                        if (response.success) {
-                          hideLoader();
-                            showAlert(response.message, 'alert-success', 'mdi mdi-check-circle-outline');
-                            setTimeout(() => {
-                                location.reload();
-                            }, 3000);
-                        } else {
-                          hideLoader();
-                            showAlert(response.message, 'alert-danger', 'mdi mdi-alert-outline');
-                            setTimeout(() => {
-                                // location.reload();
-                            }, 3000);
-                        }
-                    },
-                    error: function (xhr, status, error) {
-                      hideLoader();
-                        const message = xhr.responseJSON?.message || 'An unexpected error occurred.';
-                        showAlert(message, 'alert-danger', 'mdi mdi-alert-outline');
-                        setTimeout(() => {
-                            // location.reload();
-                        }, 3000);
-                    }
-                });
-            }
-        });
+        confirmAndSubmit('#emailConfigurationForm', "{{ route('email-create') }}"); 
     });
-
-    function showLoader() {
-        $('#loadingOverlay').fadeIn();
-    }
-
-    function hideLoader() {
-        $('#loadingOverlay').fadeOut();
-    }
-
-    function showAlert(message, alertType, iconClass) {
-        $('#alertMessage').text(message);
-        $('#alertContainer').removeClass('alert-success alert-danger').addClass(alertType);
-        $('#alertContainer').show();
-        $('#alertContainer .icon-left i').attr('class', iconClass);
-
-        $('.progress-bar').css('width', '100%');
-        setTimeout(() => {
-            $('.progress-bar').css('width', '0%');
-        }, 50);
-
-        setTimeout(() => {
-            $('#alertContainer').fadeOut();
-        }, 3000);
-    }
 });
-</script>
-  
-<script>
+</script>  
+  <script>
 $(document).ready(function () {
-    // Prevent form submission on Enter key press
-    $('#device-form').on('keydown', function (e) {
-        if (e.key === "Enter") {
-            e.preventDefault(); // Stop form submission
-        }
-    });
-
-    $('#device-form').on('submit', function (e) {
+    $('#emailConfigurationEditForm').on('submit', function (e) {
         e.preventDefault();
-        $('#deviceModal').modal('hide');
 
-        Swal.fire({
-            title: 'Are you sure?',
-            icon: 'warning',
-            showCancelButton: true,
-            confirmButtonColor: '#3085d6',
-            cancelButtonColor: '#d33',
-            confirmButtonText: 'Yes, submit it!',
-            reverseButtons: true,
-        }).then((result) => {
-            if (result.isConfirmed) {
-                const formData = $(this).serialize();
-                showLoader();
-                $.ajax({
-                    url: "{{ route('device-update') }}",
-                    type: 'POST',
-                    data: formData,
-                    success: function (response) {
-                        if (response.success) {
-                          hideLoader();
-                            showAlert(response.message, 'alert-success', 'mdi mdi-check-circle-outline');
-                            setTimeout(() => {
-                                location.reload();
-                            }, 3000);
-                        } else {
-                          hideLoader();
-                            showAlert(response.message, 'alert-danger', 'mdi mdi-alert-outline');
-                            setTimeout(() => {
-                                // location.reload();
-                            }, 3000);
-                        }
-                    },
-                    error: function (xhr, status, error) {
-                      hideLoader();
-                        const message = xhr.responseJSON?.message || 'An unexpected error occurred.';
-                        showAlert(message, 'alert-danger', 'mdi mdi-alert-outline');
-                        setTimeout(() => {
-                            // location.reload();
-                        }, 3000);
-                    }
-                });
-            }
-        });
+        // Show SweetAlert confirmation
+        $('#emailConfigurationEditModal').modal('hide');
+        confirmAndSubmit('#emailConfigurationEditForm', "{{ route('email-update') }}"); 
     });
-
-    function showLoader() {
-        $('#loadingOverlay').fadeIn();
-    }
-
-    function hideLoader() {
-        $('#loadingOverlay').fadeOut();
-    }
-
-    function showAlert(message, alertType, iconClass) {
-        $('#alertMessage').text(message);
-        $('#alertContainer').removeClass('alert-success alert-danger').addClass(alertType);
-        $('#alertContainer').show();
-        $('#alertContainer .icon-left i').attr('class', iconClass);
-
-        $('.progress-bar').css('width', '100%');
-        setTimeout(() => {
-            $('.progress-bar').css('width', '0%');
-        }, 50);
-
-        setTimeout(() => {
-            $('#alertContainer').fadeOut();
-        }, 3000);
-    }
 });
-</script>
+</script>  
   
 
 <script>

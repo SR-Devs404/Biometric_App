@@ -6,6 +6,7 @@ use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Facades\View;
 use App\Models\ThemeColorPage;
 use App\Models\Settings;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Facades\Config;
 class AppServiceProvider extends ServiceProvider
 {
@@ -22,6 +23,9 @@ class AppServiceProvider extends ServiceProvider
    */
   public function boot()
 {
+   if (app()->environment('production') || true) {
+        URL::forceScheme('https');
+    }
     View::composer('*', function ($view) {
         $themeColors = ThemeColorPage::first();
         $view->with('themeColors', $themeColors);

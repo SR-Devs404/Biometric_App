@@ -20,6 +20,9 @@ class SendConfiguredAttendanceEmail extends Command
 
     public function handle()
     {
+        Log::info('ATTENDANCE EMAIL COMMAND STARTED', [
+    'time' => Carbon::now()->format('Y-m-d H:i:s'),
+]);
         $currentTime = Carbon::now()->format('H:i');
         $today = Carbon::today()->toDateString();
 
@@ -577,6 +580,7 @@ class SendConfiguredAttendanceEmail extends Command
                 );
 
             } catch (Throwable $e) {
+                
 
                 /*
                 |--------------------------------------------------------------------------
@@ -589,7 +593,7 @@ class SendConfiguredAttendanceEmail extends Command
                     . $e->getMessage()
                 );
 
-                Log::error(
+                Log::error(                    
                     'Attendance Email Failed',
                     [
 

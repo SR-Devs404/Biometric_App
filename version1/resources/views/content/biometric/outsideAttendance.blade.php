@@ -313,6 +313,9 @@
                     <th style="width:60px;text-align:center;">
                         S.No
                     </th>
+                     <th style="min-width:130px;text-align:center;">
+                        Status
+                    </th>
 
                     <th style="min-width:180px;text-align:center;">
                         Employee
@@ -358,9 +361,7 @@
                         OUT Location
                     </th>
 
-                    <th style="min-width:130px;text-align:center;">
-                        Status
-                    </th>
+                   
 
                     <th style="min-width:150px;text-align:center;">
                         Created By
@@ -447,6 +448,40 @@
                             {{ ($outsideAttendances->currentPage() - 1) * $outsideAttendances->perPage() + $index + 1 }}
 
                         </td>
+
+
+                        {{-- Status --}}
+                        <td style="text-align:center;">
+
+                            @php
+
+                                $statusName = $outside->statusInfo->name ?? 'Assigned';
+
+                                $status = (int) ($outside->status ?? 28);
+
+                                $statusClass = 'bg-label-warning';
+
+                                if ($status == 29) {
+                                    $statusClass = 'bg-label-info';
+                                } elseif ($status == 30) {
+                                    $statusClass = 'bg-label-success';
+                                } elseif ($status == 31) {
+                                    $statusClass = 'bg-label-danger';
+                                } elseif ($status == 32) {
+                                    $statusClass = 'bg-label-primary';
+                                }
+
+                            @endphp
+
+                            <span class="badge {{ $statusClass }} status-badge"
+                                  onclick="openStatusModal('{{ $outside->id }}','{{ $status }}')">
+
+                                {{ $statusName }}
+
+                            </span>
+
+                        </td>
+
 
 
                         {{-- Employee --}}
@@ -625,39 +660,6 @@
                                 </span>
 
                             @endif
-
-                        </td>
-
-
-                        {{-- Status --}}
-                        <td style="text-align:center;">
-
-                            @php
-
-                                $statusName = $outside->statusInfo->name ?? 'Assigned';
-
-                                $status = (int) ($outside->status ?? 28);
-
-                                $statusClass = 'bg-label-warning';
-
-                                if ($status == 29) {
-                                    $statusClass = 'bg-label-info';
-                                } elseif ($status == 30) {
-                                    $statusClass = 'bg-label-success';
-                                } elseif ($status == 31) {
-                                    $statusClass = 'bg-label-danger';
-                                } elseif ($status == 32) {
-                                    $statusClass = 'bg-label-primary';
-                                }
-
-                            @endphp
-
-                            <span class="badge {{ $statusClass }} status-badge"
-                                  onclick="openStatusModal('{{ $outside->id }}','{{ $status }}')">
-
-                                {{ $statusName }}
-
-                            </span>
 
                         </td>
 
@@ -2020,9 +2022,8 @@ $(document).ready(function () {
             */
 
             if (inPhoto) {
-
-                let inPhotoUrl =
-                    "{{ asset('storage') }}/" + inPhoto;
+let inPhotoUrl =
+    "{{ asset('storage') }}/" + inPhoto;
 
 
                 $('#viewInPhotoContainer').html(`

@@ -73,6 +73,7 @@ Route::post('/device-status-update', [CRMController::class, 'deviceStatusUpdate'
 //Email Configuration
 Route::get('/emailconfiguration', [CRMController::class, 'emailConfigurationList'])->name('emailconfiguration');
 Route::post('email-create', [CRMController::class, 'emailCreate'])->name('email-create');
+Route::post('email-update', [CRMController::class, 'emailUpdate'])->name('email-update');
 Route::post('/email-status-update', [CRMController::class, 'emailStatusUpdate'])->name('email-status-update');
 
 //group

@@ -124,7 +124,7 @@ use Carbon\Carbon;
                     <option value="">Select Device</option>
                     @foreach($devices as $device)
                             <option value="{{ $device->id }}" {{ request('device_id') == $device->id ? 'selected' : '' }}>
-                                {{ $device->device_id }}
+                                {{ $device->device_name }}
                             </option>
                     @endforeach
                 </select>
@@ -247,7 +247,7 @@ use Carbon\Carbon;
                         </td>
 
                         <td style="min-width: 150px; max-width: 100%;">
-                            {{ $punch->deviceInfo->device_id ?? '' }}
+                            {{ $punch->deviceInfo->device_name ?? '' }}
                         </td>
 
                         <td style="min-width: 150px; max-width: 100%;">

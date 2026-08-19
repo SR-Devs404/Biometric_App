@@ -16,7 +16,7 @@ use App\Models\User;
 use App\Models\Options;
 use App\Models\Shift;
 use App\Models\StatusCategory;
-use App\models\EmailConfiguration;
+use App\Models\EmailConfiguration;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
@@ -2186,7 +2186,7 @@ public function departmentUpdation(Request $request){
         'frequency'        => 'required|integer',
         'send_time'        => 'required',
         'email_to'         => 'required|string',
-        'email_cc'         => 'nullable|string',        
+              
        
     ]);
 
@@ -2225,6 +2225,39 @@ public function departmentUpdation(Request $request){
         ], 400);
     }
 }
+ public function emailUpdate(Request $request){
+        $request->validate([              
+                'id' => 'required|integer'
+                
+            ]);
+
+            try {                
+                DB::beginTransaction();
+            $data = EmailConfiguration::find($request->id);
+            $user = Auth::user();
+                        if($data){
+               $data->report_type = $request->report_type;
+             $data->branch     = $request->branch;
+             $data->frequency = $request->frequency;
+            $data->send_time  = $request->send_time;
+            $data->email_to  = $request->email_to;
+            $data->email_cc = $request->email_cc;              
+                $data->updated_by = $user->id;
+                $data->save();    
+                            }
+            DB::commit();
+
+            return response()->json(['success' => true, 'message' => 'Updated successfully!'], 200);
+
+            } catch (\Exception $e) {
+                // Rollback the transaction on error
+                if (DB::transactionLevel() > 0) {
+                    DB::rollBack();
+                }
+
+                return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 400);
+            }
+    }
 
  public function emailStatusUpdate(Request $request){
 

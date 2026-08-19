@@ -10,6 +10,9 @@ use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Mail;
 use App\Mail\OutsideAttendancePunchMail;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Schema;
+
 use Carbon\Carbon;
 
 class OutsideAttendanceController extends Controller
@@ -479,4 +482,62 @@ if (class_exists(\App\Services\AttendanceService::class)) {
         
     }
     }return response()->json(['success'    => true,'type'       => 'OUT','status'     => 32,'message'    => 'OUT punch recorded successfully and ledger synchronized.','punched_at' => $punchedAt->format('d-m-Y h:i A'),]);}return response()->json(['success' => false, 'message' => 'Execution context failure.'], 500);}
+
+     /**
+ * Verify Outside Attendance
+ */
+public function verify(Request $request)
+{
+    try {
+ 
+    $id = $request->outside_attendance_id;
+
+        $outsideAttendance = OutsideAttendance::findOrFail($id);
+
+        // Only completed OUT attendance can be verified
+        if ((int) $outsideAttendance->status !== 32) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Only completed OUT attendance can be verified.'
+            ], 422);
+        }
+
+        // Already verified
+        if ((int) $outsideAttendance->status === 30) {
+            return response()->json([
+                'success' => false,
+                'message' => 'This attendance is already verified.'
+            ], 422);
+        }
+
+        $outsideAttendance->status = 30;
+
+        // If your table has updated_by
+        if (Schema::hasColumn('outside_attendance', 'updated_by')) {
+            $outsideAttendance->updated_by = auth()->id();
+        }
+
+        $outsideAttendance->updated_at = Carbon::now('Asia/Kolkata');
+
+        $outsideAttendance->save();
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Outside attendance verified successfully.',
+            'status' => 30
+        ]);
+
+    } catch (\Throwable $e) {
+
+        Log::error('Outside Attendance Verification Failed', [
+            'id' => $id,
+            'error' => $e->getMessage()
+        ]);
+
+        return response()->json([
+            'success' => false,
+            'message' => 'Unable to verify attendance.'
+        ], 500);
+    }
 }
+    }

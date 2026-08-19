@@ -27,6 +27,8 @@ class Kernel extends ConsoleKernel
         $schedule->command('attendance:finalize')
             ->dailyAt('00:10')
             ->withoutOverlapping(2);
+
+         
             
               // ==========================================
         // HIKVISION PUNCH SYNC
@@ -45,6 +47,7 @@ class Kernel extends ConsoleKernel
             ->cron('5-55/10 * * * *')
             ->withoutOverlapping(15) 
             ->onOneServer();
+
 
     }
 
