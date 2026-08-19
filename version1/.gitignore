@@ -16,16 +16,18 @@ docker-compose.override.yml
 
 Homestead.json
 Homestead.yaml
+
 npm-debug.log
 /package-lock.json
 yarn-error.log
 yarn.lock
 package-lock.log
+
 /.idea
 /.vscode
-/.htaccess
 
-
-# But not these files...
-!/public/assets/*
-/public/assets/vendor
+# Do NOT ignore compiled production assets
+# /public/css
+# /public/js
+# /public/mix-manifest.json
+# /public/assets/vendor
