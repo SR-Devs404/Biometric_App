@@ -174,7 +174,11 @@ use Carbon\Carbon;
 
         <!-- Employee Select -->
         <div class="col-md-3">
-           <a href="{{ route('user-list', [
+           <a href="{{ route('export-employee', [
+                    'device_id' => request('device_id'),
+                     'department_id' => request('department_id'),
+                    'shift_id' => request('shift_id'),
+                    'group_id' => request('group_id'),
                     'user_role' => request('user_role'),
                     'status_id' => request('status_id'),
                     'filter_date_range' => request('filter_date_range'),
@@ -182,10 +186,30 @@ use Carbon\Carbon;
                 ]) }}" class="btn btn-secondary">
                     <i class="mdi mdi-file-excel-outline"></i> Export
             </a>
+             <a href="{{ route('employees.bulk-upload.sample') }}" class="btn btn-outline-primary">
+        <i class="mdi mdi-download"></i> Sample
+    </a>
+
+    <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#bulkUploadModal">
+        <i class="mdi mdi-upload"></i> Bulk Upload
+    </button>
         </div>
+        <div class="col-md-2">
+    <div class="form-floating form-floating-outline">
+        <select id="department_id" name="department_id" class="form-select text-capitalize" onchange="this.form.submit()">
+            <option value="">Select Department</option>
+            @foreach($departments as $department)
+                <option value="{{ $department->id }}" {{ request('department_id') == $department->id ? 'selected' : '' }}>
+                    {{ $department->name }}
+                </option>
+            @endforeach
+        </select>
+        <label for="department_id"><i class="mdi mdi-office-building-outline"></i> Department</label>
+    </div>
+</div>
 
         <!-- Group Select -->
-        <div class="col-md-3">
+        <div class="col-md-2">
             <select id="role_id" name="role_id" class="form-select text-capitalize" onchange="this.form.submit()">
                 <option value="">Select Role</option>
                 @foreach($roles as $role)
@@ -373,7 +397,38 @@ use Carbon\Carbon;
     </div>
   </div>
 </div>
-
+<!-- Bluk Upload -->
+ <div class="modal fade" id="bulkUploadModal" tabindex="-1" aria-labelledby="bulkUploadModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="bulkUploadModalLabel">Bulk Upload Employees</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <form id="bulk-upload-form" enctype="multipart/form-data">
+          @csrf
+          <div class="mb-3">
+            <label class="form-label">
+                Don't have a file? <a href="{{ route('employees.bulk-upload.sample') }}">Download sample</a> with existing employee data first.
+            </label>
+          </div>
+          <div class="form-floating form-floating-outline mb-2">
+            <input type="file" class="form-control" id="excel_file" name="excel_file" accept=".xlsx,.xls" required />
+            <label for="excel_file"><i class="mdi mdi-file-excel"></i> Excel File</label>
+          </div>
+          <div id="bulk-upload-errors" class="mt-2" style="display:none;">
+            <div class="alert alert-warning mb-0" id="bulk-upload-not-found"></div>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+        <button type="submit" class="btn btn-primary" form="bulk-upload-form">Upload</button>
+      </div>
+    </div>
+  </div>
+</div>
 
 <!-- Pagination -->
 @php
@@ -986,337 +1041,49 @@ use Carbon\Carbon;
 });
 
 </script>
-
 <script>
 $(document).ready(function () {
-    // Prevent form submission on Enter key press
-    $('#salary-form').on('keydown', function (e) {
-        if (e.key === "Enter") {
-            e.preventDefault(); // Stop form submission
-        }
-    });
-
     $('#salary-form').on('submit', function (e) {
         e.preventDefault();
+
+        // Show SweetAlert confirmation
         $('#salaryModal').modal('hide');
-
-        Swal.fire({
-            title: 'Are you sure?',
-            icon: 'warning',
-            showCancelButton: true,
-            confirmButtonColor: '#3085d6',
-            cancelButtonColor: '#d33',
-            confirmButtonText: 'Yes, submit it!',
-            reverseButtons: true,
-        }).then((result) => {
-            if (result.isConfirmed) {
-                const formData = $(this).serialize();
-                showLoader();
-                $.ajax({
-                    url: "{{ route('employee-pay-update') }}",
-                    type: 'POST',
-                    data: formData,
-                    success: function (response) {
-                        if (response.success) {
-                          hideLoader();
-                            showAlert(response.message, 'alert-success', 'mdi mdi-check-circle-outline');
-                            setTimeout(() => {
-                                location.reload();
-                            }, 3000);
-                        } else {
-                          hideLoader();
-                            showAlert(response.message, 'alert-danger', 'mdi mdi-alert-outline');
-                            setTimeout(() => {
-                                // location.reload();
-                            }, 3000);
-                        }
-                    },
-                    error: function (xhr, status, error) {
-                      hideLoader();
-                        const message = xhr.responseJSON?.message || 'An unexpected error occurred.';
-                        showAlert(message, 'alert-danger', 'mdi mdi-alert-outline');
-                        setTimeout(() => {
-                            // location.reload();
-                        }, 3000);
-                    }
-                });
-            }
-        });
+        confirmAndSubmit('#salary-form', "{{ route('employee-pay-update') }}"); 
     });
-
-    function showLoader() {
-        $('#loadingOverlay').fadeIn();
-    }
-
-    function hideLoader() {
-        $('#loadingOverlay').fadeOut();
-    }
-
-    function showAlert(message, alertType, iconClass) {
-        $('#alertMessage').text(message);
-        $('#alertContainer').removeClass('alert-success alert-danger').addClass(alertType);
-        $('#alertContainer').show();
-        $('#alertContainer .icon-left i').attr('class', iconClass);
-
-        $('.progress-bar').css('width', '100%');
-        setTimeout(() => {
-            $('.progress-bar').css('width', '0%');
-        }, 50);
-
-        setTimeout(() => {
-            $('#alertContainer').fadeOut();
-        }, 3000);
-    }
 });
-</script>
-
+</script>  
 <script>
 $(document).ready(function () {
-    // Prevent form submission on Enter key press
-    $('#ot-form').on('keydown', function (e) {
-        if (e.key === "Enter") {
-            e.preventDefault(); // Stop form submission
-        }
-    });
-
     $('#ot-form').on('submit', function (e) {
         e.preventDefault();
+
+        // Show SweetAlert confirmation
         $('#otModal').modal('hide');
-
-        Swal.fire({
-            title: 'Are you sure?',
-            icon: 'warning',
-            showCancelButton: true,
-            confirmButtonColor: '#3085d6',
-            cancelButtonColor: '#d33',
-            confirmButtonText: 'Yes, submit it!',
-            reverseButtons: true,
-        }).then((result) => {
-            if (result.isConfirmed) {
-                const formData = $(this).serialize();
-                showLoader();
-                $.ajax({
-                    url: "{{ route('employee-ot-update') }}",
-                    type: 'POST',
-                    data: formData,
-                    success: function (response) {
-                        if (response.success) {
-                          hideLoader();
-                            showAlert(response.message, 'alert-success', 'mdi mdi-check-circle-outline');
-                            setTimeout(() => {
-                                location.reload();
-                            }, 3000);
-                        } else {
-                          hideLoader();
-                            showAlert(response.message, 'alert-danger', 'mdi mdi-alert-outline');
-                            setTimeout(() => {
-                                // location.reload();
-                            }, 3000);
-                        }
-                    },
-                    error: function (xhr, status, error) {
-                      hideLoader();
-                        const message = xhr.responseJSON?.message || 'An unexpected error occurred.';
-                        showAlert(message, 'alert-danger', 'mdi mdi-alert-outline');
-                        setTimeout(() => {
-                            // location.reload();
-                        }, 3000);
-                    }
-                });
-            }
-        });
+        confirmAndSubmit('#ot-form', "{{ route('employee-ot-update') }}"); 
     });
-
-    function showLoader() {
-        $('#loadingOverlay').fadeIn();
-    }
-
-    function hideLoader() {
-        $('#loadingOverlay').fadeOut();
-    }
-
-    function showAlert(message, alertType, iconClass) {
-        $('#alertMessage').text(message);
-        $('#alertContainer').removeClass('alert-success alert-danger').addClass(alertType);
-        $('#alertContainer').show();
-        $('#alertContainer .icon-left i').attr('class', iconClass);
-
-        $('.progress-bar').css('width', '100%');
-        setTimeout(() => {
-            $('.progress-bar').css('width', '0%');
-        }, 50);
-
-        setTimeout(() => {
-            $('#alertContainer').fadeOut();
-        }, 3000);
-    }
 });
-</script>
-
-<script>
-$(document).ready(function () {
-    // Prevent form submission on Enter key press
-    $('#bank-form').on('keydown', function (e) {
-        if (e.key === "Enter") {
-            e.preventDefault(); // Stop form submission
-        }
-    });
-
-    $('#bank-form').on('submit', function (e) {
-        e.preventDefault();
-        $('#bankModal').modal('hide');
-
-        Swal.fire({
-            title: 'Are you sure?',
-            icon: 'warning',
-            showCancelButton: true,
-            confirmButtonColor: '#3085d6',
-            cancelButtonColor: '#d33',
-            confirmButtonText: 'Yes, submit it!',
-            reverseButtons: true,
-        }).then((result) => {
-            if (result.isConfirmed) {
-                const formData = $(this).serialize();
-                showLoader();
-                $.ajax({
-                    url: "{{ route('employee-bank-update') }}",
-                    type: 'POST',
-                    data: formData,
-                    success: function (response) {
-                        if (response.success) {
-                          hideLoader();
-                            showAlert(response.message, 'alert-success', 'mdi mdi-check-circle-outline');
-                            setTimeout(() => {
-                                location.reload();
-                            }, 3000);
-                        } else {
-                          hideLoader();
-                            showAlert(response.message, 'alert-danger', 'mdi mdi-alert-outline');
-                            setTimeout(() => {
-                                // location.reload();
-                            }, 3000);
-                        }
-                    },
-                    error: function (xhr, status, error) {
-                      hideLoader();
-                        const message = xhr.responseJSON?.message || 'An unexpected error occurred.';
-                        showAlert(message, 'alert-danger', 'mdi mdi-alert-outline');
-                        setTimeout(() => {
-                            // location.reload();
-                        }, 3000);
-                    }
-                });
-            }
-        });
-    });
-
-    function showLoader() {
-        $('#loadingOverlay').fadeIn();
-    }
-
-    function hideLoader() {
-        $('#loadingOverlay').fadeOut();
-    }
-
-    function showAlert(message, alertType, iconClass) {
-        $('#alertMessage').text(message);
-        $('#alertContainer').removeClass('alert-success alert-danger').addClass(alertType);
-        $('#alertContainer').show();
-        $('#alertContainer .icon-left i').attr('class', iconClass);
-
-        $('.progress-bar').css('width', '100%');
-        setTimeout(() => {
-            $('.progress-bar').css('width', '0%');
-        }, 50);
-
-        setTimeout(() => {
-            $('#alertContainer').fadeOut();
-        }, 3000);
-    }
-});
-</script>
-
+</script>  
   
 <script>
 $(document).ready(function () {
-    // Prevent form submission on Enter key press
-    $('#user-form').on('keydown', function (e) {
-        if (e.key === "Enter") {
-            e.preventDefault(); // Stop form submission
-        }
-    });
+    $('#bank-form').on('submit', function (e) {
+        e.preventDefault();
 
+        // Show SweetAlert confirmation
+        $('#bankModal').modal('hide');
+        confirmAndSubmit('#bank-form', "{{ route('employee-bank-update') }}"); 
+    });
+});
+</script>
+<script>
+$(document).ready(function () {
     $('#user-form').on('submit', function (e) {
         e.preventDefault();
+
+        // Show SweetAlert confirmation
         $('#userModal').modal('hide');
-
-        Swal.fire({
-            title: 'Are you sure?',
-            icon: 'warning',
-            showCancelButton: true,
-            confirmButtonColor: '#3085d6',
-            cancelButtonColor: '#d33',
-            confirmButtonText: 'Yes, submit it!',
-            reverseButtons: true,
-        }).then((result) => {
-            if (result.isConfirmed) {
-                const formData = $(this).serialize();
-                showLoader();
-                $.ajax({
-                    url: "{{ route('employee-details-update') }}",
-                    type: 'POST',
-                    data: formData,
-                    success: function (response) {
-                        if (response.success) {
-                          hideLoader();
-                            showAlert(response.message, 'alert-success', 'mdi mdi-check-circle-outline');
-                            setTimeout(() => {
-                                location.reload();
-                            }, 3000);
-                        } else {
-                          hideLoader();
-                            showAlert(response.message, 'alert-danger', 'mdi mdi-alert-outline');
-                            setTimeout(() => {
-                                // location.reload();
-                            }, 3000);
-                        }
-                    },
-                    error: function (xhr, status, error) {
-                      hideLoader();
-                        const message = xhr.responseJSON?.message || 'An unexpected error occurred.';
-                        showAlert(message, 'alert-danger', 'mdi mdi-alert-outline');
-                        setTimeout(() => {
-                            // location.reload();
-                        }, 3000);
-                    }
-                });
-            }
-        });
+        confirmAndSubmit('#user-form', "{{ route('employee-details-update') }}"); 
     });
-
-    function showLoader() {
-        $('#loadingOverlay').fadeIn();
-    }
-
-    function hideLoader() {
-        $('#loadingOverlay').fadeOut();
-    }
-
-    function showAlert(message, alertType, iconClass) {
-        $('#alertMessage').text(message);
-        $('#alertContainer').removeClass('alert-success alert-danger').addClass(alertType);
-        $('#alertContainer').show();
-        $('#alertContainer .icon-left i').attr('class', iconClass);
-
-        $('.progress-bar').css('width', '100%');
-        setTimeout(() => {
-            $('.progress-bar').css('width', '0%');
-        }, 50);
-
-        setTimeout(() => {
-            $('#alertContainer').fadeOut();
-        }, 3000);
-    }
 });
 </script>
   
@@ -1361,75 +1128,11 @@ $(document).ready(function () {
 
         // Show SweetAlert confirmation
         $('#statusModal').modal('hide');
-        Swal.fire({
-            title: 'Are you sure?',
-            icon: 'warning',
-            showCancelButton: true,
-            confirmButtonColor: '#3085d6',
-            cancelButtonColor: '#d33',
-            confirmButtonText: 'Yes, submit it!',
-            reverseButtons: true,
-        }).then((result) => {
-            if (result.isConfirmed) {
-                const formData = $(this).serialize();
-                showLoader();
-                $.ajax({
-                    url: "{{ route('employee-status-update') }}",
-                    type: 'POST',
-                    data: formData,
-                    success: function (response) {
-                        if (response.success) {
-                            hideLoader();
-                            showAlert(response.message, 'alert-success', 'mdi mdi-check-circle-outline');
-                            setTimeout(() => {
-                                location.reload();
-                            }, 3000);
-                        } else {
-                            hideLoader();
-                            showAlert(response.message, 'alert-danger', 'mdi mdi-alert-outline');
-                            setTimeout(() => {
-                                // location.reload();
-                            }, 3000);
-                        }
-                    },
-                    error: function (xhr, status, error) {
-                        
-                        const message = xhr.responseJSON?.message || 'An unexpected error occurred.';
-                        showAlert(message, 'alert-danger', 'mdi mdi-alert-outline');
-                        setTimeout(() => {
-                            // location.reload();
-                        }, 3000);
-                    }
-                });
-            }
-        });
+        confirmAndSubmit('#status-form', "{{ route('employee-status-update') }}"); 
     });
-
-    function showLoader() {
-        $('#loadingOverlay').fadeIn();
-    }
-
-    function hideLoader() {
-        $('#loadingOverlay').fadeOut();
-    }
-
-    function showAlert(message, alertType, iconClass) {
-        $('#alertMessage').text(message);
-        $('#alertContainer').removeClass('alert-success alert-danger').addClass(alertType);
-        $('#alertContainer').show();
-        $('#alertContainer .icon-left i').attr('class', iconClass);
-
-        $('.progress-bar').css('width', '100%');
-        setTimeout(() => {
-            $('.progress-bar').css('width', '0%');
-        }, 50);
-
-        setTimeout(() => {
-            $('#alertContainer').fadeOut();
-        }, 3000);
-    }
 });
-</script> 
+</script>
+  
 <script> 
   $(document).ready(function () {
     // Click event for both Login/Logout icons
@@ -1506,6 +1209,18 @@ $(document).ready(function () {
 });
 
 </script> 
+<script>
+$(document).ready(function () {
+    $('#bulk-upload-form').on('submit', function (e) {
+        e.preventDefault();
+
+        // Show SweetAlert confirmation
+        $('#bulkUploadModal').modal('hide');
+        confirmAndSubmit('#bulk-upload-form', "{{ route('employees.bulk-upload.submit') }}"); 
+    });
+});
+</script>
+
 
 @endsection
 

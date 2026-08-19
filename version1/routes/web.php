@@ -20,11 +20,14 @@ use App\Http\Controllers\biometric\OutsideAttendanceController;
 use App\Models\Attendance;
 use App\Models\PayRoll;
 use App\Helpers\Notify;
+use App\Exports\UserExport;
+use App\Exports\EmployeeExport;
 use App\Http\Controllers\pages\AccountSettingsAccount;
 use App\Http\Controllers\pages\AccountSettingsNotifications;
 use App\Http\Controllers\pages\AccountSettingsConnections;
 use App\Http\Controllers\HikvisionController;
 use App\Http\Controllers\HikvisionTestController;
+use App\Http\Controllers\biometric\EmployeeBulkUploadController;
 use Illuminate\Http\Request;
 
 // Main Page Route
@@ -365,6 +368,15 @@ Route::post('/store', [OutsideAttendanceController::class, 'store'])->name('stor
             OutsideAttendanceController::class,
             'statusUpdate'
         ])->name('status-update');
+       
+        Route::get('/export-user', function () {
+    $filters = request()->only(['user_role','status_id','filter_date_range','search']); // Get the filters from the request
+    return Excel::download(new UserExport($filters), 'User_Report_' . date('d-M-Y') . '.xlsx');
+})->name('export-user');
+Route::get('/export-employee', function () {
+    $filters = request()->only(['user_role','device_id','shift_id','group_id','department_id','status_id','filter_date_range','search']); // Get the filters from the request
+    return Excel::download(new EmployeeExport($filters), 'Employee_Report_' . date('d-M-Y') . '.xlsx');
+})->name('export-employee');
 
 
 // Single unified route entry points targeting the tokenized layout parameters
@@ -372,3 +384,6 @@ Route::get('/attendance/outside/{token}', [OutsideAttendanceController::class, '
 Route::post('/attendance/outside/{token}', [OutsideAttendanceController::class, 'submitPunch'])->name('outside-attendance.store');
 
 
+Route::get('/employees/bulk-upload/sample', [EmployeeBulkUploadController::class, 'downloadSample']) ->name('employees.bulk-upload.sample');
+
+Route::post('/employees/bulk-upload', [EmployeeBulkUploadController::class, 'upload']) ->name('employees.bulk-upload.submit');

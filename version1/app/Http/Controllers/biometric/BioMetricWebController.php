@@ -746,6 +746,7 @@ public function employeeList(Request $request)
     $user = auth()->user();
 
     $device = $request->input('device_id', 0);
+    $department = $request->input('department_id', 0);
     $shift = $request->input('shift_id', 0);
     $group = $request->input('group_id', 0);
     $role = $request->input('role_id', 0);
@@ -1000,6 +1001,22 @@ public function employeeList(Request $request)
         $activeCountQuery->where('group_id', $group);
         $inActiveCountQuery->where('group_id', $group);
         $loginQuery->where('group_id', $group);
+    }
+
+     /*
+    |--------------------------------------------------------------------------
+    | GROUP FILTER
+    |--------------------------------------------------------------------------
+    */
+
+    if ($department != 0) {
+
+        $query->where('department', $group);
+
+        $totalCountQuery->where('department', $department);
+        $activeCountQuery->where('department', $department);
+        $inActiveCountQuery->where('department', $department);
+        $loginQuery->where('department', $department);
     }
 
 
