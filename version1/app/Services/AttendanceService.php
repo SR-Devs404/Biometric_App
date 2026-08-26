@@ -11,6 +11,7 @@ use App\Models\LeaveDays;
 use Carbon\Carbon;
 use Carbon\CarbonInterval;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\DB;
 
 class AttendanceService
 {
@@ -306,6 +307,7 @@ public function finalizeAttendance($date)
 public function createDailyAttendance($date = null)
 {
     $date = $date ?? Carbon::today()->toDateString();
+    $dateObj = Carbon::parse($date);
 
     Log::info('CREATE DAILY ATTENDANCE STARTED', [
         'date' => $date,
@@ -320,7 +322,20 @@ public function createDailyAttendance($date = null)
         'date' => $date,
     ]);
 
+    // Get all group_ids that have an active leave marked for this date
+    $groupIdsOnLeave = DB::table('leave_days')
+        ->join('leaves', 'leaves.id', '=', 'leave_days.leave_id')
+        ->where('leave_days.day', $dateObj->day)
+        ->where('leave_days.month', $dateObj->month)
+        ->where('leave_days.year', $dateObj->year)
+        ->where('leaves.status', 1)
+        ->pluck('leaves.group_id')
+        ->toArray();
+
     foreach ($employees as $employee) {
+
+        // 33 = Holiday, 3 = Absent (your existing default)
+        $status = in_array($employee->group_id, $groupIdsOnLeave) ? 33 : 3;
 
         $attendance = Attendance::firstOrCreate(
             [
@@ -328,7 +343,7 @@ public function createDailyAttendance($date = null)
                 'att_date' => $date,
             ],
             [
-                'status' => 3,
+                'status' => $status,
                 'day' => 0,
                 'shift_id' => $employee->shift_id,
                 'device_id' => $employee->device_id,
@@ -342,6 +357,7 @@ public function createDailyAttendance($date = null)
             'employee_id' => $employee->id,
             'attendance_id' => $attendance->id,
             'date' => $date,
+            'status' => $status,
             'was_created' => $attendance->wasRecentlyCreated,
         ]);
     }
@@ -352,7 +368,6 @@ public function createDailyAttendance($date = null)
 
     return true;
 }
-
 public function updateAllTodayAttendance($date)
 {
     Log::info('10 MINUTE ATTENDANCE UPDATE STARTED', [

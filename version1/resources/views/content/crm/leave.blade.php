@@ -187,8 +187,7 @@ use Carbon\Carbon;
                 <th style="width: 4px"></th>                
                 <th style="width: 18px; text-align: center;">S.NO</th>
                 <th style="min-width: 100px; max-width: 100%; text-align: center;">Status</th>
-                <th style="min-width: 100px; max-width: 100%; text-align: center;">Group</th>
-                <th style="min-width: 100px; max-width: 100%; text-align: center;">Shift</th>
+                <th style="min-width: 100px; max-width: 100%; text-align: center;">Group</th>               
                 <th style="min-width: 100px; max-width: 100%; text-align: center;">Leaves</th>
             </tr>
         </thead>
@@ -211,8 +210,7 @@ use Carbon\Carbon;
                 onclick="openCalendarModal({{ $leave->id }})">
                 </i>
 
-                  <!-- Delete icon -->
-                  <!-- <i class="hover-link mdi mdi-delete delete-icon" style="cursor:pointer;" title="Delete" data-id="{{ $device->id }}" data-type="user"></i> -->
+                
               </div>
 
                 <td style="text-align: center;">
@@ -229,7 +227,7 @@ use Carbon\Carbon;
                 <td style="min-width: 100px; max-width: 100%;">
                         {{ $leave->groupInfo->name }}
                 </td>
-                <td style="min-width: 100px; max-width: 100%;">{{ $leave->shiftInfo->shift }}</td>
+               
                 <td style="min-width: 100px; max-width: 100%;"></td>
             </tr>
             @endforeach
@@ -336,20 +334,7 @@ use Carbon\Carbon;
             </label>
         </div>
 
-        <!-- Shift -->
-        <div class="form-floating form-floating-outline mb-4">
-            <select class="form-select" id="shift_id" name="shift_id" required>
-                <option value="" disabled selected>Select Shift</option>
-                @foreach($shifts as $shift)
-                    <option value="{{ $shift->id }}">
-                        {{ $shift->shift }}
-                    </option>
-                @endforeach
-            </select>
-            <label for="shift_id">
-                <i class="mdi mdi-clock-outline"></i> Shift
-            </label>
-        </div>
+       
 
     </form>
 </div>
