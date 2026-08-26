@@ -18,6 +18,7 @@ class EmployeeBulkUploadController extends Controller
 
     public function upload(Request $request)
     {
+        
         $request->validate([
             'excel_file' => 'required|mimes:xlsx,xls|max:5120',
         ]);

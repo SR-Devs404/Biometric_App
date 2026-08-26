@@ -352,10 +352,7 @@ Route::get('/pages/account-settings-account', [AccountSettingsAccount::class, 'i
 Route::get('/pages/account-settings-notifications', [AccountSettingsNotifications::class, 'index'])->name('pages-account-settings-notifications');
 Route::get('/pages/account-settings-connections', [AccountSettingsConnections::class, 'index'])->name('pages-account-settings-connections');
 
-Route::get(
-    '/hikvision/test',
-    [HikvisionTestController::class,'testConnection']
-);
+
 
 Route::get('/outsideAttendance', [OutsideAttendanceController::class, 'outsideAttendanceList'])->name('outsideAttendance');
 Route::post('/store', [OutsideAttendanceController::class, 'store'])->name('store');

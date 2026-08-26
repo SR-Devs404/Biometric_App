@@ -16,5 +16,9 @@ class LeaveDays extends Model
         'year',
         'note',
     ];
+    public function leaveInfo()
+    {
+        return $this->belongsTo(Leave::class, 'leave_id', 'id');
+    }
 
 }

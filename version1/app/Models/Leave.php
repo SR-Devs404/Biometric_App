@@ -48,4 +48,8 @@ public function shiftInfo()
 {
         return $this->belongsTo(Shift::class, 'shift_id', 'id');
 }
+public function leaveDaysInfo()
+    {
+        return $this->hasMany(LeaveDays::class, 'leave_id', 'id');
+    }
 }

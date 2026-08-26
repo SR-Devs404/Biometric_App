@@ -16,41 +16,50 @@ class EmployeesBulkImport implements ToModel, WithHeadingRow, WithValidation, Sk
     public $updatedCount = 0;
     public $notFound = [];
 
-    public function model(array $row)
-    {
-        $empCode = trim($row['employee_code'] ?? '');
+   public function model(array $row)
+{
+    $id = trim($row['id'] ?? '');
 
-        if ($empCode === '') {
-            return null;
-        }
-
-        $employee = Employee::where('employee_code', $empCode)->first();
-
-        if (!$employee) {
-            $this->notFound[] = $empCode;
-            return null;
-        }
-
-        $employee->update([
-            'shift_id'    => $row['shift_id'] !== null && $row['shift_id'] !== '' ? $row['shift_id'] : $employee->shift_id,
-            'department'  => $row['department_id'] !== null && $row['department_id'] !== '' ? $row['department_id'] : $employee->department,
-            'base_salary' => $row['base_salary'] ?? 0,
-            'pf'          => $row['pf_%'] ?? 0,
-            'esi'         => $row['esi_%'] ?? 0,
-            'pt'          => $row['pt_%'] ?? 0,
-            'tds'         => $row['tds_%'] ?? 0,
-            'ml'          => $row['medical_leave'] ?? 0,
-            'lwp'         => $row['leave_with_pay'] ?? 0,
-            'ed'          => $row['extra_day'] ?? 0,
-            'ed_rate'     => $row['extra_day_amount'] ?? 0,
-            'ot'          => $row['over_time'] ?? 0,
-            'ot_rate'     => $row['ot_per_hour_rate'] ?? 0,
-        ]);
-
-        $this->updatedCount++;
-
-        return null; // no new model insert — update handled manually above
+    if ($id === '' || !is_numeric($id)) {
+        return null;
     }
+
+    $employee = Employee::find((int) $id);
+
+    if (!$employee) {
+        $this->notFound[] = $id;
+        return null;
+    }
+
+    $employee->update([
+        'shift_id'    => $this->numOrKeep($row['shift_id'] ?? null, $employee->shift_id),
+        'department'  => $this->numOrKeep($row['department_id'] ?? null, $employee->department),
+        'base_salary' => $this->numOrZero($row['base_salary'] ?? null),
+        'pf'          => $this->numOrZero($row['pf'] ?? null),
+        'esi'         => $this->numOrZero($row['esi'] ?? null),
+        'pt'          => $this->numOrZero($row['pt'] ?? null),
+        'tds'         => $this->numOrZero($row['tds'] ?? null),
+        'ml'          => $this->numOrZero($row['medical_leave'] ?? null),
+        'lwp'         => $this->numOrZero($row['leave_with_pay'] ?? null),
+        'ed'          => $this->numOrZero($row['extra_day'] ?? null),
+        'ed_rate'     => $this->numOrZero($row['extra_day_amount'] ?? null),
+        'ot'          => $this->numOrZero($row['over_time'] ?? null),
+        'ot_rate'     => $this->numOrZero($row['ot_per_hour_rate'] ?? null),
+    ]);
+
+    $this->updatedCount++;
+    return null;
+}
+
+private function numOrZero($value)
+{
+    return ($value === null || $value === '') ? 0 : $value;
+}
+
+private function numOrKeep($value, $fallback)
+{
+    return ($value === null || $value === '') ? $fallback : $value;
+}
 
     public function rules(): array
     {

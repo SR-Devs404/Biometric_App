@@ -81,20 +81,30 @@
 
 <div class="container">
 
+    {{-- ==========================================================
+         HEADER
+    =========================================================== --}}
+
     <div class="header">
+
         <h2>Attendance Report</h2>
 
         <p>
             <strong>Date:</strong>
-            {{ $date }}
+            {{ $date ?? now()->format('Y-m-d') }}
         </p>
 
         <p>
             <strong>Branch:</strong>
-            {{ $branch ?: 'All Branches' }}
+            {{ !empty($branch) ? $branch : 'All Branches' }}
         </p>
+
     </div>
 
+
+    {{-- ==========================================================
+         ATTENDANCE SUMMARY
+    =========================================================== --}}
 
     <h3>Attendance Summary</h3>
 
@@ -102,71 +112,98 @@
 
         <tr>
             <th>Total Employees</th>
-            <td>{{ $totalEmployees }}</td>
+            <td>
+                {{ $totalEmployees ?? 0 }}
+            </td>
         </tr>
 
         <tr>
             <th>Present</th>
-            <td>{{ $presentCount }}</td>
+            <td>
+                {{ $presentCount ?? 0 }}
+            </td>
         </tr>
 
         <tr>
             <th>Absent</th>
-            <td>{{ $absentCount }}</td>
+            <td>
+                {{ $absentCount ?? 0 }}
+            </td>
         </tr>
 
         <tr>
             <th>Half Day</th>
-            <td>{{ $halfDayCount }}</td>
+            <td>
+                {{ $halfDayCount ?? 0 }}
+            </td>
         </tr>
 
         <tr>
             <th>Medical Leave</th>
-            <td>{{ $medicalLeaveCount }}</td>
+            <td>
+                {{ $medicalLeaveCount ?? 0 }}
+            </td>
         </tr>
 
         <tr>
             <th>Casual Leave</th>
-            <td>{{ $casualLeaveCount }}</td>
+            <td>
+                {{ $casualLeaveCount ?? 0 }}
+            </td>
         </tr>
 
         <tr>
             <th>Special Circumstances</th>
-            <td>{{ $specialCircumstancesCount }}</td>
+            <td>
+                {{ $specialCircumstancesCount ?? 0 }}
+            </td>
         </tr>
 
         <tr>
             <th>Extra Day</th>
-            <td>{{ $extraDayCount }}</td>
+            <td>
+                {{ $extraDayCount ?? 0 }}
+            </td>
         </tr>
 
         <tr>
             <th>Overtime</th>
-            <td>{{ $overTimeCount }}</td>
+            <td>
+                {{ $overTimeCount ?? 0 }}
+            </td>
         </tr>
 
         <tr>
             <th>Missed Punch</th>
-            <td>{{ $missedPunchCount }}</td>
+            <td>
+                {{ $missedPunchCount ?? 0 }}
+            </td>
         </tr>
 
     </table>
 
 
+    {{-- ==========================================================
+         ABSENT EMPLOYEES
+    =========================================================== --}}
+
     <h3 class="absent-title">
         Absent Employees
     </h3>
 
-    @if($absentEmployees->count() > 0)
+
+    @if(isset($absentEmployees) && $absentEmployees->count() > 0)
 
         <table class="absent-table">
 
             <thead>
+
                 <tr>
                     <th width="50">#</th>
                     <th>Employee Code</th>
                     <th>Employee Name</th>
                 </tr>
+
             </thead>
 
             <tbody>
@@ -174,17 +211,19 @@
                 @foreach($absentEmployees as $index => $employee)
 
                     <tr>
+
                         <td>
                             {{ $index + 1 }}
                         </td>
 
                         <td>
-                            {{ $employee['employee_code'] }}
+                            {{ $employee['employee_code'] ?? '' }}
                         </td>
 
                         <td>
-                            {{ $employee['name'] }}
+                            {{ $employee['name'] ?? '' }}
                         </td>
+
                     </tr>
 
                 @endforeach
@@ -201,6 +240,10 @@
 
     @endif
 
+
+    {{-- ==========================================================
+         FOOTER
+    =========================================================== --}}
 
     <div class="footer">
 

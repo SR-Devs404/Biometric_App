@@ -4792,31 +4792,6 @@ public function otStatusUpdate(Request $request)
     }
 }
 
-public function checkConnection($id)
-{
-    try {
-
-        $device = Device::findOrFail($id);
-
-     //   $hikvision = new HikvisionService($device);
-
-   //     $result = $hikvision->testConnection();
-       $result = (new HikvisionService($device))->testConnection();
-
-        $device->status = $result['success'] ? 25 : 26;
-        $device->save();
-
-        return response()->json($result);
-
-    } catch (\Exception $e) {
-
-        return response()->json([
-            'success' => false,
-            'message' => $e->getMessage()
-        ], 500);
-
-    }
-}
 
 public function employeeSync($id)
 {
@@ -4893,5 +4868,31 @@ public function employeeSync($id)
         ], 500);
     }
 }
+public function checkConnection($id)
+{
+    try {
+
+        $device = Device::findOrFail($id);
+
+     //   $hikvision = new HikvisionService($device);
+
+   //     $result = $hikvision->testConnection();
+       $result = (new HikvisionService($device))->testConnection();
+
+        $device->status = $result['success'] ? 25 : 26;
+        $device->save();
+
+        return response()->json($result);
+
+    } catch (\Exception $e) {
+
+        return response()->json([
+            'success' => false,
+            'message' => $e->getMessage()
+        ], 500);
+
+    }
+}
+
 
 }

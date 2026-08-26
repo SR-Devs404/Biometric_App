@@ -247,4 +247,45 @@ class HikvisionService
 
         return $response;
     }
-}
+     /** * --------------------------------------------------------- * GET EMPLOYEES * --------------------------------------------------------- */ 
+    public function getEmployees( $start = 0, $limit = 20 ) {
+        return $this->request( 'POST', '/ISAPI/AccessControl/UserInfo/Search?format=json', [ 'UserInfoSearchCond' => [ 'searchID' => '1', 'searchResultPosition' => $start, 'maxResults' => $limit, ], ] ); }
+
+ /**
+     * ---------------------------------------------------------
+     * CORE TEST CONNECTION
+     * ---------------------------------------------------------
+     */
+    public function testConnection()
+    {
+        try {
+            $responseArray = $this->request('GET', '/ISAPI/System/deviceInfo', null, true);
+
+            Log::info('HIKVISION TEST CONNECTION SUCCESS', [
+                'device' => "{$this->ip}:{$this->port}",
+                'device_name' => $responseArray['deviceName'] ?? 'Unknown',
+                'model' => $responseArray['model'] ?? 'Unknown',
+            ]);
+
+            return [
+                'success'       => true,
+                'message'       => 'Connection Successful',
+                'device_name'   => $responseArray['deviceName'] ?? 'Unknown',
+                'model'         => $responseArray['model'] ?? 'Unknown',
+                'serial_number' => $responseArray['serialNumber'] ?? 'Unknown',
+                'firmware'      => $responseArray['firmwareVersion'] ?? 'Unknown',
+            ];
+        } catch (\Throwable $e) {
+            Log::error('HIKVISION TEST CONNECTION FAILED', [
+                'device' => "{$this->ip}:{$this->port}",
+                'error'  => $e->getMessage(),
+            ]);
+
+            return [
+                'success' => false,
+                'message' => $e->getMessage(),
+            ];
+        }
+    }
+      
+        }

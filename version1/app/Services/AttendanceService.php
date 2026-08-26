@@ -55,166 +55,180 @@ class AttendanceService
     /**
      * Update attendance from punches.
      */
-    private function updateAttendanceData($employee, $date, $shift)
-    {
-        $attendance = Attendance::where('user_id', $employee->id)->where('att_date', $date)->first();
-        if (!$attendance) { return; }
-        
-        $device = Device::find($employee->device_id);
+   private function updateAttendanceData($employee, $date, $shift)
+{
+    $attendance = Attendance::where('user_id', $employee->id)->where('att_date', $date)->first();
+    if (!$attendance) { return; }
 
-        // Fetch raw terminal punches from the database for this date
-        $rawPunches = Punch::where('employee_id', $employee->id)
-            ->whereDate('punch_date', $date)
-            ->orderBy('punch_date')
-            ->get();
+    $device = Device::find($employee->device_id);
 
-        if ($rawPunches->isEmpty()) { return; }
+    // Fetch raw terminal punches from the database for this date
+    $rawPunches = Punch::where('employee_id', $employee->id)
+        ->whereDate('punch_date', $date)
+        ->orderBy('punch_date')
+        ->get();
 
-        /*
-        |--------------------------------------------------------------------------
-        | ⚠️ TIME-THROTTLED PUNCH SEQUENCE SANITIZER
-        |--------------------------------------------------------------------------
-        | Automatically detects and removes hardware re-triggers within 5 minutes.
-        | Dynamically rebuilds the directional 'c1' and 'c2' properties to guarantee
-        | a perfect Alternating Cycle (In -> Out -> In -> Out) for calculations.
-        */
-        $punches = collect();
-        $lastProcessedTime = null;
-        $currentDirection = 1; // 1 = In, 0 = Out
+    if ($rawPunches->isEmpty()) { return; }
 
-        foreach ($rawPunches as $punch) {
-            $punchTime = Carbon::parse($punch->punch_date);
+    /*
+    |--------------------------------------------------------------------------
+    | ⚠️ TIME-THROTTLED PUNCH SEQUENCE SANITIZER
+    |--------------------------------------------------------------------------
+    | Automatically detects and removes hardware re-triggers within 5 minutes.
+    | Dynamically rebuilds the directional 'c1' and 'c2' properties to guarantee
+    | a perfect Alternating Cycle (In -> Out -> In -> Out) for calculations.
+    */
+    $punches = collect();
+    $lastProcessedTime = null;
+    $currentDirection = 1; // 1 = In, 0 = Out
 
-            if ($lastProcessedTime !== null) {
-                $secondsDifference = $punchTime->diffInSeconds($lastProcessedTime);
+    foreach ($rawPunches as $punch) {
+        $punchTime = Carbon::parse($punch->punch_date);
 
-                // Filter out accidental double face-scans within 5 minutes (300 seconds)
-                if ($secondsDifference < 300) {
-                    Log::info("HIKVISION DOUBLE-PUNCH FILTERED: Dropping rapid face re-trigger", [
-                        'employee'     => $employee->employee_code,
-                        'skipped_id'   => $punch->id,
-                        'seconds_diff' => $secondsDifference,
-                        'time'         => $punch->punch_date
-                    ]);
-                    continue; // Skip this duplicate entry!
-                }
-            }
+        if ($lastProcessedTime !== null) {
+            $secondsDifference = $punchTime->diffInSeconds($lastProcessedTime);
 
-            // Enforce alternating directions cleanly on the clean punches collection
-            $punch->c1 = $currentDirection;
-            $punch->c2 = ($currentDirection === 1) ? 'In' : 'Out';
-
-            $punches->push($punch);
-            $lastProcessedTime = $punchTime;
-            
-            // Switch direction state for the next accepted punch block
-            $currentDirection = ($currentDirection === 1) ? 0 : 1;
-        }
-
-        Log::info('SANITZED PUNCHES FOUND FOR ATTENDANCE', [
-            'employee' => $employee->employee_code,
-            'count'    => $punches->count(),
-            'punches'  => $punches->map(function ($p) { return ['id' => $p->id, 'time' => $p->punch_date, 'c1' => $p->c1, 'c2' => $p->c2]; })->toArray(),
-        ]);
-
-        $inPunch  = $punches->where('c1', 1)->first();
-        $outPunch = $punches->where('c1', 0)->last();
-
-        $totalPunches = $punches->count();
-        $attendance->missed_punch = ($totalPunches % 2 != 0 || !$inPunch || !$outPunch) ? 1 : 0;
-
-        $inTime  = $inPunch ? Carbon::parse($inPunch->punch_date) : null;
-        $outTime = $outPunch ? Carbon::parse($outPunch->punch_date) : null;
-        
-        $lateTime = null; $earlyOut = null; $lateMinutes = 0; $earlyMinutes = 0;
-        $shiftStart = Carbon::parse($date . ' ' . $shift->work_from);
-        $shiftEnd   = Carbon::parse($date . ' ' . $shift->work_to);
-
-        if ($shiftEnd->lt($shiftStart)) { $shiftEnd->addDay(); }
-        if ($outTime && $shiftEnd->gt($shiftStart) && $outTime->lt($shiftStart)) { $outTime->addDay(); }
-
-        $allowedIn  = $shiftStart->copy()->addMinutes($shift->grace_after_start);
-        $allowedOut = $shiftEnd->copy()->subMinutes($shift->grace_before_end);
-
-        if ($inTime && $inTime->gt($allowedIn)) {
-            $lateMinutes = $allowedIn->diffInMinutes($inTime);
-            $lateTime    = gmdate('H:i:s', $lateMinutes * 60);
-        }
-
-        if ($outTime && $outTime->lt($allowedOut)) {
-            $earlyMinutes = $outTime->diffInMinutes($allowedOut);
-            $earlyOut     = gmdate('H:i:s', $earlyMinutes * 60);
-        }
-
-        $workTime = null; $breakTime = null; $status = 3;
-
-        if ($inTime) {
-            if (in_array($attendance->status, [6, 7, 8, 12])) {
-                $status = $attendance->status;
-            } else {
-                $status = 5; // Present
-            }
-
-            $attendance->in_time  = $inTime->format('H:i:s');
-            $attendance->out_time = $outTime ? $outTime->format('H:i:s') : null;
-         
-            if ($status == 5) { $attendance->day = 1; } 
-            elseif ($status == 4) { $attendance->day = 0.5; } 
-            elseif ($status == 12) { $attendance->day = 1; $attendance->extra_day = 1; }
-
-            if ($outTime && !$inTime->equalTo($outTime)) {
-                $sorted = $punches->sortBy('punch_date')->values();
-                $totalWorkSeconds = 0; $totalBreakSeconds = 0;
-
-                for ($i = 0; $i < $sorted->count() - 1; $i++) {
-                    $curr = $sorted[$i]; $next = $sorted[$i + 1];
-                    if ($curr->c1 == 1 && $next->c1 == 0) {
-                        $totalWorkSeconds += Carbon::parse($curr->punch_date)->diffInSeconds(Carbon::parse($next->punch_date));
-                    }
-                    if ($curr->c1 == 0 && $next->c1 == 1) {
-                        $totalBreakSeconds += Carbon::parse($curr->punch_date)->diffInSeconds(Carbon::parse($next->punch_date));
-                    }
-                }
-
-                if ($device && $device->break == 1) {
-                    $shiftBreakSeconds = CarbonInterval::createFromFormat('H:i:s', $shift->break_hours)->totalSeconds;
-                    if ($totalBreakSeconds > $shiftBreakSeconds) {
-                        $totalWorkSeconds -= ($totalBreakSeconds - $shiftBreakSeconds);
-                    }
-                }
-                
-                $totalWorkSeconds = max(0, $totalWorkSeconds);
-                $workTime         = gmdate('H:i:s', $totalWorkSeconds);
-                $breakTime        = gmdate('H:i:s', $totalBreakSeconds);
-                  
-                $expectedSeconds = CarbonInterval::createFromFormat('H:i:s', $shift->total_work_hours)->totalSeconds;
-
-                if (!in_array($attendance->status, [6, 7, 8, 12])) {
-                    if ($totalWorkSeconds < ($expectedSeconds / 2)) {
-                        $status = 4; // Half Day status
-                        $attendance->day = 0.5;
-                    } else {
-                        $status = 5; // Present status
-                        $attendance->day = 1;
-                    }
-                }
-
-                $absentSeconds = max(0, $expectedSeconds - $totalWorkSeconds);
-                $attendance->absent_time = gmdate('H:i:s', $absentSeconds);
+            // Filter out accidental double face-scans within 5 minutes (300 seconds)
+            if ($secondsDifference < 300) {
+                Log::info("HIKVISION DOUBLE-PUNCH FILTERED: Dropping rapid face re-trigger", [
+                    'employee'     => $employee->employee_code,
+                    'skipped_id'   => $punch->id,
+                    'seconds_diff' => $secondsDifference,
+                    'time'         => $punch->punch_date
+                ]);
+                continue; // Skip this duplicate entry!
             }
         }
 
-        $attendance->status     = $status;
-        $attendance->work_time  = $workTime;
-        $attendance->break_time = $breakTime;
-        $attendance->late_time  = $lateTime;
-        $attendance->early_out  = $earlyOut;
-        $attendance->save();
-        
-        Log::info('UPDATE ATTENDANCE DATA COMPLETE', ['employee' => $employee->employee_code, 'work_time' => $workTime, 'status' => $status]);
+        // Enforce alternating directions cleanly on the clean punches collection
+        $punch->c1 = $currentDirection;
+        $punch->c2 = ($currentDirection === 1) ? 'In' : 'Out';
+
+        $punches->push($punch);
+        $lastProcessedTime = $punchTime;
+
+        // Switch direction state for the next accepted punch block
+        $currentDirection = ($currentDirection === 1) ? 0 : 1;
     }
-    
-    public function finalizeAttendance($date)
+
+    Log::info('SANITZED PUNCHES FOUND FOR ATTENDANCE', [
+        'employee' => $employee->employee_code,
+        'count'    => $punches->count(),
+        'punches'  => $punches->map(function ($p) { return ['id' => $p->id, 'time' => $p->punch_date, 'c1' => $p->c1, 'c2' => $p->c2]; })->toArray(),
+    ]);
+
+    $inPunch  = $punches->where('c1', 1)->first();
+    $outPunch = $punches->where('c1', 0)->last();
+
+    $inTime  = $inPunch ? Carbon::parse($inPunch->punch_date) : null;
+    $outTime = $outPunch ? Carbon::parse($outPunch->punch_date) : null;
+
+    // --- Compute shift boundaries ONCE ---
+    $shiftStart = Carbon::parse($date . ' ' . $shift->work_from);
+    $shiftEnd   = Carbon::parse($date . ' ' . $shift->work_to);
+
+    if ($shiftEnd->lt($shiftStart)) { $shiftEnd->addDay(); }
+    if ($outTime && $shiftEnd->gt($shiftStart) && $outTime->lt($shiftStart)) { $outTime->addDay(); }
+
+    // --- Missed punch: only judge once the shift has actually ended ---
+    $isPastDate    = Carbon::parse($date)->lt(Carbon::today());
+    $shiftHasEnded = $isPastDate || Carbon::now()->gte($shiftEnd);
+
+    $totalPunches = $punches->count();
+
+    if ($shiftHasEnded) {
+        // Shift is over — safe to fully validate the punch pair
+        $attendance->missed_punch = ($totalPunches % 2 != 0 || !$inPunch || !$outPunch) ? 1 : 0;
+    } else {
+        // Shift still running — missing OUT punch is expected, don't flag it.
+        // Only flag if the IN side itself looks broken (odd count > 1 = stray extra scan).
+        $attendance->missed_punch = ($totalPunches > 1 && $totalPunches % 2 != 0) ? 1 : 0;
+    }
+
+    // --- Late / early-out (uses the SAME $shiftStart / $shiftEnd computed above) ---
+    $lateTime = null; $earlyOut = null; $lateMinutes = 0; $earlyMinutes = 0;
+
+    $allowedIn  = $shiftStart->copy()->addMinutes($shift->grace_after_start);
+    $allowedOut = $shiftEnd->copy()->subMinutes($shift->grace_before_end);
+
+    if ($inTime && $inTime->gt($allowedIn)) {
+        $lateMinutes = $allowedIn->diffInMinutes($inTime);
+        $lateTime    = gmdate('H:i:s', $lateMinutes * 60);
+    }
+
+    if ($outTime && $outTime->lt($allowedOut)) {
+        $earlyMinutes = $outTime->diffInMinutes($allowedOut);
+        $earlyOut     = gmdate('H:i:s', $earlyMinutes * 60);
+    }
+
+    $workTime = null; $breakTime = null; $status = 3;
+
+    if ($inTime) {
+        if (in_array($attendance->status, [6, 7, 8, 12])) {
+            $status = $attendance->status;
+        } else {
+            $status = 5; // Present
+        }
+
+        $attendance->in_time  = $inTime->format('H:i:s');
+        $attendance->out_time = $outTime ? $outTime->format('H:i:s') : null;
+
+        if ($status == 5) { $attendance->day = 1; }
+        elseif ($status == 4) { $attendance->day = 0.5; }
+        elseif ($status == 12) { $attendance->day = 1; $attendance->extra_day = 1; }
+
+        if ($outTime && !$inTime->equalTo($outTime)) {
+            $sorted = $punches->sortBy('punch_date')->values();
+            $totalWorkSeconds = 0; $totalBreakSeconds = 0;
+
+            for ($i = 0; $i < $sorted->count() - 1; $i++) {
+                $curr = $sorted[$i]; $next = $sorted[$i + 1];
+                if ($curr->c1 == 1 && $next->c1 == 0) {
+                    $totalWorkSeconds += Carbon::parse($curr->punch_date)->diffInSeconds(Carbon::parse($next->punch_date));
+                }
+                if ($curr->c1 == 0 && $next->c1 == 1) {
+                    $totalBreakSeconds += Carbon::parse($curr->punch_date)->diffInSeconds(Carbon::parse($next->punch_date));
+                }
+            }
+
+            if ($device && $device->break == 1) {
+                $shiftBreakSeconds = CarbonInterval::createFromFormat('H:i:s', $shift->break_hours)->totalSeconds;
+                if ($totalBreakSeconds > $shiftBreakSeconds) {
+                    $totalWorkSeconds -= ($totalBreakSeconds - $shiftBreakSeconds);
+                }
+            }
+
+            $totalWorkSeconds = max(0, $totalWorkSeconds);
+            $workTime         = gmdate('H:i:s', $totalWorkSeconds);
+            $breakTime        = gmdate('H:i:s', $totalBreakSeconds);
+
+            $expectedSeconds = CarbonInterval::createFromFormat('H:i:s', $shift->total_work_hours)->totalSeconds;
+
+            if (!in_array($attendance->status, [6, 7, 8, 12])) {
+                if ($totalWorkSeconds < ($expectedSeconds / 2)) {
+                    $status = 4; // Half Day status
+                    $attendance->day = 0.5;
+                } else {
+                    $status = 5; // Present status
+                    $attendance->day = 1;
+                }
+            }
+
+            $absentSeconds = max(0, $expectedSeconds - $totalWorkSeconds);
+            $attendance->absent_time = gmdate('H:i:s', $absentSeconds);
+        }
+    }
+
+    $attendance->status     = $status;
+    $attendance->work_time  = $workTime;
+    $attendance->break_time = $breakTime;
+    $attendance->late_time  = $lateTime;
+    $attendance->early_out  = $earlyOut;
+    $attendance->save();
+
+    Log::info('UPDATE ATTENDANCE DATA COMPLETE', ['employee' => $employee->employee_code, 'work_time' => $workTime, 'status' => $status]);
+} 
+public function finalizeAttendance($date)
 {
     // Get all active employees
     $employees = Employee::where('status', 1)

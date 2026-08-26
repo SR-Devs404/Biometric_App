@@ -22,10 +22,10 @@ class EmployeesBulkExport implements FromCollection, WithHeadings, WithMapping, 
     public function headings(): array
     {
         return [
+            'ID',
             'Employee Code',
             'Employee Name',
-            'Device ID',
-            'Branch',
+            'Device',           
             'Shift ID',
             'Department ID',
             'Base Salary',
@@ -45,10 +45,10 @@ class EmployeesBulkExport implements FromCollection, WithHeadings, WithMapping, 
     public function map($employee): array
     {
         return [
+            $employee->id,
             $employee->employee_code,
             $employee->name,
-            $employee->device_id,
-            $employee->device_name,
+            $employee->device_name,           
             $employee->shift_id,
             $employee->department,
             $employee->base_salary,

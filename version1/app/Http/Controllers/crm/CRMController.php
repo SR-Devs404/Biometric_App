@@ -1768,31 +1768,26 @@ try {
 
     public function leaveCreate(Request $request)
 {
-    $request->validate([
-        'device_id' => 'required|integer',
-        'group_id'  => 'required|integer',
-        'shift_id'  => 'required|integer',
+    $request->validate([       
+        'group_id'  => 'required|integer',      
     ]);
 
     try {
         DB::beginTransaction();
 
-        $exists = Leave::where('device_id', $request->device_id)
-            ->where('group_id', $request->group_id)
-            ->where('shift_id', $request->shift_id)
+        $exists = Leave::where('group_id', $request->group_id)            
             ->exists();
 
         if ($exists) {
             return response()->json([
                 'success' => false,
-                'message' => 'This Device, Group and Shift combination already exists.'
+                'message' => 'This Group already exists.'
             ], 422);
         }
 
-        Leave::create([
-            'device_id' => $request->device_id,
+        Leave::create([           
             'group_id'  => $request->group_id,
-            'shift_id'  => $request->shift_id,
+           
         ]);
 
         DB::commit();

@@ -124,17 +124,7 @@ use Carbon\Carbon;
         <form method="GET" action="{{ route('config-device') }}" id="filterForm">
             <div class="d-flex justify-content-between align-items-center row pt-4 pb-2 gap-4 gap-md-0 gx-5">
 
-                <div class="col-md-4 user_plan">
-                <select id="device_id" name="device_id" class="form-select text-capitalize" onchange="this.form.submit()">
-                    <option value="0">Select Device</option>
-                    @foreach($devices as $device)
-                            <option value="{{ $device->id }}" {{ request('device_id') == $device->id ? 'selected' : '' }}>
-                                {{ $device->device_id }}
-                            </option>
-                    @endforeach
-                </select>
-                </div>
-                <div class="col-md-4 user_plan">
+                <div class="col-md-6 user_plan">
                 <select id="group_id" name="group_id" class="form-select text-capitalize" onchange="this.form.submit()">
                     <option value="0">Select Group</option>
                     @foreach($groups as $group)
@@ -144,8 +134,8 @@ use Carbon\Carbon;
                     @endforeach
                 </select>
                 </div>
-                <!-- Client Filter -->
-                <div class="col-md-4 user_status">
+                <!-- Shift Filter -->
+                <div class="col-md-6 user_status">
                 <select id="FilterTransaction" name="shift_id" class="form-select text-capitalize" onchange="this.form.submit()">
                         <option value="0">Select Shift</option>
                         @foreach($shifts as $shift)
@@ -155,7 +145,7 @@ use Carbon\Carbon;
                         @endforeach
                     </select>
                 </div>
-                
+
             </div>
     </div>
 </div>
@@ -197,7 +187,6 @@ use Carbon\Carbon;
                 <th style="width: 4px"></th>                
                 <th style="width: 18px; text-align: center;">S.NO</th>
                 <th style="min-width: 100px; max-width: 100%; text-align: center;">Status</th>
-                <th style="min-width: 100px; max-width: 100%; text-align: center;">Device</th>
                 <th style="min-width: 100px; max-width: 100%; text-align: center;">Group</th>
                 <th style="min-width: 100px; max-width: 100%; text-align: center;">Shift</th>
                 <th style="min-width: 100px; max-width: 100%; text-align: center;">Leaves</th>
@@ -206,14 +195,13 @@ use Carbon\Carbon;
         <tbody>
             @foreach($leaveList as $index => $leave)
             <!-- Main row -->
-          
+
             <tr class="clickable-row" 
             data-id="{{ $leave->id }}" 
-            data-device="{{ $leave->deviceInfo->device_id }}" 
             data-group="{{ $leave->groupInfo->name}}" 
             data-shift="{{ $leave->shiftInfo->shift}}"
           >
-            
+
           <td>
             <div class="circle-btn">
                   <!-- Icon to view details -->
@@ -222,11 +210,11 @@ use Carbon\Carbon;
                 title="Calendar" 
                 onclick="openCalendarModal({{ $leave->id }})">
                 </i>
-                  
+
                   <!-- Delete icon -->
                   <!-- <i class="hover-link mdi mdi-delete delete-icon" style="cursor:pointer;" title="Delete" data-id="{{ $device->id }}" data-type="user"></i> -->
               </div>
- 
+
                 <td style="text-align: center;">
                     {{ ($leaveList->currentPage() - 1) * $leaveList->perPage() + $index + 1 }} <!-- Pagination S.NO -->
                 </td>
@@ -238,7 +226,6 @@ use Carbon\Carbon;
                           {{ $leave->statusInfo->name }}
                       </span>
                   </td>
-                <td style="min-width: 100px; max-width: 100%;">{{ $leave->deviceInfo->device_id }}</td>  
                 <td style="min-width: 100px; max-width: 100%;">
                         {{ $leave->groupInfo->name }}
                 </td>
@@ -335,19 +322,6 @@ use Carbon\Carbon;
       <div class="modal-body">
     <form id="tenant-form">
         @csrf
-
-        <!-- Device -->
-        <div class="form-floating form-floating-outline mb-4">
-            <select class="form-select" id="device_id" name="device_id" required>
-                <option value="" disabled selected>Select Device</option>
-                @foreach($devices as $device)
-                    <option value="{{ $device->id }}">{{ $device->device_id }}</option>
-                @endforeach
-            </select>
-            <label for="device_id">
-                <i class="mdi mdi-devices"></i> Device
-            </label>
-        </div>
 
         <!-- Group -->
         <div class="form-floating form-floating-outline mb-4">
@@ -642,7 +616,6 @@ function showAlert(message, alertType, iconClass) {
 <script>
     function resetFilters() {
         // Reset select fields
-        document.getElementById('device_id').value = "0";
         document.getElementById('group_id').value = "0";
         document.getElementById('FilterTransaction').value = "0";
 
@@ -771,90 +744,6 @@ $(document).ready(function () {
     }
 });
 </script>
-  
-<script>
-$(document).ready(function () {
-    // Prevent form submission on Enter key press
-    $('#device-form').on('keydown', function (e) {
-        if (e.key === "Enter") {
-            e.preventDefault(); // Stop form submission
-        }
-    });
-
-    $('#device-form').on('submit', function (e) {
-        e.preventDefault();
-        $('#deviceModal').modal('hide');
-
-        Swal.fire({
-            title: 'Are you sure?',
-            icon: 'warning',
-            showCancelButton: true,
-            confirmButtonColor: '#3085d6',
-            cancelButtonColor: '#d33',
-            confirmButtonText: 'Yes, submit it!',
-            reverseButtons: true,
-        }).then((result) => {
-            if (result.isConfirmed) {
-                const formData = $(this).serialize();
-                showLoader();
-                $.ajax({
-                    url: "{{ route('device-update') }}",
-                    type: 'POST',
-                    data: formData,
-                    success: function (response) {
-                        if (response.success) {
-                          hideLoader();
-                            showAlert(response.message, 'alert-success', 'mdi mdi-check-circle-outline');
-                            setTimeout(() => {
-                                location.reload();
-                            }, 3000);
-                        } else {
-                          hideLoader();
-                            showAlert(response.message, 'alert-danger', 'mdi mdi-alert-outline');
-                            setTimeout(() => {
-                                // location.reload();
-                            }, 3000);
-                        }
-                    },
-                    error: function (xhr, status, error) {
-                      hideLoader();
-                        const message = xhr.responseJSON?.message || 'An unexpected error occurred.';
-                        showAlert(message, 'alert-danger', 'mdi mdi-alert-outline');
-                        setTimeout(() => {
-                            // location.reload();
-                        }, 3000);
-                    }
-                });
-            }
-        });
-    });
-
-    function showLoader() {
-        $('#loadingOverlay').fadeIn();
-    }
-
-    function hideLoader() {
-        $('#loadingOverlay').fadeOut();
-    }
-
-    function showAlert(message, alertType, iconClass) {
-        $('#alertMessage').text(message);
-        $('#alertContainer').removeClass('alert-success alert-danger').addClass(alertType);
-        $('#alertContainer').show();
-        $('#alertContainer .icon-left i').attr('class', iconClass);
-
-        $('.progress-bar').css('width', '100%');
-        setTimeout(() => {
-            $('.progress-bar').css('width', '0%');
-        }, 50);
-
-        setTimeout(() => {
-            $('#alertContainer').fadeOut();
-        }, 3000);
-    }
-});
-</script>
-  
 
 <script>
     let clickTimer = null;
@@ -914,13 +803,13 @@ $(document).ready(function () {
                     data: formData,
                     success: function (response) {
                         if (response.success) {
-                            
+
                             showAlert(response.message, 'alert-success', 'mdi mdi-check-circle-outline');
                             setTimeout(() => {
                                 location.reload();
                             }, 3000);
                         } else {
-                            
+
                             showAlert(response.message, 'alert-danger', 'mdi mdi-alert-outline');
                             setTimeout(() => {
                                 // location.reload();
@@ -928,7 +817,7 @@ $(document).ready(function () {
                         }
                     },
                     error: function (xhr, status, error) {
-                        
+
                         const message = xhr.responseJSON?.message || 'An unexpected error occurred.';
                         showAlert(message, 'alert-danger', 'mdi mdi-alert-outline');
                         setTimeout(() => {
@@ -959,4 +848,3 @@ $(document).ready(function () {
 </script>  
 
 @endsection
-
