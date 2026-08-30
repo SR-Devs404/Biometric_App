@@ -137,6 +137,7 @@ Route::get('/request-overtime', [BioMetricWebController::class, 'otRequestList']
 Route::post('/request-ot-create', [BioMetricWebController::class, 'otRequestCreate'])->name('request-ot-create');
 Route::post('/request-ot-update', [BioMetricWebController::class, 'otRequestUpdate'])->name('request-ot-update');
 Route::post('/request-ot-status-update', [BioMetricWebController::class, 'otStatusUpdate'])->name('request-ot-status-update');
+Route::get('/employee-ot-balance',[BioMetricWebController::class, 'getEmployeeOTBalance'])->name('employee-ot-balance');
 
 //payroll
 Route::get('/pay-roll', [PayRollController::class, 'payRollList'])->name('pay-roll');

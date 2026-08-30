@@ -165,7 +165,7 @@ class AttendanceService
     $workTime = null; $breakTime = null; $status = 3;
 
     if ($inTime) {
-        if (in_array($attendance->status, [6, 7, 8, 12])) {
+        if (in_array($attendance->status, [6, 7, 8, 12,33])) {
             $status = $attendance->status;
         } else {
             $status = 5; // Present
@@ -314,7 +314,7 @@ public function createDailyAttendance($date = null)
     ]);
 
     $employees = Employee::where('status', 1)
-        ->whereNotNull('shift_id')
+        ->whereNotNull('group_id')
         ->get();
 
     Log::info('Employees found for daily attendance', [

@@ -195,11 +195,10 @@ use Carbon\Carbon;
             @foreach($leaveList as $index => $leave)
             <!-- Main row -->
 
-            <tr class="clickable-row" 
+          <tr class="clickable-row" 
             data-id="{{ $leave->id }}" 
-            data-group="{{ $leave->groupInfo->name}}" 
-            data-shift="{{ $leave->shiftInfo->shift}}"
-          >
+    data-group="{{ $leave->groupInfo?->name ?? 'N/A' }}"
+    data-shift="{{ $leave->shiftInfo?->shift ?? 'N/A' }}" >
 
           <td>
             <div class="circle-btn">

@@ -449,7 +449,21 @@ use Carbon\Carbon;
       <div class="modal-body">
         <form id="tenant-form">
           @csrf
-
+           <div class="row mb-4">
+            <div class="col-md-12">
+              <div class="form-floating form-floating-outline">
+                <select id="ot_employee" name="ot_employee" class="form-select text-capitalize" required>
+                  <option value="">Select Employee</option>
+                  @foreach($users as $user)
+                <option value="{{ $user->id }}" {{ request('user_id') == $user->id ? 'selected' : '' }}>
+                    {{ $user->name }} - {{ $user->employee_code }}
+                </option>
+            @endforeach
+                </select>
+                <label for="ot_type"><i class="mdi mdi-briefcase-clock-outline"></i> OT Type</label>
+              </div>
+            </div>
+          </div>
           <!-- Available Leaves -->
           <div class="row mb-4">
             <div class="col-md-6">
@@ -704,56 +718,175 @@ use Carbon\Carbon;
 
 
 <script>
-  $(document).ready(function () {
+$(document).ready(function () {
 
-    // Validate when OT time or OT type is changed
-    $('#over_time_from, #over_time_to, #ot_type').on('change', function () {
-      checkOTValidation();
-    });
+    $('#over_time_from, #over_time_to, #ot_type, #ot_employee')
+        .on('change', function () {
+
+            checkOTValidation();
+
+        });
+
 
     function checkOTValidation() {
-      const otType = $('#ot_type').val();
-      const otFrom = $('#over_time_from').val();
-      const otTo = $('#over_time_to').val();
-      const ota = parseFloat($('#ota').val()) || 0;
-      const eda = parseInt($('#eda').val()) || 0;
-      const $warning = $('#ot-warning');
-      const $footer = $('#ot-modal-footer');
 
-      $warning.addClass('d-none').text(''); // reset warning
-      $footer.removeClass('d-none');
+        const employee = $('#ot_employee').val();
 
-      // If OT Type is 12 and no Extra Days left
-      if (otType == 12 && eda <= 0) {
-        $warning.removeClass('d-none').text('No available Extra Days.');
-        $footer.addClass('d-none');
-        return;
-      }
+        const otType = $('#ot_type').val();
 
-      // Skip if OT From or To not selected
-      if (!otFrom || !otTo || otType != 13) return;
+        const otFrom = $('#over_time_from').val();
 
-      const from = new Date(`1970-01-01T${otFrom}:00`);
-      const to = new Date(`1970-01-01T${otTo}:00`);
+        const otTo = $('#over_time_to').val();
 
-      // If OT To is before OT From
-      if (to <= from) {
-        $warning.removeClass('d-none').text('OT To must be later than OT From.');
-        $footer.addClass('d-none');
-        return;
-      }
+        const ota = parseFloat($('#ota').val()) || 0;
 
-      // Calculate duration in hours
-      const diffMs = to - from;
-      const diffHrs = diffMs / (1000 * 60 * 60); // in decimal hours
+        const eda = parseInt($('#eda').val()) || 0;
 
-      // Check if exceeds available OT hours
-      if (diffHrs > ota) {
-        $warning.removeClass('d-none').text(`Over Time requested (${diffHrs.toFixed(2)} hours) exceeds available OT hours (${ota} hours).`);
-        $footer.addClass('d-none');
-      }
+        const $warning = $('#ot-warning');
+
+        const $footer = $('#ot-modal-footer');
+
+
+        // Reset
+        $warning
+            .addClass('d-none')
+            .text('');
+
+        $footer.removeClass('d-none');
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | Employee Required
+        |--------------------------------------------------------------------------
+        */
+
+        if (!employee) {
+
+            $warning
+                .removeClass('d-none')
+                .text('Please select an employee.');
+
+            $footer.addClass('d-none');
+
+            return;
+        }
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | OT Type Required
+        |--------------------------------------------------------------------------
+        */
+
+        if (!otType) {
+
+            return;
+        }
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | EXTRA DAY
+        |--------------------------------------------------------------------------
+        */
+
+        if (otType == 12) {
+
+            if (eda <= 0) {
+
+                $warning
+                    .removeClass('d-none')
+                    .text('No available Extra Days.');
+
+                $footer.addClass('d-none');
+
+                return;
+            }
+
+            return;
+        }
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | OT HOURS
+        |--------------------------------------------------------------------------
+        */
+
+        if (otType == 13) {
+
+            if (ota <= 0) {
+
+                $warning
+                    .removeClass('d-none')
+                    .text('No available OT Hours.');
+
+                $footer.addClass('d-none');
+
+                return;
+            }
+
+
+            // Need From & To
+            if (!otFrom || !otTo) {
+
+                return;
+            }
+
+
+            const from = new Date(
+                `1970-01-01T${otFrom}:00`
+            );
+
+            const to = new Date(
+                `1970-01-01T${otTo}:00`
+            );
+
+
+            // To must be greater than From
+            if (to <= from) {
+
+                $warning
+                    .removeClass('d-none')
+                    .text('OT To must be later than OT From.');
+
+                $footer.addClass('d-none');
+
+                return;
+            }
+
+
+            // Calculate requested hours
+            const diffMs = to - from;
+
+            const diffHrs =
+                diffMs / (1000 * 60 * 60);
+
+
+            /*
+            |--------------------------------------------------------------------------
+            | Check Available OT
+            |--------------------------------------------------------------------------
+            */
+
+            if (diffHrs > ota) {
+
+                $warning
+                    .removeClass('d-none')
+                    .text(
+                        `Over Time requested (${diffHrs.toFixed(2)} hours) exceeds available OT hours (${ota.toFixed(2)} hours).`
+                    );
+
+                $footer.addClass('d-none');
+
+                return;
+            }
+        }
+
     }
-  });
+
+});
 </script>
 
 <script>
@@ -1125,6 +1258,71 @@ $(document).ready(function () {
     }
 });
 </script>  
+<script>
+$(document).ready(function () {
+
+    $('#ot_employee').on('change', function () {
+
+        let employeeId = $(this).val();
+
+        // Reset values
+        $('#ota').val('0');
+        $('#eda').val('0');
+
+        // No employee selected
+        if (!employeeId) {
+            return;
+        }
+
+        // Show loading
+        $('#ota').val('Loading...');
+        $('#eda').val('Loading...');
+
+        $.ajax({
+            url: "{{ route('employee-ot-balance') }}",
+            type: "GET",
+            data: {
+                employee_id: employeeId
+            },
+
+            success: function (response) {
+
+                if (response.success) {
+
+                    $('#ota').val(response.ot_hours);
+                    $('#eda').val(response.extra_days);
+
+                } else {
+
+                    $('#ota').val('0');
+                    $('#eda').val('0');
+
+                    $('#ot-warning')
+                        .removeClass('d-none')
+                        .text(response.message || 'Unable to fetch employee OT balance.');
+                }
+            },
+
+            error: function (xhr) {
+
+                $('#ota').val('0');
+                $('#eda').val('0');
+
+                let message = 'Unable to fetch employee OT balance.';
+
+                if (xhr.responseJSON && xhr.responseJSON.message) {
+                    message = xhr.responseJSON.message;
+                }
+
+                $('#ot-warning')
+                    .removeClass('d-none')
+                    .text(message);
+            }
+        });
+    });
+
+});
+</script>
 
 @endsection
 

@@ -3,6 +3,7 @@
 namespace App\Console\Commands;
 
 use Illuminate\Console\Command;
+use Illuminate\Support\Facades\Log;
 use App\Models\Device;
 use App\Services\PunchSyncService;
 
@@ -36,7 +37,15 @@ class HikvisionPunchSync extends Command
             ->first();
 
         if (!$device) {
-            $this->error("Active device not found: {$deviceId}");
+            $message = "Active device not found: {$deviceId}";
+            $this->error($message);
+
+            // Cron runs have no console attached — without this, a missing/
+            // inactive device fails silently with nothing to see afterward.
+            Log::warning('Hikvision punch sync skipped', [
+                'device_id' => $deviceId,
+                'reason'    => 'device not found or not active (status != 25)',
+            ]);
 
             return Command::FAILURE;
         }
@@ -46,10 +55,12 @@ class HikvisionPunchSync extends Command
         $this->line("Port     : {$device->port}");
 
         try {
+            $startedAt = microtime(true);
 
             $service = new PunchSyncService();
+            $result  = $service->sync($device);
 
-            $result = $service->sync($device);
+            $durationMs = round((microtime(true) - $startedAt) * 1000);
 
             $this->info(
                 "Inserted: {$result['inserted']} | " .
@@ -57,10 +68,34 @@ class HikvisionPunchSync extends Command
                 "Failed: {$result['failed']}"
             );
 
+            Log::info('Hikvision punch sync completed', [
+                'device_id'   => $device->id,
+                'device_name' => $device->device_name,
+                'inserted'    => $result['inserted'],
+                'duplicate'   => $result['duplicate'],
+                'failed'      => $result['failed'],
+                'duration_ms' => $durationMs,
+            ]);
+
         } catch (\Throwable $e) {
 
             $this->error("Device Failed : {$device->device_name}");
             $this->error($e->getMessage());
+
+            // This is the important one: withoutOverlapping() in the
+            // scheduler will silently skip the NEXT run if this process
+            // dies without releasing its lock cleanly. Logging the full
+            // exception here is what actually lets you notice a device
+            // has been failing for hours, since you won't see this
+            // output live when it's triggered by cron.
+            Log::error('Hikvision punch sync failed', [
+                'device_id'   => $device->id,
+                'device_name' => $device->device_name,
+                'ip'          => $device->device_ip,
+                'port'        => $device->port,
+                'error'       => $e->getMessage(),
+                'trace'       => $e->getTraceAsString(),
+            ]);
 
             return Command::FAILURE;
         }

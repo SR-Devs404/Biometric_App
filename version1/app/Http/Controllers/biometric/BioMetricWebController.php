@@ -4894,5 +4894,158 @@ public function checkConnection($id)
     }
 }
 
+public function getEmployeeOTBalance(Request $request)
+{
+    $request->validate([
+        'employee_id' => 'required|integer',
+    ]);
+
+    $user = Auth::user();
+
+    // Selected employee
+    $employee = Employee::find($request->employee_id);
+
+    if (!$employee) {
+        return response()->json([
+            'success' => false,
+            'message' => 'Employee not found.',
+        ], 404);
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | Branch Security
+    |--------------------------------------------------------------------------
+    | Admin = all employees
+    | Manager / HR = only employees in their branch
+    |--------------------------------------------------------------------------
+    */
+
+    if ($user->role_id != 1) {
+
+        $employeeIDs = User::where('branch', $user->branch)
+            ->whereNotNull('emp_id')
+            ->pluck('emp_id')
+            ->toArray();
+
+        if (!in_array($employee->id, $employeeIDs)) {
+
+            return response()->json([
+                'success' => false,
+                'message' => 'You are not authorized to access this employee.',
+            ], 403);
+        }
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | USED OT
+    |--------------------------------------------------------------------------
+    */
+
+    $takenMinutesQuery = OvertimeRequest::where('ot_type', 13)
+        ->where('status', '!=', 14)
+        ->where('user_id', $employee->id);
+
+    /*
+    |--------------------------------------------------------------------------
+    | USED EXTRA DAYS
+    |--------------------------------------------------------------------------
+    */
+
+    $takenEDQuery = OvertimeRequest::where('ot_type', 12)
+        ->where('status', '!=', 14)
+        ->where('user_id', $employee->id);
+
+    /*
+    |--------------------------------------------------------------------------
+    | Calculate Used OT Minutes
+    |--------------------------------------------------------------------------
+    */
+
+    $takenMinutes = $takenMinutesQuery
+        ->get()
+        ->sum(function ($item) {
+
+            if (empty($item->total_hours)) {
+                return 0;
+            }
+
+            $time = explode(':', $item->total_hours);
+
+            $hours = (int) ($time[0] ?? 0);
+            $minutes = (int) ($time[1] ?? 0);
+
+            return ($hours * 60) + $minutes;
+        });
+
+    /*
+    |--------------------------------------------------------------------------
+    | Calculate Used Extra Days
+    |--------------------------------------------------------------------------
+    */
+
+    $takenED = $takenEDQuery->sum('ed');
+
+    /*
+    |--------------------------------------------------------------------------
+    | Employee Allowed OT
+    |--------------------------------------------------------------------------
+    */
+
+    $decimal = $employee->ot ?? 0;
+
+    $hours = floor($decimal);
+
+    $minutes = ($decimal - $hours) * 100;
+
+    $totalMinutesAllowed = ($hours * 60) + $minutes;
+
+    /*
+    |--------------------------------------------------------------------------
+    | Remaining OT
+    |--------------------------------------------------------------------------
+    */
+
+    $remainingMinutes = max(
+        0,
+        $totalMinutesAllowed - $takenMinutes
+    );
+
+    /*
+    |--------------------------------------------------------------------------
+    | Convert Minutes Back To HH.MM
+    |--------------------------------------------------------------------------
+    */
+
+    $remainingHours = floor($remainingMinutes / 60);
+
+    $remainingOTMinutes = $remainingMinutes % 60;
+
+    $overTime = $remainingHours
+        + ($remainingOTMinutes / 100);
+
+    /*
+    |--------------------------------------------------------------------------
+    | Remaining Extra Days
+    |--------------------------------------------------------------------------
+    */
+
+    $extraDay = max(
+        0,
+        ($employee->ed ?? 0) - $takenED
+    );
+
+    return response()->json([
+        'success' => true,
+
+        'employee_id' => $employee->id,
+
+        'ot_hours' => number_format($overTime, 2, '.', ''),
+
+        'extra_days' => $extraDay,
+    ]);
+}
+
 
 }
