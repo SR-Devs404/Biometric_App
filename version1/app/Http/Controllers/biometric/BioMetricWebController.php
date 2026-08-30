@@ -4539,6 +4539,14 @@ public function otRequestCreate(Request $request)
         | Create OT Request
         |--------------------------------------------------------------------------
         */
+        if(($request->ot_employee) !=0 )
+            {
+                $emp_id=$request->ot_employee;
+            }
+            else
+                {
+                     $emp_id=$user->id;
+                }
 
         $otRequest = OvertimeRequest::create([
             'over_time_from' => $request->over_time_from,
@@ -4547,7 +4555,7 @@ public function otRequestCreate(Request $request)
             'ot_type'        => $request->ot_type,
             'ed'             => $ed,
             'total_hours'    => $totalHours,
-            'user_id'        => $user->emp_id,
+            'user_id'        => $request->ot_employee,
             'created_by'     => $user->id,
             'status'         => 15, // Waiting for Approval
         ]);
@@ -5046,6 +5054,7 @@ public function getEmployeeOTBalance(Request $request)
         'extra_days' => $extraDay,
     ]);
 }
+
 
 
 }
