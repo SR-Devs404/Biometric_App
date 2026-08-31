@@ -237,6 +237,30 @@ Route::post('/verify-otp', [ForgotPasswordBasic::class, 'verifyOTP'])->name('ver
 Route::get('/new-password/{userID}', [ForgotPasswordBasic::class, 'newPassword'])->name('new-password');
 Route::post('/change-password', [ForgotPasswordBasic::class, 'changePassword'])->name('change-password');
 
+Route::post('/admin/upload-help', function (Request $request) {
+    $request->validate([
+        'help_pdf' => 'required|mimes:pdf|max:5120',
+    ]);
+
+    $destination = public_path('help/Application_Help_Illustrated_Final.pdf');
+    if (file_exists($destination)) {
+        unlink($destination);
+    }
+
+    $request->file('help_pdf')->move(public_path('help'), 'Application_Help_Illustrated_Final.pdf');
+
+    return back()->with('success', 'Help document uploaded successfully!');
+})->name('help.upload');
+
+Route::get('/help', function () {
+    $file = public_path('help/Application_Help_Illustrated_Final.pdf');
+    if (file_exists($file)) {
+        return response()->file($file);
+    }
+    return abort(404, 'Help document not found.');
+});
+
+
 
 });
 
@@ -385,3 +409,4 @@ Route::post('/attendance/outside/{token}', [OutsideAttendanceController::class, 
 Route::get('/employees/bulk-upload/sample', [EmployeeBulkUploadController::class, 'downloadSample']) ->name('employees.bulk-upload.sample');
 
 Route::post('/employees/bulk-upload', [EmployeeBulkUploadController::class, 'upload']) ->name('employees.bulk-upload.submit');
+

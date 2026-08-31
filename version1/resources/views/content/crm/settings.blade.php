@@ -157,6 +157,57 @@
       <!-- /Account -->
     </div>
     </div> <!-----XXXXXXXXXX------->
+     <div class="col-xl-10 justify-content-center align-items-center">
+  <div class="card mb-4">
+    <h4 class="card-header">📘 Help Document</h4>
+
+    <div class="card-body">
+      <div class="d-flex align-items-start align-items-sm-center gap-4">
+
+        {{-- PDF Preview or Placeholder --}}
+        <div class="profile-image-wrapper text-center">
+          <iframe 
+            id="pdf-preview"
+            src="{{ file_exists(public_path('help/Application_Help_Illustrated_Final.pdf')) ? asset('help/Application_Help_Illustrated_Final.pdf') : '' }}" 
+            style="width: 130px; height: 130px; border: 1px solid #ccc;" 
+            title="Help PDF Preview">
+          </iframe>
+          @if(!file_exists(public_path('help/Application_Help_Illustrated_Final.pdf')))
+            <p class="small text-muted mt-2">No Help Document</p>
+          @endif
+        </div>
+
+        {{-- Upload Button and Info --}}
+        <div class="button-wrapper">
+          <form id="help-upload-form" action="{{ route('help.upload') }}" method="POST" enctype="multipart/form-data">
+            @csrf
+            <label for="upload-help" class="btn btn-primary me-2 mb-3" tabindex="0">
+              <span class="d-none d-sm-block">Upload Help PDF</span>
+              <i class="mdi mdi-tray-arrow-up d-block d-sm-none"></i>
+              <input type="file" id="upload-help" name="help_pdf" class="account-file-input" hidden accept="application/pdf" required />
+            </label>
+
+            <button type="submit" class="btn btn-success mb-3">
+              <i class="mdi mdi-content-save"></i> Save
+            </button>
+
+            <div class="text-muted small">Allowed file type: PDF (Max 5MB)</div>
+          </form>
+
+          {{-- View PDF Button --}}
+          @if(file_exists(public_path('help/Application_Help_Illustrated_Final.pdf')))
+            <a href="{{ asset('help/Application_Help_Illustrated_Final.pdf') }}" target="_blank" class="btn btn-outline-info mt-2">
+              <i class="mdi mdi-eye"></i> View Help Document
+          </a>
+
+          @endif
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
    
   <!------ xxxx -->
 
@@ -533,6 +584,17 @@ $(document).ready(function () {
             $('#alertContainer').fadeOut();
         }, 3000);
     }
+});
+</script>
+<script>
+document.getElementById('upload-help').addEventListener('change', function (event) {
+  const file = event.target.files[0];
+  if (file && file.type === 'application/pdf') {
+    const pdfPreview = document.getElementById('pdf-preview');
+    pdfPreview.src = URL.createObjectURL(file);
+  } else {
+    alert('Please upload a valid PDF file.');
+  }
 });
 </script>
 @endsection
