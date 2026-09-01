@@ -32,7 +32,9 @@ class EmployeesBulkImport implements ToModel, WithHeadingRow, WithValidation, Sk
     }
 
     $employee->update([
+         'role_id'    => $this->numOrKeep($row['role_id'] ?? null, $employee->role_id),
         'shift_id'    => $this->numOrKeep($row['shift_id'] ?? null, $employee->shift_id),
+          'group_id'    => $this->numOrKeep($row['group_id'] ?? null, $employee->group_id),
         'department'  => $this->numOrKeep($row['department_id'] ?? null, $employee->department),
         'base_salary' => $this->numOrZero($row['base_salary'] ?? null),
         'pf'          => $this->numOrZero($row['pf'] ?? null),
