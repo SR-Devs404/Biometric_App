@@ -1662,9 +1662,8 @@ document.addEventListener('DOMContentLoaded', function () {
                 */
 
                 fetch(
-                    window.location.pathname,
-                    {
-
+    "{{ $submitUrl }}",
+    {
                         method: 'POST',
 
                         headers: {

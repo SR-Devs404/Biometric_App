@@ -28,6 +28,7 @@ use App\Http\Controllers\pages\AccountSettingsConnections;
 use App\Http\Controllers\HikvisionController;
 use App\Http\Controllers\HikvisionTestController;
 use App\Http\Controllers\biometric\EmployeeBulkUploadController;
+use App\Http\Controllers\biometric\CommonAttendanceController;
 use Illuminate\Http\Request;
 
 // Main Page Route
@@ -410,3 +411,11 @@ Route::get('/employees/bulk-upload/sample', [EmployeeBulkUploadController::class
 
 Route::post('/employees/bulk-upload', [EmployeeBulkUploadController::class, 'upload']) ->name('employees.bulk-upload.submit');
 
+
+
+Route::middleware(['auth', 'can:access-common-attendance'])->group(function () {
+    Route::get('/common-attendance', [CommonAttendanceController::class, 'index'])->name('commonAttendance.index');
+    Route::post('/common-attendance/start', [CommonAttendanceController::class, 'start'])->name('commonAttendance.start');
+    Route::get('/common-attendance/punch/{id}', [CommonAttendanceController::class, 'punchScreen'])->name('commonAttendance.punch');
+    Route::post('/common-attendance/punch/{id}', [CommonAttendanceController::class, 'submitPunch'])->name('commonAttendance.submit');
+});

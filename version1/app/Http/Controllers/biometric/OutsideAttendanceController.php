@@ -215,7 +215,10 @@ public function outpunch($token)
     }
 
     // 2. Safely render view if all hardware conditions clear out
-    return view('content.biometric.outsidePunch', compact('outsideAttendance'));
+    return view('content.biometric.outsidePunch', [
+        'outsideAttendance' => $outsideAttendance,
+        'submitUrl' => url()->current(), // unchanged behavior — same token URL
+    ]);
 }
 /**
  * Employee IN / OUT Punch
