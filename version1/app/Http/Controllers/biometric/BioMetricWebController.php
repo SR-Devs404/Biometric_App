@@ -2783,6 +2783,7 @@ public function leaveRequestListAdmin(Request $request)
     */
 
     $countQuery = LeaveRequest::query();
+    
 
 
     /*
@@ -2960,6 +2961,7 @@ public function leaveRequestListAdmin(Request $request)
     $groups = Group::where('status', 1);
 
     $shifts = Shift::where('status', 1);
+        $devices = Device::query()->get();
 
 
     /*
@@ -3001,6 +3003,7 @@ public function leaveRequestListAdmin(Request $request)
     */
 
     $statusList = $this->status($menuID, [1]);
+    $leaveTypes = Status::whereIn('id', [6, 7])->get();
 
 
     /*
@@ -3019,7 +3022,9 @@ public function leaveRequestListAdmin(Request $request)
             'declinedCount',
             'statusList',
             'users',
+            'leaveTypes',
             'roles',
+            'devices',
             'departments',
             'groups',
             'shifts'

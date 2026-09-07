@@ -505,7 +505,7 @@ $(document).ready(function () {
 
         // Show SweetAlert confirmation
         $('#tenantRegistrationModal').modal('hide');
-        confirmAndSubmit('#rtenant-form', "{{ route('role-create') }}"); 
+        confirmAndSubmit('#tenant-form', "{{ route('role-create') }}"); 
     });
 });
 </script>  

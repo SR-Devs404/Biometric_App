@@ -128,7 +128,7 @@ Route::post('/attendance-update', [BioMetricWebController::class, 'attendanceUpd
 Route::post('/attendance-note-update', [BioMetricWebController::class, 'attendanceNoteUpdate'])->name('attendance-note-update');
 
 //leave request
-Route::get('/request-leave', [BioMetricWebController::class, 'leaveRequestList'])->name('request-leave');
+Route::get('/request-leave', [BioMetricWebController::class, 'leaveRequestListAdmin'])->name('request-leave');
 Route::post('/request-leave-create-employee', [BioMetricWebController::class, 'leaveRequestEmployeeCreate'])->name('request-leave-create-employee');
 Route::post('/request-leave-update-employee', [BioMetricWebController::class, 'leaveRequestEmployeeUpdate'])->name('request-leave-update-employee');
 Route::post('/request-leave-status-update', [BioMetricWebController::class, 'leaveRequestStatusUpdate'])->name('request-leave-status-update');
@@ -410,12 +410,8 @@ Route::post('/attendance/outside/{token}', [OutsideAttendanceController::class, 
 Route::get('/employees/bulk-upload/sample', [EmployeeBulkUploadController::class, 'downloadSample']) ->name('employees.bulk-upload.sample');
 
 Route::post('/employees/bulk-upload', [EmployeeBulkUploadController::class, 'upload']) ->name('employees.bulk-upload.submit');
-
-
-
-Route::middleware(['auth', 'can:access-common-attendance'])->group(function () {
-    Route::get('/common-attendance', [CommonAttendanceController::class, 'index'])->name('commonAttendance.index');
-    Route::post('/common-attendance/start', [CommonAttendanceController::class, 'start'])->name('commonAttendance.start');
+Route::get('/common-attendance', [CommonAttendanceController::class, 'index'])->name('commonAttendance.index');
+  Route::post('/common-attendance/start', [CommonAttendanceController::class, 'start'])->name('commonAttendance.start');
     Route::get('/common-attendance/punch/{id}', [CommonAttendanceController::class, 'punchScreen'])->name('commonAttendance.punch');
-    Route::post('/common-attendance/punch/{id}', [CommonAttendanceController::class, 'submitPunch'])->name('commonAttendance.submit');
-});
+    Route::post('/common-attendance/punch/{id}', [CommonAttendanceController::class, 'submitPunch'])->name('commonAttendance.submit');  
+

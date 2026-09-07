@@ -89,7 +89,7 @@ use Carbon\Carbon;
           <div class="me-1">
             <p class="text-heading mb-1">Declined</p>
             <div class="d-flex align-items-center">
-              <h4 class="mb-1 me-2">{{$declined}}</h4>
+              <h4 class="mb-1 me-2">{{$declinedCount}}</h4>
             </div>
           </div>
           <div class="avatar">

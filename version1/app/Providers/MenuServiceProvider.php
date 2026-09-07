@@ -23,84 +23,239 @@ class MenuServiceProvider extends ServiceProvider
   /**
    * Bootstrap services.
    */
-  public function boot(): void
+ public function boot(): void
 {
     View::composer('*', function ($view) {
-        $user = Auth::user();
-        $excludeMenus = [];
-        $excludeSubmenus = [];
 
-        if (!$user || $user->id !== 1) {
-            if(!empty($user)){
-                $excludeMenus = Menu::whereNotIn('id',$user->menu)->pluck('id')->toArray();
-                $excludeSubmenus = Menu::whereNotIn('id',$user->sub_menu)->pluck('id')->toArray();     
+        $user = Auth::user();
+
+        /*
+        |--------------------------------------------------------------------------
+        | ADMIN
+        |--------------------------------------------------------------------------
+        | User ID 1 can see everything
+        |--------------------------------------------------------------------------
+        */
+
+        $isAdmin = $user && $user->id === 1;
+
+        /*
+        |--------------------------------------------------------------------------
+        | Get Allowed Menu IDs
+        |--------------------------------------------------------------------------
+        */
+
+        $allowedMenus = [];
+        $allowedSubmenus = [];
+
+        if (!$isAdmin && $user) {
+
+            // Main menu
+            $allowedMenus = $user->menu;
+
+            if (is_string($allowedMenus)) {
+                $allowedMenus = json_decode($allowedMenus, true);
             }
+
+            $allowedMenus = is_array($allowedMenus)
+                ? array_map('intval', $allowedMenus)
+                : [];
+
+
+            // Sub menu
+            $allowedSubmenus = $user->sub_menu;
+
+            if (is_string($allowedSubmenus)) {
+                $allowedSubmenus = json_decode($allowedSubmenus, true);
+            }
+
+            $allowedSubmenus = is_array($allowedSubmenus)
+                ? array_map('intval', $allowedSubmenus)
+                : [];
         }
 
-        $menus = Menu::with('submenus')
-            ->whereNull('parent_id')
-            ->when(!$user || $user->id !== 1, function ($query) use ($excludeMenus) {
-                return $query->whereNotIn('id', $excludeMenus);
-            })
-            ->where('status',1)
-            ->orderBy('order')
-            ->get()
-            ->groupBy('menuHeader');
+
+        /*
+        |--------------------------------------------------------------------------
+        | Get Main Menus
+        |--------------------------------------------------------------------------
+        */
+
+        $menus = Menu::with([
+            'submenus' => function ($query) use (
+                $isAdmin,
+                $allowedSubmenus
+            ) {
+
+                /*
+                |--------------------------------------------------------------------------
+                | Admin
+                |--------------------------------------------------------------------------
+                */
+
+                if ($isAdmin) {
+                    return;
+                }
+
+
+                /*
+                |--------------------------------------------------------------------------
+                | Normal User
+                |--------------------------------------------------------------------------
+                |
+                | If no submenu is selected, don't show any submenu.
+                |
+                */
+
+                if (empty($allowedSubmenus)) {
+
+                    $query->whereRaw('1 = 0');
+
+                } else {
+
+                    $query->whereIn('id', $allowedSubmenus);
+                }
+            }
+        ])
+
+        ->whereNull('parent_id')
+
+        /*
+        |--------------------------------------------------------------------------
+        | Main Menu Permission
+        |--------------------------------------------------------------------------
+        */
+
+        ->when(
+            !$isAdmin,
+            function ($query) use ($allowedMenus) {
+
+                if (empty($allowedMenus)) {
+
+                    // User has no menu permission
+                    $query->whereRaw('1 = 0');
+
+                } else {
+
+                    $query->whereIn('id', $allowedMenus);
+                }
+
+                return $query;
+            }
+        )
+
+        ->where('status', 1)
+        ->orderBy('order')
+        ->get()
+        ->groupBy('menuHeader');
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | Build Menu Data
+        |--------------------------------------------------------------------------
+        */
 
         $menuData = [
-            (object)[
+            (object) [
                 'menu' => []
             ]
         ];
 
+
         foreach ($menus as $menuHeader => $groupedMenus) {
-            $menuData[0]->menu[] = (object)[
+
+            /*
+            |--------------------------------------------------------------------------
+            | Menu Header
+            |--------------------------------------------------------------------------
+            */
+
+            $menuData[0]->menu[] = (object) [
                 'menuHeader' => $menuHeader,
             ];
 
+
             foreach ($groupedMenus as $menu) {
-                $menuItem = (object)[
+
+                /*
+                |--------------------------------------------------------------------------
+                | Submenu Data
+                |--------------------------------------------------------------------------
+                */
+
+                $submenuData = $menu->submenus
+                    ->map(function ($submenu) {
+
+                        return (object) [
+                            'id' => $submenu->id,
+                            'url' => $submenu->url,
+                            'name' => $submenu->name,
+                            'icon' => $submenu->icon,
+                            'slug' => $submenu->slug,
+                        ];
+
+                    })
+                    ->values()
+                    ->toArray();
+
+
+                /*
+                |--------------------------------------------------------------------------
+                | Main Menu Item
+                |--------------------------------------------------------------------------
+                */
+
+                $menuItem = (object) [
                     'id' => $menu->id,
                     'url' => $menu->url,
                     'name' => $menu->name,
                     'icon' => $menu->icon,
                     'slug' => $menu->slug,
-                    'submenu' => $menu->submenus
-                        ->when(!empty($excludeSubmenus), function ($query) use ($excludeSubmenus) {
-                            return $query->whereNotIn('id', $excludeSubmenus);
-                        })
-                        ->map(function ($submenu) {
-                            return (object)[
-                                'id' => $submenu->id,
-                                'url' => $submenu->url,
-                                'name' => $submenu->name,
-                                'icon' => $submenu->icon,
-                                'slug' => $submenu->slug,
-                            ];
-                        })->values()->toArray(),
                 ];
+
+
+                /*
+                |--------------------------------------------------------------------------
+                | Add Submenu Only If Available
+                |--------------------------------------------------------------------------
+                */
+
+                if (!empty($submenuData)) {
+                    $menuItem->submenu = $submenuData;
+                }
+
+
+                /*
+                |--------------------------------------------------------------------------
+                | Badge
+                |--------------------------------------------------------------------------
+                */
 
                 if ($menu->badge) {
                     $menuItem->badge = $menu->badge;
                 }
 
-                if (empty($menuItem->submenu)) {
-                    unset($menuItem->submenu);
-                }
+
+                /*
+                |--------------------------------------------------------------------------
+                | Add Menu Item
+                |--------------------------------------------------------------------------
+                */
 
                 $menuData[0]->menu[] = $menuItem;
             }
         }
 
-        // Ensure menuData is not empty
-        if (empty($menuData[0]->menu)) {
-            $menuData[0]->menu = [];
-        }
 
-        // Share the menu data with all views
+        /*
+        |--------------------------------------------------------------------------
+        | Share Menu Data With Views
+        |--------------------------------------------------------------------------
+        */
+
         $view->with('menuData', $menuData);
     });
-}
-    
+}    
       
 }
