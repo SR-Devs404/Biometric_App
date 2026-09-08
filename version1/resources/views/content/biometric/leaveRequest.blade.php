@@ -299,7 +299,7 @@ use Carbon\Carbon;
             </tr>
         </thead>
         <tbody>
-            @foreach($leaveRquestList as $index => $leaveRquest)
+            @foreach($leaveRequestList as $index => $leaveRquest)
             <!-- Main row -->
           
             <tr class="clickable-row" 
@@ -326,7 +326,7 @@ use Carbon\Carbon;
               </div>
  
                 <td style="text-align: center;">
-                    {{ ($leaveRquestList->currentPage() - 1) * $leaveRquestList->perPage() + $index + 1 }} <!-- Pagination S.NO -->
+                    {{ ($leaveRequestList->currentPage() - 1) * $leaveRequestList->perPage() + $index + 1 }} <!-- Pagination S.NO -->
                 </td>
                 <td style="min-width: 150px; max-width: 100%;">
                       <span 
@@ -390,21 +390,21 @@ use Carbon\Carbon;
 
 <!-- Pagination -->
 @php
-    $currentPage = $leaveRquestList->currentPage();
-    $lastPage = $leaveRquestList->lastPage();
+    $currentPage = $leaveRequestList->currentPage();
+    $lastPage = $leaveRequestList->lastPage();
     $start = max(1, $currentPage - 4); // Ensure the first page starts correctly
     $end = min($lastPage, $start + 9); // Limit to 10 pages
 @endphp
 
 <div class="card-footer d-flex justify-content-between align-items-center p-3 bg-light border-top">
     <div>
-        Showing <strong>{{ $leaveRquestList->firstItem() }}</strong> to <strong>{{ $leaveRquestList->lastItem() }}</strong> of <strong>{{ $leaveRquestList->total() }}</strong> entries
+        Showing <strong>{{ $leaveRequestList->firstItem() }}</strong> to <strong>{{ $leaveRequestList->lastItem() }}</strong> of <strong>{{ $leaveRequestList->total() }}</strong> entries
     </div>
     <nav aria-label="Page navigation">
         <ul class="pagination mb-0">
             <!-- Previous Page Link -->
-            <li class="page-item {{ $leaveRquestList->onFirstPage() ? 'disabled' : '' }}">
-                <a class="page-link" href="{{ $leaveRquestList->previousPageUrl() }}" aria-label="Previous">
+            <li class="page-item {{ $leaveRequestList->onFirstPage() ? 'disabled' : '' }}">
+                <a class="page-link" href="{{ $leaveRequestList->previousPageUrl() }}" aria-label="Previous">
                     <span aria-hidden="true">&laquo;</span>
                 </a>
             </li>
@@ -412,13 +412,13 @@ use Carbon\Carbon;
             <!-- Pagination Links (Limited to 10) -->
             @for ($page = $start; $page <= $end; $page++)
                 <li class="page-item {{ $page == $currentPage ? 'active' : '' }}">
-                    <a class="page-link" href="{{ $leaveRquestList->url($page) }}">{{ $page }}</a>
+                    <a class="page-link" href="{{ $leaveRequestList->url($page) }}">{{ $page }}</a>
                 </li>
             @endfor
 
             <!-- Next Page Link -->
-            <li class="page-item {{ $leaveRquestList->hasMorePages() ? '' : 'disabled' }}">
-                <a class="page-link" href="{{ $leaveRquestList->nextPageUrl() }}" aria-label="Next">
+            <li class="page-item {{ $leaveRequestList->hasMorePages() ? '' : 'disabled' }}">
+                <a class="page-link" href="{{ $leaveRequestList->nextPageUrl() }}" aria-label="Next">
                     <span aria-hidden="true">&raquo;</span>
                 </a>
             </li>

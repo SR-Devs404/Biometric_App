@@ -3207,7 +3207,7 @@ public function leaveRequestListEmployee(Request $request)
     |--------------------------------------------------------------------------
     */
 
-    $leaveRquestList = $query
+    $leaveRequestList = $query
         ->paginate(10)
         ->appends($request->query());
 
@@ -3401,7 +3401,7 @@ public function leaveRequestListEmployee(Request $request)
     return view(
         'content.biometric.leaveRequestEmployee',
         compact(
-            'leaveRquestList',
+            'leaveRequestList',
             'totalCount',
             'approvedCount',
             'waitngApprovalCount',
