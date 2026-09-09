@@ -3004,7 +3004,8 @@ public function leaveRequestListAdmin(Request $request)
 
     $statusList = $this->status($menuID, [1]);
     $leaveTypes = Status::whereIn('id', [6, 7])->get();
-
+$medicalLeave=0;
+$casualLeave=0;
 
     /*
     |--------------------------------------------------------------------------
@@ -3025,6 +3026,8 @@ public function leaveRequestListAdmin(Request $request)
             'leaveTypes',
             'roles',
             'devices',
+            'medicalLeave',
+            'casualLeave',
             'departments',
             'groups',
             'shifts'

@@ -15,13 +15,7 @@ class Kernel extends ConsoleKernel
      */
     protected function schedule(Schedule $schedule): void
     {
-        // Keep your standard daily calculations here
-        $schedule->call(function () {
-            app(\App\Services\AttendanceService::class)->createDailyAttendance();
-        })
-        ->name('create-daily-attendance')
-        ->dailyAt('00:01')
-        ->withoutOverlapping(2);
+       
 
         $schedule->command('attendance:update-every-10-minutes')
             ->cron('15 9-23/2 * * *')

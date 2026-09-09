@@ -247,21 +247,21 @@ public function payRollItemCreation($payRoll,$startDate,$endDate){
             // -------------------------------
             // Earnings
             // -------------------------------
-            $basePay     = $perHourSalary * $workHours;
-            $extraDayPay = $extraDayHours * $user->ed_rate;
-            $otPay       = $overTimeHours * $user->ot_rate;
-            $grossSalary = $basePay + $extraDayPay + $otPay;
-
-            // -------------------------------
-            // Deductions
-            // -------------------------------
-            $pfAmount  = ($grossSalary * $user->pf) / 100;
-            $esiAmount = ($grossSalary * $user->esi) / 100;
+        $basePay     = $perHourSalary * $workHours;
+           $extraDayPay = $extraDayHours * $user->ed_rate;
+           $otPay       = $overTimeHours * $user->ot_rate;
+           $grossSalary = $basePay + $extraDayPay + $otPay;
+          // -------------------------------
+              // Deductions
+             // -------------------------------
+             $pfAmount  = ($grossSalary * $user->pf) / 100;
+             $esiAmount = ($grossSalary * $user->esi) / 100;
             $ptAmount  = ($grossSalary * $user->pt) / 100;
-            $tdsAmount = ($grossSalary * $user->tds) / 100;
+                                                                                                                                                                                          
+              $tdsAmount = ($grossSalary * $user->tds) / 100;
 
-            $totalDeductions = $pfAmount + $esiAmount + $ptAmount + $tdsAmount;
-            $netSalary       = $grossSalary - $totalDeductions;
+                                                                                                                                                                                            $totalDeductions = $pfAmount + $esiAmount + $ptAmount + $tdsAmount;
+                                                                                                                                                                                            $netSalary       = $grossSalary - $totalDeductions;
 
             // -------------------------------
             // Save PayRollItems
