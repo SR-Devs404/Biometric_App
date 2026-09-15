@@ -16,13 +16,16 @@ use Illuminate\Support\Facades\DB;
 class AttendanceService
 {
     /**
-     * Status code applied when an employee punches in after the grace
-     * period but the day would otherwise be marked Present (5).
-     *
-     * ASSUMPTION: 9 is unused in your status enum. If it's already taken,
-     * change this one constant — nothing else needs to change.
+     * Status code for a confirmed missed punch (no matching Out found
+     * after the shift/OT grace window has genuinely ended).
      */
-    private const LATE_STATUS_CODE = 9;
+    private const MISSED_PUNCH_STATUS = 27;
+
+    /**
+     * Status code for Absent, used by finalizeAttendance() as the
+     * default for any employee with no punches at all for the day.
+     */
+    private const ABSENT_STATUS = 3;
 
     /**
      * Status code in `overtime_requests` that means the request is
@@ -156,7 +159,6 @@ class AttendanceService
 
     // --- Missed punch: only judge once the shift has actually ended ---
     $isPastDate    = Carbon::parse($date)->lt(Carbon::today());
-    $shiftHasEnded = $isPastDate || Carbon::now()->gte($shiftEnd);
 
     /*
     |--------------------------------------------------------------------------
@@ -213,45 +215,6 @@ class AttendanceService
         $attendance->missed_punch = ($totalPunches > 1 && $totalPunches % 2 != 0) ? 1 : 0;
     }
 
-    /*
-    |--------------------------------------------------------------------------
-    | NEW: MISSED PUNCH-OUT AUTO-CLOSE
-    |--------------------------------------------------------------------------
-    | Only auto-close once we're past the OT grace window too (same check
-    | as above) — otherwise someone with an approved OT request would get
-    | cut off at scheduled shift end instead of their real Out time.
-    |
-    | We close it at the OT window's end time when an approved OT request
-    | exists (their expected working time genuinely extends that far),
-    | or at scheduled shift end when there's no OT request. The
-    | missed_punch flag above still records that this was auto-closed,
-    | not a real punch.
-    |
-    | A synthetic Out entry is appended to $punches so the existing
-    | in/out pairing loop below (which walks punches in order) has
-    | something to pair the trailing In-punch against — this also
-    | correctly handles days with recorded breaks (In->Out->In with no
-    | final Out).
-    */
-    $autoClosedMissedPunch = false;
-
-    if ($otGraceOver && $inTime && !$outTime) {
-        $outTime = ($otRequest && $otRequest->over_time_to) ? $otGraceEnd->copy() : $shiftEnd->copy();
-        $autoClosedMissedPunch = true;
-
-        $syntheticOut = clone $inPunch;
-        $syntheticOut->punch_date = $outTime->toDateTimeString();
-        $syntheticOut->c1 = 0;
-        $syntheticOut->c2 = 'Out';
-        $punches->push($syntheticOut);
-
-        Log::info('ATTENDANCE: missed punch-out auto-closed at shift end', [
-            'employee'  => $employee->employee_code,
-            'att_date'  => $date,
-            'shift_end' => $outTime->toDateTimeString(),
-        ]);
-    }
-
     // --- Late / early-out (uses the SAME $shiftStart / $shiftEnd computed above) ---
     $lateTime = null; $earlyOut = null; $lateMinutes = 0; $earlyMinutes = 0;
 
@@ -263,14 +226,12 @@ class AttendanceService
         $lateTime    = gmdate('H:i:s', $lateMinutes * 60);
     }
 
-    // Skip early-out check for an auto-closed missed punch — it's not a
-    // real early departure, it's a missing scan.
-    if ($outTime && !$autoClosedMissedPunch && $outTime->lt($allowedOut)) {
+    if ($outTime && $outTime->lt($allowedOut)) {
         $earlyMinutes = $outTime->diffInMinutes($allowedOut);
         $earlyOut     = gmdate('H:i:s', $earlyMinutes * 60);
     }
 
-    $workTime = null; $breakTime = null; $otTime = null; $status = 3;
+    $workTime = null; $breakTime = null; $overTime = null; $status = 3;
 
     if ($inTime) {
         if (in_array($attendance->status, [6, 7, 8, 12,33])) {
@@ -328,50 +289,60 @@ class AttendanceService
 
             /*
             |----------------------------------------------------------------
-            | NEW: OVERTIME (OT) CALCULATION
+            | NEW: OVERTIME CALCULATION
             |----------------------------------------------------------------
             | OT = actual worked time beyond the shift's expected duration
-            | (shift->total_work_hours). Stored the same way as the other
-            | duration fields (H:i:s string) for consistency.
+            | (shift->total_work_hours). Stored in the existing `over_time`
+            | column (H:i:s), same format as your other duration fields.
             |
             | NOTE: gmdate('H:i:s', ...) wraps at 24h, same limitation your
             | existing work_time/absent_time fields already have — fine for
             | normal daily OT, just flagging it.
-            |
-            | REQUIRES: an `ot_time` column on `attendances` (same type as
-            | late_time/early_out/absent_time) if it doesn't already exist.
             */
             $otSeconds = max(0, $totalWorkSeconds - $expectedSeconds);
-            $otTime    = gmdate('H:i:s', $otSeconds);
+            $overTime  = gmdate('H:i:s', $otSeconds);
         }
     }
 
     /*
     |--------------------------------------------------------------------------
-    | NEW: LATE STATUS OVERRIDE
+    | NEW: MISSED PUNCH STATUS OVERRIDE
     |--------------------------------------------------------------------------
-    | Only overrides a day that would otherwise be Present (5) — never
-    | touches Half Day, Holiday, or leave-type statuses. See
-    | LATE_STATUS_CODE constant at top of class to change the code used.
+    | A confirmed missed punch (shift/OT window has genuinely ended, no
+    | matching Out) gets its own status (27) instead of quietly staying
+    | Present — the missed_punch flag was already being set, but nothing
+    | was reflecting it in `status`, so it never showed up correctly in
+    | reports/filters built off status. Never overrides a leave/holiday
+    | status — those still take priority.
     */
-    if ($lateMinutes > 0 && $status == 5) {
-        $status = self::LATE_STATUS_CODE;
+    $isConfirmedMissedPunch = $otGraceOver
+        && $attendance->missed_punch == 1
+        && $inTime
+        && !in_array($attendance->status, [6, 7, 8, 12, 33]);
+
+    if ($isConfirmedMissedPunch) {
+        $status = self::MISSED_PUNCH_STATUS;
     }
 
-    $attendance->status     = $status;
-    $attendance->work_time  = $workTime;
-    $attendance->break_time = $breakTime;
-    $attendance->late_time  = $lateTime;
-    $attendance->early_out  = $earlyOut;
-    $attendance->ot_time    = $otTime;
+    $attendance->status         = $status;
+    $attendance->work_time      = $workTime;
+    $attendance->break_time     = $breakTime;
+    $attendance->late_time      = $lateTime;
+    $attendance->early_out      = $earlyOut;
+    $attendance->late_minutes   = $lateMinutes;
+    $attendance->early_minutes  = $earlyMinutes;
+    $attendance->over_time      = $overTime;
+    $attendance->first_punch_id = $inPunch->id ?? null;
+    $attendance->last_punch_id  = $outPunch->id ?? null;
     $attendance->save();
 
     Log::info('UPDATE ATTENDANCE DATA COMPLETE', [
-        'employee'    => $employee->employee_code,
-        'work_time'   => $workTime,
-        'ot_time'     => $otTime,
-        'status'      => $status,
-        'auto_closed' => $autoClosedMissedPunch,
+        'employee'      => $employee->employee_code,
+        'work_time'     => $workTime,
+        'over_time'     => $overTime,
+        'status'        => $status,
+        'late_minutes'  => $lateMinutes,
+        'missed_punch'  => $attendance->missed_punch,
     ]);
 } 
 public function finalizeAttendance($date)

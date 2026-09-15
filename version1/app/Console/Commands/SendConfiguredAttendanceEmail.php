@@ -7,6 +7,7 @@ use App\Models\EmailConfiguration;
 use App\Models\Employee;
 use App\Models\Attendance;
 use App\Mail\AttendanceConfiguredReportMail;
+use App\Services\AttendanceService;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
@@ -18,6 +19,18 @@ class SendConfiguredAttendanceEmail extends Command
 
     protected $description = 'Send attendance reports according to Email Configuration';
 
+    /**
+     * Status codes treated as "Present" for the summary count. Overtime
+     * (13) is still a working day, not an absence, so it's counted here
+     * too — it's also broken out into its own summary row separately.
+     * Late is no longer a distinct status; a late employee stays status
+     * 5 (Present) with late_time/late_minutes populated, so no separate
+     * code is needed here for that.
+     */
+    private const PRESENT_STATUSES = [5, 13];
+
+    private const MISSED_PUNCH_STATUS = 27;
+
     public function handle()
     {
         Log::info('ATTENDANCE EMAIL COMMAND STARTED', [
@@ -28,6 +41,31 @@ class SendConfiguredAttendanceEmail extends Command
 
         $this->info("Current Time: {$currentTime}");
         $this->info("Date: {$today}");
+
+        /*
+        |--------------------------------------------------------------------------
+        | BACKFILL TODAY'S ATTENDANCE ROWS
+        |--------------------------------------------------------------------------
+        | Without this, any employee who never punched (or whose row was
+        | never created for some other reason) has NO Attendance row for
+        | today at all — which means they silently vanish from every
+        | count below instead of showing up as Absent. finalizeAttendance
+        | creates a default (status 3 = Absent) row for anyone missing
+        | one, and recalculates from punches for anyone who has some.
+        | Safe to call repeatedly — it does nothing for rows that already
+        | exist and are already correct.
+        */
+        try {
+            app(AttendanceService::class)->finalizeAttendance($today);
+        } catch (Throwable $e) {
+            Log::error('ATTENDANCE EMAIL: finalizeAttendance backfill failed', [
+                'date'  => $today,
+                'error' => $e->getMessage(),
+            ]);
+            // Don't abort the whole command over this — fall through to
+            // the defensive per-employee counting below, which still
+            // produces a correct report even if some rows are missing.
+        }
 
         /*
         |--------------------------------------------------------------------------
@@ -198,135 +236,99 @@ class SendConfiguredAttendanceEmail extends Command
                         'departmentInfo',
                         'statusInfo'
                     ])
-                    ->get();
+                    ->get()
+                    ->keyBy('user_id');
 
                 /*
                 |--------------------------------------------------------------------------
-                | ATTENDANCE COUNTS
+                | ATTENDANCE COUNTS — DEFENSIVE, PER-EMPLOYEE
+                |--------------------------------------------------------------------------
+                | Iterate over the FULL employee list (not just whatever
+                | Attendance rows happen to exist) so an employee with no
+                | row at all still counts as Absent instead of vanishing
+                | from every bucket. finalizeAttendance() above should
+                | already prevent missing rows, but this loop keeps the
+                | report correct even if a row is missing for any reason.
                 |--------------------------------------------------------------------------
                 */
 
-                /*
-                | Present
-                | Status 5 = Present
-                | Status 13 = Overtime
-                |
-                | OT is also considered Present.
-                */
+                $presentCount              = 0;
+                $absentCount               = 0;
+                $halfDayCount              = 0;
+                $medicalLeaveCount         = 0;
+                $casualLeaveCount          = 0;
+                $specialCircumstancesCount = 0;
+                $extraDayCount             = 0;
+                $overTimeCount             = 0;
+                $missedPunchCount          = 0;
+                $lateCount                 = 0;
 
-                $presentCount = $attendance
-                    ->whereIn('status', [5, 13])
-                    ->count();
+                $absentEmployees = collect();
+                $lateEmployees   = collect();
 
-                /*
-                |--------------------------------------------------------------------------
-                | ABSENT
-                |--------------------------------------------------------------------------
-                */
+                foreach ($employees as $employee) {
 
-                $absentCount = $attendance
-                    ->where('status', 3)
-                    ->count();
+                    $att = $attendance->get($employee->id);
 
-                /*
-                |--------------------------------------------------------------------------
-                | HALF DAY
-                |--------------------------------------------------------------------------
-                */
+                    // No row at all for today (shouldn't normally happen
+                    // now that finalizeAttendance runs above) — treat as
+                    // Absent (status 3), same default finalizeAttendance
+                    // itself uses.
+                    $status      = $att->status ?? 3;
+                    $missedPunch = $att->missed_punch ?? 0;
 
-                $halfDayCount = $attendance
-                    ->where('status', 4)
-                    ->count();
+                    if (in_array($status, self::PRESENT_STATUSES)) {
+                        $presentCount++;
+                    }
 
-                /*
-                |--------------------------------------------------------------------------
-                | MEDICAL LEAVE
-                |--------------------------------------------------------------------------
-                */
+                    if ($status == 3) {
+                        $absentCount++;
 
-                $medicalLeaveCount = $attendance
-                    ->where('status', 6)
-                    ->count();
+                        $absentEmployees->push([
+                            'employee_code' => $employee->employee_code ?? '',
+                            'name'          => $employee->name ?? '',
+                            'department'    => $att->departmentInfo->name ?? '',
+                            'branch'        => $employee->deviceInfo->branch ?? '',
+                            'device'        => $employee->deviceInfo->location ?? '',
+                        ]);
+                    }
 
-                /*
-                |--------------------------------------------------------------------------
-                | CASUAL LEAVE
-                |--------------------------------------------------------------------------
-                */
+                    if ($status == 4)  { $halfDayCount++; }
+                    if ($status == 6)  { $medicalLeaveCount++; }
+                    if ($status == 7)  { $casualLeaveCount++; }
+                    if ($status == 8)  { $specialCircumstancesCount++; }
+                    if ($status == 12) { $extraDayCount++; }
+                    if ($status == 13) { $overTimeCount++; }
 
-                $casualLeaveCount = $attendance
-                    ->where('status', 7)
-                    ->count();
+                    // Status 27 is the authoritative "confirmed missed
+                    // punch" signal set by AttendanceService. The
+                    // missed_punch flag is also checked as a fallback in
+                    // case any older row only has the flag set without
+                    // the status having been updated.
+                    if ($status == self::MISSED_PUNCH_STATUS || $missedPunch == 1) {
+                        $missedPunchCount++;
+                    }
 
-                /*
-                |--------------------------------------------------------------------------
-                | SPECIAL CIRCUMSTANCES
-                |--------------------------------------------------------------------------
-                */
+                    // Late is no longer a separate status code — it's
+                    // determined purely by whether late_time was
+                    // actually populated by AttendanceService (null/empty
+                    // = on time, has a value = late by that much).
+                    if (!empty($att->late_time)) {
+                        $lateCount++;
 
-                $specialCircumstancesCount = $attendance
-                    ->where('status', 8)
-                    ->count();
+                        $lateEmployees->push([
+                            'employee_code' => $employee->employee_code ?? '',
+                            'name'          => $employee->name ?? '',
+                            'department'    => $att->departmentInfo->name ?? '',
+                            'in_time'       => $att->in_time ?? '',
+                            'late_time'     => $att->late_time ?? '',
+                            'late_minutes'  => $att->late_minutes ?? '',
+                        ]);
+                    }
+                }
 
-                /*
-                |--------------------------------------------------------------------------
-                | EXTRA DAY
-                |--------------------------------------------------------------------------
-                */
-
-                $extraDayCount = $attendance
-                    ->where('status', 12)
-                    ->count();
-
-                /*
-                |--------------------------------------------------------------------------
-                | OVERTIME
-                |--------------------------------------------------------------------------
-                */
-
-                $overTimeCount = $attendance
-                    ->where('status', 13)
-                    ->count();
-
-                /*
-                |--------------------------------------------------------------------------
-                | MISSED PUNCH
-                |--------------------------------------------------------------------------
-                */
-
-                $missedPunchCount = $attendance
-                    ->where('missed_punch', 1)
-                    ->count();
-
-                /*
-                |--------------------------------------------------------------------------
-                | ABSENT EMPLOYEE LIST
-                |--------------------------------------------------------------------------
-                */
-
-                $absentEmployees = $attendance
-                    ->where('status', 3)
-                    ->map(function ($attendance) {
-
-                        return [
-                            'employee_code' =>
-                                $attendance->userInfo->employee_code ?? '',
-
-                            'name' =>
-                                $attendance->userInfo->name ?? '',
-
-                            'department' =>
-                                $attendance->departmentInfo->name ?? '',
-
-                            'branch' =>
-                                $attendance->deviceInfo->branch ?? '',
-
-                            'device' =>
-                                $attendance->deviceInfo->location ?? '',
-                        ];
-
-                    })
-                    ->values();
+                $absentEmployees = $absentEmployees->values();
+                $lateEmployees   = $lateEmployees->values();
 
                 /*
                 |--------------------------------------------------------------------------
@@ -418,8 +420,14 @@ class SendConfiguredAttendanceEmail extends Command
                     'missedPunchCount' =>
                         $missedPunchCount,
 
+                    'lateCount' =>
+                        $lateCount,
+
                     'absentEmployees' =>
                         $absentEmployees,
+
+                    'lateEmployees' =>
+                        $lateEmployees,
                 ];
 
                 /*
@@ -468,6 +476,10 @@ class SendConfiguredAttendanceEmail extends Command
                     "Missed Punch: {$missedPunchCount}"
                 );
 
+                $this->info(
+                    "Late Punch: {$lateCount}"
+                );
+
                 /*
                 |--------------------------------------------------------------------------
                 | ABSENT LIST - CONSOLE
@@ -495,6 +507,39 @@ class SendConfiguredAttendanceEmail extends Command
 
                     $this->info(
                         'No Absent Employees'
+                    );
+                }
+
+                /*
+                |--------------------------------------------------------------------------
+                | LATE PUNCH LIST - CONSOLE
+                |--------------------------------------------------------------------------
+                */
+
+                if ($lateEmployees->isNotEmpty()) {
+
+                    $this->info(
+                        'Late Punch Employees:'
+                    );
+
+                    foreach ($lateEmployees as $employee) {
+
+                        $this->info(
+                            $employee['employee_code']
+                            . ' - '
+                            . $employee['name']
+                            . ' - in at '
+                            . $employee['in_time']
+                            . ' (late by '
+                            . $employee['late_minutes']
+                            . ' min)'
+                        );
+                    }
+
+                } else {
+
+                    $this->info(
+                        'No Late Punch Employees'
                     );
                 }
 
@@ -576,6 +621,9 @@ class SendConfiguredAttendanceEmail extends Command
 
                         'missed_punch' =>
                             $missedPunchCount,
+
+                        'late_punch' =>
+                            $lateCount,
                     ]
                 );
 

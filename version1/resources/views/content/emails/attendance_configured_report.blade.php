@@ -49,23 +49,23 @@
             background: #f2f2f2;
         }
 
-        .absent-title {
+        .section-title {
             margin-top: 25px;
             margin-bottom: 10px;
         }
 
-        .absent-table {
+        .data-table {
             width: 100%;
             border-collapse: collapse;
         }
 
-        .absent-table th,
-        .absent-table td {
+        .data-table th,
+        .data-table td {
             border: 1px solid #ddd;
             padding: 8px;
         }
 
-        .absent-table th {
+        .data-table th {
             background: #f2f2f2;
         }
 
@@ -132,51 +132,9 @@
         </tr>
 
         <tr>
-            <th>Half Day</th>
+            <th>Late Punch</th>
             <td>
-                {{ $halfDayCount ?? 0 }}
-            </td>
-        </tr>
-
-        <tr>
-            <th>Medical Leave</th>
-            <td>
-                {{ $medicalLeaveCount ?? 0 }}
-            </td>
-        </tr>
-
-        <tr>
-            <th>Casual Leave</th>
-            <td>
-                {{ $casualLeaveCount ?? 0 }}
-            </td>
-        </tr>
-
-        <tr>
-            <th>Special Circumstances</th>
-            <td>
-                {{ $specialCircumstancesCount ?? 0 }}
-            </td>
-        </tr>
-
-        <tr>
-            <th>Extra Day</th>
-            <td>
-                {{ $extraDayCount ?? 0 }}
-            </td>
-        </tr>
-
-        <tr>
-            <th>Overtime</th>
-            <td>
-                {{ $overTimeCount ?? 0 }}
-            </td>
-        </tr>
-
-        <tr>
-            <th>Missed Punch</th>
-            <td>
-                {{ $missedPunchCount ?? 0 }}
+                {{ $lateCount ?? 0 }}
             </td>
         </tr>
 
@@ -187,56 +145,85 @@
          ABSENT EMPLOYEES
     =========================================================== --}}
 
-    <h3 class="absent-title">
+    <h3 class="section-title">
         Absent Employees
     </h3>
 
-
     @if(isset($absentEmployees) && $absentEmployees->count() > 0)
 
-        <table class="absent-table">
+        <table class="data-table">
 
             <thead>
-
                 <tr>
                     <th width="50">#</th>
                     <th>Employee Code</th>
                     <th>Employee Name</th>
                 </tr>
-
             </thead>
 
             <tbody>
-
                 @foreach($absentEmployees as $index => $employee)
-
                     <tr>
-
-                        <td>
-                            {{ $index + 1 }}
-                        </td>
-
-                        <td>
-                            {{ $employee['employee_code'] ?? '' }}
-                        </td>
-
-                        <td>
-                            {{ $employee['name'] ?? '' }}
-                        </td>
-
+                        <td>{{ $index + 1 }}</td>
+                        <td>{{ $employee['employee_code'] ?? '' }}</td>
+                        <td>{{ $employee['name'] ?? '' }}</td>
                     </tr>
-
                 @endforeach
-
             </tbody>
 
         </table>
 
     @else
 
-        <p>
-            No absent employees.
-        </p>
+        <p>No absent employees.</p>
+
+    @endif
+
+
+    {{-- ==========================================================
+         LATE PUNCH EMPLOYEES
+    =========================================================== --}}
+
+    <h3 class="section-title">
+        Late Punch Employees
+    </h3>
+
+    @if(isset($lateEmployees) && $lateEmployees->count() > 0)
+
+        <table class="data-table">
+
+            <thead>
+                <tr>
+                    <th width="50">#</th>
+                    <th>Employee Code</th>
+                    <th>Employee Name</th>
+                    <th>In Time</th>
+                    <th>Late By</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                @foreach($lateEmployees as $index => $employee)
+                    <tr>
+                        <td>{{ $index + 1 }}</td>
+                        <td>{{ $employee['employee_code'] ?? '' }}</td>
+                        <td>{{ $employee['name'] ?? '' }}</td>
+                        <td>{{ $employee['in_time'] ?? '' }}</td>
+                        <td>
+                            {{ $employee['late_time'] ?? '' }}
+                            @if(!empty($employee['late_minutes']))
+                                ({{ $employee['late_minutes'] }} min)
+                            @endif
+                        </td>
+                    </tr>
+                @endforeach
+            </tbody>
+
+        </table>
+
+    @else
+
+        <p>No late punch employees.</p>
 
     @endif
 
@@ -246,11 +233,7 @@
     =========================================================== --}}
 
     <div class="footer">
-
-        <p>
-            This is an automatically generated attendance report.
-        </p>
-
+        <p>This is an automatically generated attendance report.</p>
     </div>
 
 </div>
