@@ -132,6 +132,10 @@ Route::get('/request-leave', [BioMetricWebController::class, 'leaveRequestListAd
 Route::post('/request-leave-create-employee', [BioMetricWebController::class, 'leaveRequestEmployeeCreate'])->name('request-leave-create-employee');
 Route::post('/request-leave-update-employee', [BioMetricWebController::class, 'leaveRequestEmployeeUpdate'])->name('request-leave-update-employee');
 Route::post('/request-leave-status-update', [BioMetricWebController::class, 'leaveRequestStatusUpdate'])->name('request-leave-status-update');
+Route::get(
+    '/get-employee-leave-balance/{employee}',
+    [BioMetricWebController::class, 'getEmployeeLeaveBalance']
+)->name('get-employee-leave-balance');
 
 //over time request
 Route::get('/request-overtime', [BioMetricWebController::class, 'otRequestList'])->name('request-overtime');

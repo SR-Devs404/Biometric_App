@@ -335,7 +335,7 @@ use Carbon\Carbon;
       <div class="modal-body">
         <form id="tenant-form">
           @csrf
-
+ <input type="hidden" class="form-control"  name="ot_employee" value="0" required/>
           <!-- Available Leaves -->
           <div class="row mb-4">
             <div class="col-md-6">

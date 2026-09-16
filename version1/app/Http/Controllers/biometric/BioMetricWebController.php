@@ -36,6 +36,7 @@ use App\Services\HikvisionService;
 
 
 
+
 class BioMetricWebController extends Controller
 {
   public function punchList(Request $request)
@@ -3432,9 +3433,16 @@ public function leaveRequestEmployeeCreate(Request $request)
         DB::beginTransaction();
 
         $user = Auth::user();
-
+if($request->ot_employee ==0){
         // Logged-in employee
         $employee = Employee::findOrFail($user->emp_id);
+        $emp_id= $employee->id;
+
+}
+else
+    {
+          $emp_id= $request->ot_employee;
+    }
 
         $leaveFrom = Carbon::parse($request->leave_from);
         $leaveTo   = Carbon::parse($request->leave_to);
@@ -3454,7 +3462,7 @@ public function leaveRequestEmployeeCreate(Request $request)
             'leave_type' => $request->leave_type,
             'note'       => $request->note,
             'total_days' => $totalDays,
-            'user_id'    => $user->emp_id,
+            'user_id'    =>  $emp_id,
             'created_by' => $user->id,
             'status'     => 10, // Waiting
         ]);
@@ -5063,6 +5071,164 @@ public function getEmployeeOTBalance(Request $request)
     ]);
 }
 
+public function getEmployeeLeaveBalance($employeeId)
+{
+    try {
+
+        /*
+        |--------------------------------------------------------------------------
+        | EMPLOYEE
+        |--------------------------------------------------------------------------
+        */
+
+        $employee = Employee::find($employeeId);
+
+        if (!$employee) {
+
+            return response()->json([
+                'success' => false,
+                'message' => 'Employee not found.'
+            ], 404);
+        }
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | TAKEN MEDICAL LEAVE
+        |--------------------------------------------------------------------------
+        |
+        | 6  = Medical Leave
+        | 11 = Declined
+        |
+        */
+
+        $takenMLeaves = LeaveRequest::where(
+                'user_id',
+                $employeeId
+            )
+            ->where(
+                'leave_type',
+                6
+            )
+            ->where(
+                'status',
+                '!=',
+                11
+            )
+            ->sum('total_days');
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | TAKEN CASUAL LEAVE
+        |--------------------------------------------------------------------------
+        |
+        | 7  = Casual Leave
+        | 11 = Declined
+        |
+        */
+
+        $takenCLeaves = LeaveRequest::where(
+                'user_id',
+                $employeeId
+            )
+            ->where(
+                'leave_type',
+                7
+            )
+            ->where(
+                'status',
+                '!=',
+                11
+            )
+            ->sum('total_days');
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | AVAILABLE MEDICAL LEAVE
+        |--------------------------------------------------------------------------
+        */
+
+        $medicalLeave =
+            ($employee->ml ?? 0) - $takenMLeaves;
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | AVAILABLE CASUAL LEAVE
+        |--------------------------------------------------------------------------
+        */
+
+        $casualLeave =
+            ($employee->lwp ?? 0) - $takenCLeaves;
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | PREVENT NEGATIVE BALANCE
+        |--------------------------------------------------------------------------
+        */
+
+        $medicalLeave = max(
+            0,
+            $medicalLeave
+        );
+
+        $casualLeave = max(
+            0,
+            $casualLeave
+        );
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | RESPONSE
+        |--------------------------------------------------------------------------
+        */
+
+        return response()->json([
+
+            'success' => true,
+
+            'employee_id' => $employee->id,
+
+            'medicalLeave' => $medicalLeave,
+
+            'casualLeave' => $casualLeave,
+
+            'takenMedicalLeave' => $takenMLeaves,
+
+            'takenCasualLeave' => $takenCLeaves,
+
+            'medicalLeaveAllocation' => $employee->ml ?? 0,
+
+            'casualLeaveAllocation' => $employee->lwp ?? 0,
+
+        ]);
+
+    } catch (\Throwable $e) {
+
+        Log::error(
+            'Employee Leave Balance Error',
+            [
+                'employee_id' => $employeeId,
+                'error' => $e->getMessage(),
+                'file' => $e->getFile(),
+                'line' => $e->getLine(),
+            ]
+        );
+
+        return response()->json([
+
+            'success' => false,
+
+            'message' =>
+                'Unable to fetch employee leave balance.'
+
+        ], 500);
+    }
+}
 
 
 }

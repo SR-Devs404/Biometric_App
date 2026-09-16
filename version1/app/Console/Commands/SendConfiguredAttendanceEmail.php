@@ -265,6 +265,7 @@ class SendConfiguredAttendanceEmail extends Command
 
                 $absentEmployees = collect();
                 $lateEmployees   = collect();
+                $leaveEmployees  = collect();
 
                 foreach ($employees as $employee) {
 
@@ -325,9 +326,29 @@ class SendConfiguredAttendanceEmail extends Command
                             'late_minutes'  => $att->late_minutes ?? '',
                         ]);
                     }
+
+                    // ML/CL/Leave — combined list with reason. The reason
+                    // was written into attendance.note by
+                    // createDailyAttendance() when it pulled the approved
+                    // LeaveRequest for this date, so no extra join is
+                    // needed here. If this attendance row instead came
+                    // from a punch (updateAttendanceAfterPunch) rather
+                    // than the daily-creation backfill, note will be
+                    // empty even for an approved leave — see caveat below.
+                    if (in_array($status, [6, 7])) {
+
+                        $leaveEmployees->push([
+                            'employee_code' => $employee->employee_code ?? '',
+                            'name'          => $employee->name ?? '',
+                            'department'    => $att->departmentInfo->name ?? '',
+                            'leave_type'    => $status == 6 ? 'Medical Leave' : 'Casual Leave',
+                            'reason'        => $att->note ?? '',
+                        ]);
+                    }
                 }
 
                 $absentEmployees = $absentEmployees->values();
+                $leaveEmployees  = $leaveEmployees->values();
                 $lateEmployees   = $lateEmployees->values();
 
                 /*
@@ -428,6 +449,9 @@ class SendConfiguredAttendanceEmail extends Command
 
                     'lateEmployees' =>
                         $lateEmployees,
+
+                    'leaveEmployees' =>
+                        $leaveEmployees,
                 ];
 
                 /*
@@ -540,6 +564,38 @@ class SendConfiguredAttendanceEmail extends Command
 
                     $this->info(
                         'No Late Punch Employees'
+                    );
+                }
+
+                /*
+                |--------------------------------------------------------------------------
+                | LEAVE LIST (ML/CL) - CONSOLE
+                |--------------------------------------------------------------------------
+                */
+
+                if ($leaveEmployees->isNotEmpty()) {
+
+                    $this->info(
+                        'Leave Employees:'
+                    );
+
+                    foreach ($leaveEmployees as $employee) {
+
+                        $this->info(
+                            $employee['employee_code']
+                            . ' - '
+                            . $employee['name']
+                            . ' - '
+                            . $employee['leave_type']
+                            . ' - '
+                            . $employee['reason']
+                        );
+                    }
+
+                } else {
+
+                    $this->info(
+                        'No Leave Employees'
                     );
                 }
 

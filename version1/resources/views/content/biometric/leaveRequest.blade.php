@@ -438,23 +438,90 @@ use Carbon\Carbon;
       <div class="modal-body">
         <form id="tenant-form">
           @csrf
+          <div class="row">
 
-          <!-- Available Leaves -->
-          <div class="row mb-4">
-            <div class="col-md-6">
-              <div class="form-floating form-floating-outline">
-                <input type="text" class="form-control" id="ml" name="ml" value="{{ $medicalLeave }}" readonly />
-                <label for="ml"><i class="mdi mdi-hospital-box-outline"></i> Available Medical Leave</label>
-              </div>
-            </div>
-            <div class="col-md-6">
-              <div class="form-floating form-floating-outline">
-                <input type="text" class="form-control" id="cl" name="cl" value="{{ $casualLeave }}" readonly />
-                <label for="cl"><i class="mdi mdi-beach"></i> Available Casual Leave</label>
-              </div>
-            </div>
-          </div>
+    {{-- Employee --}}
+    <div class="col-md-6 mb-3">
 
+        <label for="ot_employee" class="form-label">
+            Select Employee
+            <span class="text-danger">*</span>
+        </label>
+
+        <select id="ot_employee"
+                name="ot_employee"
+                class="form-select text-capitalize"
+                required>
+
+            <option value="">
+                Select Employee
+            </option>
+
+            @foreach($users as $user)
+
+                <option value="{{ $user->id }}"
+                    {{ request('user_id') == $user->id ? 'selected' : '' }}>
+
+                    {{ $user->name }} -
+                    {{ $user->employee_code }}
+
+                </option>
+
+            @endforeach
+
+        </select>
+
+        <small id="employeeLeaveLoading"
+               class="text-primary"
+               style="display:none;">
+
+            Loading leave balance...
+
+        </small>
+
+        <small id="employeeLeaveError"
+               class="text-danger"
+               style="display:none;">
+
+        </small>
+
+    </div>
+
+
+    {{-- Medical Leave --}}
+    <div class="col-md-3 mb-3">
+
+        <label for="ml" class="form-label">
+            Available ML
+        </label>
+
+        <input type="text"
+               class="form-control"
+               id="ml"
+               name="ml"
+               value="0"
+               readonly>
+
+    </div>
+
+
+    {{-- Casual Leave --}}
+    <div class="col-md-3 mb-3">
+
+        <label for="cl" class="form-label">
+            Available CL
+        </label>
+
+        <input type="text"
+               class="form-control"
+               id="cl"
+               name="cl"
+               value="0"
+               readonly>
+
+    </div>
+
+</div>
           <!-- Leave From & To -->
           <div class="row mb-4">
             <div class="col-md-6">
@@ -515,6 +582,10 @@ use Carbon\Carbon;
 
       <div class="modal-footer">
         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+        <div id="leaveWarning"
+     class="alert alert-danger"
+     style="display:none;">
+</div>
         <button type="submit" class="btn btn-primary" form="tenant-form">Submit</button>
       </div>
     </div>
@@ -677,59 +748,225 @@ use Carbon\Carbon;
     csrfToken = "{{ csrf_token() }}";  // Corrected the variable name
 </script>
 <script>
-  $(document).ready(function () {
-    function calculateDays(from, to) {
-      const start = new Date(from);
-      const end = new Date(to);
-      const diffTime = end - start;
-      const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24)) + 1;
-      return diffDays > 0 ? diffDays : 0;
+
+function calculateDays(fromDate, toDate)
+{
+    if (!fromDate || !toDate) {
+        return 0;
     }
 
-    function showWarning(msg) {
-      $('#edit_leave-warning').removeClass('d-none').html(msg);
+
+    const from = new Date(fromDate);
+    const to = new Date(toDate);
+
+
+    if (
+        isNaN(from.getTime()) ||
+        isNaN(to.getTime())
+    ) {
+        return 0;
     }
 
-    function hideWarning() {
-      $('#edit_leave-warning').addClass('d-none').html('');
+
+    if (to < from) {
+        return 0;
     }
 
-    function validateLeaveDays() {
-      const leaveType = $('#edit_leave_type').val();
-      const leaveFrom = $('#edit_leave_from').val();
-      const leaveTo = $('#edit_leave_to').val();
 
-      if (!leaveFrom || !leaveTo || !leaveType) {
+    return Math.floor(
+        (
+            to - from
+        ) /
+        (
+            1000 * 60 * 60 * 24
+        )
+    ) + 1;
+}
+
+
+function showWarning(message)
+{
+    $('#leaveWarning')
+        .html(message)
+        .show();
+}
+
+
+function hideWarning()
+{
+    $('#leaveWarning')
+        .html('')
+        .hide();
+}
+
+
+function validateLeaveDays()
+{
+
+    const employee =
+        $('#ot_employee').val();
+
+
+    const leaveType =
+        $('#leave_type').val();
+
+
+    const leaveFrom =
+        $('#leave_from').val();
+
+
+    const leaveTo =
+        $('#leave_to').val();
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | EMPLOYEE
+    |--------------------------------------------------------------------------
+    */
+
+    if (!employee) {
+
         hideWarning();
-        return;
-      }
 
-      const totalDays = calculateDays(leaveFrom, leaveTo);
+        return false;
+    }
 
-      if (leaveType == 6) {
-        const ml = parseInt($('#edit_ml').val());
+
+    /*
+    |--------------------------------------------------------------------------
+    | LEAVE DETAILS
+    |--------------------------------------------------------------------------
+    */
+
+    if (
+        !leaveFrom ||
+        !leaveTo ||
+        !leaveType
+    ) {
+
+        hideWarning();
+
+        return true;
+    }
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | DAYS
+    |--------------------------------------------------------------------------
+    */
+
+    const totalDays =
+        calculateDays(
+            leaveFrom,
+            leaveTo
+        );
+
+
+    if (totalDays <= 0) {
+
+        showWarning(
+            'Please select a valid leave date range.'
+        );
+
+        return false;
+    }
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | MEDICAL LEAVE
+    |--------------------------------------------------------------------------
+    |
+    | 6 = Medical Leave
+    |
+    */
+
+    if (leaveType == 6) {
+
+        const ml =
+            parseFloat(
+                $('#ml').val()
+            ) || 0;
+
+
         if (totalDays > ml) {
-          showWarning(`You have selected ${totalDays} day(s), which exceeds your available Medical Leave (${ml} day(s)). Please select a shorter date range or contact your supervisor to increase your Medical Leave.`);
-        } else {
-          hideWarning();
+
+            showWarning(
+                'You have selected ' +
+                totalDays +
+                ' day(s), but this employee has only ' +
+                ml +
+                ' Medical Leave day(s) available.'
+            );
+
+            return false;
         }
-      } else if (leaveType == 7) {
-        const cl = parseInt($('#edit_cl').val());
-        if (totalDays > cl) {
-          showWarning(`You have selected ${totalDays} day(s), which exceeds your available Casual Leave (${cl} day(s)). Please select a shorter date range or contact your supervisor to increase your Casual Leave.`);
-        } else {
-          hideWarning();
-        }
-      } else {
-        hideWarning();
-      }
     }
 
-    // Run validation when leave type or dates change
-    $('#edit_leave_type, #edit_leave_from, #edit_leave_to').on('change', validateLeaveDays);
-  });
-</script>
 
+    /*
+    |--------------------------------------------------------------------------
+    | CASUAL LEAVE
+    |--------------------------------------------------------------------------
+    |
+    | 7 = Casual Leave
+    |
+    */
+
+    if (leaveType == 7) {
+
+        const cl =
+            parseFloat(
+                $('#cl').val()
+            ) || 0;
+
+
+        if (totalDays > cl) {
+
+            showWarning(
+                'You have selected ' +
+                totalDays +
+                ' day(s), but this employee has only ' +
+                cl +
+                ' Casual Leave day(s) available.'
+            );
+
+            return false;
+        }
+    }
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | VALID
+    |--------------------------------------------------------------------------
+    */
+
+    hideWarning();
+
+    return true;
+}
+
+
+/*
+|--------------------------------------------------------------------------
+| VALIDATE WHEN VALUES CHANGE
+|--------------------------------------------------------------------------
+*/
+
+$(document).on(
+    'change',
+    '#ot_employee, #leave_type, #leave_from, #leave_to',
+    function () {
+
+        validateLeaveDays();
+
+    }
+);
+
+</script>
 <script>
   $(document).ready(function () {
     function calculateDays(from, to) {
@@ -1344,6 +1581,196 @@ $(document).ready(function () {
     }
 });
 </script>  
+<script>
+
+$(document).ready(function () {
+
+    /*
+    |--------------------------------------------------------------------------
+    | EMPLOYEE CHANGE
+    |--------------------------------------------------------------------------
+    */
+
+    $('#ot_employee').on('change', function () {
+
+        let employeeId = $(this).val();
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | RESET
+        |--------------------------------------------------------------------------
+        */
+
+        $('#ml').val(0);
+        $('#cl').val(0);
+
+        $('#employeeLeaveError')
+            .hide()
+            .text('');
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | NO EMPLOYEE
+        |--------------------------------------------------------------------------
+        */
+
+        if (!employeeId) {
+
+            $('#employeeLeaveLoading').hide();
+
+            return;
+        }
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | LOADING
+        |--------------------------------------------------------------------------
+        */
+
+        $('#employeeLeaveLoading').show();
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | AJAX
+        |--------------------------------------------------------------------------
+        */
+
+        $.ajax({
+
+            url: "{{ route('get-employee-leave-balance', ':employeeId') }}"
+                    .replace(':employeeId', employeeId),
+
+            type: "GET",
+
+            dataType: "json",
+
+
+            /*
+            |--------------------------------------------------------------------------
+            | SUCCESS
+            |--------------------------------------------------------------------------
+            */
+
+            success: function (response) {
+
+                $('#employeeLeaveLoading').hide();
+
+
+                if (response.success) {
+
+                    /*
+                    |--------------------------------------------------------------
+                    | SET ML
+                    |--------------------------------------------------------------
+                    */
+
+                    $('#ml').val(
+                        response.medicalLeave
+                    );
+
+
+                    /*
+                    |--------------------------------------------------------------
+                    | SET CL
+                    |--------------------------------------------------------------
+                    */
+
+                    $('#cl').val(
+                        response.casualLeave
+                    );
+
+
+                    /*
+                    |--------------------------------------------------------------
+                    | REVALIDATE CURRENT LEAVE SELECTION
+                    |--------------------------------------------------------------
+                    */
+
+                    if (
+                        typeof validateLeaveDays ===
+                        'function'
+                    ) {
+
+                        validateLeaveDays();
+                    }
+
+                } else {
+
+                    $('#ml').val(0);
+                    $('#cl').val(0);
+
+                    $('#employeeLeaveError')
+                        .text(
+                            response.message ||
+                            'Unable to fetch leave balance.'
+                        )
+                        .show();
+                }
+
+            },
+
+
+            /*
+            |--------------------------------------------------------------------------
+            | ERROR
+            |--------------------------------------------------------------------------
+            */
+
+            error: function (xhr) {
+
+                $('#employeeLeaveLoading').hide();
+
+                $('#ml').val(0);
+                $('#cl').val(0);
+
+
+                let message =
+                    'Unable to fetch employee leave balance.';
+
+
+                if (
+                    xhr.responseJSON &&
+                    xhr.responseJSON.message
+                ) {
+
+                    message =
+                        xhr.responseJSON.message;
+                }
+
+
+                $('#employeeLeaveError')
+                    .text(message)
+                    .show();
+
+            }
+
+        });
+
+    });
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | IF EMPLOYEE ALREADY SELECTED
+    |--------------------------------------------------------------------------
+    */
+
+    let selectedEmployee =
+        $('#ot_employee').val();
+
+
+    if (selectedEmployee) {
+
+        $('#ot_employee').trigger('change');
+    }
+
+});
+
+</script>
 
 @endsection
 

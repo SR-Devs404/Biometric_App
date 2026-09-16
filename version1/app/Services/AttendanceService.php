@@ -8,6 +8,7 @@ use App\Models\Employee;
 use App\Models\Punch;
 use App\Models\Shift;
 use App\Models\LeaveDays;
+use App\Models\LeaveRequest;
 use Carbon\Carbon;
 use Carbon\CarbonInterval;
 use Illuminate\Support\Facades\Log;
@@ -20,6 +21,11 @@ class AttendanceService
      * after the shift/OT grace window has genuinely ended).
      */
     private const MISSED_PUNCH_STATUS = 27;
+
+    /**
+     * Status code in `leave_requests` meaning the leave was approved.
+     */
+    private const LEAVE_APPROVED_STATUS = 9;
 
     /**
      * Status code for Absent, used by finalizeAttendance() as the
@@ -448,33 +454,78 @@ public function createDailyAttendance($date = null)
         ->pluck('leaves.group_id')
         ->toArray();
 
+    /*
+    |--------------------------------------------------------------------------
+    | NEW: APPROVED INDIVIDUAL LEAVE REQUESTS FOR THIS DATE
+    |--------------------------------------------------------------------------
+    | Separate from the group/holiday `leave_days` table above — this is
+    | per-employee leave (Medical, Casual, etc.) submitted through
+    | LeaveRequest and approved (status = 9). `leave_type` on the
+    | request already stores the target attendance status id directly
+    | (6 = Medical Leave, 7 = Casual Leave, ...), so it can be assigned
+    | as-is. Takes priority over the holiday/absent default below.
+    |
+    | NOTE: if an employee already has more than one approved leave
+    | request covering this date (shouldn't normally happen), keyBy()
+    | keeps the last one encountered — fine for the common case, but
+    | flag it if overlapping leave requests are actually possible in
+    | your workflow.
+    */
+    $approvedLeaveByUser = LeaveRequest::where('status', self::LEAVE_APPROVED_STATUS)
+        ->whereDate('leave_from', '<=', $date)
+        ->whereDate('leave_to', '>=', $date)
+        ->get()
+        ->keyBy('user_id');
+
     foreach ($employees as $employee) {
 
-        // 33 = Holiday, 3 = Absent (your existing default)
-        $status = in_array($employee->group_id, $groupIdsOnLeave) ? 33 : 3;
+        /*
+        | Only decide status for a BRAND NEW row. If an attendance row
+        | already exists for this employee/date (e.g. created earlier
+        | today by a punch via updateAttendanceAfterPunch), we leave it
+        | alone here — same "don't touch existing rows" behavior as
+        | before, just made explicit since we now need to branch on
+        | leave data before creating.
+        */
+        $attendanceExists = Attendance::where('user_id', $employee->id)
+            ->where('att_date', $date)
+            ->exists();
 
-        $attendance = Attendance::firstOrCreate(
-            [
-                'user_id' => $employee->id,
-                'att_date' => $date,
-            ],
-            [
-                'status' => $status,
-                'day' => 0,
-                'shift_id' => $employee->shift_id,
-                'device_id' => $employee->device_id,
-                'group_id' => $employee->group_id,
-                'department_id' => $employee->department,
-                'role_id' => $employee->role_id,
-            ]
-        );
+        if ($attendanceExists) {
+            continue;
+        }
+
+        $leaveRequest = $approvedLeaveByUser->get($employee->id);
+
+        if ($leaveRequest) {
+            $status = $leaveRequest->leave_type; // 6 = Medical, 7 = Casual, ...
+            $note   = $leaveRequest->reason;
+        } else {
+            // 33 = Holiday, 3 = Absent (existing default)
+            $status = in_array($employee->group_id, $groupIdsOnLeave) ? 33 : 3;
+            $note   = null;
+        }
+
+        $attendance = Attendance::create([
+            'user_id'       => $employee->id,
+            'att_date'      => $date,
+            'status'        => $status,
+            'day'           => 0,
+            'note'          => $note,
+            'shift_id'      => $employee->shift_id,
+            'device_id'     => $employee->device_id,
+            'group_id'      => $employee->group_id,
+            'department_id' => $employee->department,
+            'role_id'       => $employee->role_id,
+        ]);
 
         Log::info('Attendance checked', [
-            'employee_id' => $employee->id,
+            'employee_id'   => $employee->id,
             'attendance_id' => $attendance->id,
-            'date' => $date,
-            'status' => $status,
-            'was_created' => $attendance->wasRecentlyCreated,
+            'date'          => $date,
+            'status'        => $status,
+            'from_leave'    => (bool) $leaveRequest,
+            'was_created'   => $attendance->wasRecentlyCreated,
         ]);
     }
 
