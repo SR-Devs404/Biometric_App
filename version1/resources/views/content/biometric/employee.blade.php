@@ -248,7 +248,7 @@ use Carbon\Carbon;
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Employee Code</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Email</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Mobile No</th>
-                <th style="min-width: 150px; max-width: 100%; text-align: center;">Base Salary</th>
+                <th style="min-width: 150px; max-width: 100%; text-align: center;">Salary</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Role</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Department</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Device ID</th>
@@ -623,7 +623,7 @@ use Carbon\Carbon;
       <div class="col-md-12">
         <div class="form-floating form-floating-outline">
           <input type="text" class="form-control" id="base_salary" name="base_salary" required pattern="^\d+$" inputmode="numeric" oninput="validateInteger(this)" />
-          <label for="base_salary"><i class="mdi mdi-currency-inr"></i> Base Salary</label>
+          <label for="base_salary"><i class="mdi mdi-currency-inr"></i>Salary</label>
         </div>
       </div>
     </div>

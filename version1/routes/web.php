@@ -29,6 +29,7 @@ use App\Http\Controllers\HikvisionController;
 use App\Http\Controllers\HikvisionTestController;
 use App\Http\Controllers\biometric\EmployeeBulkUploadController;
 use App\Http\Controllers\biometric\CommonAttendanceController;
+use App\Http\Controllers\biometric\SalarySettingController;
 use Illuminate\Http\Request;
 
 // Main Page Route
@@ -419,3 +420,10 @@ Route::get('/common-attendance', [CommonAttendanceController::class, 'index'])->
     Route::get('/common-attendance/punch/{id}', [CommonAttendanceController::class, 'punchScreen'])->name('commonAttendance.punch');
     Route::post('/common-attendance/punch/{id}', [CommonAttendanceController::class, 'submitPunch'])->name('commonAttendance.submit');  
 
+
+
+Route::get('/salary-setup', [SalarySettingController::class, 'index'])
+    ->name('salary-setup');
+
+Route::post('/salary-setup/update', [SalarySettingController::class, 'update'])
+    ->name('salary-setup-update');
