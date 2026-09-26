@@ -12,7 +12,9 @@ class SalarySetting extends Model
     protected $fillable = [
         'basic_salary_percentage',
         'da_percentage',
-        'minimum_salary',
+        'pf_wageceiling',
+        'esi_wageceiling',
+        'pf_caps',
         'epf_percentage',
         'esi_percentage',
     ];
@@ -20,7 +22,9 @@ class SalarySetting extends Model
     protected $casts = [
         'basic_salary_percentage' => 'decimal:2',
         'da_percentage'           => 'decimal:2',
-        'minimum_salary'           => 'decimal:2',
+        'pf_wageceiling'           => 'decimal:2',
+        'esi_wageceiling'           => 'decimal:2',
+          'pf_caps'          => 'decimal:2',
         'epf_percentage'          => 'decimal:2',
         'esi_percentage'          => 'decimal:2',
     ];

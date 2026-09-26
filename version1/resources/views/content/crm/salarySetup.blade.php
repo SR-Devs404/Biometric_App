@@ -85,10 +85,10 @@
                 </div>
 
 
-                {{-- Minimum Salary --}}
+                {{--  PF wage ceiling--}}
                 <div class="row mb-4">
                     <label class="col-sm-3 col-form-label">
-                        Minimum Salary
+                        PF wage ceiling
                     </label>
 
                     <div class="col-sm-6">
@@ -103,8 +103,62 @@
                                 step="0.01"
                                 min="0"
                                 class="form-control"
-                                name="minimum_salary"
-                                value="{{ $salarySetting->minimum_salary ?? 0 }}"
+                                name="pf_wageceiling"
+                                value="{{ $salarySetting->pf_wageceiling ?? 0 }}"
+                                placeholder="15000"
+                                required
+                            >
+
+                        </div>
+                    </div>
+                </div>
+                 {{--  PF Caps--}}
+                <div class="row mb-4">
+                    <label class="col-sm-3 col-form-label">
+                        PF Caps Amount
+                    </label>
+
+                    <div class="col-sm-6">
+                        <div class="input-group input-group-merge">
+
+                            <span class="input-group-text">
+                                <i class="mdi mdi-currency-inr"></i>
+                            </span>
+
+                            <input
+                                type="number"
+                                step="0.01"
+                                min="0"
+                                class="form-control"
+                                name="pf_caps"
+                                value="{{ $salarySetting->pf_caps ?? 0 }}"
+                                placeholder="15000"
+                                required
+                            >
+
+                        </div>
+                    </div>
+                </div>div>
+                 {{-- ESI wage ceiling --}}
+                <div class="row mb-4">
+                    <label class="col-sm-3 col-form-label">
+                       ESI wage ceiling
+                    </label>
+
+                    <div class="col-sm-6">
+                        <div class="input-group input-group-merge">
+
+                            <span class="input-group-text">
+                                <i class="mdi mdi-currency-inr"></i>
+                            </span>
+
+                            <input
+                                type="number"
+                                step="0.01"
+                                min="0"
+                                class="form-control"
+                                name="esi_wageceiling"
+                                value="{{ $salarySetting->esi_wageceiling ?? 0 }}"
                                 placeholder="15000"
                                 required
                             >
@@ -211,7 +265,7 @@ $(document).ready(function () {
     $('#salary-setup-form').on('submit', function (e) {
         e.preventDefault();      
       
-        confirmAndSubmit('#alary-setup-form', "{{ route('salary-setup-update') }}"); 
+        confirmAndSubmit('#salary-setup-form', "{{ route('salary-setup-update') }}"); 
     });
 });
 </script>  

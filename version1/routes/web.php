@@ -22,6 +22,8 @@ use App\Models\PayRoll;
 use App\Helpers\Notify;
 use App\Exports\UserExport;
 use App\Exports\EmployeeExport;
+use App\Exports\PayRollItemsExport;
+use App\Exports\SupportingStaffPayslipExport;
 use App\Http\Controllers\pages\AccountSettingsAccount;
 use App\Http\Controllers\pages\AccountSettingsNotifications;
 use App\Http\Controllers\pages\AccountSettingsConnections;
@@ -427,3 +429,26 @@ Route::get('/salary-setup', [SalarySettingController::class, 'index'])
 
 Route::post('/salary-setup/update', [SalarySettingController::class, 'update'])
     ->name('salary-setup-update');
+
+   Route::get('/export-payroll/{prId}', function ($prId) {
+    $filters = request()->only([
+        'device_id',
+        'shift_id',
+        'group_id',
+        'role_id',
+        'department_id',
+        'status_id',
+        'user_id',
+        'search',
+    ]);
+    $filters['pr_id'] = $prId;
+ 
+    return Excel::download(
+        new PayRollItemsExport($filters),
+        'Payslip_Report_' . date('d-M-Y') . '.xlsx'
+    );
+})->name('export-payroll-excel');
+Route::get('/export-staff-payment/{prId}', function ($prId) {
+    $payRoll = \App\Models\PayRoll::findOrFail($prId);
+    return (new \App\Exports\SupportingStaffPayslipExport())->export($payRoll, 'CLC Staff Salary Payment');
+})->name('export-staff-payment');

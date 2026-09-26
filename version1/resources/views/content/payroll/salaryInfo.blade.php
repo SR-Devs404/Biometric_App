@@ -206,6 +206,89 @@ $isNavbar = false;
 
 </div>
 
+{{-- NEW: Basic / DA / Allowances / Advance summary row --}}
+<div class="row g-4 mb-6">
+  <div class="col-sm-6 col-xl-3 mb-4">
+    <div class="card">
+      <div class="card-body">
+        <div class="d-flex justify-content-between">
+          <div class="me-1">
+            <p class="text-heading mb-1">Basic Amount</p>
+            <div class="d-flex align-items-center">
+              <h4 class="mb-1 me-2">{{NumberFormatter::formatIndian($totalBasic) }}</h4>
+            </div>
+          </div>
+          <div class="avatar">
+            <div class="avatar-initial bg-label-primary rounded">
+              <i class="mdi mdi-cash-100 mdi-36px"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-sm-6 col-xl-3 mb-4">
+    <div class="card">
+      <div class="card-body">
+        <div class="d-flex justify-content-between">
+          <div class="me-1">
+            <p class="text-heading mb-1">DA Amount</p>
+            <div class="d-flex align-items-center">
+              <h4 class="mb-1 me-2">{{NumberFormatter::formatIndian($totalDa) }}</h4>
+            </div>
+          </div>
+          <div class="avatar">
+            <div class="avatar-initial bg-label-success rounded">
+              <i class="mdi mdi-chart-line mdi-36px"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-sm-6 col-xl-3 mb-4">
+    <div class="card">
+      <div class="card-body">
+        <div class="d-flex justify-content-between">
+          <div class="me-1">
+            <p class="text-heading mb-1">Allowances (Conv+Med+HRA)</p>
+            <div class="d-flex align-items-center">
+              <h4 class="mb-1 me-2">{{NumberFormatter::formatIndian($totalConveyance + $totalMedical + $totalHra) }}</h4>
+            </div>
+          </div>
+          <div class="avatar">
+            <div class="avatar-initial bg-label-info rounded">
+              <i class="mdi mdi-home-city-outline mdi-36px"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-sm-6 col-xl-3 mb-4">
+    <div class="card">
+      <div class="card-body">
+        <div class="d-flex justify-content-between">
+          <div class="me-1">
+            <p class="text-heading mb-1">Advance Deducted</p>
+            <div class="d-flex align-items-center">
+              <h4 class="mb-1 me-2">{{NumberFormatter::formatIndian($totalAdvance) }}</h4>
+            </div>
+          </div>
+          <div class="avatar">
+            <div class="avatar-initial bg-label-danger rounded">
+              <i class="mdi mdi-cash-minus mdi-36px"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
 
 <!-- Divider -->
 <hr class="my-4">
@@ -341,10 +424,18 @@ $isNavbar = false;
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Base Amount</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">OverTime Amount</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">ExtraDay Amount</th>
+                {{-- NEW: Basic/DA/Allowance columns --}}
+                <th style="min-width: 150px; max-width: 100%; text-align: center;">Basic Amount</th>
+                <th style="min-width: 150px; max-width: 100%; text-align: center;">DA Amount</th>
+                <th style="min-width: 150px; max-width: 100%; text-align: center;">Conveyance</th>
+                <th style="min-width: 150px; max-width: 100%; text-align: center;">Medical</th>
+                <th style="min-width: 150px; max-width: 100%; text-align: center;">HRA</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">PF Amount</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">ESI Amount</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">TDS Amount</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">PT Amount</th>
+                {{-- NEW: Advance column --}}
+                <th style="min-width: 150px; max-width: 100%; text-align: center;">Advance</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Created By</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Created At</th>
                 <th style="min-width: 150px; max-width: 100%; text-align: center;">Updated By</th>
@@ -363,10 +454,16 @@ $isNavbar = false;
             data-name="{{ $payroll->userInfo->name ?? '' }}" 
             data-empCode="{{ $payroll->userInfo->employee_code ?? '' }}"
             data-base_amount="{{ $payroll->base_amount }}"
+            data-basic_amount="{{ $payroll->basic_amount }}"
+            data-da_amount="{{ $payroll->da_amount }}"
+            data-conveyance_amount="{{ $payroll->conveyance_amount }}"
+            data-medical_amount="{{ $payroll->medical_amount }}"
+            data-hra_amount="{{ $payroll->hra_amount }}"
             data-pf_amount = "{{ $payroll->pf_amount }}"
             data-esi_amount="{{ $payroll->esi_amount }}"
             data-pt_amount="{{ $payroll->pt_amount }}"
             data-tds_amount="{{ $payroll->tds_amount }}"
+            data-advance_amount="{{ $payroll->advance_amount }}"
             data-ot_amount="{{ $payroll->ot_amount}}"
             data-ed_amount="{{ $payroll->ed_amount}}"
             data-net_amount="{{ $payroll->net_amount}}"
@@ -408,10 +505,18 @@ $isNavbar = false;
                 <td style="min-width: 150px; max-width: 100%;">{{ NumberFormatter::formatIndian($payroll->base_amount)}}</td>
                 <td style="min-width: 150px; max-width: 100%;">{{ NumberFormatter::formatIndian($payroll->ot_amount)}}</td>
                 <td style="min-width: 150px; max-width: 100%;">{{ NumberFormatter::formatIndian($payroll->ed_amount)}}</td>
+                {{-- NEW: Basic/DA/Allowance cells --}}
+                <td style="min-width: 150px; max-width: 100%;">{{ NumberFormatter::formatIndian($payroll->basic_amount)}}</td>
+                <td style="min-width: 150px; max-width: 100%;">{{ NumberFormatter::formatIndian($payroll->da_amount)}}</td>
+                <td style="min-width: 150px; max-width: 100%;">{{ NumberFormatter::formatIndian($payroll->conveyance_amount)}}</td>
+                <td style="min-width: 150px; max-width: 100%;">{{ NumberFormatter::formatIndian($payroll->medical_amount)}}</td>
+                <td style="min-width: 150px; max-width: 100%;">{{ NumberFormatter::formatIndian($payroll->hra_amount)}}</td>
                 <td style="min-width: 150px; max-width: 100%;">{{ NumberFormatter::formatIndian($payroll->pf_amount)}}</td>
                 <td style="min-width: 150px; max-width: 100%;">{{ NumberFormatter::formatIndian($payroll->esi_amount)}}</td>
                 <td style="min-width: 150px; max-width: 100%;">{{ NumberFormatter::formatIndian($payroll->tds_amount)}}</td>
                 <td style="min-width: 150px; max-width: 100%;">{{ NumberFormatter::formatIndian($payroll->pt_amount)}}</td>
+                {{-- NEW: Advance cell --}}
+                <td style="min-width: 150px; max-width: 100%;">{{ NumberFormatter::formatIndian($payroll->advance_amount)}}</td>
                 <td style="min-width: 150px; max-width: 100%;">{{ $payroll->createdByInfo->name ?? ''}}</td>
                 <td style="min-width: 150px; max-width: 100%;">{{ $payroll->created_at ? Carbon::parse($payroll->created_at)->format($settings->dateFormate) : '' }}</td>
                 <td style="min-width: 150px; max-width: 100%;">{{ $payroll->updatedByInfo->name ?? ''}}</td>
@@ -554,8 +659,43 @@ $isNavbar = false;
       </div>
     </div>
 
+    {{-- NEW: Basic / DA / Allowance row (read-only, same as everything else in this employee-facing view) --}}
+    <div class="row g-4 mb-4">
+      <div class="col-md-3">
+        <div class="form-floating form-floating-outline mb-4">
+          <input type="number" id="basic_amount" name="basic_amount" class="form-control" placeholder="Basic Amount" value="0" required readonly />
+          <label for="basic_amount"><i class="mdi mdi-cash-100"></i> Basic Amount</label>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="form-floating form-floating-outline mb-4">
+          <input type="number" id="da_amount" name="da_amount" class="form-control" placeholder="DA Amount" value="0" required readonly />
+          <label for="da_amount"><i class="mdi mdi-chart-line"></i> DA Amount</label>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="form-floating form-floating-outline mb-4">
+          <input type="number" id="conveyance_amount" name="conveyance_amount" class="form-control" placeholder="Conveyance" value="0" required readonly />
+          <label for="conveyance_amount"><i class="mdi mdi-bus"></i> Conveyance</label>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="form-floating form-floating-outline mb-4">
+          <input type="number" id="medical_amount" name="medical_amount" class="form-control" placeholder="Medical" value="0" required readonly />
+          <label for="medical_amount"><i class="mdi mdi-medical-bag"></i> Medical</label>
+        </div>
+      </div>
+    </div>
+
     <!-- Third Row -->
     <div class="row g-4 mb-4">
+      <div class="col-md-3">
+        <div class="form-floating form-floating-outline mb-4">
+          <input type="number" id="hra_amount" name="hra_amount" class="form-control" placeholder="HRA" value="0" required readonly />
+          <label for="hra_amount"><i class="mdi mdi-home-city-outline"></i> HRA</label>
+        </div>
+      </div>
+
       <div class="col-md-3">
         <div class="form-floating form-floating-outline mb-4">
           <input type="number" class="form-control" id="pf_amount" name="pf_amount" placeholder="PF Amount" value="0" required  readonly/>
@@ -576,11 +716,20 @@ $isNavbar = false;
           <label for="tds_amount"><i class="mdi mdi-percent-outline"></i> TDS Amount</label>
         </div>
       </div>
+    </div>
 
+    {{-- NEW: PT / Advance row --}}
+    <div class="row g-4 mb-4">
       <div class="col-md-3">
         <div class="form-floating form-floating-outline mb-4">
           <input type="number" class="form-control" id="pt_amount" name="pt_amount" placeholder="PT Amount" value="0" required  readonly/>
           <label for="pt_amount"><i class="mdi mdi-file-percent-outline"></i> PT Amount</label>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="form-floating form-floating-outline mb-4">
+          <input type="number" id="advance_amount" name="advance_amount" class="form-control" placeholder="Advance" value="0" required readonly />
+          <label for="advance_amount"><i class="mdi mdi-cash-minus"></i> Advance</label>
         </div>
       </div>
     </div>
@@ -612,7 +761,9 @@ $isNavbar = false;
   </form>
 </div>
 
-      <
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+      </div>
     </div>
   </div>
 </div>
@@ -671,14 +822,15 @@ $isNavbar = false;
     let ot   = parseFloat(document.getElementById('ot_amount').value) || 0;
     let ed   = parseFloat(document.getElementById('ed_amount').value) || 0;
 
-    let pf   = parseFloat(document.getElementById('pf_amount').value) || 0;
-    let esi  = parseFloat(document.getElementById('esi_amount').value) || 0;
-    let tds  = parseFloat(document.getElementById('tds_amount').value) || 0;
-    let pt   = parseFloat(document.getElementById('pt_amount').value) || 0;
+    let pf      = parseFloat(document.getElementById('pf_amount').value) || 0;
+    let esi     = parseFloat(document.getElementById('esi_amount').value) || 0;
+    let tds     = parseFloat(document.getElementById('tds_amount').value) || 0;
+    let pt      = parseFloat(document.getElementById('pt_amount').value) || 0;
+    let advance = parseFloat(document.getElementById('advance_amount').value) || 0; // NEW
 
     // Calculate totals
     let gross = base + ot + ed;
-    let deduction = pf + esi + tds + pt;
+    let deduction = pf + esi + tds + pt + advance; // CHANGED: advance now included
     let salary = gross - deduction;
 
     // Update fields
@@ -688,7 +840,7 @@ $isNavbar = false;
   }
 
   // Attach events (so when user types, calculation happens instantly)
-  document.querySelectorAll('#base_amount, #ot_amount, #ed_amount, #pf_amount, #esi_amount, #tds_amount, #pt_amount')
+  document.querySelectorAll('#base_amount, #ot_amount, #ed_amount, #pf_amount, #esi_amount, #tds_amount, #pt_amount, #advance_amount')
     .forEach(input => {
       input.addEventListener('input', calculateSalary);
     });
@@ -715,10 +867,16 @@ $isNavbar = false;
             let name = row.getAttribute('data-name');
             let empCode = row.getAttribute('data-empCode');
             let base_amount = row.getAttribute('data-base_amount');
+            let basic_amount = row.getAttribute('data-basic_amount');
+            let da_amount = row.getAttribute('data-da_amount');
+            let conveyance_amount = row.getAttribute('data-conveyance_amount');
+            let medical_amount = row.getAttribute('data-medical_amount');
+            let hra_amount = row.getAttribute('data-hra_amount');
             let pf_amount = row.getAttribute('data-pf_amount');
             let esi_amount = row.getAttribute('data-esi_amount');
             let pt_amount = row.getAttribute('data-pt_amount');
             let tds_amount = row.getAttribute('data-tds_amount');
+            let advance_amount = row.getAttribute('data-advance_amount');
             let ot_amount = row.getAttribute('data-ot_amount');
             let ed_amount = row.getAttribute('data-ed_amount');
             let net_amount = row.getAttribute('data-net_amount');
@@ -735,10 +893,17 @@ $isNavbar = false;
             document.getElementById('ot_amount').value = ot_amount;
             document.getElementById('ed_amount').value = ed_amount;
 
+            document.getElementById('basic_amount').value = basic_amount;
+            document.getElementById('da_amount').value = da_amount;
+            document.getElementById('conveyance_amount').value = conveyance_amount;
+            document.getElementById('medical_amount').value = medical_amount;
+            document.getElementById('hra_amount').value = hra_amount;
+
             document.getElementById('pf_amount').value = pf_amount;
             document.getElementById('esi_amount').value = esi_amount;
             document.getElementById('tds_amount').value = tds_amount;
             document.getElementById('pt_amount').value = pt_amount;
+            document.getElementById('advance_amount').value = advance_amount;
 
             document.getElementById('gross_salary').value = total_amount;
             document.getElementById('deduction_amount').value = deduction_amount;
@@ -755,89 +920,6 @@ $isNavbar = false;
 
 });
 
-</script>
-  
-<script>
-$(document).ready(function () {
-    // Prevent form submission on Enter key press
-    $('#pr-form').on('keydown', function (e) {
-        if (e.key === "Enter") {
-            e.preventDefault(); // Stop form submission
-        }
-    });
-
-    $('#pr-form').on('submit', function (e) {
-        e.preventDefault();
-        $('#prModal').modal('hide');
-
-        Swal.fire({
-            title: 'Are you sure?',
-            icon: 'warning',
-            showCancelButton: true,
-            confirmButtonColor: '#3085d6',
-            cancelButtonColor: '#d33',
-            confirmButtonText: 'Yes, submit it!',
-            reverseButtons: true,
-        }).then((result) => {
-            if (result.isConfirmed) {
-                const formData = $(this).serialize();
-                showLoader();
-                $.ajax({
-                    url: "{{ route('pay-roll-item-update') }}",
-                    type: 'POST',
-                    data: formData,
-                    success: function (response) {
-                        if (response.success) {
-                          hideLoader();
-                            showAlert(response.message, 'alert-success', 'mdi mdi-check-circle-outline');
-                            setTimeout(() => {
-                                location.reload();
-                            }, 3000);
-                        } else {
-                          hideLoader();
-                            showAlert(response.message, 'alert-danger', 'mdi mdi-alert-outline');
-                            setTimeout(() => {
-                                // location.reload();
-                            }, 3000);
-                        }
-                    },
-                    error: function (xhr, status, error) {
-                      hideLoader();
-                        const message = xhr.responseJSON?.message || 'An unexpected error occurred.';
-                        showAlert(message, 'alert-danger', 'mdi mdi-alert-outline');
-                        setTimeout(() => {
-                            // location.reload();
-                        }, 3000);
-                    }
-                });
-            }
-        });
-    });
-
-    function showLoader() {
-        $('#loadingOverlay').fadeIn();
-    }
-
-    function hideLoader() {
-        $('#loadingOverlay').fadeOut();
-    }
-
-    function showAlert(message, alertType, iconClass) {
-        $('#alertMessage').text(message);
-        $('#alertContainer').removeClass('alert-success alert-danger').addClass(alertType);
-        $('#alertContainer').show();
-        $('#alertContainer .icon-left i').attr('class', iconClass);
-
-        $('.progress-bar').css('width', '100%');
-        setTimeout(() => {
-            $('.progress-bar').css('width', '0%');
-        }, 50);
-
-        setTimeout(() => {
-            $('#alertContainer').fadeOut();
-        }, 3000);
-    }
-});
 </script>
   
 <script>
@@ -941,4 +1023,3 @@ $(document).ready(function () {
 </script>  
 
 @endsection
-

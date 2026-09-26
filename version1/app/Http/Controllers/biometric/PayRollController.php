@@ -14,6 +14,7 @@ use App\Models\User;
 use App\Models\PayRoll;
 use App\Models\PayRollItems;
 use App\Models\Role;
+use App\Models\SalarySetting;
 use App\Models\Shift;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\DB;
@@ -144,6 +145,14 @@ class PayRollController extends Controller
 
 public function payRollItemCreation($payRoll,$startDate,$endDate){
     try {
+    // Settings: basic%, da%, and ceilings/caps only (PF/ESI % now come from the employee record)
+    $settings   = SalarySetting::first();
+    $basicPct   = $settings->basic_salary_percentage ?? 50;
+    $daPct      = $settings->da_percentage ?? 40;
+    $pfCeiling  = $settings->pf_wageceiling ?? 15000;
+    $pfCap      = $settings->pf_caps ?? 1800;
+    $esiCeiling = $settings->esi_wageceiling ?? 21000;
+
     $attendance = Attendance::select(
                 'user_id','device_id','group_id','shift_id',
                 DB::raw("SUM(day) as p_days"),
@@ -171,7 +180,6 @@ public function payRollItemCreation($payRoll,$startDate,$endDate){
                 $totalWorkSeconds     = $workHours + $outSideWork;
                 $totalExtraDaySeconds = $extraDay + $edOutSideWork;
 
-                // ✅ custom formatter that supports >24 hours
                 $formatTime = function($seconds) {
                     $hours   = floor($seconds / 3600);
                     $minutes = floor(($seconds % 3600) / 60);
@@ -185,9 +193,6 @@ public function payRollItemCreation($payRoll,$startDate,$endDate){
                 return $row;
             });
 
-        // -------------------------------
-        // 4. Loop employees & Calculate Salary
-        // -------------------------------
         foreach ($attendance as $att) {
             $user  = Employee::find($att->user_id);
             $shift = Shift::find($att->shift_id);
@@ -196,9 +201,7 @@ public function payRollItemCreation($payRoll,$startDate,$endDate){
                 continue;
             }
 
-            // -------------------------------
-            // Leave Logic
-            // -------------------------------
+            // CHANGED: half-day leave support — status 4 = half day
             $leaveDaysCount = 0;
             $leave = Leave::where('device_id', $att->device_id)
                         ->where('group_id', $att->group_id)
@@ -210,86 +213,109 @@ public function payRollItemCreation($payRoll,$startDate,$endDate){
                 foreach ($leaveDays as $ld) {
                     $leaveDate = Carbon::createFromDate($ld->year, $ld->month, $ld->day);
                     if ($leaveDate->between(Carbon::parse($startDate), Carbon::parse($endDate))) {
-                        $leaveDaysCount++;
+                        $leaveDaysCount += ($ld->status == 4) ? 0.5 : 1;
                     }
                 }
             }
 
-            // Total days in payroll range
-            $totalPeriodDays = Carbon::parse($startDate)->diffInDays(Carbon::parse($endDate)) + 1;
+            // Full month days (client requirement), used both as LLP divisor and OT/attendance divisor
+            $totalPeriodDays = Carbon::parse($startDate)->daysInMonth;
+            $workDays        = $totalPeriodDays - $leaveDaysCount;
 
-            // Work days = total days - leave days
-            $workDays = $totalPeriodDays - $leaveDaysCount;
-
-            // -------------------------------
-            // Helper: HH:MM:SS → decimal hours
-            // -------------------------------
             $toHours = function($time) {
                 if (!$time) return 0;
                 list($h, $m, $s) = explode(':', $time);
                 return ($h * 3600 + $m * 60 + $s) / 3600;
             };
 
-            // Shift work hours (per day)
-            $shiftWorkHours   = $toHours($shift->total_work_hours); 
+            // Still needed for extra-day / OT pay (biometric-hours based, unchanged logic)
+            $shiftWorkHours   = $toHours($shift->total_work_hours);
             $totalContractHrs = $workDays * $shiftWorkHours;
-
-            // Per hour salary
-            $perHourSalary = $totalContractHrs > 0 
-                ? $user->base_salary / $totalContractHrs 
+            $perHourSalary    = $totalContractHrs > 0
+                ? $user->base_salary / $totalContractHrs
                 : 0;
 
-            // Convert attendance hours
-            $workHours     = $toHours($att->totalWorkHours);     
-            $extraDayHours = $toHours($att->totalExtraDayHours); 
-            $overTimeHours = $toHours($att->overTime);           
+            $workHours     = $toHours($att->totalWorkHours);
+            $extraDayHours = $toHours($att->totalExtraDayHours);
+            $overTimeHours = $toHours($att->overTime);
+
+            $extraDayPay = $extraDayHours * $user->ed_rate;
+            $otPay       = $overTimeHours * $user->ot_rate;
 
             // -------------------------------
-            // Earnings
+            // NEW: LLP deduction FIRST (day-based, matches Excel order),
+            // then Basic/DA/Allowance split runs on paidSalary — not on attendance-hour gross
             // -------------------------------
-        $basePay     = $perHourSalary * $workHours;
-           $extraDayPay = $extraDayHours * $user->ed_rate;
-           $otPay       = $overTimeHours * $user->ot_rate;
-           $grossSalary = $basePay + $extraDayPay + $otPay;
-          // -------------------------------
-              // Deductions
-             // -------------------------------
-             $pfAmount  = ($grossSalary * $user->pf) / 100;
-             $esiAmount = ($grossSalary * $user->esi) / 100;
+            $dailyRate    = $totalPeriodDays > 0 ? $user->base_salary / $totalPeriodDays : 0;
+            $llpDeduction = $dailyRate * $leaveDaysCount;
+            $paidSalary   = $user->base_salary - $llpDeduction;
+
+            $basicAmount      = $paidSalary * ($basicPct / 100);
+            $daAmount         = $basicAmount * ($daPct / 100);
+            $remainingAmount  = $paidSalary - $basicAmount - $daAmount;
+            $conveyanceAmount = $remainingAmount / 3;
+            $medicalAmount    = $remainingAmount / 3;
+            $hraAmount        = $remainingAmount / 3;
+
+            // ASSUMPTION (unconfirmed): base_amount now reflects the paid-salary-based
+            // Basic+DA+Allowances total, not the old hour-based $perHourSalary*$workHours figure.
+            // Tell me if you want the old hour-based figure kept here instead.
+            $baseGross   = $basicAmount + $daAmount + $conveyanceAmount + $medicalAmount + $hraAmount; // = $paidSalary
+            $grossSalary = $baseGross + $extraDayPay + $otPay;
+
+            // -------------------------------
+            // PF/ESI: % from the employee record, ceilings/caps from settings
+            // -------------------------------
+            $pfPct  = $user->pf;
+            $esiPct = $user->esi;
+
+            $pfBasis  = $basicAmount + $daAmount;
+            $pfAmount = ($pfBasis > $pfCeiling)
+                ? $pfCap
+                : round($pfBasis * ($pfPct / 100));
+
+            $esiAmount = ($grossSalary >= $esiCeiling)
+                ? 0
+                : ceil($grossSalary * ($esiPct / 100));
+
             $ptAmount  = ($grossSalary * $user->pt) / 100;
-                                                                                                                                                                                          
-              $tdsAmount = ($grossSalary * $user->tds) / 100;
+            $tdsAmount = ($grossSalary * $user->tds) / 100;
 
-                                                                                                                                                                                            $totalDeductions = $pfAmount + $esiAmount + $ptAmount + $tdsAmount;
-                                                                                                                                                                                            $netSalary       = $grossSalary - $totalDeductions;
+            // ASSUMPTION (unconfirmed): no advance/loan source table exists yet, so this
+            // defaults to 0. Tell me where advances are tracked (employees column, or a
+            // separate advances/loans table) and I'll wire the real lookup in here.
+            $advanceAmount = 0;
 
-            // -------------------------------
-            // Save PayRollItems
-            // -------------------------------
+            $totalDeductions = $pfAmount + $esiAmount + $ptAmount + $tdsAmount + $advanceAmount;
+            $netSalary       = $grossSalary - $totalDeductions;
+
             PayRollItems::create([
-                'pr_id'            => $payRoll->id,
-                'user_id'          => $att->user_id,
-                'base_amount'      => round($basePay),
-                'pf_amount'        => round($pfAmount),
-                'esi_amount'       => round($esiAmount),
-                'pt_amount'        => round($ptAmount),
-                'tds_amount'       => round($tdsAmount),
-                'ot_amount'        => round($otPay),
-                'ed_amount'        => round($extraDayPay),
-                'total_amount'     => round($grossSalary),
-                'deduction_amount' => round($totalDeductions),
-                'net_amount'       => round($netSalary),
-                'total_days'       => $workDays,
-                'p_total_days'     => $att->p_days,
-                'leave_days'       => $leaveDaysCount,
-                'created_by'       => Auth::id(),
-                'updated_by'       => Auth::id(),
+                'pr_id'             => $payRoll->id,
+                'user_id'           => $att->user_id,
+                'base_amount'       => round($baseGross),
+                'basic_amount'      => round($basicAmount),
+                'da_amount'         => round($daAmount),
+                'conveyance_amount' => round($conveyanceAmount),
+                'medical_amount'    => round($medicalAmount),
+                'hra_amount'        => round($hraAmount),
+                'pf_amount'         => round($pfAmount),
+                'esi_amount'        => round($esiAmount),
+                'pt_amount'         => round($ptAmount),
+                'tds_amount'        => round($tdsAmount),
+                'ot_amount'         => round($otPay),
+                'ed_amount'         => round($extraDayPay),
+                'advance_amount'    => round($advanceAmount),
+                'total_amount'      => round($grossSalary),
+                'deduction_amount'  => round($totalDeductions),
+                'net_amount'        => round($netSalary),
+                'total_days'        => $workDays,
+                'p_total_days'      => $att->p_days,
+                'leave_days'        => $leaveDaysCount,
+                'created_by'        => Auth::id(),
+                'updated_by'        => Auth::id(),
             ]);
         }
 
-        // -------------------------------
-        // 5. Final Payroll Update
-        // -------------------------------
         $totalPayrollAmount = PayRollItems::where('pr_id', $payRoll->id)->sum('net_amount');
 
         $payRoll->update([
@@ -300,12 +326,9 @@ public function payRollItemCreation($payRoll,$startDate,$endDate){
         return true;
 
     } catch (\Throwable $e) {
-        // ✅ Bubble the error back to parent
         throw new \Exception("Payroll item creation failed: " . $e->getMessage());
     }
-
 }
-
 public function payRollNoteUpdate(Request $request){
     $request->validate([
         'id' => 'required|integer',      
@@ -358,10 +381,10 @@ public function payrollItemList(Request $request, $id){
     $totalSalaryQuery = PayRollItems::where('pr_id', $id);
     $usersQuery = Employee::query();
 
-$query = PayRollItems::with(['createdByInfo:id,name','updatedByInfo:id,name','payrollInfo','userInfo' => function ($q) {
-        $q->with(['roleInfo','shiftInfo','groupInfo','departmentInfo','deviceInfo']);
-    }
-])->where('pr_id', $id)->orderBy('id', 'desc');
+    $query = PayRollItems::with(['createdByInfo:id,name','updatedByInfo:id,name','payrollInfo','userInfo' => function ($q) {
+            $q->with(['roleInfo','shiftInfo','groupInfo','departmentInfo','deviceInfo']);
+        }
+    ])->where('pr_id', $id)->orderBy('id', 'desc');
 
 
     if ($device != 0) {
@@ -384,12 +407,21 @@ $query = PayRollItems::with(['createdByInfo:id,name','updatedByInfo:id,name','pa
         $usersQuery->where('department', $department);
     }
 
-    if ($device || $shift || $role || $group || $department) {
-        $userIds = $usersQuery->pluck('id')->toArray();
+    // NEW: status filter — was captured from the request but never applied
+    if ($statusId != 0) {
+        $usersQuery->where('status', $statusId);
+    }
+
+    if ($device || $shift || $role || $group || $department || $statusId) {
+        // CHANGED: fetch users once, derive IDs from the collection instead of a second query
+        $users = $usersQuery->get();
+        $userIds = $users->pluck('id')->toArray();
 
         $query->whereIn('user_id', $userIds);
         $totalSalaryQuery->whereIn('user_id', $userIds);
-    }    
+    } else {
+        $users = $usersQuery->get();
+    }
 
     if ($userID != 0) {
         $query->where('user_id', $userID);
@@ -447,16 +479,21 @@ $query = PayRollItems::with(['createdByInfo:id,name','updatedByInfo:id,name','pa
     $groups = Group::where('status',1)->get();
     $roles = Role::where('status', 1)->get();
     $departments = Department::where('status', 1)->get();
-    $users = $usersQuery->get();
 
-    $totalSalary = $totalSalaryQuery->sum('net_amount');
-    $totalBase   = $totalSalaryQuery->sum('base_amount');
-    $totalOt     = $totalSalaryQuery->sum('ot_amount');
-    $totalEd     = $totalSalaryQuery->sum('ed_amount');
-    $totalPf     = $totalSalaryQuery->sum('pf_amount');
-    $totalEsi    = $totalSalaryQuery->sum('esi_amount');
-    $totalTds   = $totalSalaryQuery->sum('tds_amount'); // typo
-    $totalPt     = $totalSalaryQuery->sum('pt_amount');
+    $totalSalary     = $totalSalaryQuery->sum('net_amount');
+    $totalBase       = $totalSalaryQuery->sum('base_amount');
+    $totalBasic      = $totalSalaryQuery->sum('basic_amount');
+    $totalDa         = $totalSalaryQuery->sum('da_amount');
+    $totalConveyance = $totalSalaryQuery->sum('conveyance_amount');
+    $totalMedical    = $totalSalaryQuery->sum('medical_amount');
+    $totalHra        = $totalSalaryQuery->sum('hra_amount');
+    $totalOt         = $totalSalaryQuery->sum('ot_amount');
+    $totalEd         = $totalSalaryQuery->sum('ed_amount');
+    $totalPf         = $totalSalaryQuery->sum('pf_amount');
+    $totalEsi        = $totalSalaryQuery->sum('esi_amount');
+    $totalTds        = $totalSalaryQuery->sum('tds_amount');
+    $totalPt         = $totalSalaryQuery->sum('pt_amount');
+    $totalAdvance    = $totalSalaryQuery->sum('advance_amount');
 
     return view('content.payroll.payrollItem', compact(
         'payrollList',
@@ -468,26 +505,37 @@ $query = PayRollItems::with(['createdByInfo:id,name','updatedByInfo:id,name','pa
         'users',
         'totalSalary',
         'totalBase',
+        'totalBasic',
+        'totalDa',
+        'totalConveyance',
+        'totalMedical',
+        'totalHra',
         'totalOt',
         'totalEd',
         'totalPf',
         'totalEsi',
         'totalTds',
         'totalPt',
+        'totalAdvance',
         'id'
     ));
 }
-
 public function payRollItemUpdate(Request $request){
-$request->validate([
+    $request->validate([
         'id' => 'required|integer',
         'base_amount' => 'required|numeric',
+        'basic_amount' => 'required|numeric',
+        'da_amount' => 'required|numeric',
+        'conveyance_amount' => 'required|numeric',
+        'medical_amount' => 'required|numeric',
+        'hra_amount' => 'required|numeric',
         'ot_amount' => 'required|numeric',
         'ed_amount' => 'required|numeric',
         'pf_amount' => 'required|numeric',
         'esi_amount' => 'required|numeric',
         'tds_amount' => 'required|numeric',
         'pt_amount' => 'required|numeric',
+        'advance_amount' => 'required|numeric',
         'gross_salary' => 'required|numeric',
         'deduction_amount' => 'required|numeric',
         'salary' => 'required|numeric',
@@ -506,12 +554,18 @@ $request->validate([
         
         // Update fields
         $prItem->base_amount = $request->base_amount ?? 0;
+        $prItem->basic_amount = $request->basic_amount ?? 0;
+        $prItem->da_amount = $request->da_amount ?? 0;
+        $prItem->conveyance_amount = $request->conveyance_amount ?? 0;
+        $prItem->medical_amount = $request->medical_amount ?? 0;
+        $prItem->hra_amount = $request->hra_amount ?? 0;
         $prItem->ot_amount = $request->ot_amount ?? 0;
         $prItem->ed_amount = $request->ed_amount ?? 0;
         $prItem->pf_amount = $request->pf_amount ?? 0;
         $prItem->esi_amount = $request->esi_amount ?? 0;
         $prItem->tds_amount = $request->tds_amount ?? 0;
         $prItem->pt_amount = $request->pt_amount ?? 0;
+        $prItem->advance_amount = $request->advance_amount ?? 0;
         $prItem->total_amount = $request->gross_salary ?? 0;
         $prItem->deduction_amount = $request->deduction_amount ?? 0;
         $prItem->net_amount = $request->salary ?? 0;
@@ -528,7 +582,6 @@ $request->validate([
         return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 500);
     }
 }
-
 public function payRollItemNoteUpdate(Request $request){
 $request->validate([
         'id' => 'required|integer',      
@@ -573,21 +626,21 @@ public function salaryInfoList(Request $request){
     $search = $request->input('search');
 
     $totalSalaryQuery = PayRollItems::where('user_id', $id);
-    $usersQuery = Employee::query();
 
-$query = PayRollItems::with(['createdByInfo:id,name','updatedByInfo:id,name','payrollInfo','userInfo' => function ($q) {
-        $q->with(['roleInfo','shiftInfo','groupInfo','departmentInfo','deviceInfo']);
-    }
-])->where('user_id', $id)->orderBy('id', 'desc');
+    $query = PayRollItems::with(['createdByInfo:id,name','updatedByInfo:id,name','payrollInfo','userInfo' => function ($q) {
+            $q->with(['roleInfo','shiftInfo','groupInfo','departmentInfo','deviceInfo']);
+        }
+    ])->where('user_id', $id)->orderBy('id', 'desc');
 
 
-if (!empty($filterDateRange)) {
+    if (!empty($filterDateRange)) {
         $dates = explode(' to ', $filterDateRange);
         if (count($dates) == 2) {
             $startDate = $dates[0];
             $endDate = $dates[1];
 
             $query->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
+            $totalSalaryQuery->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]); // CHANGED: see note below
         }
     } 
 
@@ -640,28 +693,39 @@ if (!empty($filterDateRange)) {
 
    
 
-    $totalSalary = $totalSalaryQuery->sum('net_amount');
-    $totalBase   = $totalSalaryQuery->sum('base_amount');
-    $totalOt     = $totalSalaryQuery->sum('ot_amount');
-    $totalEd     = $totalSalaryQuery->sum('ed_amount');
-    $totalPf     = $totalSalaryQuery->sum('pf_amount');
-    $totalEsi    = $totalSalaryQuery->sum('esi_amount');
-    $totalTds   = $totalSalaryQuery->sum('tds_amount'); // typo
-    $totalPt     = $totalSalaryQuery->sum('pt_amount');
+    $totalSalary     = $totalSalaryQuery->sum('net_amount');
+    $totalBase       = $totalSalaryQuery->sum('base_amount');
+    $totalBasic      = $totalSalaryQuery->sum('basic_amount');
+    $totalDa         = $totalSalaryQuery->sum('da_amount');
+    $totalConveyance = $totalSalaryQuery->sum('conveyance_amount');
+    $totalMedical    = $totalSalaryQuery->sum('medical_amount');
+    $totalHra        = $totalSalaryQuery->sum('hra_amount');
+    $totalOt         = $totalSalaryQuery->sum('ot_amount');
+    $totalEd         = $totalSalaryQuery->sum('ed_amount');
+    $totalPf         = $totalSalaryQuery->sum('pf_amount');
+    $totalEsi        = $totalSalaryQuery->sum('esi_amount');
+    $totalTds        = $totalSalaryQuery->sum('tds_amount');
+    $totalPt         = $totalSalaryQuery->sum('pt_amount');
+    $totalAdvance    = $totalSalaryQuery->sum('advance_amount');
 
     return view('content.payroll.salaryInfo', compact(
         'payrollList',
         'totalSalary',
         'totalBase',
+        'totalBasic',
+        'totalDa',
+        'totalConveyance',
+        'totalMedical',
+        'totalHra',
         'totalOt',
         'totalEd',
         'totalPf',
         'totalEsi',
         'totalTds',
         'totalPt',
+        'totalAdvance',
     ));
 }
-
 public function regenerate(Request $request)
 {
     $request->validate([

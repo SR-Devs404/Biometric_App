@@ -4,6 +4,8 @@ namespace App\Http\Controllers\biometric;
 
 use App\Models\SalarySetting;
 use App\Http\Controllers\Controller;
+use App\Models\Employee;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Http\Request;
 
 class SalarySettingController extends Controller
@@ -44,11 +46,22 @@ class SalarySettingController extends Controller
                 'max:100',
             ],
 
-            'minimum_salary' => [
+            'pf_wageceiling' => [
                 'required',
                 'numeric',
                 'min:0',
             ],
+             'esi_wageceiling' => [
+                'required',
+                'numeric',
+                'min:0',
+            ],
+            'pf_caps' => [
+                'required',
+                'numeric',
+                'min:0',
+            ],
+
 
             'epf_percentage' => [
                 'required',
@@ -75,6 +88,20 @@ class SalarySettingController extends Controller
 
             SalarySetting::create($validated);
         }
+
+            /*
+            |--------------------------------------------------------------------------
+            | 2. Update PF & ESI Percentage for All Active Employees
+            |--------------------------------------------------------------------------
+            */
+
+            Employee::query()
+                ->where('status', 1)
+                ->update([
+                    'pf'  => $salarySetting->epf_percentage,
+                    'esi' => $salarySetting->esi_percentage,
+                ]);
+   DB::commit();
 
         return response()->json([
             'success' => true,

@@ -60,7 +60,7 @@ class EmployeeExport implements FromCollection, WithHeadings, WithColumnWidths
         }
          if ($this->shift  != 0) {
 
-        $query->where('shift_id', $$this->shift ); }
+        $query->where('shift_id', $this->shift ); }
 
         if (!empty($this->filterDateRange)) {
             $dates = explode(' to ', $this->filterDateRange);
@@ -69,7 +69,8 @@ class EmployeeExport implements FromCollection, WithHeadings, WithColumnWidths
             }
         }
 
-         if (!empty($search)) {
+         if (!empty($this->search)) {
+             $search = $this->search;
 
         $query->where(function ($query) use ($search) {
 
