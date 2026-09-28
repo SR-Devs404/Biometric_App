@@ -32,6 +32,7 @@ use App\Http\Controllers\HikvisionTestController;
 use App\Http\Controllers\biometric\EmployeeBulkUploadController;
 use App\Http\Controllers\biometric\CommonAttendanceController;
 use App\Http\Controllers\biometric\SalarySettingController;
+use App\Http\Controllers\DeleteController;
 use Illuminate\Http\Request;
 
 // Main Page Route
@@ -206,8 +207,9 @@ Route::get('/export-department-list', function () {
 })->name('export-department-list');
 
 
+
 //deletion
-Route::post('/delete', [UserManagementController::class, 'dataDeletion'])->name('data-delete');
+Route::post('/delete', [DeleteController::class, 'dataDeletion'])->name('data-delete');
 
 
 //dashboard

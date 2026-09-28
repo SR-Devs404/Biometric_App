@@ -218,7 +218,7 @@ use Carbon\Carbon;
                 <i class="mdi mdi-shield-key privilege-details" style="cursor:pointer;"></i>
 
                   
-                  <!-- Delete icon -->
+                  
                   <!-- <i class="hover-link mdi mdi-delete delete-icon" style="cursor:pointer;" title="Delete" data-id="{{ $user->id }}" data-type="user"></i> -->
               </div>
  

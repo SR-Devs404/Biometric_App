@@ -236,7 +236,7 @@ use App\Helpers\NumberFormatter;
   var menuID = "{{ $menuID }}";
     window.routes = {
         dataDelete: "{{ route('data-delete') }}",
-        clientList: "{{ route('config-department') }}?id=" + menuID
+        clientList: "{{ route('pay-roll') }}?id=" + menuID
     };
     csrfToken = "{{ csrf_token() }}";  // Corrected the variable name
 </script>
