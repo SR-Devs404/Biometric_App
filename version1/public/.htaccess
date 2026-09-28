@@ -1,21 +1,11 @@
 <IfModule mod_rewrite.c>
-    <IfModule mod_negotiation.c>
-        Options -MultiViews -Indexes
-    </IfModule>
-
     RewriteEngine On
 
-    # Handle Authorization Header
-    RewriteCond %{HTTP:Authorization} .
-    RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+    # If user requests /version1/public, redirect to clean URL
+    RewriteCond %{THE_REQUEST} \s/version1/public/([^\s?]*) [NC]
+    RewriteRule ^version1/public/(.*)$ /$1 [L,R=301]
 
-    # Redirect Trailing Slashes If Not A Folder...
-    RewriteCond %{REQUEST_FILENAME} !-d
-    RewriteCond %{REQUEST_URI} (.+)/$
-    RewriteRule ^ %1 [L,R=301]
-
-    # Send Requests To Front Controller...
-    RewriteCond %{REQUEST_FILENAME} !-d
-    RewriteCond %{REQUEST_FILENAME} !-f
-    RewriteRule ^ index.php [L]
+    # Internally rewrite everything else to version1/public
+    RewriteCond %{REQUEST_URI} !^/version1/public
+    RewriteRule ^(.*)$ version1/public/$1 [L]
 </IfModule>
