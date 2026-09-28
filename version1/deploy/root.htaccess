@@ -1,0 +1,9 @@
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    RewriteCond %{THE_REQUEST} \s/version1/public/([^\s?]*) [NC]
+    RewriteRule ^version1/public/(.*)$ /$1 [L,R=301]
+
+    RewriteCond %{REQUEST_URI} !^/version1/public
+    RewriteRule ^(.*)$ version1/public/$1 [L]
+</IfModule>
