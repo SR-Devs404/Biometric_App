@@ -95,9 +95,19 @@ class AttendanceService
 
     $device = Device::find($employee->device_id);
 
-    // Fetch raw terminal punches from the database for this date
+    // --- Compute shift boundaries FIRST (needed to build the punch query window) ---
+    $shiftStart = Carbon::parse($date . ' ' . $shift->work_from);
+    $shiftEnd   = Carbon::parse($date . ' ' . $shift->work_to);
+
+    if ($shiftEnd->lt($shiftStart)) { $shiftEnd->addDay(); }
+
+    // Query a window spanning the shift, not just the single calendar date —
+    // the Out punch for an overnight shift falls on the next calendar day.
+    $windowStart = $shiftStart->copy()->subHours(2);
+    $windowEnd   = $shiftEnd->copy()->addHours(2);
+
     $rawPunches = Punch::where('employee_id', $employee->id)
-        ->whereDate('punch_date', $date)
+        ->whereBetween('punch_date', [$windowStart, $windowEnd])
         ->orderBy('punch_date')
         ->get();
 
@@ -121,7 +131,6 @@ class AttendanceService
         if ($lastProcessedTime !== null) {
             $secondsDifference = $punchTime->diffInSeconds($lastProcessedTime);
 
-            // Filter out accidental double face-scans within 5 minutes (300 seconds)
             if ($secondsDifference < 300) {
                 Log::info("HIKVISION DOUBLE-PUNCH FILTERED: Dropping rapid face re-trigger", [
                     'employee'     => $employee->employee_code,
@@ -129,18 +138,16 @@ class AttendanceService
                     'seconds_diff' => $secondsDifference,
                     'time'         => $punch->punch_date
                 ]);
-                continue; // Skip this duplicate entry!
+                continue;
             }
         }
 
-        // Enforce alternating directions cleanly on the clean punches collection
         $punch->c1 = $currentDirection;
         $punch->c2 = ($currentDirection === 1) ? 'In' : 'Out';
 
         $punches->push($punch);
         $lastProcessedTime = $punchTime;
 
-        // Switch direction state for the next accepted punch block
         $currentDirection = ($currentDirection === 1) ? 0 : 1;
     }
 
@@ -156,19 +163,13 @@ class AttendanceService
     $inTime  = $inPunch ? Carbon::parse($inPunch->punch_date) : null;
     $outTime = $outPunch ? Carbon::parse($outPunch->punch_date) : null;
 
-    // --- Compute shift boundaries ONCE ---
-    $shiftStart = Carbon::parse($date . ' ' . $shift->work_from);
-    $shiftEnd   = Carbon::parse($date . ' ' . $shift->work_to);
-
-    if ($shiftEnd->lt($shiftStart)) { $shiftEnd->addDay(); }
     if ($outTime && $shiftEnd->gt($shiftStart) && $outTime->lt($shiftStart)) { $outTime->addDay(); }
 
-    // --- Missed punch: only judge once the shift has actually ended ---
-    $isPastDate    = Carbon::parse($date)->lt(Carbon::today());
+    $isPastDate = Carbon::parse($date)->lt(Carbon::today());
 
     /*
     |--------------------------------------------------------------------------
-    | NEW: OT-REQUEST-AWARE GRACE CHECK BEFORE FLAGGING MISSED PUNCH
+    | OT-REQUEST-AWARE GRACE CHECK BEFORE FLAGGING MISSED PUNCH
     |--------------------------------------------------------------------------
     | Reaching scheduled shift end isn't enough on its own to call a punch
     | "missed" — the employee may have an APPROVED overtime request
@@ -189,10 +190,6 @@ class AttendanceService
     if ($otRequest && $otRequest->over_time_to) {
         $otEnd = Carbon::parse($date . ' ' . $otRequest->over_time_to);
 
-        // OT runs after shift end, so if the OT end clock-time parses as
-        // earlier than the (already day-adjusted) shift end, it actually
-        // rolls into the next calendar day — same pattern used for
-        // $outTime above for overnight shifts.
         if ($otEnd->lt($shiftEnd)) {
             $otEnd->addDay();
         }
@@ -211,17 +208,12 @@ class AttendanceService
     $totalPunches = $punches->count();
 
     if ($otGraceOver) {
-        // Shift is over AND (if applicable) the approved OT window has
-        // passed — safe to fully validate the punch pair.
         $attendance->missed_punch = ($totalPunches % 2 != 0 || !$inPunch || !$outPunch) ? 1 : 0;
     } else {
-        // Shift still running, or still within an approved OT window —
-        // missing OUT punch is expected, don't flag it. Only flag if the
-        // IN side itself looks broken (odd count > 1 = stray extra scan).
         $attendance->missed_punch = ($totalPunches > 1 && $totalPunches % 2 != 0) ? 1 : 0;
     }
 
-    // --- Late / early-out (uses the SAME $shiftStart / $shiftEnd computed above) ---
+    // --- Late / early-out ---
     $lateTime = null; $earlyOut = null; $lateMinutes = 0; $earlyMinutes = 0;
 
     $allowedIn  = $shiftStart->copy()->addMinutes($shift->grace_after_start);
@@ -237,10 +229,15 @@ class AttendanceService
         $earlyOut     = gmdate('H:i:s', $earlyMinutes * 60);
     }
 
-    $workTime = null; $breakTime = null; $overTime = null; $status = 3;
+    $workTime = null; $breakTime = null; $overTime = null; $status = 3; // 3 = Absent
+
+    // Statuses that represent a special day-type already decided elsewhere
+    // (Medical Leave, Casual Leave, Special Circumstances, Extra Day, Holiday)
+    // — never silently overwritten by the Present/Half-Day logic below.
+    $preservedStatuses = [6, 7, 8, 12, 33];
 
     if ($inTime) {
-        if (in_array($attendance->status, [6, 7, 8, 12,33])) {
+        if (in_array($attendance->status, $preservedStatuses)) {
             $status = $attendance->status;
         } else {
             $status = 5; // Present
@@ -250,7 +247,6 @@ class AttendanceService
         $attendance->out_time = $outTime ? $outTime->format('H:i:s') : null;
 
         if ($status == 5) { $attendance->day = 1; }
-        elseif ($status == 4) { $attendance->day = 0.5; }
         elseif ($status == 12) { $attendance->day = 1; $attendance->extra_day = 1; }
 
         if ($outTime && !$inTime->equalTo($outTime)) {
@@ -280,12 +276,12 @@ class AttendanceService
 
             $expectedSeconds = CarbonInterval::createFromFormat('H:i:s', $shift->total_work_hours)->totalSeconds;
 
-            if (!in_array($attendance->status, [6, 7, 8, 12])) {
+            if (!in_array($attendance->status, $preservedStatuses)) {
                 if ($totalWorkSeconds < ($expectedSeconds / 2)) {
-                    $status = 4; // Half Day status
+                    $status = 4; // Half Day
                     $attendance->day = 0.5;
                 } else {
-                    $status = 5; // Present status
+                    $status = 5; // Present
                     $attendance->day = 1;
                 }
             }
@@ -295,15 +291,9 @@ class AttendanceService
 
             /*
             |----------------------------------------------------------------
-            | NEW: OVERTIME CALCULATION
+            | OVERTIME CALCULATION
             |----------------------------------------------------------------
-            | OT = actual worked time beyond the shift's expected duration
-            | (shift->total_work_hours). Stored in the existing `over_time`
-            | column (H:i:s), same format as your other duration fields.
-            |
-            | NOTE: gmdate('H:i:s', ...) wraps at 24h, same limitation your
-            | existing work_time/absent_time fields already have — fine for
-            | normal daily OT, just flagging it.
+            | OT = actual worked time beyond the shift's expected duration.
             */
             $otSeconds = max(0, $totalWorkSeconds - $expectedSeconds);
             $overTime  = gmdate('H:i:s', $otSeconds);
@@ -312,23 +302,12 @@ class AttendanceService
 
     /*
     |--------------------------------------------------------------------------
-    | NEW: MISSED PUNCH STATUS OVERRIDE
+    | MISSED PUNCH — flag only, no automatic status override
     |--------------------------------------------------------------------------
-    | A confirmed missed punch (shift/OT window has genuinely ended, no
-    | matching Out) gets its own status (27) instead of quietly staying
-    | Present — the missed_punch flag was already being set, but nothing
-    | was reflecting it in `status`, so it never showed up correctly in
-    | reports/filters built off status. Never overrides a leave/holiday
-    | status — those still take priority.
+    | missed_punch is computed above and saved, so these records can be
+    | found and reviewed (where('missed_punch', 1)). Status is left as
+    | whatever Present/Half-Day/Absent produced above — corrected manually.
     */
-    $isConfirmedMissedPunch = $otGraceOver
-        && $attendance->missed_punch == 1
-        && $inTime
-        && !in_array($attendance->status, [6, 7, 8, 12, 33]);
-
-    if ($isConfirmedMissedPunch) {
-        $status = self::MISSED_PUNCH_STATUS;
-    }
 
     $attendance->status         = $status;
     $attendance->work_time      = $workTime;
@@ -350,7 +329,7 @@ class AttendanceService
         'late_minutes'  => $lateMinutes,
         'missed_punch'  => $attendance->missed_punch,
     ]);
-} 
+}
 public function finalizeAttendance($date)
 {
     // Get all active employees

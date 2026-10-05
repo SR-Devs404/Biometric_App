@@ -339,10 +339,37 @@ private function createPayRollItem($payRoll, $user, $shift, $att, $startDate, $e
     ]);
 
     // -------------------------------
-    // Absence = totalPeriodDays - p_days (used only for the LLP deduction)
+    // CHANGED: LOP now comes from actual Attendance.status, not "any day
+    // that isn't marked present". Only Absent (3, full day) and Half Day
+    // (4, 0.5 day) reduce pay — ML (6) and CL (7) are paid leave and must
+    // NOT count toward the deduction.
+    //
+    // Fallback: if the employee has NO attendance rows at all for this
+    // period (never tracked / brand new), treat the whole period as LOP —
+    // same as the previous behavior for that edge case, otherwise they'd
+    // get full pay with zero attendance on record.
     // -------------------------------
-    $pDays          = (float) $att->p_days;
-    $leaveDaysCount = max(0, $totalPeriodDays - $pDays);
+    $pDays = (float) $att->p_days;
+
+    $attendanceRowCount = Attendance::where('user_id', $user->id)
+        ->whereBetween('att_date', [$startDate, $endDate])
+        ->count();
+
+    if ($attendanceRowCount === 0) {
+        $leaveDaysCount = $totalPeriodDays; // no attendance tracked at all — full LOP fallback
+    } else {
+        $absentCount = Attendance::where('user_id', $user->id)
+            ->whereBetween('att_date', [$startDate, $endDate])
+            ->where('status', 3)
+            ->count();
+
+        $halfDayCount = Attendance::where('user_id', $user->id)
+            ->whereBetween('att_date', [$startDate, $endDate])
+            ->where('status', 4)
+            ->count();
+
+        $leaveDaysCount = $absentCount + ($halfDayCount * 0.5);
+    }
 
     // Full month days used for: LLP divisor, OT/contract-hours divisor,
     // AND the total_days column (client requirement).
@@ -408,7 +435,7 @@ private function createPayRollItem($payRoll, $user, $shift, $att, $startDate, $e
         'total_amount'      => round($grossSalary),
         'deduction_amount'  => round($totalDeductions),
         'net_amount'        => round($netSalary),
-        'total_days'        => $calcDays,     // CHANGED BACK: full month days (31), per requirement
+        'total_days'        => $calcDays,     // full month days (31), per requirement
         'p_total_days'      => $att->p_days,  // actual present days
         'leave_days'        => $leaveDaysCount,
         'created_by'        => Auth::id(),
@@ -420,43 +447,6 @@ private function createPayRollItem($payRoll, $user, $shift, $att, $startDate, $e
         'p_days' => $pDays, 'leaveDaysCount' => $leaveDaysCount, 'net' => $netSalary,
     ]);
 }
-public function payRollNoteUpdate(Request $request){
-    $request->validate([
-        'id' => 'required|integer',      
-    ]);
-  
-    try {
-        // Start the transaction
-        DB::beginTransaction();
-
-        $user = Auth::user();
-
-        $id = $request->id;
-
-        $payRoll = PayRoll::find($id);
-
-        if($payRoll){
-            $payRoll->note = $request->note;
-            $payRoll->updated_by = $user->id;
-            $payRoll->save();
-        }
-
-        
-        DB::commit();
-
-        return response()->json(['success' => true, 'message' => 'Note updated successfully!'], 200);
-
-    } catch (\Exception $e) {
-        // Rollback the transaction on error
-        if (DB::transactionLevel() > 0) {
-            DB::rollBack();
-        }
-
-        return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 400);
-    }
-
-}
-
 public function payrollItemList(Request $request, $id){
 
     $device = $request->input('device_id', 0);
